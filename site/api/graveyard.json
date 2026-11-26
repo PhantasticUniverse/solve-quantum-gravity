@@ -1,0 +1,38 @@
+{
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "schema_version": 1,
+  "entries": [
+    {
+      "id": "G01",
+      "claim_id": "C07",
+      "title": "Appealing to Eq. (4.29) vector Cauchy-Schwarz to force closed-cut cycle convergence in Eq. (5.38)",
+      "verdict": "Gap proved in Lean 4 (S01) & independently reproduced in Python (S02)",
+      "evidence_ref": "audits/01-sec52-finite-dim-lean/Sec52Audit.lean",
+      "summary": "Eq. (4.29) proves absolute (rearrangement-independent) convergence for inner products between fixed normalizable external vectors |phi>, |psi>. Closing the cut at S into a trace Tr(P C_b^dagger C_b ...) has no external normalizable caps; under Eq. (5.30c) (C_b^dagger C_b >= c*1 > 0), C_b is NOT Hilbert-Schmidt in infinite dimension. Our Lean 4 counterexample proves that on the exact same infinite basis, natural paired exhaustions give Z_{F_N}[X] = +2N -> +inf while Chandrasekaran's exact length-5 cycle partition gives Z_G[X] <= -N < 0. Conversely, assuming finite closed trace upfront makes dim H_D <= M/c follow in one line without boosts or cycles. Appendix E.3 Eq. (E.17) relies on dim H_D < inf to verify Condition 5, barring retroactive rescue."
+    },
+    {
+      "id": "G02",
+      "claim_id": "C06",
+      "title": "Using classical Wigner probability bounds (Eq. 5.16) or all-orders hbar^n expansions to infer quantum form-domain density",
+      "verdict": "Counterexample proved analytically (Mehler + Hardy) & verified via SVD (S01)",
+      "evidence_ref": "audits/02-sec51-clock-bound-hardy/clock_domain_audit.py",
+      "summary": "By Appendix C.2 Eq. (C.13)-(C.14), lim_{L->inf} lim_{Xi_*->inf} (1 - <Omega|Psi_L>) = ||(1 - P_M)|Omega>||^2 where M = closure(Dom(Q)). For two noncommuting exponentiated positive quadratics U(Xi_*) = exp(min(H_1, Xi_*)) + exp(min(H_2, Xi_*)) with squeezing r > 0, the classical Wigner integral (Eq. 5.16) and every finite order in hbar^n (Eq. C.15e) vanish as L -> inf for all omega > 0. Yet whenever omega >= ln(coth r), Mehler's kernel + Hardy's uncertainty principle force Dom(Q) = {0} identically, so lim_{Xi_*->inf} <Omega|U/(L+U)|Omega> = 1 for EVERY L > 0."
+    },
+    {
+      "id": "G03",
+      "claim_id": "C04",
+      "title": "Assuming Hilbert-space unitarity implies joint absolute summability across multiple cuts or finite norm for uncentered quadratic sources",
+      "verdict": "Refuted via explicit counterexamples (independent siphon source S02: SHIN09-git)",
+      "evidence_ref": "https://github.com/SHIN09-git/null-cone-quantum-gravity-verification",
+      "summary": "Independent audit S02 proved two sharp scope limits for Section 4.4: (1) an uncentered positive quadratic source on the Gaussian product vacuum has infinite limiting quadratic form on every nonzero state (only the centered subtraction produces Eq. 4.33); (2) a block-diagonal Walsh unitary on two intermediate cuts yields amplitude 1/3 while each block adds unit weight to the sum of absolute path terms, refuting joint absolute path summability from Hilbert-space unitarity alone (though Eq. 4.31's independent projection error bound still holds)."
+    },
+    {
+      "id": "G04",
+      "claim_id": "C05",
+      "title": "Treating numerical reproduction of Eq. (4.33)'s Li_2(e^{-2i/s})/(2s^2) sum as evidence of 4D gravitational UV finiteness",
+      "verdict": "Scope misframing documented & verified via SymPy/mpmath (S01)",
+      "evidence_ref": "audits/03-symbolic-checks/symbolic_checks.py",
+      "summary": "Eq. (4.33) evaluates 2 * sum_{k=1}^inf (1/(2sk))^2 e^{-2ik/s} = Li_2(e^{-2i/s})/(2s^2), an elementary polylogarithm identity whose O(G_N^3) derivative exchanges sum and limit to yield -i log(N)/s^3. Reproducing this sum checks arithmetic only; it does not establish that the variance (Delta q_k)^2 = 1/(2sk) or the boundary phase unitary in Eq. (4.32) (motivated by a closed-string analogy in fn. 17) follows from 4D reduced gravitational dynamics."
+    }
+  ]
+}

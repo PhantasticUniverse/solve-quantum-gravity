@@ -5,7 +5,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export PYTHONDONTWRITEBYTECODE=1
 
 echo "========================================================================"
-echo "1. Validating Campaign 001 Claim Dependency Graph"
+echo "1. Validating Campaign 001 Claims, Siphon, Tasks & Graveyard"
 echo "========================================================================"
 python3 "$ROOT_DIR/scripts/validate_claims.py"
 
@@ -52,5 +52,15 @@ python3 "$ROOT_DIR/audits/03-symbolic-checks/symbolic_checks.py"
 
 echo ""
 echo "========================================================================"
-echo "ALL AUDITS PASSED."
+echo "5. Building Static Site (site/) & Checking Artifacts"
+echo "========================================================================"
+python3 "$ROOT_DIR/scripts/build_site.py"
+for f in site/index.html site/join.txt site/CNAME site/api/claims.json site/api/tasks.json site/api/graveyard.json site/assets/styles.css site/assets/app.js; do
+  test -s "$ROOT_DIR/$f" || { echo "Missing or empty build output: $f" >&2; exit 1; }
+done
+echo "All site artifacts present and non-empty."
+
+echo ""
+echo "========================================================================"
+echo "ALL AUDITS & SITE BUILD PASSED."
 echo "========================================================================"

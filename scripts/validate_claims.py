@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate Campaign 001 claim dependency graph and compute impact propagation."""
+"""Validate Campaign 001 claims, siphon sources, task desk, and graveyard ledgers."""
 
 from __future__ import annotations
 
@@ -26,15 +26,24 @@ PROPAGATING_STATUSES = {
     "open_obligation",
 }
 
+VALID_TASK_KINDS = {"lean", "symbolic", "numerical", "analytical_or_numerical", "siphon"}
+VALID_TASK_STATUSES = {"open", "claimed", "verified", "closed"}
 
-def load_campaign(path: Path) -> dict:
+
+def load_json(path: Path) -> dict:
     with path.open("r", encoding="utf-8") as fh:
         return json.load(fh)
 
 
-def validate_graph(data: dict, repo_root: Path) -> tuple[list[str], dict[str, set[str]]]:
+def validate_campaign(
+    claims_data: dict,
+    tasks_data: dict | None,
+    graveyard_data: dict | None,
+    repo_root: Path,
+) -> tuple[list[str], dict[str, set[str]]]:
     errors: list[str] = []
-    claims = data.get("claims", [])
+    claims = claims_data.get("claims", [])
+    siphons = {s["id"]: s for s in claims_data.get("siphon_sources", [])}
     by_id: dict[str, dict] = {}
 
     for claim in claims:
@@ -48,6 +57,14 @@ def validate_graph(data: dict, repo_root: Path) -> tuple[list[str], dict[str, se
         for ref in claim.get("audit_refs", []):
             if not (repo_root / ref).exists():
                 errors.append(f"Missing audit_ref on {cid}: {ref}")
+        for sref in claim.get("siphon_refs", []):
+            if sref not in siphons:
+                errors.append(f"Unknown siphon_ref {sref} on claim {cid}")
+
+    for sid, s in siphons.items():
+        for cid in s.get("claims_touched", []):
+            if cid not in by_id:
+                errors.append(f"Siphon source {sid} references unknown claim {cid}")
 
     # Check dependency references and acyclicity (Kahn's algorithm)
     indegree: dict[str, int] = {cid: 0 for cid in by_id}
@@ -72,6 +89,35 @@ def validate_graph(data: dict, repo_root: Path) -> tuple[list[str], dict[str, se
 
     if visited != len(by_id):
         errors.append("Dependency graph contains a cycle!")
+
+    # Validate tasks.json if present
+    if tasks_data is not None:
+        seen_t: set[str] = set()
+        for t in tasks_data.get("tasks", []):
+            tid = t["id"]
+            if tid in seen_t:
+                errors.append(f"Duplicate task id: {tid}")
+            seen_t.add(tid)
+            if t.get("claim_id") not in by_id:
+                errors.append(f"Task {tid} targets unknown claim {t.get('claim_id')}")
+            if t.get("kind") not in VALID_TASK_KINDS:
+                errors.append(f"Task {tid} has invalid kind {t.get('kind')!r}")
+            if t.get("status") not in VALID_TASK_STATUSES:
+                errors.append(f"Task {tid} has invalid status {t.get('status')!r}")
+
+    # Validate graveyard.json if present
+    if graveyard_data is not None:
+        seen_g: set[str] = set()
+        for g in graveyard_data.get("entries", []):
+            gid = g["id"]
+            if gid in seen_g:
+                errors.append(f"Duplicate graveyard id: {gid}")
+            seen_g.add(gid)
+            if g.get("claim_id") not in by_id:
+                errors.append(f"Graveyard entry {gid} targets unknown claim {g.get('claim_id')}")
+            eref = g.get("evidence_ref", "")
+            if eref and not eref.startswith("http") and not (repo_root / eref).exists():
+                errors.append(f"Graveyard entry {gid} missing local evidence_ref: {eref}")
 
     # Compute transitive upstream risk/gap ancestors for every claim
     upstream_issues: dict[str, set[str]] = {}
@@ -98,8 +144,8 @@ def format_report(data: dict, upstream_issues: dict[str, set[str]]) -> str:
         "",
         f"Source: {data['source']['author']}, *{data['source']['title']}* (`arXiv:{data['source']['arxiv_id']}`)",
         "",
-        "| ID | Status | Evidence (Lean / Sym / Num / Scope) | Upstream Flags | Claim |",
-        "| :--- | :--- | :---: | :--- | :--- |",
+        "| ID | Status | Evidence (Lean / Sym / Num / Scope) | Siphon | Upstream Flags | Claim |",
+        "| :--- | :--- | :---: | :---: | :--- | :--- |",
     ]
     for c in data["claims"]:
         ev = c["evidence"]
@@ -107,23 +153,33 @@ def format_report(data: dict, upstream_issues: dict[str, set[str]]) -> str:
             "Y" if ev[k] else "-"
             for k in ("lean_checked", "symbolic_checked", "numerical_tested", "physical_scope_reviewed")
         )
+        siph = ", ".join(c.get("siphon_refs", [])) or "-"
         up = ", ".join(sorted(upstream_issues[c["id"]])) or "none"
-        lines.append(f"| `{c['id']}` | `{c['status']}` | `{ev_str}` | {up} | {c['title']} |")
+        lines.append(f"| `{c['id']}` | `{c['status']}` | `{ev_str}` | `{siph}` | {up} | {c['title']} |")
     return "\n".join(lines)
 
 
 def main() -> int:
     repo_root = Path(__file__).resolve().parent.parent
-    claims_path = repo_root / "campaigns" / "001-chandrasekaran-2611.34924" / "claims.json"
-    data = load_campaign(claims_path)
-    errors, upstream_issues = validate_graph(data, repo_root)
+    cdir = repo_root / "campaigns" / "001-chandrasekaran-2611.34924"
+    claims_data = load_json(cdir / "claims.json")
+    tasks_data = load_json(cdir / "tasks.json") if (cdir / "tasks.json").exists() else None
+    graveyard_data = load_json(cdir / "graveyard.json") if (cdir / "graveyard.json").exists() else None
+
+    errors, upstream_issues = validate_campaign(claims_data, tasks_data, graveyard_data, repo_root)
     if errors:
         print("VALIDATION FAILED:", file=sys.stderr)
         for err in errors:
             print(f"  - {err}", file=sys.stderr)
         return 1
-    print(format_report(data, upstream_issues))
-    print(f"\nValidated {len(data['claims'])} claims (acyclic DAG, all audit_refs verified).")
+    print(format_report(claims_data, upstream_issues))
+    n_t = len(tasks_data["tasks"]) if tasks_data else 0
+    n_g = len(graveyard_data["entries"]) if graveyard_data else 0
+    n_s = len(claims_data.get("siphon_sources", []))
+    print(
+        f"\nValidated {len(claims_data['claims'])} claims, {n_s} siphon sources, "
+        f"{n_t} desk tasks, {n_g} graveyard entries (acyclic DAG, all refs verified)."
+    )
     return 0
 
 
