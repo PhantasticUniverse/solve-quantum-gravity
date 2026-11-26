@@ -1,0 +1,228 @@
+{
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "title": "Campaign 001: Audit of Chandrasekaran (arXiv:2611.34924v1)",
+  "source": {
+    "title": "An algebraic quantization of gravity from the null cone",
+    "author": "Venkatesa Chandrasekaran",
+    "affiliation": "Leinweber Institute for Theoretical Physics, Stanford University",
+    "arxiv_id": "2611.34924v1",
+    "submitted_utc": "2026-11-25T18:58:55Z",
+    "url": "https://arxiv.org/abs/2611.34924"
+  },
+  "schema_version": 1,
+  "claims": [
+    {
+      "id": "C01",
+      "title": "Classical null-cone symplectic reduction & edge-mode corner charges",
+      "location": "Sec. 3 (pp. 11-24), App. A-B (pp. 54-64); Eqs. (3.42), (3.66), (4.21)",
+      "statement": "Solving the first-order gravitational constraints on intersecting null cones yields a reduced phase space at finite G_N whose symplectic form couples corner boost charge K(y) = rho_S(y)^2/(8*pi*G_N) to radiative shear modes alpha = (1/4) int v^2 (d_v qbar)^{AB} delta qbar_{AB} dv, with boundary terms canceling upon gluing.",
+      "depends_on": [],
+      "status": "partially_checked",
+      "evidence": {
+        "lean_checked": false,
+        "symbolic_checked": true,
+        "numerical_tested": false,
+        "physical_scope_reviewed": false
+      },
+      "audit_refs": [
+        "audits/03-symbolic-checks/symbolic_checks.py"
+      ],
+      "open_obligations": [
+        "Conformal 2-metric parametrization Eq. (4.21a)-(4.21c) and radiative symplectic form in (z1, z2) coordinates are symbolically verified; full first-order tetrad/spin-connection reduction in App. A-B remains to be checked symbolically."
+      ]
+    },
+    {
+      "id": "C02",
+      "title": "Nontrivial universal C*-algebra A of relative S-matrices",
+      "location": "Sec. 4.1 (pp. 25-26); Eqs. (4.1)-(4.5)",
+      "statement": "Deformations of the reduced action generate unitary relative S-matrices S_I(F) obeying field-shift invariance Eq. (4.2d) and causal factorization Eq. (4.2e), defining a C*-algebra A via the universal seminorm ||x||_u = sup_pi ||pi(x)||.",
+      "depends_on": ["C01"],
+      "status": "unverified_assumption",
+      "evidence": {
+        "lean_checked": false,
+        "symbolic_checked": false,
+        "numerical_tested": false,
+        "physical_scope_reviewed": true
+      },
+      "audit_refs": [],
+      "open_obligations": [
+        "Existence of any nontrivial unitary representation satisfying the full nonlinear 4D GR shift relations Eq. (4.2d), causal factorization Eq. (4.2e), and boundary phase cocycles simultaneously is not constructively proved."
+      ]
+    },
+    {
+      "id": "C03",
+      "title": "GNS Hilbert space H_omega and Type I factor via pure extension omega",
+      "location": "Sec. 4.2 (pp. 26-29); Eqs. (4.7)-(4.19), fn. 20 (p. 38)",
+      "statement": "Extending the incoming fixed-area Gaussian state on M_A = B(K_A) to a pure state omega on A produces an irreducible GNS representation H_omega with pi_omega(A)'' = B(H_omega) (Type I factor) and unitary time evolution U_M.",
+      "depends_on": ["C02"],
+      "status": "open_obligation",
+      "evidence": {
+        "lean_checked": false,
+        "symbolic_checked": false,
+        "numerical_tested": false,
+        "physical_scope_reviewed": true
+      },
+      "audit_refs": [],
+      "open_obligations": [
+        "Once M_A -> A is assumed isometric, Hahn-Banach/Krein-Milman gives a pure extension omega automatically, making pi_omega(A)'' = B(H_omega) a tautological consequence of purity.",
+        "Footnote 20 (p. 38) explicitly defers whether distinct choices of pure extension omega yield unitarily equivalent representations over the same clock range."
+      ]
+    },
+    {
+      "id": "C04",
+      "title": "Absolute convergence of open-cut vector transition amplitudes",
+      "location": "Sec. 4.4 (pp. 31-33); Eqs. (4.29)-(4.31)",
+      "statement": "For fixed normalizable external states |phi>, |psi> in H_omega, inserting an orthonormal basis on an intermediate cut yields an absolutely convergent sum bounded by ||phi|| ||psi|| via Cauchy-Schwarz.",
+      "depends_on": ["C03"],
+      "status": "verified_within_scope",
+      "evidence": {
+        "lean_checked": false,
+        "symbolic_checked": false,
+        "numerical_tested": false,
+        "physical_scope_reviewed": true
+      },
+      "audit_refs": [],
+      "open_obligations": [
+        "Scope boundary: Cauchy-Schwarz in Eq. (4.30) applies strictly to inner products between fixed normalizable vectors |phi>, |psi>; it does NOT establish convergence of closed-cut traces Tr(C_b^dagger C_b ...)."
+      ]
+    },
+    {
+      "id": "C05",
+      "title": "Nonperturbative finiteness of graviton-pair overlap vs perturbative log divergence",
+      "location": "Sec. 4.4 (pp. 33-34); Eqs. (4.32)-(4.34), fn. 17",
+      "statement": "The specified mode sum yields Li_2(e^{-2i/s})/(2 s^2) at finite G_N while expanding inside the sum to O(G_N^3) produces -i/s^3 [log N + O(1)].",
+      "depends_on": ["C03"],
+      "status": "partially_checked",
+      "evidence": {
+        "lean_checked": false,
+        "symbolic_checked": true,
+        "numerical_tested": true,
+        "physical_scope_reviewed": true
+      },
+      "audit_refs": [
+        "audits/03-symbolic-checks/symbolic_checks.py"
+      ],
+      "open_obligations": [
+        "The mathematical sum Eq. (4.33) and derivative Eq. (4.34) are verified exactly (and are an elementary dilogarithm identity).",
+        "Physical gap: Eq. (4.32)'s variance (Delta q_k)^2 = 1/(2sk) and boundary unitary exp[-(i/s) sum k a_k^dagger a_k] are motivated by a closed-string analogy (fn. 17) rather than derived from the 4D reduced gravitational action."
+      ]
+    },
+    {
+      "id": "C06",
+      "title": "Existence of states in causal diamond Hilbert space H_D = P_D H_omega",
+      "location": "Sec. 5.1 (pp. 35-38), App. C.2 (pp. 65-67); Eqs. (5.4)-(5.19), fn. 18 (p. 37)",
+      "statement": "As L -> infinity (after taking focusing cutoff Xi_* -> infinity first), 1 - <Omega_A | Psi_L> -> 0, implying ||P_D |Omega_A>||^2 -> 1 as l(D) -> infinity and non-emptiness of H_D.",
+      "depends_on": ["C03"],
+      "status": "gap_identified",
+      "evidence": {
+        "lean_checked": false,
+        "symbolic_checked": false,
+        "numerical_tested": true,
+        "physical_scope_reviewed": true
+      },
+      "audit_refs": [
+        "audits/02-sec51-clock-bound-hardy/clock_domain_audit.py"
+      ],
+      "open_obligations": [
+        "Footnote 18 (p. 37) explicitly labels Eq. (5.16) as heuristic: it applies a classical Wigner probability bound to noncommuting operators in Eq. (4.26).",
+        "Audit 02 proves analytically (via Mehler kernel + Hardy's uncertainty principle) and verifies numerically that for noncommuting exponentiated positive quadratics U(Xi_*) = exp(min(H_1, Xi_*)) + exp(min(H_2, Xi_*)) with squeezing r > 0, the form domain collapses to {0} whenever omega >= ln(coth r), giving lim_{Xi_*->inf} <Omega|U/(L+U)|Omega> = 1 for ALL L > 0 even while Eq. (5.16)'s classical Wigner integral and all O(hbar^n) terms go to 0.",
+        "Because null-cone mode commutators scale as 1/(sk) while Xi_y(v) scales as k^2, radial modes with k/s exceeding the squeezing threshold must be controlled nonperturbatively to close fn. 18."
+      ]
+    },
+    {
+      "id": "C07",
+      "title": "Finite-dimensionality of causal diamond Hilbert space dim H_D < infinity & discrete area spectrum",
+      "location": "Sec. 5.2 (pp. 38-44), App. D.2 (pp. 70-73); Eqs. (5.21)-(5.40), (D.22)-(D.25)",
+      "statement": "Assuming dim H_D = infinity allows partitioning the basis into length-r cycles whose finite unions P satisfy Z_P[X] <= 0 < Z[X], allegedly contradicting gluing convergence to Z[X] by Eq. (4.29), forcing dim H_D < infinity.",
+      "depends_on": ["C04", "C06"],
+      "status": "gap_identified",
+      "evidence": {
+        "lean_checked": true,
+        "symbolic_checked": false,
+        "numerical_tested": false,
+        "physical_scope_reviewed": true
+      },
+      "audit_refs": [
+        "audits/01-sec52-finite-dim-lean/Sec52Audit.lean"
+      ],
+      "open_obligations": [
+        "Lean 4 Audit 01 verifies the algebraic inequalities Eqs. (D.25) and (5.38) and the conditional theorem: IF closed-cut cycle partial sums must converge to Z[X] > 0, THEN dim H_D < infinity.",
+        "Lean 4 Audit 01 proves a critical gap in the appeal to Eq. (4.29) on p. 43: Eq. (4.29) applies to normalizable vector overlaps, NOT closed traces. When C_b^dagger C_b >= c*1 > 0 (Eq. 5.30c), assuming finite closed trace Tr(C_b^dagger C_b) < infinity already forces dim H_D < infinity in one line without boosts or cycles.",
+        "Lean 4 Audit 01 constructs an explicit infinite-dimensional Hilbert counterexample (with 0 <= s <= 1, C_b = 1, ||O|| = 1) where the natural paired exhaustion has Z_{F_N}[X] = +2N -> +infinity while Chandrasekaran's exact length-5 cycle partition has Z_G[X] <= -N < 0 for every nonempty finite union of cycles G."
+      ]
+    },
+    {
+      "id": "C08",
+      "title": "Finite AdS thermal partition function Z_beta < infinity & discrete boundary spectrum",
+      "location": "Sec. 5.2 (pp. 44-45); Eqs. (5.42)-(5.49)",
+      "statement": "Coupling a disjoint AdS thermal cylinder to the finite-dimensional causal diamond H_D forces Z_beta = Tr(C^dagger C) < infinity and finite rank of bounded-energy spectral projections.",
+      "depends_on": ["C07"],
+      "status": "blocked_by_upstream",
+      "evidence": {
+        "lean_checked": false,
+        "symbolic_checked": false,
+        "numerical_tested": false,
+        "physical_scope_reviewed": false
+      },
+      "audit_refs": [],
+      "open_obligations": [
+        "Directly uses finite basis of H_D (C07) in Eq. (5.44) and closed-cut convergence to zero."
+      ]
+    },
+    {
+      "id": "C09",
+      "title": "Bekenstein-Hawking entropy and Sen's one-loop logarithmic correction",
+      "location": "Sec. 5.3 (pp. 45-49); Eqs. (5.50)-(5.67)",
+      "statement": "Evaluating the von Neumann entropy of rho_D = exp(-A/(4*G_N*hbar))/Z_{D,1} on H_D recovers A/(4*G_N*hbar) + (q/(2(1-q))) log(A/(4*G_N*hbar)) and matches Sen's one-loop Schwarzschild coefficient.",
+      "depends_on": ["C07"],
+      "status": "blocked_by_upstream",
+      "evidence": {
+        "lean_checked": false,
+        "symbolic_checked": false,
+        "numerical_tested": false,
+        "physical_scope_reviewed": false
+      },
+      "audit_refs": [],
+      "open_obligations": [
+        "Depends on finite-dimensionality and trace-class density matrix rho_D (C07) in Eq. (5.50).",
+        "Independent one-loop heat-kernel / Gauss-Bonnet reproduction of Eq. (5.67) and Sen coefficient remains open."
+      ]
+    },
+    {
+      "id": "C10",
+      "title": "Semiclassical Einstein equations to one loop as low-energy limit",
+      "location": "Sec. 6 (pp. 51-54), App. D.1 (pp. 68-70); Eqs. (6.1)-(6.16), (D.1)-(D.12)",
+      "statement": "In an incoming coherent state, the Schwinger-Keldysh effective action recovers E_{ab}[g_bar] + <E^{(2)}_{ab}[h, h]>_G = O(hbar^2) with conserved quadratic graviton stress-energy source.",
+      "depends_on": ["C01", "C03", "C04"],
+      "status": "unverified",
+      "evidence": {
+        "lean_checked": false,
+        "symbolic_checked": false,
+        "numerical_tested": false,
+        "physical_scope_reviewed": false
+      },
+      "audit_refs": [],
+      "open_obligations": [
+        "Check Weyl-ordering contact terms (Eq. D.9) and measure variation (Eq. D.10) against constrained GR one-loop generating functional."
+      ]
+    },
+    {
+      "id": "C11",
+      "title": "Realization of axiomatic Lorentzian quantum gravity (Conditions 1-5)",
+      "location": "App. E (pp. 76-80); Eqs. (E.1)-(E.18)",
+      "statement": "First-order null-cone gravity satisfies Conditions 1-5 (diffeomorphism invariance, positivity, factorization, continuous unitary time evolution, finite closed contractions), establishing equivalence with Euclidean trace axioms.",
+      "depends_on": ["C07", "C08"],
+      "status": "blocked_by_upstream",
+      "evidence": {
+        "lean_checked": false,
+        "symbolic_checked": false,
+        "numerical_tested": false,
+        "physical_scope_reviewed": true
+      },
+      "audit_refs": [],
+      "open_obligations": [
+        "Note circularity constraint: Eq. (E.17) explicitly uses d_D = dim H_D < infinity (C07, Eq. 5.39c) to prove Condition 5 (finiteness of closed contractions), so Condition 5 cannot be invoked retroactively to close the trace-convergence gap in C07."
+      ]
+    }
+  ]
+}
