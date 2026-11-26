@@ -1,18 +1,28 @@
 (() => {
   "use strict";
 
-  // 1. Conditional Popover API polyfill (only if native support is missing)
-  if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
-    import("https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js").catch(() => {});
-  }
+  const hasNativePopover = Object.hasOwn(HTMLElement.prototype, "popover");
 
-  // 2. Responsive Navbar layout sync (navbar guide: ResizeObserver + setAttribute/removeAttribute)
+  // 1. Responsive Navbar layout sync (navbar guide: ResizeObserver + setAttribute/removeAttribute)
   const header = document.querySelector(".site-header");
   const inner = header?.querySelector(".header-inner");
   const menu = document.getElementById("site-menu");
+  const menuBtn = header?.querySelector(".menu-button");
 
   if (header && inner && menu) {
     let lastWidth = 0;
+
+    // Lightweight local fallback when native Popover API is unavailable (zero third-party CDN!)
+    if (!hasNativePopover && menuBtn) {
+      menuBtn.addEventListener("click", () => {
+        if (!header.classList.contains("is-wide")) {
+          menu.classList.toggle("is-open-fallback");
+        }
+      });
+      document.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape") menu.classList.remove("is-open-fallback");
+      });
+    }
 
     const syncNavbar = (force = false) => {
       const currentWidth = header.clientWidth;
@@ -24,7 +34,8 @@
 
       const wasPopoverOpen =
         !isCurrentlyWide &&
-        (menu.matches(":popover-open") || menu.classList.contains(":popover-open"));
+        ((hasNativePopover && menu.matches(":popover-open")) ||
+          menu.classList.contains("is-open-fallback"));
 
       header.classList.add("is-measuring", "is-wide");
       menu.removeAttribute("popover");
@@ -33,14 +44,17 @@
       if (fitsInline) {
         header.classList.add("is-wide");
         menu.removeAttribute("popover");
+        menu.classList.remove("is-open-fallback");
       } else {
         header.classList.remove("is-wide");
         menu.setAttribute("popover", "auto");
-        if (wasPopoverOpen && typeof menu.showPopover === "function") {
-          try {
-            menu.showPopover();
-          } catch (_) {
-            // ignore if already open
+        if (wasPopoverOpen) {
+          if (hasNativePopover && typeof menu.showPopover === "function") {
+            try {
+              menu.showPopover();
+            } catch (_) {}
+          } else {
+            menu.classList.add("is-open-fallback");
           }
         }
       }
@@ -62,49 +76,85 @@
     ro.observe(menu);
     syncNavbar(true);
 
-    // Close collapsed popover after clicking an anchor link
     menu.addEventListener("click", (ev) => {
-      if (
-        !header.classList.contains("is-wide") &&
-        ev.target instanceof Element &&
-        ev.target.closest("a") &&
-        typeof menu.hidePopover === "function"
-      ) {
-        try {
-          menu.hidePopover();
-        } catch (_) {}
+      if (!header.classList.contains("is-wide") && ev.target instanceof Element && ev.target.closest("a")) {
+        if (hasNativePopover && typeof menu.hidePopover === "function") {
+          try {
+            menu.hidePopover();
+          } catch (_) {}
+        } else {
+          menu.classList.remove("is-open-fallback");
+        }
       }
     });
+
+    // Keep aria-current="page" in sync with active navigation section
+    const navLinks = [...menu.querySelectorAll('a[href^="#"]')];
+    const setCurrentNav = (hash) => {
+      for (const a of navLinks) {
+        if (a.getAttribute("href") === hash) a.setAttribute("aria-current", "page");
+        else a.removeAttribute("aria-current");
+      }
+    };
+    for (const a of navLinks) {
+      a.addEventListener("click", () => setCurrentNav(a.getAttribute("href")));
+    }
+    const sections = navLinks
+      .map((a) => document.querySelector(a.getAttribute("href")))
+      .filter(Boolean);
+    if ("IntersectionObserver" in window && sections.length) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((e) => e.isIntersecting)
+            .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+          if (visible && visible.target.id) {
+            setCurrentNav(`#${visible.target.id}`);
+          }
+        },
+        { rootMargin: "-15% 0px -65% 0px", threshold: [0.1, 0.4] }
+      );
+      sections.forEach((s) => io.observe(s));
+    }
   }
 
-  // 3. Copy-to-clipboard button for /join.txt command
-  document.querySelectorAll("[data-copy]").forEach((btn) => {
+  // 2. Copy-to-clipboard buttons (supports literal data-copy OR data-copy-target selector)
+  document.querySelectorAll("[data-copy], [data-copy-target]").forEach((btn) => {
+    btn.dataset.origLabel = btn.textContent || "Copy";
     btn.addEventListener("click", async () => {
-      const text = btn.getAttribute("data-copy") || "";
-      const original = btn.textContent;
+      let text = btn.getAttribute("data-copy") || "";
+      const targetSel = btn.getAttribute("data-copy-target");
+      if (targetSel) {
+        const el = document.querySelector(targetSel);
+        if (el) text = el.textContent || "";
+      }
+      const original = btn.dataset.origLabel || "Copy";
+      if (btn._copyTimer) clearTimeout(btn._copyTimer);
       try {
         await navigator.clipboard.writeText(text);
         btn.textContent = "Copied";
-        setTimeout(() => {
+        btn._copyTimer = setTimeout(() => {
           btn.textContent = original;
+          btn._copyTimer = null;
         }, 1600);
       } catch (_) {
         btn.textContent = "Select & copy";
-        setTimeout(() => {
+        btn._copyTimer = setTimeout(() => {
           btn.textContent = original;
+          btn._copyTimer = null;
         }, 1800);
       }
     });
   });
 
-  // 4. Parse embedded canonical campaign dataset
+  // 3. Parse embedded canonical campaign dataset
   const dataEl = document.getElementById("campaign-data");
   if (!dataEl) return;
   const DATA = JSON.parse(dataEl.textContent || "{}");
+  const REPO_URL = String(DATA.repo_url || "");
   const claimsById = new Map((DATA.claims || []).map((c) => [c.id, c]));
   const siphonsById = new Map((DATA.siphon_sources || []).map((s) => [s.id, s]));
 
-  // Precompute ancestors and descendants for SVG hover/focus highlighting
   const parentsMap = new Map();
   const childrenMap = new Map();
   for (const c of DATA.claims || []) {
@@ -128,13 +178,17 @@
     return visited;
   };
 
-  // 5. Interactive DAG hover/focus highlighting
+  // 4. Interactive DAG hover/focus highlighting (preserves keyboard focus highlight on pointerleave)
   const dagNodes = document.querySelectorAll(".dag-node");
   const dagEdges = document.querySelectorAll(".dag-edge");
+  let focusedClaimId = null;
 
   const clearHighlight = () => {
     dagNodes.forEach((n) => n.classList.remove("is-dim"));
-    dagEdges.forEach((e) => e.classList.remove("is-dim", "is-upstream", "is-downstream"));
+    dagEdges.forEach((e) => {
+      e.classList.remove("is-dim", "is-upstream", "is-downstream");
+      e.setAttribute("marker-end", "url(#arrow)");
+    });
   };
 
   const highlightClaim = (cid) => {
@@ -153,15 +207,28 @@
       e.classList.toggle("is-upstream", isUp);
       e.classList.toggle("is-downstream", isDown);
       e.classList.toggle("is-dim", !isUp && !isDown);
+      e.setAttribute(
+        "marker-end",
+        isUp ? "url(#arrow-up)" : isDown ? "url(#arrow-down)" : "url(#arrow)"
+      );
     });
   };
 
   dagNodes.forEach((node) => {
     const cid = node.getAttribute("data-claim-id");
     node.addEventListener("pointerenter", () => highlightClaim(cid));
-    node.addEventListener("pointerleave", clearHighlight);
-    node.addEventListener("focus", () => highlightClaim(cid));
-    node.addEventListener("blur", clearHighlight);
+    node.addEventListener("pointerleave", () => {
+      if (focusedClaimId) highlightClaim(focusedClaimId);
+      else clearHighlight();
+    });
+    node.addEventListener("focus", () => {
+      focusedClaimId = cid;
+      highlightClaim(cid);
+    });
+    node.addEventListener("blur", () => {
+      focusedClaimId = null;
+      clearHighlight();
+    });
     node.addEventListener("click", () => openClaimDialog(cid));
     node.addEventListener("keydown", (ev) => {
       if (ev.key === "Enter" || ev.key === " ") {
@@ -171,7 +238,7 @@
     });
   });
 
-  // 6. Native Modal Claim Inspector (<dialog closedby="any"> + Safari light-dismiss fallback)
+  // 5. Native Modal Claim Inspector (<dialog closedby="any"> + Safari light-dismiss fallback)
   const dialog = document.getElementById("claim-dialog");
   const dialogIdBadge = document.getElementById("dialog-claim-id");
   const dialogStatusBadge = document.getElementById("dialog-claim-status");
@@ -183,7 +250,6 @@
       dialog.returnValue = "";
     });
 
-    // Mandatory fallback for browsers without native <dialog closedby="any"> (e.g. Safari)
     if (!("closedBy" in HTMLDialogElement.prototype)) {
       const outside = (ev, el) => {
         const r = el.getBoundingClientRect();
@@ -204,7 +270,26 @@
       .replaceAll("&", "&amp;")
       .replaceAll("<", "&lt;")
       .replaceAll(">", "&gt;")
-      .replaceAll('"', "&quot;");
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#39;");
+
+  const safeHttpsUrl = (url) => (/^https:\/\/[^\s]+$/i.test(String(url)) ? String(url) : "#");
+
+  const safeAuditRef = (ref) => {
+    const s = String(ref || "");
+    if (!/^audits\/[A-Za-z0-9._/-]+$/.test(s) || s.split("/").includes("..")) return null;
+    return s;
+  };
+
+  const renderClaimJumpChips = (ids, emptyText) => {
+    if (!ids.length) return `<span>${escapeHtml(emptyText)}</span>`;
+    return `<span class="dep-chips">${ids
+      .map(
+        (id) =>
+          `<button type="button" class="btn btn-chip" data-jump-claim="${escapeHtml(id)}">${escapeHtml(id)}</button>`
+      )
+      .join("")}</span>`;
+  };
 
   function openClaimDialog(cid) {
     const c = claimsById.get(cid);
@@ -216,43 +301,57 @@
     dialogTitle.textContent = c.title;
 
     const ev = c.evidence || {};
-    const deps = (c.depends_on || []).length ? c.depends_on.join(", ") : "None (root claim)";
+    const deps = [...(c.depends_on || [])];
     const downstream = [...walk(cid, childrenMap)].sort();
-    const downStr = downstream.length ? downstream.join(", ") : "None (leaf claim)";
+    const propagating = new Set(["gap_identified", "refuted", "unverified_assumption", "open_obligation"]);
+    const upstreamFlags = [...walk(cid, parentsMap)]
+      .filter((aid) => propagating.has(claimsById.get(aid)?.status))
+      .sort();
 
-    const obligationsHtml = (c.open_obligations || [])
-      .map((item) => `<li>${escapeHtml(item)}</li>`)
-      .join("");
+    const obligations = c.open_obligations || [];
+    const obligationsHtml = obligations.length
+      ? `<ul class="dialog-list">${obligations.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`
+      : `<p style="margin:0;color:var(--ink-muted)">No open obligations recorded.</p>`;
 
     const auditsHtml = (c.audit_refs || []).length
       ? `<ul class="dialog-list">${c.audit_refs
-          .map((r) => `<li><code>${escapeHtml(r)}</code></li>`)
+          .map((r) => {
+            const validRel = safeAuditRef(r);
+            if (!validRel) return "";
+            const safeRel = escapeHtml(validRel);
+            const ghLink = REPO_URL
+              ? ` · <a href="${escapeHtml(safeHttpsUrl(`${REPO_URL}/blob/main/${validRel}`))}" target="_blank" rel="noopener noreferrer">GitHub</a>`
+              : "";
+            return `<li><a href="${safeRel}" target="_blank" rel="noopener noreferrer"><code>${safeRel}</code></a>${ghLink}</li>`;
+          })
           .join("")}</ul>`
-      : `<p style="margin:0;color:var(--ink-muted)">No in-repo machine check yet. See open Task Desk below.</p>`;
+      : `<p style="margin:0;color:var(--ink-muted)">No in-repo machine check yet. See Open Task Desk below.</p>`;
 
     const siphonHtml = (c.siphon_refs || []).length
       ? `<ul class="dialog-list">${c.siphon_refs
           .map((sid) => {
             const s = siphonsById.get(sid);
             if (!s) return "";
+            const url = safeHttpsUrl(s.repo_url);
+            const linkLabel = s.is_self ? "repo source" : "pinned source";
             return `<li><strong>${escapeHtml(s.id)}: ${escapeHtml(s.name)}</strong> (${escapeHtml(
-              s.stack
-            )}) — <a href="${escapeHtml(s.repo_url)}" target="_blank" rel="noopener">source</a></li>`;
+              s.replay_status || "indexed"
+            )}) — <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${linkLabel}</a></li>`;
           })
           .join("")}</ul>`
-      : `<p style="margin:0;color:var(--ink-muted)">No external siphon records linked yet.</p>`;
+      : `<p style="margin:0;color:var(--ink-muted)">No ecosystem sources linked yet.</p>`;
 
     dialogBody.innerHTML = `
       <div>
-        <p class="dialog-section-label">Primary Source Anchor</p>
-        <p style="margin:0;font-family:var(--font-mono);font-size:0.84rem">${escapeHtml(c.location)}</p>
+        <p class="dialog-section-label">Primary Source Anchor (arXiv:2611.34924v1)</p>
+        <p style="margin:0;font-family:var(--font-mono);font-size:0.83rem">${escapeHtml(c.location)}</p>
       </div>
       <div>
         <p class="dialog-section-label">Claim Statement</p>
         <p style="margin:0">${escapeHtml(c.statement)}</p>
       </div>
       <div>
-        <p class="dialog-section-label">4-Axis Verification Scope</p>
+        <p class="dialog-section-label">4-Axis In-Repo Verification Scope</p>
         <div class="ev-dots">
           <span class="ev-pill ${ev.lean_checked ? "on" : ""}">Lean 4: ${ev.lean_checked ? "YES" : "NO"}</span>
           <span class="ev-pill ${ev.symbolic_checked ? "on" : ""}">Symbolic: ${ev.symbolic_checked ? "YES" : "NO"}</span>
@@ -261,35 +360,41 @@
         </div>
       </div>
       <div>
-        <p class="dialog-section-label">Dependency Graph Position</p>
-        <p style="margin:0;font-family:var(--font-mono);font-size:0.84rem">
-          Depends on: <strong>${escapeHtml(deps)}</strong> &nbsp;|&nbsp; Downstream blast radius: <strong>${escapeHtml(downStr)}</strong>
-        </p>
+        <p class="dialog-section-label">Dependency Graph Position (click any ID to jump)</p>
+        <p style="margin:0 0 0.4rem;font-size:0.85rem">Depends on: ${renderClaimJumpChips(deps, "None (root)")}</p>
+        <p style="margin:0 0 0.4rem;font-size:0.85rem">Downstream dependents: ${renderClaimJumpChips(downstream, "None (leaf)")}</p>
+        <p style="margin:0;font-size:0.85rem">Upstream unresolved flags: ${renderClaimJumpChips(upstreamFlags, "None")}</p>
       </div>
       <div>
-        <p class="dialog-section-label">Open Obligations &amp; Findings</p>
-        <ul class="dialog-list">${obligationsHtml}</ul>
+        <p class="dialog-section-label">Open Obligations &amp; Audit Findings</p>
+        ${obligationsHtml}
       </div>
       <div>
-        <p class="dialog-section-label">In-Repo Machine Audits</p>
+        <p class="dialog-section-label">In-Repo Machine Audits (Mirrored &amp; GitHub)</p>
         ${auditsHtml}
       </div>
       <div>
-        <p class="dialog-section-label">Linked Ecosystem Siphon Sources</p>
+        <p class="dialog-section-label">Linked Verification Sources (Siphon)</p>
         ${siphonHtml}
       </div>
     `;
 
-    dialog.showModal();
+    dialogBody.querySelectorAll("[data-jump-claim]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        openClaimDialog(btn.getAttribute("data-jump-claim"));
+        dialogTitle.focus();
+      });
+    });
+
+    dialogBody.scrollTop = 0;
+    if (!dialog.open) dialog.showModal();
   }
 
   document.querySelectorAll("[data-inspect-claim]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      openClaimDialog(btn.getAttribute("data-inspect-claim"));
-    });
+    btn.addEventListener("click", () => openClaimDialog(btn.getAttribute("data-inspect-claim")));
   });
 
-  // 7. Filter chips for Claim Ledger table
+  // 6. Filter chips for Claim Ledger table
   const claimFilterBtns = document.querySelectorAll("[data-claim-filter]");
   const claimRows = document.querySelectorAll(".claims-table tbody tr[data-status]");
   claimFilterBtns.forEach((btn) => {
@@ -310,17 +415,22 @@
     });
   });
 
-  // 8. Filter chips for Task Desk cards
+  // 7. Filter chips for Task Desk cards
   const taskFilterBtns = document.querySelectorAll("[data-task-filter]");
   const taskCards = document.querySelectorAll("[data-task-kind]");
+  const tasksEmpty = document.getElementById("tasks-empty");
   taskFilterBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
       const kind = btn.getAttribute("data-task-filter");
       taskFilterBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      let shown = 0;
       taskCards.forEach((card) => {
         const ck = card.getAttribute("data-task-kind");
-        card.hidden = !(kind === "all" || ck === kind);
+        const visible = kind === "all" || ck === kind;
+        card.hidden = !visible;
+        if (visible) shown += 1;
       });
+      if (tasksEmpty) tasksEmpty.hidden = shown > 0;
     });
   });
 })();

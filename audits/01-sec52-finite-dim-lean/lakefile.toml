@@ -1,6 +1,7 @@
 name = "sec52_audit"
-version = "0.1.0"
+version = "0.2.0"
 defaultTargets = ["Sec52Audit"]
 
 [[lean_lib]]
 name = "Sec52Audit"
+moreLeanArgs = ["-DwarningAsError=true"]

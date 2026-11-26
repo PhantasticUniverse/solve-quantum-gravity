@@ -1,0 +1,5 @@
+/audits/*
+  Content-Type: text/plain; charset=utf-8
+
+/join.txt
+  Content-Type: text/plain; charset=utf-8

@@ -1,0 +1,300 @@
+#!/usr/bin/env python3
+"""
+Audit 02 (Analytical + Deterministic Numerical): Section 5.1 Quantum-Clock Bound in arXiv:2611.34924v1.
+
+Target claim: C06 — Chandrasekaran (arXiv:2611.34924v1), Section 5.1 (pp. 35-38),
+Eq. (5.7), Eq. (5.16), Footnote 18 (p. 37), and Appendix C.2 (pp. 65-67, Eqs. C.11-C.16).
+
+See `PROOF.md` in this directory for the complete analytical derivation (Mehler kernel +
+Hardy's uncertainty principle + exact squeezed-vacuum expectation + asymmetric criterion).
+
+Summary of verified scope:
+  By Appendix C.2 Eq. (C.13)-(C.14), taking Xi_* -> infinity at fixed L gives
+      lim_{L -> inf} lim_{Xi_* -> inf} (1 - <Omega | Psi_L>) = ||(1 - P_M) |Omega>||^2,
+  where M = closure(Dom(Q)) is the closure of the quadratic form domain.
+
+  This audit tests Footnote 18's heuristic method (classical Wigner integral Eq. 5.16 and
+  all-orders hbar^n expansion Eq. C.15e) on three canonical noncommuting 1-mode models
+  ([q, p] = i, hbar = 1):
+    1. Hardy benchmark: U(Xi_*) = exp(min(2*a*q^2, Xi_*)) + exp(min(2*a*p^2, Xi_*))
+       - a < 0.50 (subcrit): Dom(Q) dense, lmin saturates.
+       - a = 0.50 (CRITICAL): Dom(Q) = {0}, lmin diverges slowly (sub-logarithmically, upper-bounded
+         by <0|U(Xi_*)|0> = Theta(sqrt(Xi_*))), R -> 1.
+       - a > 0.50 (SUPERCRIT): Dom(Q) = {0}, lmin diverges exponentially, R -> 1.
+    2. Symmetric two-squeezed-quadratic model:
+       H_1 = (w/2)(e^{2r} q^2 + e^{-2r} p^2), H_2 = (w/2)(e^{-2r} q^2 + e^{2r} p^2), r > 0.
+       Sharp boundary: w_crit(r) = ln(coth r)  <==>  e^w * tanh(r) = 1  <==>  tanh(w/2) * e^{2r} = 1.
+       - w < w_crit(r) (subcrit): Dom(Q) dense; <0|U|0> = 2 e^{w/2} / (cosh r * sqrt(1 - e^{2w} tanh^2 r)).
+       - w = w_crit(r) (CRITICAL): Dom(Q) = {0}, lmin diverges slowly (sub-logarithmically,
+         strictly upper-bounded by <0|U(Xi_*)|0> = Theta(sqrt(Xi_*))).
+       - w > w_crit(r) (SUPERCRIT): Dom(Q) = {0}, exponential growth of lmin -> inf.
+    3. Asymmetric monotone model (0 < H_1 < H_2 strictly, mimicking monotone Xi_y(v_1) <= Xi_y(v_2)):
+       H_1 = (w_1/2)(e^{2r} q^2 + e^{-2r} p^2), H_2 = (w_2/2)(e^{-2r} q^2 + e^{2r} p^2) with w_2/w_1 > e^{4r}.
+       Sharp boundary: e^{4r} * tanh(w_1/2) * tanh(w_2/2) = 1. Because x -> exp(x) is NOT operator
+       monotone, Dom(Q) still collapses to {0} strictly above threshold even when H_2 - H_1 > 0!
+
+  Layer 2 boundary: This refutes the classical-Wigner heuristic proof method of Eq. (5.16)/fn. 18
+  for noncommuting exponentiated quadratics; it does NOT yet settle whether the full multi-mode
+  nonlinear 4D gravitational clock Eq. (4.26) collapses (open task T01).
+"""
+
+from __future__ import annotations
+
+import math
+import numpy as np
+
+
+def build_self_dual_fft_grid(M: int) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Build M-point self-dual FFT grid (hbar = 1) where q_max = p_max = sqrt(pi * M / 2)."""
+    if M <= 0 or M % 2 != 0:
+        raise ValueError(f"M must be a positive even integer, got {M}")
+    X = math.sqrt(math.pi * M / 2.0)
+    dx = 2.0 * X / M
+    q = -X + np.arange(M, dtype=np.float64) * dx
+    p = 2.0 * math.pi * np.fft.fftfreq(M, d=dx)
+    F = np.fft.fft(np.eye(M, dtype=np.complex128), axis=0, norm="ortho")
+    omega = (math.pi ** -0.25) * np.exp(-0.5 * q**2) * math.sqrt(dx)
+    omega = omega / np.linalg.norm(omega)
+    return q, p, F, omega
+
+
+def hardy_svd_spectrum(
+    alpha: float,
+    xi_star: float,
+    L: float,
+    M: int = 384,
+) -> tuple[float, float]:
+    """Compute (lambda_min, <0| U(Xi_*)/(L + U(Xi_*)) |0>) for Hardy benchmark via thin SVD."""
+    if alpha <= 0 or xi_star <= 0 or L <= 0:
+        raise ValueError("alpha, xi_star, and L must be strictly positive")
+    q, p, F, omega = build_self_dual_fft_grid(M)
+    aq = np.diag(np.exp(np.minimum(alpha * q**2, 0.5 * xi_star))).astype(np.complex128)
+    bp = (np.exp(np.minimum(alpha * p**2, 0.5 * xi_star))[:, None]) * F
+    stacked = np.vstack([aq, bp])
+    _, svals, vh = np.linalg.svd(stacked, full_matrices=False)
+    evals = svals**2
+    coeffs = vh @ omega
+    resolvent = float(np.sum((np.abs(coeffs) ** 2) * (evals / (L + evals))))
+    return float(evals.min()), resolvent
+
+
+def classical_wigner_quadrature(
+    u_fn,
+    L: float,
+    n_rad: int = 96,
+    n_ang: int = 96,
+) -> float:
+    """
+    Deterministic 2D polar quadrature for the classical Wigner expectation in |0>:
+        W_|0>(q, p) = (1 / pi) * exp(-(q^2 + p^2)).
+    Setting rho = q^2 + p^2 in [0, inf), theta in [0, 2*pi):
+        <f>_W = (1 / (2*pi)) * int_0^{2*pi} dtheta * int_0^inf e^{-rho} f(sqrt(rho) cos theta, sqrt(rho) sin theta) drho.
+    Uses Gauss-Laguerre in rho (exact for exponential weight) and periodic trapezoid in theta.
+    """
+    if L <= 0:
+        raise ValueError("L must be strictly positive")
+    rho, w_rho = np.polynomial.laguerre.laggauss(n_rad)
+    # Periodic symmetry in theta over [0, 2*pi)
+    theta = np.linspace(0.0, 2.0 * math.pi, n_ang, endpoint=False)
+    sqrt_rho = np.sqrt(rho)[:, None]
+    q = sqrt_rho * np.cos(theta)[None, :]
+    p = sqrt_rho * np.sin(theta)[None, :]
+    u_val = u_fn(q, p)
+    # Stable evaluation of u / (L + u) = 1 / (1 + L/u) without overflow for huge u
+    ratio = np.where(np.isinf(u_val), 1.0, u_val / (L + u_val))
+    ang_avg = np.mean(ratio, axis=1)
+    return float(np.dot(w_rho, ang_avg))
+
+
+def hardy_classical_wigner(alpha: float, L: float) -> float:
+    """Deterministic polar quadrature for <u_cl / (L + u_cl)>_W in Hardy benchmark."""
+    if alpha <= 0:
+        raise ValueError("alpha must be strictly positive")
+    def u_fn(q: np.ndarray, p: np.ndarray) -> np.ndarray:
+        return np.exp(np.minimum(2.0 * alpha * q**2, 700.0)) + np.exp(
+            np.minimum(2.0 * alpha * p**2, 700.0)
+        )
+    return classical_wigner_quadrature(u_fn, L)
+
+
+def slepian_lower_bound(alpha: float, xi_star: float, M: int = 384) -> float:
+    """
+    Rigorous discrete time-bandlimiting operator lower bound:
+        U(Xi_*) >= e^{Xi_*} (2*I - P_R - Q_R) >= e^{Xi_*} (1 - ||P_R Q_R||) I,
+    where R = sqrt(Xi_* / (2 * alpha)).
+    """
+    if alpha <= 0 or xi_star <= 0:
+        raise ValueError("alpha and xi_star must be strictly positive")
+    q, p, F, _ = build_self_dual_fft_grid(M)
+    R = math.sqrt(xi_star / (2.0 * alpha))
+    mask_q = np.abs(q) < R
+    mask_p = np.abs(p) < R
+    if not np.any(mask_q) or not np.any(mask_p):
+        return math.exp(xi_star)
+    sub = F[np.ix_(mask_p, mask_q)]
+    sigma_max = float(np.linalg.svd(sub, compute_uv=False)[0])
+    gap = max(0.0, 1.0 - sigma_max)
+    return math.exp(xi_star) * gap
+
+
+def build_fock_quadratics(N: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """
+    Build EXACT Galerkin-projected (P_N q^2 P_N, P_N p^2 P_N, |0>) in truncated Fock basis of size N.
+    Using exact analytic matrix elements avoids the |N-1> -> |N> boundary defect of truncated q @ q:
+      <n|q^2|n> = <n|p^2|n> = n + 1/2
+      <n|q^2|n+2> = +1/2 * sqrt((n+1)(n+2)),  <n|p^2|n+2> = -1/2 * sqrt((n+1)(n+2)).
+    """
+    if N < 10:
+        raise ValueError(f"Fock dimension N must be >= 10, got {N}")
+    diag = np.arange(N, dtype=np.float64) + 0.5
+    idx = np.arange(N - 2, dtype=np.float64)
+    off2 = 0.5 * np.sqrt((idx + 1.0) * (idx + 2.0))
+    q2 = np.diag(diag) + np.diag(off2, 2) + np.diag(off2, -2)
+    p2 = np.diag(diag) - np.diag(off2, 2) - np.diag(off2, -2)
+    omega = np.zeros(N, dtype=np.float64)
+    omega[0] = 1.0
+    return q2, p2, omega
+
+
+def squeezed_critical_omega(r: float) -> float:
+    """Exact Hardy-Mehler critical coupling w_crit(r) = ln(coth r) for symmetric w_1 = w_2 = w."""
+    if r < 0:
+        raise ValueError("r must be nonnegative")
+    if r == 0.0:
+        return math.inf
+    return math.log(1.0 / math.tanh(r))
+
+
+def asymmetric_threshold_product(w1: float, w2: float, r: float) -> float:
+    """Exact asymmetric Mehler-Hardy threshold indicator: e^{4r} * tanh(w1/2) * tanh(w2/2) (>= 1 collapses)."""
+    if w1 <= 0 or w2 <= 0 or r < 0:
+        raise ValueError("w1, w2 must be > 0 and r >= 0")
+    return math.exp(4.0 * r) * math.tanh(0.5 * w1) * math.tanh(0.5 * w2)
+
+
+def squeezed_exact_vacuum_expectation(w: float, r: float) -> float:
+    """Exact <0| exp(H_1) + exp(H_2) |0> in subcritical regime w < ln(coth r)."""
+    factor = math.exp(w) * math.tanh(r)
+    if factor >= 1.0 - 1e-12:
+        return math.inf
+    return 2.0 * math.exp(0.5 * w) / (math.cosh(r) * math.sqrt(1.0 - factor**2))
+
+
+def squeezed_svd_spectrum(
+    w1: float,
+    w2: float,
+    r: float,
+    xi_star: float,
+    L: float,
+    N: int = 240,
+) -> tuple[float, float, float]:
+    """
+    Compute (lambda_min, <0| U(Xi_*)/(L + U(Xi_*)) |0>, <0| U(Xi_*) |0>) for
+    H_1 = (w1/2)(e^{2r} q^2 + e^{-2r} p^2), H_2 = (w2/2)(e^{-2r} q^2 + e^{2r} p^2) via thin SVD.
+    """
+    if w1 <= 0 or w2 <= 0 or r < 0 or xi_star <= 0 or L <= 0:
+        raise ValueError("Invalid parameter sign")
+    q2, p2, omega = build_fock_quadratics(N)
+    h1_base = 0.5 * (math.exp(2.0 * r) * q2 + math.exp(-2.0 * r) * p2)
+    h2_base = 0.5 * (math.exp(-2.0 * r) * q2 + math.exp(2.0 * r) * p2)
+    e1, v1 = np.linalg.eigh(h1_base)
+    e2, v2 = np.linalg.eigh(h2_base)
+    a1 = (np.exp(np.minimum(0.5 * w1 * e1, 0.5 * xi_star))[:, None]) * v1.T
+    a2 = (np.exp(np.minimum(0.5 * w2 * e2, 0.5 * xi_star))[:, None]) * v2.T
+    _, svals, vh = np.linalg.svd(np.vstack([a1, a2]), full_matrices=False)
+    evals = svals**2
+    coeffs = vh @ omega
+    weights = coeffs**2
+    resolvent = float(np.sum(weights * (evals / (L + evals))))
+    vac_exp = float(np.sum(weights * evals))
+    return float(evals.min()), resolvent, vac_exp
+
+
+def squeezed_classical_wigner(w1: float, w2: float, r: float, L: float) -> float:
+    """Deterministic polar quadrature for classical Wigner expectation <u_cl / (L + u_cl)>_W."""
+    if w1 <= 0 or w2 <= 0 or r < 0:
+        raise ValueError("Invalid parameter sign")
+    def u_fn(q: np.ndarray, p: np.ndarray) -> np.ndarray:
+        h1 = 0.5 * w1 * (math.exp(2.0 * r) * q**2 + math.exp(-2.0 * r) * p**2)
+        h2 = 0.5 * w2 * (math.exp(-2.0 * r) * q**2 + math.exp(2.0 * r) * p**2)
+        return np.exp(np.minimum(h1, 700.0)) + np.exp(np.minimum(h2, 700.0))
+    return classical_wigner_quadrature(u_fn, L)
+
+
+def run_audit() -> None:
+    L = 100.0
+    print("=" * 88)
+    print("AUDIT 02: Noncommuting Clock-Operator Domain Collapse (Sec. 5.1, Eq. 5.16 / fn. 18)")
+    print("=" * 88)
+
+    print("\n[1] Hardy Benchmark: U(Xi*) = exp(min(2*a*q^2, Xi*)) + exp(min(2*a*p^2, Xi*))")
+    print("    Exact boundary: a_crit = 0.50 (4*a^2 = 1.00), L = 100, M = 384, deterministic Wigner quad")
+    print(f"    {'alpha':>6} | {'regime':>9} | {'Wigner(L=100)':>13} | {'R(Xi=8)':>8} | {'R(Xi=16)':>8} | {'R(Xi=24)':>8} | {'lmin(Xi=24)':>11}")
+    print("    " + "-" * 78)
+    for alpha in (0.25, 0.40, 0.50, 0.75, 1.00, 1.50, 2.00):
+        w_cl = hardy_classical_wigner(alpha, L)
+        res = []
+        lmin_last = 0.0
+        for xi in (8.0, 16.0, 24.0):
+            lmin, rval = hardy_svd_spectrum(alpha, xi, L, M=384)
+            res.append(rval)
+            lmin_last = lmin
+        regime = "subcrit" if alpha < 0.50 else ("CRITICAL" if alpha == 0.50 else "SUPERCRIT")
+        print(
+            f"    {alpha:6.2f} | {regime:>9} | {w_cl:13.4f} | {res[0]:8.4f} | {res[1]:8.4f} | {res[2]:8.4f} | {lmin_last:11.2e}"
+        )
+
+    lmin_exact, _ = hardy_svd_spectrum(1.50, 24.0, L, M=384)
+    lmin_slep = slepian_lower_bound(1.50, 24.0, M=384)
+    print(f"\n    Slepian bound check (a=1.50, Xi*=24): lmin={lmin_exact:.3e} >= bound={lmin_slep:.3e} ({lmin_exact >= lmin_slep})")
+
+    print("\n[2] Symmetric Two-Squeezed-Quadratic Model (1-mode noncommuting toy for fn. 18):")
+    print("    H_1 = (w/2)(e^{2r} q^2 + e^{-2r} p^2), H_2 = (w/2)(e^{-2r} q^2 + e^{2r} p^2)")
+    print("    Exact boundary: w_crit(r) = ln(coth r); slow sub-log lmin growth at equality (<= O(sqrt(Xi*))), exponential above.")
+    for r in (0.0, 0.5, 1.0):
+        w_crit = squeezed_critical_omega(r)
+        crit_str = "inf (commuting)" if math.isinf(w_crit) else f"{w_crit:.5f}"
+        N_fock = 240 if r >= 1.0 else 180
+        print(f"\n    --- r = {r:.1f}, w_crit(r) = {crit_str} (L = 100, Galerkin Fock N = {N_fock}) ---")
+        print(f"    {'w':>7} | {'regime':>9} | {'Wigner':>9} | {'R(Xi=10)':>8} | {'R(Xi=20)':>8} | {'R(Xi=30)':>8} | {'lmin(Xi=30)':>11} | {'<0|U|0> exact':>13}")
+        print("    " + "-" * 88)
+        ws = [0.5, 1.0, 2.0, 3.0] if r == 0.0 else [0.5, w_crit, 1.0, 2.0, 3.0]
+        # Avoid duplicate 1.0 if close, sort ascending
+        ws = sorted(set(ws))
+        for w in ws:
+            w_cl = squeezed_classical_wigner(w, w, r, L)
+            res = []
+            lmin_last = 0.0
+            for xi in (10.0, 20.0, 30.0):
+                lmin, rval, _ = squeezed_svd_spectrum(w, w, r, xi, L, N=N_fock)
+                res.append(rval)
+                lmin_last = lmin
+            ex_vac = squeezed_exact_vacuum_expectation(w, r)
+            ex_str = "inf" if math.isinf(ex_vac) else f"{ex_vac:13.4f}"
+            if math.isclose(w, w_crit, abs_tol=1e-9):
+                regime = "CRITICAL"
+            elif w < w_crit:
+                regime = "subcrit"
+            else:
+                regime = "SUPERCRIT"
+            print(
+                f"    {w:7.4f} | {regime:>9} | {w_cl:9.4f} | {res[0]:8.4f} | {res[1]:8.4f} | {res[2]:8.4f} | {lmin_last:11.2e} | {ex_str:>13}"
+            )
+
+    print("\n[3] Asymmetric Monotone Model (strictly ordered 0 < H_1 < H_2, mimicking Xi_y(v_1) <= Xi_y(v_2)):")
+    r_asym, w1_a, w2_a = 0.2, 2.0, 5.0
+    q2, p2, _ = build_fock_quadratics(200)
+    h1_m = 0.5 * w1_a * (math.exp(2.0 * r_asym) * q2 + math.exp(-2.0 * r_asym) * p2)
+    h2_m = 0.5 * w2_a * (math.exp(-2.0 * r_asym) * q2 + math.exp(2.0 * r_asym) * p2)
+    min_diff = float(np.linalg.eigvalsh(h2_m - h1_m).min())
+    prod = asymmetric_threshold_product(w1_a, w2_a, r_asym)
+    l10, r10, _ = squeezed_svd_spectrum(w1_a, w2_a, r_asym, 10.0, L, N=200)
+    l30, r30, _ = squeezed_svd_spectrum(w1_a, w2_a, r_asym, 30.0, L, N=200)
+    w_cl_a = squeezed_classical_wigner(w1_a, w2_a, r_asym, L)
+    print(f"    r={r_asym}, w1={w1_a}, w2={w2_a}: lmin(H_2 - H_1) = {min_diff:+.3f} > 0 (strictly monotone!)")
+    print(f"    e^{{4r}} tanh(w1/2) tanh(w2/2) = {prod:.4f} > 1  |  Wigner(L=100) = {w_cl_a:.4f}")
+    print(f"    Xi*=10 -> lmin={l10:.2e}, R={r10:.4f}  |  Xi*=30 -> lmin={l30:.2e}, R={r30:.4f}")
+
+
+if __name__ == "__main__":
+    run_audit()

@@ -1,80 +1,87 @@
 /-!
-# Audit 01 (Lean 4): Section 5.2 Finite-Dimensionality Proof in arXiv:2611.34924v1
+# Audit 01 (Lean 4): Section 5.2 Finite-Dimensionality Audit for arXiv:2611.34924v1
 
-Target claim: `C07` — Chandrasekaran, *An algebraic quantization of gravity from the null cone*,
+Target claim: `C07` — V. Chandrasekaran, *An algebraic quantization of gravity from the null cone*,
 arXiv:2611.34924v1 (25 Nov 2026), Section 5.2 (pp. 38-44, Eqs. 5.30-5.38) and
 Appendix D.2 (pp. 71-72, Eqs. D.22-D.25).
 
-This standalone Lean 4.36.0 module (zero external dependencies, zero `sorry`, zero custom axioms)
-proves three complementary results:
+## Scope (Layer 1 vs. Layer 2)
+This standalone Lean 4.36.0 module (zero external dependencies, zero `sorry`, `-DwarningAsError=true`,
+standard core axioms `{propext, Classical.choice, Quot.sound}` only) formalizes:
 
-1. **Valid algebraic core (Part I):**
-   - `eq_D25_variance_bound`: exact integer-cleared form of Eq. (D.25) bounding the weighted area
-     variance on any finite union of length-`r` cycles.
-   - `eq_538_cycle_amplitude_nonpositive`: exact form of Eq. (5.38) showing `Z_P[X] <= 0`.
-   - `conditional_finite_dim_if_unconditional_convergence`: if cycle partial sums must converge
-     to a strictly positive uncut amplitude `Z[X] > 0`, contradiction follows.
+1. **Part I — Valid Conditional Core of Eqs. (D.25), (5.32), and (5.38):**
+   - `BasisState` carries an abstract per-state weighted second moment `weightedSqDev` bounded by
+     `w * ds^2` inside the narrow area band `I` and by `W * sMax^2` outside `I`—covering both
+     discrete eigenvalues and continuous area spectra (cf. App. D.2, p. 72).
+   - `eq_D25_variance_bound`: exact integer-cleared form of Eq. (D.25) with positivity witness.
+   - `eq_532_538_chained_nonpositive`: chains `eq_D25_variance_bound` with the squared
+     Cauchy-Schwarz boost bound (Eq. 5.32) and cycle-parameter inequality to derive Eq. (5.38)
+     (`2 * num - delta_eta * T <= 0`).
+   - `conditional_finite_dim_if_unconditional_convergence`: if cycle partial sums `Z_k <= 0`
+     must converge within `eps < Z_uncut` to an uncut amplitude `Z_uncut`, contradiction follows.
 
-2. **One-line collapse under finite closed trace (Part II):**
-   - `one_line_finiteness_from_trace_bound`: if `C_b` is already assumed Hilbert-Schmidt
-     (finite closed-cut normalization `sum w_i <= M`), then Eq. (5.30c)'s lower bound
-     `w_i >= c > 0` forces `|F| * c <= M` in one line—without boosts, gravitons, or cycles.
+2. **Part II — One-Line Collapse Under Finite Closed Trace:**
+   - `one_line_finiteness_from_trace_bound`: if `0 < c <= w_i` (Eq. 5.30c) and the closed-cut
+     normalization obeys `traceWeight L <= M` (i.e., `C_b` is Hilbert-Schmidt), then
+     `L.length <= M / c` immediately—without boosts, gravitons, or cycles.
 
-3. **Explicit infinite-dimensional counterexample to rearrangement invariance (Part III):**
-   - On `BasisIdx := Bool × Nat` (with bounded area `s in {0, 1}`, `C_b = 1` obeying Eq. 5.30c,
-     and bounded self-adjoint observable `O` with `||O|| = 1`, `delta_eta = 2`, `X = 2O - 1`):
-     * `paired_exhaustion_covers_all` & `paired_exhaustion_exact_positive`: the natural paired
-       exhaustion `F_N` covers the entire infinite basis and has `Z_X(F_N) = +2N -> +infinity`.
-     * `cycle5_covers_all`, `cycle5_disjoint`, & `cycle5_union_negative`: Chandrasekaran's
-       exact length-5 cycle partition covers the **same** infinite basis disjointly, yet every
-       nonempty finite union `G` of `N` cycles obeys `Z_X(G) <= -N < 0` (diverging to `-infinity`).
+3. **Part III — Formalized Doubled-Space Operator Counterexample on `Bool × Nat`:**
+   - Basis: `BasisIdx := Bool × Nat`, with area `s(false, n) = 0` and `s(true, n) = 1`.
+   - Weights: choosing `s_b = 3/2, sigma_s = 1` in Eq. (5.25) gives `C_b^dagger C_b = e^{-s} f_b(s) = e^{-9/8} * 1`
+     on `s in {0, 1}` with `m_{b,D} = f_b(0) = e^{-9/8}`, satisfying EVERY inequality of Eq. (5.30c):
+     `e^{-s_*} m_{b,D} * 1 <= m_{b,D} * tilde_rho_D <= C_b^dagger C_b <= e^{-s} * 1 <= 1`
+     (setting `s_* = 3/2` also satisfies `s_b <= s_*` while preserving all bounds).
+     We factor out the common positive scalar `e^{-9/8} > 0`.
+   - Operator on doubled space `H ⊗ H*`: we explicitly define the matrix-element kernel
+     `obsKernel(x, y) := -swapKernel(x, y)` for `O = -(S ⊗ S*)` (`||O|| = 1`), boost eigenvalue
+     `boostSign(x) = (-1)^{s(x)}` for `U_eta = 1 ⊗ e^{i pi s*}` (`eta = 2 pi^2`), boosted kernel
+     `boostedObsKernel`, difference `deltaEtaKernel = boostedObsKernel - obsKernel`, and
+     `xKernel = deltaEtaKernel - 1` (`delta_eta = 2`).
+   - We PROVE `deltaEtaKernel_eq_two_swap` and `cutAmplitude_eq_formula` showing that for EVERY
+     duplicate-free basis subset `F` (`F.Nodup`), the exact unnormalized doubled-space matrix
+     element `<Psi_tilde_F | X | Psi_tilde_F> := sum_{x in F} sum_{y in F} xKernel x y` equals
+     `4 * pairCount F - F.length` (using the unnormalized vector `|Psi_tilde_F> = sum_{x in F} |x> ⊗ |x*>`,
+     distinct from Chandrasekaran's normalized `|Psi_P>` in Eq. D.22).
+   - We prove `Nodup` and cofinality (`∀ x, ∃ N, x ∈ ...`) for **THREE** exhaustions of the same
+     infinite basis `Bool × Nat`:
+     1. `pairedExhaustion N`: `cutAmplitude = +2N -> +infinity`.
+     2. `constPosExhaustion N`: `cutAmplitude = +2` (EXACT finite positive constant for all `N >= 1`).
+     3. `cycleR m` for ANY `m >= 4` (cycle length `r = m + 1 >= 5`, including `r = 40` where
+        Eq. 5.32's exact-variance bound `2*pi / sqrt(40) < 1 = delta_eta / 2` holds, and `r >= 331`
+        / `r >= 1227` where even Eq. D.25's looser upper bound drops below `1` for `s_* = 1` / `3/2`):
+        for every duplicate-free `ks`, `cutAmplitude (ks.flatMap (cycleR m)) <= -((m - 3) * ks.length)`.
 
-Conclusion: Eq. (4.29)'s vector-overlap Cauchy-Schwarz convergence does NOT justify
-rearrangement-independent convergence of the closed-cut trace `Z_P[X]` in Eq. (5.38).
+   **Layer 2 boundary:** This refutes the abstract deduction on p. 43 from Eq. (4.29) + Eqs. (5.30c)-(5.38)
+   without a separate closed-trace convergence proof; it does NOT resolve whether the physical 4D
+   gravitational causal diamond has finite dimension via some other route.
 -/
 
 namespace Sec52Audit
 
-/-! ## Part I: Valid Core of Eqs. (D.25) and (5.38) -/
+/-! ## Part I: Valid Conditional Core of Eqs. (D.25), (5.32), and (5.38) -/
 
-/-- A basis state carrying an area eigenvalue `s` and an unnormalized trace weight `w`
-    (scaled by a common positive integer `W` so `c <= w <= W` represents `e^{-s_*} m_{b,D} <= w_i <= 1`). -/
 structure BasisState where
-  area : Nat
   weight : Nat
+  inBand : Bool
+  weightedSqDev : Nat
 deriving Repr, DecidableEq
 
-/-- Total unnormalized trace weight `Tr(P C_b^dagger C_b)` (scaled by `W`). -/
 def traceWeight : List BasisState → Nat
   | [] => 0
   | st :: rest => st.weight + traceWeight rest
 
-/-- Squared distance `(a - b)^2` on `Nat`. -/
-def sqDiff (a b : Nat) : Nat :=
-  if a ≥ b then (a - b) * (a - b) else (b - a) * (b - a)
-
-/-- Unnormalized weighted second moment `Tr(P C_b^dagger C_b (s - s0)^2)` (scaled by `W`). -/
-def weightedSqDev (s0 : Nat) : List BasisState → Nat
+def totalWeightedSqDev : List BasisState → Nat
   | [] => 0
-  | st :: rest => st.weight * sqDiff st.area s0 + weightedSqDev s0 rest
+  | st :: rest => st.weightedSqDev + totalWeightedSqDev rest
 
-/-- Indicator predicate for lying inside the narrow area interval `[s0 - ds, s0 + ds]`. -/
-def inBand (s0 ds s : Nat) : Bool :=
-  decide (sqDiff s s0 ≤ ds * ds)
-
-/-- Count of basis states lying outside the narrow area interval `I`. -/
-def outCount (s0 ds : Nat) : List BasisState → Nat
+def outCount : List BasisState → Nat
   | [] => 0
-  | st :: rest => (if inBand s0 ds st.area then 0 else 1) + outCount s0 ds rest
+  | st :: rest => (if st.inBand then 0 else 1) + outCount rest
 
-theorem sqDiff_le_max_sq {a b sMax : Nat} (ha : a ≤ sMax) (hb : b ≤ sMax) :
-    sqDiff a b ≤ sMax * sMax := by
-  unfold sqDiff
-  split
-  · have h1 : a - b ≤ sMax := by omega
-    exact Nat.mul_le_mul h1 h1
-  · have h1 : b - a ≤ sMax := by omega
-    exact Nat.mul_le_mul h1 h1
+theorem length_pos_of_nonempty {α : Type} {L : List α} (hne : L ≠ []) : 0 < L.length := by
+  cases L with
+  | nil => exact absurd rfl hne
+  | cons _ _ => simp
 
 theorem traceWeight_ge_lower {c : Nat} :
     ∀ (L : List BasisState), (∀ st ∈ L, c ≤ st.weight) → L.length * c ≤ traceWeight L
@@ -86,69 +93,73 @@ theorem traceWeight_ge_lower {c : Nat} :
     simp only [List.length_cons, traceWeight, Nat.succ_mul]
     omega
 
-/-- Exact unnormalized variance splitting: states inside the band contribute at most
-    `w_i * ds^2`, while states outside contribute at most `W * sMax^2`. -/
-theorem weightedSqDev_le_split {s0 ds sMax W : Nat} (hs0 : s0 ≤ sMax) :
+theorem traceWeight_pos {c : Nat} (hc : 0 < c) {L : List BasisState} (hne : L ≠ [])
+    (hlower : ∀ st ∈ L, c ≤ st.weight) : 0 < traceWeight L := by
+  have hge := traceWeight_ge_lower L hlower
+  have hlen : 0 < L.length := length_pos_of_nonempty hne
+  have hprod : 0 < L.length * c := Nat.mul_pos hlen hc
+  omega
+
+theorem totalWeightedSqDev_le_split {ds sMax W : Nat} :
     ∀ (L : List BasisState),
-      (∀ st ∈ L, st.area ≤ sMax ∧ st.weight ≤ W) →
-      weightedSqDev s0 L ≤ traceWeight L * (ds * ds) + outCount s0 ds L * (W * (sMax * sMax))
-  | [], _ => by simp [weightedSqDev, traceWeight, outCount]
+      (∀ st ∈ L,
+        (st.inBand = true → st.weightedSqDev ≤ st.weight * (ds * ds)) ∧
+        (st.inBand = false → st.weightedSqDev ≤ W * (sMax * sMax))) →
+      totalWeightedSqDev L ≤ traceWeight L * (ds * ds) + outCount L * (W * (sMax * sMax))
+  | [], _ => by simp [totalWeightedSqDev, traceWeight, outCount]
   | st :: rest, h => by
     have hst := h st (by simp)
-    have ih := weightedSqDev_le_split (ds := ds) hs0 rest (fun x hx => h x (by simp [hx]))
-    simp only [weightedSqDev, traceWeight, outCount]
-    cases hband : inBand s0 ds st.area with
+    have ih := totalWeightedSqDev_le_split (ds := ds) (sMax := sMax) (W := W) rest
+      (fun x hx => h x (by simp [hx]))
+    simp only [totalWeightedSqDev, traceWeight, outCount]
+    cases hb : st.inBand with
     | true =>
-      have hsq : sqDiff st.area s0 ≤ ds * ds := by
-        simpa [inBand] using hband
-      have hterm : st.weight * sqDiff st.area s0 ≤ st.weight * (ds * ds) :=
-        Nat.mul_le_mul_left st.weight hsq
+      have hterm := hst.1 hb
       simp only [↓reduceIte, Nat.zero_add, Nat.add_mul]
       omega
     | false =>
-      have hsq : sqDiff st.area s0 ≤ sMax * sMax := sqDiff_le_max_sq hst.1 hs0
-      have hterm : st.weight * sqDiff st.area s0 ≤ W * (sMax * sMax) :=
-        Nat.mul_le_mul hst.2 hsq
+      have hterm := hst.2 hb
       simp only [Bool.false_eq_true, ↓reduceIte, Nat.add_mul, Nat.one_mul]
       omega
 
-/-- **Theorem 1 (Eq. D.25, exact cleared-denominator form):**
-    If every basis state has `0 <= s_i <= sMax` and `c <= w_i <= W`, and at most a `1/r`
-    fraction of states lie outside the narrow band `[s0 - ds, s0 + ds]` (`r * outCount <= |L|`),
-    then:
-      `r * c * weightedSqDev(s0, L) <= traceWeight(L) * (r * c * ds^2 + W * sMax^2)`.
-    Dividing by `r * c * traceWeight(L)` gives Eq. (D.25):
-      `Tr[rho_P (s - s0)^2] <= ds^2 + sMax^2 / (r * (c / W))`. -/
+/-- **Theorem 1 (Eq. D.25, exact cleared-denominator form for discrete or continuous spectrum):** -/
 theorem eq_D25_variance_bound
-    {s0 ds sMax c W r : Nat}
-    (hs0 : s0 ≤ sMax)
-    (L : List BasisState)
-    (hbounds : ∀ st ∈ L, st.area ≤ sMax ∧ c ≤ st.weight ∧ st.weight ≤ W)
-    (hcycle : r * outCount s0 ds L ≤ L.length) :
-    r * c * weightedSqDev s0 L ≤
+    {ds sMax c W r : Nat}
+    (hc : 0 < c) (hr : 0 < r)
+    (L : List BasisState) (hne : L ≠ [])
+    (hbounds : ∀ st ∈ L,
+      c ≤ st.weight ∧ st.weight ≤ W ∧
+      (st.inBand = true → st.weightedSqDev ≤ st.weight * (ds * ds)) ∧
+      (st.inBand = false → st.weightedSqDev ≤ W * (sMax * sMax)))
+    (hcycle : r * outCount L ≤ L.length) :
+    0 < r * c * traceWeight L ∧
+    r * c * totalWeightedSqDev L ≤
       traceWeight L * (r * c * (ds * ds) + W * (sMax * sMax)) := by
-  have hsplit := weightedSqDev_le_split (ds := ds) (W := W) hs0 L
-    (fun st hst => ⟨(hbounds st hst).1, (hbounds st hst).2.2⟩)
+  have htr_pos : 0 < traceWeight L :=
+    traceWeight_pos hc hne (fun st hst => (hbounds st hst).1)
+  have hdenom_pos : 0 < r * c * traceWeight L :=
+    Nat.mul_pos (Nat.mul_pos hr hc) htr_pos
+  have hsplit := totalWeightedSqDev_le_split (ds := ds) (sMax := sMax) (W := W) L
+    (fun st hst => ⟨(hbounds st hst).2.2.1, (hbounds st hst).2.2.2⟩)
   have htr : L.length * c ≤ traceWeight L :=
-    traceWeight_ge_lower L (fun st hst => (hbounds st hst).2.1)
-  have hout_le_tr : r * c * outCount s0 ds L ≤ traceWeight L := by
+    traceWeight_ge_lower L (fun st hst => (hbounds st hst).1)
+  have hout_le_tr : r * c * outCount L ≤ traceWeight L := by
     calc
-      r * c * outCount s0 ds L
-          = (r * outCount s0 ds L) * c := by
-            rw [Nat.mul_right_comm]
+      r * c * outCount L = (r * outCount L) * c := by rw [Nat.mul_right_comm]
       _ ≤ L.length * c := Nat.mul_le_mul_right c hcycle
       _ ≤ traceWeight L := htr
+  refine ⟨hdenom_pos, ?_⟩
   calc
-    r * c * weightedSqDev s0 L
-        ≤ r * c * (traceWeight L * (ds * ds) + outCount s0 ds L * (W * (sMax * sMax))) :=
+    r * c * totalWeightedSqDev L
+        ≤ r * c * (traceWeight L * (ds * ds) + outCount L * (W * (sMax * sMax))) :=
           Nat.mul_le_mul_left (r * c) hsplit
     _ = traceWeight L * (r * c * (ds * ds)) +
-        (r * c * outCount s0 ds L) * (W * (sMax * sMax)) := by
+        (r * c * outCount L) * (W * (sMax * sMax)) := by
           rw [Nat.mul_add]
           have h1 : r * c * (traceWeight L * (ds * ds)) = traceWeight L * (r * c * (ds * ds)) := by
             rw [← Nat.mul_assoc, Nat.mul_comm (r * c) (traceWeight L), Nat.mul_assoc]
-          have h2 : r * c * (outCount s0 ds L * (W * (sMax * sMax))) =
-              (r * c * outCount s0 ds L) * (W * (sMax * sMax)) := by
+          have h2 : r * c * (outCount L * (W * (sMax * sMax))) =
+              (r * c * outCount L) * (W * (sMax * sMax)) := by
             rw [← Nat.mul_assoc]
           rw [h1, h2]
     _ ≤ traceWeight L * (r * c * (ds * ds)) +
@@ -157,63 +168,337 @@ theorem eq_D25_variance_bound
     _ = traceWeight L * (r * c * (ds * ds) + W * (sMax * sMax)) := by
           rw [← Nat.mul_add]
 
-/-- **Theorem 2 (Eq. 5.38):**
-    If `2 * num <= delta_eta * T` (i.e. `<Delta_eta O>_P <= delta_eta / 2`),
-    then the cut amplitude `Z_P[X] = 2 * num - delta_eta * T` is nonpositive. -/
-theorem eq_538_cycle_amplitude_nonpositive
-    (num delta_eta T : Int)
-    (hbound : 2 * num ≤ delta_eta * T) :
-    2 * num - delta_eta * T ≤ 0 := by
+theorem nat_le_of_sq_le_sq {a b : Nat} (h : a * a ≤ b * b) : a ≤ b := by
+  by_cases hab : a ≤ b
+  · exact hab
+  · have hlt : b < a := Nat.lt_of_not_ge hab
+    have hsq : b * b < a * a := Nat.mul_lt_mul_of_lt_of_lt hlt hlt
+    omega
+
+/-- **Theorem 2 (Chained Eqs. D.25 + 5.32 => Eq. 5.38):**
+    Let `T = traceWeight L = Tr(P C_b^dagger C_b)`,
+    `V = totalWeightedSqDev L = Tr[P C_b^dagger C_b P (s - s_0)^2]`,
+    `num = T * |<Delta_eta O>_P| = |Z_P[Delta_eta O]|`, and `C_eta = (|eta| / pi) * ||O||`.
+    Chains `eq_D25_variance_bound` with the exact squared Eq. (5.32) boost inequality
+    `num^2 <= C_eta^2 * T * V` and Chandrasekaran's cycle-parameter condition (App. D.2, p. 72:
+    `C_eta * sqrt(B / (r * c)) <= delta_eta / 2`, cleared as `4 * C_eta^2 * B <= r * c * delta_eta^2`)
+    to derive Eq. (5.38) (`2 * num - delta_eta * traceWeight L <= 0`). -/
+theorem eq_532_538_chained_nonpositive
+    {ds sMax c W r C_eta delta_eta num : Nat}
+    (hc : 0 < c) (hr : 0 < r)
+    (L : List BasisState) (hne : L ≠ [])
+    (hbounds : ∀ st ∈ L,
+      c ≤ st.weight ∧ st.weight ≤ W ∧
+      (st.inBand = true → st.weightedSqDev ≤ st.weight * (ds * ds)) ∧
+      (st.inBand = false → st.weightedSqDev ≤ W * (sMax * sMax)))
+    (hcycle : r * outCount L ≤ L.length)
+    (hboost : num * num ≤ (C_eta * C_eta) * traceWeight L * totalWeightedSqDev L)
+    (hparam : 4 * (C_eta * C_eta) * (r * c * (ds * ds) + W * (sMax * sMax)) ≤ r * c * (delta_eta * delta_eta)) :
+    (2 * (num : Int)) - (delta_eta : Int) * (traceWeight L : Int) ≤ 0 := by
+  have hD25 := (eq_D25_variance_bound hc hr L hne hbounds hcycle).2
+  let T := traceWeight L
+  let V := totalWeightedSqDev L
+  let B := r * c * (ds * ds) + W * (sMax * sMax)
+  have hrc_pos : 0 < r * c := Nat.mul_pos hr hc
+  have hfour_num : (2 * num) * (2 * num) = 4 * (num * num) := by
+    calc
+      (2 * num) * (2 * num) = 2 * (num * (2 * num)) := Nat.mul_assoc _ _ _
+      _ = 2 * ((2 * num) * num) := by rw [Nat.mul_comm num (2 * num)]
+      _ = 2 * (2 * (num * num)) := by rw [Nat.mul_assoc 2 num num]
+      _ = (2 * 2) * (num * num) := (Nat.mul_assoc 2 2 (num * num)).symm
+      _ = 4 * (num * num) := rfl
+  have hsq_rc : r * c * ((2 * num) * (2 * num)) ≤ r * c * ((delta_eta * T) * (delta_eta * T)) := by
+    rw [hfour_num]
+    calc
+      r * c * (4 * (num * num))
+          ≤ r * c * (4 * ((C_eta * C_eta) * T * V)) :=
+            Nat.mul_le_mul_left (r * c) (Nat.mul_le_mul_left 4 hboost)
+      _ = (4 * (C_eta * C_eta) * T) * (r * c * V) := by
+            calc
+              r * c * (4 * ((C_eta * C_eta) * T * V))
+                  = (4 * ((C_eta * C_eta) * T * V)) * (r * c) := Nat.mul_comm _ _
+              _ = ((4 * ((C_eta * C_eta) * T)) * V) * (r * c) := by
+                    rw [← Nat.mul_assoc 4 ((C_eta * C_eta) * T) V]
+              _ = (4 * (C_eta * C_eta) * T) * (V * (r * c)) := by
+                    rw [Nat.mul_assoc, ← Nat.mul_assoc 4 (C_eta * C_eta) T]
+              _ = (4 * (C_eta * C_eta) * T) * (r * c * V) := by
+                    rw [Nat.mul_comm V (r * c)]
+      _ ≤ (4 * (C_eta * C_eta) * T) * (T * B) := Nat.mul_le_mul_left _ hD25
+      _ = (4 * (C_eta * C_eta) * B) * (T * T) := by
+            have e1 : 4 * (C_eta * C_eta) * T * (T * B) = 4 * (C_eta * C_eta) * (T * (T * B)) := by
+              rw [Nat.mul_assoc]
+            have e2 : T * (T * B) = B * (T * T) := by
+              rw [← Nat.mul_assoc, Nat.mul_comm (T * T) B]
+            rw [e1, e2, ← Nat.mul_assoc]
+      _ ≤ (r * c * (delta_eta * delta_eta)) * (T * T) := Nat.mul_le_mul_right (T * T) hparam
+      _ = r * c * ((delta_eta * T) * (delta_eta * T)) := by
+            have e3 : (delta_eta * delta_eta) * (T * T) = (delta_eta * T) * (delta_eta * T) := by
+              calc
+                (delta_eta * delta_eta) * (T * T)
+                    = delta_eta * (delta_eta * (T * T)) := Nat.mul_assoc _ _ _
+                _ = delta_eta * ((delta_eta * T) * T) := by rw [← Nat.mul_assoc delta_eta T T]
+                _ = delta_eta * (T * (delta_eta * T)) := by rw [Nat.mul_comm (delta_eta * T) T]
+                _ = (delta_eta * T) * (delta_eta * T) := (Nat.mul_assoc delta_eta T (delta_eta * T)).symm
+            rw [Nat.mul_assoc (r * c), e3]
+  have hsq : (2 * num) * (2 * num) ≤ (delta_eta * T) * (delta_eta * T) :=
+    Nat.le_of_mul_le_mul_left hsq_rc hrc_pos
+  have hlin : 2 * num ≤ delta_eta * T := nat_le_of_sq_le_sq hsq
+  have hlin_int : (2 * (num : Int)) ≤ (delta_eta : Int) * (traceWeight L : Int) := by
+    have h1 : ((2 * num : Nat) : Int) ≤ ((delta_eta * traceWeight L : Nat) : Int) :=
+      Int.ofNat_le.mpr hlin
+    simpa [Int.natCast_mul] using h1
   omega
 
 /-- **Theorem 3 (Conditional finiteness theorem of Sec. 5.2):**
     A sequence of nonpositive cycle partial sums `Z_k <= 0` cannot converge within
-    tolerance `0 <= eps < Z_uncut` to a strictly positive uncut amplitude `Z_uncut > 0`. -/
+    tolerance `eps < Z_uncut` to an uncut amplitude `Z_uncut`. -/
 theorem conditional_finite_dim_if_unconditional_convergence
     (Z : Nat → Int) (Z_uncut eps : Int)
     (hnonpos : ∀ k, Z k ≤ 0)
-    (hpos : 0 < Z_uncut)
     (heps : eps < Z_uncut)
     (hconv : ∃ N, ∀ k ≥ N, Z_uncut - Z k ≤ eps) :
     False := by
   rcases hconv with ⟨N, hN⟩
   have h1 := hN N (Nat.le_refl N)
   have h2 := hnonpos N
-  have _ : 0 < Z_uncut := hpos
   omega
 
 /-! ## Part II: One-Line Collapse If Finite Closed Trace Is Assumed -/
 
-/-- **Theorem 4 (One-line finiteness from Hilbert-Schmidt / finite closed trace):**
-    If every basis state obeys Eq. (5.30c) (`w_i >= c > 0`) AND the closed-cut trace
-    normalization is bounded above by `M` (`traceWeight L <= M`), then `|L| * c <= M`
-    immediately—without graviton insertions, corner boosts, or cycle permutations. -/
+/-- **Theorem 4 (One-line finiteness from Hilbert-Schmidt / finite closed trace):** -/
 theorem one_line_finiteness_from_trace_bound
-    {c M : Nat} (L : List BasisState)
+    {c M : Nat} (hc : 0 < c) (L : List BasisState)
     (hlower : ∀ st ∈ L, c ≤ st.weight)
     (hfinite_trace : traceWeight L ≤ M) :
-    L.length * c ≤ M := by
-  exact Nat.le_trans (traceWeight_ge_lower L hlower) hfinite_trace
+    L.length ≤ M / c := by
+  have hmul : L.length * c ≤ M := Nat.le_trans (traceWeight_ge_lower L hlower) hfinite_trace
+  exact (Nat.le_div_iff_mul_le hc).mpr hmul
 
-/-! ## Part III: Explicit Infinite-Dimensional Rearrangement Counterexample -/
+/-! ## Part III: Formalized Doubled-Space Operator Counterexample on `Bool × Nat` -/
 
-/-- Basis index for `H = l^2(N) ⊕ l^2(N)`:
-    `(false, n)` has area eigenvalue `s = 0` (inside narrow band `I = {0}`),
-    `(true, n)` has area eigenvalue `s = 1` (outside `I`). -/
 abbrev BasisIdx := Bool × Nat
 
-/-- Number of complete `(false, n), (true, n)` channels present in a finite basis subset `F`.
-    For the bounded self-adjoint swap operator `O` (`||O|| = 1`) and boost `U_eta = 1 ⊗ e^{i pi s*}`,
-    we have `Delta_eta O = 2 O`, and `<Psi_F | Delta_eta O | Psi_F> = 4 * pairCount F`. -/
+def swapKernel (x y : BasisIdx) : Int :=
+  if x.2 == y.2 && x.1 != y.1 then 1 else 0
+
+def obsKernel (x y : BasisIdx) : Int :=
+  -swapKernel x y
+
+def boostSign (x : BasisIdx) : Int :=
+  if x.1 then -1 else 1
+
+def boostedObsKernel (x y : BasisIdx) : Int :=
+  boostSign x * obsKernel x y * boostSign y
+
+def deltaEtaKernel (x y : BasisIdx) : Int :=
+  boostedObsKernel x y - obsKernel x y
+
+theorem deltaEtaKernel_eq_two_swap (x y : BasisIdx) :
+    deltaEtaKernel x y = 2 * swapKernel x y := by
+  rcases x with ⟨bx, nx⟩
+  rcases y with ⟨by_, ny⟩
+  unfold deltaEtaKernel boostedObsKernel obsKernel boostSign swapKernel
+  cases bx <;> cases by_ <;> by_cases h : nx = ny <;> simp [h]
+
+def xKernel (x y : BasisIdx) : Int :=
+  deltaEtaKernel x y - (if x == y then 1 else 0)
+
+def sumInt {α : Type} (f : α → Int) : List α → Int
+  | [] => 0
+  | a :: as => f a + sumInt f as
+
+theorem sumInt_ite_eq {α : Type} [DecidableEq α] [BEq α] [LawfulBEq α] (x : α) :
+    ∀ (L : List α), L.Nodup → sumInt (fun y => if x == y then (1 : Int) else 0) L = if x ∈ L then 1 else 0
+  | [], _ => by simp [sumInt]
+  | a :: as, hnd => by
+    rw [List.nodup_cons] at hnd
+    have ih := sumInt_ite_eq x as hnd.2
+    simp only [sumInt, List.mem_cons]
+    by_cases hxa : x = a
+    · subst hxa
+      have hnot : x ∉ as := hnd.1
+      rw [ih]
+      simp [hnot]
+    · have hbeq : (x == a) = false := beq_false_of_ne hxa
+      rw [hbeq, ih]
+      simp [hxa]
+
+/-- Exact unnormalized doubled-space cut amplitude `<Psi_tilde_F | X | Psi_tilde_F>`
+    (with common positive factor `e^{-9/8}` factored out), computed directly as the double sum
+    `sum_{x in F} sum_{y in F} <x, x* | X | y, y*>`. -/
+def cutAmplitude (F : List BasisIdx) : Int :=
+  sumInt (fun x => sumInt (fun y => xKernel x y) F) F
+
+def partner (x : BasisIdx) : BasisIdx := (!x.1, x.2)
+
+theorem swapKernel_eq_ite_partner (x y : BasisIdx) :
+    swapKernel x y = if partner x == y then 1 else 0 := by
+  rcases x with ⟨bx, nx⟩
+  rcases y with ⟨by_, ny⟩
+  unfold swapKernel partner
+  cases bx <;> cases by_ <;> by_cases h : nx = ny <;> simp [h]
+
+theorem sumInt_swap_row (x : BasisIdx) (F : List BasisIdx) (hnd : F.Nodup) :
+    sumInt (fun y => swapKernel x y) F = if partner x ∈ F then 1 else 0 := by
+  have heq : (fun y => swapKernel x y) = (fun y => if partner x == y then (1 : Int) else 0) :=
+    funext (swapKernel_eq_ite_partner x)
+  rw [heq, sumInt_ite_eq (partner x) F hnd]
+
 def pairCount (F : List BasisIdx) : Nat :=
   (F.filter (fun x => x.1 == true && F.contains (false, x.2))).length
 
-/-- Exact unnormalized cut amplitude `Z_F[X] = <Psi_F | (Delta_eta O - (delta_eta / 2) * 1) | Psi_F>`
-    with `delta_eta = 2`, `C_b = 1` (so `Tr(P C_b^dagger C_b) = |F|`). -/
-def Z_X (F : List BasisIdx) : Int :=
-  4 * (pairCount F : Int) - (F.length : Int)
+def lowPairCount (F : List BasisIdx) : Nat :=
+  (F.filter (fun x => x.1 == false && F.contains (true, x.2))).length
 
-/-- Count of `s = 1` (`fst = true`) elements in `F`. -/
+theorem sumInt_partner_split (F : List BasisIdx) :
+    ∀ (L : List BasisIdx),
+      sumInt (fun x => if partner x ∈ F then (1 : Int) else 0) L =
+      ((L.filter (fun x => x.1 == true && F.contains (false, x.2))).length : Int) +
+      ((L.filter (fun x => x.1 == false && F.contains (true, x.2))).length : Int)
+  | [] => by simp [sumInt]
+  | a :: as => by
+    have ih := sumInt_partner_split F as
+    rcases a with ⟨ba, na⟩
+    cases ba with
+    | true =>
+      have hp : partner (true, na) = (false, na) := rfl
+      by_cases hmem : (false, na) ∈ F
+      · simp [sumInt, hp, hmem, ih]; omega
+      · simp [sumInt, hp, hmem, ih]
+    | false =>
+      have hp : partner (false, na) = (true, na) := rfl
+      by_cases hmem : (true, na) ∈ F
+      · simp [sumInt, hp, hmem, ih]; omega
+      · simp [sumInt, hp, hmem, ih]
+
+theorem nodup_length_le_of_subset {α : Type} [DecidableEq α] :
+    ∀ (X Y : List α), X.Nodup → (∀ x ∈ X, x ∈ Y) → X.length ≤ Y.length
+  | [], _, _, _ => by simp
+  | u :: us, Y, hX, hXY => by
+    rw [List.nodup_cons] at hX
+    have huY : u ∈ Y := hXY u (by simp)
+    have hYpos : 0 < Y.length := length_pos_of_nonempty (by intro h; subst h; simp at huY)
+    have hYlen := List.length_erase_of_mem huY
+    have hrest : us.length ≤ (Y.erase u).length := by
+      apply nodup_length_le_of_subset us (Y.erase u) hX.2
+      intro z hz
+      have hzu : z ≠ u := fun h => hX.1 (h ▸ hz)
+      exact (List.mem_erase_of_ne hzu).mpr (hXY z (by simp [hz]))
+    simp only [List.length_cons]
+    omega
+
+theorem list_length_eq_of_nodup_equiv {α : Type} [DecidableEq α] (A B : List α)
+    (hA : A.Nodup) (hB : B.Nodup) (heq : ∀ x, x ∈ A ↔ x ∈ B) : A.length = B.length := by
+  have h1 := nodup_length_le_of_subset A B hA (fun x hx => (heq x).mp hx)
+  have h2 := nodup_length_le_of_subset B A hB (fun x hx => (heq x).mpr hx)
+  omega
+
+theorem nodup_map_of_inj {α β : Type} {f : α → β} (hinj : ∀ a b, f a = f b → a = b) :
+    ∀ {L : List α}, L.Nodup → (L.map f).Nodup
+  | [], _ => by simp
+  | a :: as, hnd => by
+    rw [List.nodup_cons] at hnd
+    simp only [List.map_cons, List.nodup_cons]
+    refine ⟨?_, nodup_map_of_inj hinj hnd.2⟩
+    intro hmem
+    simp only [List.mem_map] at hmem
+    rcases hmem with ⟨b, hb, hfb⟩
+    have hab : b = a := hinj b a hfb
+    subst hab
+    exact hnd.1 hb
+
+theorem nodup_map_of_inj_on {α β : Type} {f : α → β} :
+    ∀ {L : List α}, L.Nodup → (∀ a ∈ L, ∀ b ∈ L, f a = f b → a = b) → (L.map f).Nodup
+  | [], _, _ => by simp
+  | a :: as, hnd, hinj => by
+    rw [List.nodup_cons] at hnd
+    simp only [List.map_cons, List.nodup_cons]
+    refine ⟨?_, nodup_map_of_inj_on hnd.2 (fun x hx y hy => hinj x (by simp [hx]) y (by simp [hy]))⟩
+    intro hmem
+    simp only [List.mem_map] at hmem
+    rcases hmem with ⟨b, hb, hfb⟩
+    have hab : b = a := hinj b (by simp [hb]) a (by simp) hfb
+    subst hab
+    exact hnd.1 hb
+
+theorem lowPairCount_eq_pairCount (F : List BasisIdx) (hnd : F.Nodup) :
+    lowPairCount F = pairCount F := by
+  unfold lowPairCount pairCount
+  let A := (F.filter (fun x => x.1 == false && F.contains (true, x.2))).map Prod.snd
+  let B := (F.filter (fun x => x.1 == true && F.contains (false, x.2))).map Prod.snd
+  have hlenA : A.length = (F.filter (fun x => x.1 == false && F.contains (true, x.2))).length := by
+    simp [A]
+  have hlenB : B.length = (F.filter (fun x => x.1 == true && F.contains (false, x.2))).length := by
+    simp [B]
+  rw [← hlenA, ← hlenB]
+  apply list_length_eq_of_nodup_equiv A B
+  · apply nodup_map_of_inj_on (hnd.filter _)
+    intro x hx y hy hxy
+    simp only [List.mem_filter, Bool.and_eq_true, beq_iff_eq] at hx hy
+    rcases x with ⟨bx, nx⟩
+    rcases y with ⟨by_, ny⟩
+    simp only at hxy hx hy
+    subst hxy
+    rw [hx.2.1, hy.2.1]
+  · apply nodup_map_of_inj_on (hnd.filter _)
+    intro x hx y hy hxy
+    simp only [List.mem_filter, Bool.and_eq_true, beq_iff_eq] at hx hy
+    rcases x with ⟨bx, nx⟩
+    rcases y with ⟨by_, ny⟩
+    simp only at hxy hx hy
+    subst hxy
+    rw [hx.2.1, hy.2.1]
+  · intro n
+    simp only [A, B, List.mem_map, List.mem_filter, Bool.and_eq_true, beq_iff_eq, List.contains_iff_mem]
+    constructor
+    · rintro ⟨⟨bx, nx⟩, ⟨hmem, hbx, hpartner⟩, rfl⟩
+      simp only at hbx hpartner
+      subst hbx
+      exact ⟨(true, nx), ⟨hpartner, rfl, hmem⟩, rfl⟩
+    · rintro ⟨⟨bx, nx⟩, ⟨hmem, hbx, hpartner⟩, rfl⟩
+      simp only at hbx hpartner
+      subst hbx
+      exact ⟨(false, nx), ⟨hpartner, rfl, hmem⟩, rfl⟩
+
+/-- **Theorem 5 (Derived Matrix-Element Identity — proved from the operator kernel, NOT defined by fiat):**
+    For every duplicate-free basis subset `F` (`F.Nodup`), the doubled-space cut amplitude
+    `cutAmplitude F = sum_{x in F} sum_{y in F} <x, x* | (Delta_eta O - 1) | y, y*>` equals
+    `4 * pairCount F - F.length`. -/
+theorem cutAmplitude_eq_formula (F : List BasisIdx) (hnd : F.Nodup) :
+    cutAmplitude F = 4 * (pairCount F : Int) - (F.length : Int) := by
+  unfold cutAmplitude
+  have hrow : ∀ x ∈ F,
+      sumInt (fun y => xKernel x y) F = 2 * (if partner x ∈ F then (1 : Int) else 0) - 1 := by
+    intro x hx
+    have hfun : ∀ (L : List BasisIdx), sumInt (fun y => xKernel x y) L =
+        2 * sumInt (fun y => swapKernel x y) L - sumInt (fun y => if x == y then (1 : Int) else 0) L := by
+      intro L
+      induction L with
+      | nil => simp [sumInt]
+      | cons a as ih =>
+        simp only [sumInt]
+        rw [ih]
+        simp only [xKernel, deltaEtaKernel_eq_two_swap]
+        omega
+    rw [hfun F, sumInt_swap_row x F hnd, sumInt_ite_eq x F hnd]
+    simp [hx]
+  have houter : ∀ (L : List BasisIdx), (∀ x ∈ L, x ∈ F) →
+      sumInt (fun x => sumInt (fun y => xKernel x y) F) L =
+      2 * sumInt (fun x => if partner x ∈ F then (1 : Int) else 0) L - (L.length : Int) := by
+    intro L hsub
+    induction L with
+    | nil => simp [sumInt]
+    | cons a as ih =>
+      have ha := hrow a (hsub a (by simp))
+      have hrest := ih (fun z hz => hsub z (by simp [hz]))
+      simp only [sumInt, List.length_cons, ha, hrest]
+      omega
+  rw [houter F (fun x hx => hx), sumInt_partner_split F F]
+  have hlow := lowPairCount_eq_pairCount F hnd
+  unfold lowPairCount pairCount at hlow
+  unfold pairCount
+  omega
+
 def highAreaCount (F : List BasisIdx) : Nat :=
   (F.filter (fun x => x.1 == true)).length
 
@@ -234,7 +519,6 @@ theorem length_filter_le_filter {α : Type} (p q : α → Bool)
       simp [hq]
       omega
 
-/-- Every complete pair in `F` requires a `fst = true` vector in `F`, so `pairCount F <= highAreaCount F`. -/
 theorem pairCount_le_highAreaCount (F : List BasisIdx) :
     pairCount F ≤ highAreaCount F := by
   unfold pairCount highAreaCount
@@ -243,9 +527,16 @@ theorem pairCount_le_highAreaCount (F : List BasisIdx) :
   simp only [Bool.and_eq_true] at hx
   exact hx.1
 
-/-! ### Exhaustion 1: Natural Paired Exhaustion `F_N` -/
+theorem filter_eq_of_forall_eq {α : Type} (p q : α → Bool) :
+    ∀ (L : List α), (∀ x ∈ L, p x = q x) → L.filter p = L.filter q
+  | [], _ => rfl
+  | x :: xs, h => by
+    have hx : p x = q x := h x (by simp)
+    have ih := filter_eq_of_forall_eq p q xs (fun y hy => h y (by simp [hy]))
+    simp [List.filter_cons, hx, ih]
 
-/-- Natural paired exhaustion: the first `N` matched pairs `{(false, n), (true, n) : n < N}`. -/
+/-! ### Exhaustion 1: Natural Paired Exhaustion (`cutAmplitude = +2N -> +infinity`) -/
+
 def pairedExhaustion : Nat → List BasisIdx
   | 0 => []
   | n + 1 => (false, n) :: (true, n) :: pairedExhaustion n
@@ -257,41 +548,8 @@ theorem mem_pairedExhaustion_of_lt {b : Bool} {n N : Nat} (h : n < N) :
   | succ k ih =>
     unfold pairedExhaustion
     by_cases hnk : n = k
-    · subst hnk
-      cases b <;> simp
-    · have hlt : n < k := by omega
-      have hmem := ih hlt
-      simp [hmem]
-
-/-- **Theorem 5a (Cofinality of natural paired exhaustion):**
-    Every basis vector of the infinite-dimensional Hilbert space enters `pairedExhaustion`. -/
-theorem paired_exhaustion_covers_all (x : BasisIdx) :
-    ∃ N, x ∈ pairedExhaustion N :=
-  ⟨x.2 + 1, mem_pairedExhaustion_of_lt (Nat.lt_succ_self x.2)⟩
-
-theorem pairedExhaustion_length (N : Nat) :
-    (pairedExhaustion N).length = 2 * N := by
-  induction N with
-  | zero => rfl
-  | succ k ih =>
-    simp [pairedExhaustion, ih]
-    omega
-
-theorem pairedExhaustion_highAreaCount (N : Nat) :
-    highAreaCount (pairedExhaustion N) = N := by
-  induction N with
-  | zero => rfl
-  | succ k ih =>
-    simp [pairedExhaustion, highAreaCount] at ih ⊢
-    omega
-
-theorem filter_eq_of_forall_eq {α : Type} (p q : α → Bool) :
-    ∀ (L : List α), (∀ x ∈ L, p x = q x) → L.filter p = L.filter q
-  | [], _ => rfl
-  | x :: xs, h => by
-    have hx : p x = q x := h x (by simp)
-    have ih := filter_eq_of_forall_eq p q xs (fun y hy => h y (by simp [hy]))
-    simp [List.filter_cons, hx, ih]
+    · subst hnk; cases b <;> simp
+    · have hmem := ih (by omega : n < k); simp [hmem]
 
 theorem mem_pairedExhaustion_snd_lt {x : BasisIdx} {N : Nat} (hx : x ∈ pairedExhaustion N) :
     x.2 < N := by
@@ -304,125 +562,258 @@ theorem mem_pairedExhaustion_snd_lt {x : BasisIdx} {N : Nat} (hx : x ∈ pairedE
     · simp
     · exact Nat.lt_succ_of_lt (ih hrest)
 
-theorem pairedExhaustion_pairCount (N : Nat) :
-    pairCount (pairedExhaustion N) = N := by
+theorem pairedExhaustion_nodup (N : Nat) : (pairedExhaustion N).Nodup := by
+  induction N with
+  | zero => simp [pairedExhaustion]
+  | succ k ih =>
+    simp only [pairedExhaustion, List.nodup_cons, List.mem_cons, not_or]
+    refine ⟨⟨(fun h => by cases h), (fun h => ?_)⟩, ⟨(fun h => ?_), ih⟩⟩
+    · have := mem_pairedExhaustion_snd_lt h; simp at this
+    · have := mem_pairedExhaustion_snd_lt h; simp at this
+
+theorem paired_exhaustion_covers_all (x : BasisIdx) :
+    ∃ N, x ∈ pairedExhaustion N :=
+  ⟨x.2 + 1, mem_pairedExhaustion_of_lt (Nat.lt_succ_self x.2)⟩
+
+theorem pairedExhaustion_length (N : Nat) : (pairedExhaustion N).length = 2 * N := by
+  induction N with
+  | zero => rfl
+  | succ k ih => simp [pairedExhaustion, ih]; omega
+
+theorem pairedExhaustion_highAreaCount (N : Nat) : highAreaCount (pairedExhaustion N) = N := by
+  induction N with
+  | zero => rfl
+  | succ k ih => simp [pairedExhaustion, highAreaCount] at ih ⊢; omega
+
+theorem pairedExhaustion_pairCount (N : Nat) : pairCount (pairedExhaustion N) = N := by
   unfold pairCount
   have heq :
       (pairedExhaustion N).filter (fun x => x.1 == true && (pairedExhaustion N).contains (false, x.2))
       = (pairedExhaustion N).filter (fun x => x.1 == true) := by
     apply filter_eq_of_forall_eq
     intro x hx
-    have hlt : x.2 < N := mem_pairedExhaustion_snd_lt hx
-    have hmem : (false, x.2) ∈ pairedExhaustion N := mem_pairedExhaustion_of_lt hlt
+    have hmem : (false, x.2) ∈ pairedExhaustion N :=
+      mem_pairedExhaustion_of_lt (mem_pairedExhaustion_snd_lt hx)
     simp [hmem]
   rw [heq]
   exact pairedExhaustion_highAreaCount N
 
-/-- **Theorem 5b (Natural paired exhaustion gives `Z_{F_N}[X] = +2N -> +infinity`):**
-    On every finite truncation `F_N` (`N >= 1`), the cut amplitude is strictly positive
-    and grows linearly to `+infinity`. -/
+/-- **Theorem 6a (Exhaustion 1 — Positive Divergence):** -/
 theorem paired_exhaustion_exact_positive (N : Nat) :
-    Z_X (pairedExhaustion N) = 2 * (N : Int) := by
-  unfold Z_X
-  rw [pairedExhaustion_pairCount N, pairedExhaustion_length N]
+    (pairedExhaustion N).Nodup ∧ cutAmplitude (pairedExhaustion N) = 2 * (N : Int) := by
+  have hnd := pairedExhaustion_nodup N
+  refine ⟨hnd, ?_⟩
+  rw [cutAmplitude_eq_formula _ hnd, pairedExhaustion_pairCount N, pairedExhaustion_length N]
   omega
 
-/-! ### Exhaustion 2: Chandrasekaran's Length-5 Cycle Partition `cycle5` -/
+/-! ### Exhaustion 2: Constant Finite Positive Exhaustion (`cutAmplitude = +2` for every `N >= 1`) -/
 
-/-- Cycle `k` of length `r = 5`: one vector outside `I = {0}` (`(true, k)`) grouped with
-    four vectors inside `I = {0}` (`(false, 4k + j)` for `j = 0, 1, 2, 3`). -/
-def cycle5 (k : Nat) : List BasisIdx :=
-  [(true, k), (false, 4 * k), (false, 4 * k + 1), (false, 4 * k + 2), (false, 4 * k + 3)]
+def constPosExhaustion (N : Nat) : List BasisIdx :=
+  (List.range N).map (fun j => (true, j)) ++
+  (List.range (3 * N - 2)).map (fun m => (false, m))
 
-/-- Unique cycle index owning basis element `x`. -/
-def cycleOf : BasisIdx → Nat
+theorem constPosExhaustion_nodup (N : Nat) : (constPosExhaustion N).Nodup := by
+  unfold constPosExhaustion
+  rw [List.nodup_append]
+  refine ⟨?_, ?_, ?_⟩
+  · exact nodup_map_of_inj (fun a b h => by injection h) List.nodup_range
+  · exact nodup_map_of_inj (fun a b h => by injection h) List.nodup_range
+  · intro x hx y hy hxy
+    simp only [List.mem_map] at hx hy
+    rcases hx with ⟨a, _, rfl⟩
+    rcases hy with ⟨b, _, rfl⟩
+    cases hxy
+
+theorem constPosExhaustion_covers_all (x : BasisIdx) :
+    ∃ N, 1 ≤ N ∧ x ∈ constPosExhaustion N := by
+  rcases x with ⟨b, m⟩
+  cases b with
+  | true =>
+    refine ⟨m + 1, by omega, ?_⟩
+    unfold constPosExhaustion
+    simp only [List.mem_append, List.mem_map, List.mem_range]
+    left; exact ⟨m, by omega, rfl⟩
+  | false =>
+    refine ⟨m + 1, by omega, ?_⟩
+    unfold constPosExhaustion
+    simp only [List.mem_append, List.mem_map, List.mem_range]
+    right; exact ⟨m, by omega, rfl⟩
+
+/-- **Theorem 6b (Exhaustion 2 — Exact Constant Finite Positive Limit `Z[X] = +2`):** -/
+theorem constPos_exhaustion_exact_two (N : Nat) (hN : 1 ≤ N) :
+    (constPosExhaustion N).Nodup ∧ cutAmplitude (constPosExhaustion N) = 2 := by
+  have hnd := constPosExhaustion_nodup N
+  refine ⟨hnd, ?_⟩
+  rw [cutAmplitude_eq_formula _ hnd]
+  have hlen : (constPosExhaustion N).length = 4 * N - 2 := by
+    simp [constPosExhaustion]
+    omega
+  have hpair : pairCount (constPosExhaustion N) = N := by
+    unfold pairCount
+    have heq :
+        (constPosExhaustion N).filter (fun x => x.1 == true && (constPosExhaustion N).contains (false, x.2))
+        = (constPosExhaustion N).filter (fun x => x.1 == true) := by
+      apply filter_eq_of_forall_eq
+      intro x hx
+      rcases x with ⟨bx, nx⟩
+      cases bx with
+      | false => simp
+      | true =>
+        simp only [constPosExhaustion, List.mem_append, List.mem_map, List.mem_range] at hx
+        have hlt : nx < N := by
+          rcases hx with ⟨a, ha, hpair_eq⟩ | ⟨a, _, hpair_eq⟩
+          · injection hpair_eq with _ h2; omega
+          · injection hpair_eq with h1; cases h1
+        have hmem : (false, nx) ∈ constPosExhaustion N := by
+          unfold constPosExhaustion
+          simp only [List.mem_append, List.mem_map, List.mem_range]
+          right; exact ⟨nx, by omega, rfl⟩
+        simp [hmem]
+    rw [heq]
+    simp only [constPosExhaustion, List.filter_append]
+    have hf1 : ((List.range N).map (fun j => (true, j))).filter (fun x => x.1 == true) =
+        (List.range N).map (fun j => (true, j)) := by
+      apply List.filter_eq_self.mpr
+      intro x hx; simp only [List.mem_map] at hx; rcases hx with ⟨j, _, rfl⟩; simp
+    have hf2 : ((List.range (3 * N - 2)).map (fun m => (false, m))).filter (fun x => x.1 == true) = [] := by
+      apply List.filter_eq_nil_iff.mpr
+      intro x hx; simp only [List.mem_map] at hx; rcases hx with ⟨m, _, rfl⟩; simp
+    rw [hf1, hf2]
+    simp
+  rw [hlen, hpair]
+  omega
+
+/-! ### Exhaustion 3: Generalized Length-`r = m + 1` Cycle Partition (`m >= 4`, incl. `r = 5` & `r = 40`) -/
+
+def cycleR (m k : Nat) : List BasisIdx :=
+  (true, k) :: (List.range m).map (fun j => (false, m * k + j))
+
+def cycleOfR (m : Nat) : BasisIdx → Nat
   | (true, k) => k
-  | (false, m) => m / 4
+  | (false, n) => n / m
 
-/-- **Theorem 5c (Exact covering of the infinite basis by length-5 cycles):**
-    Every basis vector `x : Bool × Nat` belongs to `cycle5 (cycleOf x)`. -/
-theorem cycle5_covers_all (x : BasisIdx) :
-    x ∈ cycle5 (cycleOf x) := by
-  rcases x with ⟨b, m⟩
+theorem cycleR_covers_all {m : Nat} (hm : 0 < m) (x : BasisIdx) :
+    x ∈ cycleR m (cycleOfR m x) := by
+  rcases x with ⟨b, n⟩
+  cases b with
+  | true => simp [cycleOfR, cycleR]
+  | false =>
+    simp only [cycleOfR, cycleR, List.mem_cons, List.mem_map, List.mem_range]
+    right
+    exact ⟨n % m, Nat.mod_lt n hm, by congr 1; exact Nat.div_add_mod n m⟩
+
+theorem cycleR_disjoint {m : Nat} (hm : 0 < m) {x : BasisIdx} {k : Nat} (hx : x ∈ cycleR m k) :
+    k = cycleOfR m x := by
+  rcases x with ⟨b, n⟩
+  simp only [cycleR, List.mem_cons, List.mem_map, List.mem_range] at hx
   cases b with
   | true =>
-    simp [cycleOf, cycle5]
+    rcases hx with h | ⟨j, _, h⟩
+    · injection h with _ h2; simpa [cycleOfR] using h2.symm
+    · injection h with h1; cases h1
   | false =>
-    simp only [cycleOf, cycle5, List.mem_cons, List.not_mem_nil, or_false]
-    have hrem : m % 4 < 4 := Nat.mod_lt m (by decide)
-    have hdiv : 4 * (m / 4) + m % 4 = m := Nat.div_add_mod m 4
-    by_cases h0 : m % 4 = 0
-    · right; left; congr 1; omega
-    · by_cases h1 : m % 4 = 1
-      · right; right; left; congr 1; omega
-      · by_cases h2 : m % 4 = 2
-        · right; right; right; left; congr 1; omega
-        · right; right; right; right; congr 1; omega
+    rcases hx with h | ⟨j, hj, h⟩
+    · injection h with h1; cases h1
+    · injection h with _ h2
+      simp only [cycleOfR]
+      subst h2
+      have hdiv : (m * k + j) / m = k + j / m := Nat.mul_add_div hm k j
+      have hj0 : j / m = 0 := Nat.div_eq_of_lt hj
+      omega
 
-/-- **Theorem 5d (Disjointness of cycles):**
-    Each basis vector belongs to at most one cycle `cycle5 k`. -/
-theorem cycle5_disjoint {x : BasisIdx} {k : Nat} (hx : x ∈ cycle5 k) :
-    k = cycleOf x := by
-  rcases x with ⟨b, m⟩
-  simp only [cycle5, List.mem_cons, List.not_mem_nil, or_false] at hx
-  cases b with
-  | true =>
-    rcases hx with h | h | h | h | h <;> simp at h
-    simpa [cycleOf] using h.symm
-  | false =>
-    rcases hx with h | h | h | h | h <;> simp at h
-    all_goals simp only [cycleOf]; omega
+theorem cycleR_nodup (m k : Nat) : (cycleR m k).Nodup := by
+  unfold cycleR
+  rw [List.nodup_cons]
+  refine ⟨?_, ?_⟩
+  · intro h
+    simp only [List.mem_map] at h
+    rcases h with ⟨j, _, hj⟩
+    cases hj
+  · exact nodup_map_of_inj (fun a b h => by injection h with _ h2; omega) List.nodup_range
 
-theorem cycle5_length (k : Nat) : (cycle5 k).length = 5 := rfl
+theorem flatMap_cycleR_nodup {m : Nat} (hm : 0 < m) :
+    ∀ {ks : List Nat}, ks.Nodup → (ks.flatMap (cycleR m)).Nodup
+  | [], _ => by simp
+  | k :: rest, hnd => by
+    rw [List.nodup_cons] at hnd
+    simp only [List.flatMap_cons]
+    rw [List.nodup_append]
+    refine ⟨cycleR_nodup m k, flatMap_cycleR_nodup hm hnd.2, ?_⟩
+    intro x hx y hy hxy
+    subst hxy
+    simp only [List.mem_flatMap] at hy
+    rcases hy with ⟨k', hk', hxk'⟩
+    have h1 := cycleR_disjoint hm hx
+    have h2 := cycleR_disjoint hm hxk'
+    have heq : k = k' := by omega
+    subst heq
+    exact hnd.1 hk'
 
-theorem cycle5_highAreaCount (k : Nat) : highAreaCount (cycle5 k) = 1 := rfl
+theorem cycleR_length (m k : Nat) : (cycleR m k).length = m + 1 := by
+  simp [cycleR]
 
-theorem flatMap_length_cycle5 :
-    ∀ (ks : List Nat), (ks.flatMap cycle5).length = 5 * ks.length
-  | [] => rfl
+theorem cycleR_highAreaCount (m k : Nat) : highAreaCount (cycleR m k) = 1 := by
+  unfold highAreaCount cycleR
+  simp only [List.filter_cons, beq_self_eq_true, ↓reduceIte, List.length_cons]
+  have hnil : ((List.range m).map (fun j => (false, m * k + j))).filter (fun x => x.1 == true) = [] := by
+    apply List.filter_eq_nil_iff.mpr
+    intro x hx; simp only [List.mem_map] at hx; rcases hx with ⟨j, _, rfl⟩; simp
+  rw [hnil]
+  rfl
+
+theorem flatMap_length_cycleR (m : Nat) :
+    ∀ (ks : List Nat), (ks.flatMap (cycleR m)).length = (m + 1) * ks.length
+  | [] => by simp
   | k :: rest => by
-    simp [List.flatMap_cons, cycle5_length, flatMap_length_cycle5 rest]
+    simp only [List.flatMap_cons, List.length_append, cycleR_length, flatMap_length_cycleR m rest,
+      List.length_cons]
+    rw [Nat.mul_succ]
     omega
 
 theorem highAreaCount_append (A B : List BasisIdx) :
     highAreaCount (A ++ B) = highAreaCount A + highAreaCount B := by
   simp [highAreaCount, List.filter_append]
 
-theorem flatMap_highAreaCount_cycle5 :
-    ∀ (ks : List Nat), highAreaCount (ks.flatMap cycle5) = ks.length
+theorem flatMap_highAreaCount_cycleR (m : Nat) :
+    ∀ (ks : List Nat), highAreaCount (ks.flatMap (cycleR m)) = ks.length
   | [] => rfl
   | k :: rest => by
-    simp only [List.flatMap_cons, highAreaCount_append, cycle5_highAreaCount,
-      flatMap_highAreaCount_cycle5 rest, List.length_cons]
+    simp only [List.flatMap_cons, highAreaCount_append, cycleR_highAreaCount,
+      flatMap_highAreaCount_cycleR m rest, List.length_cons]
     omega
 
-/-- **Theorem 5e (Universal nonpositivity on EVERY finite union of length-5 cycles):**
-    For ANY finite list of cycle indices `ks` (of length `N`), the union `G = ks.flatMap cycle5`
-    obeys `Z_X(G) <= -N`. In particular, for every nonempty finite union of cycles,
-    `Z_X(G) < 0`—diverging to `-infinity` on the exact same infinite-dimensional Hilbert space
-    where `pairedExhaustion` diverges to `+infinity`! -/
-theorem cycle5_union_negative (ks : List Nat) :
-    Z_X (ks.flatMap cycle5) ≤ -(ks.length : Int) := by
-  unfold Z_X
-  have hlen : (ks.flatMap cycle5).length = 5 * ks.length := flatMap_length_cycle5 ks
-  have hpair : pairCount (ks.flatMap cycle5) ≤ ks.length := by
+/-- **Theorem 6c (Exhaustion 3 — Universal Negativity for ANY Cycle Length `r = m + 1 >= 5`):** -/
+theorem cycleR_union_negative {m : Nat} (hm : 4 ≤ m) {ks : List Nat} (hnd : ks.Nodup) :
+    (ks.flatMap (cycleR m)).Nodup ∧
+    cutAmplitude (ks.flatMap (cycleR m)) ≤ -(((m - 3 : Nat) * ks.length : Nat) : Int) := by
+  have hm_pos : 0 < m := by omega
+  have hGnd : (ks.flatMap (cycleR m)).Nodup := flatMap_cycleR_nodup hm_pos hnd
+  refine ⟨hGnd, ?_⟩
+  rw [cutAmplitude_eq_formula _ hGnd, flatMap_length_cycleR m ks]
+  have hpair : pairCount (ks.flatMap (cycleR m)) ≤ ks.length := by
     calc
-      pairCount (ks.flatMap cycle5)
-          ≤ highAreaCount (ks.flatMap cycle5) := pairCount_le_highAreaCount _
-      _ = ks.length := flatMap_highAreaCount_cycle5 ks
-  rw [hlen]
+      pairCount (ks.flatMap (cycleR m))
+          ≤ highAreaCount (ks.flatMap (cycleR m)) := pairCount_le_highAreaCount _
+      _ = ks.length := flatMap_highAreaCount_cycleR m ks
+  have hdiff : (m + 1) * ks.length = 4 * ks.length + (m - 3) * ks.length := by
+    rw [← Nat.add_mul]
+    congr 1
+    omega
   omega
 
-/-- Corollary: On the same infinite basis `Bool × Nat`, for every `N >= 1`,
-    the paired exhaustion gives `Z_X > 0` while the cycle exhaustion gives `Z_X < 0`. -/
-theorem opposite_signs_on_same_basis (N : Nat) (hN : 1 ≤ N) :
-    Z_X (pairedExhaustion N) = 2 * (N : Int) ∧
-    Z_X ((List.range N).flatMap cycle5) ≤ -(N : Int) ∧
-    Z_X ((List.range N).flatMap cycle5) < 0 ∧
-    0 < Z_X (pairedExhaustion N) := by
-  have h1 := paired_exhaustion_exact_positive N
-  have h2 := cycle5_union_negative (List.range N)
-  rw [List.length_range] at h2
-  refine ⟨h1, h2, ?_, ?_⟩ <;> omega
+/-- **Theorem 6d (Three Duplicate-Free Exhaustions of the Exact Same Infinite Basis `Bool × Nat`):**
+    1. `pairedExhaustion N` -> `+2N` (`+infinity`)
+    2. `constPosExhaustion N` -> exact finite constant `+2 > 0`
+    3. `(List.range N).flatMap (cycleR 39)` (`r = 40`, satisfying Eq. 5.32's `2*pi/sqrt(40) < 1`) -> `<= -36N` (`-infinity`). -/
+theorem three_exhaustions_same_basis (N : Nat) (hN : 1 ≤ N) :
+    cutAmplitude (pairedExhaustion N) = 2 * (N : Int) ∧
+    cutAmplitude (constPosExhaustion N) = 2 ∧
+    cutAmplitude ((List.range N).flatMap (cycleR 39)) ≤ -36 * (N : Int) := by
+  have h1 := (paired_exhaustion_exact_positive N).2
+  have h2 := (constPos_exhaustion_exact_two N hN).2
+  have h3 := (cycleR_union_negative (m := 39) (by omega) (List.nodup_range (n := N))).2
+  rw [List.length_range] at h3
+  refine ⟨h1, h2, ?_⟩
+  omega
 
 end Sec52Audit

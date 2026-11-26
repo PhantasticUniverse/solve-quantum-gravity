@@ -4,61 +4,86 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export PYTHONDONTWRITEBYTECODE=1
 
+# Ensure elan/lake is on PATH if installed in standard location
+if [[ -d "${HOME:-}/.elan/bin" ]]; then
+  export PATH="${HOME}/.elan/bin:${PATH}"
+fi
+
+# Auto-select project virtualenv if present
+if [[ -x "$ROOT_DIR/.venv/bin/python" ]]; then
+  PYTHON="$ROOT_DIR/.venv/bin/python"
+else
+  PYTHON="$(command -v python3)"
+fi
+
+echo "Using Python: $PYTHON"
+
 echo "========================================================================"
-echo "1. Validating Campaign 001 Claims, Siphon, Tasks & Graveyard"
+echo "1. Validating Campaign Claims, Siphon, Tasks & Graveyard"
 echo "========================================================================"
-python3 "$ROOT_DIR/scripts/validate_claims.py"
+"$PYTHON" "$ROOT_DIR/scripts/validate_claims.py"
 
 echo ""
 echo "========================================================================"
-echo "2. Building Audit 01 (Lean 4.36.0) & Verifying Standard-Only Axioms"
+echo "2. Checking All Lean 4 Audits (Toolchain, Schema, Static Ban, Kernel Axioms)"
 echo "========================================================================"
-(
-  cd "$ROOT_DIR/audits/01-sec52-finite-dim-lean"
-  lake build
-  AXIOM_OUT="$(lake env lean --stdin <<'EOF'
-import Sec52Audit
-#print axioms Sec52Audit.eq_D25_variance_bound
-#print axioms Sec52Audit.eq_538_cycle_amplitude_nonpositive
-#print axioms Sec52Audit.conditional_finite_dim_if_unconditional_convergence
-#print axioms Sec52Audit.one_line_finiteness_from_trace_bound
-#print axioms Sec52Audit.paired_exhaustion_covers_all
-#print axioms Sec52Audit.paired_exhaustion_exact_positive
-#print axioms Sec52Audit.cycle5_covers_all
-#print axioms Sec52Audit.cycle5_disjoint
-#print axioms Sec52Audit.cycle5_union_negative
-#print axioms Sec52Audit.opposite_signs_on_same_basis
-EOF
-)"
-  echo "$AXIOM_OUT"
-  if echo "$AXIOM_OUT" | grep -q "sorryAx"; then
-    echo "ERROR: sorryAx detected!" >&2
-    exit 1
+"$PYTHON" "$ROOT_DIR/scripts/check_lean_policy.py"
+
+echo ""
+echo "========================================================================"
+echo "3. Running Summary Audits & Discovering ALL Python Pytest Suites"
+echo "========================================================================"
+"$PYTHON" "$ROOT_DIR/audits/02-sec51-clock-bound-hardy/clock_domain_audit.py"
+"$PYTHON" "$ROOT_DIR/audits/03-symbolic-checks/symbolic_checks.py"
+
+PY_SUITES_RUN=0
+for dir in "$ROOT_DIR"/audits/*/; do
+  [[ -d "$dir" ]] || continue
+  # Check if directory has any .py files outside .lake
+  has_py="$(find "$dir" -maxdepth 2 -name '*.py' -not -path '*/.lake/*' | head -n 1)"
+  if [[ -n "$has_py" ]]; then
+    tests=()
+    while IFS= read -r tf; do
+      tests+=("$tf")
+    done < <(find "$dir" -maxdepth 2 -name 'test_*.py' -not -path '*/.lake/*' | sort)
+    if [[ ${#tests[@]} -eq 0 ]]; then
+      echo "ERROR: Python audit directory $(basename "$dir") has .py files but no test_*.py suite!" >&2
+      exit 1
+    fi
+    echo "Running pytest in $(basename "$dir") (${#tests[@]} test file(s))..."
+    "$PYTHON" -m pytest -q -p no:cacheprovider "${tests[@]}"
+    PY_SUITES_RUN=$((PY_SUITES_RUN + 1))
   fi
-)
+done
+if [[ "$PY_SUITES_RUN" -eq 0 ]]; then
+  echo "ERROR: No Python audit test suites discovered under audits/*/" >&2
+  exit 1
+fi
+echo "Verified $PY_SUITES_RUN Python audit suite(s) cleanly."
 
 echo ""
 echo "========================================================================"
-echo "3. Running Audit 02 (Section 5.1 Noncommuting Clock Bound) + Pytest"
+echo "4. Building Static Site (site/) & Checking Artifacts"
 echo "========================================================================"
-python3 "$ROOT_DIR/audits/02-sec51-clock-bound-hardy/clock_domain_audit.py"
-pytest -q "$ROOT_DIR/audits/02-sec51-clock-bound-hardy/test_clock_domain_audit.py"
-
-echo ""
-echo "========================================================================"
-echo "4. Running Audit 03 (Symbolic & High-Precision Checks)"
-echo "========================================================================"
-python3 "$ROOT_DIR/audits/03-symbolic-checks/symbolic_checks.py"
-
-echo ""
-echo "========================================================================"
-echo "5. Building Static Site (site/) & Checking Artifacts"
-echo "========================================================================"
-python3 "$ROOT_DIR/scripts/build_site.py"
-for f in site/index.html site/join.txt site/CNAME site/api/claims.json site/api/tasks.json site/api/graveyard.json site/assets/styles.css site/assets/app.js; do
+"$PYTHON" "$ROOT_DIR/scripts/build_site.py"
+for f in \
+  site/index.html \
+  site/join.txt \
+  site/CNAME \
+  site/_headers \
+  site/assets/favicon.svg \
+  site/assets/styles.css \
+  site/assets/app.js \
+  site/api/claims.json \
+  site/api/tasks.json \
+  site/api/graveyard.json \
+  site/audits/01-sec52-finite-dim-lean/Sec52Audit.lean \
+  site/audits/02-sec51-clock-bound-hardy/clock_domain_audit.py \
+  site/audits/02-sec51-clock-bound-hardy/PROOF.md \
+  site/audits/03-symbolic-checks/symbolic_checks.py; do
   test -s "$ROOT_DIR/$f" || { echo "Missing or empty build output: $f" >&2; exit 1; }
 done
-echo "All site artifacts present and non-empty."
+echo "All site artifacts and mirrored audits present and non-empty."
 
 echo ""
 echo "========================================================================"
