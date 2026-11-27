@@ -9,8 +9,42 @@ if [[ -d "${HOME:-}/.elan/bin" ]]; then
   export PATH="${HOME}/.elan/bin:${PATH}"
 fi
 
-# Auto-select project virtualenv if present
-if [[ -x "$ROOT_DIR/.venv/bin/python" ]]; then
+# Fail closed if any virtual environment or pyvenv.cfg file is git-tracked (prevents PR CI bypass)
+if [[ -e "$ROOT_DIR/.git" ]]; then
+  tracked_venv="$(git -C "$ROOT_DIR" ls-files -- .venv pyvenv.cfg '*/pyvenv.cfg')"
+  if [[ -n "$tracked_venv" ]]; then
+    echo "ERROR: Git-tracked virtual environment or pyvenv.cfg files are forbidden:" >&2
+    printf '%s\n' "$tracked_venv" >&2
+    exit 1
+  fi
+fi
+
+# Select Python securely:
+# - In CI (CI=true / GITHUB_ACTIONS=true), forbid any in-repo .venv and always use PATH python3.
+# - Locally, respect an explicitly activated external/untracked VIRTUAL_ENV first, then a genuine
+#   untracked, non-symlink in-repo .venv, then PATH python3.
+if [[ "${CI:-}" == "true" || "${GITHUB_ACTIONS:-}" == "true" ]]; then
+  if [[ -e "$ROOT_DIR/.venv" || -L "$ROOT_DIR/.venv" ]]; then
+    echo "ERROR: In-repo .venv is forbidden in CI environments." >&2
+    exit 1
+  fi
+  PYTHON="$(command -v python3)"
+elif [[ -n "${VIRTUAL_ENV:-}" && -x "${VIRTUAL_ENV}/bin/python" && -f "${VIRTUAL_ENV}/pyvenv.cfg" && ! -L "${VIRTUAL_ENV}/pyvenv.cfg" ]]; then
+  venv_real="$(cd "${VIRTUAL_ENV}" && pwd -P)"
+  root_real="$(cd "$ROOT_DIR" && pwd -P)"
+  if [[ "$venv_real" == "$root_real" || "$venv_real" == "$root_real/audits"* || "$venv_real" == "$root_real/scripts"* || "$venv_real" == "$root_real/campaigns"* || "$venv_real" == "$root_real/site"* || "$venv_real" == "$root_real/protocol"* ]]; then
+    echo "ERROR: Refusing VIRTUAL_ENV inside repository root or source/audit subtree: $venv_real" >&2
+    exit 1
+  fi
+  if [[ "$venv_real" == "$root_real/"* && -e "$ROOT_DIR/.git" ]]; then
+    rel_venv="${venv_real#"$root_real/"}"
+    if [[ -n "$(git -C "$ROOT_DIR" ls-files -- "$rel_venv")" ]]; then
+      echo "ERROR: Refusing git-tracked VIRTUAL_ENV inside repository: $rel_venv" >&2
+      exit 1
+    fi
+  fi
+  PYTHON="${VIRTUAL_ENV}/bin/python"
+elif [[ -d "$ROOT_DIR/.venv" && ! -L "$ROOT_DIR/.venv" && -f "$ROOT_DIR/.venv/pyvenv.cfg" && ! -L "$ROOT_DIR/.venv/pyvenv.cfg" && -x "$ROOT_DIR/.venv/bin/python" ]]; then
   PYTHON="$ROOT_DIR/.venv/bin/python"
 else
   PYTHON="$(command -v python3)"

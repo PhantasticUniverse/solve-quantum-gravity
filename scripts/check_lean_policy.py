@@ -141,6 +141,7 @@ ALLOWED_ENV_EXTENSIONS = [
     "Lean.Meta.simpExtension",
     "Lean.Meta.completionBlackListExt",
     "Lean.Elab.Structural.eqnInfoExt",
+    "Lean.Elab.WF.eqnInfoExt",
     "Lean.Meta.Grind.grindExt",
     "Lean.Meta.Ext.extExtension",
     "Lean.Meta.Rfl.reflExt",
@@ -777,6 +778,10 @@ run_cmd do
               let mk6 := mods[6]![0]!.getKind.toString
               if mk6 == "Lean.Parser.Command.partial" then
                 throw <| IO.userError s!"CST_DISALLOWED_MODIFIER {{path}} partial"
+          if decl.getNumArgs >= 2 && decl[1]!.getNumArgs >= 1 then
+            let declRawNm := decl[1]![0]!.getId.toString
+            if declRawNm == "ctorIdx._impl" || declRawNm.endsWith ".ctorIdx._impl" then
+              throw <| IO.userError s!"CST_BANNED_SYNTAX {{path}} reserved_ctorIdx_impl:{{declRawNm}}"
           if dk == "Lean.Parser.Command.theorem" && !(mods.getNumArgs >= 3 && hasAtom "private" mods[2]!) then
             if decl.getNumArgs >= 2 && decl[1]!.getNumArgs >= 1 then
               let rawNm := decl[1]![0]!.getId.toString
@@ -1050,13 +1055,24 @@ open Lean in
     let modData := env.header.moduleData[idx.toNat]!
     if modData.isModule then
       throw <| IO.userError s!"DISALLOWED_MODULE_SYSTEM {{modName}}"
+    let rec stripLams : Expr → Expr
+      | .lam _ _ b _ => stripLams b
+      | e => e
     let isBenignCtorIdxImpl (c : Name) : Bool :=
       match c with
       | .str (.str indName "ctorIdx") "_impl" =>
-        modData.constNames.contains indName &&
-        match env.find? indName with
-        | some (.inductInfo _) => true
-        | _ => false
+        if !modData.constNames.contains indName then false
+        else
+          match env.find? indName, env.find? (.str indName "ctorIdx"), env.find? c with
+          | some (.inductInfo indInfo), some (.defnInfo ctorIdxDef), some (.defnInfo di) =>
+            indInfo.ctors.length != 1 &&
+            di.safety == .unsafe &&
+            di.levelParams == ctorIdxDef.levelParams &&
+            di.type == ctorIdxDef.type &&
+            match stripLams di.value with
+            | .app (.app (.const `getObjTagNat _) _) (.bvar 0) => true
+            | _ => false
+          | _, _, _ => false
       | _ => false
     let mut ctorIdxImplCount : Nat := 0
     for c in modData.constNames do

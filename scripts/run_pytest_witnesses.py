@@ -189,21 +189,47 @@ class StrictWitnessRecorder:
 _REPO_SOURCE_SUBTREES = ("audits", "scripts", "campaigns", "site", "site_src", "protocol")
 
 
+def _git_tracked_files(repo_resolved: Path, *pathspecs: str) -> list[str]:
+    """Return any git-tracked paths matching pathspecs when repo_resolved is a git checkout."""
+    if not (repo_resolved / ".git").exists():
+        return []
+    proc = subprocess.run(
+        ["git", "-C", str(repo_resolved), "ls-files", "--", *pathspecs],
+        capture_output=True,
+        text=True,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f"git ls-files check failed: {proc.stderr.strip()}")
+    return [line.strip() for line in proc.stdout.splitlines() if line.strip()]
+
+
 def _trusted_interpreter_dirs(repo_resolved: Path) -> list[Path]:
     """
     Return the active Python interpreter's own stdlib / site-packages directories so a
-    repo-local virtual environment (such as `.venv` created by README / join.txt) works
-    cleanly while strictly excluding the repository root and all source/audit subtrees
-    from shadowing installed frameworks.
+    genuine untracked repo-local virtual environment (such as `.venv` created locally by
+    README / join.txt) works cleanly while strictly excluding:
+      - any in-repo virtual environment in CI (`CI=true` / `GITHUB_ACTIONS=true`),
+      - any git-tracked or symlinked `pyvenv.cfg` / venv directory inside the repository,
+      - the repository root and all source/audit subtrees (`audits/`, `scripts/`, etc.).
     """
     forbidden_subtrees = [(repo_resolved / sub).resolve() for sub in _REPO_SOURCE_SUBTREES]
-    prefix_resolved = Path(sys.prefix).resolve()
-    in_repo_venv = (
-        prefix_resolved != repo_resolved
+    prefix_raw = Path(sys.prefix)
+    prefix_resolved = prefix_raw.resolve()
+    pyvenv_cfg = prefix_resolved / "pyvenv.cfg"
+    in_ci = os.environ.get("CI") == "true" or os.environ.get("GITHUB_ACTIONS") == "true"
+
+    in_repo_venv = False
+    if (
+        not in_ci
+        and prefix_resolved != repo_resolved
         and prefix_resolved.is_relative_to(repo_resolved)
         and not any(prefix_resolved.is_relative_to(f) for f in forbidden_subtrees)
-        and (prefix_resolved / "pyvenv.cfg").is_file()
-    )
+        and pyvenv_cfg.is_file()
+        and not pyvenv_cfg.is_symlink()
+    ):
+        rel_prefix = prefix_resolved.relative_to(repo_resolved).as_posix()
+        if not _git_tracked_files(repo_resolved, rel_prefix):
+            in_repo_venv = True
 
     candidates: list[str] = []
     sc_paths = sysconfig.get_paths()
@@ -361,10 +387,20 @@ def discover_python_suites(repo_root: Path) -> tuple[list[tuple[Path, list[Path]
     audits_dir = repo_root / "audits"
     suites: list[tuple[Path, list[Path]]] = []
     errors: list[str] = []
+    tracked_venv = _git_tracked_files(repo_root.resolve(), ".venv", "pyvenv.cfg", "*/pyvenv.cfg")
+    if tracked_venv:
+        errors.append(f"Forbidden git-tracked virtual environment / pyvenv.cfg files: {tracked_venv}")
     if audits_dir.is_symlink():
-        return [], ["Forbidden symlink at audits/"]
+        return [], errors + ["Forbidden symlink at audits/"]
     if not audits_dir.is_dir():
-        return [], ["Missing audits/ directory"]
+        return [], errors + ["Missing audits/ directory"]
+
+    for top_entry in sorted(audits_dir.iterdir()):
+        if top_entry.is_file() and top_entry.suffix == ".py":
+            errors.append(
+                f"Stray top-level Python file under audits/ is forbidden (use audits/<suite>/): "
+                f"{top_entry.relative_to(repo_root).as_posix()}"
+            )
 
     for dirpath, dirnames, filenames in os.walk(audits_dir, followlinks=False):
         dp = Path(dirpath)
@@ -436,7 +472,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Running strict isolated pytest in {suite_dir.name} ({len(test_files)} test file(s))...")
             report_path = Path(tmpdir) / f"suite-{idx}-{suite_dir.name}.json"
             env = dict(os.environ)
-            for bad_env in ("PYTHONPATH", "PYTHONSTARTUP", "PYTEST_ADDOPTS", "PYTEST_PLUGINS"):
+            for bad_env in ("PYTHONPATH", "PYTHONSTARTUP", "PYTHONUSERBASE", "PYTEST_ADDOPTS", "PYTEST_PLUGINS"):
                 env.pop(bad_env, None)
             env["PYTHONDONTWRITEBYTECODE"] = "1"
             env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"

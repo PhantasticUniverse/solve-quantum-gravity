@@ -308,11 +308,33 @@ def test_large_w_subnormal_nan_and_overflow_guards():
     assert lp_ab == lp_ba
     assert lp_ab > 0.0 and math.isclose(lp_ab, 4.820489201457001e-21, rel_tol=1e-12)
 
-    # Exact subnormal vacuum expectation at w = ulp(0.0), r = 372.5 (M2 regression)
+    # Exact subnormal vacuum expectation & monotonicity across critical curve (Math-M1 regression)
     vac_sub = squeezed_exact_vacuum_expectation(math.ulp(0.0), 372.5)
     assert math.isfinite(vac_sub) and math.isclose(vac_sub, 5.663048414055164, rel_tol=1e-12)
     assert math.isinf(squeezed_exact_vacuum_expectation(squeezed_critical_omega(372.5), 372.5))
     assert math.isinf(squeezed_exact_vacuum_expectation(math.ulp(0.0), 372.6))
+    vac_37202 = squeezed_exact_vacuum_expectation(1e-323, 372.02)
+    assert math.isfinite(vac_37202) and math.isclose(vac_37202, 3.482987969942112, rel_tol=1e-12)
+    for r_mono in (0.386, 0.58, 0.999, 372.02, 372.5, 373.0):
+        wc_m = squeezed_critical_omega(r_mono)
+        assert wc_m > 0.0
+        assert log_asymmetric_threshold_product(wc_m, wc_m, r_mono) >= 0.0
+        assert math.isinf(squeezed_exact_vacuum_expectation(wc_m, r_mono))
+        assert math.isinf(squeezed_exact_vacuum_expectation(math.nextafter(wc_m, math.inf), r_mono))
+        w_below = math.nextafter(wc_m, 0.0)
+        if w_below > 0.0:
+            assert log_asymmetric_threshold_product(w_below, w_below, r_mono) < 0.0
+
+    # Slepian conservative mask & downward rounding must never exceed exact spectrum (Math-M2 regression)
+    lmin_m4, _ = hardy_svd_spectrum(159.15494309189535, 500.0, 100.0, M=4)
+    assert slepian_lower_bound(159.15494309189535, 500.0, M=4) <= lmin_m4
+    assert slepian_lower_bound(79.57747154594767, 500.0, M=2) <= 4.1110264258841175e+216
+    assert slepian_log_lower_bound(3.1830988618379066e+17, 1e18, M=4) == -math.inf
+
+    # Subnormal log threshold & huge-r threshold / Wigner cleanliness (Track 1 minors)
+    assert math.isclose(log_asymmetric_threshold_product(744.04, 744.04, 1e-323), 1.016305383987326e-323, rel_tol=0.1)
+    assert math.isinf(log_asymmetric_threshold_product(1.0, 1.0, 1e308))
+    assert squeezed_classical_wigner(1.0, 1.0, 1e308, 100.0) == 1.0
 
     # Commuting r=0 resolvent preserves representable tiny positive tails at L = DBL_MAX
     _, r_tiny_tail, _ = squeezed_svd_spectrum(1e-4, 1e-4, 0.0, 1.0, sys.float_info.max, N=10)
@@ -346,6 +368,7 @@ def test_large_w_subnormal_nan_and_overflow_guards():
     for fn, args in (
         (squeezed_critical_omega, (float("nan"),)),
         (squeezed_critical_omega, (True,)),
+        (squeezed_critical_omega, (10**400,)),
         (asymmetric_threshold_product, (float("nan"), 1.0, 0.5)),
         (squeezed_exact_vacuum_expectation, (float("nan"), 0.5)),
         (hardy_classical_wigner, (float("nan"), 100.0)),
