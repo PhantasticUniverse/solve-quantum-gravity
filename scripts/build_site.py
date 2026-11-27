@@ -575,7 +575,7 @@ def render_claim_rows(claims: list[dict]) -> str:
             f"<td>{ev_html}</td>"
             f"<td>{l2_html}</td>"
             f'<td><code>{esc(siph)}</code></td>'
-            f'<td><button type="button" class="btn" data-inspect-claim="{esc(c["id"])}">Inspect</button></td>'
+            f'<td><button type="button" class="btn" data-inspect-claim="{esc(c["id"])}" aria-label="Inspect {esc(c["id"])}">Inspect</button></td>'
             f"</tr>"
         )
     return "\n".join(rows)
@@ -784,7 +784,7 @@ def build() -> None:
     graveyard_data = json.loads(graves_src.read_text(encoding="utf-8"))
     join_txt = join_src.read_text(encoding="utf-8")
 
-    version = str(claims_data.get("version", "0.5.18"))
+    version = str(claims_data.get("version", "0.5.19"))
     release_tag = f"v{version}"
     siphon_cutoff = str(claims_data.get("siphon_cutoff_utc", claims_data.get("updated_utc", "2026-11-27")))
     repo_url = safe_https(claims_data["repo_url"])

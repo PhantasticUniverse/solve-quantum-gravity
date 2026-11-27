@@ -228,12 +228,14 @@ BANNED_CST_EXACT_KINDS = [
     "Lean.Parser.Term.doAssert",
     "Lean.Parser.Term.doDebugAssert",
     "Lean.Parser.Term.unreachable",
+    "Lean.Parser.Term.omission",
 ]
 
 # Banned identifier names rejected anywhere in CST `.ident` nodes
 BANNED_CST_IDENTS = [
     "sorry",
     "sorryAx",
+    "useSorry",
     "admit",
     "native_decide",
     "bv_decide",
@@ -1236,15 +1238,20 @@ def check_package(pkg_dir: Path, repo_root: Path) -> tuple[int, dict[str, set[st
                 print(f"  ERROR: Banned construct `{label}` in {lf.name}:{line_no}", file=sys.stderr)
                 return 1, {}
 
-    # Strip ALL ELAN_*, LEAN_*, and LAKE_* env vars (including ELAN_HOME / ELAN_TOOLCHAIN) and
-    # explicitly disable Lake 5.0's out-of-tree artifact cache and ~/.lake/config.toml so
-    # attacker-redirected toolchains or cached .olean files can NEVER bypass typechecking.
+    # Strip ALL ELAN/ELAN_*, LEAN/LEAN_*, and LAKE/LAKE_* env vars (including ELAN_HOME /
+    # ELAN_TOOLCHAIN) and explicitly disable Lake 5.0's out-of-tree artifact cache and
+    # ~/.lake/config.toml so attacker-redirected toolchains or cached .olean files can NEVER
+    # bypass typechecking.
     clean_env = {
         k: v
         for k, v in os.environ.items()
-        if not k.startswith("ELAN_") and not k.startswith("LEAN_") and not k.startswith("LAKE_")
+        if k not in {"ELAN", "LEAN", "LAKE"}
+        and not k.startswith("ELAN_")
+        and not k.startswith("LEAN_")
+        and not k.startswith("LAKE_")
     }
     clean_env["LAKE_CONFIG"] = os.devnull
+    clean_env["LAKE_CACHE_DIR"] = ""
     clean_env["LAKE_ARTIFACT_CACHE"] = "false"
     clean_env["LAKE_RESTORE_ARTIFACTS"] = "false"
     clean_env["LAKE_NO_CACHE"] = "1"

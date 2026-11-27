@@ -829,8 +829,20 @@ def _run_suite_worker(repo_root: Path, suite_dir: Path, report_path: Path, test_
             "session_shouldstop": recorder.session_shouldstop,
         }
         report_path.write_text(json.dumps(payload), encoding="utf-8", newline="\n")
+    collected_set = set(recorder.collected_nodeids)
+    missing_file_cases = any(
+        recorder.collected_files.get(tf.resolve().relative_to(repo_resolved).as_posix(), 0) < 1
+        for tf in test_files
+    )
     if (
-        recorder.forbidden_plugins
+        not recorder.collected_nodeids
+        or missing_file_cases
+        or len(recorder.passed_nodeids) != len(recorder.collected_nodeids)
+        or len(collected_set) != len(recorder.collected_nodeids)
+        or recorder.setup_passed != collected_set
+        or recorder.call_passed != collected_set
+        or recorder.teardown_passed != collected_set
+        or recorder.forbidden_plugins
         or recorder.skipped_plugins
         or recorder.collect_skipped
         or recorder.collect_failed

@@ -1725,7 +1725,6 @@ h2 {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  overflow: hidden;
   scroll-margin-block-start: 5.5rem;
 }
 
@@ -1740,10 +1739,16 @@ h2 {
   align-items: center;
   gap: 0.6rem;
   padding: 0.95rem 1.1rem;
+  border-radius: calc(var(--radius-md) - 1px);
   cursor: pointer;
   font-weight: 600;
   line-height: 1.35;
   overflow-wrap: anywhere;
+}
+
+.accordion details[open] > summary {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
 }
 
 .accordion summary > span {
@@ -1778,6 +1783,8 @@ h2 {
   interpolate-size: allow-keywords;
   overflow: clip;
   contain: layout;
+  border-bottom-left-radius: calc(var(--radius-md) - 1px);
+  border-bottom-right-radius: calc(var(--radius-md) - 1px);
 }
 
 .accordion details:not([open])::details-content {

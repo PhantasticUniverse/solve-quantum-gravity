@@ -812,17 +812,68 @@ def format_report(data: dict, upstream_issues: dict[str, set[str]]) -> str:
     return "\n".join(lines)
 
 
+def _require_regular_repo_entry(path: Path, repo_root: Path, *, expect_dir: bool = False) -> Path:
+    """Reject any symlink component inside `repo_root` and require a regular in-repo file or directory."""
+    repo_real = repo_root.resolve()
+    rel = path.relative_to(repo_real)
+    cur = repo_real
+    for seg in rel.parts:
+        cur = cur / seg
+        if cur.is_symlink():
+            raise ValueError(f"Forbidden symlink in campaign path: {cur.relative_to(repo_real).as_posix()}")
+    resolved = path.resolve()
+    if not resolved.is_relative_to(repo_real):
+        raise ValueError(f"Campaign path escapes repository root: {path}")
+    if expect_dir:
+        if not resolved.is_dir():
+            raise ValueError(f"Expected regular directory at {rel.as_posix()}")
+    else:
+        if not resolved.is_file():
+            raise ValueError(f"Expected regular file at {rel.as_posix()}")
+    return resolved
+
+
 def main() -> int:
     repo_root = Path(__file__).resolve().parent.parent
-    campaign_dirs = sorted(p.parent for p in (repo_root / "campaigns").glob("*/claims.json"))
+    campaigns_dir = repo_root / "campaigns"
+    try:
+        _require_regular_repo_entry(campaigns_dir, repo_root, expect_dir=True)
+    except ValueError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+
+    campaign_dirs: list[Path] = []
+    for entry in sorted(campaigns_dir.iterdir()):
+        if entry.is_symlink():
+            print(f"ERROR: Forbidden symlink in campaigns/: {entry.name}", file=sys.stderr)
+            return 1
+        if entry.is_dir():
+            claims_path = entry / "claims.json"
+            if claims_path.is_symlink() or claims_path.exists():
+                campaign_dirs.append(entry)
     if not campaign_dirs:
         print("No campaigns found under campaigns/*/claims.json", file=sys.stderr)
         return 1
 
     for cdir in campaign_dirs:
-        claims_data = load_json(cdir / "claims.json")
-        tasks_data = load_json(cdir / "tasks.json") if (cdir / "tasks.json").exists() else None
-        graveyard_data = load_json(cdir / "graveyard.json") if (cdir / "graveyard.json").exists() else None
+        try:
+            claims_path = _require_regular_repo_entry(cdir / "claims.json", repo_root)
+            tasks_path = cdir / "tasks.json"
+            if tasks_path.is_symlink() or tasks_path.exists():
+                tasks_path = _require_regular_repo_entry(tasks_path, repo_root)
+                tasks_data = load_json(tasks_path)
+            else:
+                tasks_data = None
+            graves_path = cdir / "graveyard.json"
+            if graves_path.is_symlink() or graves_path.exists():
+                graves_path = _require_regular_repo_entry(graves_path, repo_root)
+                graveyard_data = load_json(graves_path)
+            else:
+                graveyard_data = None
+            claims_data = load_json(claims_path)
+        except ValueError as exc:
+            print(f"ERROR ({cdir.name}): {exc}", file=sys.stderr)
+            return 1
 
         errors, upstream = validate_campaign(claims_data, tasks_data, graveyard_data, repo_root)
         if errors:
