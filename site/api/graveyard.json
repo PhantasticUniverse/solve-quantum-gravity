@@ -40,7 +40,7 @@
       "verdict": "Scalar identity & log error bound verified (S01, S02, S03, S05, S06, S07); physical scope bounded",
       "evidence_ref": "audits/03-symbolic-checks/symbolic_checks.py",
       "summary": "In Eq. (4.32)-(4.33), Chandrasekaran explicitly presents a chosen boundary mode-rotation unitary and connected correlator yielding 2 ∑_{k=1}^∞ (1/(2sk))² e^{-2ik/s} = Li₂(e^{-2i/s})/(2s²), whose O(G_N³) expansion inside the sum gives -i H_N / s³ = -i/s³ [log N + γ + O(1/N)] (with the exact logarithmic error bound <= 1/(6s^5) for s >= 2 proved in Lean 4 by S05, right-cubic-quotient divergence proved in Lean 4 by S02, and higher-loop Re A(s) collapse analyzed by S07). While (Δq_k)² = 1/(2sk) reflects radiative symplectic scaling (Eq. D.41), the proxy unitary (motivated by the O(1/s) clock shift and closed-string analogy in fn. 17) is not derived from the interacting 4D reduced Hamiltonian H_c, so Eq. (4.33) illustrates a mechanism rather than proving full 4D UV finiteness.",
-      "reconsideration_criterion": "Upgrade C05 from partially_checked when the mode-rotation unitary or equivalent UV cancellation is derived directly from the interacting 4D reduced null-cone Hamiltonian H_c rather than a chosen proxy source."
+      "reconsideration_criterion": "Upgrade C05 from partially checked when the mode-rotation unitary or equivalent UV cancellation is derived directly from the interacting 4D reduced null-cone Hamiltonian H_c rather than a chosen proxy source."
     }
   ]
 }

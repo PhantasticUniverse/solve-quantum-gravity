@@ -302,9 +302,26 @@ def test_large_w_subnormal_nan_and_overflow_guards():
     assert abs(squeezed_classical_wigner(3.0, 3.0, 1.0, 100.0) - 0.615949500067) < 1e-9
     assert abs(hardy_classical_wigner(0.25, 100.0) - 0.027242239578) < 1e-10
 
-    # NaN inputs must be rejected explicitly
+    # Extreme finite alpha > DBL_MAX/2 must never overflow 2*alpha into NaN, return 0.0, or violate lb <= lmin
+    assert hardy_classical_wigner(1e308, 100.0) == 1.0
+    lmin_ext, r_ext = hardy_svd_spectrum(1e308, 10.0, 100.0, M=64)
+    lb_ext = slepian_lower_bound(1e308, 10.0, M=64)
+    assert math.isfinite(lmin_ext) and math.isfinite(r_ext) and 0.99 < r_ext <= 1.0
+    assert math.isfinite(lb_ext) and 0.0 < lb_ext <= lmin_ext
+
+    # Commuting r=0 control must remain strictly negative (< 0) even when w > 745.1332 underflows log(tanh(w/2))
+    assert log_asymmetric_threshold_product(800.0, 800.0, 0.0) < 0.0
+
+    # Grid center q[M // 2] must be identically 0.0 for all even M (including M = 40, 84)
+    from clock_domain_audit import build_self_dual_fft_grid
+    for M_even in (40, 64, 84):
+        q_grid, _, _, _ = build_self_dual_fft_grid(M_even)
+        assert q_grid[M_even // 2] == 0.0
+
+    # NaN and bool inputs must be rejected explicitly
     for fn, args in (
         (squeezed_critical_omega, (float("nan"),)),
+        (squeezed_critical_omega, (True,)),
         (asymmetric_threshold_product, (float("nan"), 1.0, 0.5)),
         (squeezed_exact_vacuum_expectation, (float("nan"), 0.5)),
         (hardy_classical_wigner, (float("nan"), 100.0)),

@@ -1166,11 +1166,13 @@ h2 {
   font-family: var(--font-mono);
   font-size: 0.73rem;
   color: #e4c171;
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgb(228 193 113 / 0.55);
 }
 
 .obs-stream-all:hover {
-  text-decoration: underline;
+  text-decoration-color: #e4c171;
 }
 
 .stream-list {
@@ -1885,8 +1887,55 @@ dialog.claim-dialog::backdrop {
   .obs-tab[aria-selected="true"]::after {
     border-block-end-color: Highlight;
   }
+  .filter-chip[aria-pressed="true"],
+  .ev-pill.on {
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+    forced-color-adjust: none;
+  }
+  .accordion summary::before {
+    background-color: CanvasText;
+    forced-color-adjust: none;
+  }
   .dag-node-box,
-  .flow-box {
+  .flow-box,
+  .flow-box-claim,
+  .flow-box-grave,
+  .flow-node:hover:not(.is-dim) .flow-box,
+  .flow-node:focus-visible .flow-box,
+  .flow-node.is-primary .flow-box,
+  .dag-node:hover:not(.is-dim) .dag-node-box,
+  .dag-node:focus-visible .dag-node-box {
+    fill: Canvas;
     stroke: CanvasText;
+  }
+  .flow-col-hdr,
+  .flow-col-hdr-grave,
+  .flow-id,
+  .flow-label,
+  .flow-meta,
+  .dag-node-id,
+  .dag-node-title,
+  .dag-node-meta,
+  .flow-node circle,
+  .flow-node-claim rect:nth-of-type(2),
+  .dag-svg marker path {
+    fill: CanvasText;
+  }
+  .flow-edge,
+  .flow-edge.is-ci-edge,
+  .dag-edge {
+    stroke: CanvasText;
+  }
+  .flow-edge.is-active,
+  .flow-edge-sc.is-active,
+  .flow-edge-sc.is-ci-edge.is-active,
+  .flow-edge-ct.is-active,
+  .flow-edge-cg.is-active,
+  .dag-edge.is-upstream,
+  .dag-edge.is-downstream,
+  .flow-node.is-primary .flow-box {
+    stroke: Highlight;
   }
 }

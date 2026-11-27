@@ -47,6 +47,7 @@ Summary of verified scope:
 from __future__ import annotations
 
 import math
+import numbers
 import numpy as np
 
 
@@ -56,7 +57,7 @@ def build_self_dual_fft_grid(M: int) -> tuple[np.ndarray, np.ndarray, np.ndarray
         raise ValueError(f"M must be a positive even integer, got {M}")
     X = math.sqrt(math.pi * M / 2.0)
     dx = 2.0 * X / M
-    q = -X + np.arange(M, dtype=np.float64) * dx
+    q = (np.arange(M, dtype=np.float64) - (M // 2)) * dx
     p = 2.0 * math.pi * np.fft.fftfreq(M, d=dx)
     F = np.fft.fft(np.eye(M, dtype=np.complex128), axis=0, norm="ortho")
     omega = (math.pi ** -0.25) * np.exp(-0.5 * q**2) * math.sqrt(dx)
@@ -65,8 +66,34 @@ def build_self_dual_fft_grid(M: int) -> tuple[np.ndarray, np.ndarray, np.ndarray
 
 
 def _require_finite(*vals: float) -> None:
-    if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in vals):
+    if not all(
+        isinstance(v, numbers.Real) and not isinstance(v, bool) and math.isfinite(float(v))
+        for v in vals
+    ):
         raise ValueError("All numeric parameters must be finite real numbers")
+
+
+def _clamp_unit_interval(val: float, context: str) -> float:
+    """Validate finiteness before clamping tiny floating-point ULP overshoot to [0.0, 1.0]."""
+    if not math.isfinite(val):
+        raise ValueError(f"Non-finite expectation computed in {context}: {val!r}")
+    return min(1.0, max(0.0, float(val)))
+
+
+def _safe_hardy_exponent(alpha: float, coords: np.ndarray, xi_star: float | None = None) -> np.ndarray:
+    """Overflow- and NaN-free evaluation of 2 * alpha * coords^2 (optionally capped at xi_star)."""
+    log_2a = math.log(2.0) + math.log(alpha)
+    abs_x = np.abs(coords)
+    with np.errstate(divide="ignore", over="ignore", under="ignore"):
+        log_val = np.where(abs_x > 0.0, log_2a + 2.0 * np.log(abs_x), -np.inf)
+        val = np.where(
+            abs_x == 0.0,
+            0.0,
+            np.where(log_val > 709.0, np.inf, np.exp(np.minimum(log_val, 709.0))),
+        )
+    if xi_star is not None:
+        return np.minimum(val, xi_star)
+    return val
 
 
 def _safe_exp(x: float) -> float:
@@ -165,8 +192,8 @@ def hardy_svd_spectrum(
     if xi_star > 1400.0:
         raise ValueError("xi_star exceeds binary64 SVD matrix range (<= 1400.0)")
     q, p, F, omega = build_self_dual_fft_grid(M)
-    exp_q = np.minimum(2.0 * alpha * q**2, xi_star)
-    exp_p = np.minimum(2.0 * alpha * p**2, xi_star)
+    exp_q = _safe_hardy_exponent(alpha, q, xi_star)
+    exp_p = _safe_hardy_exponent(alpha, p, xi_star)
     # Direct variational upper bound <0|U(Xi_*)|0> independent of SVD conditioning
     vac_q = _log_space_weighted_exp_sum(np.abs(omega) ** 2, exp_q)
     vac_p = _log_space_weighted_exp_sum(np.abs(F @ omega) ** 2, exp_p)
@@ -179,7 +206,7 @@ def hardy_svd_spectrum(
     lmin = _certify_svd_conditioning(svals, stacked.shape, L, vac_upper_bound=vac_upper)
     coeffs = vh @ omega
     ratios = _safe_resolvent_ratio(svals, L)
-    comp_resolvent = min(1.0, max(0.0, float(np.sum((np.abs(coeffs) ** 2) * ratios))))
+    comp_resolvent = _clamp_unit_interval(float(np.sum((np.abs(coeffs) ** 2) * ratios)), "hardy_svd_spectrum")
     return lmin, comp_resolvent
 
 
@@ -198,7 +225,7 @@ def classical_wigner_quadrature_log(
     [0, 0.5, 2.0, 6.0, 16.0, 45.0] (`n_rad // 5` nodes per panel) and `n_ang`-point periodic
     trapezoid quadrature in theta. Integrating in rho eliminates algebraic t^{w/2} endpoint
     singularities and resolves all audit parameters (L in {100, 1000}, r <= 1.0, w <= 3.0, and
-    Hardy alpha in [0.25, 2.0]) to <= 1e-8 absolute error (<= 3e-10 measured across all 62 rows).
+    Hardy alpha in [0.25, 2.0]) to <= 1e-8 absolute error (<= 3e-10 measured across all 44 audit rows).
     """
     _require_finite(L)
     if L <= 0:
@@ -225,17 +252,23 @@ def classical_wigner_quadrature_log(
         safe_diff = np.clip(diff, -709.0, 709.0)
         ratio = np.where(diff > 709.0, 0.0, np.where(diff < -709.0, 1.0, 1.0 / (1.0 + np.exp(safe_diff))))
     ang_avg = np.mean(ratio, axis=1)
-    return min(1.0, max(0.0, float(np.dot(w_rho, ang_avg))))
+    return _clamp_unit_interval(float(np.dot(w_rho, ang_avg)), "classical_wigner_quadrature_log")
 
 
 def hardy_classical_wigner(alpha: float, L: float) -> float:
-    """Deterministic polar quadrature for <u_cl / (L + u_cl)>_W in Hardy benchmark."""
+    """Overflow-free deterministic polar quadrature for <u_cl / (L + u_cl)>_W in Hardy benchmark."""
     _require_finite(alpha, L)
     if alpha <= 0 or L <= 0:
         raise ValueError("alpha and L must be strictly positive")
 
     def log_u_fn(q: np.ndarray, p: np.ndarray) -> np.ndarray:
-        return np.logaddexp(2.0 * alpha * q**2, 2.0 * alpha * p**2)
+        hq = _safe_hardy_exponent(alpha, q)
+        hp = _safe_hardy_exponent(alpha, p)
+        return np.where(
+            np.isinf(hq) | np.isinf(hp),
+            np.inf,
+            np.logaddexp(np.minimum(hq, 1e300), np.minimum(hp, 1e300)),
+        )
 
     return classical_wigner_quadrature_log(log_u_fn, L)
 
@@ -244,18 +277,20 @@ def slepian_lower_bound(alpha: float, xi_star: float, M: int = 384) -> float:
     """
     Rigorous conservative discrete time-bandlimiting operator lower bound:
         U(Xi_*) >= e^{Xi_*} (2*I - P_R - Q_R) >= e^{Xi_*} (1 - ||P_R Q_R||) I,
-    where R = sqrt(Xi_* / (2 * alpha)). Returns exact 0.0 whenever Grassmann's dimension bound
-    rank(P_R) + rank(Q_R) > M forces a nontrivial subspace intersection (||P_R Q_R|| = 1), and
-    applies a conservative floating-point backward-error margin on ||P_R Q_R|| so rounding noise
-    can never inflate the lower bound above the true spectrum.
+    where R = sqrt(Xi_* / (2 * alpha)). Evaluates the cutoff mask in log space (always retaining
+    q = 0 / p = 0 since Xi_* > 0) so extreme alpha > DBL_MAX/2 never drops zero modes, returns
+    exact 0.0 whenever Grassmann's dimension bound rank(P_R) + rank(Q_R) > M forces a nontrivial
+    subspace intersection (||P_R Q_R|| = 1), and applies a conservative floating-point backward-error
+    margin on ||P_R Q_R|| so rounding noise can never inflate the lower bound above the true spectrum.
     """
     _require_finite(alpha, xi_star)
     if alpha <= 0 or xi_star <= 0:
         raise ValueError("alpha and xi_star must be strictly positive")
     q, p, F, _ = build_self_dual_fft_grid(M)
-    R = math.sqrt(xi_star / (2.0 * alpha))
-    mask_q = np.abs(q) < R
-    mask_p = np.abs(p) < R
+    log_thresh = math.log(xi_star) - math.log(2.0) - math.log(alpha)
+    with np.errstate(divide="ignore"):
+        mask_q = (q == 0.0) | (2.0 * np.log(np.where(q != 0.0, np.abs(q), 1.0)) < log_thresh)
+        mask_p = (p == 0.0) | (2.0 * np.log(np.where(p != 0.0, np.abs(p), 1.0)) < log_thresh)
     k_q = int(np.count_nonzero(mask_q))
     k_p = int(np.count_nonzero(mask_p))
     if k_q == 0 or k_p == 0:
@@ -312,12 +347,17 @@ def log_asymmetric_threshold_product(w1: float, w2: float, r: float) -> float:
     """
     Overflow-free log(e^{4r} * tanh(w1/2) * tanh(w2/2)) accurate across subnormal and large w.
     Use the sign of this log value (>= 0 collapses, < 0 subcritical) for regime decisions near 4AB = 1,
-    where exp(log_prod) can round to 1.0 in binary64.
+    where exp(log_prod) can round to 1.0 in binary64. For r == 0 and w1, w2 > 745.1332 (where
+    log(tanh(w/2)) underflows below binary64 subnormal floor), returns -5e-324 to preserve the
+    strict mathematical < 0 sign of the commuting subcritical control.
     """
     _require_finite(w1, w2, r)
     if w1 <= 0 or w2 <= 0 or r < 0:
         raise ValueError("w1, w2 must be > 0 and r >= 0")
-    return 4.0 * r + _log_tanh_half(w1) + _log_tanh_half(w2)
+    val = 4.0 * r + _log_tanh_half(w1) + _log_tanh_half(w2)
+    if r == 0.0 and val == 0.0:
+        return -math.ldexp(1.0, -1074)
+    return val
 
 
 def asymmetric_threshold_product(w1: float, w2: float, r: float) -> float:
@@ -503,8 +543,9 @@ def squeezed_svd_spectrum(
     h2_base = 0.5 * (math.exp(-2.0 * r) * q2 + math.exp(2.0 * r) * p2)
     e1, v1 = np.linalg.eigh(h1_base)
     e2, v2 = np.linalg.eigh(h2_base)
-    exp1 = np.minimum(w1 * e1, xi_star)
-    exp2 = np.minimum(w2 * e2, xi_star)
+    with np.errstate(over="ignore"):
+        exp1 = np.minimum(w1 * e1, xi_star)
+        exp2 = np.minimum(w2 * e2, xi_star)
     # Direct exact vacuum expectation <0|U(Xi_*)|0> independent of SVD conditioning
     vac_exp = (
         _log_space_weighted_exp_sum((v1.T @ omega) ** 2, exp1)
@@ -517,7 +558,7 @@ def squeezed_svd_spectrum(
     lmin = _certify_svd_conditioning(svals, stacked.shape, L, vac_upper_bound=vac_exp)
     abs_coeffs = np.abs(vh @ omega)
     ratios = _safe_resolvent_ratio(svals, L)
-    comp_resolvent = min(1.0, max(0.0, float(np.sum((abs_coeffs * abs_coeffs) * ratios))))
+    comp_resolvent = _clamp_unit_interval(float(np.sum((abs_coeffs * abs_coeffs) * ratios)), "squeezed_svd_spectrum")
     return lmin, comp_resolvent, vac_exp
 
 

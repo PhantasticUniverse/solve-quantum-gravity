@@ -7,9 +7,11 @@ Security & integrity invariants:
      for every suite containing any `.py` file) and FORBIDS `conftest.py`, `pytest.ini`,
      `tox.ini`, `setup.cfg`, or `pyproject.toml` anywhere under `audits/`.
   2. Executes EACH suite in a fresh isolated Python subprocess with `--noconftest`,
-     `-o addopts=`, `-c /dev/null`, `-p no:cacheprovider`, `PYTHONDONTWRITEBYTECODE=1`,
-     and suite-scoped `PYTHONPATH`, eliminating cross-suite `sys.modules` filename collisions
-     and CWD-dependent path resolution.
+     `--import-mode=append`, `-o addopts=`, `-c /dev/null`, `-p no:cacheprovider`,
+     `PYTHONDONTWRITEBYTECODE=1`, and `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`, stripping
+     `PYTHONPATH`/`PYTHONSTARTUP`/`PYTEST_ADDOPTS`/`PYTEST_PLUGINS`, pruning repo paths
+     before importing `pytest`, and appending `suite_dir` after stdlib & site-packages
+     so suite helpers cannot shadow installed frameworks or collide across suites.
   3. Hooks `pytest_collectreport`, `pytest_deselected`, `pytest_collection_finish`, and
      `pytest_runtest_logreport` to FORBID collection-stage skips/errors (`allow_module_level`,
      `importorskip`), deselections, empty `test_*.py` files, runtime skips/xfails/failures,
@@ -42,14 +44,16 @@ FORBIDDEN_PYTEST_FILES = {
     "sitecustomize.py",
     "usercustomize.py",
     "pytest.py",
+    "_pytest.py",
     "pluggy.py",
 }
 FORBIDDEN_PYTEST_DIRS = {"_pytest", "pytest", "pluggy"}
 
 
 class StrictWitnessRecorder:
-    def __init__(self, repo_root: Path) -> None:
+    def __init__(self, repo_root: Path, allowed_plugin_roots: list[Path]) -> None:
         self.repo_root = repo_root.resolve()
+        self.allowed_plugin_roots = [r.resolve() for r in allowed_plugin_roots]
         self.rootpath = self.repo_root
         self.collected_nodeids: list[str] = []
         self.collected_files: dict[str, int] = {}
@@ -66,6 +70,9 @@ class StrictWitnessRecorder:
         self.xfailed: list[str] = []
         self.failed: list[str] = []
         self.forbidden_plugins: list[str] = []
+        self.skipped_plugins: list[str] = []
+        self.plugins_frozen: bool = False
+        self.initial_plugin_ids: set[int] = set()
         self.session_finished: bool = False
         self.session_exitstatus: int | None = None
         self.session_shouldstop: bool = False
@@ -78,25 +85,45 @@ class StrictWitnessRecorder:
     def _check_plugin_origin(self, plugin: object, name: str | None = None) -> None:
         if plugin is self:
             return
+        label = name or getattr(plugin, "__name__", None) or type(plugin).__name__
+        if self.plugins_frozen and id(plugin) not in self.initial_plugin_ids:
+            self.forbidden_plugins.append(f"post-configure plugin {label}")
+            return
+        target = plugin if inspect.ismodule(plugin) or inspect.isclass(plugin) or inspect.isroutine(plugin) else type(plugin)
         try:
-            src = inspect.getsourcefile(plugin) or getattr(plugin, "__file__", None)
+            src = inspect.getsourcefile(target) or getattr(target, "__file__", None)
         except (TypeError, OSError):
-            src = getattr(plugin, "__file__", None)
-        if src:
-            try:
-                p = Path(src).resolve()
-                if p.is_relative_to(self.repo_root):
-                    self.forbidden_plugins.append(f"{name or type(plugin).__name__} ({p.relative_to(self.repo_root).as_posix()})")
-            except OSError:
-                pass
+            src = getattr(target, "__file__", None)
+        if not src:
+            self.forbidden_plugins.append(f"unlocated plugin {label}")
+            return
+        try:
+            p = Path(src).resolve()
+        except OSError:
+            self.forbidden_plugins.append(f"unresolvable plugin {label}")
+            return
+        if p.is_relative_to(self.repo_root) or not any(p.is_relative_to(root) for root in self.allowed_plugin_roots):
+            display = p.relative_to(self.repo_root).as_posix() if p.is_relative_to(self.repo_root) else str(p)
+            self.forbidden_plugins.append(f"{label} ({display})")
+
+    def _audit_plugin_manager(self, pluginmanager) -> None:
+        for plugin in pluginmanager.get_plugins():
+            self._check_plugin_origin(plugin, pluginmanager.get_name(plugin))
+        for item in getattr(pluginmanager, "skipped_plugins", ()) or ():
+            self.skipped_plugins.append(str(item))
 
     def pytest_plugin_registered(self, plugin, plugin_name, manager) -> None:
         self._check_plugin_origin(plugin, plugin_name)
 
     def pytest_configure(self, config) -> None:
         self.rootpath = Path(config.rootpath).resolve()
-        for plugin in config.pluginmanager.get_plugins():
-            self._check_plugin_origin(plugin, config.pluginmanager.get_name(plugin))
+        self._audit_plugin_manager(config.pluginmanager)
+
+    def pytest_sessionstart(self, session) -> None:
+        # Runs after all built-in configure/sessionstart plugins register and BEFORE any test file is imported.
+        self._audit_plugin_manager(session.config.pluginmanager)
+        self.initial_plugin_ids = {id(p) for p in session.config.pluginmanager.get_plugins()}
+        self.plugins_frozen = True
 
     def pytest_collectreport(self, report) -> None:
         if report.skipped:
@@ -109,8 +136,7 @@ class StrictWitnessRecorder:
             self.deselected.append(item.nodeid)
 
     def pytest_collection_finish(self, session) -> None:
-        for plugin in session.config.pluginmanager.get_plugins():
-            self._check_plugin_origin(plugin, session.config.pluginmanager.get_name(plugin))
+        self._audit_plugin_manager(session.config.pluginmanager)
         self.collected_nodeids = [item.nodeid for item in session.items]
         counts: dict[str, int] = {}
         for item in session.items:
@@ -120,8 +146,7 @@ class StrictWitnessRecorder:
         self.collected_files = counts
 
     def pytest_sessionfinish(self, session, exitstatus) -> None:
-        for plugin in session.config.pluginmanager.get_plugins():
-            self._check_plugin_origin(plugin, session.config.pluginmanager.get_name(plugin))
+        self._audit_plugin_manager(session.config.pluginmanager)
         self.session_finished = True
         self.session_exitstatus = int(exitstatus)
         self.session_shouldstop = bool(getattr(session, "shouldstop", False))
@@ -167,18 +192,29 @@ def _run_suite_worker(repo_root: Path, suite_dir: Path, report_path: Path, test_
         p for p in sys.path
         if p and not Path(p).resolve().is_relative_to(repo_resolved)
     ]
+    import _pytest
+    import pluggy
     import pytest
 
-    pytest_file = Path(getattr(pytest, "__file__", "")).resolve()
-    if pytest_file.is_relative_to(repo_resolved):
-        raise RuntimeError(f"Refusing to execute shadowed pytest inside repository: {pytest_file}")
+    allowed_roots: list[Path] = []
+    for mod in (pytest, _pytest, pluggy):
+        mf = getattr(mod, "__file__", None)
+        if not mf:
+            raise RuntimeError(f"Installed test framework module {mod.__name__} missing __file__")
+        mp = Path(mf).resolve()
+        if mp.is_relative_to(repo_resolved):
+            raise RuntimeError(f"Refusing to execute shadowed {mod.__name__} inside repository: {mp}")
+        allowed_roots.append(mp.parent)
 
     # Append suite_dir AFTER stdlib & site-packages so suite helpers import cleanly without shadowing frameworks
     suite_str = str(suite_dir.resolve())
     if suite_str not in sys.path:
         sys.path.append(suite_str)
 
-    recorder = StrictWitnessRecorder(repo_resolved)
+    # Mark pytest_sessionstart trylast so built-in fixtures/session plugins register first,
+    # while freezing strictly BEFORE any test file is imported or collected.
+    StrictWitnessRecorder.pytest_sessionstart = pytest.hookimpl(trylast=True)(StrictWitnessRecorder.pytest_sessionstart)
+    recorder = StrictWitnessRecorder(repo_resolved, allowed_roots)
     rc = 1
     try:
         rc = int(
@@ -188,6 +224,7 @@ def _run_suite_worker(repo_root: Path, suite_dir: Path, report_path: Path, test_
                     "-p",
                     "no:cacheprovider",
                     "--noconftest",
+                    "--import-mode=append",
                     "--rootdir",
                     str(repo_resolved),
                     "-o",
@@ -217,6 +254,7 @@ def _run_suite_worker(repo_root: Path, suite_dir: Path, report_path: Path, test_
             "xfailed": recorder.xfailed,
             "failed": recorder.failed,
             "forbidden_plugins": sorted(set(recorder.forbidden_plugins)),
+            "skipped_plugins": sorted(set(recorder.skipped_plugins)),
             "session_finished": recorder.session_finished,
             "session_exitstatus": recorder.session_exitstatus,
             "session_shouldstop": recorder.session_shouldstop,
@@ -226,21 +264,18 @@ def _run_suite_worker(repo_root: Path, suite_dir: Path, report_path: Path, test_
 
 
 def _check_for_pytest_plugins_decl(py_path: Path, repo_root: Path) -> str | None:
-    """AST-scan audit Python files to forbid module-level `pytest_plugins` plugin injection."""
+    """AST-scan audit Python files to forbid any `pytest_plugins` binding (assign, unpack, walrus, loop, def, import)."""
     rel = py_path.relative_to(repo_root).as_posix()
     try:
         tree = ast.parse(py_path.read_text(encoding="utf-8"), filename=rel)
     except SyntaxError as exc:
         return f"Python syntax error in {rel}: {exc}"
     for node in ast.walk(tree):
-        if isinstance(node, ast.Assign):
-            for tgt in node.targets:
-                if isinstance(tgt, ast.Name) and tgt.id == "pytest_plugins":
-                    return f"Forbidden `pytest_plugins` assignment in {rel}:{node.lineno}"
-        elif isinstance(node, (ast.AnnAssign, ast.AugAssign)):
-            if isinstance(node.target, ast.Name) and node.target.id == "pytest_plugins":
-                return f"Forbidden `pytest_plugins` assignment in {rel}:{node.lineno}"
-        elif isinstance(node, (ast.Import, ast.ImportFrom)):
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store) and node.id == "pytest_plugins":
+            return f"Forbidden `pytest_plugins` binding in {rel}:{node.lineno}"
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.ExceptHandler)) and node.name == "pytest_plugins":
+            return f"Forbidden `pytest_plugins` definition in {rel}:{node.lineno}"
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
             for alias in node.names:
                 bound = alias.asname or alias.name.split(".", 1)[0]
                 if bound == "pytest_plugins":
@@ -252,19 +287,27 @@ def discover_python_suites(repo_root: Path) -> tuple[list[tuple[Path, list[Path]
     audits_dir = repo_root / "audits"
     suites: list[tuple[Path, list[Path]]] = []
     errors: list[str] = []
+    if audits_dir.is_symlink():
+        return [], ["Forbidden symlink at audits/"]
     if not audits_dir.is_dir():
         return [], ["Missing audits/ directory"]
 
     for dirpath, dirnames, filenames in os.walk(audits_dir, followlinks=False):
         dp = Path(dirpath)
         for d in sorted(dirnames):
+            full_d = dp / d
+            if full_d.is_symlink():
+                errors.append(f"Forbidden symlink directory under audits/: {full_d.relative_to(repo_root).as_posix()}")
             if d in FORBIDDEN_PYTEST_DIRS:
-                rel_d = (dp / d).relative_to(repo_root).as_posix()
+                rel_d = full_d.relative_to(repo_root).as_posix()
                 errors.append(f"Forbidden pytest/pluggy shadowing directory under audits/: {rel_d}")
-        dirnames[:] = [d for d in sorted(dirnames) if d not in {".lake", "__pycache__"}]
+        dirnames[:] = [d for d in sorted(dirnames) if d not in {".lake", "__pycache__"} and not (dp / d).is_symlink()]
         for fn in sorted(filenames):
+            full_f = dp / fn
+            if full_f.is_symlink():
+                errors.append(f"Forbidden symlink file under audits/: {full_f.relative_to(repo_root).as_posix()}")
             if fn in FORBIDDEN_PYTEST_FILES:
-                rel = (dp / fn).relative_to(repo_root).as_posix()
+                rel = full_f.relative_to(repo_root).as_posix()
                 errors.append(f"Forbidden pytest hook/config/shadowing file under audits/: {rel}")
 
     for sub in sorted(audits_dir.iterdir()):
@@ -348,7 +391,13 @@ def main(argv: list[str] | None = None) -> int:
             rep = json.loads(report_path.read_text(encoding="utf-8"))
             if rep.get("forbidden_plugins"):
                 print(
-                    f"ERROR: Repo-local pytest plugin(s) forbidden in Layer 1 CI ({suite_dir.name}): {rep['forbidden_plugins']}",
+                    f"ERROR: Disallowed/post-configure pytest plugin(s) forbidden in Layer 1 CI ({suite_dir.name}): {rep['forbidden_plugins']}",
+                    file=sys.stderr,
+                )
+                return 1
+            if rep.get("skipped_plugins"):
+                print(
+                    f"ERROR: Skipped pytest plugin(s) forbidden in Layer 1 CI ({suite_dir.name}): {rep['skipped_plugins']}",
                     file=sys.stderr,
                 )
                 return 1

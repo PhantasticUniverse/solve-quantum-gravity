@@ -150,7 +150,7 @@
   if (!dataEl) return;
   const DATA = JSON.parse(dataEl.textContent || "{}");
   const REPO_URL = String(DATA.repo_url || "");
-  const RELEASE_TAG = `v${String(DATA.version || "0.5.4")}`;
+  const RELEASE_TAG = `v${String(DATA.version || "0.5.5")}`;
   const REVIEW_ISSUE_URL = REPO_URL
     ? `${REPO_URL}/issues/new?template=03-correction-or-scope-review.yml`
     : "#";
@@ -432,7 +432,14 @@
       });
     }
 
-    // Update visible status readout for active hover/focus trace
+    // Update visible status readout for active hover/focus trace; suppress live-region speech while
+    // keyboard focus owns aria-describedby so screen readers do not announce the summary twice.
+    const keyboardFocusOwnsReadout =
+      (uiState.obsView === "flow" && uiState.flowSource === "focus" && Boolean(uiState.flowFocus)) ||
+      (uiState.obsView === "dag" && uiState.dagSource === "focus" && Boolean(uiState.dagFocus));
+    if (readoutBox) {
+      readoutBox.setAttribute("aria-live", keyboardFocusOwnsReadout ? "off" : "polite");
+    }
     if (readoutEl) {
       readoutEl.textContent =
         uiState.obsView === "flow" ? (flowHi ? flowHi.summary : defaultFlowReadout) : dagSummary;
@@ -506,9 +513,18 @@
   };
 
   // Observatory tab interactions (selection follows focus + arrow/Home/End keyboard navigation)
+  const switchObsView = (view) =>
+    setState({
+      obsView: view || "flow",
+      flowHover: null,
+      dagHover: null,
+      flowSource: uiState.flowFocus ? "focus" : null,
+      dagSource: uiState.dagFocus ? "focus" : null,
+    });
+
   obsTabs.forEach((tab, idx) => {
     tab.addEventListener("click", () => {
-      setState({ obsView: tab.getAttribute("data-obs-view") || "flow" });
+      switchObsView(tab.getAttribute("data-obs-view"));
     });
     tab.addEventListener("keydown", (ev) => {
       let nextIdx = -1;
@@ -519,7 +535,7 @@
       if (nextIdx >= 0) {
         ev.preventDefault();
         const nextTab = obsTabs[nextIdx];
-        setState({ obsView: nextTab.getAttribute("data-obs-view") || "flow" });
+        switchObsView(nextTab.getAttribute("data-obs-view"));
         nextTab.focus();
       }
     });
@@ -585,6 +601,8 @@
     }
   };
 
+  let spaceKeyOwner = null;
+
   flowNodes.forEach((node) => {
     const kind = node.getAttribute("data-flow-kind");
     const id = node.getAttribute("data-flow-id");
@@ -593,9 +611,10 @@
       setState({ flowHover: null, flowSource: uiState.flowFocus ? "focus" : null })
     );
     node.addEventListener("focus", () => setState({ flowFocus: { kind, id }, flowSource: "focus" }));
-    node.addEventListener("blur", () =>
-      setState({ flowFocus: null, flowSource: uiState.flowHover ? "hover" : null })
-    );
+    node.addEventListener("blur", () => {
+      if (spaceKeyOwner === node) spaceKeyOwner = null;
+      setState({ flowFocus: null, flowSource: uiState.flowHover ? "hover" : null });
+    });
     node.addEventListener("click", () => activateFlowNode(kind, id));
     node.addEventListener("keydown", (ev) => {
       if (ev.key === "Enter") {
@@ -603,11 +622,13 @@
         activateFlowNode(kind, id);
       } else if (ev.key === " ") {
         ev.preventDefault();
+        spaceKeyOwner = node;
       }
     });
     node.addEventListener("keyup", (ev) => {
-      if (ev.key === " ") {
+      if (ev.key === " " && spaceKeyOwner === node) {
         ev.preventDefault();
+        spaceKeyOwner = null;
         activateFlowNode(kind, id);
       }
     });
@@ -620,9 +641,10 @@
       setState({ dagHover: null, dagSource: uiState.dagFocus ? "focus" : null })
     );
     node.addEventListener("focus", () => setState({ dagFocus: cid, dagSource: "focus" }));
-    node.addEventListener("blur", () =>
-      setState({ dagFocus: null, dagSource: uiState.dagHover ? "hover" : null })
-    );
+    node.addEventListener("blur", () => {
+      if (spaceKeyOwner === node) spaceKeyOwner = null;
+      setState({ dagFocus: null, dagSource: uiState.dagHover ? "hover" : null });
+    });
     node.addEventListener("click", () => openClaimDialog(cid));
     node.addEventListener("keydown", (ev) => {
       if (ev.key === "Enter") {
@@ -630,11 +652,13 @@
         openClaimDialog(cid);
       } else if (ev.key === " ") {
         ev.preventDefault();
+        spaceKeyOwner = node;
       }
     });
     node.addEventListener("keyup", (ev) => {
-      if (ev.key === " ") {
+      if (ev.key === " " && spaceKeyOwner === node) {
         ev.preventDefault();
+        spaceKeyOwner = null;
         openClaimDialog(cid);
       }
     });
@@ -675,12 +699,26 @@
       .replaceAll('"', "&quot;")
       .replaceAll("'", "&#39;");
 
+  const formatReplayStatus = (val) => {
+    const s = String(val || "indexed").trim();
+    let formatted = s.replace(/^[A-Za-z0-9_]+/, (m) => m.replaceAll("_", " "));
+    if (formatted.startsWith("in repo ci ")) {
+      formatted = `in-repo CI ${formatted.slice("in repo ci ".length)}`;
+    }
+    return formatted;
+  };
+
   const safeHttpsUrl = (url) => {
     const s = String(url || "");
-    if (!s || !s.startsWith("https://") || /[\s\x00-\x1f\x7f]/.test(s)) return "#";
+    if (!s || !s.startsWith("https://") || /[\s\x00-\x1f\x7f-\x9f\\<>"']/.test(s)) return "#";
+    const authority = s.slice(8).split(/[/?#]/, 1)[0];
+    if (!authority || authority.includes("@") || authority.endsWith(":")) return "#";
     try {
       const parsed = new URL(s);
-      return parsed.protocol === "https:" && Boolean(parsed.hostname) && !parsed.username && !parsed.password ? s : "#";
+      if (parsed.protocol !== "https:" || !parsed.hostname || parsed.username || parsed.password || parsed.port === "0") {
+        return "#";
+      }
+      return parsed.href;
     } catch (_) {
       return "#";
     }
@@ -780,7 +818,7 @@
             const url = safeHttpsUrl(s.repo_url);
             const linkLabel = s.is_self ? `repo (${RELEASE_TAG})` : "pinned source";
             return `<li><strong>${escapeHtml(s.id)}: ${escapeHtml(s.name)}</strong> (${escapeHtml(
-              s.replay_status || "indexed"
+              formatReplayStatus(s.replay_status)
             )}) &mdash; <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(linkLabel)}</a></li>`;
           })
           .join("")}</ul>`

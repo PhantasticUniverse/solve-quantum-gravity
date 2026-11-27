@@ -81,6 +81,18 @@ ALLOWED_ATTR_NAMES = {
     "irreducible",
 }
 
+# Strict allowlist of safe core deriving classes permitted in pre-build CST `deriving ...` clauses
+# (excludes meta/unsafe handlers like `TypeName` before `lake build` ever elaborates them).
+ALLOWED_DERIVING_CLASSES = [
+    "BEq",
+    "DecidableEq",
+    "Hashable",
+    "Inhabited",
+    "Nonempty",
+    "Ord",
+    "Repr",
+]
+
 # Strict allowlist of benign Lean 4.36.0 core environment extensions in modData.entries.
 # Explicitly excludes parserExtension, macroAttribute, appUnexpanderAttribute, delabAttribute,
 # implementedByAttr, externAttr, csimpAttr, exportAttr, initAttr, metaExt, elab/simproc/tactic/rpc/widget exts.
@@ -101,6 +113,7 @@ ALLOWED_ENV_EXTENSIONS = [
     "_private.Lean.Structure.0.Lean.structureExt",
     "_private.Lean.Compiler.ModPkgExt.0.Lean.modPkgExt",
     "Lean.Meta.Match.Extension.extension",
+    "Lean.classExtension",
     "Lean.Meta.instanceExtension",
     "Lean.IR.declMapExt",
     "_private.Lean.ExtraModUses.0.Lean.extraModUses",
@@ -202,6 +215,8 @@ BANNED_CST_EXACT_KINDS = [
     "Lean.Parser.Tactic.sleep",
     "Lean.Parser.Term.assert",
     "Lean.Parser.Term.debugAssert",
+    "Lean.Parser.Term.doAssert",
+    "Lean.Parser.Term.doDebugAssert",
     "Lean.Parser.Term.unreachable",
 ]
 
@@ -574,6 +589,7 @@ def build_prebuild_cst_gate_script(file_paths: list[Path], declared_mods: list[s
     top_lean = ", ".join(_lean_str(k) for k in ALLOWED_CST_TOP_COMMANDS)
     decl_lean = ", ".join(_lean_str(k) for k in ALLOWED_CST_DECL_KINDS)
     attrs_lean = ", ".join(_lean_str(a) for a in sorted(ALLOWED_ATTR_NAMES))
+    deriving_lean = ", ".join(_lean_str(d) for d in ALLOWED_DERIVING_CLASSES)
     banned_kinds_lean = ", ".join(_lean_str(s) for s in BANNED_CST_KIND_SUBSTRS)
     banned_exact_lean = ", ".join(_lean_str(s) for s in BANNED_CST_EXACT_KINDS)
     banned_idents_lean = ", ".join(_lean_str(s) for s in BANNED_CST_IDENTS)
@@ -590,6 +606,7 @@ run_cmd do
     let allowedTop : List String := [{top_lean}]
     let allowedDecl : List String := [{decl_lean}]
     let allowedAttrs : List String := [{attrs_lean}]
+    let allowedDeriving : List String := [{deriving_lean}]
     let bannedKindSubstrs : List String := [{banned_kinds_lean}]
     let bannedExactKinds : List String := [{banned_exact_lean}]
     let bannedIdents : List String := [{banned_idents_lean}]
@@ -648,6 +665,14 @@ run_cmd do
           let clean := (firstAtomOrIdent args[1]!).getD ""
           if !allowedAttrs.contains clean then
             throw <| IO.userError s!"CST_DISALLOWED_ERASE_ATTR {{fname}} {{clean}}"
+        if ks == "Lean.Parser.Command.derivingClass" then
+          if args.size < 2 then
+            throw <| IO.userError s!"CST_MALFORMED_DERIVING {{fname}}"
+          if (firstAtomOrIdent args[0]!).isSome then
+            throw <| IO.userError s!"CST_DISALLOWED_DERIVING_MOD {{fname}}"
+          let cls := (firstAtomOrIdent args[1]!).getD ""
+          if !allowedDeriving.contains cls then
+            throw <| IO.userError s!"CST_DISALLOWED_DERIVING {{fname}} {{cls}}"
         for c in args do
           walkCheck fname c
       | _ => pure ()
@@ -661,8 +686,8 @@ run_cmd do
         | (isNs, segs) :: rest =>
           if !segs.isEmpty && segs.length <= rem.length && rem.drop (rem.length - segs.length) == segs then
             popNamed rest (rem.take (rem.length - segs.length))
-          else if isNs && rem.length < segs.length && segs.drop (segs.length - rem.length) == rem then
-            .ok ((true, segs.take (segs.length - rem.length)) :: rest)
+          else if rem.length < segs.length && segs.drop (segs.length - rem.length) == rem then
+            .ok ((isNs, segs.take (segs.length - rem.length)) :: rest)
           else
             .error "mismatched_end"
 
@@ -816,6 +841,8 @@ def run_prebuild_cst_gate(
 
 def check_audits_tree_hygiene(repo_root: Path, audits_dir: Path) -> str | None:
     """Reject symlinks, stray top-level audits/*.lean, hidden dot-dir .lean files, and tracked build artifacts."""
+    if audits_dir.is_symlink():
+        return "Forbidden symlink at audits/"
     for dirpath, dirnames, filenames in os.walk(audits_dir, followlinks=False):
         dp = Path(dirpath)
         for dname in list(dirnames):
@@ -1110,7 +1137,8 @@ def check_package(pkg_dir: Path, repo_root: Path) -> tuple[int, dict[str, set[st
                 print(f"  ERROR: Banned construct `{label}` in {lf.name}:{line_no}", file=sys.stderr)
                 return 1, {}
 
-    clean_env = {k: v for k, v in os.environ.items() if k != "LEAN_PATH"}
+    _STRIPPED_LEAN_ENV = {"LEAN_PATH", "ELAN_TOOLCHAIN", "LEAN_SYSROOT", "LEAN_SRC_PATH", "LAKE_OVERRIDE_LEAN"}
+    clean_env = {k: v for k, v in os.environ.items() if k not in _STRIPPED_LEAN_ENV}
 
     # Layer B: Pre-build native Lean 4.36.0 CST allowlist gate (zero elaboration, zero lexer desync)
     cst_err, authored_thms = run_prebuild_cst_gate(pkg_dir, [lf for lf, _ in file_mods], all_imports, clean_env, repo_root)
@@ -1236,6 +1264,9 @@ def check_package(pkg_dir: Path, repo_root: Path) -> tuple[int, dict[str, set[st
             return 1, {}
         authored_compiled_thms[rel] = athms & cthms
         total_authored_public += len(authored_compiled_thms[rel])
+    if total_authored_public == 0:
+        print(f"  ERROR: Lean package {pkg_dir.name} declares zero authored public theorems.", file=sys.stderr)
+        return 1, {}
 
     total_consts, total_thms = int(summary_match.group(1)), int(summary_match.group(2))
     print(

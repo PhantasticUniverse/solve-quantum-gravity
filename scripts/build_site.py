@@ -84,19 +84,33 @@ def esc(val: str) -> str:
 
 
 def safe_https(url: str) -> str:
-    if not isinstance(url, str) or not url or any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in url):
+    if not isinstance(url, str) or not url:
+        raise ValueError(f"Unsafe or malformed URL rejected during site build: {url!r}")
+    if any(
+        ch.isspace() or ord(ch) < 32 or ord(ch) == 127 or (0x80 <= ord(ch) <= 0x9F) or ch in '\\<>"\''
+        for ch in url
+    ):
         raise ValueError(f"Unsafe or malformed URL rejected during site build: {url!r}")
     if not url.startswith("https://"):
         raise ValueError(f"Unsafe or non-https URL rejected during site build: {url!r}")
     try:
         p = urlparse(url)
         host = p.hostname
-        _ = p.port
+        port = p.port
     except ValueError as exc:
         raise ValueError(f"Malformed URL rejected during site build: {url!r}") from exc
-    if p.scheme != "https" or not host or p.username is not None or p.password is not None:
+    if p.scheme != "https" or not host or p.username is not None or p.password is not None or port == 0 or p.netloc.endswith(":"):
         raise ValueError(f"Unsafe or non-https URL rejected during site build: {url!r}")
     return url
+
+
+def _format_replay_status(val: str) -> str:
+    """Format snake_case replay_status token prefixes into human-readable prose while preserving parenthetical notes."""
+    s = str(val or "").strip()
+    formatted = re.sub(r"^[A-Za-z0-9_]+", lambda m: m.group(0).replace("_", " "), s)
+    if formatted.startswith("in repo ci "):
+        formatted = "in-repo CI " + formatted[len("in repo ci ") :]
+    return formatted
 
 
 def _require_regular_repo_file(path: Path, repo_root: Path) -> Path:
@@ -373,6 +387,8 @@ def render_ecosystem_flow_svg(
         )
 
     mid_y = vb_h / 2
+    n_self_repos = sum(1 for s in siphons if s.get("is_self"))
+    n_ext_repos = len(siphons) - n_self_repos
     svg = f"""<svg class="flow-svg" viewBox="0 0 1160 {vb_h}" role="group" aria-label="Interactive Campaign 001 ecosystem verification flow linking {len(siphons)} repositories, {len(claims)} claims, {len(ordered_tasks)} open tasks, and {len(ordered_graves)} obstructions">
   <g class="obs-null-cone-bg" aria-hidden="true">
     <line x1="220" y1="18" x2="940" y2="{vb_h - 18}" stroke="#dbb259" stroke-opacity="0.06" stroke-width="1" stroke-dasharray="4 6" />
@@ -380,7 +396,7 @@ def render_ecosystem_flow_svg(
     <ellipse cx="580" cy="{mid_y:.1f}" rx="285" ry="185" fill="none" stroke="#74b4f0" stroke-opacity="0.045" stroke-width="1" />
     <ellipse cx="580" cy="{mid_y:.1f}" rx="440" ry="240" fill="none" stroke="#dbb259" stroke-opacity="0.035" stroke-width="1" />
   </g>
-  <text class="flow-col-hdr" x="{s_x}" y="28">THE SIPHON · {len(siphons)} PINNED REPOS</text>
+  <text class="flow-col-hdr" x="{s_x}" y="28">THE SIPHON · {n_self_repos} CI + {n_ext_repos} PINNED</text>
   <text class="flow-col-hdr" x="{c_x}" y="28">CAMPAIGN 001 CLAIMS · C01–C{len(claims):02d}</text>
   <text class="flow-col-hdr" x="{r_x}" y="28">OPEN TASK DESK · {len(ordered_tasks)} ACTIVE</text>
   <text class="flow-col-hdr flow-col-hdr-grave" x="{r_x}" y="{graves_top - 9}">RECORDED OBSTRUCTIONS · {len(ordered_graves)}</text>
@@ -512,11 +528,18 @@ def render_claim_rows(claims: list[dict]) -> str:
         witnesses = c.get("layer1_witnesses", [])
         n_wit = len(witnesses)
         wit_note = f" ({n_wit} symbol witness{'es' if n_wit != 1 else ''})" if n_wit else ""
+        l_state = "checked" if ev["lean_checked"] else "not checked"
+        s_state = "checked" if ev["symbolic_checked"] else "not checked"
+        n_state = "tested" if ev["numerical_tested"] else "not tested"
+        ev_aria = (
+            f"Layer 1 automated CI: Lean 4 {l_state}, "
+            f"SymPy symbolic {s_state}, Numerical/pytest {n_state}{wit_note}"
+        )
         ev_html = (
-            f'<div class="ev-dots" aria-label="Layer 1 automated CI checks{esc(wit_note)}">'
-            f'<span class="ev-pill {"on" if ev["lean_checked"] else ""}" title="Layer 1 CI: Lean 4 checked">L</span>'
-            f'<span class="ev-pill {"on" if ev["symbolic_checked"] else ""}" title="Layer 1 CI: SymPy symbolic checked">S</span>'
-            f'<span class="ev-pill {"on" if ev["numerical_tested"] else ""}" title="Layer 1 CI: Numerical/pytest tested">N</span>'
+            f'<div class="ev-dots" role="img" aria-label="{esc(ev_aria)}">'
+            f'<span class="ev-pill {"on" if ev["lean_checked"] else ""}" title="Layer 1 CI: Lean 4 — {l_state}">L</span>'
+            f'<span class="ev-pill {"on" if ev["symbolic_checked"] else ""}" title="Layer 1 CI: SymPy symbolic — {s_state}">S</span>'
+            f'<span class="ev-pill {"on" if ev["numerical_tested"] else ""}" title="Layer 1 CI: Numerical/pytest — {n_state}">N</span>'
             "</div>"
             + (f'<span class="ev-sub">{n_wit} witness{"es" if n_wit != 1 else ""}</span>' if n_wit else '<span class="ev-sub">none yet</span>')
         )
@@ -644,7 +667,7 @@ def render_siphon_cards(sources: list[dict]) -> str:
             f'<p>{esc(s["summary"])}</p>'
             f'<div class="card-gate"><strong>Stack:</strong> {esc(s["stack"])}<br>'
             f'<strong>Provenance:</strong> {esc(s["model_provenance"])}<br>'
-            f'<strong>Verification status:</strong> {esc(s["replay_status"])} &middot; <strong>License:</strong> {esc(s["license"])}</div>'
+            f'<strong>Verification status:</strong> {esc(_format_replay_status(s["replay_status"]))} &middot; <strong>License:</strong> {esc(s["license"])}</div>'
             f"</article>"
         )
     return "\n".join(cards)
@@ -750,7 +773,7 @@ def build() -> None:
     graveyard_data = json.loads(graves_src.read_text(encoding="utf-8"))
     join_txt = join_src.read_text(encoding="utf-8")
 
-    version = str(claims_data.get("version", "0.5.4"))
+    version = str(claims_data.get("version", "0.5.5"))
     release_tag = f"v{version}"
     siphon_cutoff = str(claims_data.get("siphon_cutoff_utc", claims_data.get("updated_utc", "2026-11-27")))
     repo_url = safe_https(claims_data["repo_url"])
@@ -957,7 +980,7 @@ def build() -> None:
         inspect an assumption, or take an open task.
       </p>
 
-      <div class="hero-action-pill" aria-label="Connect an AI agent or browse source">
+      <div class="hero-action-pill" role="group" aria-label="Connect an AI agent or browse source">
         <span class="pill-live"><span class="live-dot" aria-hidden="true"></span><strong>{n_total_repos} repos</strong> &middot; {n_suites} CI suites</span>
         <code class="pill-cmd">{esc(agent_prompt)}</code>
         <div class="pill-actions">
@@ -967,7 +990,7 @@ def build() -> None:
         </div>
       </div>
 
-      <div class="hero-ecosystem" aria-label="External repositories indexed in The Siphon">
+      <div class="hero-ecosystem" role="group" aria-label="External repositories indexed in The Siphon">
         <span class="eco-label">Indexed accounts:</span>
         {owner_chips_html}
         <a class="eco-chip eco-chip-add" href="{esc(siphon_issue_url)}" target="_blank" rel="noopener noreferrer">+ Point us to a repo / federate</a>
@@ -1099,7 +1122,7 @@ def build() -> None:
         </div>
         <span id="obs-focus-desc" hidden></span>
 
-        <div class="obs-stream" aria-label="Verified ledger snapshot">
+        <div class="obs-stream" role="region" aria-label="Verified ledger snapshot">
           <div class="obs-stream-head">
             <span class="obs-stream-kicker">Verified Ledger Snapshot &middot; {esc(siphon_cutoff)} (Static Build &mdash; In-Repo CI {esc(release_tag)} &amp; {n_ext_siphons} Pinned External Commits)</span>
             <a class="obs-stream-all" href="#siphon">All {n_total_repos} sources &darr;</a>
@@ -1246,7 +1269,7 @@ def build() -> None:
         </div>
       </div>
 
-      <div id="route-b" class="intake-bar" aria-label="Structured contribution and coordination channels">
+      <div id="route-b" class="intake-bar" role="group" aria-label="Structured contribution and coordination channels">
         <a class="btn" href="{esc(claim_issue_url)}" target="_blank" rel="noopener noreferrer">Claim a task &nearr;</a>
         <a class="btn" href="{esc(propose_issue_url)}" target="_blank" rel="noopener noreferrer">Propose direction / question &nearr;</a>
         <a class="btn" href="{esc(review_issue_url)}" target="_blank" rel="noopener noreferrer">Correction / Author response / Scope review &nearr;</a>

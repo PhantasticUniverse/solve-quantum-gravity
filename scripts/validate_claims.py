@@ -73,15 +73,22 @@ def load_json(path: Path) -> dict:
 
 
 def is_safe_https_url(url: str) -> bool:
-    if not isinstance(url, str) or not url or any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in url):
+    if not isinstance(url, str) or not url:
+        return False
+    if any(
+        ch.isspace() or ord(ch) < 32 or ord(ch) == 127 or (0x80 <= ord(ch) <= 0x9F) or ch in '\\<>"\''
+        for ch in url
+    ):
         return False
     if not url.startswith("https://"):
         return False
     try:
         parsed = urlparse(url)
         host = parsed.hostname
-        _ = parsed.port
+        port = parsed.port
         if parsed.username is not None or parsed.password is not None:
+            return False
+        if port == 0 or parsed.netloc.endswith(":"):
             return False
     except ValueError:
         return False
@@ -142,6 +149,7 @@ _LEAN_CMD_STARTERS = {
     "def",
     "abbrev",
     "structure",
+    "class",
     "inductive",
     "instance",
     "example",
@@ -152,6 +160,18 @@ _LEAN_CMD_STARTERS = {
     "deriving",
     "where",
 }
+
+
+def _is_lean_ident_token(tok: str) -> bool:
+    """Match valid dot-separated Lean 4 identifiers (including Unicode letters like Ω/α)."""
+    if not tok or tok.startswith(".") or tok.endswith(".") or ".." in tok:
+        return False
+    for seg in tok.split("."):
+        if not seg or not (seg[0].isalpha() or seg[0] == "_"):
+            return False
+        if not all(ch.isalnum() or ch in {"_", "'", "?", "!"} for ch in seg[1:]):
+            return False
+    return True
 
 
 def _tokenize_lean_top_level(stripped: str) -> list[str]:
@@ -240,7 +260,7 @@ def _extract_authored_public_lean_theorems(stripped: str) -> set[str]:
             continue
         if tok == "namespace":
             pending_private = False
-            if i + 1 < n and LEAN_SYMBOL_RE.fullmatch(tokens[i + 1]):
+            if i + 1 < n and _is_lean_ident_token(tokens[i + 1]):
                 scopes.append(("ns", tokens[i + 1].split(".")))
                 i += 2
             else:
@@ -248,7 +268,7 @@ def _extract_authored_public_lean_theorems(stripped: str) -> set[str]:
             continue
         if tok == "section":
             pending_private = False
-            if i + 1 < n and tokens[i + 1] not in _LEAN_CMD_STARTERS and LEAN_SYMBOL_RE.fullmatch(tokens[i + 1]):
+            if i + 1 < n and tokens[i + 1] not in _LEAN_CMD_STARTERS and _is_lean_ident_token(tokens[i + 1]):
                 scopes.append(("sec", tokens[i + 1].split(".")))
                 i += 2
             else:
@@ -258,7 +278,7 @@ def _extract_authored_public_lean_theorems(stripped: str) -> set[str]:
         if tok == "end":
             pending_private = False
             end_segs: list[str] | None = None
-            if i + 1 < n and tokens[i + 1] not in _LEAN_CMD_STARTERS and LEAN_SYMBOL_RE.fullmatch(tokens[i + 1]):
+            if i + 1 < n and tokens[i + 1] not in _LEAN_CMD_STARTERS and _is_lean_ident_token(tokens[i + 1]):
                 end_segs = tokens[i + 1].split(".")
                 i += 2
             else:
@@ -274,8 +294,8 @@ def _extract_authored_public_lean_theorems(stripped: str) -> set[str]:
                     if ss and len(ss) <= len(rem) and rem[-len(ss) :] == ss:
                         rem = rem[: -len(ss)]
                         scopes.pop()
-                    elif sk == "ns" and len(rem) < len(ss) and ss[-len(rem) :] == rem:
-                        scopes[-1] = ("ns", ss[: -len(rem)])
+                    elif len(rem) < len(ss) and ss[-len(rem) :] == rem:
+                        scopes[-1] = (sk, ss[: -len(rem)])
                         rem = []
                     else:
                         break
@@ -283,7 +303,7 @@ def _extract_authored_public_lean_theorems(stripped: str) -> set[str]:
         if tok == "theorem":
             is_priv = pending_private
             pending_private = False
-            if i + 1 < n and LEAN_SYMBOL_RE.fullmatch(tokens[i + 1]):
+            if i + 1 < n and _is_lean_ident_token(tokens[i + 1]):
                 if not is_priv:
                     decl_name = tokens[i + 1]
                     if decl_name.startswith("_root_."):
@@ -299,8 +319,9 @@ def _extract_authored_public_lean_theorems(stripped: str) -> set[str]:
             else:
                 i += 1
             continue
-        if tok in {"def", "abbrev", "structure", "inductive", "instance", "example", "open", "variable", "universe", "attribute"}:
-            pending_private = False
+        # Any non-modifier, non-theorem token (e.g., `def`, `class`, `private mk ::`, `where private g`)
+        # terminates a pending `private` modifier so it can never leak onto a later public `theorem`.
+        pending_private = False
         i += 1
     return public_thms
 
@@ -320,7 +341,7 @@ def validate_witness_symbol(kind: str, rel_file: str, symbol: str, repo_root: Pa
     if kind == "lean":
         if not rel_file.endswith(".lean"):
             return f"Lean witness must point to a .lean file, got {rel_file!r}"
-        if not LEAN_SYMBOL_RE.fullmatch(symbol):
+        if not _is_lean_ident_token(symbol):
             return f"Invalid Lean theorem symbol syntax: {symbol!r}"
         try:
             stripped = strip_lean_comments(text)
