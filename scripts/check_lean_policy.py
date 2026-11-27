@@ -780,7 +780,9 @@ run_cmd do
               if mk6 == "Lean.Parser.Command.partial" then
                 throw <| IO.userError s!"CST_DISALLOWED_MODIFIER {{path}} partial"
           let declRawNm : String :=
-            if dk == "Lean.Parser.Command.instance" then
+            if dk == "Lean.Parser.Command.example" then
+              ""
+            else if dk == "Lean.Parser.Command.instance" then
               if decl.getNumArgs >= 4 && decl[3]!.getNumArgs >= 1 && decl[3]![0]!.getNumArgs >= 1 then
                 decl[3]![0]![0]!.getId.toString
               else ""
@@ -896,16 +898,19 @@ def check_audits_tree_hygiene(repo_root: Path, audits_dir: Path) -> str | None:
 
     if (repo_root / ".git").exists():
         tracked = subprocess.run(
-            ["git", "ls-files", "audits/"],
+            ["git", "ls-files", "-z", "--", "audits/"],
             cwd=repo_root,
             capture_output=True,
-            text=True,
         )
-        if tracked.returncode == 0:
-            for rel in tracked.stdout.splitlines():
-                parts = Path(rel).parts
-                if ".lake" in parts or rel.endswith(TRACKED_BUILD_SUFFIXES):
-                    return f"Forbidden tracked Lean build artifact in git: {rel}"
+        if tracked.returncode != 0:
+            err = tracked.stderr.decode("utf-8", errors="replace").strip()
+            return f"git ls-files -z check under audits/ failed: {err}"
+        raw_tracked = tracked.stdout.decode("utf-8", errors="surrogateescape")
+        for rel in (entry for entry in raw_tracked.split("\0") if entry):
+            parts_lc = [seg.lower() for seg in rel.split("/") if seg]
+            rel_lc = rel.lower()
+            if ".lake" in parts_lc or rel_lc.endswith(TRACKED_BUILD_SUFFIXES):
+                return f"Forbidden tracked Lean build artifact in git: {rel}"
     return None
 
 

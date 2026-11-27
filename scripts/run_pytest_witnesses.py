@@ -45,11 +45,12 @@ FORBIDDEN_PYTEST_FILES = {
     "pyproject.toml",
     "sitecustomize.py",
     "usercustomize.py",
+    "pyvenv.cfg",
     "pytest.py",
     "_pytest.py",
     "pluggy.py",
 }
-FORBIDDEN_PYTEST_DIRS = {"_pytest", "pytest", "pluggy"}
+FORBIDDEN_PYTEST_DIRS = {"_pytest", "pytest", "pluggy", ".venv"}
 
 
 class StrictWitnessRecorder:
@@ -220,16 +221,18 @@ def _rel_icase(path: Path, root: Path) -> str | None:
 
 
 def _git_tracked_files(repo_resolved: Path, *pathspecs: str) -> list[str]:
-    """Return any git-tracked paths matching pathspecs when repo_resolved is a git checkout."""
+    """Return any git-tracked paths matching pathspecs via NUL-delimited `git ls-files -z` (zero C-quoting)."""
     if not (repo_resolved / ".git").exists():
         return []
-    cmd = ["git", "-C", str(repo_resolved), "ls-files"]
+    cmd = ["git", "-C", str(repo_resolved), "ls-files", "-z"]
     if pathspecs:
         cmd.extend(["--", *pathspecs])
-    proc = subprocess.run(cmd, capture_output=True, text=True)
+    proc = subprocess.run(cmd, capture_output=True)
     if proc.returncode != 0:
-        raise RuntimeError(f"git ls-files check failed: {proc.stderr.strip()}")
-    return [line.strip() for line in proc.stdout.splitlines() if line.strip()]
+        err = proc.stderr.decode("utf-8", errors="replace").strip()
+        raise RuntimeError(f"git ls-files -z check failed: {err}")
+    raw = proc.stdout.decode("utf-8", errors="surrogateescape")
+    return [entry for entry in raw.split("\0") if entry]
 
 
 def _has_tracked_prefix_icase(repo_resolved: Path, rel_prefix_lc: str) -> bool:
@@ -435,7 +438,7 @@ def discover_python_suites(repo_root: Path) -> tuple[list[tuple[Path, list[Path]
         return [], errors + ["Missing audits/ directory"]
 
     for top_entry in sorted(audits_dir.iterdir()):
-        if top_entry.is_file() and top_entry.suffix == ".py":
+        if top_entry.is_file() and top_entry.suffix.lower() == ".py":
             errors.append(
                 f"Stray top-level Python file under audits/ is forbidden (use audits/<suite>/): "
                 f"{top_entry.relative_to(repo_root).as_posix()}"
@@ -447,17 +450,18 @@ def discover_python_suites(repo_root: Path) -> tuple[list[tuple[Path, list[Path]
             full_d = dp / d
             if full_d.is_symlink():
                 errors.append(f"Forbidden symlink directory under audits/: {full_d.relative_to(repo_root).as_posix()}")
-            if d in FORBIDDEN_PYTEST_DIRS:
+            if d.lower() in FORBIDDEN_PYTEST_DIRS:
                 rel_d = full_d.relative_to(repo_root).as_posix()
-                errors.append(f"Forbidden pytest/pluggy shadowing directory under audits/: {rel_d}")
+                errors.append(f"Forbidden pytest/pluggy/venv directory under audits/: {rel_d}")
         dirnames[:] = [d for d in sorted(dirnames) if d not in {".lake", "__pycache__"} and not (dp / d).is_symlink()]
         for fn in sorted(filenames):
             full_f = dp / fn
             if full_f.is_symlink():
                 errors.append(f"Forbidden symlink file under audits/: {full_f.relative_to(repo_root).as_posix()}")
-            if fn in FORBIDDEN_PYTEST_FILES:
+            fn_lc = fn.lower()
+            if fn_lc in FORBIDDEN_PYTEST_FILES or fn_lc.endswith(".pth"):
                 rel = full_f.relative_to(repo_root).as_posix()
-                errors.append(f"Forbidden pytest hook/config/shadowing file under audits/: {rel}")
+                errors.append(f"Forbidden pytest hook/config/shadowing/.pth file under audits/: {rel}")
 
     for sub in sorted(audits_dir.iterdir()):
         if not sub.is_dir():
@@ -511,7 +515,16 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Running strict isolated pytest in {suite_dir.name} ({len(test_files)} test file(s))...")
             report_path = Path(tmpdir) / f"suite-{idx}-{suite_dir.name}.json"
             env = dict(os.environ)
-            for bad_env in ("PYTHONPATH", "PYTHONSTARTUP", "PYTHONUSERBASE", "PYTEST_ADDOPTS", "PYTEST_PLUGINS"):
+            for bad_env in (
+                "PYTHONPATH",
+                "PYTHONSTARTUP",
+                "PYTHONUSERBASE",
+                "PYTHONHOME",
+                "PYTHONPLATLIBDIR",
+                "PYTHONINSPECT",
+                "PYTEST_ADDOPTS",
+                "PYTEST_PLUGINS",
+            ):
                 env.pop(bad_env, None)
             env["PYTHONDONTWRITEBYTECODE"] = "1"
             env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"

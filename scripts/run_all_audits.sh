@@ -2,84 +2,172 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT_REAL="$(cd "$ROOT_DIR" && pwd -P)"
 export PYTHONDONTWRITEBYTECODE=1
-unset PYTHONPATH PYTHONSTARTUP PYTHONUSERBASE PYTEST_ADDOPTS PYTEST_PLUGINS || true
+unset PYTHONPATH PYTHONSTARTUP PYTHONUSERBASE PYTHONHOME PYTHONPLATLIBDIR PYTHONINSPECT PYTEST_ADDOPTS PYTEST_PLUGINS || true
 
 # Ensure elan/lake is on PATH if installed in standard location
 if [[ -d "${HOME:-}/.elan/bin" ]]; then
   export PATH="${HOME}/.elan/bin:${PATH}"
 fi
 
+_ascii_lower() {
+  printf '%s' "$1" | LC_ALL=C tr 'A-Z' 'a-z'
+}
+
+ROOT_LC="$(_ascii_lower "$ROOT_REAL")"
+
+_has_tracked_prefix_icase() {
+  local prefix_lc="$1"
+  [[ -e "$ROOT_DIR/.git" ]] || return 1
+  local p p_lc
+  while IFS= read -r -d '' p; do
+    p_lc="$(_ascii_lower "$p")"
+    if [[ "$p_lc" == "$prefix_lc" || "$p_lc" == "$prefix_lc/"* ]]; then
+      return 0
+    fi
+  done < <(git -C "$ROOT_DIR" ls-files -z)
+  return 1
+}
+
 # Fail closed if any virtual environment, pyvenv.cfg, .pth, or sitecustomize/usercustomize
-# file is git-tracked at ANY depth or casing (identical on macOS APFS & Linux CI).
+# file is git-tracked at ANY depth or casing (NUL-delimited ls-files -z eliminates Git C-quoting).
 if [[ -e "$ROOT_DIR/.git" ]]; then
-  tracked_venv="$(git -C "$ROOT_DIR" ls-files | awk '
-    {
-      lc = tolower($0)
-      n = split(lc, parts, "/")
-      bad = 0
-      for (i = 1; i <= n; i++) {
-        if (parts[i] == ".venv" || parts[i] == "pyvenv.cfg" || parts[i] == "sitecustomize.py" || parts[i] == "usercustomize.py") bad = 1
-      }
-      if (n > 0 && parts[n] ~ /\.pth$/) bad = 1
-      if (bad) print $0
-    }
-  ')"
-  if [[ -n "$tracked_venv" ]]; then
+  tracked_bad=()
+  while IFS= read -r -d '' p; do
+    p_lc="$(_ascii_lower "$p")"
+    rem="$p_lc"
+    bad=0
+    while :; do
+      seg="${rem%%/*}"
+      case "$seg" in
+        .venv|pyvenv.cfg|sitecustomize.py|usercustomize.py) bad=1 ;;
+      esac
+      if [[ "$rem" != */* ]]; then
+        case "$seg" in
+          *.pth) bad=1 ;;
+        esac
+        break
+      fi
+      rem="${rem#*/}"
+    done
+    if [[ "$bad" -eq 1 ]]; then
+      tracked_bad+=("$p")
+    fi
+  done < <(git -C "$ROOT_DIR" ls-files -z)
+  if [[ "${#tracked_bad[@]}" -gt 0 ]]; then
     echo "ERROR: Git-tracked virtual environment, pyvenv.cfg, .pth, or sitecustomize/usercustomize files are forbidden:" >&2
-    printf '%s\n' "$tracked_venv" >&2
+    printf '%s\n' "${tracked_bad[@]}" >&2
     exit 1
   fi
 fi
 
-# Select Python securely:
-# - In CI (CI=true/1 or GITHUB_ACTIONS=true), forbid any in-repo .venv (case-insensitively) and use PATH python3.
-# - Locally, respect an explicitly activated external/untracked VIRTUAL_ENV first, then a genuine
-#   untracked, non-symlink in-repo .venv, then PATH python3.
+IN_CI=0
 if [[ "${CI:-}" == "true" || "${CI:-}" == "1" || "${GITHUB_ACTIONS:-}" == "true" ]]; then
+  IN_CI=1
+fi
+
+_validate_in_repo_venv_dir() {
+  local raw_dir="$1"
+  local label="$2"
+  if [[ ! -d "$raw_dir" ]]; then
+    echo "ERROR: $label directory does not exist: $raw_dir" >&2
+    exit 1
+  fi
+  local dir_real dir_lc sub rel_lc
+  dir_real="$(cd "$raw_dir" && pwd -P)"
+  dir_lc="$(_ascii_lower "$dir_real")"
+  if [[ "$dir_lc" != "$ROOT_LC" && "$dir_lc" != "$ROOT_LC/"* ]]; then
+    return 0
+  fi
+  if [[ "$IN_CI" -eq 1 ]]; then
+    echo "ERROR: Refusing in-repo $label in CI environments: $dir_real" >&2
+    exit 1
+  fi
+  if [[ "$dir_lc" == "$ROOT_LC" ]]; then
+    echo "ERROR: Refusing $label equal to repository root: $dir_real" >&2
+    exit 1
+  fi
+  for sub in audits scripts campaigns site site_src protocol .github .git; do
+    if [[ "$dir_lc" == "$ROOT_LC/$sub" || "$dir_lc" == "$ROOT_LC/$sub/"* ]]; then
+      echo "ERROR: Refusing $label inside forbidden repository subtree ($sub): $dir_real" >&2
+      exit 1
+    fi
+  done
+  if [[ -L "$raw_dir" ]]; then
+    echo "ERROR: Refusing symlinked in-repo $label: $raw_dir" >&2
+    exit 1
+  fi
+  if [[ ! -f "$dir_real/pyvenv.cfg" || -L "$dir_real/pyvenv.cfg" ]]; then
+    echo "ERROR: Refusing in-repo $label with missing or symlinked pyvenv.cfg: $dir_real" >&2
+    exit 1
+  fi
+  rel_lc="${dir_lc#"$ROOT_LC/"}"
+  if _has_tracked_prefix_icase "$rel_lc"; then
+    echo "ERROR: Refusing git-tracked in-repo $label: $rel_lc" >&2
+    exit 1
+  fi
+}
+
+# Select Python securely (fail-closed on any untrusted in-repo VIRTUAL_ENV or PATH interpreter):
+if [[ "$IN_CI" -eq 1 ]]; then
   if find "$ROOT_DIR" -maxdepth 1 -iname '.venv' | grep -q .; then
     echo "ERROR: In-repo .venv is forbidden in CI environments." >&2
     exit 1
   fi
   PYTHON="$(command -v python3)"
-elif [[ -n "${VIRTUAL_ENV:-}" && -x "${VIRTUAL_ENV}/bin/python" && -f "${VIRTUAL_ENV}/pyvenv.cfg" && ! -L "${VIRTUAL_ENV}/pyvenv.cfg" ]]; then
-  venv_real="$(cd "${VIRTUAL_ENV}" && pwd -P)"
-  root_real="$(cd "$ROOT_DIR" && pwd -P)"
-  venv_lc="$(printf '%s' "$venv_real" | tr '[:upper:]' '[:lower:]')"
-  root_lc="$(printf '%s' "$root_real" | tr '[:upper:]' '[:lower:]')"
-  if [[ "$venv_lc" == "$root_lc" ]]; then
-    echo "ERROR: Refusing VIRTUAL_ENV equal to repository root: $venv_real" >&2
+elif [[ -n "${VIRTUAL_ENV:-}" ]]; then
+  if [[ -d "${VIRTUAL_ENV}" ]]; then
+    _validate_in_repo_venv_dir "${VIRTUAL_ENV}" "VIRTUAL_ENV"
+    if [[ -x "${VIRTUAL_ENV}/bin/python" ]]; then
+      PYTHON="${VIRTUAL_ENV}/bin/python"
+    else
+      echo "ERROR: VIRTUAL_ENV is missing executable bin/python: ${VIRTUAL_ENV}" >&2
+      exit 1
+    fi
+  else
+    echo "ERROR: VIRTUAL_ENV points to a nonexistent directory: ${VIRTUAL_ENV}" >&2
     exit 1
   fi
-  for sub in audits scripts campaigns site site_src protocol .github .git; do
-    if [[ "$venv_lc" == "$root_lc/$sub" || "$venv_lc" == "$root_lc/$sub/"* ]]; then
-      echo "ERROR: Refusing VIRTUAL_ENV inside forbidden repository subtree ($sub): $venv_real" >&2
-      exit 1
-    fi
-  done
-  if [[ "$venv_lc" == "$root_lc/"* && -e "$ROOT_DIR/.git" ]]; then
-    rel_venv_lc="${venv_lc#"$root_lc/"}"
-    if git -C "$ROOT_DIR" ls-files | tr '[:upper:]' '[:lower:]' | awk -v p="$rel_venv_lc" '$0 == p || index($0, p "/") == 1 { found=1; exit 0 } END { exit !found }'; then
-      echo "ERROR: Refusing git-tracked VIRTUAL_ENV inside repository: $rel_venv_lc" >&2
-      exit 1
-    fi
+elif [[ -e "$ROOT_DIR/.venv" || -L "$ROOT_DIR/.venv" ]]; then
+  _validate_in_repo_venv_dir "$ROOT_DIR/.venv" ".venv"
+  if [[ -x "$ROOT_DIR/.venv/bin/python" ]]; then
+    PYTHON="$ROOT_DIR/.venv/bin/python"
+  else
+    echo "ERROR: In-repo .venv is missing executable bin/python." >&2
+    exit 1
   fi
-  PYTHON="${VIRTUAL_ENV}/bin/python"
-elif [[ -d "$ROOT_DIR/.venv" && ! -L "$ROOT_DIR/.venv" && -f "$ROOT_DIR/.venv/pyvenv.cfg" && ! -L "$ROOT_DIR/.venv/pyvenv.cfg" && -x "$ROOT_DIR/.venv/bin/python" ]]; then
-  PYTHON="$ROOT_DIR/.venv/bin/python"
 else
   PYTHON="$(command -v python3)"
 fi
 
+if [[ -z "${PYTHON:-}" || ! -x "$PYTHON" ]]; then
+  echo "ERROR: No executable python3 interpreter found." >&2
+  exit 1
+fi
+
+# Post-selection verification across ALL branches (including CI and PATH fallback):
+py_bin_dir="$(dirname "$PYTHON")"
+py_bin_real="$(cd "$py_bin_dir" && pwd -P)"
+py_bin_lc="$(_ascii_lower "$py_bin_real")"
+if [[ "$py_bin_lc" == "$ROOT_LC" || "$py_bin_lc" == "$ROOT_LC/"* ]]; then
+  if [[ "$IN_CI" -eq 1 ]]; then
+    echo "ERROR: Refusing Python interpreter inside repository in CI: $PYTHON" >&2
+    exit 1
+  fi
+  py_prefix_dir="$(dirname "$py_bin_real")"
+  _validate_in_repo_venv_dir "$py_prefix_dir" "selected Python environment"
+fi
+
 echo "Using Python: $PYTHON"
 
-# Reject symlinks or stray top-level .py/.lean files directly under audits/
+# Reject symlinks or stray top-level .py/.lean files directly under audits/ (case-insensitive)
 if find "$ROOT_DIR/audits" -type l | grep -q .; then
   echo "ERROR: Symlinks are forbidden anywhere under audits/." >&2
   find "$ROOT_DIR/audits" -type l >&2
   exit 1
 fi
-if find "$ROOT_DIR/audits" -maxdepth 1 \( -name '*.py' -o -name '*.lean' \) | grep -q .; then
+if find "$ROOT_DIR/audits" -maxdepth 1 \( -iname '*.py' -o -iname '*.lean' \) | grep -q .; then
   echo "ERROR: Stray top-level .py or .lean files under audits/ are forbidden (use audits/<suite>/)." >&2
   exit 1
 fi
