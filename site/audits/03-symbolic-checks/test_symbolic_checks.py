@@ -43,6 +43,6 @@ def test_eq_434_symbolic_taylor_and_harmonic_sum():
 def test_eq_433_and_434_graviton_pair_sum():
     """Verify 40-digit mpmath comparison of 10,000-term sum vs. Li_2(e^{-2i/s})/(2s^2) at s=10 and asymptotic at s=1e6."""
     res = verify_graviton_pair_sum_eq_433_434()
-    assert res["partial_sum_err"] < 2.0 * res["tail_bound"]
+    assert res["partial_sum_err"] < res["tail_bound"]
     assert res["asymp_rel_err"] < 1e-10
     assert res["harm_rem_N200"] < 0.005

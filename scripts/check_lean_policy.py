@@ -124,6 +124,7 @@ ALLOWED_ENV_EXTENSIONS = [
     "Lean.Meta.Ext.extExtension",
     "Lean.Meta.Rfl.reflExt",
     "Lean.Meta.Symm.symmExt",
+    "_private.Lean.Meta.MethodSpecs.0.Lean.methodSpecsAttr",
 ]
 
 # Strict allowlist of top-level Lean 4.36.0 CST command kinds permitted before `lake build`
@@ -185,6 +186,8 @@ BANNED_CST_KIND_SUBSTRS = [
     "lognamederror",
     "lognamedwarning",
     "tactic.trace",
+    "tracestate",
+    "trace_state",
     "panic",
     "bvdecide",
     "bvcheck",
@@ -649,18 +652,28 @@ run_cmd do
           walkCheck fname c
       | _ => pure ()
 
-    let popEndScope (stack : List (Bool × List String)) (endName? : Option String) : List (Bool × List String) :=
+    let rec popNamed (stack : List (Bool × List String)) (rem : List String) : Except String (List (Bool × List String)) :=
+      if rem.isEmpty then
+        .ok stack
+      else
+        match stack with
+        | [] => .error "unmatched_end"
+        | (isNs, segs) :: rest =>
+          if !segs.isEmpty && segs.length <= rem.length && rem.drop (rem.length - segs.length) == segs then
+            popNamed rest (rem.take (rem.length - segs.length))
+          else if isNs && rem.length < segs.length && segs.drop (segs.length - rem.length) == rem then
+            .ok ((true, segs.take (segs.length - rem.length)) :: rest)
+          else
+            .error "mismatched_end"
+
+    let popEndScope (fname : String) (stack : List (Bool × List String)) (endName? : Option String) : IO (List (Bool × List String)) :=
       match stack, endName? with
-      | [], _ => []
-      | _ :: rest, none => rest
-      | (isNs, segs) :: rest, some nm =>
-        let target := nm.splitOn "."
-        if segs == target then
-          rest
-        else if isNs && target.length < segs.length && segs.drop (segs.length - target.length) == target then
-          (true, segs.take (segs.length - target.length)) :: rest
-        else
-          rest
+      | [], none => throw <| IO.userError s!"CST_UNMATCHED_END {{fname}}"
+      | _ :: rest, none => pure rest
+      | _, some nm =>
+        match popNamed stack (nm.splitOn ".") with
+        | .ok s' => pure s'
+        | .error reason => throw <| IO.userError s!"CST_UNMATCHED_END {{fname}} {{nm}} ({{reason}})"
 
     let activeNsPrefix (stack : List (Bool × List String)) : List String :=
       stack.reverse.foldl (fun acc entry => if entry.1 then acc ++ entry.2 else acc) []
@@ -711,7 +724,7 @@ run_cmd do
           scopeStack := (false, secName) :: scopeStack
         if ck == "Lean.Parser.Command.end" then
           let endNm := if cmd.getNumArgs >= 2 then firstAtomOrIdent cmd[1]! else none
-          scopeStack := popEndScope scopeStack endNm
+          scopeStack ← popEndScope path scopeStack endNm
         if ck == "Lean.Parser.Command.declaration" then
           if cmd.getNumArgs < 2 then
             throw <| IO.userError s!"CST_MALFORMED_DECL {{path}}"

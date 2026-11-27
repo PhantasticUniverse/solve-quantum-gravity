@@ -244,9 +244,17 @@ def test_large_w_subnormal_nan_and_overflow_guards():
     with pytest.raises(ValueError, match="not on the critical curve"):
         squeezed_critical_squeezing(w1_big, w2_off, r_small)
 
-    # Subnormal w must not raise math domain error in _log_tanh_half
+    # Strongly asymmetric critical curve where binary64 rho cannot satisfy both defining branch equations MUST be rejected
+    with pytest.raises(ValueError, match="critical"):
+        squeezed_critical_squeezing(1.0, 41.0, 0.19298420822632617)
+    with pytest.raises(ValueError, match="critical"):
+        squeezed_critical_squeezing(1.0, 25.0, 0.1929842082263262)
+
+    # Subnormal w must not raise math domain error in _log_tanh_half or squeezed_classical_wigner
     sub_prod = asymmetric_threshold_product(5e-324, 1.0, 1.0)
     assert math.isfinite(sub_prod) and sub_prod >= 0.0
+    sub_wig = squeezed_classical_wigner(5e-324, 5e-324, 0.0, 100.0)
+    assert math.isclose(sub_wig, 2.0 / 102.0, rel_tol=1e-12)
 
     # Valid binary64 capped expectations must stay finite even when xi_star > 709.78
     val_710 = squeezed_gaussian_cutoff_expectation(140.0, 1.0, 1.0, -1.0, 710.0)
@@ -260,23 +268,39 @@ def test_large_w_subnormal_nan_and_overflow_guards():
     assert math.isinf(squeezed_exact_vacuum_expectation(1500.0, 0.0))
     assert math.isinf(squeezed_gaussian_cutoff_expectation(1500.0, 1500.0, 0.0, 0.0, 750.0))
 
-    # High-cutoff SVD and Slepian/Wigner helpers must NEVER emit NaN or OverflowError
+    # Commuting r=0 control stays exact at high cutoff Xi*=100 and Xi*=710 (zero spurious collapse, zero NaN)
+    lmin_c100, r_c100, vac_c100 = squeezed_svd_spectrum(5.0, 5.0, 0.0, 100.0, 100.0, N=180)
+    expected_c100 = 2.0 * math.exp(2.5)
+    assert math.isclose(lmin_c100, expected_c100, rel_tol=1e-13)
+    assert math.isclose(vac_c100, expected_c100, rel_tol=1e-13)
+    assert math.isclose(r_c100, expected_c100 / (100.0 + expected_c100), rel_tol=1e-13)
     lmin_c, r_c, vac_c = squeezed_svd_spectrum(2000.0, 2000.0, 0.0, 710.0, 1.0, N=10)
     assert math.isinf(lmin_c) and math.isfinite(r_c) and math.isclose(r_c, 1.0, rel_tol=1e-15) and math.isinf(vac_c)
 
-    lmin_h, r_h = hardy_svd_spectrum(20.0, 750.0, 100.0, M=64)
-    assert math.isfinite(r_h) and 0.0 <= r_h <= 1.0 and not math.isnan(lmin_h)
-    lmin_s, r_s, vac_s = squeezed_svd_spectrum(20.0, 20.0, 0.5, 750.0, 100.0, N=40)
-    assert math.isfinite(r_s) and 0.0 <= r_s <= 1.0 and not math.isnan(lmin_s) and not math.isnan(vac_s)
-    # Slepian at xi*=750: R > q_max gives exact 0.0 (no 0*inf NaN), R < q_max overflows cleanly to inf (no OverflowError)
+    # Well-conditioned noncommuting high-cutoff case (all modes saturated -> condition number ~ 1) returns clean inf/1.0
+    lmin_sat, r_sat, vac_sat = squeezed_svd_spectrum(2000.0, 2000.0, 0.5, 710.0, 1.0, N=10)
+    assert math.isinf(lmin_sat) and math.isfinite(r_sat) and r_sat == 1.0 and math.isinf(vac_sat)
+
+    # Ill-conditioned noncommuting & Hardy binary64 SVD matrices MUST fail fast rather than reporting spurious collapse
+    with pytest.raises(ValueError, match="Insufficient binary64 SVD precision"):
+        squeezed_svd_spectrum(5.0, 5.0, 0.01, 100.0, 100.0, N=32)
+    with pytest.raises(ValueError, match="Insufficient binary64 SVD precision"):
+        hardy_svd_spectrum(0.25, 100.0, 100.0, M=128)
+
+    # Slepian conservative bound: forced intersection (k_q + k_p > M) returns exact 0.0 (never > upper bound)
+    assert slepian_lower_bound(12.0, 400.0, M=28) == 0.0
     assert slepian_lower_bound(1.5, 750.0, M=64) == 0.0
     assert math.isinf(slepian_lower_bound(50.0, 750.0, M=64))
     w_large_r = squeezed_classical_wigner(1.0, 1.0, 400.0, 100.0)
     assert math.isfinite(w_large_r) and 0.99 <= w_large_r <= 1.0
 
-    # Verify 4-panel t-quadrature accuracy on the stiffest audit row (r=1.0, w=3.0, L=100)
-    w_stiff = squeezed_classical_wigner(3.0, 3.0, 1.0, 100.0)
-    assert abs(w_stiff - 0.615949500067) < 1e-8
+    # Verify smooth rho-quadrature accuracy <= 1e-8 on BOTH closed-form small-w rows AND stiff angular/Hardy rows
+    for L_val in (100.0, 1000.0):
+        C_val = L_val / 2.0
+        exact_cf = 2.0 * (C_val - math.log1p(C_val)) / (C_val * C_val)
+        assert abs(squeezed_classical_wigner(1.0, 1.0, 0.0, L_val) - exact_cf) < 1e-12
+    assert abs(squeezed_classical_wigner(3.0, 3.0, 1.0, 100.0) - 0.615949500067) < 1e-9
+    assert abs(hardy_classical_wigner(0.25, 100.0) - 0.027242239578) < 1e-10
 
     # NaN inputs must be rejected explicitly
     for fn, args in (

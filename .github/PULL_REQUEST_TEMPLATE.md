@@ -6,7 +6,7 @@
 
 ## Layer 1 Machine-Checkable Witnesses
 
-List every Lean theorem/lemma or top-level `test_*.py::test_*` pytest witness added or updated:
+List every authored public Lean `theorem` or sync top-level `test_*.py` function registered in `claims.json` (using separate `file` and `symbol` fields):
 - `audits/...` — `<symbol>` (exact scope)
 
 ## Layer 2 Physical Scope Boundary

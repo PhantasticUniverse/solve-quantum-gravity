@@ -88,8 +88,13 @@ def safe_https(url: str) -> str:
         raise ValueError(f"Unsafe or malformed URL rejected during site build: {url!r}")
     if not url.startswith("https://"):
         raise ValueError(f"Unsafe or non-https URL rejected during site build: {url!r}")
-    p = urlparse(url)
-    if p.scheme != "https" or not p.hostname:
+    try:
+        p = urlparse(url)
+        host = p.hostname
+        _ = p.port
+    except ValueError as exc:
+        raise ValueError(f"Malformed URL rejected during site build: {url!r}") from exc
+    if p.scheme != "https" or not host or p.username is not None or p.password is not None:
         raise ValueError(f"Unsafe or non-https URL rejected during site build: {url!r}")
     return url
 
@@ -745,7 +750,7 @@ def build() -> None:
     graveyard_data = json.loads(graves_src.read_text(encoding="utf-8"))
     join_txt = join_src.read_text(encoding="utf-8")
 
-    version = str(claims_data.get("version", "0.5.3"))
+    version = str(claims_data.get("version", "0.5.4"))
     release_tag = f"v{version}"
     siphon_cutoff = str(claims_data.get("siphon_cutoff_utc", claims_data.get("updated_utc", "2026-11-27")))
     repo_url = safe_https(claims_data["repo_url"])
@@ -1092,10 +1097,11 @@ def build() -> None:
           <span class="obs-readout-dot" aria-hidden="true"></span>
           <span id="obs-readout-text">{n_total_repos} verified/indexed repos &rarr; {n_flow_links} real links across {n_claims} claims, {n_active_tasks} open tasks &amp; {len(graves)} obstructions. Hover or focus any node to trace; click to inspect.</span>
         </div>
+        <span id="obs-focus-desc" hidden></span>
 
         <div class="obs-stream" aria-label="Verified ledger snapshot">
           <div class="obs-stream-head">
-            <span class="obs-stream-kicker">Verified Ledger Snapshot &middot; {esc(siphon_cutoff)} (Static Build &mdash; Real Pinned Commits Only)</span>
+            <span class="obs-stream-kicker">Verified Ledger Snapshot &middot; {esc(siphon_cutoff)} (Static Build &mdash; In-Repo CI {esc(release_tag)} &amp; {n_ext_siphons} Pinned External Commits)</span>
             <a class="obs-stream-all" href="#siphon">All {n_total_repos} sources &darr;</a>
           </div>
           <ul class="stream-list">

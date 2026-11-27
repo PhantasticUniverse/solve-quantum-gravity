@@ -150,7 +150,7 @@
   if (!dataEl) return;
   const DATA = JSON.parse(dataEl.textContent || "{}");
   const REPO_URL = String(DATA.repo_url || "");
-  const RELEASE_TAG = `v${String(DATA.version || "0.5.3")}`;
+  const RELEASE_TAG = `v${String(DATA.version || "0.5.4")}`;
   const REVIEW_ISSUE_URL = REPO_URL
     ? `${REPO_URL}/issues/new?template=03-correction-or-scope-review.yml`
     : "#";
@@ -201,6 +201,14 @@
   const motionBtn = document.getElementById("obs-motion-btn");
   const readoutBox = document.getElementById("obs-readout");
   const readoutEl = document.getElementById("obs-readout-text");
+  const focusDescEl = document.getElementById("obs-focus-desc");
+
+  const TASK_KIND_LABELS = {
+    lean: "Lean 4",
+    symbolic: "Symbolic",
+    numerical: "Numerical",
+    analytical_or_numerical: "Analytical / Numerical",
+  };
 
   const flowNodes = [...document.querySelectorAll(".flow-node")];
   const flowEdges = [...document.querySelectorAll(".flow-edge")];
@@ -282,7 +290,8 @@
         for (const sid of c.siphon_refs || []) activeSiphons.add(sid);
         for (const gid of gravesByClaim.get(c.id) || []) activeGraves.add(gid);
       }
-      summary = `${t.id} (${t.kind} · targets ${t.claim_id}): ${t.title}. Click to jump to Task Desk.`;
+      const kindLabel = TASK_KIND_LABELS[t.kind] || String(t.kind || "").replaceAll("_", " ");
+      summary = `${t.id} (${kindLabel} · targets ${t.claim_id}): ${t.title}. Click to jump to Task Desk.`;
     } else if (target.kind === "grave") {
       const g = gravesById.get(target.id);
       if (!g) return null;
@@ -297,6 +306,15 @@
     }
 
     return { target, activeSiphons, activeClaims, activeTasks, activeGraves, summary };
+  };
+
+  const computeDagSummary = (cid) => {
+    if (!cid) return defaultDagReadout;
+    const c = claimsById.get(cid);
+    if (!c) return defaultDagReadout;
+    const ancestors = walk(cid, parentsMap);
+    const descendants = walk(cid, childrenMap);
+    return `${c.id} (${c.status.replaceAll("_", " ")}): ${plural(ancestors.size, "upstream dependency", "upstream dependencies")}, ${plural(descendants.size, "downstream dependent")}. Click to inspect.`;
   };
 
   const renderState = () => {
@@ -414,19 +432,32 @@
       });
     }
 
-    // Update live readout text BEFORE associating aria-describedby with the keyboard-focused SVG node
+    // Update visible status readout for active hover/focus trace
     if (readoutEl) {
       readoutEl.textContent =
         uiState.obsView === "flow" ? (flowHi ? flowHi.summary : defaultFlowReadout) : dagSummary;
+    }
+
+    // Keep aria-describedby owned strictly by keyboard focus so pointer hover over another node
+    // never rewrites the accessible description of the currently focused node (matching Enter/Space target)
+    let focusDescText = "";
+    if (uiState.obsView === "flow" && uiState.flowFocus) {
+      focusDescText = computeFlowHighlight(uiState.flowFocus)?.summary || "";
+    } else if (uiState.obsView === "dag" && uiState.dagFocus) {
+      focusDescText = computeDagSummary(uiState.dagFocus);
+    }
+    if (focusDescEl) {
+      focusDescEl.textContent = focusDescText;
     }
 
     flowNodes.forEach((node) => {
       const isFocusedFlow =
         uiState.obsView === "flow" &&
         Boolean(uiState.flowFocus) &&
+        Boolean(focusDescText) &&
         node.getAttribute("data-flow-kind") === uiState.flowFocus.kind &&
         node.getAttribute("data-flow-id") === uiState.flowFocus.id;
-      if (isFocusedFlow) node.setAttribute("aria-describedby", "obs-readout-text");
+      if (isFocusedFlow) node.setAttribute("aria-describedby", "obs-focus-desc");
       else node.removeAttribute("aria-describedby");
     });
 
@@ -434,8 +465,9 @@
       const isFocusedDag =
         uiState.obsView === "dag" &&
         Boolean(uiState.dagFocus) &&
+        Boolean(focusDescText) &&
         node.getAttribute("data-claim-id") === uiState.dagFocus;
-      if (isFocusedDag) node.setAttribute("aria-describedby", "obs-readout-text");
+      if (isFocusedDag) node.setAttribute("aria-describedby", "obs-focus-desc");
       else node.removeAttribute("aria-describedby");
     });
 
@@ -566,7 +598,15 @@
     );
     node.addEventListener("click", () => activateFlowNode(kind, id));
     node.addEventListener("keydown", (ev) => {
-      if (ev.key === "Enter" || ev.key === " ") {
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        activateFlowNode(kind, id);
+      } else if (ev.key === " ") {
+        ev.preventDefault();
+      }
+    });
+    node.addEventListener("keyup", (ev) => {
+      if (ev.key === " ") {
         ev.preventDefault();
         activateFlowNode(kind, id);
       }
@@ -585,7 +625,15 @@
     );
     node.addEventListener("click", () => openClaimDialog(cid));
     node.addEventListener("keydown", (ev) => {
-      if (ev.key === "Enter" || ev.key === " ") {
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        openClaimDialog(cid);
+      } else if (ev.key === " ") {
+        ev.preventDefault();
+      }
+    });
+    node.addEventListener("keyup", (ev) => {
+      if (ev.key === " ") {
         ev.preventDefault();
         openClaimDialog(cid);
       }
@@ -632,7 +680,7 @@
     if (!s || !s.startsWith("https://") || /[\s\x00-\x1f\x7f]/.test(s)) return "#";
     try {
       const parsed = new URL(s);
-      return parsed.protocol === "https:" && Boolean(parsed.hostname) ? s : "#";
+      return parsed.protocol === "https:" && Boolean(parsed.hostname) && !parsed.username && !parsed.password ? s : "#";
     } catch (_) {
       return "#";
     }

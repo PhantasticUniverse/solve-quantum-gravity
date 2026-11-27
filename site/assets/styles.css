@@ -1217,7 +1217,9 @@ h2 {
 
 .stream-link {
   color: #ece8df;
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgb(236 232 223 / 0.48);
   font-family: var(--font-mono);
   font-size: 0.74rem;
   overflow-wrap: anywhere;
@@ -1225,7 +1227,7 @@ h2 {
 
 .stream-link:hover {
   color: #e4c171;
-  text-decoration: underline;
+  text-decoration-color: #e4c171;
 }
 
 .stream-meta {

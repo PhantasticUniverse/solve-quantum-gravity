@@ -77,8 +77,15 @@ def is_safe_https_url(url: str) -> bool:
         return False
     if not url.startswith("https://"):
         return False
-    parsed = urlparse(url)
-    return parsed.scheme == "https" and bool(parsed.hostname)
+    try:
+        parsed = urlparse(url)
+        host = parsed.hostname
+        _ = parsed.port
+        if parsed.username is not None or parsed.password is not None:
+            return False
+    except ValueError:
+        return False
+    return parsed.scheme == "https" and bool(host)
 
 
 def is_pinned_repo_url(url: str) -> bool:
@@ -122,71 +129,179 @@ def validate_audit_relative_path(ref: str, repo_root: Path) -> str | None:
     return None
 
 
+_LEAN_CMD_STARTERS = {
+    "import",
+    "namespace",
+    "section",
+    "end",
+    "open",
+    "variable",
+    "universe",
+    "attribute",
+    "theorem",
+    "def",
+    "abbrev",
+    "structure",
+    "inductive",
+    "instance",
+    "example",
+    "private",
+    "protected",
+    "noncomputable",
+    "nonrec",
+    "deriving",
+    "where",
+}
+
+
+def _tokenize_lean_top_level(stripped: str) -> list[str]:
+    """
+    Tokenize comment-stripped Lean source at bracket depth 0 (skipping balanced `(...)`, `[...]`,
+    `{...}`, `@[...]`, and string/char literals) so multiline declarations (`private\\ntheorem\\n  foo`)
+    and `noncomputable section` parse identically to Lean 4's command grammar.
+    """
+    tokens: list[str] = []
+    i = 0
+    n = len(stripped)
+    depth = 0
+    while i < n:
+        ch = stripped[i]
+        if ch.isspace():
+            i += 1
+            continue
+        if ch == '"':
+            i += 1
+            while i < n:
+                if stripped[i] == "\\" and i + 1 < n:
+                    i += 2
+                elif stripped[i] == '"':
+                    i += 1
+                    break
+                else:
+                    i += 1
+            continue
+        if ch == "'":
+            if i + 3 < n and stripped[i + 1] == "\\" and stripped[i + 3] == "'":
+                i += 4
+                continue
+            if i + 2 < n and stripped[i + 1] not in {"'", "\\", "\n"} and stripped[i + 2] == "'":
+                i += 3
+                continue
+        if ch in "([{":
+            depth += 1
+            i += 1
+            continue
+        if ch in ")]}":
+            depth = max(0, depth - 1)
+            i += 1
+            continue
+        if ch == "@" and i + 1 < n and stripped[i + 1] == "[":
+            depth += 1
+            i += 2
+            continue
+        if depth > 0:
+            i += 1
+            continue
+        if ch.isalpha() or ch == "_":
+            j = i + 1
+            while j < n and (stripped[j].isalnum() or stripped[j] in {"_", ".", "'", "?", "!"}):
+                j += 1
+            tokens.append(stripped[i:j])
+            i = j
+            continue
+        # Record punctuation tokens (e.g. `:`, `:=`, `|`) so optional `section`/`end` name detection stops cleanly
+        tokens.append(ch)
+        i += 1
+    return tokens
+
+
 def _extract_authored_public_lean_theorems(stripped: str) -> set[str]:
     """
     Extract namespace-qualified names of authored public `theorem` declarations from
-    comment-stripped Lean source, tracking `namespace`, `section`, and `end` scopes.
+    comment-stripped Lean source using a whitespace/multiline-agnostic token parser that
+    matches Lean 4.36.0's `namespace`, `section` (including `noncomputable section`),
+    multi-level `end Outer.Inner`, and `private`/`protected`/`_root_` semantics.
     Exact kernel + CST parity is additionally verified by `check_lean_policy.py`.
     """
-    # Stack entries: ("ns", [seg1, seg2, ...]) or ("sec", [name?])
+    tokens = _tokenize_lean_top_level(stripped)
     scopes: list[tuple[str, list[str]]] = []
     public_thms: set[str] = set()
-    ident_pat = r"[A-Za-z_][A-Za-z0-9_'?!]*(?:\.[A-Za-z_][A-Za-z0-9_'?!]*)*"
-    for raw_line in stripped.splitlines():
-        line = raw_line.strip()
-        if not line:
+    pending_private = False
+    i = 0
+    n = len(tokens)
+    while i < n:
+        tok = tokens[i]
+        if tok == "private":
+            pending_private = True
+            i += 1
             continue
-        m_ns = re.match(rf"^namespace\s+({ident_pat})(?:\s|$)", line)
-        if m_ns:
-            scopes.append(("ns", m_ns.group(1).split(".")))
+        if tok in {"protected", "noncomputable", "nonrec"}:
+            i += 1
             continue
-        m_sec = re.match(rf"^section(?:\s+({ident_pat}))?(?:\s|$)", line)
-        if m_sec:
-            scopes.append(("sec", m_sec.group(1).split(".") if m_sec.group(1) else []))
+        if tok == "namespace":
+            pending_private = False
+            if i + 1 < n and LEAN_SYMBOL_RE.fullmatch(tokens[i + 1]):
+                scopes.append(("ns", tokens[i + 1].split(".")))
+                i += 2
+            else:
+                i += 1
             continue
-        m_end = re.match(rf"^end(?:\s+({ident_pat}))?(?:\s|$)", line)
-        if m_end:
-            end_segs = m_end.group(1).split(".") if m_end.group(1) else None
+        if tok == "section":
+            pending_private = False
+            if i + 1 < n and tokens[i + 1] not in _LEAN_CMD_STARTERS and LEAN_SYMBOL_RE.fullmatch(tokens[i + 1]):
+                scopes.append(("sec", tokens[i + 1].split(".")))
+                i += 2
+            else:
+                scopes.append(("sec", []))
+                i += 1
+            continue
+        if tok == "end":
+            pending_private = False
+            end_segs: list[str] | None = None
+            if i + 1 < n and tokens[i + 1] not in _LEAN_CMD_STARTERS and LEAN_SYMBOL_RE.fullmatch(tokens[i + 1]):
+                end_segs = tokens[i + 1].split(".")
+                i += 2
+            else:
+                i += 1
             if not scopes:
                 continue
             if end_segs is None:
                 scopes.pop()
             else:
-                kind, segs = scopes[-1]
-                if segs == end_segs:
-                    scopes.pop()
-                elif kind == "ns" and len(end_segs) < len(segs) and segs[-len(end_segs) :] == end_segs:
-                    scopes[-1] = ("ns", segs[: -len(end_segs)])
-                else:
-                    # Pop matching nested namespace/section entries from top
-                    rem = list(end_segs)
-                    while rem and scopes:
-                        sk, ss = scopes[-1]
-                        if ss == rem[-len(ss) :] and ss:
-                            rem = rem[: -len(ss)]
-                            scopes.pop()
-                        elif sk == "ns" and len(rem) < len(ss) and ss[-len(rem) :] == rem:
-                            scopes[-1] = ("ns", ss[: -len(rem)])
-                            rem = []
-                        else:
-                            scopes.pop()
-                            break
+                rem = list(end_segs)
+                while rem and scopes:
+                    sk, ss = scopes[-1]
+                    if ss and len(ss) <= len(rem) and rem[-len(ss) :] == ss:
+                        rem = rem[: -len(ss)]
+                        scopes.pop()
+                    elif sk == "ns" and len(rem) < len(ss) and ss[-len(rem) :] == rem:
+                        scopes[-1] = ("ns", ss[: -len(rem)])
+                        rem = []
+                    else:
+                        break
             continue
-        m_thm = re.search(rf"\btheorem\s+({ident_pat})(?![A-Za-z0-9_'?!])", line)
-        if m_thm:
-            prefix = line[: m_thm.start()]
-            if re.search(r"\bprivate\b", prefix):
-                continue
-            decl_name = m_thm.group(1)
-            if decl_name.startswith("_root_."):
-                full_name = decl_name[len("_root_.") :]
+        if tok == "theorem":
+            is_priv = pending_private
+            pending_private = False
+            if i + 1 < n and LEAN_SYMBOL_RE.fullmatch(tokens[i + 1]):
+                if not is_priv:
+                    decl_name = tokens[i + 1]
+                    if decl_name.startswith("_root_."):
+                        full_name = decl_name[len("_root_.") :]
+                    else:
+                        ns_parts: list[str] = []
+                        for sk, ss in scopes:
+                            if sk == "ns":
+                                ns_parts.extend(ss)
+                        full_name = ".".join(ns_parts + [decl_name]) if ns_parts else decl_name
+                    public_thms.add(full_name)
+                i += 2
             else:
-                ns_parts: list[str] = []
-                for sk, ss in scopes:
-                    if sk == "ns":
-                        ns_parts.extend(ss)
-                full_name = ".".join(ns_parts + [decl_name]) if ns_parts else decl_name
-            public_thms.add(full_name)
+                i += 1
+            continue
+        if tok in {"def", "abbrev", "structure", "inductive", "instance", "example", "open", "variable", "universe", "attribute"}:
+            pending_private = False
+        i += 1
     return public_thms
 
 
