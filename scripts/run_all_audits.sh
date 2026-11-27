@@ -75,77 +75,27 @@ WALK_TOUCHED_REPO=0
 WALK_DIR_REAL=""
 WALK_DIR_LC=""
 
-# Walk a directory path forward component-by-component (pure bash 3.2, zero globbing/IFS hacks):
-# - Rejects any symlink component residing inside the repository (even if its target points outside).
-# - Rejects any path entering a child inside the repository in CI environments.
-# - Preserves relative sibling traversals like `../sibling-venv` from inside a clean checkout.
-_walk_and_check_dir() {
-  local raw_dir="$1"
-  local label="$2"
-  WALK_TOUCHED_REPO=0
-  WALK_DIR_REAL=""
-  WALK_DIR_LC=""
+# Resolve a directory path using exact POSIX namei() physical semantics (pure bash 3.2, zero globbing/IFS hacks):
+# - Never uses logical `cd "$cur/.."` (which desyncs from OS kernel symlink/.. resolution).
+# - Chases EVERY symlink hop (bounded to 40 hops), catching symlinks that bounce into the repository and back out.
+# - Rejects any symlink component residing strictly inside the repository (even if its target points outside).
+# - Rejects any path stepping into a child of the repository in CI environments.
+# - Permits symlinks strictly outside the repository (such as `/tmp` or a symlinked checkout root) and
+#   legitimate relative sibling traversals like `../sibling-venv` from a symlinked checkout root.
+_walk_posix_dir_stream() {
+  local start_phys="$1"
+  local init_rem="$2"
+  local label="$3"
+  local raw_display="$4"
+  local check_ci_enter="$5" # 1 when walking target path segments, 0 when normalizing $PWD prefix
 
-  if [[ -z "$raw_dir" ]]; then
-    echo "ERROR: Empty $label directory path." >&2
-    exit 1
-  fi
-
-  local cur="/"
-  local rem=""
+  local cur_phys="$start_phys"
+  local rem="$init_rem"
+  local sym_hops=0
   local seg=""
   local next=""
-  local parent_real=""
-  local parent_lc=""
-
-  if [[ "$raw_dir" == /* ]]; then
-    cur="/"
-    rem="${raw_dir#/}"
-  else
-    # Verify $PWD itself has no in-repo symlink components before walking relative segments
-    local pwd_cur="/"
-    local pwd_rem="${PWD#/}"
-    while [[ -n "$pwd_rem" ]]; do
-      if [[ "$pwd_rem" == */* ]]; then
-        seg="${pwd_rem%%/*}"
-        pwd_rem="${pwd_rem#*/}"
-      else
-        seg="$pwd_rem"
-        pwd_rem=""
-      fi
-      if [[ -z "$seg" || "$seg" == "." ]]; then
-        continue
-      fi
-      if [[ "$seg" == ".." ]]; then
-        if [[ ! -d "$pwd_cur/.." ]]; then
-          echo "ERROR: Working directory component does not exist: $pwd_cur/.." >&2
-          exit 1
-        fi
-        pwd_cur="$(cd "$pwd_cur/.." && pwd -P)"
-        continue
-      fi
-      parent_real="$(cd "$pwd_cur" && pwd -P)"
-      parent_lc="$(_ascii_lower "$parent_real")"
-      if [[ "$pwd_cur" == "/" ]]; then
-        next="/$seg"
-      else
-        next="$pwd_cur/$seg"
-      fi
-      if [[ "$parent_lc" == "$ROOT_LC" || "$parent_lc" == "$ROOT_LC/"* ]]; then
-        if [[ -L "$next" ]]; then
-          echo "ERROR: Refusing symlinked in-repo working directory component for $label: $next" >&2
-          exit 1
-        fi
-      fi
-      if [[ ! -d "$next" ]]; then
-        echo "ERROR: Working directory component does not exist: $next" >&2
-        exit 1
-      fi
-      pwd_cur="$next"
-    done
-    cur="$pwd_cur"
-    rem="$raw_dir"
-  fi
+  local cur_lc=""
+  local target=""
 
   while [[ -n "$rem" ]]; do
     if [[ "$rem" == */* ]]; then
@@ -159,40 +109,83 @@ _walk_and_check_dir() {
       continue
     fi
     if [[ "$seg" == ".." ]]; then
-      if [[ ! -d "$cur/.." ]]; then
-        echo "ERROR: $label directory does not exist: $raw_dir" >&2
+      if [[ ! -d "$cur_phys/.." ]]; then
+        echo "ERROR: $label directory does not exist: $raw_display" >&2
         exit 1
       fi
-      cur="$(cd "$cur/.." && pwd -P)"
+      cur_phys="$(cd -P -- "$cur_phys/.." && pwd -P)"
       continue
     fi
-    parent_real="$(cd "$cur" && pwd -P)"
-    parent_lc="$(_ascii_lower "$parent_real")"
-    if [[ "$cur" == "/" ]]; then
+    cur_lc="$(_ascii_lower "$cur_phys")"
+    if [[ "$cur_phys" == "/" ]]; then
       next="/$seg"
     else
-      next="$cur/$seg"
+      next="$cur_phys/$seg"
     fi
-    if [[ "$parent_lc" == "$ROOT_LC" || "$parent_lc" == "$ROOT_LC/"* ]]; then
-      WALK_TOUCHED_REPO=1
-      if [[ "$IN_CI" -eq 1 ]]; then
-        echo "ERROR: Refusing $label path traversing repository in CI: $raw_dir (at $next)" >&2
-        exit 1
+    if [[ "$cur_lc" == "$ROOT_LC" || "$cur_lc" == "$ROOT_LC/"* ]]; then
+      if [[ "$check_ci_enter" -eq 1 ]]; then
+        WALK_TOUCHED_REPO=1
+        if [[ "$IN_CI" -eq 1 ]]; then
+          echo "ERROR: Refusing $label path traversing repository in CI: $raw_display (at $next)" >&2
+          exit 1
+        fi
       fi
       if [[ -L "$next" ]]; then
         echo "ERROR: Refusing symlinked in-repo $label component: $next" >&2
         exit 1
       fi
     fi
+    if [[ -L "$next" ]]; then
+      sym_hops=$((sym_hops + 1))
+      if [[ "$sym_hops" -gt 40 ]]; then
+        echo "ERROR: Excessive symlink hops resolving $label directory: $raw_display" >&2
+        exit 1
+      fi
+      target="$(readlink "$next")"
+      if [[ -z "$target" ]]; then
+        echo "ERROR: Failed to readlink $label component: $next" >&2
+        exit 1
+      fi
+      if [[ "$target" == /* ]]; then
+        cur_phys="/"
+        rem="${target#/}${rem:+/$rem}"
+      else
+        rem="${target}${rem:+/$rem}"
+      fi
+      continue
+    fi
     if [[ ! -d "$next" ]]; then
-      echo "ERROR: $label directory does not exist: $raw_dir" >&2
+      echo "ERROR: $label directory does not exist: $raw_display" >&2
       exit 1
     fi
-    cur="$next"
+    cur_phys="$next"
   done
 
-  WALK_DIR_REAL="$(cd "$cur" && pwd -P)"
+  WALK_DIR_REAL="$(cd -P -- "$cur_phys" && pwd -P)"
   WALK_DIR_LC="$(_ascii_lower "$WALK_DIR_REAL")"
+}
+
+_walk_and_check_dir() {
+  local raw_dir="$1"
+  local label="$2"
+  WALK_TOUCHED_REPO=0
+  WALK_DIR_REAL=""
+  WALK_DIR_LC=""
+
+  if [[ -z "$raw_dir" ]]; then
+    echo "ERROR: Empty $label directory path." >&2
+    exit 1
+  fi
+
+  if [[ "$raw_dir" == /* ]]; then
+    _walk_posix_dir_stream "/" "${raw_dir#/}" "$label" "$raw_dir" 1
+  else
+    # Normalize $PWD physically via POSIX namei(), rejecting any in-repo symlink in $PWD (including bounce hops)
+    _walk_posix_dir_stream "/" "${PWD#/}" "working directory for $label" "$PWD" 0
+    local pwd_phys="$WALK_DIR_REAL"
+    WALK_TOUCHED_REPO=0
+    _walk_posix_dir_stream "$pwd_phys" "$raw_dir" "$label" "$raw_dir" 1
+  fi
 }
 
 _validate_in_repo_venv_dir() {

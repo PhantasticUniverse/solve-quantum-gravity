@@ -249,21 +249,50 @@ def _has_tracked_prefix_icase(repo_resolved: Path, rel_prefix_lc: str) -> bool:
 
 
 def _has_symlink_component_in_repo(raw_path: Path, repo_resolved: Path) -> bool:
-    """Return True if raw_path or any ancestor component resolving inside repo_resolved is a symlink."""
-    cur = Path(os.path.normpath(str(raw_path)))
-    while True:
-        if cur.is_symlink():
+    """
+    Walk `raw_path` using physical POSIX namei() semantics (never collapsing `symlink/..`
+    lexically) and return True if ANY symlink component resides strictly inside `repo_resolved`
+    (its physical parent is at or under `repo_resolved`), while allowing symlinks strictly
+    outside the repository (including `/tmp` or a symlinked repository root).
+    """
+    raw_str = str(raw_path)
+    if os.path.isabs(raw_str):
+        cur_phys = Path("/")
+        queue = [seg for seg in raw_str.split("/") if seg and seg != "."]
+    else:
+        cwd_env = os.environ.get("PWD")
+        if cwd_env and os.path.isabs(cwd_env) and _has_symlink_component_in_repo(Path(cwd_env), repo_resolved):
             return True
-        parent = cur.parent
-        if parent == cur or not parent.exists():
-            break
-        try:
-            parent_resolved = parent.resolve()
-        except OSError:
+        cur_phys = Path.cwd().resolve()
+        queue = [seg for seg in raw_str.split("/") if seg and seg != "."]
+
+    hops = 0
+    while queue:
+        seg = queue.pop(0)
+        if not seg or seg == ".":
+            continue
+        if seg == "..":
+            cur_phys = cur_phys.parent
+            continue
+        nxt = cur_phys / seg
+        if _is_same_or_under_icase(cur_phys, repo_resolved) and nxt.is_symlink():
             return True
-        if not _is_same_or_under_icase(parent_resolved, repo_resolved):
-            break
-        cur = parent
+        if nxt.is_symlink():
+            hops += 1
+            if hops > 40:
+                return True
+            try:
+                target = os.readlink(nxt)
+            except OSError:
+                return True
+            t_segs = [s for s in target.split("/") if s and s != "."]
+            if os.path.isabs(target):
+                cur_phys = Path("/")
+                queue = t_segs + queue
+            else:
+                queue = t_segs + queue
+            continue
+        cur_phys = nxt
     return False
 
 
@@ -319,6 +348,8 @@ def _trusted_interpreter_dirs(repo_resolved: Path) -> list[Path]:
             continue
         if p in seen or not p.is_dir():
             continue
+        if _has_symlink_component_in_repo(Path(raw), repo_resolved):
+            continue
         if _rel_icase(p, repo_resolved) == "" or any(_is_same_or_under_icase(p, f) for f in forbidden_subtrees):
             continue
         if _is_same_or_under_icase(p, repo_resolved):
@@ -348,6 +379,8 @@ def _run_suite_worker(repo_root: Path, suite_dir: Path, report_path: Path, test_
     filtered_path: list[str] = []
     for entry in sys.path:
         if not entry:
+            continue
+        if _has_symlink_component_in_repo(Path(entry), repo_resolved):
             continue
         try:
             ep = Path(entry).resolve()
