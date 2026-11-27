@@ -18,6 +18,17 @@ fi
 
 echo "Using Python: $PYTHON"
 
+# Reject symlinks or stray top-level .py/.lean files directly under audits/
+if find "$ROOT_DIR/audits" -type l | grep -q .; then
+  echo "ERROR: Symlinks are forbidden anywhere under audits/." >&2
+  find "$ROOT_DIR/audits" -type l >&2
+  exit 1
+fi
+if find "$ROOT_DIR/audits" -maxdepth 1 \( -name '*.py' -o -name '*.lean' \) | grep -q .; then
+  echo "ERROR: Stray top-level .py or .lean files under audits/ are forbidden (use audits/<suite>/)." >&2
+  exit 1
+fi
+
 echo "========================================================================"
 echo "1. Validating Campaign Claims, Siphon, Tasks & Graveyard"
 echo "========================================================================"
@@ -25,7 +36,7 @@ echo "========================================================================"
 
 echo ""
 echo "========================================================================"
-echo "2. Checking All Lean 4 Audits (Toolchain, Schema, Static Ban, Kernel Axioms)"
+echo "2. Checking All Lean 4 Audits (Clean Build + Isolated Kernel Axiom Gate)"
 echo "========================================================================"
 "$PYTHON" "$ROOT_DIR/scripts/check_lean_policy.py"
 
@@ -39,13 +50,13 @@ echo "========================================================================"
 PY_SUITES_RUN=0
 for dir in "$ROOT_DIR"/audits/*/; do
   [[ -d "$dir" ]] || continue
-  # Check if directory has any .py files outside .lake
-  has_py="$(find "$dir" -maxdepth 2 -name '*.py' -not -path '*/.lake/*' | head -n 1)"
+  # Scan ALL depths under $dir (excluding .lake and __pycache__)
+  has_py="$(find "$dir" \( -name '.lake' -o -name '__pycache__' \) -prune -o -type f -name '*.py' -print | head -n 1)"
   if [[ -n "$has_py" ]]; then
     tests=()
     while IFS= read -r tf; do
       tests+=("$tf")
-    done < <(find "$dir" -maxdepth 2 -name 'test_*.py' -not -path '*/.lake/*' | sort)
+    done < <(find "$dir" \( -name '.lake' -o -name '__pycache__' \) -prune -o -type f -name 'test_*.py' -print | sort)
     if [[ ${#tests[@]} -eq 0 ]]; then
       echo "ERROR: Python audit directory $(basename "$dir") has .py files but no test_*.py suite!" >&2
       exit 1
@@ -63,7 +74,7 @@ echo "Verified $PY_SUITES_RUN Python audit suite(s) cleanly."
 
 echo ""
 echo "========================================================================"
-echo "4. Building Static Site (site/) & Checking Artifacts"
+echo "4. Rebuilding Clean Static Site (site/) & Checking Artifacts"
 echo "========================================================================"
 "$PYTHON" "$ROOT_DIR/scripts/build_site.py"
 for f in \
@@ -80,7 +91,8 @@ for f in \
   site/audits/01-sec52-finite-dim-lean/Sec52Audit.lean \
   site/audits/02-sec51-clock-bound-hardy/clock_domain_audit.py \
   site/audits/02-sec51-clock-bound-hardy/PROOF.md \
-  site/audits/03-symbolic-checks/symbolic_checks.py; do
+  site/audits/03-symbolic-checks/symbolic_checks.py \
+  site/audits/04-sec44-open-cut-lean/OpenCutAudit.lean; do
   test -s "$ROOT_DIR/$f" || { echo "Missing or empty build output: $f" >&2; exit 1; }
 done
 echo "All site artifacts and mirrored audits present and non-empty."

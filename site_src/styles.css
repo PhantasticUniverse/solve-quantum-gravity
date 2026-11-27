@@ -914,6 +914,7 @@ h2 {
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
+  min-inline-size: 0;
 }
 
 .card-meta {
@@ -929,6 +930,13 @@ h2 {
 .card h3 {
   font-size: 1.12rem;
   line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.card a,
+.dialog-list a,
+.grave-body a {
+  overflow-wrap: anywhere;
 }
 
 .card p {

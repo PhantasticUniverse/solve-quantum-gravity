@@ -277,7 +277,10 @@
 
   const safeAuditRef = (ref) => {
     const s = String(ref || "");
-    if (!/^audits\/[A-Za-z0-9._/-]+$/.test(s) || s.split("/").includes("..")) return null;
+    if (!/^audits\/[A-Za-z0-9._/-]+$/.test(s)) return null;
+    const parts = s.split("/");
+    if (parts.length < 3 || parts.some((p) => !p || p.startsWith("."))) return null;
+    if (!/\.(lean|py|md|txt|toml|json|csv)$/i.test(s)) return null;
     return s;
   };
 
@@ -303,7 +306,7 @@
     const ev = c.evidence || {};
     const deps = [...(c.depends_on || [])];
     const downstream = [...walk(cid, childrenMap)].sort();
-    const propagating = new Set(["gap_identified", "refuted", "unverified_assumption", "open_obligation"]);
+    const propagating = new Set(["gap_identified", "refuted", "unverified_assumption", "open_obligation", "unverified"]);
     const upstreamFlags = [...walk(cid, parentsMap)]
       .filter((aid) => propagating.has(claimsById.get(aid)?.status))
       .sort();

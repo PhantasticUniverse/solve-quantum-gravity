@@ -702,6 +702,12 @@ theorem cycleR_covers_all {m : Nat} (hm : 0 < m) (x : BasisIdx) :
     right
     exact ⟨n % m, Nat.mod_lt n hm, by congr 1; exact Nat.div_add_mod n m⟩
 
+theorem cycleR_exhaustion_covers_all {m : Nat} (hm : 0 < m) (x : BasisIdx) :
+    ∃ N, x ∈ (List.range N).flatMap (cycleR m) := by
+  refine ⟨cycleOfR m x + 1, ?_⟩
+  simp only [List.mem_flatMap, List.mem_range]
+  exact ⟨cycleOfR m x, Nat.lt_succ_self _, cycleR_covers_all hm x⟩
+
 theorem cycleR_disjoint {m : Nat} (hm : 0 < m) {x : BasisIdx} {k : Nat} (hx : x ∈ cycleR m k) :
     k = cycleOfR m x := by
   rcases x with ⟨b, n⟩

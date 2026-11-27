@@ -1,5 +1,13 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+
 /audits/*
   Content-Type: text/plain; charset=utf-8
+  Content-Disposition: inline
+  X-Content-Type-Options: nosniff
 
 /join.txt
   Content-Type: text/plain; charset=utf-8
+  X-Content-Type-Options: nosniff

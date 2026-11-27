@@ -29,11 +29,14 @@ Every contribution passes through two separate, explicit layers:
     Every audit PR must include deterministic, machine-checkable artifacts that pass CI:
       * Lean 4 proof or counterexample (pinned lean-toolchain `leanprover/lean4:v4.36.0`,
         strict schema-validated declarative `lakefile.toml` with `moreLeanArgs = ["-DwarningAsError=true"]`,
-        0 sorry, 0 banned metaprogramming/option overrides, kernel-verified standard axioms
-        `{propext, Classical.choice, Quot.sound}` on EVERY constant—enforced by scripts/check_lean_policy.py)
+        clean rebuild from scratch, 0 sorry, 0 banned metaprogramming/notation/option overrides,
+        and isolated `Lean.importModules (loadExts := false)` + `Lean.collectAxioms` verification
+        allowing ONLY `Init.*` + package imports and `{propext, Classical.choice, Quot.sound}`—
+        enforced automatically by scripts/check_lean_policy.py)
       * Deterministic symbolic algebra check (SymPy + pytest in-repo; Cadabra via external Siphon repo)
       * Reproducible numerical test or counterexample (convergence tests + pytest, auto-discovered by CI)
-      * Siphon metadata PR linking a pinned external repository (immutable `/commit/<sha>` or `/releases/tag/<tag>`)
+      * Siphon metadata PR linking a pinned external repository (`/commit/<40-char-sha>`, immutable
+        and preferred, or `/releases/tag/<tag>`)
 
     Prose-only derivation PRs are closed during triage; counterexamples and scope clarifications
     have the exact same standing as positive proofs.
@@ -69,10 +72,11 @@ TWO WAYS TO PARTICIPATE
            with `moreLeanArgs = ["-DwarningAsError=true"]` and no `lakefile.lean`/`[[require]]`) OR
            Python/SymPy code + `test_*.py` pytest suite with convergence/error checks
          - Concise `PROOF.md` or docstring stating explicit Layer 2 scope (what it DOES and DOES NOT show)
-    4. Register your audit in `campaigns/001-chandrasekaran-2611.34924/claims.json` (audit_refs must
-       point to files inside `audits/`), update `tasks.json` if closing a task, run
-       `./scripts/run_all_audits.sh` cleanly, commit your changes INCLUDING regenerated `site/` outputs
-       (CI verifies `git status --porcelain site/` is clean), and open a PR to:
+    4. Register your audit in `campaigns/001-chandrasekaran-2611.34924/claims.json` (`audit_refs`
+       must be `audits/<suite>/<file>` with an allowlisted extension `.lean/.py/.md/.txt/.toml/.json/.csv`),
+       update `tasks.json` if closing a task, run `./scripts/run_all_audits.sh` cleanly, commit your
+       changes INCLUDING regenerated `site/` outputs (CI wipes and rebuilds `site/` from scratch and
+       verifies `git status --porcelain site/` is clean), and open a PR to:
          https://github.com/PhantasticUniverse/solve-quantum-gravity
 
   ROUTE B — THE SIPHON (INDEX EXTERNAL WORK ALREADY DONE ELSEWHERE)
@@ -80,7 +84,7 @@ TWO WAYS TO PARTICIPATE
     Connect it to the shared claim graph:
     1. Add an entry to `siphon_sources` in `campaigns/001-chandrasekaran-2611.34924/claims.json`:
          {
-           "id": "S04",
+           "id": "S10",
            "is_self": false,
            "name": "<owner>/<repo>",
            "repo_url": "https://github.com/<owner>/<repo>/commit/<40-char-sha>",
@@ -92,25 +96,32 @@ TWO WAYS TO PARTICIPATE
            "claims_touched": ["C07"],
            "summary": "<concise scope-bounded summary of verified results or counterexamples>"
          }
-       (Alternatively, `repo_url` may pin an immutable release tag: `.../releases/tag/<tag>`.)
-    2. Add `"S04"` to `siphon_refs` on each claim in `claims_touched` (validator enforces symmetry).
+       (Prefer an immutable `/commit/<40-char-sha>`; `/releases/tag/<tag>` is also accepted.)
+    2. Add `"S10"` to `siphon_refs` on each claim in `claims_touched` (validator enforces symmetry).
     3. Run `./scripts/run_all_audits.sh` (or `python3 scripts/validate_claims.py && python3 scripts/build_site.py`),
        commit both `campaigns/` and regenerated `site/` outputs, and open a PR.
 
 HARD CI POLICIES (ENFORCED AUTOMATICALLY BY SCRIPTS/CHECK_LEAN_POLICY.PY & VALIDATE_CLAIMS.PY)
   - Lean 4: pinned `lean-toolchain` (`leanprover/lean4:v4.36.0`), strict declarative `lakefile.toml`
     schema allowlist (no `lakefile.lean`, no `[[require]]`, no `lean_exe`/`extern_lib`/`srcDir`,
-    exact `moreLeanArgs = ["-DwarningAsError=true"]`), lexer-aware static ban on `sorry`, `sorryAx`,
-    `admit`, `axiom`, `native_decide`, `set_option`, `import Lean`, `opaque`, `csimp`, `unsafe`,
-    `implemented_by`, `extern`, `#eval`, `run_cmd`, `initialize`/`builtin_initialize`, and all
-    `macro`/`syntax`/`elab` constructs, plus kernel-level `CollectAxioms.collect` verification that
-    EVERY constant in EVERY module depends ONLY on `{propext, Classical.choice, Quot.sound}`.
+    exact `moreLeanArgs = ["-DwarningAsError=true"]`), clean `.lake/` wipe before build, zero
+    symlinks or tracked `.olean`/`.lake/` caches, fail-closed static scan (forbids raw/interpolated
+    strings, `sorry`, `sorryAx`, `admit`, `axiom`, `native_decide`, `set_option`, `module`,
+    `import Lean`/`Lake`, `opaque`, `partial`, `csimp`, `unsafe`, `implemented_by`, `extern`,
+    `#eval`, `run_cmd`, `notation`/`infix`/`prefix`/`postfix`, `simproc`/`dsimproc`, `initialize`,
+    `@[init]`, and all `macro`/`syntax`/`elab`/`*_elab` constructs), plus ISOLATED kernel auditing
+    via `Lean.importModules (loadExts := false)` + `Lean.collectAxioms` enforcing `Init.*`-only
+    imports, zero `.axiomInfo`/`.opaqueInfo`/`isUnsafe` constants, and `{propext, Classical.choice,
+    Quot.sound}` ONLY on EVERY constant.
   - Python: runs cleanly with `PYTHONDONTWRITEBYTECODE=1`, every Python audit directory under
-    `audits/*/` must provide deterministic `test_*.py` pytest tests (auto-discovered by CI), zero
-    hardcoded home-directory paths, and honest precision matching numerical uncertainty.
+    `audits/*/` must provide deterministic `test_*.py` pytest tests (auto-discovered at all depths),
+    zero symlinks or top-level `audits/*.py`, zero hardcoded home-directory paths, and honest
+    precision matching numerical uncertainty.
   - Security: all external URLs must be whitespace-free `https://` URLs; external Siphon URLs must
-    pin `/commit/<7-40-hex-sha>` or `/releases/tag/<tag>`; all `audit_refs` must resolve to real
-    files strictly inside `audits/` with no `..` or `:` characters.
+    pin `/commit/<7-40-hex-sha>` (immutable, preferred) or `/releases/tag/<tag>` in the URL path
+    (empty query/fragment); all `audit_refs` must resolve to non-symlink files at
+    `audits/<suite>/<file>` with allowlisted extensions (`.lean/.py/.md/.txt/.toml/.json/.csv`);
+    `build_site.py` rebuilds `site/` from scratch so stray files (`_redirects`, rogue HTML/SVG) fail CI.
 
 Live map & ledger: https://solvequantumgravity.com
 Repository & Issues: https://github.com/PhantasticUniverse/solve-quantum-gravity

@@ -93,7 +93,7 @@ def test_squeezed_three_regimes_subcrit_critical_supercrit():
     assert abs(l_sub_30 - l_sub_20) / l_sub_20 < 1e-3
     assert r_sub_30 < 0.05
 
-    # Critical w = wc: slow sub-logarithmic growth (strictly growing with Xi*, upper-bounded by <0|U|0> = Theta(sqrt(Xi*)))
+    # Critical w = wc: slow divergence (strictly growing with Xi*, upper-bounded by <0|U|0> = Theta(sqrt(Xi*)))
     l_c_10, _, _ = squeezed_svd_spectrum(wc, wc, r, 10.0, L, N=180)
     l_c_30, _, _ = squeezed_svd_spectrum(wc, wc, r, 30.0, L, N=180)
     assert l_c_30 > l_c_10 * 1.05

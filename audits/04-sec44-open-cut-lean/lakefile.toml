@@ -1,0 +1,7 @@
+name = "open_cut_audit"
+version = "0.1.0"
+defaultTargets = ["OpenCutAudit"]
+
+[[lean_lib]]
+name = "OpenCutAudit"
+moreLeanArgs = ["-DwarningAsError=true"]

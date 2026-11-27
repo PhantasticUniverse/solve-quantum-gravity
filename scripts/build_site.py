@@ -11,6 +11,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 AUDIT_REL_RE = re.compile(r"^audits/[A-Za-z0-9._/-]+$")
+ALLOWED_AUDIT_EXTENSIONS = {".lean", ".py", ".md", ".txt", ".toml", ".json", ".csv"}
 
 STATUS_COLORS_DARK = {
     "verified_within_scope": "#63c795",
@@ -79,8 +80,13 @@ def safe_https(url: str) -> str:
 
 
 def safe_audit_rel(ref: str) -> str:
-    if not isinstance(ref, str) or not AUDIT_REL_RE.fullmatch(ref) or ".." in Path(ref).parts:
+    if not isinstance(ref, str) or not AUDIT_REL_RE.fullmatch(ref):
         raise ValueError(f"Unsafe audit relative path rejected during site build: {ref!r}")
+    p = Path(ref)
+    if p.is_absolute() or len(p.parts) < 3 or any(part.startswith(".") or part == ".." for part in p.parts):
+        raise ValueError(f"Audit ref must be a clean audits/<suite>/<file> path: {ref!r}")
+    if p.suffix.lower() not in ALLOWED_AUDIT_EXTENSIONS:
+        raise ValueError(f"Disallowed extension in mirrored audit ref: {ref!r}")
     return ref
 
 
@@ -292,6 +298,11 @@ def mirror_audit_files(repo_root: Path, site_dir: Path, claims: list[dict], grav
     out_audits_resolved = out_audits.resolve()
     for rel in sorted(refs):
         safe_audit_rel(rel)
+        cur = repo_root
+        for part in Path(rel).parts:
+            cur = cur / part
+            if cur.is_symlink():
+                raise ValueError(f"Symlink forbidden in mirrored audit ref: {rel!r}")
         src = (repo_root / rel).resolve()
         if not src.is_relative_to(audits_root) or not src.is_file():
             raise FileNotFoundError(f"Audit ref missing or outside audits/: {rel}")
@@ -312,12 +323,11 @@ def build() -> None:
     api_dir = site_dir / "api"
     assets_dir = site_dir / "assets"
 
+    # Rebuild site/ completely from scratch so no rogue committed files (_redirects, evil.html, etc.) can persist
+    if site_dir.exists():
+        shutil.rmtree(site_dir)
     api_dir.mkdir(parents=True, exist_ok=True)
     assets_dir.mkdir(parents=True, exist_ok=True)
-
-    # Remove any stray .DS_Store inside site/
-    for ds in site_dir.rglob(".DS_Store"):
-        ds.unlink()
 
     claims_data = json.loads((cdir / "claims.json").read_text(encoding="utf-8"))
     tasks_data = json.loads((cdir / "tasks.json").read_text(encoding="utf-8"))
@@ -338,7 +348,17 @@ def build() -> None:
     (assets_dir / "favicon.svg").write_text(FAVICON_SVG, encoding="utf-8")
     (site_dir / "CNAME").write_text("solvequantumgravity.com\n", encoding="utf-8")
     (site_dir / "_headers").write_text(
-        "/audits/*\n  Content-Type: text/plain; charset=utf-8\n\n/join.txt\n  Content-Type: text/plain; charset=utf-8\n",
+        "/*\n"
+        "  X-Content-Type-Options: nosniff\n"
+        "  Referrer-Policy: strict-origin-when-cross-origin\n"
+        "  X-Frame-Options: DENY\n\n"
+        "/audits/*\n"
+        "  Content-Type: text/plain; charset=utf-8\n"
+        "  Content-Disposition: inline\n"
+        "  X-Content-Type-Options: nosniff\n\n"
+        "/join.txt\n"
+        "  Content-Type: text/plain; charset=utf-8\n"
+        "  X-Content-Type-Options: nosniff\n",
         encoding="utf-8",
     )
 
@@ -502,7 +522,7 @@ def build() -> None:
             <span class="legend-item"><span class="legend-swatch" style="background:#f27c72"></span>Gap identified</span>
             <span class="legend-item"><span class="legend-swatch" style="background:#c79be0"></span>Blocked upstream</span>
           </div>
-          <span class="map-hint">In-repo CI flags: L=Lean4 · S=SymPy · N=Numerical · P=Scope · N src=sources</span>
+          <span class="map-hint">In-repo CI flags: L=Lean4 · S=SymPy · N=Numerical · P=Scope · # src=sources</span>
         </div>
         <div class="map-scroll">
           {render_dag_svg(claims)}

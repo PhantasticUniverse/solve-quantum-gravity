@@ -5,14 +5,14 @@
     {
       "id": "T01",
       "claim_id": "C06",
-      "title": "Discretize full multi-mode null-cone clock operator (Eqs. 3.42c, 4.22, 4.26)",
+      "title": "Test nonlinear / non-Fock multi-mode null-cone clock operator (Eqs. 3.42c, 4.22, 4.26)",
       "kind": "numerical",
       "difficulty": "hard",
       "status": "open",
       "gate": "Reproducible Python script + pytest suite with mode-cutoff convergence checks",
-      "target": "Discretize the actual radiative symplectic potential 1-form α = (1/4) ∫ v² (∂_v q̄)^{AB} δq̄_{AB} dv (Eq. 3.42c, whose variation δα enters the symplectic form Ω in Eq. 3.42b) on M radial modes and compute the exact squeezing parameter r_k(v₁, v₂) and monotone weights w₁(v₁) < w₂(v₂) for Ξ_y(v) in Eq. (4.22). Test whether physical null-cone modes cross the asymmetric Mehler-Hardy threshold e^{4r} tanh(w₁/2) tanh(w₂/2) ≥ 1 as mode cutoff M grows at fixed corner area s.",
+      "target": "External Siphon repo S04 (ipitchford) has already established Weyl/normal/Wick UV obstructions in the linearized round-cone chiral-boson Fock sector. Remaining open obligation: discretize the nonlinear gravitational focusing operator Ξ_y(v) in Eq. (4.22)/(4.26) using the radiative symplectic potential 1-form α = (1/4) ∫ v² (∂_v q̄)^{AB} δq̄_{AB} dv (Eq. 3.42c, whose variation δα enters Ω in Eq. 3.42b), evaluate effective symplectic/squeezing spectra (or 1-mode subspace restrictions) across mode cutoffs M at fixed corner area s, and test whether nonlinear backreaction or non-Fock realizations avoid UV domain collapse.",
       "known_dead_ends": [
-        "Classical Wigner Monte Carlo or quadrature alone (Eq. 5.16) cannot detect form-domain collapse; see Obstruction G02."
+        "Classical Wigner Monte Carlo or quadrature alone (Eqs. 5.9/C.15b & 5.16/C.16a-d) cannot detect form-domain collapse; linearized Fock orderings fail (S04); see Obstruction G02."
       ]
     },
     {

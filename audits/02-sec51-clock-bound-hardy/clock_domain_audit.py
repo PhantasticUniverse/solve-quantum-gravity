@@ -13,20 +13,20 @@ Summary of verified scope:
       lim_{L -> inf} lim_{Xi_* -> inf} (1 - <Omega | Psi_L>) = ||(1 - P_M) |Omega>||^2,
   where M = closure(Dom(Q)) is the closure of the quadratic form domain.
 
-  This audit tests Footnote 18's heuristic method (classical Wigner integral Eq. 5.16 and
-  all-orders hbar^n expansion Eq. C.15e) on three canonical noncommuting 1-mode models
-  ([q, p] = i, hbar = 1):
+  This audit tests Footnote 18's heuristic method (classical Wigner integral Eqs. 5.9/C.15b,
+  cutoff-plus-tail bound Eqs. 5.16/C.16a-d, and all-orders hbar^n expansion Eq. C.15e) on three
+  canonical noncommuting 1-mode models ([q, p] = i, hbar = 1):
     1. Hardy benchmark: U(Xi_*) = exp(min(2*a*q^2, Xi_*)) + exp(min(2*a*p^2, Xi_*))
        - a < 0.50 (subcrit): Dom(Q) dense, lmin saturates.
-       - a = 0.50 (CRITICAL): Dom(Q) = {0}, lmin diverges slowly (sub-logarithmically, upper-bounded
-         by <0|U(Xi_*)|0> = Theta(sqrt(Xi_*))), R -> 1.
+       - a = 0.50 (CRITICAL): Dom(Q) = {0}, lmin diverges slowly (upper-bounded by
+         <0|U(Xi_*)|0> = Theta(sqrt(Xi_*))), R -> 1.
        - a > 0.50 (SUPERCRIT): Dom(Q) = {0}, lmin diverges exponentially, R -> 1.
     2. Symmetric two-squeezed-quadratic model:
        H_1 = (w/2)(e^{2r} q^2 + e^{-2r} p^2), H_2 = (w/2)(e^{-2r} q^2 + e^{2r} p^2), r > 0.
        Sharp boundary: w_crit(r) = ln(coth r)  <==>  e^w * tanh(r) = 1  <==>  tanh(w/2) * e^{2r} = 1.
        - w < w_crit(r) (subcrit): Dom(Q) dense; <0|U|0> = 2 e^{w/2} / (cosh r * sqrt(1 - e^{2w} tanh^2 r)).
-       - w = w_crit(r) (CRITICAL): Dom(Q) = {0}, lmin diverges slowly (sub-logarithmically,
-         strictly upper-bounded by <0|U(Xi_*)|0> = Theta(sqrt(Xi_*))).
+       - w = w_crit(r) (CRITICAL): Dom(Q) = {0}, lmin diverges slowly (strictly upper-bounded
+         by <0|U(Xi_*)|0> = Theta(sqrt(Xi_*))).
        - w > w_crit(r) (SUPERCRIT): Dom(Q) = {0}, exponential growth of lmin -> inf.
     3. Asymmetric monotone model (0 < H_1 < H_2 strictly, mimicking monotone Xi_y(v_1) <= Xi_y(v_2)):
        H_1 = (w_1/2)(e^{2r} q^2 + e^{-2r} p^2), H_2 = (w_2/2)(e^{-2r} q^2 + e^{2r} p^2) with w_2/w_1 > e^{4r}.
@@ -174,6 +174,8 @@ def asymmetric_threshold_product(w1: float, w2: float, r: float) -> float:
 
 def squeezed_exact_vacuum_expectation(w: float, r: float) -> float:
     """Exact <0| exp(H_1) + exp(H_2) |0> in subcritical regime w < ln(coth r)."""
+    if w <= 0 or r < 0:
+        raise ValueError("w must be > 0 and r >= 0")
     factor = math.exp(w) * math.tanh(r)
     if factor >= 1.0 - 1e-12:
         return math.inf
@@ -241,16 +243,16 @@ def run_audit() -> None:
             lmin_last = lmin
         regime = "subcrit" if alpha < 0.50 else ("CRITICAL" if alpha == 0.50 else "SUPERCRIT")
         print(
-            f"    {alpha:6.2f} | {regime:>9} | {w_cl:13.4f} | {res[0]:8.4f} | {res[1]:8.4f} | {res[2]:8.4f} | {lmin_last:11.2e}"
+            f"    {alpha:6.2f} | {regime:>9} | {w_cl:13.4f} | {res[0]:8.4f} | {res[1]:8.4f} | {res[2]:8.4f} | {lmin_last:11.1e}"
         )
 
     lmin_exact, _ = hardy_svd_spectrum(1.50, 24.0, L, M=384)
     lmin_slep = slepian_lower_bound(1.50, 24.0, M=384)
-    print(f"\n    Slepian bound check (a=1.50, Xi*=24): lmin={lmin_exact:.3e} >= bound={lmin_slep:.3e} ({lmin_exact >= lmin_slep})")
+    print(f"\n    Slepian bound check (a=1.50, Xi*=24): lmin={lmin_exact:.2e} >= bound={lmin_slep:.2e} ({lmin_exact >= lmin_slep})")
 
     print("\n[2] Symmetric Two-Squeezed-Quadratic Model (1-mode noncommuting toy for fn. 18):")
     print("    H_1 = (w/2)(e^{2r} q^2 + e^{-2r} p^2), H_2 = (w/2)(e^{-2r} q^2 + e^{2r} p^2)")
-    print("    Exact boundary: w_crit(r) = ln(coth r); slow sub-log lmin growth at equality (<= O(sqrt(Xi*))), exponential above.")
+    print("    Exact boundary: w_crit(r) = ln(coth r); slow divergence at equality (<= Theta(sqrt(Xi*))), exponential above.")
     for r in (0.0, 0.5, 1.0):
         w_crit = squeezed_critical_omega(r)
         crit_str = "inf (commuting)" if math.isinf(w_crit) else f"{w_crit:.5f}"
