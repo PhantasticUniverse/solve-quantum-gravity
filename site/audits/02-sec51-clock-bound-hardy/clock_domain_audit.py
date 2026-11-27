@@ -84,65 +84,105 @@ def _log_tanh_half(w: float) -> float:
     return -2.0 * math.atanh(math.exp(-w))
 
 
+_SQRT_FLOAT_MAX = 1.3407807929942596e+154
+
+
+def _safe_resolvent_ratio(svals: np.ndarray, L: float) -> np.ndarray:
+    """Overflow- and NaN-free evaluation of svals^2 / (L + svals^2) across all binary64 singular values."""
+    sqrt_L = math.sqrt(L)
+    with np.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore"):
+        large = svals > sqrt_L
+        small_t = np.where(large, 0.0, svals / sqrt_L)
+        large_u = np.where(large, sqrt_L / svals, 0.0)
+        return np.where(large, 1.0 / (1.0 + large_u * large_u), (small_t * small_t) / (1.0 + small_t * small_t))
+
+
+def _safe_weighted_sq_sum(abs_coeffs: np.ndarray, svals: np.ndarray) -> float:
+    """Compute sum(|coeffs_k|^2 * svals_k^2) = sum((|coeffs_k| * svals_k)^2) without 0*inf NaNs or spurious overflow."""
+    with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+        scaled = np.where(abs_coeffs == 0.0, 0.0, abs_coeffs * svals)
+        terms = np.where(scaled > _SQRT_FLOAT_MAX, np.inf, scaled * scaled)
+        return float(np.sum(terms))
+
+
 def hardy_svd_spectrum(
     alpha: float,
     xi_star: float,
     L: float,
     M: int = 384,
 ) -> tuple[float, float]:
-    """Compute (lambda_min, R(Xi_*, L) = <0| U(Xi_*)/(L + U(Xi_*)) |0>) for Hardy benchmark via thin SVD."""
+    """
+    Compute (lambda_min, R(Xi_*, L) = <0| U(Xi_*)/(L + U(Xi_*)) |0>) for Hardy benchmark via thin SVD.
+    Requires xi_star <= 1400.0 so matrix entries exp(0.5 * xi_star) remain finite binary64 floats.
+    """
     _require_finite(alpha, xi_star, L)
     if alpha <= 0 or xi_star <= 0 or L <= 0:
         raise ValueError("alpha, xi_star, and L must be strictly positive")
+    if xi_star > 1400.0:
+        raise ValueError("xi_star exceeds binary64 SVD matrix range (<= 1400.0)")
     q, p, F, omega = build_self_dual_fft_grid(M)
     aq = np.diag(np.exp(np.minimum(alpha * q**2, 0.5 * xi_star))).astype(np.complex128)
     bp = (np.exp(np.minimum(alpha * p**2, 0.5 * xi_star))[:, None]) * F
     stacked = np.vstack([aq, bp])
     _, svals, vh = np.linalg.svd(stacked, full_matrices=False)
-    evals = svals**2
+    smin = float(svals.min())
+    lmin = math.inf if smin > _SQRT_FLOAT_MAX else smin * smin
     coeffs = vh @ omega
-    comp_resolvent = float(np.sum((np.abs(coeffs) ** 2) * (evals / (L + evals))))
-    return float(evals.min()), comp_resolvent
+    ratios = _safe_resolvent_ratio(svals, L)
+    comp_resolvent = float(np.sum((np.abs(coeffs) ** 2) * ratios))
+    return lmin, comp_resolvent
 
 
 def classical_wigner_quadrature_log(
     log_u_fn,
     L: float,
-    n_rad: int = 96,
-    n_ang: int = 96,
+    n_rad: int = 128,
+    n_ang: int = 192,
 ) -> float:
     """
     Overflow-free 2D polar quadrature for the classical Wigner complementary expectation in |0>:
         W_|0>(q, p) = (1 / pi) * exp(-(q^2 + p^2)),
         u_cl / (L + u_cl) = 1 / (1 + exp(log(L) - log(u_cl))).
-    Uses `n_rad`-point Gauss-Laguerre quadrature in rho = q^2 + p^2 (largest node rho_max ~ 359.36
-    at n_rad = 96) and periodic trapezoid quadrature in theta. Evaluating in log-space avoids
-    floating-point overflow of u_cl on the quadrature nodes; accuracy requires the transition scale
-    where log(u_cl) ~ log(L) to lie well inside the resolved Gauss-Laguerre support (e.g. the
-    audit values L = 100 and L = 1000, accurate to <= 2e-7, NOT extreme L where rho_* approaches
-    or exceeds rho_max).
+    Substitutes t = exp(-rho) in (0, 1] (rho = -ln t = q^2 + p^2) using 4-panel Gauss-Legendre
+    quadrature across panels [0, 1e-5, 1e-2, 0.2, 1.0] (`n_rad // 4` nodes per panel) and
+    `n_ang`-point periodic trapezoid quadrature in theta. Evaluating in log-space prevents overflow
+    and resolves the smooth angular-radial transition layer across all audit parameters (L = 100,
+    L = 1000, r <= 1.0, w <= 3.0) to <= 1e-8 absolute error.
     """
     _require_finite(L)
     if L <= 0:
         raise ValueError("L must be strictly positive")
-    rho, w_rho = np.polynomial.laguerre.laggauss(n_rad)
+    panels = ((0.0, 1e-5), (1e-5, 1e-2), (1e-2, 0.2), (0.2, 1.0))
+    n_per_panel = max(4, n_rad // len(panels))
+    x_gl, w_gl = np.polynomial.legendre.leggauss(n_per_panel)
+    t_parts: list[np.ndarray] = []
+    w_parts: list[np.ndarray] = []
+    for a, b in panels:
+        half = 0.5 * (b - a)
+        mid = 0.5 * (b + a)
+        t_parts.append(mid + half * x_gl)
+        w_parts.append(half * w_gl)
+    t_nodes = np.concatenate(t_parts)
+    w_t = np.concatenate(w_parts)
+    rho = -np.log(t_nodes)
     theta = np.linspace(0.0, 2.0 * math.pi, n_ang, endpoint=False)
     sqrt_rho = np.sqrt(rho)[:, None]
     q = sqrt_rho * np.cos(theta)[None, :]
     p = sqrt_rho * np.sin(theta)[None, :]
     log_u = log_u_fn(q, p)
     diff = math.log(L) - log_u
-    safe_diff = np.clip(diff, -709.0, 709.0)
-    ratio = np.where(diff > 709.0, 0.0, np.where(diff < -709.0, 1.0, 1.0 / (1.0 + np.exp(safe_diff))))
+    with np.errstate(over="ignore", under="ignore"):
+        safe_diff = np.clip(diff, -709.0, 709.0)
+        ratio = np.where(diff > 709.0, 0.0, np.where(diff < -709.0, 1.0, 1.0 / (1.0 + np.exp(safe_diff))))
     ang_avg = np.mean(ratio, axis=1)
-    return float(np.dot(w_rho, ang_avg))
+    return float(np.dot(w_t, ang_avg))
 
 
 def hardy_classical_wigner(alpha: float, L: float) -> float:
     """Deterministic polar quadrature for <u_cl / (L + u_cl)>_W in Hardy benchmark."""
     _require_finite(alpha, L)
-    if alpha <= 0:
-        raise ValueError("alpha must be strictly positive")
+    if alpha <= 0 or L <= 0:
+        raise ValueError("alpha and L must be strictly positive")
 
     def log_u_fn(q: np.ndarray, p: np.ndarray) -> np.ndarray:
         return np.logaddexp(2.0 * alpha * q**2, 2.0 * alpha * p**2)
@@ -154,7 +194,7 @@ def slepian_lower_bound(alpha: float, xi_star: float, M: int = 384) -> float:
     """
     Rigorous discrete time-bandlimiting operator lower bound:
         U(Xi_*) >= e^{Xi_*} (2*I - P_R - Q_R) >= e^{Xi_*} (1 - ||P_R Q_R||) I,
-    where R = sqrt(Xi_* / (2 * alpha)).
+    where R = sqrt(Xi_* / (2 * alpha)). Evaluates e^{Xi_*} * gap in log space to avoid OverflowError.
     """
     _require_finite(alpha, xi_star)
     if alpha <= 0 or xi_star <= 0:
@@ -164,11 +204,13 @@ def slepian_lower_bound(alpha: float, xi_star: float, M: int = 384) -> float:
     mask_q = np.abs(q) < R
     mask_p = np.abs(p) < R
     if not np.any(mask_q) or not np.any(mask_p):
-        return math.exp(xi_star)
+        return _safe_exp(xi_star)
     sub = F[np.ix_(mask_p, mask_q)]
     sigma_max = float(np.linalg.svd(sub, compute_uv=False)[0])
     gap = max(0.0, 1.0 - sigma_max)
-    return math.exp(xi_star) * gap
+    if gap == 0.0:
+        return 0.0
+    return _safe_exp(xi_star + math.log(gap))
 
 
 def build_fock_quadratics(N: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -206,8 +248,12 @@ def squeezed_critical_omega(r: float) -> float:
     return 2.0 * math.atanh(math.exp(-2.0 * r))
 
 
-def _log_asymmetric_threshold_product(w1: float, w2: float, r: float) -> float:
-    """Overflow-free log(e^{4r} * tanh(w1/2) * tanh(w2/2)) accurate across subnormal and large w."""
+def log_asymmetric_threshold_product(w1: float, w2: float, r: float) -> float:
+    """
+    Overflow-free log(e^{4r} * tanh(w1/2) * tanh(w2/2)) accurate across subnormal and large w.
+    Use the sign of this log value (>= 0 collapses, < 0 subcritical) for regime decisions near 4AB = 1,
+    where exp(log_prod) can round to 1.0 in binary64.
+    """
     _require_finite(w1, w2, r)
     if w1 <= 0 or w2 <= 0 or r < 0:
         raise ValueError("w1, w2 must be > 0 and r >= 0")
@@ -216,7 +262,7 @@ def _log_asymmetric_threshold_product(w1: float, w2: float, r: float) -> float:
 
 def asymmetric_threshold_product(w1: float, w2: float, r: float) -> float:
     """Exact asymmetric Mehler-Hardy threshold indicator: e^{4r} * tanh(w1/2) * tanh(w2/2) (>= 1 collapses)."""
-    log_p = _log_asymmetric_threshold_product(w1, w2, r)
+    log_p = log_asymmetric_threshold_product(w1, w2, r)
     return _safe_exp(log_p)
 
 
@@ -224,15 +270,20 @@ def squeezed_critical_squeezing(w1: float, w2: float, r: float) -> float:
     """
     Critically squeezed Gaussian parameter rho_* = r - atanh(e^{-w1}) = r + 0.5 * ln(tanh(w1/2))
     on the critical curve e^{4r} tanh(w1/2) tanh(w2/2) = 1
-    (satisfies e^{w1} tanh(r - rho_*) = e^{w2} tanh(r + rho_*) = 1).
+    (equivalently 2r = atanh(e^{-w1}) + atanh(e^{-w2}), satisfying
+    e^{w1} tanh(r - rho_*) = e^{w2} tanh(r + rho_*) = 1).
+    Checks closeness on the natural scale min(1, 4r) so off-curve small-r inputs are rejected.
     """
     _require_finite(w1, w2, r)
     if w1 <= 0 or w2 <= 0 or r <= 0:
         raise ValueError("w1, w2, and r must be strictly positive")
-    log_prod = _log_asymmetric_threshold_product(w1, w2, r)
-    if abs(log_prod) > 1e-9:
+    log_prod = log_asymmetric_threshold_product(w1, w2, r)
+    tol = 1e-9 * min(1.0, 4.0 * r)
+    if abs(log_prod) > tol:
         prod = _safe_exp(log_prod)
-        raise ValueError(f"Parameters are not on the critical curve (4AB = {prod:.12g} != 1)")
+        raise ValueError(
+            f"Parameters are not on the critical curve (log(4AB) = {log_prod:.6e}, 4AB = {prod:.12g} != 1)"
+        )
     return r + 0.5 * _log_tanh_half(w1)
 
 
@@ -284,10 +335,11 @@ def squeezed_gaussian_cutoff_expectation(
                 return math.inf
             n += 1
             log_p += math.log((2 * n - 1) / (2 * n)) + log_th2
-        # 2. Post-cutoff tail: O(1) complement when prob_below < 0.5 (zero cancellation),
+        # 2. Post-cutoff tail: O(1) log-space complement when prob_below < 0.5 (zero cancellation &
+        #    keeps valid finite expectations <= 1.797e308 finite even when xi_star > 709.78),
         #    else direct geometric tail sum with full remainder tolerance <= term / (1 - q).
         if prob_below < 0.5:
-            tail = _safe_exp(xi_star) * (1.0 - prob_below)
+            tail = _safe_exp(xi_star + math.log1p(-prob_below))
             return total + tail
         while True:
             term = _safe_exp(log_p + xi_star)
@@ -340,10 +392,16 @@ def squeezed_svd_spectrum(
     """
     Compute (lambda_min, R(Xi_*, L) = <0| U(Xi_*)/(L + U(Xi_*)) |0>, <0| U(Xi_*) |0>) for
     H_1 = (w1/2)(e^{2r} q^2 + e^{-2r} p^2), H_2 = (w2/2)(e^{-2r} q^2 + e^{2r} p^2) via thin SVD.
+    Requires r <= 350.0 and xi_star <= 1400.0 so matrix entries remain finite binary64 floats;
+    computes R(Xi_*, L) and <0|U|0> directly from singular values without svals**2 overflow or 0*inf NaNs.
     """
     _require_finite(w1, w2, r, xi_star, L)
     if w1 <= 0 or w2 <= 0 or r < 0 or xi_star <= 0 or L <= 0:
         raise ValueError("Invalid parameter sign")
+    if r > 350.0:
+        raise ValueError("r exceeds binary64 Fock matrix range (<= 350.0)")
+    if xi_star > 1400.0:
+        raise ValueError("xi_star exceeds binary64 SVD matrix range (<= 1400.0)")
     q2, p2, omega = build_fock_quadratics(N)
     h1_base = 0.5 * (math.exp(2.0 * r) * q2 + math.exp(-2.0 * r) * p2)
     h2_base = 0.5 * (math.exp(-2.0 * r) * q2 + math.exp(2.0 * r) * p2)
@@ -352,24 +410,40 @@ def squeezed_svd_spectrum(
     a1 = (np.exp(np.minimum(0.5 * w1 * e1, 0.5 * xi_star))[:, None]) * v1.T
     a2 = (np.exp(np.minimum(0.5 * w2 * e2, 0.5 * xi_star))[:, None]) * v2.T
     _, svals, vh = np.linalg.svd(np.vstack([a1, a2]), full_matrices=False)
-    evals = svals**2
-    coeffs = vh @ omega
-    weights = coeffs**2
-    comp_resolvent = float(np.sum(weights * (evals / (L + evals))))
-    vac_exp = float(np.sum(weights * evals))
-    return float(evals.min()), comp_resolvent, vac_exp
+    smin = float(svals.min())
+    lmin = math.inf if smin > _SQRT_FLOAT_MAX else smin * smin
+    abs_coeffs = np.abs(vh @ omega)
+    ratios = _safe_resolvent_ratio(svals, L)
+    comp_resolvent = float(np.sum((abs_coeffs * abs_coeffs) * ratios))
+    vac_exp = _safe_weighted_sq_sum(abs_coeffs, svals)
+    return lmin, comp_resolvent, vac_exp
 
 
 def squeezed_classical_wigner(w1: float, w2: float, r: float, L: float) -> float:
-    """Deterministic polar quadrature for classical Wigner complementary expectation <u_cl / (L + u_cl)>_W."""
+    """Overflow-free deterministic polar quadrature for classical Wigner expectation <u_cl / (L + u_cl)>_W."""
     _require_finite(w1, w2, r, L)
-    if w1 <= 0 or w2 <= 0 or r < 0:
+    if w1 <= 0 or w2 <= 0 or r < 0 or L <= 0:
         raise ValueError("Invalid parameter sign")
+    log_half_w1 = math.log(0.5 * w1)
+    log_half_w2 = math.log(0.5 * w2)
+
+    def _safe_quad_h(log_half_w: float, shift: float, q2: np.ndarray, p2: np.ndarray) -> np.ndarray:
+        with np.errstate(divide="ignore", over="ignore", under="ignore"):
+            lq = np.where(q2 > 0.0, log_half_w + shift + np.log(q2), -np.inf)
+            lp = np.where(p2 > 0.0, log_half_w - shift + np.log(p2), -np.inf)
+            log_h = np.logaddexp(lq, lp)
+            return np.where(log_h > 709.0, np.inf, np.exp(np.minimum(log_h, 709.0)))
 
     def log_u_fn(q: np.ndarray, p: np.ndarray) -> np.ndarray:
-        h1 = 0.5 * w1 * (math.exp(2.0 * r) * q**2 + math.exp(-2.0 * r) * p**2)
-        h2 = 0.5 * w2 * (math.exp(-2.0 * r) * q**2 + math.exp(2.0 * r) * p**2)
-        return np.logaddexp(h1, h2)
+        q2 = q * q
+        p2 = p * p
+        h1 = _safe_quad_h(log_half_w1, 2.0 * r, q2, p2)
+        h2 = _safe_quad_h(log_half_w2, -2.0 * r, q2, p2)
+        return np.where(
+            np.isinf(h1) | np.isinf(h2),
+            np.inf,
+            np.logaddexp(np.minimum(h1, 1e300), np.minimum(h2, 1e300)),
+        )
 
     return classical_wigner_quadrature_log(log_u_fn, L)
 

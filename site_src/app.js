@@ -150,7 +150,7 @@
   if (!dataEl) return;
   const DATA = JSON.parse(dataEl.textContent || "{}");
   const REPO_URL = String(DATA.repo_url || "");
-  const RELEASE_TAG = `v${String(DATA.version || "0.5.2")}`;
+  const RELEASE_TAG = `v${String(DATA.version || "0.5.3")}`;
   const REVIEW_ISSUE_URL = REPO_URL
     ? `${REPO_URL}/issues/new?template=03-correction-or-scope-review.yml`
     : "#";
@@ -239,6 +239,8 @@
   const isEffectiveMotionPaused = () =>
     uiState.motionOverride !== null ? uiState.motionOverride : uiState.reducedMotion;
 
+  const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
   const computeFlowHighlight = (target) => {
     if (!target) return null;
     const activeSiphons = new Set();
@@ -256,8 +258,8 @@
         for (const tid of tasksByClaim.get(cid) || []) activeTasks.add(tid);
         for (const gid of gravesByClaim.get(cid) || []) activeGraves.add(gid);
       }
-      summary = `${s.id} (${s.name}) → links ${activeClaims.size} claim(s) [${[...activeClaims].join(", ")}]` +
-        (activeTasks.size ? `, touching open task(s) [${[...activeTasks].sort().join(", ")}]` : "") +
+      summary = `${s.id} (${s.name}) → links ${plural(activeClaims.size, "claim")} [${[...activeClaims].join(", ")}]` +
+        (activeTasks.size ? `, touching ${plural(activeTasks.size, "open task")} [${[...activeTasks].sort().join(", ")}]` : "") +
         ". Click to jump to its Siphon record.";
     } else if (target.kind === "claim") {
       const c = claimsById.get(target.id);
@@ -266,9 +268,9 @@
       for (const sid of c.siphon_refs || []) activeSiphons.add(sid);
       for (const tid of tasksByClaim.get(c.id) || []) activeTasks.add(tid);
       for (const gid of gravesByClaim.get(c.id) || []) activeGraves.add(gid);
-      summary = `${c.id} (${c.status.replaceAll("_", " ")}): ${activeSiphons.size} source(s) feeding in` +
-        (activeTasks.size ? ` · open task(s): ${[...activeTasks].sort().join(", ")}` : "") +
-        (activeGraves.size ? ` · obstruction(s): ${[...activeGraves].sort().join(", ")}` : "") +
+      summary = `${c.id} (${c.status.replaceAll("_", " ")}): ${plural(activeSiphons.size, "source")} feeding in` +
+        (activeTasks.size ? ` · ${plural(activeTasks.size, "open task")}: ${[...activeTasks].sort().join(", ")}` : "") +
+        (activeGraves.size ? ` · ${plural(activeGraves.size, "obstruction")}: ${[...activeGraves].sort().join(", ")}` : "") +
         ". Click to open Claim Inspector.";
     } else if (target.kind === "task") {
       const t = tasksById.get(target.id);
@@ -382,7 +384,7 @@
       const descendants = walk(activeDagCid, childrenMap);
       const c = claimsById.get(activeDagCid);
       if (c) {
-        dagSummary = `${c.id} (${c.status.replaceAll("_", " ")}): ${ancestors.size} upstream dependency/ies, ${descendants.size} downstream dependent(s). Click to inspect.`;
+        dagSummary = `${c.id} (${c.status.replaceAll("_", " ")}): ${plural(ancestors.size, "upstream dependency", "upstream dependencies")}, ${plural(descendants.size, "downstream dependent")}. Click to inspect.`;
       }
       dagNodes.forEach((n) => {
         const nid = n.getAttribute("data-claim-id");
@@ -412,10 +414,30 @@
       });
     }
 
+    // Update live readout text BEFORE associating aria-describedby with the keyboard-focused SVG node
     if (readoutEl) {
       readoutEl.textContent =
         uiState.obsView === "flow" ? (flowHi ? flowHi.summary : defaultFlowReadout) : dagSummary;
     }
+
+    flowNodes.forEach((node) => {
+      const isFocusedFlow =
+        uiState.obsView === "flow" &&
+        Boolean(uiState.flowFocus) &&
+        node.getAttribute("data-flow-kind") === uiState.flowFocus.kind &&
+        node.getAttribute("data-flow-id") === uiState.flowFocus.id;
+      if (isFocusedFlow) node.setAttribute("aria-describedby", "obs-readout-text");
+      else node.removeAttribute("aria-describedby");
+    });
+
+    dagNodes.forEach((node) => {
+      const isFocusedDag =
+        uiState.obsView === "dag" &&
+        Boolean(uiState.dagFocus) &&
+        node.getAttribute("data-claim-id") === uiState.dagFocus;
+      if (isFocusedDag) node.setAttribute("aria-describedby", "obs-readout-text");
+      else node.removeAttribute("aria-describedby");
+    });
 
     // Claim ledger table filters
     claimFilterBtns.forEach((b) =>
@@ -607,7 +629,7 @@
 
   const safeHttpsUrl = (url) => {
     const s = String(url || "");
-    if (!s || /[\s\x00-\x1f]/.test(s)) return "#";
+    if (!s || !s.startsWith("https://") || /[\s\x00-\x1f\x7f]/.test(s)) return "#";
     try {
       const parsed = new URL(s);
       return parsed.protocol === "https:" && Boolean(parsed.hostname) ? s : "#";

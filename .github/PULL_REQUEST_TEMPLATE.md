@@ -23,6 +23,6 @@ List every Lean theorem/lemma or top-level `test_*.py::test_*` pytest witness ad
 
 - [ ] `PYTHONDONTWRITEBYTECODE=1 ./scripts/run_all_audits.sh` passed locally with 0 errors and 0 warnings
 - [ ] Regenerated `site/` outputs are committed cleanly (`git status --porcelain site/` is empty after build)
-- [ ] No symlinks, `.lake/` caches, `.DS_Store`, local `/Users/...` paths, or unpinned dependencies introduced
+- [ ] No symlinks, `.lake/` caches, `.DS_Store`, absolute local workstation paths, or unpinned dependencies introduced
 - [ ] All external Siphon URLs pin an immutable `/commit/<sha>` (or `/releases/tag/<tag>` + 40-char `resolved_commit`) and declare `license` & `replay_status`
 - [ ] I understand Layer 1 CI passing does not auto-merge; maintainer Layer 2 review is required

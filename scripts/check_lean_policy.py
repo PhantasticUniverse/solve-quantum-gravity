@@ -71,14 +71,13 @@ RESERVED_STDLIB_ROOTS = {
 }
 
 # Strict allowlist of benign proof-only attribute names permitted inside @[...] or attribute [...]
+# Every listed attribute exists in core Init-only Lean 4.36.0 and its emitted extension is in ALLOWED_ENV_EXTENSIONS.
 ALLOWED_ATTR_NAMES = {
     "simp",
     "ext",
     "refl",
     "symm",
-    "trans",
     "reducible",
-    "semireducible",
     "irreducible",
 }
 
@@ -116,12 +115,15 @@ ALLOWED_ENV_EXTENSIONS = [
     "_private.Lean.Compiler.LCNF.Specialize.0.Lean.Compiler.LCNF.Specialize.specCacheExt",
     "Lean.Compiler.LCNF.UnreachableBranches.functionSummariesExt",
     "Lean.deprecatedModuleExt",
+    "Lean.defeqAttr",
     "Lean.backwardDefeqAttr",
     "Lean.Meta.simpExtension",
     "Lean.Meta.completionBlackListExt",
     "Lean.Elab.Structural.eqnInfoExt",
     "Lean.Meta.Grind.grindExt",
-    "Lean.Meta.extExtension",
+    "Lean.Meta.Ext.extExtension",
+    "Lean.Meta.Rfl.reflExt",
+    "Lean.Meta.Symm.symmExt",
 ]
 
 # Strict allowlist of top-level Lean 4.36.0 CST command kinds permitted before `lake build`
@@ -184,6 +186,9 @@ BANNED_CST_KIND_SUBSTRS = [
     "lognamedwarning",
     "tactic.trace",
     "panic",
+    "bvdecide",
+    "bvcheck",
+    "bvtrace",
 ]
 
 # Exact CST node kinds banned anywhere in the tree (avoids substring collisions like Term.instBinder)
@@ -191,6 +196,10 @@ BANNED_CST_EXACT_KINDS = [
     "Lean.Parser.Command.in",
     "Lean.Parser.Term.in",
     "Lean.Parser.Tactic.in",
+    "Lean.Parser.Tactic.sleep",
+    "Lean.Parser.Term.assert",
+    "Lean.Parser.Term.debugAssert",
+    "Lean.Parser.Term.unreachable",
 ]
 
 # Banned identifier names rejected anywhere in CST `.ident` nodes
@@ -199,6 +208,9 @@ BANNED_CST_IDENTS = [
     "sorryAx",
     "admit",
     "native_decide",
+    "bv_decide",
+    "bv_check",
+    "bv_trace",
     "idbg",
     "dbg_trace",
     "dbgTrace",
@@ -207,6 +219,7 @@ BANNED_CST_IDENTS = [
     "dbgStackTrace",
     "dbgTraceIfShared",
     "panic",
+    "panicCore",
     "panicWithPos",
     "panicWithPosWithDecl",
     "ofReduceBool",
@@ -293,7 +306,13 @@ BANNED_PATTERNS = [
     (r"\bdbgSleep\b", "dbgSleep"),
     (r"\bdbgStackTrace\b", "dbgStackTrace"),
     (r"\bpanic!", "panic!"),
+    (r"\bpanicCore\b", "panicCore"),
     (r"\bpanicWithPos(?:WithDecl)?\b", "panicWithPos*"),
+    (r"\bassert!", "assert!"),
+    (r"\bdebug_assert!", "debug_assert!"),
+    (r"\bunreachable!", "unreachable!"),
+    (r"\bbv_(?:decide|check|trace)\b", "bv_decide/bv_check/bv_trace"),
+    (r"\bsleep\s+\d", "sleep tactic"),
     (r"\b(?:ofReduceBool|ofReduceNat|reduceBool|reduceNat|trustCompiler)\b", "native reduction/compiler axiom"),
     (r"\bprintln!", "println!"),
     (r"\bthrowNamedError(?:At)?\b", "throwNamedError(At)"),
@@ -305,6 +324,16 @@ BANNED_PATTERNS = [
 def _is_ident_char(ch: str) -> bool:
     """Match ASCII Lean identifier continuation characters (including `!` and `?`) and non-ASCII word chars."""
     return ch.isalnum() or ch in {"_", "'", "?", "!"} or not ch.isascii()
+
+
+def _preceded_by_number_literal(src: str, idx: int) -> bool:
+    """Return True if `idx` immediately follows a standalone numeric literal (e.g. `0'\"'`), not an ident like `h1'`."""
+    if idx == 0 or not src[idx - 1].isdigit():
+        return False
+    j = idx - 1
+    while j >= 0 and (src[j].isdigit() or src[j] == "_"):
+        j -= 1
+    return j < 0 or not _is_ident_char(src[j])
 
 
 def strip_lean_comments(src: str) -> str:
@@ -374,10 +403,10 @@ def strip_lean_comments(src: str) -> str:
                     raise ValueError("Unterminated string literal in Lean source")
                 continue
 
-            # Character literal: fail-closed if `'` immediately follows `!` or a non-ASCII char
-            # (prevents any Lean.isIdRest vs char-literal lexer desync such as `a!'+'"'`).
+            # Character literal: fail-closed if `'` immediately follows `!`, non-ASCII char, or standalone numeric literal
+            # (prevents any Lean.isIdRest vs char-literal lexer desync such as `a!'+'"'` or `0'"'`).
             if ch == "'":
-                if i > 0 and (src[i - 1] == "!" or not src[i - 1].isascii()):
+                if i > 0 and (src[i - 1] == "!" or not src[i - 1].isascii() or _preceded_by_number_literal(src, i)):
                     line_no = src[:i].count("\n") + 1
                     raise ValueError(
                         f"Ambiguous apostrophe immediately after `{src[i - 1]}` forbidden in audit Lean files (line {line_no})"
@@ -599,7 +628,7 @@ run_cmd do
         if ks == "Lean.Parser.Term.attrInstance" then
           if args.size < 2 then
             throw <| IO.userError s!"CST_MALFORMED_ATTR {{fname}}"
-          if args[0]!.getNumArgs > 0 then
+          if (firstAtomOrIdent args[0]!).isSome then
             throw <| IO.userError s!"CST_DISALLOWED_ATTR_KIND {{fname}}"
           let attrBody := args[1]!
           match firstAtomOrIdent attrBody with
@@ -610,9 +639,31 @@ run_cmd do
             else tok
             if !allowedAttrs.contains clean then
               throw <| IO.userError s!"CST_DISALLOWED_ATTR {{fname}} {{clean}} ({{attrBody.getKind}})"
+        if ks == "Lean.Parser.Command.eraseAttr" then
+          if args.size < 2 then
+            throw <| IO.userError s!"CST_MALFORMED_ERASE_ATTR {{fname}}"
+          let clean := (firstAtomOrIdent args[1]!).getD ""
+          if !allowedAttrs.contains clean then
+            throw <| IO.userError s!"CST_DISALLOWED_ERASE_ATTR {{fname}} {{clean}}"
         for c in args do
           walkCheck fname c
       | _ => pure ()
+
+    let popEndScope (stack : List (Bool × List String)) (endName? : Option String) : List (Bool × List String) :=
+      match stack, endName? with
+      | [], _ => []
+      | _ :: rest, none => rest
+      | (isNs, segs) :: rest, some nm =>
+        let target := nm.splitOn "."
+        if segs == target then
+          rest
+        else if isNs && target.length < segs.length && segs.drop (segs.length - target.length) == target then
+          (true, segs.take (segs.length - target.length)) :: rest
+        else
+          rest
+
+    let activeNsPrefix (stack : List (Bool × List String)) : List String :=
+      stack.reverse.foldl (fun acc entry => if entry.1 then acc ++ entry.2 else acc) []
 
     let mut totalCmds : Nat := 0
     for path in files do
@@ -638,6 +689,7 @@ run_cmd do
         if !ok then
           throw <| IO.userError s!"CST_DISALLOWED_IMPORT {{path}} {{target}}"
 
+      let mut scopeStack : List (Bool × List String) := []
       let mut s := pstate
       while true do
         let (cmd, s', cmsgs) := Parser.parseCommand ictx pmctx s {{}}
@@ -648,6 +700,18 @@ run_cmd do
           break
         if !allowedTop.contains ck then
           throw <| IO.userError s!"CST_DISALLOWED_COMMAND {{path}} {{ck}}"
+        if ck == "Lean.Parser.Command.namespace" then
+          if cmd.getNumArgs >= 2 then
+            let nsStr := cmd[1]!.getId.toString
+            scopeStack := (true, nsStr.splitOn ".") :: scopeStack
+        if ck == "Lean.Parser.Command.section" then
+          if hasAtom "meta" cmd[0]! then
+            throw <| IO.userError s!"CST_BANNED_SYNTAX {{path}} meta_section"
+          let secName := if cmd.getNumArgs >= 3 then (firstAtomOrIdent cmd[2]!).map (fun x => x.splitOn ".") |>.getD [] else []
+          scopeStack := (false, secName) :: scopeStack
+        if ck == "Lean.Parser.Command.end" then
+          let endNm := if cmd.getNumArgs >= 2 then firstAtomOrIdent cmd[1]! else none
+          scopeStack := popEndScope scopeStack endNm
         if ck == "Lean.Parser.Command.declaration" then
           if cmd.getNumArgs < 2 then
             throw <| IO.userError s!"CST_MALFORMED_DECL {{path}}"
@@ -667,8 +731,16 @@ run_cmd do
               let mk6 := mods[6]![0]!.getKind.toString
               if mk6 == "Lean.Parser.Command.partial" then
                 throw <| IO.userError s!"CST_DISALLOWED_MODIFIER {{path}} partial"
-        if ck == "Lean.Parser.Command.section" && hasAtom "meta" cmd[0]! then
-          throw <| IO.userError s!"CST_BANNED_SYNTAX {{path}} meta_section"
+          if dk == "Lean.Parser.Command.theorem" && !(mods.getNumArgs >= 3 && hasAtom "private" mods[2]!) then
+            if decl.getNumArgs >= 2 && decl[1]!.getNumArgs >= 1 then
+              let rawNm := decl[1]![0]!.getId.toString
+              let fullNm :=
+                if rawNm.startsWith "_root_." then
+                  (rawNm.drop 7).toString
+                else
+                  let pfx := activeNsPrefix scopeStack
+                  if pfx.isEmpty then rawNm else String.intercalate "." (pfx ++ [rawNm])
+              IO.println s!"AUTHORED_THM {{path}} {{fullNm}}"
         walkCheck path cmd
         totalCmds := totalCmds + 1
         s := s'
@@ -676,8 +748,17 @@ run_cmd do
 """
 
 
-def run_prebuild_cst_gate(pkg_dir: Path, file_paths: list[Path], declared_mods: list[str], clean_env: dict[str, str]) -> str | None:
-    """Execute the pure pre-build Lean 4.36.0 CST allowlist gate via isolated `lean --stdin`."""
+def run_prebuild_cst_gate(
+    pkg_dir: Path,
+    file_paths: list[Path],
+    declared_mods: list[str],
+    clean_env: dict[str, str],
+    repo_root: Path,
+) -> tuple[str | None, dict[str, set[str]]]:
+    """
+    Execute the pure pre-build Lean 4.36.0 CST allowlist gate via isolated `lean --stdin`,
+    returning `(err, {rel_lean_path: set_of_cst_authored_public_theorem_names})`.
+    """
     script = build_prebuild_cst_gate_script(file_paths, declared_mods)
     proc = subprocess.run(
         ["lean", "--stdin"],
@@ -689,12 +770,35 @@ def run_prebuild_cst_gate(pkg_dir: Path, file_paths: list[Path], declared_mods: 
     )
     if proc.returncode != 0:
         detail = (proc.stderr.strip() or proc.stdout.strip() or f"rc={proc.returncode}")
-        return f"Pre-build Lean CST gate rejected {pkg_dir.name}:\n{detail}"
+        return f"Pre-build Lean CST gate rejected {pkg_dir.name}:\n{detail}", {}
     if proc.stderr.strip():
-        return f"Unexpected stderr during pre-build Lean CST gate:\n{proc.stderr}"
-    if not re.fullmatch(r"CST_GATE_OK files=\d+ cmds=\d+", proc.stdout.strip()):
-        return f"Unexpected pre-build Lean CST gate output:\n{proc.stdout}"
-    return None
+        return f"Unexpected stderr during pre-build Lean CST gate:\n{proc.stderr}", {}
+
+    abs_to_rel = {str(p.resolve()): p.relative_to(repo_root).as_posix() for p in file_paths}
+    authored_thms: dict[str, set[str]] = {rel: set() for rel in abs_to_rel.values()}
+    ok_seen = False
+    for raw_line in proc.stdout.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        if line.startswith("AUTHORED_THM "):
+            parts = line.rsplit(" ", 1)
+            if len(parts) != 2 or not parts[0].startswith("AUTHORED_THM "):
+                return f"Malformed AUTHORED_THM line:\n{line}", {}
+            fpath = parts[0][len("AUTHORED_THM ") :]
+            thm_name = parts[1]
+            if fpath not in abs_to_rel:
+                return f"Unexpected file path in AUTHORED_THM output:\n{line}", {}
+            authored_thms[abs_to_rel[fpath]].add(thm_name)
+            continue
+        if re.fullmatch(r"CST_GATE_OK files=\d+ cmds=\d+", line) and not ok_seen:
+            ok_seen = True
+            continue
+        return f"Unexpected pre-build Lean CST gate output:\n{line}", {}
+
+    if not ok_seen:
+        return f"Missing CST_GATE_OK summary line:\n{proc.stdout}", {}
+    return None, authored_thms
 
 
 def check_audits_tree_hygiene(repo_root: Path, audits_dir: Path) -> str | None:
@@ -996,7 +1100,7 @@ def check_package(pkg_dir: Path, repo_root: Path) -> tuple[int, dict[str, set[st
     clean_env = {k: v for k, v in os.environ.items() if k != "LEAN_PATH"}
 
     # Layer B: Pre-build native Lean 4.36.0 CST allowlist gate (zero elaboration, zero lexer desync)
-    cst_err = run_prebuild_cst_gate(pkg_dir, [lf for lf, _ in file_mods], all_imports, clean_env)
+    cst_err, authored_thms = run_prebuild_cst_gate(pkg_dir, [lf for lf, _ in file_mods], all_imports, clean_env, repo_root)
     if cst_err:
         print(f"  ERROR: {cst_err}", file=sys.stderr)
         return 1, {}
@@ -1104,13 +1208,29 @@ def check_package(pkg_dir: Path, repo_root: Path) -> tuple[int, dict[str, set[st
                 print(chk.stderr, file=sys.stderr)
             return chk.returncode or 1, {}
 
+    # Intersect compiled public .thmInfo constants with CST-authored public `theorem` declarations
+    # so compiler-generated equation/simp/sizeOf theorems are NEVER eligible as Layer 1 witnesses.
+    authored_compiled_thms: dict[str, set[str]] = {}
+    total_authored_public = 0
+    for rel, athms in authored_thms.items():
+        cthms = compiled_thms.get(rel, set())
+        missing_in_olean = sorted(athms - cthms)
+        if missing_in_olean:
+            print(
+                f"  ERROR: CST-authored public theorem(s) in {rel} missing from compiled .olean .thmInfo: {missing_in_olean}",
+                file=sys.stderr,
+            )
+            return 1, {}
+        authored_compiled_thms[rel] = athms & cthms
+        total_authored_public += len(authored_compiled_thms[rel])
+
     total_consts, total_thms = int(summary_match.group(1)), int(summary_match.group(2))
     print(
-        f"  [PASS] {pkg_dir.name}: {total_thms} theorems ({total_consts} total constants) "
-        f"pre-build CST + isolated-kernel + ext-allowlist + leanchecker replayed (loadExts=false, Init-only), "
-        f"0 warnings, standard axioms only {sorted(ALLOWED_AXIOMS)}."
+        f"  [PASS] {pkg_dir.name}: {total_authored_public} authored public theorems ({total_thms} compiled .thmInfo, "
+        f"{total_consts} total constants) pre-build CST + isolated-kernel + ext-allowlist + leanchecker replayed "
+        f"(loadExts=false, Init-only), 0 warnings, standard axioms only {sorted(ALLOWED_AXIOMS)}."
     )
-    return 0, compiled_thms
+    return 0, authored_compiled_thms
 
 
 def verify_lean_witnesses_against_oleans(
@@ -1192,7 +1312,7 @@ def main() -> int:
         return 1
 
     print(
-        f"  [PASS] Verified all {len(resolved_witnesses)} Layer 1 Lean witnesses uniquely against compiled public .olean .thmInfo constants:"
+        f"  [PASS] Verified all {len(resolved_witnesses)} Layer 1 Lean witnesses uniquely against authored public compiled .olean .thmInfo constants:"
     )
     for cid, rel, full_name in resolved_witnesses:
         print(f"    - {cid}: {full_name} ({rel})")

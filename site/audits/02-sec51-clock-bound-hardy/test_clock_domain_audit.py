@@ -11,6 +11,7 @@ from clock_domain_audit import (
     build_fock_quadratics,
     hardy_classical_wigner,
     hardy_svd_spectrum,
+    log_asymmetric_threshold_product,
     slepian_lower_bound,
     squeezed_classical_wigner,
     squeezed_critical_omega,
@@ -222,22 +223,60 @@ def test_commuting_control_never_collapses():
 
 
 def test_large_w_subnormal_nan_and_overflow_guards():
-    """Verify large-w critical squeezing accuracy, subnormal stability, NaN rejection, and overflow -> inf."""
-    # Large-w critical curve (w1 = 40.0, r = 1e-16): _log_tanh_half avoids tanh(20) == 1.0 precision loss
+    """Verify large-w critical curve (both conditions), subnormal/overflow stability, SVD boundedness, and quadrature accuracy."""
+    # Large-w critical curve (w1 = 40.0, r = 1e-16): PROOF.md Eq. gives a1 + a2 = 2r => a2 = 2r - a1
     r_small = 1e-16
     w1_big = 40.0
-    w2_exact = -math.log(math.tanh(2.0 * r_small + math.atanh(math.exp(-w1_big))))
-    rho_expected = r_small - math.atanh(math.exp(-w1_big))
-    assert math.isclose(asymmetric_threshold_product(w1_big, w2_exact, r_small), 1.0, rel_tol=1e-12)
-    assert math.isclose(squeezed_critical_squeezing(w1_big, w2_exact, r_small), rho_expected, rel_tol=1e-11)
+    a1 = math.atanh(math.exp(-w1_big))
+    a2 = 2.0 * r_small - a1
+    w2_exact = -math.log(math.tanh(a2))
+    rho_expected = r_small - a1
+    assert abs(log_asymmetric_threshold_product(w1_big, w2_exact, r_small)) <= 1e-12 * (4.0 * r_small)
+    rho_calc = squeezed_critical_squeezing(w1_big, w2_exact, r_small)
+    assert math.isclose(rho_calc, rho_expected, rel_tol=1e-11)
+    # Verify BOTH critical equations e^{w1} tanh(r - rho_*) = 1 and e^{w2} tanh(r + rho_*) = 1 on natural scale
+    assert math.isclose(math.exp(w1_big) * math.tanh(r_small - rho_calc), 1.0, rel_tol=1e-12)
+    assert math.isclose(math.exp(w2_exact) * math.tanh(r_small + rho_calc), 1.0, rel_tol=1e-12)
+
+    # Off-curve point (wrong sign 2r + a1 -> w2 = 36.12719499768681) MUST be rejected even though exp(log_prod) rounds to 1.0
+    w2_off = -math.log(math.tanh(2.0 * r_small + a1))
+    assert log_asymmetric_threshold_product(w1_big, w2_off, r_small) < 0.0
+    with pytest.raises(ValueError, match="not on the critical curve"):
+        squeezed_critical_squeezing(w1_big, w2_off, r_small)
 
     # Subnormal w must not raise math domain error in _log_tanh_half
     sub_prod = asymmetric_threshold_product(5e-324, 1.0, 1.0)
     assert math.isfinite(sub_prod) and sub_prod >= 0.0
 
-    # Extreme valid inputs return inf rather than raising OverflowError
+    # Valid binary64 capped expectations must stay finite even when xi_star > 709.78
+    val_710 = squeezed_gaussian_cutoff_expectation(140.0, 1.0, 1.0, -1.0, 710.0)
+    assert math.isfinite(val_710)
+    assert math.isclose(val_710, 1.1719474404780878e+308, rel_tol=1e-12)
+    val_710_2 = squeezed_gaussian_cutoff_expectation(140.0, 1.0, 1.0, -1.0, 710.2)
+    assert math.isfinite(val_710_2)
+    assert math.isclose(val_710_2, 1.431419836218753e+308, rel_tol=1e-12)
+
+    # Genuine overflow returns inf cleanly rather than raising OverflowError
     assert math.isinf(squeezed_exact_vacuum_expectation(1500.0, 0.0))
     assert math.isinf(squeezed_gaussian_cutoff_expectation(1500.0, 1500.0, 0.0, 0.0, 750.0))
+
+    # High-cutoff SVD and Slepian/Wigner helpers must NEVER emit NaN or OverflowError
+    lmin_c, r_c, vac_c = squeezed_svd_spectrum(2000.0, 2000.0, 0.0, 710.0, 1.0, N=10)
+    assert math.isinf(lmin_c) and math.isfinite(r_c) and math.isclose(r_c, 1.0, rel_tol=1e-15) and math.isinf(vac_c)
+
+    lmin_h, r_h = hardy_svd_spectrum(20.0, 750.0, 100.0, M=64)
+    assert math.isfinite(r_h) and 0.0 <= r_h <= 1.0 and not math.isnan(lmin_h)
+    lmin_s, r_s, vac_s = squeezed_svd_spectrum(20.0, 20.0, 0.5, 750.0, 100.0, N=40)
+    assert math.isfinite(r_s) and 0.0 <= r_s <= 1.0 and not math.isnan(lmin_s) and not math.isnan(vac_s)
+    # Slepian at xi*=750: R > q_max gives exact 0.0 (no 0*inf NaN), R < q_max overflows cleanly to inf (no OverflowError)
+    assert slepian_lower_bound(1.5, 750.0, M=64) == 0.0
+    assert math.isinf(slepian_lower_bound(50.0, 750.0, M=64))
+    w_large_r = squeezed_classical_wigner(1.0, 1.0, 400.0, 100.0)
+    assert math.isfinite(w_large_r) and 0.99 <= w_large_r <= 1.0
+
+    # Verify 4-panel t-quadrature accuracy on the stiffest audit row (r=1.0, w=3.0, L=100)
+    w_stiff = squeezed_classical_wigner(3.0, 3.0, 1.0, 100.0)
+    assert abs(w_stiff - 0.615949500067) < 1e-8
 
     # NaN inputs must be rejected explicitly
     for fn, args in (

@@ -15,9 +15,9 @@ Directly inspired by [`pequalnp.com`](https://pequalnp.com) (Amichai Mantinband 
 ## Architecture: Two-Layer Machine-Gated Verification + The Siphon
 
 1. **Layer 1 (Machine Gate — automated CI via `.github/workflows/verify.yml` and `.github/workflows/pages.yml`):**
-   - **Lean 4 (`scripts/check_lean_policy.py`):** Enforces exact pinned `lean-toolchain` (`leanprover/lean4:v4.36.0`), strict `tomllib`-validated `lakefile.toml` schema allowlist (no `lakefile.lean`, no remote `[[require]]`, all 10 Lean 4.36.0 sysroot roots reserved, exact `moreLeanArgs = ["-DwarningAsError=true"]`), zero symlinks or tracked `.lake`/`.olean*`/`.ir*` artifacts, fail-closed Python scanner + **case-insensitive pre-build native Lean 4.36.0 CST allowlist** (`Lean.Parser.parseHeader` + `parseCommand` with zero user-code elaboration, stopping strictly at `eoi`, blocking `include_str`, `decide` config flags/`+native`, `by_elab`, `run_tac`, `meta section`, `Term.unsafe`, `idbg`, `dbgTrace`/`dbgSleep`/`panic`/`tactic.trace`, etc.), clean rebuild from scratch with zero-warning output check + post-build `.olean*` whitelist, **isolated `lean --stdin` kernel audit** (`LEAN_PATH` cleared, sysroot first, `loadExts := false`, `modData.isModule == false`, strict **`modData.entries` environment-extension allowlist**, `Init.*`-only transitive imports, zero `.axiomInfo`/`.opaqueInfo`/`isUnsafe`, `{propext, Classical.choice, Quot.sound}` only on every constant), **official bundled `leanchecker` proof-term replay**, and **unique public compiled `.olean` `.thmInfo` witness resolution**.
-   - **Python / Symbolic / Numerical (`scripts/run_pytest_witnesses.py`):** Auto-discovers and runs each `audits/*/` suite in a **fresh isolated subprocess** (`--noconftest -o addopts= -c /dev/null`, forbidding `conftest.py`/config files under `audits/`), **forbidding collection-stage skips/errors, deselections, empty test files, early exits, runtime skips, and xfails**, and verifying every registered `"symbolic"`/`"numerical"` Layer 1 witness executes and passes.
-   - **Ledger, Supply Chain & Site Integrity (`scripts/validate_claims.py`, `scripts/build_site.py`):** Verifies DAG acyclicity, bidirectional Siphon symmetry, exact boolean `is_self` & bidirectional `S01` Layer-1 parity + `/tree/v{version}` check, real calendar ISO dates, strict 40-char lowercase external commit SHAs, separated `layer2_review` records, allowlisted `audits/<suite>/<file>` paths, whitespace-free `https://` URLs, direct SHA-pinned Node20 GitHub Actions (`persist-credentials: false`, `--no-deps`, zero mutable composite wrappers) + SHA-256-verified `elan v4.4.0`, and clean-from-scratch `site/` generation with strict CSP (`site/_headers` + fallback `<meta>`).
+   - **Lean 4 (`scripts/check_lean_policy.py`):** Enforces exact pinned `lean-toolchain` (`leanprover/lean4:v4.36.0`), strict `tomllib`-validated `lakefile.toml` schema allowlist (no `lakefile.lean`, no remote `[[require]]`, all 10 Lean 4.36.0 sysroot roots reserved, exact `moreLeanArgs = ["-DwarningAsError=true"]`), zero symlinks or tracked `.lake`/`.olean*`/`.ir*` artifacts, fail-closed Python scanner + **case-insensitive pre-build native Lean 4.36.0 CST allowlist** (`Lean.Parser.parseHeader` + `parseCommand` with zero user-code elaboration, stopping strictly at `eoi`, blocking `include_str`, `decide` config flags/`+native`, `by_elab`, `run_tac`, `meta section`, `Term.unsafe`, `idbg`, `dbgTrace`/`dbgSleep`/`panic`/`panicCore`/`assert!`/`debug_assert!`/`unreachable!`/`by sleep`/`bv_decide`/`tactic.trace`, etc.), clean rebuild from scratch with zero-warning output check + post-build `.olean*` whitelist, **isolated `lean --stdin` kernel audit** (`LEAN_PATH` cleared, sysroot first, `loadExts := false`, `modData.isModule == false`, strict **`modData.entries` environment-extension allowlist**, `Init.*`-only transitive imports, zero `.axiomInfo`/`.opaqueInfo`/`isUnsafe`, `{propext, Classical.choice, Quot.sound}` only on every constant), **official bundled `leanchecker` proof-term replay**, and **unique authored public compiled `.olean` `.thmInfo` witness resolution**.
+   - **Python / Symbolic / Numerical (`scripts/run_pytest_witnesses.py`):** Auto-discovers and runs each `audits/*/` suite in a **fresh isolated subprocess** (`--noconftest -o addopts= -c /dev/null`, stripping `PYTEST_ADDOPTS`/`PYTEST_PLUGINS`, forbidding `conftest.py`/config files under `audits/`), **forbidding collection-stage skips/errors, deselections, empty test files, early/interrupted exits, runtime skips, and xfails**, verifying full `setup` + `call` + `teardown` completion for every collected case, and verifying every registered `"symbolic"`/`"numerical"` Layer 1 witness executes and passes.
+   - **Ledger, Supply Chain & Site Integrity (`scripts/validate_claims.py`, `scripts/build_site.py`):** Verifies DAG acyclicity, bidirectional Siphon symmetry, exact boolean `is_self` (literal `S01`) & bidirectional `S01` Layer-1 parity + `/tree/v{version}` check, real calendar ISO dates, strict 40-char lowercase external commit SHAs, separated `layer2_review` records, allowlisted `audits/<suite>/<file>` paths, whitespace-free `https://` URLs, direct SHA-pinned Node 24 GitHub Actions (`persist-credentials: false`, `--no-deps`, zero mutable composite wrappers) + SHA-256-verified `elan v4.4.0`, and clean-from-scratch `site/` generation with strict CSP (`site/_headers` + fallback `<meta>`).
 2. **Layer 2 (Physical Scope & Translation Review — displayed separately from Layer 1 CI):** Records maintainer assessment (`reviewer`, `date`, `rationale`) and `specialist_peer_review` (`pending` until signed by an independent physicist) separately from automated CI flags. Passing Layer 1 CI never auto-merges or certifies physical equivalence.
 3. **The Siphon (`siphon_sources`, cutoff `2026-11-27T05:30Z`):** Indexes and attributes external verification work across GitHub into one shared claim graph—currently our in-repo CI suite (`S01`) plus **14 external repositories across 12 owner accounts** (`S02`–`S15`)—recording original provenance, derivative simplifications, pinned commit/tag (+ 40-char `resolved_commit`), license, and `replay_status`. Indexing credits authors without implying endorsement.
 4. **Hardened Public Coordination & Intake (`.github/ISSUE_TEMPLATE/`, `GOVERNANCE.md`):** Structured zero-code intake forms let humans, agents, and partner labs claim tasks, propose directions/questions, submit author responses/errata/specialist scope reviews, or point us to repositories/federation leads—with strict untrusted-data boundaries (zero automated execution on Issues, no `pull_request_target`, sandbox-only external replays).
@@ -50,14 +50,23 @@ Prerequisites: **Python 3.12+** and **Lean 4.36.0** via SHA-256-verified `elan v
 #   Linux x86_64:        elan-x86_64-unknown-linux-gnu.tar.gz   0e8250aa2be86c7af929ade68db617af9edc8b9ccf6eaf5ece228250d0d032e2
 #   macOS Apple Silicon: elan-aarch64-apple-darwin.tar.gz       27af24edeace839730e8c9119783f12d5f694327d4771605021ca09db1ab0a87
 #   macOS Intel:         elan-x86_64-apple-darwin.tar.gz        a5123096d662216ceaf69d68d6bbabb118c024d20d270bf0d639a830dd4ff97e
-ELAN_ASSET="elan-x86_64-unknown-linux-gnu.tar.gz"
-ELAN_SHA256="0e8250aa2be86c7af929ade68db617af9edc8b9ccf6eaf5ece228250d0d032e2"
-tmpdir="$(mktemp -d)" && trap 'rm -rf "$tmpdir"' EXIT
-curl --proto '=https' --tlsv1.2 -fsSL "https://github.com/leanprover/elan/releases/download/v4.4.0/${ELAN_ASSET}" -o "$tmpdir/elan.tar.gz"
-echo "${ELAN_SHA256}  ${tmpdir}/elan.tar.gz" | shasum -a 256 -c -
-tar -xzf "$tmpdir/elan.tar.gz" -C "$tmpdir" elan-init
-"$tmpdir/elan-init" -y --default-toolchain leanprover/lean4:v4.36.0
-export PATH="$HOME/.elan/bin:$PATH"
+(
+  set -euo pipefail
+  ELAN_ASSET="elan-x86_64-unknown-linux-gnu.tar.gz"
+  ELAN_SHA256="0e8250aa2be86c7af929ade68db617af9edc8b9ccf6eaf5ece228250d0d032e2"
+  tmpdir="$(mktemp -d)"
+  trap 'rm -rf "$tmpdir"' EXIT
+  curl --proto '=https' --tlsv1.2 --retry 3 -fsSL \
+    "https://github.com/leanprover/elan/releases/download/v4.4.0/${ELAN_ASSET}" \
+    -o "$tmpdir/elan.tar.gz" &&
+  if command -v sha256sum >/dev/null 2>&1; then
+    printf '%s  %s\n' "${ELAN_SHA256}" "${tmpdir}/elan.tar.gz" | sha256sum -c -
+  else
+    printf '%s  %s\n' "${ELAN_SHA256}" "${tmpdir}/elan.tar.gz" | shasum -a 256 -c -
+  fi &&
+  tar -xzf "$tmpdir/elan.tar.gz" -C "$tmpdir" elan-init &&
+  "$tmpdir/elan-init" -y --default-toolchain leanprover/lean4:v4.36.0
+) && export PATH="$HOME/.elan/bin:$PATH"
 ```
 
 Clone, install pinned dependencies, and run the complete verification suite:

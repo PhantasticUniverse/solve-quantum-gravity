@@ -2,7 +2,7 @@
   "campaign_id": "001-chandrasekaran-2611.34924",
   "title": "Campaign 001: Audit of Chandrasekaran (arXiv:2611.34924v1)",
   "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "updated_utc": "2026-11-27",
   "siphon_cutoff_utc": "2026-11-27T05:30Z",
   "source": {
@@ -20,11 +20,11 @@
       "id": "S01",
       "is_self": true,
       "name": "PhantasticUniverse/solve-quantum-gravity (this repo)",
-      "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity/tree/v0.5.2",
+      "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity/tree/v0.5.3",
       "license": "MIT",
       "date": "2026-11-27",
       "replay_status": "in_repo_ci_verified",
-      "stack": "Lean 4.36.0 (pre-build native CST allowlist + isolated loadExts=false + modData.entries extension allowlist + unique public .olean .thmInfo witness binding + official leanchecker replay, -DwarningAsError=true, std axioms only), NumPy SVD + polar quadrature, SymPy, mpmath, isolated zero-skip pytest witness gate",
+      "stack": "Lean 4.36.0 (pre-build native CST allowlist + isolated loadExts=false + modData.entries extension allowlist + unique authored public .olean .thmInfo witness binding + official leanchecker replay, -DwarningAsError=true, std axioms only), NumPy SVD + 4-panel polar quadrature, SymPy, mpmath, isolated zero-skip full-lifecycle pytest witness gate",
       "model_provenance": "Gemini 4 Neon + Xavier Butler (no signed external specialist theoretical-physics peer review documented yet)",
       "claims_touched": ["C01", "C04", "C05", "C06", "C07"],
       "summary": "In-repo CI suite: Audit 01 (Lean 4) proves cleared Nat-weighted finite-list variance/cycle algebra, the finite-list rank bound L.length <= M/c, and the standalone doubled-space kernel counterexample on Bool × Nat deriving cutAmplitude F = 4*pairCount F - F.length for O = -(S ⊗ S*) with three duplicate-free cofinal exhaustions yielding +2N, exact +2, and <= -36N (r=40, plus universal m >= 4); Audit 04 (Lean 4) proves arbitrary-length Int and Nat finite-list Cauchy-Schwarz; Audit 02 (PROOF.md + NumPy/pytest) proves Mehler-Hardy-Schur domain collapse for noncommuting 1-mode exponentiated quadratics (including asymmetric monotone H_1 < H_2 and critically squeezed trial-state scaling); Audit 03 (SymPy/mpmath/NumPy) checks classical Eq. (4.21)-(4.22), replays S02's 4-block Walsh counterexample, and checks Eq. (4.33)-(4.34)."
@@ -152,7 +152,7 @@
       "is_self": false,
       "name": "mik-tf/null-cone-affine-length",
       "repo_url": "https://github.com/mik-tf/null-cone-affine-length/commit/15c878fe973ada71b7109b3ef567a99468a5997a",
-      "license": "MIT (code) / CC-BY-4.0 (paper)",
+      "license": "MIT (code/) / CC-BY-4.0 (paper & certificates)",
       "date": "2026-11-27",
       "replay_status": "paper_and_readme_inspected (not re-executed locally)",
       "stack": "Lean 4 + Mathlib (lean/NullCone/Core.lean), Python 3 (mpmath, NumPy, SciPy), Zenodo DOI 10.5281/zenodo.24572220 (v1.1.1)",
@@ -210,7 +210,7 @@
       "stack": "Python 3 (NumPy, SciPy: partition_bound.py, spectrum.py), Zenodo concept DOI 10.5281/zenodo.24577548 (v1.0: 10.5281/zenodo.24577549)",
       "model_provenance": "Vishal Singh Baraiya (public GitHub & Zenodo v1.0 deposit; no AI-assistance disclosure or external peer review noted)",
       "claims_touched": ["C06"],
-      "summary": "Analyzes the gravitational clock Eqs. (4.22)-(4.27) in the linearized, frozen-spherical-corner setting with one polarization (z_1), one real angular harmonic, and all radial modes. Proves via localized canonical pairs an asymptotic N^2 ln(v/eps)/(v-eps)^2 lower bound on unsubtracted focusing in any regular representation (Lemma 1); derives clock-form blow-up and P_D H = {0} (Theorem 1) under the explicit form inequality assumption u_hat_* >= (b/4pi) int_eps^1 dv [4pi + Xi_bar(v)]; proves Wigner-measure (C.15b) and O(hbar) (C.15e) divergence in the model (Theorem 2); and gives converged Galerkin numerical evidence (spectrum.py, N=40..240) that normal ordering yields nonzero |K_11| and negative partial focusing for v < 1 (Prop. 3). Explicitly leaves fluctuating corner data, nonlinear couplings, and alternative definitions of exp(Xi_hat_y) open (compare S04 and Task T01)."
+      "summary": "Analyzes the gravitational clock Eqs. (4.22)-(4.27) in the linearized, frozen-spherical-corner setting with one polarization (z_1), one real angular harmonic, and all radial modes. Uses a local canonical-pair argument (related to S04's earlier regulator-free construction) to prove an asymptotic N^2 ln(v/eps)/(v-eps)^2 lower bound on unsubtracted focusing in any regular representation (Lemma 1); derives clock-form blow-up and P_D H = {0} (Theorem 1) under the explicit form inequality assumption u_hat_* >= (b/4pi) int_eps^1 dv [4pi + Xi_bar(v)]; proves for pure Gaussian states with finite variances of the tested smearings that classical focusing Q_v and the classical clock u_bar_* diverge to +inf almost surely, so the bounded Wigner expectation (C.15b) equals 1 identically for every L > 0 while the O(hbar) coefficient (C.15e) diverges to +inf (Theorem 2, whereas fixed radial resolution has finite zero-point); and gives Galerkin numerical evidence (spectrum.py, sampled cutoffs N in {40, 80, 160, 240}) that normal ordering yields nonzero |K_11| and negative partial focusing at sampled interior positions v in {0.30, 0.55, 0.80} (vanishing at v = 1; Prop. 3, leaving a state-independent lower bound open). Explicitly leaves fluctuating corner data, nonlinear couplings, and alternative definitions of exp(Xi_hat_y) open (compare S04 and Task T01)."
     }
   ],
   "claims": [
@@ -474,7 +474,7 @@
       "siphon_refs": ["S01", "S02", "S04", "S05", "S06", "S10", "S11", "S12", "S13", "S15"],
       "open_obligations": [
         "Author-acknowledged heuristic & exact two-stage limit: Footnote 18 (p. 37) explicitly labels transferring classical Wigner tail estimates (Eq. 5.9/C.15b and Eq. 5.16/C.16a-d) to exact noncommuting operators in Eq. (4.26) as heuristic. By Eq. (C.13)-(C.14), taking Ξ_* → ∞ at fixed L > 0 gives |Ψ_L⟩ = L(L+U)⁻¹ P_M|Ω⟩, and then taking L → ∞ gives R = 1 - ⟨Ω|Ψ_L⟩ → ‖(1 - P_M)|Ω⟩‖²; when Dom(Q) = {0} (P_M = 0), the first limit already drives |Ψ_L⟩ → 0 and R → 1 for every fixed L > 0.",
-        "Analytical proof + numerical diagnostics (Audit 02, PROOF.md) & ecosystem convergence: Audit 02 proves analytically via Mehler's kernel, Schur's L² test, Hardy's uncertainty principle, and spectral-tail precompactness that for noncommuting 1-mode U(Ξ_*) = exp(min(H_1, Ξ_*)) + exp(min(H_2, Ξ_*)) (including strictly monotone 0 < H_1 < H_2), Dom(Q) = {0} and lmin(U(Ξ_*)) → ∞ whenever e^{4r} tanh(w_1/2) tanh(w_2/2) ≥ 1 (with exact Θ(√Ξ_*) upper bound on the critical curve via the critically squeezed state |ψ_{ρ_*}⟩, reducing to |0⟩ only when w_1 = w_2, while Eqs. C.15b/C.16a-d and all formal O(ℏ^n) terms Eq. C.15e vanish). Across external repos: S02 gave a 3-axis Bargmann counterexample; S04 proved Weyl/normal/Wick UV obstructions in the linearized round-cone chiral-boson Fock sector (Proposition 5.1, Theorem D); S15 (Baraiya) independently proved an N^2 unsubtracted focusing lower bound and model clock collapse (under the explicit linear-in-Ξ̄ form inequality assumption, plus numerical Galerkin normal-order negativity) in the linearized frozen-spherical-corner all-radial-mode setting; S10 proved order-ℏ operator-ordering sensitivity of the 1-mode focusing inequality (with classical companion S11); S12 formalized Gaussian focusing phase transitions & noncommuting clock sublevels in Lean 4; S13 flagged caustic-free truncation & unbounded operator domains in NC-GATE-04; and S05/S06 examined regulated clock divergences.",
+        "Analytical proof + numerical diagnostics (Audit 02, PROOF.md) & ecosystem convergence: Audit 02 proves analytically via Mehler's kernel, Schur's L² test, Hardy's uncertainty principle, and spectral-tail precompactness that for noncommuting 1-mode U(Ξ_*) = exp(min(H_1, Ξ_*)) + exp(min(H_2, Ξ_*)) (including strictly monotone 0 < H_1 < H_2), Dom(Q) = {0} and lmin(U(Ξ_*)) → ∞ whenever e^{4r} tanh(w_1/2) tanh(w_2/2) ≥ 1 (with exact Θ(√Ξ_*) upper bound on the critical curve via the critically squeezed state |ψ_{ρ_*}⟩, reducing to |0⟩ only when w_1 = w_2, while Eqs. C.15b/C.16a-d and all formal O(ℏ^n) terms Eq. C.15e vanish). Across external repos: S02 gave a 3-axis Bargmann counterexample; S04 proved regulator-free Weyl/normal/Wick UV obstructions in the linearized round-cone chiral-boson Fock sector (Proposition 5.1, Theorem D, 26 Nov); S15 (Baraiya, 27 Nov) also derives (via a related local canonical-pair argument) an N^2 unsubtracted focusing lower bound, almost-sure divergence of classical focusing Q_v and clock u_bar_* (making bounded Wigner expectation C.15b = 1 for all L > 0 while O(ℏ) C.15e → +∞), and model clock collapse (under its explicit linear-in-Ξ̄ form inequality assumption, plus Galerkin normal-order negativity at sampled v ∈ {0.30, 0.55, 0.80} for N ∈ {40, 80, 160, 240}) in the linearized frozen-spherical-corner all-radial-mode setting; S10 proved order-ℏ operator-ordering sensitivity of the 1-mode focusing inequality (with classical companion S11); S12 formalized Gaussian focusing phase transitions & noncommuting clock sublevels in Lean 4; S13 flagged caustic-free truncation & unbounded operator domains in NC-GATE-04; and S05/S06 examined regulated clock divergences.",
         "Scope boundary: neither 1-mode models (S01, S02, S10) nor linearized frozen-corner analyses (S04, S15) settle whether Chandrasekaran's full nonlinear multi-mode 4D clock Eq. (4.26) (with fluctuating corner data, nonlinear couplings, or a non-Fock representation) avoids UV collapse (see Task T01)."
       ]
     },
@@ -596,13 +596,13 @@
         "reviewer": null,
         "date": null,
         "specialist_peer_review": "pending",
-        "rationale": "Equation anchors (pp. 45-49) and Sen's fixed-mass summed-angular-momentum ensemble (arXiv:1205.0971v2 Eqs. 1.2-1.5: 257/90 - 1/2 = 106/45) checked, but full Lorentzian heat-kernel / opening-angle determinant derivation (Eqs. 5.67-5.69) awaits independent audit in Task T07 and specialist review."
+        "rationale": "Equation anchors (pp. 45-49) and Sen's fixed-mass summed-angular-momentum ensemble (arXiv:1205.0971v2 Eqs. 1.2-1.4: 257/90 - 1/2 = 106/45) checked, but full Lorentzian heat-kernel / opening-angle determinant derivation (Eqs. 5.67-5.69) awaits independent audit in Task T07 and specialist review."
       },
       "audit_refs": [],
       "siphon_refs": ["S02", "S03", "S04", "S05", "S06", "S07", "S09", "S14"],
       "open_obligations": [
         "Depends on finite-dimensionality and trace-class density matrix ρ_D (C07) in Eq. (5.50).",
-        "Ensemble precision: Eq. (5.68) gives log coefficient 257/90 at q = 257/302; subtracting 1/2 for fixing mass while summing over angular momenta gives Sen's 106/45 in Eq. (5.69) (Sen, arXiv:1205.0971v2 Eqs. 1.2-1.5).",
+        "Ensemble precision: Eq. (5.68) gives log coefficient 257/90 at q = 257/302; subtracting 1/2 for fixing mass while summing over angular momenta gives Sen's 106/45 in Eq. (5.69) (Sen, arXiv:1205.0971v2 Eqs. 1.2-1.4).",
         "Component checks indexed across external repos (none yet independently deriving the full Lorentzian heat kernel from scratch in-repo): S02 & S05 verify Eq. (5.66) area-resolved trace identities, S03 checks rational coefficient arithmetic (fixed_mass_sen_recovery), S05 compares Sen's three ensembles, S06 checks the local 53/45 spin-2+ghost coefficient, S07 derives a conditional Beta(alpha, 1) clock law and fixed-mass sign barrier (alpha = 2 c_mass + 1), S04 analyzes cap-cost counting, S09 formalizes conditional entropy bounds, and S14 (runs/2026-11-26T1529Z/T0/entropy_b.lean, Lean 4.34.1) certifies the algebraic entropy coefficient arithmetic from the imported 53/45 heat-kernel input onward (without deriving the determinant). Independent heat-kernel derivation remains open (Task T07)."
       ]
     },

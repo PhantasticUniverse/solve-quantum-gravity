@@ -1091,7 +1091,7 @@ h2 {
   fill: #1a1216;
 }
 
-.flow-node:hover .flow-box,
+.flow-node:hover:not(.is-dim) .flow-box,
 .flow-node:focus-visible .flow-box,
 .flow-node.is-primary .flow-box {
   fill: #1a2438;
@@ -1279,7 +1279,7 @@ h2 {
   rx: 8;
 }
 
-.dag-node:hover .dag-node-box,
+.dag-node:hover:not(.is-dim) .dag-node-box,
 .dag-node:focus-visible .dag-node-box {
   fill: #1a2233;
   stroke-width: 2.4;

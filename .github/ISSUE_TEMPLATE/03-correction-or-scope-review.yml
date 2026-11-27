@@ -31,7 +31,7 @@ body:
     id: details
     attributes:
       label: Exact Evidence & Primary-Source Reference
-      description: Quote the exact line, equation, commit SHA, or counterexample. For specialist Layer 2 reviews, please state your name/affiliation (optional) and the exact scope you reviewed.
+      description: Quote the exact line, equation, commit SHA, or counterexample. Anonymous tips and corrections are welcome; to record a signed specialist Layer 2 peer review in the ledger, please provide your name/attribution, affiliation, the exact scope reviewed, and a public review record URL (this Issue URL suffices).
     validations:
       required: true
   - type: textarea

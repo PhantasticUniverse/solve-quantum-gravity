@@ -146,56 +146,55 @@ def verify_c04_cauchy_schwarz_and_walsh_counterexample(n_blocks: int = 16) -> di
 
 def verify_graviton_pair_sum_eq_433_434() -> dict[str, float]:
     """Verify Eq. (4.33)-(4.34) dilogarithm sum, asymptotic expansion, and N-mode O(G_N^3) Taylor term."""
-    mp.mp.dps = 40
+    with mp.workdps(40):
+        s_val = mp.mpf("10.0")
+        z = mp.exp(-2j / s_val)
+        closed_form = mp.polylog(2, z) / (2 * s_val**2)
 
-    s_val = mp.mpf("10.0")
-    z = mp.exp(-2j / s_val)
-    closed_form = mp.polylog(2, z) / (2 * s_val**2)
+        N_modes = 10_000
+        partial = mp.mpc(0)
+        for k in range(1, N_modes + 1):
+            partial += mp.exp(-2j * k / s_val) / (2 * s_val**2 * k**2)
+        err = abs(partial - closed_form)
+        tail_bound = mp.mpf(1) / (2 * s_val**2 * N_modes)
+        if not (err < tail_bound):
+            raise AssertionError(f"Partial sum error {err} exceeded tail bound {tail_bound}")
 
-    N_modes = 10_000
-    partial = mp.mpc(0)
-    for k in range(1, N_modes + 1):
-        partial += mp.exp(-2j * k / s_val) / (2 * s_val**2 * k**2)
-    err = abs(partial - closed_form)
-    tail_bound = mp.mpf(1) / (2 * s_val**2 * N_modes)
-    if not (err < 2 * tail_bound):
-        raise AssertionError(f"Partial sum error {err} exceeded tail bound {tail_bound}")
+        # Small-x (x = 1/s -> 0+) expansion:
+        # Li_2(e^{-2ix}) = pi^2/6 + 2ix*(log(2x) - 1 + i*pi/2) + O(x^2)
+        # => Im[Li_2(e^{-2ix}) / (2 s^2)] = (-log(s) + log(2) - 1) / s^3 + O(s^{-5})
+        s_large = mp.mpf("1e6")
+        x = 1 / s_large
+        exact_im = mp.im(mp.polylog(2, mp.exp(-2j * x)) / (2 * s_large**2))
+        asymp_im = (-mp.log(s_large) + mp.log(2) - 1) / (s_large**3)
+        rel_err = abs(exact_im - asymp_im) / abs(exact_im)
+        if not (rel_err < mp.mpf("1e-10")):
+            raise AssertionError(f"Asymptotic mismatch: rel_err={rel_err}")
 
-    # Small-x (x = 1/s -> 0+) expansion:
-    # Li_2(e^{-2ix}) = pi^2/6 + 2ix*(log(2x) - 1 + i*pi/2) + O(x^2)
-    # => Im[Li_2(e^{-2ix}) / (2 s^2)] = (-log(s) + log(2) - 1) / s^3 + O(s^{-5})
-    s_large = mp.mpf("1e6")
-    x = 1 / s_large
-    exact_im = mp.im(mp.polylog(2, mp.exp(-2j * x)) / (2 * s_large**2))
-    asymp_im = (-mp.log(s_large) + mp.log(2) - 1) / (s_large**3)
-    rel_err = abs(exact_im - asymp_im) / abs(exact_im)
-    if not (rel_err < mp.mpf("1e-10")):
-        raise AssertionError(f"Asymptotic mismatch: rel_err={rel_err}")
+        # Full N-mode Eq. (4.34) Taylor expansion: (G_N^3 / 3!) d^3/dG_N^3 [ (1/(2s^2)) sum_{k=1}^N e^{-2ik/s}/k^2 ]|_{G_N=0}
+        # with 1/s = c * G_N
+        g, c_sym, k_sym = sp.symbols("g c k", positive=True)
+        term_k = (c_sym * g) ** 2 / 2 * sp.exp(-2 * sp.I * k_sym * c_sym * g) / k_sym**2
+        coeff_k = sp.simplify(sp.diff(term_k, g, 3).subs(g, 0) / sp.factorial(3))
+        if sp.simplify(coeff_k - (-sp.I * c_sym**3 / k_sym)) != 0:
+            raise AssertionError(f"Eq. (4.34) per-mode coefficient mismatch: {coeff_k}")
 
-    # Full N-mode Eq. (4.34) Taylor expansion: (G_N^3 / 3!) d^3/dG_N^3 [ (1/(2s^2)) sum_{k=1}^N e^{-2ik/s}/k^2 ]|_{G_N=0}
-    # with 1/s = c * G_N
-    g, c_sym, k_sym = sp.symbols("g c k", positive=True)
-    term_k = (c_sym * g) ** 2 / 2 * sp.exp(-2 * sp.I * k_sym * c_sym * g) / k_sym**2
-    coeff_k = sp.simplify(sp.diff(term_k, g, 3).subs(g, 0) / sp.factorial(3))
-    if sp.simplify(coeff_k - (-sp.I * c_sym**3 / k_sym)) != 0:
-        raise AssertionError(f"Eq. (4.34) per-mode coefficient mismatch: {coeff_k}")
+        # Verify explicit N-mode sum matches -i/s^3 * H_N = -i/s^3 * (log N + euler + O(1/N))
+        N_harm = 200
+        exact_N_sum = sum(sp.diff(term_k.subs(k_sym, j), g, 3).subs(g, 0) / sp.factorial(3) for j in range(1, N_harm + 1))
+        if sp.simplify(exact_N_sum - (-sp.I * c_sym**3 * sp.harmonic(N_harm))) != 0:
+            raise AssertionError(f"Exact N={N_harm} harmonic sum identity failed")
+        h_N = sum(mp.mpf(1) / j for j in range(1, N_harm + 1))
+        # Confirm H_N - (log N + euler) = O(1/(2N))
+        harm_rem = abs(h_N - (mp.log(N_harm) + mp.euler))
+        assert harm_rem < mp.mpf(1) / N_harm
 
-    # Verify explicit N-mode sum matches -i/s^3 * H_N = -i/s^3 * (log N + euler + O(1/N))
-    N_harm = 200
-    exact_N_sum = sum(sp.diff(term_k.subs(k_sym, j), g, 3).subs(g, 0) / sp.factorial(3) for j in range(1, N_harm + 1))
-    if sp.simplify(exact_N_sum - (-sp.I * c_sym**3 * sp.harmonic(N_harm))) != 0:
-        raise AssertionError(f"Exact N={N_harm} harmonic sum identity failed")
-    h_N = sum(mp.mpf(1) / j for j in range(1, N_harm + 1))
-    # Confirm H_N - (log N + euler) = O(1/(2N))
-    harm_rem = abs(h_N - (mp.log(N_harm) + mp.euler))
-    assert harm_rem < mp.mpf(1) / N_harm
-
-    return {
-        "partial_sum_err": float(err),
-        "tail_bound": float(tail_bound),
-        "asymp_rel_err": float(rel_err),
-        "harm_rem_N200": float(harm_rem),
-    }
+        return {
+            "partial_sum_err": float(err),
+            "tail_bound": float(tail_bound),
+            "asymp_rel_err": float(rel_err),
+            "harm_rem_N200": float(harm_rem),
+        }
 
 
 def main() -> None:

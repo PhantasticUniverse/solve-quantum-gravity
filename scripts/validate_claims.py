@@ -73,10 +73,12 @@ def load_json(path: Path) -> dict:
 
 
 def is_safe_https_url(url: str) -> bool:
-    if not isinstance(url, str) or not url or any(ch.isspace() or ord(ch) < 32 for ch in url):
+    if not isinstance(url, str) or not url or any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in url):
+        return False
+    if not url.startswith("https://"):
         return False
     parsed = urlparse(url)
-    return parsed.scheme == "https" and bool(parsed.netloc)
+    return parsed.scheme == "https" and bool(parsed.hostname)
 
 
 def is_pinned_repo_url(url: str) -> bool:
@@ -84,7 +86,7 @@ def is_pinned_repo_url(url: str) -> bool:
     if not is_safe_https_url(url):
         return False
     parsed = urlparse(url)
-    if parsed.query or parsed.fragment:
+    if parsed.params or parsed.query or parsed.fragment:
         return False
     return bool(PINNED_PATH_RE.search(parsed.path))
 
@@ -120,10 +122,79 @@ def validate_audit_relative_path(ref: str, repo_root: Path) -> str | None:
     return None
 
 
+def _extract_authored_public_lean_theorems(stripped: str) -> set[str]:
+    """
+    Extract namespace-qualified names of authored public `theorem` declarations from
+    comment-stripped Lean source, tracking `namespace`, `section`, and `end` scopes.
+    Exact kernel + CST parity is additionally verified by `check_lean_policy.py`.
+    """
+    # Stack entries: ("ns", [seg1, seg2, ...]) or ("sec", [name?])
+    scopes: list[tuple[str, list[str]]] = []
+    public_thms: set[str] = set()
+    ident_pat = r"[A-Za-z_][A-Za-z0-9_'?!]*(?:\.[A-Za-z_][A-Za-z0-9_'?!]*)*"
+    for raw_line in stripped.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        m_ns = re.match(rf"^namespace\s+({ident_pat})(?:\s|$)", line)
+        if m_ns:
+            scopes.append(("ns", m_ns.group(1).split(".")))
+            continue
+        m_sec = re.match(rf"^section(?:\s+({ident_pat}))?(?:\s|$)", line)
+        if m_sec:
+            scopes.append(("sec", m_sec.group(1).split(".") if m_sec.group(1) else []))
+            continue
+        m_end = re.match(rf"^end(?:\s+({ident_pat}))?(?:\s|$)", line)
+        if m_end:
+            end_segs = m_end.group(1).split(".") if m_end.group(1) else None
+            if not scopes:
+                continue
+            if end_segs is None:
+                scopes.pop()
+            else:
+                kind, segs = scopes[-1]
+                if segs == end_segs:
+                    scopes.pop()
+                elif kind == "ns" and len(end_segs) < len(segs) and segs[-len(end_segs) :] == end_segs:
+                    scopes[-1] = ("ns", segs[: -len(end_segs)])
+                else:
+                    # Pop matching nested namespace/section entries from top
+                    rem = list(end_segs)
+                    while rem and scopes:
+                        sk, ss = scopes[-1]
+                        if ss == rem[-len(ss) :] and ss:
+                            rem = rem[: -len(ss)]
+                            scopes.pop()
+                        elif sk == "ns" and len(rem) < len(ss) and ss[-len(rem) :] == rem:
+                            scopes[-1] = ("ns", ss[: -len(rem)])
+                            rem = []
+                        else:
+                            scopes.pop()
+                            break
+            continue
+        m_thm = re.search(rf"\btheorem\s+({ident_pat})(?![A-Za-z0-9_'?!])", line)
+        if m_thm:
+            prefix = line[: m_thm.start()]
+            if re.search(r"\bprivate\b", prefix):
+                continue
+            decl_name = m_thm.group(1)
+            if decl_name.startswith("_root_."):
+                full_name = decl_name[len("_root_.") :]
+            else:
+                ns_parts: list[str] = []
+                for sk, ss in scopes:
+                    if sk == "ns":
+                        ns_parts.extend(ss)
+                full_name = ".".join(ns_parts + [decl_name]) if ns_parts else decl_name
+            public_thms.add(full_name)
+    return public_thms
+
+
 def validate_witness_symbol(kind: str, rel_file: str, symbol: str, repo_root: Path) -> str | None:
     """
     Verify that a claimed Layer 1 witness symbol is a REAL executable proof/test (unspoofable via comments):
-      - `lean`: comment-stripped .lean file containing `theorem <symbol>` or `lemma <symbol>`.
+      - `lean`: comment-stripped .lean file containing a unique authored public `theorem` matching `symbol`
+        (exact qualified name, or unique leaf name when unqualified).
       - `symbolic`/`numerical`: AST-parsed `test_*.py` file containing a top-level `def test_*` matching `symbol`.
     """
     perr = validate_audit_relative_path(rel_file, repo_root)
@@ -140,21 +211,18 @@ def validate_witness_symbol(kind: str, rel_file: str, symbol: str, repo_root: Pa
             stripped = strip_lean_comments(text)
         except ValueError as exc:
             return f"Lean witness file failed comment stripping ({rel_file}): {exc}"
-        # Accept either a full namespace-qualified theorem name (`Ns.thm`) or leaf name (`thm`);
-        # exact unique compiled public `.thmInfo` resolution is enforced by check_lean_policy.py.
-        leaf = symbol.rsplit(".", 1)[-1]
-        candidates = [symbol] if leaf == symbol else [symbol, leaf]
-        matched_public = False
-        for cand in candidates:
-            for m in re.finditer(rf"\btheorem\s+{re.escape(cand)}(?![A-Za-z0-9_'?!])", stripped):
-                prefix = stripped[max(0, m.start() - 24) : m.start()]
-                if not re.search(r"\bprivate\s+$", prefix):
-                    matched_public = True
-                    break
-            if matched_public:
-                break
-        if not matched_public:
-            return f"Public Lean theorem `{symbol}` not found in comment-stripped {rel_file}"
+        authored = _extract_authored_public_lean_theorems(stripped)
+        if symbol in authored:
+            matches = [symbol]
+        elif "." not in symbol:
+            matches = sorted(name for name in authored if name.endswith("." + symbol))
+        else:
+            # Qualified symbol MUST match its actual namespace path (never silently strip a wrong namespace)
+            matches = sorted(name for name in authored if name.endswith("." + symbol))
+        if len(matches) == 0:
+            return f"Authored public Lean theorem `{symbol}` not found in comment-stripped {rel_file}"
+        if len(matches) > 1:
+            return f"Lean theorem `{symbol}` is ambiguous in {rel_file} (matches {matches}); use full qualified name"
     elif kind in {"symbolic", "numerical"}:
         if not (path.name.startswith("test_") and rel_file.endswith(".py")):
             return f"{kind} witness must point to an executed pytest file `test_*.py`, got {rel_file!r}"
@@ -263,6 +331,8 @@ def validate_campaign(
             errors.append(f"Siphon {sid} has non-https repo_url: {rurl!r}")
         elif is_self:
             self_siphon_count += 1
+            if sid != "S01":
+                errors.append(f"Self siphon entry must use literal id 'S01', got {sid!r}")
             if self_siphon_count > 1:
                 errors.append(f"Multiple is_self=true siphon sources forbidden ({sid})")
             expected_self_url = f"{repo_base}/tree/v{ver}" if (repo_base and isinstance(ver, str)) else ""

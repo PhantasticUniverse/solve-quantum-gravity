@@ -84,12 +84,28 @@ def esc(val: str) -> str:
 
 
 def safe_https(url: str) -> str:
-    if not isinstance(url, str) or not url or any(ch.isspace() or ord(ch) < 32 for ch in url):
+    if not isinstance(url, str) or not url or any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in url):
         raise ValueError(f"Unsafe or malformed URL rejected during site build: {url!r}")
+    if not url.startswith("https://"):
+        raise ValueError(f"Unsafe or non-https URL rejected during site build: {url!r}")
     p = urlparse(url)
-    if p.scheme != "https" or not p.netloc:
+    if p.scheme != "https" or not p.hostname:
         raise ValueError(f"Unsafe or non-https URL rejected during site build: {url!r}")
     return url
+
+
+def _require_regular_repo_file(path: Path, repo_root: Path) -> Path:
+    """Reject symlinks along any path component and ensure the input stays inside repo_root."""
+    rel = path.relative_to(repo_root)
+    cur = repo_root
+    for part in rel.parts:
+        cur = cur / part
+        if cur.is_symlink():
+            raise ValueError(f"Symlink forbidden in static site build input: {rel.as_posix()!r}")
+    resolved = path.resolve()
+    if not resolved.is_relative_to(repo_root.resolve()) or not resolved.is_file():
+        raise FileNotFoundError(f"Required site build input missing or outside repository: {rel.as_posix()!r}")
+    return resolved
 
 
 def safe_audit_rel(ref: str) -> str:
@@ -717,12 +733,19 @@ def build() -> None:
     api_dir.mkdir(parents=True, exist_ok=True)
     assets_dir.mkdir(parents=True, exist_ok=True)
 
-    claims_data = json.loads((cdir / "claims.json").read_text(encoding="utf-8"))
-    tasks_data = json.loads((cdir / "tasks.json").read_text(encoding="utf-8"))
-    graveyard_data = json.loads((cdir / "graveyard.json").read_text(encoding="utf-8"))
-    join_txt = (repo_root / "protocol" / "join.txt").read_text(encoding="utf-8")
+    claims_src = _require_regular_repo_file(cdir / "claims.json", repo_root)
+    tasks_src = _require_regular_repo_file(cdir / "tasks.json", repo_root)
+    graves_src = _require_regular_repo_file(cdir / "graveyard.json", repo_root)
+    join_src = _require_regular_repo_file(repo_root / "protocol" / "join.txt", repo_root)
+    css_src = _require_regular_repo_file(repo_root / "site_src" / "styles.css", repo_root)
+    js_src = _require_regular_repo_file(repo_root / "site_src" / "app.js", repo_root)
 
-    version = str(claims_data.get("version", "0.5.2"))
+    claims_data = json.loads(claims_src.read_text(encoding="utf-8"))
+    tasks_data = json.loads(tasks_src.read_text(encoding="utf-8"))
+    graveyard_data = json.loads(graves_src.read_text(encoding="utf-8"))
+    join_txt = join_src.read_text(encoding="utf-8")
+
+    version = str(claims_data.get("version", "0.5.3"))
     release_tag = f"v{version}"
     siphon_cutoff = str(claims_data.get("siphon_cutoff_utc", claims_data.get("updated_utc", "2026-11-27")))
     repo_url = safe_https(claims_data["repo_url"])
@@ -736,12 +759,12 @@ def build() -> None:
     siphon_issue_url = safe_https(f"{repo_url}/issues/new?template=04-siphon-or-federate.yml")
     governance_url = safe_https(f"{repo_url}/blob/{release_tag}/GOVERNANCE.md")
 
-    shutil.copyfile(cdir / "claims.json", api_dir / "claims.json")
-    shutil.copyfile(cdir / "tasks.json", api_dir / "tasks.json")
-    shutil.copyfile(cdir / "graveyard.json", api_dir / "graveyard.json")
-    shutil.copyfile(repo_root / "protocol" / "join.txt", site_dir / "join.txt")
-    shutil.copyfile(repo_root / "site_src" / "styles.css", assets_dir / "styles.css")
-    shutil.copyfile(repo_root / "site_src" / "app.js", assets_dir / "app.js")
+    shutil.copyfile(claims_src, api_dir / "claims.json")
+    shutil.copyfile(tasks_src, api_dir / "tasks.json")
+    shutil.copyfile(graves_src, api_dir / "graveyard.json")
+    shutil.copyfile(join_src, site_dir / "join.txt")
+    shutil.copyfile(css_src, assets_dir / "styles.css")
+    shutil.copyfile(js_src, assets_dir / "app.js")
     (assets_dir / "favicon.svg").write_text(FAVICON_SVG, encoding="utf-8", newline="\n")
     (site_dir / "CNAME").write_text("solvequantumgravity.com\n", encoding="utf-8", newline="\n")
     # Cloudflare Pages _headers: detach inherited CSP before setting sandbox CSP + frame-ancestors on plain-text & API paths
@@ -1065,7 +1088,7 @@ def build() -> None:
           </div>
         </div>
 
-        <div class="obs-readout" id="obs-readout" data-dag-readout="{n_claims} claims linked by {n_dag_edges} directed dependency edges (C01–C{n_claims:02d}). Hover or focus any claim to trace upstream dependencies and downstream impact; click to inspect.">
+        <div class="obs-readout" id="obs-readout" role="status" aria-live="polite" aria-atomic="true" data-dag-readout="{n_claims} claims linked by {n_dag_edges} directed dependency edges (C01–C{n_claims:02d}). Hover or focus any claim to trace upstream dependencies and downstream impact; click to inspect.">
           <span class="obs-readout-dot" aria-hidden="true"></span>
           <span id="obs-readout-text">{n_total_repos} verified/indexed repos &rarr; {n_flow_links} real links across {n_claims} claims, {n_active_tasks} open tasks &amp; {len(graves)} obstructions. Hover or focus any node to trace; click to inspect.</span>
         </div>
@@ -1233,7 +1256,7 @@ def build() -> None:
     <div class="footer-inner">
       <div>
         <strong>solvequantumgravity.com</strong> &middot; {esc(release_tag)} ({esc(claims_data.get('updated_utc', '2026-11-27'))}) &middot; Maintained by Xavier Butler &middot; MIT License.<br>
-        <strong>Attribution &amp; AI Disclosure:</strong> Coded collaboratively with <strong>Gemini 4 Neon</strong> and verified deterministically via Lean 4.36.0 (case-insensitive pre-build CST allowlist + isolated kernel + extension allowlist + unique public <code>.thmInfo</code> witness binding + official <code>leanchecker</code>), SymPy, mpmath, and isolated zero-skip pytest.
+        <strong>Attribution &amp; AI Disclosure:</strong> Coded collaboratively with <strong>Gemini 4 Neon</strong> and verified deterministically via Lean 4.36.0 (case-insensitive pre-build CST allowlist + isolated kernel + extension allowlist + unique authored public <code>.thmInfo</code> witness binding + official <code>leanchecker</code>), SymPy, mpmath, and isolated zero-skip pytest.
         {esc(spec_footer_note)}&mdash;author responses, corrections, and independent reviews are warmly welcomed via
         <a href="{esc(review_issue_url)}" target="_blank" rel="noopener noreferrer">GitHub Issues</a>.<br>
         Directly inspired by <a href="https://pequalnp.com" target="_blank" rel="noopener noreferrer">pequalnp.com</a> (Amichai Mantinband &amp; Lior),

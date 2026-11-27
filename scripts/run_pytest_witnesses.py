@@ -31,6 +31,9 @@ from pathlib import Path
 FORBIDDEN_PYTEST_FILES = {
     "conftest.py",
     "pytest.ini",
+    ".pytest.ini",
+    "pytest.toml",
+    ".pytest.toml",
     "tox.ini",
     "setup.cfg",
     "pyproject.toml",
@@ -44,6 +47,9 @@ class StrictWitnessRecorder:
         self.collected_nodeids: list[str] = []
         self.collected_files: dict[str, int] = {}
         self.nodeid_to_rel: dict[str, str] = {}
+        self.setup_passed: set[str] = set()
+        self.call_passed: set[str] = set()
+        self.teardown_passed: set[str] = set()
         self.passed_nodeids: list[str] = []
         self.passed_witnesses: set[tuple[str, str]] = set()
         self.collect_skipped: list[str] = []
@@ -52,6 +58,9 @@ class StrictWitnessRecorder:
         self.skipped: list[str] = []
         self.xfailed: list[str] = []
         self.failed: list[str] = []
+        self.session_finished: bool = False
+        self.session_exitstatus: int | None = None
+        self.session_shouldstop: bool = False
 
     def _rel_from_fspath(self, fspath: str) -> str:
         p = Path(fspath)
@@ -80,6 +89,11 @@ class StrictWitnessRecorder:
             counts[rel] = counts.get(rel, 0) + 1
         self.collected_files = counts
 
+    def pytest_sessionfinish(self, session, exitstatus) -> None:
+        self.session_finished = True
+        self.session_exitstatus = int(exitstatus)
+        self.session_shouldstop = bool(getattr(session, "shouldstop", False))
+
     def pytest_runtest_logreport(self, report) -> None:
         # Handle xfail/xpass (pytest marks xfail as skipped+wasxfail and xpass as passed+wasxfail)
         if getattr(report, "wasxfail", None) is not None:
@@ -87,6 +101,7 @@ class StrictWitnessRecorder:
             return
         if report.when == "call":
             if report.passed:
+                self.call_passed.add(report.nodeid)
                 self.passed_nodeids.append(report.nodeid)
                 fspath, _, func_part = report.nodeid.partition("::")
                 rel = self.nodeid_to_rel.get(report.nodeid) or self._rel_from_fspath(fspath)
@@ -96,8 +111,17 @@ class StrictWitnessRecorder:
                 self.skipped.append(report.nodeid)
             elif report.failed:
                 self.failed.append(report.nodeid)
-        elif report.when in {"setup", "teardown"}:
-            if report.skipped:
+        elif report.when == "setup":
+            if report.passed:
+                self.setup_passed.add(report.nodeid)
+            elif report.skipped:
+                self.skipped.append(report.nodeid)
+            elif report.failed:
+                self.failed.append(report.nodeid)
+        elif report.when == "teardown":
+            if report.passed:
+                self.teardown_passed.add(report.nodeid)
+            elif report.skipped:
                 self.skipped.append(report.nodeid)
             elif report.failed:
                 self.failed.append(report.nodeid)
@@ -133,6 +157,9 @@ def _run_suite_worker(repo_root: Path, report_path: Path, test_files: list[Path]
             "rc": rc,
             "collected_nodeids": recorder.collected_nodeids,
             "collected_files": recorder.collected_files,
+            "setup_passed": sorted(recorder.setup_passed),
+            "call_passed": sorted(recorder.call_passed),
+            "teardown_passed": sorted(recorder.teardown_passed),
             "passed_nodeids": recorder.passed_nodeids,
             "passed_witnesses": sorted([list(k) for k in recorder.passed_witnesses]),
             "collect_skipped": recorder.collect_skipped,
@@ -141,6 +168,9 @@ def _run_suite_worker(repo_root: Path, report_path: Path, test_files: list[Path]
             "skipped": recorder.skipped,
             "xfailed": recorder.xfailed,
             "failed": recorder.failed,
+            "session_finished": recorder.session_finished,
+            "session_exitstatus": recorder.session_exitstatus,
+            "session_shouldstop": recorder.session_shouldstop,
         }
         report_path.write_text(json.dumps(payload), encoding="utf-8", newline="\n")
     return rc
@@ -209,6 +239,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Running strict isolated pytest in {suite_dir.name} ({len(test_files)} test file(s))...")
             report_path = Path(tmpdir) / f"suite-{idx}-{suite_dir.name}.json"
             env = dict(os.environ)
+            env.pop("PYTEST_ADDOPTS", None)
+            env.pop("PYTEST_PLUGINS", None)
             env["PYTHONDONTWRITEBYTECODE"] = "1"
             suite_str = str(suite_dir.resolve())
             existing_pp = env.get("PYTHONPATH", "")
@@ -274,9 +306,21 @@ def main(argv: list[str] | None = None) -> int:
                     file=sys.stderr,
                 )
                 return 1
+            if rep.get("session_finished") is not True or rep.get("session_exitstatus") != 0 or rep.get("session_shouldstop"):
+                print(
+                    f"ERROR: Pytest session in {suite_dir.name} did not finish cleanly "
+                    f"(finished={rep.get('session_finished')}, exitstatus={rep.get('session_exitstatus')}, "
+                    f"shouldstop={rep.get('session_shouldstop')})",
+                    file=sys.stderr,
+                )
+                return 1
 
             collected = rep.get("collected_nodeids", [])
+            collected_set = set(collected)
             passed = rep.get("passed_nodeids", [])
+            setup_passed = set(rep.get("setup_passed", []))
+            call_passed = set(rep.get("call_passed", []))
+            teardown_passed = set(rep.get("teardown_passed", []))
             collected_files = rep.get("collected_files", {})
             if not collected:
                 print(f"ERROR: Suite {suite_dir.name} collected zero pytest items", file=sys.stderr)
@@ -289,11 +333,20 @@ def main(argv: list[str] | None = None) -> int:
                         file=sys.stderr,
                     )
                     return 1
-            if len(passed) != len(collected) or set(passed) != set(collected):
-                missing_cases = sorted(set(collected) - set(passed))
+            if (
+                len(passed) != len(collected)
+                or len(collected_set) != len(collected)
+                or setup_passed != collected_set
+                or call_passed != collected_set
+                or teardown_passed != collected_set
+            ):
+                missing_setup = sorted(collected_set - setup_passed)
+                missing_call = sorted(collected_set - call_passed)
+                missing_teardown = sorted(collected_set - teardown_passed)
                 print(
-                    f"ERROR: Executed-vs-collected mismatch in {suite_dir.name} "
-                    f"({len(passed)}/{len(collected)} passed; unexecuted: {missing_cases})",
+                    f"ERROR: Incomplete test-phase completion in {suite_dir.name} "
+                    f"(collected={len(collected)}, missing setup={missing_setup}, "
+                    f"missing call={missing_call}, missing teardown={missing_teardown})",
                     file=sys.stderr,
                 )
                 return 1

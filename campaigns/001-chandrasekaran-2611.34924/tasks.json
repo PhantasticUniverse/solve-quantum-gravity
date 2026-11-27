@@ -14,9 +14,9 @@
       "issue_url": null,
       "reviewer": "Xavier Butler (maintainer; specialist peer review open)",
       "gate": "Reproducible Python script + pytest suite for a fixed discretized model reporting cutoff/ordering error bars (acknowledging finite truncations cannot alone prove a continuum domain)",
-      "target": "External Siphon repo S04 (ipitchford) has already analyzed Weyl/normal/Wick UV obstructions in the linearized round-cone chiral-boson Fock sector. Remaining open obligation: discretize a concrete nonlinear truncation of the gravitational focusing operator Ξ_y(v) in Eq. (4.22)/(4.26) using the radiative symplectic potential 1-form α = (1/4) ∫ v² (∂_v q̄)^{AB} δq̄_{AB} dv (Eq. 3.42c, whose variation δα enters Ω in Eq. 3.42b), compare operator orderings and cutoff errors across mode cutoffs M at fixed corner area s, and test whether nonlinear backreaction alters the UV divergence seen in 1-mode and linearized Fock models.",
+      "target": "External Siphon repos S04 (ipitchford) and S15 (vixhal-baraiya) have already analyzed Weyl/normal/Wick and linearized frozen-spherical-corner UV obstructions in the round-cone Fock sector. Remaining open obligation: discretize a concrete nonlinear truncation of the gravitational focusing operator Ξ_y(v) in Eq. (4.22)/(4.26) using the radiative symplectic potential 1-form α = (1/4) ∫ v² (∂_v q̄)^{AB} δq̄_{AB} dv (Eq. 3.42c, whose variation δα enters Ω in Eq. 3.42b), compare operator orderings and cutoff errors across mode cutoffs M at fixed corner area s, and test whether nonlinear backreaction alters the UV divergence seen in 1-mode and linearized Fock models.",
       "known_dead_ends": [
-        "Classical Wigner Monte Carlo or quadrature alone (Eqs. 5.9/C.15b & 5.16/C.16a-d) cannot detect form-domain collapse; linearized Fock orderings fail (S04); finite-cutoff grids alone cannot certify continuum form-domain density without an analytic bound; see Obstruction G02."
+        "Classical Wigner Monte Carlo or quadrature alone (Eqs. 5.9/C.15b & 5.16/C.16a-d) cannot detect form-domain collapse; linearized Fock orderings fail (S04, S15); finite-cutoff grids alone cannot certify continuum form-domain density without an analytic bound; see Obstruction G02."
       ]
     },
     {
@@ -65,7 +65,7 @@
       "issue_url": null,
       "reviewer": "Xavier Butler (maintainer; specialist peer review open)",
       "gate": "Deterministic SymPy script + pytest suite in-repo (or Cadabra via pinned external Siphon repo) explicitly auditing Eq. (A.14)'s finite-cap domain/boundary data and testing propagation into Eq. (3.66)",
-      "target": "Start by independently auditing external repo S06's reported finite-cap two-form rim discrepancy in Eq. (A.14) (1/256 at cap fraction 1/2 in checks/03-3.py), tracking the exact integration domain and boundary data, then determine whether any discrepancy propagates into the pullback of θ = θ_M + dα (Eq. 3.34) and internal corner boundary cancellation in Eq. (3.66) and App. B.2 (note: a bulk identity alone does not settle the corner term).",
+      "target": "Start by independently auditing both S06's reported finite-cap two-form rim discrepancy in Eq. (A.14) (1/256 at cap fraction 1/2 in checks/03-3.py) and S05's F15 cap-edge mixed term (ε³/4) dK ∧ g(z', dz) at fixed cap position v = ε, tracking the exact integration domain and boundary data, then determine whether any discrepancy propagates into the pullback of θ = θ_M + dα (Eq. 3.34) and internal corner boundary cancellation in Eq. (3.66) and App. B.2 (note: a bulk identity alone does not settle the corner term).",
       "known_dead_ends": []
     },
     {
@@ -110,7 +110,7 @@
       "issue_url": null,
       "reviewer": "Xavier Butler (maintainer; specialist peer review open)",
       "gate": "Runnable SymPy/mpmath + pytest derivation computing the heat-kernel/determinant pieces from first principles (not merely asserting 257/90 - 1/2 = 106/45)",
-      "target": "Independently derive the Lorentzian replica opening-angle contribution to the 4D Schwarzschild graviton + ghost one-loop determinant (Sec. 5.3, Eqs. 5.67-5.69 & App. D.3), explicitly recording the ensemble held fixed (fixed mass with angular momenta summed, subtracting 1/2 from 257/90), ghost contribution, zero-mode subtractions, boundary conditions, and log-area vs. log-radius factors against q = 257/302 and Sen's 106/45 coefficient (arXiv:1205.0971v2 Eqs. 1.2-1.5).",
+      "target": "Independently derive the Lorentzian replica opening-angle contribution to the 4D Schwarzschild graviton + ghost one-loop determinant (Sec. 5.3, Eqs. 5.67-5.69 & App. D.3), explicitly recording the ensemble held fixed (fixed mass with angular momenta summed, subtracting 1/2 from 257/90), ghost contribution, zero-mode subtractions, boundary conditions, and log-area vs. log-radius factors against q = 257/302 and Sen's 106/45 coefficient (arXiv:1205.0971v2 Eqs. 1.2-1.4).",
       "known_dead_ends": [
         "A unit test that only asserts rational arithmetic (e.g., 257/90 - 1/2 = 106/45 or 53/45) certifies an arithmetic identity, not a heat-kernel determinant derivation."
       ]
