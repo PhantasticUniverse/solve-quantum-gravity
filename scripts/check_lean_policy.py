@@ -1233,8 +1233,17 @@ def check_package(pkg_dir: Path, repo_root: Path) -> tuple[int, dict[str, set[st
                 print(f"  ERROR: Banned construct `{label}` in {lf.name}:{line_no}", file=sys.stderr)
                 return 1, {}
 
-    _STRIPPED_LEAN_ENV = {"LEAN_PATH", "ELAN_TOOLCHAIN", "LEAN_SYSROOT", "LEAN_SRC_PATH", "LAKE_OVERRIDE_LEAN"}
-    clean_env = {k: v for k, v in os.environ.items() if k not in _STRIPPED_LEAN_ENV}
+    # Strip ALL LEAN_*, LAKE_*, and ELAN_TOOLCHAIN env vars and explicitly disable Lake 5.0's
+    # out-of-tree artifact cache and ~/.lake/config.toml so cached .olean files can NEVER bypass typechecking.
+    clean_env = {
+        k: v
+        for k, v in os.environ.items()
+        if k != "ELAN_TOOLCHAIN" and not k.startswith("LEAN_") and not k.startswith("LAKE_")
+    }
+    clean_env["LAKE_CONFIG"] = os.devnull
+    clean_env["LAKE_ARTIFACT_CACHE"] = "false"
+    clean_env["LAKE_RESTORE_ARTIFACTS"] = "false"
+    clean_env["LAKE_NO_CACHE"] = "1"
 
     # Layer B: Pre-build native Lean 4.36.0 CST allowlist gate (zero elaboration, zero lexer desync)
     cst_err, authored_thms = run_prebuild_cst_gate(pkg_dir, [lf for lf, _ in file_mods], all_imports, clean_env, repo_root)
@@ -1247,7 +1256,7 @@ def check_package(pkg_dir: Path, repo_root: Path) -> tuple[int, dict[str, set[st
     if lake_dir.exists():
         shutil.rmtree(lake_dir)
 
-    build = subprocess.run(["lake", "build"], cwd=pkg_dir, env=clean_env, capture_output=True, text=True)
+    build = subprocess.run(["lake", "build", "--no-cache"], cwd=pkg_dir, env=clean_env, capture_output=True, text=True)
     if build.returncode != 0:
         print(build.stdout)
         print(build.stderr, file=sys.stderr)

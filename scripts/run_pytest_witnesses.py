@@ -692,6 +692,8 @@ def main(argv: list[str] | None = None) -> int:
                 "PYTHONBREAKPOINT",
                 "PYTHON_FROZEN_MODULES",
                 "PYTHONPROFILEIMPORTTIME",
+                "PYTHONEXECUTABLE",
+                "__PYVENV_LAUNCHER__",
                 "PYTEST_ADDOPTS",
                 "PYTEST_PLUGINS",
             ):
