@@ -110,17 +110,40 @@ def classical_wigner_quadrature(
     return float(np.dot(w_rho, ang_avg))
 
 
+def classical_wigner_quadrature_log(
+    log_u_fn,
+    L: float,
+    n_rad: int = 96,
+    n_ang: int = 96,
+) -> float:
+    """
+    Overflow-free 2D polar quadrature for <u_cl / (L + u_cl)>_W in |0> using log(u_cl):
+        u_cl / (L + u_cl) = 1 / (1 + exp(log(L) - log(u_cl))).
+    Avoids clamping u_cl at exp(700) so arbitrarily large L (even L > 1e300) remains unbiased.
+    """
+    if L <= 0:
+        raise ValueError("L must be strictly positive")
+    rho, w_rho = np.polynomial.laguerre.laggauss(n_rad)
+    theta = np.linspace(0.0, 2.0 * math.pi, n_ang, endpoint=False)
+    sqrt_rho = np.sqrt(rho)[:, None]
+    q = sqrt_rho * np.cos(theta)[None, :]
+    p = sqrt_rho * np.sin(theta)[None, :]
+    log_u = log_u_fn(q, p)
+    diff = np.clip(math.log(L) - log_u, -700.0, 700.0)
+    ratio = 1.0 / (1.0 + np.exp(diff))
+    ang_avg = np.mean(ratio, axis=1)
+    return float(np.dot(w_rho, ang_avg))
+
+
 def hardy_classical_wigner(alpha: float, L: float) -> float:
     """Deterministic polar quadrature for <u_cl / (L + u_cl)>_W in Hardy benchmark."""
     if alpha <= 0:
         raise ValueError("alpha must be strictly positive")
 
-    def u_fn(q: np.ndarray, p: np.ndarray) -> np.ndarray:
-        return np.exp(np.minimum(2.0 * alpha * q**2, 700.0)) + np.exp(
-            np.minimum(2.0 * alpha * p**2, 700.0)
-        )
+    def log_u_fn(q: np.ndarray, p: np.ndarray) -> np.ndarray:
+        return np.logaddexp(2.0 * alpha * q**2, 2.0 * alpha * p**2)
 
-    return classical_wigner_quadrature(u_fn, L)
+    return classical_wigner_quadrature_log(log_u_fn, L)
 
 
 def slepian_lower_bound(alpha: float, xi_star: float, M: int = 384) -> float:
@@ -165,20 +188,31 @@ def build_fock_quadratics(N: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
 def squeezed_critical_omega(r: float) -> float:
     """
     Exact Hardy-Mehler critical coupling w_crit(r) = ln(coth r) = 2 * atanh(exp(-2r))
-    for symmetric w_1 = w_2 = w. Accurate without underflow to 0 for large r up to ~350.
+    for symmetric w_1 = w_2 = w. Branches at r = 1 to avoid both small-r domain/cancellation
+    error (for r <= 1e-16) and large-r underflow (up to r ~ 350).
     """
     if r < 0:
         raise ValueError("r must be nonnegative")
     if r == 0.0:
         return math.inf
+    if r < 1.0:
+        return -math.log(math.tanh(r))
     return 2.0 * math.atanh(math.exp(-2.0 * r))
+
+
+def _log_asymmetric_threshold_product(w1: float, w2: float, r: float) -> float:
+    """Overflow-free log(e^{4r} * tanh(w1/2) * tanh(w2/2))."""
+    if w1 <= 0 or w2 <= 0 or r < 0:
+        raise ValueError("w1, w2 must be > 0 and r >= 0")
+    return 4.0 * r + math.log(math.tanh(0.5 * w1)) + math.log(math.tanh(0.5 * w2))
 
 
 def asymmetric_threshold_product(w1: float, w2: float, r: float) -> float:
     """Exact asymmetric Mehler-Hardy threshold indicator: e^{4r} * tanh(w1/2) * tanh(w2/2) (>= 1 collapses)."""
-    if w1 <= 0 or w2 <= 0 or r < 0:
-        raise ValueError("w1, w2 must be > 0 and r >= 0")
-    return math.exp(4.0 * r) * math.tanh(0.5 * w1) * math.tanh(0.5 * w2)
+    log_p = _log_asymmetric_threshold_product(w1, w2, r)
+    if log_p > 709.78:
+        return math.inf
+    return math.exp(log_p)
 
 
 def squeezed_critical_squeezing(w1: float, w2: float, r: float) -> float:
@@ -189,8 +223,9 @@ def squeezed_critical_squeezing(w1: float, w2: float, r: float) -> float:
     """
     if w1 <= 0 or w2 <= 0 or r <= 0:
         raise ValueError("w1, w2, and r must be strictly positive")
-    prod = asymmetric_threshold_product(w1, w2, r)
-    if not math.isclose(prod, 1.0, rel_tol=1e-9, abs_tol=1e-9):
+    log_prod = _log_asymmetric_threshold_product(w1, w2, r)
+    if abs(log_prod) > 1e-9:
+        prod = math.inf if log_prod > 709.78 else math.exp(log_prod)
         raise ValueError(f"Parameters are not on the critical curve (4AB = {prod:.12g} != 1)")
     return r + 0.5 * math.log(math.tanh(0.5 * w1))
 
@@ -204,9 +239,9 @@ def squeezed_gaussian_cutoff_expectation(
 ) -> float:
     """
     Exact analytic expectation <psi_rho | exp(min(H_1, Xi_*)) + exp(min(H_2, Xi_*)) | psi_rho>
-    using log-space squeezed-vacuum photon weights and direct geometric tail summation
-    (zero Fock-truncation bias, zero `1 - prob_below` cancellation, and remainder-scaled
-    stopping tolerance). Guards |delta| <= 12 where direct series summation is fast and exact.
+    using log-space squeezed-vacuum photon weights. Uses O(1) complement `1 - prob_below` whenever
+    `prob_below < 0.5` (zero cancellation) and direct geometric tail summation with remainder-scaled
+    stopping tolerance otherwise (guarding `|delta| <= 6.0` and bounded pre-cutoff terms).
     """
     if w1 <= 0 or w2 <= 0 or r < 0 or xi_star <= 0:
         raise ValueError("Invalid parameter sign")
@@ -215,26 +250,36 @@ def squeezed_gaussian_cutoff_expectation(
         abs_d = abs(delta)
         if abs_d == 0.0:
             return math.exp(min(0.5 * w, xi_star))
-        if abs_d > 12.0:
+        if abs_d > 6.0:
             raise ValueError(
-                f"Relative squeezing |delta|={abs_d:.3g} exceeds direct photon-series guard (<= 12.0)"
+                f"Relative squeezing |delta|={abs_d:.3g} exceeds direct photon-series guard (<= 6.0)"
             )
-        # Exact stable log(tanh^2(|delta|)) and log(sech(|delta|))
-        log_th2 = -4.0 * math.atanh(math.exp(-2.0 * abs_d))
+        if xi_star / w > 4_000_000:
+            raise ValueError("Pre-cutoff photon count exceeds direct-series guard (2,000,000 terms)")
+        # Exact stable log(tanh^2(|delta|)) and log(sech(|delta|)), branching at 1.0 for small |delta|
+        if abs_d < 1.0:
+            log_th2 = 2.0 * math.log(math.tanh(abs_d))
+        else:
+            log_th2 = -4.0 * math.atanh(math.exp(-2.0 * abs_d))
         log_p = -abs_d - math.log1p(math.exp(-2.0 * abs_d)) + math.log(2.0)
         one_minus_q = -math.expm1(log_th2)  # = sech^2(delta) > 0
         total = 0.0
+        prob_below = 0.0
         n = 0
         # 1. Pre-cutoff sum: w * (2n + 1/2) < xi_star
         while True:
             energy = w * (2 * n + 0.5)
             if energy >= xi_star:
                 break
+            prob_below += math.exp(log_p)
             total += math.exp(log_p + energy)
             n += 1
             log_p += math.log((2 * n - 1) / (2 * n)) + log_th2
-        # 2. Direct post-cutoff tail sum: exp(xi_star) * sum_{k >= n} p_k
-        #    Stopping criterion accounts for full geometric remainder <= term / (1 - q).
+        # 2. Post-cutoff tail: O(1) complement when prob_below < 0.5 (zero cancellation),
+        #    else direct geometric tail sum with full remainder tolerance <= term / (1 - q).
+        if prob_below < 0.5:
+            total += math.exp(xi_star) * (1.0 - prob_below)
+            return total
         while True:
             term = math.exp(log_p + xi_star)
             total += term
@@ -301,12 +346,12 @@ def squeezed_classical_wigner(w1: float, w2: float, r: float, L: float) -> float
     if w1 <= 0 or w2 <= 0 or r < 0:
         raise ValueError("Invalid parameter sign")
 
-    def u_fn(q: np.ndarray, p: np.ndarray) -> np.ndarray:
+    def log_u_fn(q: np.ndarray, p: np.ndarray) -> np.ndarray:
         h1 = 0.5 * w1 * (math.exp(2.0 * r) * q**2 + math.exp(-2.0 * r) * p**2)
         h2 = 0.5 * w2 * (math.exp(-2.0 * r) * q**2 + math.exp(2.0 * r) * p**2)
-        return np.exp(np.minimum(h1, 700.0)) + np.exp(np.minimum(h2, 700.0))
+        return np.logaddexp(h1, h2)
 
-    return classical_wigner_quadrature(u_fn, L)
+    return classical_wigner_quadrature_log(log_u_fn, L)
 
 
 def run_audit() -> None:

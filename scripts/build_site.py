@@ -114,12 +114,265 @@ def safe_json_for_script(obj: dict) -> str:
     )
 
 
+def _short_siphon_label(s: dict) -> str:
+    if s.get("is_self"):
+        return "this repo (CI)"
+    name = s["name"]
+    owner, _, repo = name.partition("/")
+    if owner == "lluiseriksson":
+        return "lluiseriksson / sharp" if "sharp" in repo else "lluiseriksson / certs"
+    if owner == "mik-tf":
+        return "mik-tf / affine" if "affine" in repo else "mik-tf / ordering"
+    if owner == "the-omega-institute":
+        return "omega / trureturing"
+    if owner == "GravitonR":
+        return "GravitonR / cert"
+    if owner == "12alexanderbell-graham":
+        return "12alexanderbell / ang"
+    return owner
+
+
+def _short_siphon_ref(s: dict, n_suites: int) -> str:
+    if s.get("is_self"):
+        return f"{n_suites} CI"
+    rc = s.get("resolved_commit")
+    if isinstance(rc, str) and len(rc) >= 7:
+        return rc[:7]
+    m = re.search(r"/commit/([0-9a-f]{7,40})", s.get("repo_url", ""), flags=re.IGNORECASE)
+    if m:
+        return m.group(1)[:7]
+    return "pinned"
+
+
+def _siphon_accent(s: dict) -> str:
+    if s.get("is_self"):
+        return "#63c795"
+    if "Lean" in s.get("stack", ""):
+        return "#74b4f0"
+    return "#dbb259"
+
+
+def _truncate(text: str, max_len: int) -> str:
+    clean = " ".join(text.split())
+    return clean if len(clean) <= max_len else clean[: max_len - 1].rstrip() + "…"
+
+
+def render_ecosystem_flow_svg(
+    claims: list[dict],
+    siphons: list[dict],
+    tasks: list[dict],
+    graves: list[dict],
+    n_suites: int,
+) -> tuple[str, int]:
+    """
+    Render a 3-column reality-backed Ecosystem Flow SVG:
+      Left   : Pinned Siphon repositories (S01..S13)
+      Center : Campaign 001 claims (C01..C11)
+      Right  : Open machine-gated tasks (ordered by target claim for minimal crossings) + Obstructions (G01..G04)
+    """
+    claim_order = {c["id"]: idx for idx, c in enumerate(claims)}
+    active_tasks = [t for t in tasks if t["status"] in ("open", "claimed")]
+    ordered_tasks = sorted(active_tasks, key=lambda t: (claim_order.get(t["claim_id"], 99), t["id"]))
+    ordered_graves = sorted(graves, key=lambda g: (claim_order.get(g["claim_id"], 99), g["id"]))
+
+    s_x, s_w, s_h, s_step = 18, 250, 31, 38
+    c_x, c_w, c_h, c_step = 448, 256, 38, 45
+    r_x, r_w = 876, 266
+
+    # Compute dynamic viewBox height so all three columns always fit with clean bottom breathing room
+    left_bottom = 48 + max(len(siphons), 1) * s_step
+    mid_bottom = 48 + max(len(claims), 1) * c_step
+    t_h, t_step = 35, 42
+    g_h, g_step = 28, 34
+    tasks_bottom = 48 + len(ordered_tasks) * t_step
+    graves_top = tasks_bottom + 24
+    right_bottom = graves_top + max(len(ordered_graves), 1) * g_step
+    vb_h = max(left_bottom, mid_bottom, right_bottom, 540) + 18
+
+    s_pos = {s["id"]: (s_x, 48 + i * s_step) for i, s in enumerate(siphons)}
+    c_pos = {c["id"]: (c_x, 48 + i * c_step) for i, c in enumerate(claims)}
+    t_pos = {t["id"]: (r_x, 48 + i * t_step) for i, t in enumerate(ordered_tasks)}
+    g_pos = {g["id"]: (r_x, graves_top + i * g_step) for i, g in enumerate(ordered_graves)}
+
+    base_edges: list[str] = []
+    pulse_edges: list[str] = []
+    edge_count = 0
+
+    # Left -> Center edges: Siphon repos feeding into Claims
+    for s in siphons:
+        sid = s["id"]
+        sx, sy = s_pos[sid]
+        x1, y1 = sx + s_w, sy + s_h / 2
+        is_self = bool(s.get("is_self"))
+        for cid in s.get("claims_touched", []):
+            if cid not in c_pos:
+                continue
+            cx, cy = c_pos[cid]
+            x2, y2 = cx, cy + c_h / 2
+            mx1 = x1 + (x2 - x1) * 0.44
+            mx2 = x1 + (x2 - x1) * 0.56
+            d = f"M {x1:.1f} {y1:.1f} C {mx1:.1f} {y1:.1f}, {mx2:.1f} {y2:.1f}, {x2:.1f} {y2:.1f}"
+            cls_extra = " is-ci-edge" if is_self else ""
+            base_edges.append(
+                f'<path class="flow-edge flow-edge-sc{cls_extra}" data-edge-kind="sc" '
+                f'data-siphon="{esc(sid)}" data-claim="{esc(cid)}" d="{d}" />'
+            )
+            pulse_edges.append(
+                f'<path class="flow-pulse flow-pulse-sc{cls_extra}" data-edge-kind="sc" '
+                f'data-siphon="{esc(sid)}" data-claim="{esc(cid)}" d="{d}" />'
+            )
+            edge_count += 1
+
+    # Center -> Right edges: Claims branching into Open Tasks
+    for t in ordered_tasks:
+        tid = t["id"]
+        cid = t["claim_id"]
+        if cid not in c_pos:
+            continue
+        cx, cy = c_pos[cid]
+        tx, ty = t_pos[tid]
+        x1, y1 = cx + c_w, cy + c_h / 2
+        x2, y2 = tx, ty + t_h / 2
+        mx1 = x1 + (x2 - x1) * 0.44
+        mx2 = x1 + (x2 - x1) * 0.56
+        d = f"M {x1:.1f} {y1:.1f} C {mx1:.1f} {y1:.1f}, {mx2:.1f} {y2:.1f}, {x2:.1f} {y2:.1f}"
+        base_edges.append(
+            f'<path class="flow-edge flow-edge-ct" data-edge-kind="ct" '
+            f'data-claim="{esc(cid)}" data-task="{esc(tid)}" d="{d}" />'
+        )
+        pulse_edges.append(
+            f'<path class="flow-pulse flow-pulse-ct" data-edge-kind="ct" '
+            f'data-claim="{esc(cid)}" data-task="{esc(tid)}" d="{d}" />'
+        )
+        edge_count += 1
+
+    # Center -> Right edges: Claims branching into Recorded Obstructions
+    for g in ordered_graves:
+        gid = g["id"]
+        cid = g["claim_id"]
+        if cid not in c_pos:
+            continue
+        cx, cy = c_pos[cid]
+        gx, gy = g_pos[gid]
+        x1, y1 = cx + c_w, cy + c_h / 2
+        x2, y2 = gx, gy + g_h / 2
+        mx1 = x1 + (x2 - x1) * 0.48
+        mx2 = x1 + (x2 - x1) * 0.52
+        d = f"M {x1:.1f} {y1:.1f} C {mx1:.1f} {y1:.1f}, {mx2:.1f} {y2:.1f}, {x2:.1f} {y2:.1f}"
+        base_edges.append(
+            f'<path class="flow-edge flow-edge-cg" data-edge-kind="cg" '
+            f'data-claim="{esc(cid)}" data-grave="{esc(gid)}" d="{d}" />'
+        )
+        pulse_edges.append(
+            f'<path class="flow-pulse flow-pulse-cg" data-edge-kind="cg" '
+            f'data-claim="{esc(cid)}" data-grave="{esc(gid)}" d="{d}" />'
+        )
+        edge_count += 1
+
+    # Render Left Column Nodes: Siphon Repositories
+    siphon_nodes: list[str] = []
+    for s in siphons:
+        sid = s["id"]
+        x, y = s_pos[sid]
+        col = _siphon_accent(s)
+        short = _short_siphon_label(s)
+        pin = _short_siphon_ref(s, n_suites)
+        siphon_nodes.append(
+            f'<g class="flow-node flow-node-siphon" role="button" tabindex="0" '
+            f'data-flow-kind="siphon" data-flow-id="{esc(sid)}" '
+            f'aria-label="Inspect repository {esc(sid)}: {esc(s["name"])} ({len(s.get("claims_touched", []))} claims linked)">'
+            f'<rect class="flow-box" x="{x}" y="{y}" width="{s_w}" height="{s_h}" rx="7" stroke="{col}" stroke-opacity="0.62" />'
+            f'<circle cx="{x + 13}" cy="{y + s_h / 2:.1f}" r="3.4" fill="{col}" />'
+            f'<text class="flow-id" x="{x + 23}" y="{y + 19.5:.1f}" fill="{col}">{esc(sid)}</text>'
+            f'<text class="flow-label" x="{x + 51}" y="{y + 19.5:.1f}">{esc(_truncate(short, 21))}</text>'
+            f'<text class="flow-meta" x="{x + s_w - 9}" y="{y + 19.5:.1f}" text-anchor="end">{esc(pin)}</text>'
+            f"</g>"
+        )
+
+    # Render Center Column Nodes: Claims C01-C11
+    claim_nodes: list[str] = []
+    for c in claims:
+        cid = c["id"]
+        x, y = c_pos[cid]
+        col = STATUS_COLORS_DARK.get(c["status"], "#94a3b8")
+        ev = c["evidence"]
+        ev_tag = "".join(
+            ch if ev[k] else "·"
+            for ch, k in (("L", "lean_checked"), ("S", "symbolic_checked"), ("N", "numerical_tested"))
+        )
+        short_one = " ".join(ln.strip() for ln in c["short_label"].splitlines() if ln.strip())
+        claim_nodes.append(
+            f'<g class="flow-node flow-node-claim" role="button" tabindex="0" '
+            f'data-flow-kind="claim" data-flow-id="{esc(cid)}" '
+            f'aria-label="Inspect claim {esc(cid)}: {esc(c["title"])}">'
+            f'<rect class="flow-box flow-box-claim" x="{x}" y="{y}" width="{c_w}" height="{c_h}" rx="8" stroke="{col}" />'
+            f'<rect x="{x + 1}" y="{y + 6}" width="3.5" height="{c_h - 12}" rx="2" fill="{col}" />'
+            f'<text class="flow-id" x="{x + 12}" y="{y + 16}" fill="{col}">{esc(cid)}</text>'
+            f'<text class="flow-meta" x="{x + c_w - 10}" y="{y + 16}" text-anchor="end">{esc(ev_tag)} · {len(c.get("siphon_refs", []))} src</text>'
+            f'<text class="flow-label" x="{x + 12}" y="{y + 30}">{esc(_truncate(short_one, 32))}</text>'
+            f"</g>"
+        )
+
+    # Render Right Column Nodes: Open Tasks & Recorded Obstructions
+    task_nodes: list[str] = []
+    for t in ordered_tasks:
+        tid = t["id"]
+        x, y = t_pos[tid]
+        col = "#74b4f0" if t["status"] == "claimed" else "#e6b355"
+        k_short = {"lean": "Lean 4", "symbolic": "SymPy", "numerical": "Num", "analytical_or_numerical": "Analyt/Num"}.get(t["kind"], t["kind"])
+        task_nodes.append(
+            f'<g class="flow-node flow-node-task" role="button" tabindex="0" '
+            f'data-flow-kind="task" data-flow-id="{esc(tid)}" '
+            f'aria-label="Jump to open task {esc(tid)} targeting {esc(t["claim_id"])}: {esc(t["title"])}">'
+            f'<rect class="flow-box" x="{x}" y="{y}" width="{r_w}" height="{t_h}" rx="7" stroke="{col}" stroke-opacity="0.65" />'
+            f'<text class="flow-id" x="{x + 10}" y="{y + 14.5:.1f}" fill="{col}">{esc(tid)}</text>'
+            f'<text class="flow-meta" x="{x + r_w - 9}" y="{y + 14.5:.1f}" text-anchor="end">{esc(t["claim_id"])} · {esc(k_short)}</text>'
+            f'<text class="flow-label" x="{x + 10}" y="{y + 27.5:.1f}">{esc(_truncate(t["title"], 35))}</text>'
+            f"</g>"
+        )
+
+    grave_nodes: list[str] = []
+    for g in ordered_graves:
+        gid = g["id"]
+        x, y = g_pos[gid]
+        col = "#f27c72"
+        grave_nodes.append(
+            f'<g class="flow-node flow-node-grave" role="button" tabindex="0" '
+            f'data-flow-kind="grave" data-flow-id="{esc(gid)}" '
+            f'aria-label="Inspect recorded obstruction {esc(gid)} on {esc(g["claim_id"])}: {esc(g["title"])}">'
+            f'<rect class="flow-box flow-box-grave" x="{x}" y="{y}" width="{r_w}" height="{g_h}" rx="6" stroke="{col}" stroke-opacity="0.62" />'
+            f'<text class="flow-id" x="{x + 10}" y="{y + 18}" fill="{col}">{esc(gid)}</text>'
+            f'<text class="flow-label" x="{x + 41}" y="{y + 18}">{esc(_truncate(g["title"], 28))}</text>'
+            f'<text class="flow-meta" x="{x + r_w - 9}" y="{y + 18}" text-anchor="end">{esc(g["claim_id"])}</text>'
+            f"</g>"
+        )
+
+    mid_y = vb_h / 2
+    svg = f"""<svg class="flow-svg" viewBox="0 0 1160 {vb_h}" role="group" aria-label="Interactive Campaign 001 ecosystem verification flow linking 13 repositories, 11 claims, 8 open tasks, and 4 obstructions">
+  <g class="obs-null-cone-bg" aria-hidden="true">
+    <line x1="220" y1="18" x2="940" y2="{vb_h - 18}" stroke="#dbb259" stroke-opacity="0.06" stroke-width="1" stroke-dasharray="4 6" />
+    <line x1="940" y1="18" x2="220" y2="{vb_h - 18}" stroke="#dbb259" stroke-opacity="0.06" stroke-width="1" stroke-dasharray="4 6" />
+    <ellipse cx="580" cy="{mid_y:.1f}" rx="285" ry="185" fill="none" stroke="#74b4f0" stroke-opacity="0.045" stroke-width="1" />
+    <ellipse cx="580" cy="{mid_y:.1f}" rx="440" ry="240" fill="none" stroke="#dbb259" stroke-opacity="0.035" stroke-width="1" />
+  </g>
+  <text class="flow-col-hdr" x="{s_x}" y="28">THE SIPHON · {len(siphons)} PINNED REPOS</text>
+  <text class="flow-col-hdr" x="{c_x}" y="28">CAMPAIGN 001 CLAIMS · C01–C{len(claims):02d}</text>
+  <text class="flow-col-hdr" x="{r_x}" y="28">OPEN TASK DESK · {len(ordered_tasks)} ACTIVE</text>
+  <text class="flow-col-hdr flow-col-hdr-grave" x="{r_x}" y="{graves_top - 9}">RECORDED OBSTRUCTIONS · {len(ordered_graves)}</text>
+  <g class="flow-edges-layer">{''.join(base_edges)}</g>
+  <g class="flow-pulses-layer" aria-hidden="true">{''.join(pulse_edges)}</g>
+  <g class="flow-nodes-layer">{''.join(siphon_nodes)}{''.join(claim_nodes)}{''.join(task_nodes)}{''.join(grave_nodes)}</g>
+</svg>"""
+    return svg, edge_count
+
+
 def render_dag_svg(claims: list[dict]) -> str:
     missing = [c["id"] for c in claims if c["id"] not in DAG_POSITIONS]
     if missing:
         raise ValueError(f"DAG_POSITIONS missing claim(s): {missing}. Add explicit topological coordinates.")
 
     edges_svg: list[str] = []
+    pulses_svg: list[str] = []
     for c in claims:
         to_id = c["id"]
         x2, y2 = DAG_POSITIONS[to_id]
@@ -137,6 +390,9 @@ def render_dag_svg(claims: list[dict]) -> str:
             edges_svg.append(
                 f'<path class="dag-edge" data-from="{esc(dep)}" data-to="{esc(to_id)}" '
                 f'd="{d}" marker-end="url(#arrow)" />'
+            )
+            pulses_svg.append(
+                f'<path class="dag-pulse" data-from="{esc(dep)}" data-to="{esc(to_id)}" d="{d}" />'
             )
 
     nodes_svg: list[str] = []
@@ -183,9 +439,42 @@ def render_dag_svg(claims: list[dict]) -> str:
       <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#f27c72" />
     </marker>
   </defs>
+  <g class="obs-null-cone-bg" aria-hidden="true">
+    <line x1="180" y1="12" x2="950" y2="424" stroke="#dbb259" stroke-opacity="0.06" stroke-width="1" stroke-dasharray="4 6" />
+    <line x1="950" y1="12" x2="180" y2="424" stroke="#dbb259" stroke-opacity="0.06" stroke-width="1" stroke-dasharray="4 6" />
+  </g>
   {''.join(edges_svg)}
+  <g aria-hidden="true">{''.join(pulses_svg)}</g>
   {''.join(nodes_svg)}
 </svg>"""
+
+
+def render_ledger_stream(siphons: list[dict], n_suites: int) -> str:
+    """Render deterministic, real verification snapshot stream from pinned Siphon + in-repo CI entries."""
+    # Show S01 (in-repo CI) first, followed by the 5 newest pinned external snapshots by date & ID descending
+    self_entries = [s for s in siphons if s.get("is_self")]
+    ext_entries = sorted(
+        [s for s in siphons if not s.get("is_self")],
+        key=lambda s: (s.get("date", ""), s["id"]),
+        reverse=True,
+    )
+    featured = (self_entries + ext_entries)[:6]
+    rows: list[str] = []
+    for s in featured:
+        sid = s["id"]
+        is_self = bool(s.get("is_self"))
+        tag_cls = "stream-tag-ci" if is_self else "stream-tag-pin"
+        tag_txt = "IN-REPO CI" if is_self else "PINNED REPO"
+        pin = _short_siphon_ref(s, n_suites)
+        claims_str = ", ".join(s.get("claims_touched", []))
+        rows.append(
+            f'<li class="stream-item">'
+            f'<span class="stream-tag {tag_cls}">{tag_txt}</span>'
+            f'<a class="stream-link" href="#siphon-{esc(sid)}" data-focus-siphon="{esc(sid)}"><strong>{esc(sid)}</strong> &middot; {esc(_short_siphon_label(s))}</a>'
+            f'<span class="stream-meta"><code>{esc(pin)}</code> &middot; {esc(s["date"])} &rarr; <code>{esc(claims_str)}</code></span>'
+            f"</li>"
+        )
+    return "\n".join(rows)
 
 
 def render_claim_rows(claims: list[dict]) -> str:
@@ -285,7 +574,7 @@ def render_task_cards(tasks: list[dict], claim_issue_url: str, *, include_kind_a
         reviewer = t.get("reviewer") or "Maintainer (specialist review open)"
         kind_attr = f' data-task-kind="{esc(t["kind"])}"' if include_kind_attr else ""
         cards.append(
-            f'<article id="task-{esc(t["id"])}" class="card"{kind_attr} data-task-status="{esc(status_key)}">'
+            f'<article id="task-{esc(t["id"])}" class="card" tabindex="-1"{kind_attr} data-task-status="{esc(status_key)}">'
             f'<div class="card-meta">'
             f'<span><strong>{esc(t["id"])}</strong></span>'
             f'<span class="badge {status_cls}">{esc(status_label)}</span>'
@@ -316,7 +605,7 @@ def render_siphon_cards(sources: list[dict]) -> str:
         resolved = s.get("resolved_commit")
         pin_note = f" &middot; commit <code>{esc(resolved[:8])}</code>" if resolved else ""
         cards.append(
-            f'<article class="card">'
+            f'<article id="siphon-{esc(s["id"])}" class="card" tabindex="-1">'
             f'<div class="card-meta">'
             f'<span><strong>{esc(s["id"])}</strong></span>'
             f'<span class="badge badge-neutral">{esc(role_badge)}</span>'
@@ -353,7 +642,7 @@ def render_graveyard_items(entries: list[dict], repo_url: str, release_tag: str)
         gdate = g.get("date", "")
         date_html = f" &middot; {esc(gdate)}" if gdate else ""
         items.append(
-            f"<details{open_attr}>"
+            f'<details id="grave-{esc(g["id"])}" tabindex="-1"{open_attr}>'
             f"<summary><span><code>{esc(g['id'])}</code> &middot; <code>{esc(g['claim_id'])}</code>{date_html} &mdash; {esc(g['title'])}</span></summary>"
             f'<div class="grave-body">'
             f'<div class="grave-verdict">{esc(g["verdict"])}</div>'
@@ -426,14 +715,13 @@ def build() -> None:
     graveyard_data = json.loads((cdir / "graveyard.json").read_text(encoding="utf-8"))
     join_txt = (repo_root / "protocol" / "join.txt").read_text(encoding="utf-8")
 
-    version = str(claims_data.get("version", "0.5.0"))
+    version = str(claims_data.get("version", "0.5.1"))
     release_tag = f"v{version}"
     siphon_cutoff = str(claims_data.get("siphon_cutoff_utc", claims_data.get("updated_utc", "2026-11-27")))
     repo_url = safe_https(claims_data["repo_url"])
     paper_url = safe_https(claims_data["source"]["url"])
     paper_pdf = safe_https(claims_data["source"]["pdf_url"])
     paper_p43_pdf = safe_https(f"{paper_pdf}#page=43")
-    issues_url = safe_https(f"{repo_url}/issues")
     issues_new_url = safe_https(f"{repo_url}/issues/new/choose")
     claim_issue_url = safe_https(f"{repo_url}/issues/new?template=01-claim-task.yml")
     propose_issue_url = safe_https(f"{repo_url}/issues/new?template=02-propose-direction.yml")
@@ -449,7 +737,7 @@ def build() -> None:
     shutil.copyfile(repo_root / "site_src" / "app.js", assets_dir / "app.js")
     (assets_dir / "favicon.svg").write_text(FAVICON_SVG, encoding="utf-8")
     (site_dir / "CNAME").write_text("solvequantumgravity.com\n", encoding="utf-8")
-    # Cloudflare Pages _headers: detach inherited CSP before setting sandbox CSP on plain-text paths
+    # Cloudflare Pages _headers: detach inherited CSP before setting sandbox CSP + frame-ancestors on plain-text paths
     (site_dir / "_headers").write_text(
         "/*\n"
         "  X-Content-Type-Options: nosniff\n"
@@ -460,11 +748,11 @@ def build() -> None:
         "  ! Content-Security-Policy\n"
         "  Content-Type: text/plain; charset=utf-8\n"
         "  Content-Disposition: inline\n"
-        "  Content-Security-Policy: default-src 'none'; sandbox\n\n"
+        "  Content-Security-Policy: default-src 'none'; sandbox; frame-ancestors 'none'\n\n"
         "/join.txt\n"
         "  ! Content-Security-Policy\n"
         "  Content-Type: text/plain; charset=utf-8\n"
-        "  Content-Security-Policy: default-src 'none'; sandbox\n",
+        "  Content-Security-Policy: default-src 'none'; sandbox; frame-ancestors 'none'\n",
         encoding="utf-8",
     )
 
@@ -474,6 +762,7 @@ def build() -> None:
     graves = graveyard_data["entries"]
 
     n_suites = mirror_audit_files(repo_root, site_dir, claims, graves)
+    flow_svg, n_flow_links = render_ecosystem_flow_svg(claims, siphons, tasks, graves, n_suites)
 
     n_claims = len(claims)
     n_gaps = sum(1 for c in claims if c["status"] in ("gap_identified", "refuted"))
@@ -486,9 +775,27 @@ def build() -> None:
     )
     ext_siphons = [s for s in siphons if not s.get("is_self", False)]
     n_ext_siphons = len(ext_siphons)
-    ext_owners = list(dict.fromkeys(s["name"].split("/", 1)[0] for s in ext_siphons))
+    owner_first_sid: dict[str, str] = {}
+    for s in ext_siphons:
+        owner = s["name"].split("/", 1)[0]
+        if owner not in owner_first_sid:
+            owner_first_sid[owner] = s["id"]
+    ext_owners = list(owner_first_sid.keys())
     n_ext_accounts = len(ext_owners)
     n_total_repos = len(siphons)
+
+    n_spec_reviewed = sum(
+        1 for c in claims if c.get("layer2_review", {}).get("specialist_peer_review") == "reviewed"
+    )
+    if n_spec_reviewed == 0:
+        spec_caption_note = "specialist peer review pending"
+        spec_footer_note = "No signed external specialist theoretical-physics peer review of this ledger is documented yet"
+    else:
+        spec_caption_note = f"{n_spec_reviewed}/{n_claims} claims specialist-reviewed; remainder pending"
+        spec_footer_note = (
+            f"{n_spec_reviewed} of {n_claims} claims carry a signed external specialist theoretical-physics "
+            "review record (remaining claims pending)"
+        )
 
     # Filter Open Task Desk consistently by active status ("open" or "claimed")
     active_tasks = [t for t in tasks if t["status"] in ("open", "claimed")]
@@ -511,11 +818,22 @@ def build() -> None:
         )
 
     owner_chips_html = "".join(
-        f'<a class="eco-chip" href="#siphon">{esc(owner)}</a>' for owner in ext_owners
+        f'<a class="eco-chip" href="#siphon-{esc(owner_first_sid[owner])}" data-focus-siphon="{esc(owner_first_sid[owner])}">{esc(owner)}</a>'
+        for owner in ext_owners
     )
 
     agent_prompt = "Read https://solvequantumgravity.com/join.txt and join Campaign 001."
-    embedded_json = safe_json_for_script(claims_data)
+    # Embed claims + lightweight task/grave summaries so the Observatory readout stays 100% synced
+    embedded_payload = dict(claims_data)
+    embedded_payload["tasks_meta"] = [
+        {"id": t["id"], "claim_id": t["claim_id"], "title": t["title"], "kind": t["kind"], "status": t["status"]}
+        for t in tasks
+    ]
+    embedded_payload["graveyard_meta"] = [
+        {"id": g["id"], "claim_id": g["claim_id"], "title": g["title"]}
+        for g in graves
+    ]
+    embedded_json = safe_json_for_script(embedded_payload)
 
     html_doc = f"""<!doctype html>
 <html lang="en">
@@ -532,10 +850,10 @@ def build() -> None:
   <meta property="og:site_name" content="solvequantumgravity.com">
   <meta property="og:url" content="https://solvequantumgravity.com/">
   <meta property="og:title" content="solvequantumgravity.com — The Open Lab for Quantum Gravity">
-  <meta property="og:description" content="Open claim dependency map, Lean 4 &amp; numerical audit suites, and ecosystem siphon for frontier quantum gravity proposals (Campaign 001: arXiv:2611.34924v1).">
+  <meta property="og:description" content="Open verification flow observatory, Lean 4 &amp; numerical audit suites, and ecosystem siphon for frontier quantum gravity proposals (Campaign 001: arXiv:2611.34924v1).">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="solvequantumgravity.com — The Open Lab for Quantum Gravity">
-  <meta name="twitter:description" content="Machine-gated claim dependency map, Lean 4 / SVD / SymPy audits, and ecosystem siphon for arXiv:2611.34924v1.">
+  <meta name="twitter:description" content="Machine-gated verification flow observatory, Lean 4 / SVD / SymPy audits, and ecosystem siphon for arXiv:2611.34924v1.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
@@ -573,7 +891,7 @@ def build() -> None:
         </button>
 
         <ul id="site-menu" class="site-menu" popover="auto">
-          <li><a href="#map" aria-current="page">Claim Map</a></li>
+          <li><a href="#map" aria-current="page">Observatory</a></li>
           <li><a href="#ledger">Ledger</a></li>
           <li><a href="#siphon">Siphon</a></li>
           <li><a href="#desk">Task Desk</a></li>
@@ -616,7 +934,7 @@ def build() -> None:
           <h2>If three cutoffs include every basis state, why do their amplitudes disagree?</h2>
           <p>
             On p. 43 of <em>An algebraic quantization of gravity from the null cone</em> (<a href="{esc(paper_url)}" target="_blank" rel="noopener noreferrer">arXiv:2611.34924v1</a>),
-            <strong>Venkatesa Chandrasekaran</strong> invokes single-cut vector convergence (Eq. 4.29) to close a trace in Eq. (5.38).
+            <strong>Venkatesa Chandrasekaran</strong> invokes single-cut vector convergence (Eq. 4.29) in the convergence appeal immediately after Eq. (5.38).
             In Lean 4 (<code>Sec52Audit.lean</code>), three duplicate-free cofinal exhaustions of one infinite basis give
             <code>+2N</code>, exact <code>+2</code>, and <code>&le; &minus;36N</code>&mdash;isolating the exact trace premise
             needed while leaving physical 4D dimension open.
@@ -637,7 +955,7 @@ def build() -> None:
             automated <strong>Layer 1 CI</strong> strictly separate from manual <strong>Layer 2 physical-scope review</strong>.
           </p>
           <div class="showcase-actions">
-            <a class="btn btn-primary" href="#map">Claim Map &darr;</a>
+            <a class="btn btn-primary" href="#map">Verification Observatory &darr;</a>
             <a class="btn" href="#siphon">All {n_total_repos} sources &darr;</a>
             <a class="btn" href="{esc(siphon_issue_url)}" target="_blank" rel="noopener noreferrer">Point to repo / federate &nearr;</a>
           </div>
@@ -680,28 +998,69 @@ def build() -> None:
     <section id="map" aria-labelledby="map-heading">
       <div class="section-header">
         <div>
-          <span class="section-kicker">Campaign 001 &middot; arXiv:2611.34924v1</span>
-          <h2 id="map-heading">Interactive Claim Dependency Map</h2>
+          <span class="section-kicker">Campaign 001 &middot; Real Verification Topology &middot; Snapshot {esc(siphon_cutoff)}</span>
+          <h2 id="map-heading">Verification Flow Observatory</h2>
           <p class="section-lead">
-            Hover or focus any node to trace upstream dependencies (amber) and downstream dependents (coral).
-            Click any node to inspect verified Layer 1 witnesses, separate Layer 2 scope reviews, and pinned external repos.
+            Every node and edge below comes directly from pinned commits, Lean/Python CI witnesses, and open task gates&mdash;zero simulated traffic.
+            Hover or focus any repository, claim, task, or obstruction to trace its end-to-end verification path; click to inspect.
           </p>
         </div>
       </div>
 
-      <div class="map-shell">
+      <div id="observatory-shell" class="map-shell">
+        <div class="obs-controls">
+          <div class="obs-tablist" role="tablist" aria-label="Observatory views">
+            <button type="button" role="tab" id="tab-flow" class="obs-tab" data-obs-view="flow" aria-selected="true" tabindex="0">
+              Ecosystem Flow ({n_total_repos} Repos &rarr; {n_claims} Claims &rarr; {n_active_tasks} Tasks)
+            </button>
+            <button type="button" role="tab" id="tab-dag" class="obs-tab" data-obs-view="dag" aria-selected="false" tabindex="-1">
+              Claim Dependencies (C01&ndash;C{n_claims:02d} DAG)
+            </button>
+          </div>
+          <div class="obs-right-controls">
+            <button type="button" id="obs-motion-btn" class="obs-motion-btn">Pause flow</button>
+          </div>
+        </div>
+
         <div class="map-toolbar">
           <div class="map-legend">
-            <span class="legend-item"><span class="legend-swatch" style="background:#63c795"></span>Verified within scope</span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#74b4f0"></span>Partially checked</span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#e6b355"></span>Open / Unverified</span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#f27c72"></span>Gap identified</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#63c795"></span>Verified / In-repo CI</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#74b4f0"></span>Partial / Lean repo</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#e6b355"></span>Open / Task / Py repo</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#f27c72"></span>Gap / Obstruction</span>
             <span class="legend-item"><span class="legend-swatch" style="background:#c79be0"></span>Blocked upstream</span>
           </div>
-          <span class="map-hint">Layer 1 CI: L=Lean4 &middot; S=SymPy &middot; N=Numerical &middot; # src=sources (Layer 2 manual review shown separately below)</span>
+          <span class="map-hint">Layer 1 CI: L=Lean4 &middot; S=SymPy &middot; N=Numerical (Layer 2 manual review shown separately below)</span>
         </div>
-        <div class="map-scroll">
-          {render_dag_svg(claims)}
+
+        <p class="map-pan-cue" aria-hidden="true">Swipe horizontally to pan the full observatory &harr;</p>
+        <div class="obs-panels">
+          <div id="panel-flow" role="tabpanel" aria-labelledby="tab-flow">
+            <div class="map-scroll">
+              {flow_svg}
+            </div>
+          </div>
+
+          <div id="panel-dag" role="tabpanel" aria-labelledby="tab-dag" hidden>
+            <div class="map-scroll">
+              {render_dag_svg(claims)}
+            </div>
+          </div>
+        </div>
+
+        <div class="obs-readout" id="obs-readout">
+          <span class="obs-readout-dot" aria-hidden="true"></span>
+          <span id="obs-readout-text">{n_total_repos} verified/indexed repos &rarr; {n_flow_links} real links across {n_claims} claims, {n_active_tasks} open tasks &amp; {len(graves)} obstructions. Hover any node to trace; click to inspect.</span>
+        </div>
+
+        <div class="obs-stream" aria-label="Verified ledger snapshot">
+          <div class="obs-stream-head">
+            <span class="obs-stream-kicker">Verified Ledger Snapshot &middot; {esc(siphon_cutoff)} (Static Build &mdash; Real Pinned Commits Only)</span>
+            <a class="obs-stream-all" href="#siphon">All {n_total_repos} sources &darr;</a>
+          </div>
+          <ul class="stream-list">
+            {render_ledger_stream(siphons, n_suites)}
+          </ul>
         </div>
       </div>
     </section>
@@ -712,7 +1071,7 @@ def build() -> None:
           <span class="section-kicker">Two-Layer Verification Record</span>
           <h2 id="ledger-heading">Claim Ledger</h2>
           <p class="section-lead">
-            <strong>Layer 1 CI</strong> (automated Lean 4, SymPy, and pytest witnesses) and
+            <strong>Layer 1 CI</strong> (compiled Lean 4 <code>.thmInfo</code> theorems, SymPy, and zero-skip pytest witnesses) and
             <strong>Layer 2 Scope</strong> (manual maintainer assessment &amp; independent specialist peer review)
             occupy separate columns and are never collapsed. Click <em>Inspect</em> on any claim to see exact theorem/test symbols and review rationale.
           </p>
@@ -730,7 +1089,7 @@ def build() -> None:
       <div tabindex="0" role="region" aria-labelledby="claims-table-caption" class="table-wrapper">
         <table class="claims-table">
           <caption id="claims-table-caption">
-            Campaign 001 claims for Chandrasekaran (arXiv:2611.34924v1; Sec. 5.4 spatial topology queued for extension). Layer 1 CI (L/S/N) reflects AST/comment-stripped automated checks; Layer 2 Scope reflects manual maintainer review (specialist peer review pending).
+            Campaign 001 claims for Chandrasekaran (arXiv:2611.34924v1; Sec. 5.4 spatial topology queued for extension). Layer 1 CI (L/S/N) reflects compiled Lean .thmInfo &amp; zero-skip pytest witnesses; Layer 2 Scope reflects manual maintainer review ({esc(spec_caption_note)}).
           </caption>
           <thead>
             <tr>
@@ -792,6 +1151,7 @@ def build() -> None:
         <button type="button" class="filter-chip" data-task-filter="symbolic" aria-pressed="false">Symbolic ({task_counts['symbolic']})</button>
         <button type="button" class="filter-chip" data-task-filter="numerical" aria-pressed="false">Numerical ({task_counts['numerical']})</button>
         <button type="button" class="filter-chip" data-task-filter="analytical_or_numerical" aria-pressed="false">Analytical / Numerical ({task_counts['analytical_or_numerical']})</button>
+        <a class="filter-chip filter-chip-link" href="{esc(propose_issue_url)}" target="_blank" rel="noopener noreferrer">Propose direction &nearr;</a>
         <a class="filter-chip filter-chip-link" href="{esc(siphon_issue_url)}" target="_blank" rel="noopener noreferrer">Submit / federate repo (Route B) &nearr;</a>
       </div>
 
@@ -856,9 +1216,9 @@ def build() -> None:
     <div class="footer-inner">
       <div>
         <strong>solvequantumgravity.com</strong> &middot; {esc(release_tag)} ({esc(claims_data.get('updated_utc', '2026-11-27'))}) &middot; Maintained by Xavier Butler &middot; MIT License.<br>
-        <strong>Attribution &amp; AI Disclosure:</strong> Coded collaboratively with <strong>Gemini 4 Neon</strong> and verified deterministically via Lean 4.36.0 (isolated kernel + extension allowlist + official <code>leanchecker</code>), SymPy, mpmath, and pytest.
-        No signed external specialist theoretical-physics peer review of this ledger is documented yet&mdash;author responses, corrections, and independent reviews are warmly welcomed via
-        <a href="{esc(issues_url)}" target="_blank" rel="noopener noreferrer">GitHub Issues</a>.<br>
+        <strong>Attribution &amp; AI Disclosure:</strong> Coded collaboratively with <strong>Gemini 4 Neon</strong> and verified deterministically via Lean 4.36.0 (pre-build CST allowlist + isolated kernel + extension allowlist + compiled <code>.thmInfo</code> witness binding + official <code>leanchecker</code>), SymPy, mpmath, and zero-skip pytest.
+        {esc(spec_footer_note)}&mdash;author responses, corrections, and independent reviews are warmly welcomed via
+        <a href="{esc(review_issue_url)}" target="_blank" rel="noopener noreferrer">GitHub Issues</a>.<br>
         Directly inspired by <a href="https://pequalnp.com" target="_blank" rel="noopener noreferrer">pequalnp.com</a> (Amichai Mantinband &amp; Lior),
         <a href="https://ecdsa.fail" target="_blank" rel="noopener noreferrer">ecdsa.fail</a>, and
         <a href="https://www.yukon.org" target="_blank" rel="noopener noreferrer">yukon.org</a> (Eigen Labs).

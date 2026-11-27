@@ -30,10 +30,10 @@ body:
   - type: textarea
     id: anchors
     attributes:
-      label: Primary-Source Anchors
-      description: Cite exact arXiv IDs, section/page/equation numbers, or existing claim IDs (C01-C11).
+      label: Primary-Source Anchors (optional for tooling suggestions)
+      description: Cite exact arXiv IDs, section/page/equation numbers, or existing claim IDs (C01-C11) when applicable.
     validations:
-      required: true
+      required: false
   - type: textarea
     id: gate
     attributes:

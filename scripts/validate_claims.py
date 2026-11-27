@@ -47,7 +47,7 @@ LAYER1_FLAG_TO_KIND = {
 ALLOWED_AUDIT_EXTENSIONS = {".lean", ".py", ".md", ".txt", ".toml", ".json", ".csv"}
 
 AUDIT_REL_RE = re.compile(r"^audits/[A-Za-z0-9._/-]+$")
-PINNED_PATH_RE = re.compile(r"(?:/releases/tag/[^/\s]+|/commit/[0-9a-f]{7,40})/?$", re.IGNORECASE)
+PINNED_PATH_RE = re.compile(r"(?:/releases/tag/[^/\s]+|/commit/[0-9a-f]{40})/?$", re.IGNORECASE)
 TAG_PATH_RE = re.compile(r"/releases/tag/[^/\s]+/?$", re.IGNORECASE)
 SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
 ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -125,8 +125,10 @@ def validate_witness_symbol(kind: str, rel_file: str, symbol: str, repo_root: Pa
             stripped = strip_lean_comments(text)
         except ValueError as exc:
             return f"Lean witness file failed comment stripping ({rel_file}): {exc}"
-        if not re.search(rf"\b(?:theorem|lemma)\s+{re.escape(symbol)}\b", stripped):
-            return f"Lean theorem/lemma `{symbol}` not found in comment-stripped {rel_file}"
+        # Core Init Lean 4.36.0 has `theorem` (not `lemma`); also require exact identifier end boundary
+        # (and compiled .olean .thmInfo membership is independently verified by check_lean_policy.py).
+        if not re.search(rf"\btheorem\s+{re.escape(symbol)}(?![A-Za-z0-9_'?!])", stripped):
+            return f"Lean theorem `{symbol}` not found in comment-stripped {rel_file}"
     elif kind in {"symbolic", "numerical"}:
         if not (path.name.startswith("test_") and rel_file.endswith(".py")):
             return f"{kind} witness must point to an executed pytest file `test_*.py`, got {rel_file!r}"
@@ -139,10 +141,10 @@ def validate_witness_symbol(kind: str, rel_file: str, symbol: str, repo_root: Pa
         top_level_tests = {
             node.name
             for node in tree.body
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith("test_")
+            if isinstance(node, ast.FunctionDef) and node.name.startswith("test_")
         }
         if symbol not in top_level_tests:
-            return f"Top-level pytest function `{symbol}` not found in AST of {rel_file}"
+            return f"Top-level sync pytest function `{symbol}` not found in AST of {rel_file}"
     else:
         return f"Unknown witness kind: {kind!r}"
     return None
@@ -212,8 +214,9 @@ def validate_campaign(
             self_siphon_count += 1
             if self_siphon_count > 1:
                 errors.append(f"Multiple is_self=true siphon sources forbidden ({sid})")
-            if repo_base and rurl != repo_base and not rurl.startswith(repo_base + "/"):
-                errors.append(f"Self siphon {sid} repo_url must match canonical repo_url {repo_url!r}")
+            expected_self_url = f"{repo_base}/tree/v{ver}" if (repo_base and isinstance(ver, str)) else ""
+            if expected_self_url and rurl != expected_self_url:
+                errors.append(f"Self siphon {sid} repo_url must equal {expected_self_url!r}, got {rurl!r}")
         elif not is_pinned_repo_url(rurl):
             errors.append(
                 f"External siphon {sid} repo_url must pin /commit/<sha> or /releases/tag/<tag> (no query/fragment): {rurl!r}"
@@ -345,7 +348,8 @@ def validate_campaign(
             if sref not in siphons:
                 errors.append(f"Unknown siphon_ref {sref} on claim {cid}")
 
-    # Enforce bidirectional symmetry AND strict S01-to-Layer-1 consistency
+    # Enforce bidirectional symmetry AND exact bidirectional S01-to-Layer-1 parity
+    self_siphons = [sid for sid, s in siphons.items() if s.get("is_self") is True]
     for sid, s in siphons.items():
         touched = set(s.get("claims_touched", [])) if _is_str_list(s.get("claims_touched", [])) else set()
         for cid in touched:
@@ -361,9 +365,16 @@ def validate_campaign(
                             f"Self siphon {sid} (in_repo_ci_verified) references {cid}, which has no Layer 1 CI check"
                         )
     for cid, claim in by_id.items():
-        for sid in (claim.get("siphon_refs", []) if _is_str_list(claim.get("siphon_refs", [])) else []):
+        srefs = claim.get("siphon_refs", []) if _is_str_list(claim.get("siphon_refs", [])) else []
+        for sid in srefs:
             if sid in siphons and cid not in siphons[sid].get("claims_touched", []):
                 errors.append(f"Asymmetry: {cid}.siphon_refs includes {sid}, but {sid}.claims_touched lacks {cid}")
+        ev = claim.get("evidence", {})
+        if self_siphons and any(ev.get(k) is True for k in LAYER1_FLAG_TO_KIND):
+            if self_siphons[0] not in srefs:
+                errors.append(
+                    f"Claim {cid} has Layer 1 CI evidence true, so {self_siphons[0]} must be linked in {cid}.siphon_refs and {self_siphons[0]}.claims_touched"
+                )
 
     # Check dependency references and acyclicity (Kahn's algorithm)
     indegree: dict[str, int] = {cid: 0 for cid in by_id}

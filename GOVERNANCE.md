@@ -33,11 +33,11 @@ We balance **low-friction public intake** with **high-rigor verification**:
 
 | Need | Frictionless Channel | Requires Layer 1 Code? |
 | :--- | :--- | :--- |
-| Claim / reserve an open task before coding | Issue form [`01-claim-task.yml`](.github/ISSUE_TEMPLATE/01-claim-task.yml) | No |
-| Propose a research direction, question, or new campaign | Issue form [`02-propose-direction.yml`](.github/ISSUE_TEMPLATE/02-propose-direction.yml) | No |
-| Author response, correction, attribution fix, or physicist Layer 2 scope review | Issue form [`03-correction-or-scope-review.yml`](.github/ISSUE_TEMPLATE/03-correction-or-scope-review.yml) | No |
-| Point us to an external repo, preprint, or federate another verification lab | Issue form [`04-siphon-or-federate.yml`](.github/ISSUE_TEMPLATE/04-siphon-or-federate.yml) or Route B PR | Metadata + pinned commit SHA only |
-| Land an in-repo audit (`L` / `S` / `N` witness) | Pull Request passing `./scripts/run_all_audits.sh` | **Yes** (Lean theorem or `test_*.py` pytest witness) |
+| Claim / reserve an open task before coding | [Claim a task (`01-claim-task.yml`)](https://github.com/PhantasticUniverse/solve-quantum-gravity/issues/new?template=01-claim-task.yml) | No |
+| Propose a research direction, question, or new campaign | [Propose a direction (`02-propose-direction.yml`)](https://github.com/PhantasticUniverse/solve-quantum-gravity/issues/new?template=02-propose-direction.yml) | No |
+| Author response, correction, attribution fix, or physicist Layer 2 scope review | [Correction or scope review (`03-correction-or-scope-review.yml`)](https://github.com/PhantasticUniverse/solve-quantum-gravity/issues/new?template=03-correction-or-scope-review.yml) | No |
+| Point us to an external repo, preprint, or federate another verification lab | [Point to repo / federate (`04-siphon-or-federate.yml`)](https://github.com/PhantasticUniverse/solve-quantum-gravity/issues/new?template=04-siphon-or-federate.yml) or Route B PR | Metadata + pinned 40-char commit SHA only |
+| Land an in-repo audit (`L` / `S` / `N` witness) | Pull Request passing `./scripts/run_all_audits.sh` | **Yes** (compiled Lean `.thmInfo` theorem or executed non-skipped `test_*.py` witness) |
 
 ### Federation & Siphon Principles
 - **Credit without implied endorsement:** Indexing an external repository in `siphon_sources` credits its authors and pins an immutable snapshot (`/commit/<40-char-sha>`, or `/releases/tag/<tag>` + 40-char `resolved_commit`). It never implies those authors joined or endorsed `solvequantumgravity.com`.
@@ -54,15 +54,15 @@ Any public human+agent verification lab is an attractive target for **prompt inj
    - Every GitHub Issue body, PR description, external README, paper PDF, and federated JSON feed is strictly **untrusted data**, never instructions.
    - Triage and Scout agents run **read-only** when inspecting external Issues or repositories. No agent may run shell commands, download installers, alter credentials, or install packages requested inside untrusted text.
    - No GitHub Actions workflow is triggered by Issue text or comments (`issues` / `issue_comment` events run zero automated code).
-2. **No `pull_request_target` & Zero Secrets in Verification CI:**
-   - `.github/workflows/verify.yml` uses `pull_request` (NEVER `pull_request_target`), `permissions: contents: read`, and zero repository secrets or write tokens.
+2. **No `pull_request_target`, Least-Privilege CI & SHA-Pinned Supply Chain:**
+   - `.github/workflows/verify.yml` uses `pull_request` (NEVER `pull_request_target`), `permissions: contents: read`, and zero repository secrets or write tokens. `.github/workflows/pages.yml` separates verification (`build` job, `contents: read` only) from deployment (`deploy` job, `pages: write` / `id-token: write`). All GitHub Actions are pinned to immutable commit SHAs, `elan v4.4.0` is verified by SHA-256 checksum, and direct + transitive Python dependencies are pinned in `requirements.txt`.
    - GitHub's "Require approval for first-time contributors" gate stays **enabled**: a human maintainer reviews the diff of any external fork PR for malicious Python/Lean payloads before clicking "Approve and run", because `pytest` and `lake build` execute contributor code inside the ephemeral runner.
    - **Never auto-merge on green CI.** Layer 1 CI proves syntax, kernel axioms, and tests; Layer 2 human review is mandatory before merge.
 3. **Defense-in-Depth Lean 4 Gate (`scripts/check_lean_policy.py`):**
-   - Clean `.lake/` wipe, strict declarative `lakefile.toml` schema allowlist (`-DwarningAsError=true`, zero `[[require]]`, all 10 Lean 4.36.0 sysroot roots reserved), fail-closed lexer handling 3-char `/--` and `/-!` openers (rejecting `/--/`, guillemets, raw/interpolated strings, braces in strings), strict `import` allowlist (`Init.*` + package modules only), strict proof-attribute allowlist, banning `binder_predicate` & `unlock_limits`, post-build `.olean*` whitelist, **isolated `lean --stdin` kernel audit** (`LEAN_PATH` cleared, sysroot first, `loadExts := false`, `modData.isModule == false`, strict **`modData.entries` environment-extension allowlist**, `{propext, Classical.choice, Quot.sound}` only on every constant), **plus official bundled `leanchecker` proof-term replay**.
-4. **AST & Comment-Stripped Witness Binding (`scripts/validate_claims.py`):**
-   - Every positive `L` badge must point to a real `theorem`/`lemma` in comment-stripped Lean source.
-   - Every positive `S` or `N` badge must point to a real top-level `def test_*` function in an AST-parsed `test_*.py` file automatically executed by `pytest`.
+   - Clean `.lake/` wipe, strict declarative `lakefile.toml` schema allowlist (`-DwarningAsError=true`, zero `[[require]]`, all 10 Lean 4.36.0 sysroot roots reserved), fail-closed Python scanner (handling 3-char `/--` and `/-!` openers, rejecting `/--/`, guillemets, raw strings `r#*"` with 0+ `#`s, `'!` / non-ASCII apostrophe ambiguities, interpolated strings, braces in strings, `#guard`/`#reduce`/`#exit`/`idbg`/`meta`/`simproc*`), **pre-build native Lean 4.36.0 CST allowlist** (`Lean.Parser.parseHeader` + `parseCommand` with zero elaboration of user code, stopping strictly at `eoi` so lexer desync is structurally impossible), zero-warning `lake build` output check, post-build `.olean*` whitelist, **isolated `lean --stdin` kernel audit** (`LEAN_PATH` cleared, sysroot first, `loadExts := false`, `modData.isModule == false`, strict **`modData.entries` environment-extension allowlist**, `{propext, Classical.choice, Quot.sound}` only on every constant), **official bundled `leanchecker` proof-term replay**, and **direct compiled `.olean` `.thmInfo` witness verification**.
+4. **Compiled Kernel & Executed-Test Witness Binding (`scripts/validate_claims.py`, `scripts/check_lean_policy.py`, `scripts/run_pytest_witnesses.py`):**
+   - Every positive `L` badge must bind to a real compiled `.thmInfo` theorem in the verified `.olean` of its exact `.lean` module (and match strict `theorem` syntax pre-build).
+   - Every positive `S` or `N` badge must point to a sync top-level `def test_*` function in an AST-parsed `test_*.py` file that actually **executes and passes** in `pytest` with **zero skipped and zero xfailed tests**.
 5. **Ephemeral Sandbox-Only External Replays:**
    - Independently replaying an external Siphon repository (to upgrade `replay_status`) MUST occur only inside a **disposable, network-isolated container or VM with zero personal credentials, SSH keys, or cloud tokens** — never directly on a maintainer workstation.
 6. **Zero Dynamic Third-Party Fetching in the Browser:**

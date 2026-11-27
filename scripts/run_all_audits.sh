@@ -46,31 +46,7 @@ echo "3. Running Summary Audits & Discovering ALL Python Pytest Suites"
 echo "========================================================================"
 "$PYTHON" "$ROOT_DIR/audits/02-sec51-clock-bound-hardy/clock_domain_audit.py"
 "$PYTHON" "$ROOT_DIR/audits/03-symbolic-checks/symbolic_checks.py"
-
-PY_SUITES_RUN=0
-for dir in "$ROOT_DIR"/audits/*/; do
-  [[ -d "$dir" ]] || continue
-  # Scan ALL depths under $dir (excluding .lake and __pycache__)
-  has_py="$(find "$dir" \( -name '.lake' -o -name '__pycache__' \) -prune -o -type f -name '*.py' -print | head -n 1)"
-  if [[ -n "$has_py" ]]; then
-    tests=()
-    while IFS= read -r tf; do
-      tests+=("$tf")
-    done < <(find "$dir" \( -name '.lake' -o -name '__pycache__' \) -prune -o -type f -name 'test_*.py' -print | sort)
-    if [[ ${#tests[@]} -eq 0 ]]; then
-      echo "ERROR: Python audit directory $(basename "$dir") has .py files but no test_*.py suite!" >&2
-      exit 1
-    fi
-    echo "Running pytest in $(basename "$dir") (${#tests[@]} test file(s))..."
-    "$PYTHON" -m pytest -q -p no:cacheprovider "${tests[@]}"
-    PY_SUITES_RUN=$((PY_SUITES_RUN + 1))
-  fi
-done
-if [[ "$PY_SUITES_RUN" -eq 0 ]]; then
-  echo "ERROR: No Python audit test suites discovered under audits/*/" >&2
-  exit 1
-fi
-echo "Verified $PY_SUITES_RUN Python audit suite(s) cleanly."
+"$PYTHON" "$ROOT_DIR/scripts/run_pytest_witnesses.py"
 
 echo ""
 echo "========================================================================"

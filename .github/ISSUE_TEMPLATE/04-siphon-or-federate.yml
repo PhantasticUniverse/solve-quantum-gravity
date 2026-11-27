@@ -36,10 +36,10 @@ body:
   - type: input
     id: claims
     attributes:
-      label: Relevant Claim IDs (C01-C11) or Task IDs (T01-T08)
+      label: Relevant Claim IDs (C01-C11) or Task IDs (T01-T08) (optional for general lab federation)
       placeholder: "e.g., C05, C07 (or T02)"
     validations:
-      required: true
+      required: false
   - type: textarea
     id: provenance
     attributes:

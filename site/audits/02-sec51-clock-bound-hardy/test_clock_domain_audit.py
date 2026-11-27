@@ -102,9 +102,25 @@ def test_squeezed_near_boundary_subcritical_stays_finite():
     assert math.isclose(wc_25, 2.0 * math.exp(-50.0), rel_tol=1e-12)
     assert math.isinf(squeezed_exact_vacuum_expectation(wc_25, 25.0))
 
-    # Guard against unbounded series loop for extreme relative squeezing |delta| > 12
+    # Ultra-small r <= 1e-16 (including 1e-18) must NOT crash or suffer catastrophic cancellation
+    wc_tiny = squeezed_critical_omega(1e-16)
+    assert math.isclose(wc_tiny, -math.log(1e-16), rel_tol=1e-12)
+    assert math.isfinite(squeezed_exact_vacuum_expectation(36.8, 1e-16))
+    assert math.isfinite(squeezed_critical_omega(1e-18))
+    assert math.isfinite(squeezed_gaussian_cutoff_expectation(1.0, 1.0, 1e-18, 0.0, 10.0))
+
+    # Large r = 200.0 must NOT raise OverflowError in asymmetric_threshold_product / squeezed_critical_squeezing
+    assert asymmetric_threshold_product(1e-180, 1e-180, 200.0) < 1e-10
+    assert math.isfinite(asymmetric_threshold_product(1e-100, 1e-100, 200.0))
+    w_crit_200 = squeezed_critical_omega(200.0)
+    assert math.isclose(asymmetric_threshold_product(w_crit_200, w_crit_200, 200.0), 1.0, rel_tol=1e-12)
+    assert abs(squeezed_critical_squeezing(w_crit_200, w_crit_200, 200.0)) < 1e-9
+
+    # Boundary |delta| = 6.0 returns cleanly via fast path; |delta| > 6.0 is guarded
+    val_d6 = squeezed_gaussian_cutoff_expectation(1.0, 1.0, 6.0, 0.0, 10.0)
+    assert math.isfinite(val_d6) and val_d6 > math.exp(10.0)
     with pytest.raises(ValueError, match="exceeds direct photon-series guard"):
-        squeezed_gaussian_cutoff_expectation(1.0, 1.0, 25.0, 0.0, 10.0)
+        squeezed_gaussian_cutoff_expectation(1.0, 1.0, 6.5, 0.0, 10.0)
 
 
 def test_squeezed_three_regimes_subcrit_critical_supercrit():
