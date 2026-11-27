@@ -884,7 +884,7 @@ def check_audits_tree_hygiene(repo_root: Path, audits_dir: Path) -> str | None:
                         p = sr / sf
                         if p.is_symlink():
                             return f"Forbidden symlink inside .lake: {p.relative_to(repo_root)}"
-                        if sf.endswith(".lean"):
+                        if sf.lower().endswith(".lean"):
                             return f"Forbidden .lean source hidden inside .lake/: {p.relative_to(repo_root)}"
                 dirnames.remove(dname)
             elif dname.startswith("."):
@@ -893,7 +893,7 @@ def check_audits_tree_hygiene(repo_root: Path, audits_dir: Path) -> str | None:
             full_f = dp / fname
             if full_f.is_symlink():
                 return f"Forbidden symlink file under audits/: {full_f.relative_to(repo_root)}"
-            if dp == audits_dir and fname.endswith(".lean"):
+            if dp == audits_dir and fname.lower().endswith(".lean"):
                 return f"Stray top-level Lean file forbidden (must live inside a package dir): {full_f.relative_to(repo_root)}"
 
     if (repo_root / ".git").exists():

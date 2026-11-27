@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ROOT_REAL="$(cd "$ROOT_DIR" && pwd -P)"
 export PYTHONDONTWRITEBYTECODE=1
-unset PYTHONPATH PYTHONSTARTUP PYTHONUSERBASE PYTHONHOME PYTHONPLATLIBDIR PYTHONINSPECT PYTEST_ADDOPTS PYTEST_PLUGINS || true
+unset PYTHONPATH PYTHONSTARTUP PYTHONUSERBASE PYTHONHOME PYTHONPLATLIBDIR PYTHONINSPECT PYTHONSAFEPATH PYTEST_ADDOPTS PYTEST_PLUGINS || true
 
 # Ensure elan/lake is on PATH if installed in standard location
 if [[ -d "${HOME:-}/.elan/bin" ]]; then
@@ -20,6 +20,7 @@ ROOT_LC="$(_ascii_lower "$ROOT_REAL")"
 _has_tracked_prefix_icase() {
   local prefix_lc="$1"
   [[ -e "$ROOT_DIR/.git" ]] || return 1
+  git -C "$ROOT_DIR" ls-files -z >/dev/null
   local p p_lc
   while IFS= read -r -d '' p; do
     p_lc="$(_ascii_lower "$p")"
@@ -33,6 +34,7 @@ _has_tracked_prefix_icase() {
 # Fail closed if any virtual environment, pyvenv.cfg, .pth, or sitecustomize/usercustomize
 # file is git-tracked at ANY depth or casing (NUL-delimited ls-files -z eliminates Git C-quoting).
 if [[ -e "$ROOT_DIR/.git" ]]; then
+  git -C "$ROOT_DIR" ls-files -z >/dev/null
   tracked_bad=()
   while IFS= read -r -d '' p; do
     p_lc="$(_ascii_lower "$p")"
@@ -70,12 +72,16 @@ fi
 _validate_in_repo_venv_dir() {
   local raw_dir="$1"
   local label="$2"
-  if [[ ! -d "$raw_dir" ]]; then
+  local trimmed="$raw_dir"
+  while [[ "$trimmed" == */ && "$trimmed" != "/" ]]; do
+    trimmed="${trimmed%/}"
+  done
+  if [[ ! -d "$trimmed" ]]; then
     echo "ERROR: $label directory does not exist: $raw_dir" >&2
     exit 1
   fi
-  local dir_real dir_lc sub rel_lc
-  dir_real="$(cd "$raw_dir" && pwd -P)"
+  local dir_real dir_lc sub rel_lc cur cur_real cur_lc parent
+  dir_real="$(cd "$trimmed" && pwd -P)"
   dir_lc="$(_ascii_lower "$dir_real")"
   if [[ "$dir_lc" != "$ROOT_LC" && "$dir_lc" != "$ROOT_LC/"* ]]; then
     return 0
@@ -94,10 +100,24 @@ _validate_in_repo_venv_dir() {
       exit 1
     fi
   done
-  if [[ -L "$raw_dir" ]]; then
-    echo "ERROR: Refusing symlinked in-repo $label: $raw_dir" >&2
-    exit 1
-  fi
+  # Reject any symlink at trimmed or any intermediate component resolving inside the repository
+  cur="$trimmed"
+  while [[ -n "$cur" && "$cur" != "/" && "$cur" != "." ]]; do
+    if [[ -L "$cur" ]]; then
+      echo "ERROR: Refusing symlinked in-repo $label component: $cur" >&2
+      exit 1
+    fi
+    parent="$(dirname "$cur")"
+    if [[ "$parent" == "$cur" || ! -d "$parent" ]]; then
+      break
+    fi
+    cur_real="$(cd "$parent" && pwd -P)"
+    cur_lc="$(_ascii_lower "$cur_real")"
+    if [[ "$cur_lc" != "$ROOT_LC" && "$cur_lc" != "$ROOT_LC/"* ]]; then
+      break
+    fi
+    cur="$parent"
+  done
   if [[ ! -f "$dir_real/pyvenv.cfg" || -L "$dir_real/pyvenv.cfg" ]]; then
     echo "ERROR: Refusing in-repo $label with missing or symlinked pyvenv.cfg: $dir_real" >&2
     exit 1
@@ -109,9 +129,9 @@ _validate_in_repo_venv_dir() {
   fi
 }
 
-# Select Python securely (fail-closed on any untrusted in-repo VIRTUAL_ENV or PATH interpreter):
+# Select Python securely (fail-closed on any untrusted in-repo VIRTUAL_ENV, .venv, or PATH interpreter):
 if [[ "$IN_CI" -eq 1 ]]; then
-  if find "$ROOT_DIR" -maxdepth 1 -iname '.venv' | grep -q .; then
+  if [[ -n "$(find "$ROOT_DIR" -maxdepth 1 -iname '.venv')" ]]; then
     echo "ERROR: In-repo .venv is forbidden in CI environments." >&2
     exit 1
   fi
@@ -129,7 +149,10 @@ elif [[ -n "${VIRTUAL_ENV:-}" ]]; then
     echo "ERROR: VIRTUAL_ENV points to a nonexistent directory: ${VIRTUAL_ENV}" >&2
     exit 1
   fi
-elif [[ -e "$ROOT_DIR/.venv" || -L "$ROOT_DIR/.venv" ]]; then
+elif [[ -L "$ROOT_DIR/.venv" ]]; then
+  echo "ERROR: Refusing symlinked in-repo .venv: $ROOT_DIR/.venv" >&2
+  exit 1
+elif [[ -e "$ROOT_DIR/.venv" ]]; then
   _validate_in_repo_venv_dir "$ROOT_DIR/.venv" ".venv"
   if [[ -x "$ROOT_DIR/.venv/bin/python" ]]; then
     PYTHON="$ROOT_DIR/.venv/bin/python"
@@ -155,20 +178,27 @@ if [[ "$py_bin_lc" == "$ROOT_LC" || "$py_bin_lc" == "$ROOT_LC/"* ]]; then
     echo "ERROR: Refusing Python interpreter inside repository in CI: $PYTHON" >&2
     exit 1
   fi
+  if [[ "$py_bin_lc" == "$ROOT_LC" || "$(basename "$py_bin_real")" != "bin" ]]; then
+    echo "ERROR: Refusing in-repo Python outside a dedicated <venv>/bin/ directory: $PYTHON" >&2
+    exit 1
+  fi
   py_prefix_dir="$(dirname "$py_bin_real")"
   _validate_in_repo_venv_dir "$py_prefix_dir" "selected Python environment"
 fi
 
 echo "Using Python: $PYTHON"
 
-# Reject symlinks or stray top-level .py/.lean files directly under audits/ (case-insensitive)
-if find "$ROOT_DIR/audits" -type l | grep -q .; then
+# Reject symlinks or stray top-level .py/.lean files directly under audits/ (case-insensitive, SIGPIPE-free)
+audits_symlinks="$(find "$ROOT_DIR/audits" -type l)"
+if [[ -n "$audits_symlinks" ]]; then
   echo "ERROR: Symlinks are forbidden anywhere under audits/." >&2
-  find "$ROOT_DIR/audits" -type l >&2
+  printf '%s\n' "$audits_symlinks" >&2
   exit 1
 fi
-if find "$ROOT_DIR/audits" -maxdepth 1 \( -iname '*.py' -o -iname '*.lean' \) | grep -q .; then
+stray_audits="$(find "$ROOT_DIR/audits" -maxdepth 1 \( -iname '*.py' -o -iname '*.lean' \))"
+if [[ -n "$stray_audits" ]]; then
   echo "ERROR: Stray top-level .py or .lean files under audits/ are forbidden (use audits/<suite>/)." >&2
+  printf '%s\n' "$stray_audits" >&2
   exit 1
 fi
 

@@ -247,6 +247,25 @@ def _has_tracked_prefix_icase(repo_resolved: Path, rel_prefix_lc: str) -> bool:
     return False
 
 
+def _has_symlink_component_in_repo(raw_path: Path, repo_resolved: Path) -> bool:
+    """Return True if raw_path or any ancestor component resolving inside repo_resolved is a symlink."""
+    cur = Path(os.path.normpath(str(raw_path)))
+    while True:
+        if cur.is_symlink():
+            return True
+        parent = cur.parent
+        if parent == cur or not parent.exists():
+            break
+        try:
+            parent_resolved = parent.resolve()
+        except OSError:
+            return True
+        if not _is_same_or_under_icase(parent_resolved, repo_resolved):
+            break
+        cur = parent
+    return False
+
+
 def _trusted_interpreter_dirs(repo_resolved: Path) -> list[Path]:
     """
     Return the active Python interpreter's own stdlib / site-packages directories so a
@@ -257,7 +276,8 @@ def _trusted_interpreter_dirs(repo_resolved: Path) -> list[Path]:
       - the repository root and all source/audit/config subtrees (case-insensitively).
     """
     forbidden_subtrees = [(repo_resolved / sub).resolve() for sub in _REPO_SOURCE_SUBTREES]
-    prefix_resolved = Path(sys.prefix).resolve()
+    raw_prefix = Path(sys.prefix)
+    prefix_resolved = raw_prefix.resolve()
     pyvenv_cfg = prefix_resolved / "pyvenv.cfg"
     in_ci = os.environ.get("CI") in {"true", "1"} or os.environ.get("GITHUB_ACTIONS") == "true"
 
@@ -267,6 +287,7 @@ def _trusted_interpreter_dirs(repo_resolved: Path) -> list[Path]:
         not in_ci
         and rel_prefix_lc
         and not any(_is_same_or_under_icase(prefix_resolved, f) for f in forbidden_subtrees)
+        and not _has_symlink_component_in_repo(raw_prefix, repo_resolved)
         and pyvenv_cfg.is_file()
         and not pyvenv_cfg.is_symlink()
         and not _has_tracked_prefix_icase(repo_resolved, rel_prefix_lc)
