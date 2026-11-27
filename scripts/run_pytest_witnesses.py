@@ -50,7 +50,8 @@ FORBIDDEN_PYTEST_FILES = {
     "_pytest.py",
     "pluggy.py",
 }
-FORBIDDEN_PYTEST_DIRS = {"_pytest", "pytest", "pluggy", ".venv"}
+FORBIDDEN_PYTEST_DIRS = {"_pytest", "pytest", "pluggy", ".venv", "__pycache__"}
+FORBIDDEN_COMPILED_SUFFIXES = (".pyc", ".pyo", ".so", ".pyd", ".dylib", ".dll", ".pth")
 
 
 class StrictWitnessRecorder:
@@ -188,17 +189,17 @@ class StrictWitnessRecorder:
 
 
 _REPO_SOURCE_SUBTREES = ("audits", "scripts", "campaigns", "site", "site_src", "protocol", ".github", ".git")
-_FORBIDDEN_TRACKED_SEGMENTS = {".venv", "pyvenv.cfg", "sitecustomize.py", "usercustomize.py"}
+_FORBIDDEN_TRACKED_SEGMENTS = {".venv", "__pycache__", "pyvenv.cfg", "sitecustomize.py", "usercustomize.py"}
 
 
 def _forbidden_tracked_venv_files(repo_resolved: Path) -> list[str]:
-    """Return any git-tracked .venv, pyvenv.cfg, *.pth, or sitecustomize/usercustomize path at any depth/casing."""
+    """Return any git-tracked venv, bytecode/compiled extension, pyvenv.cfg, *.pth, or sitecustomize/usercustomize path at any depth/casing."""
     bad: list[str] = []
     for tracked in _git_tracked_files(repo_resolved):
         parts = [seg.lower() for seg in tracked.split("/") if seg]
         if not parts:
             continue
-        if any(seg in _FORBIDDEN_TRACKED_SEGMENTS for seg in parts) or parts[-1].endswith(".pth"):
+        if any(seg in _FORBIDDEN_TRACKED_SEGMENTS for seg in parts) or parts[-1].endswith(FORBIDDEN_COMPILED_SUFFIXES):
             bad.append(tracked)
     return bad
 
@@ -333,6 +334,10 @@ def _path_in_any_root(path: Path, roots: list[Path]) -> bool:
 
 
 def _run_suite_worker(repo_root: Path, suite_dir: Path, report_path: Path, test_files: list[Path]) -> int:
+    if sys.flags.optimize != 0:
+        raise RuntimeError("Refusing to execute Layer 1 pytest worker under Python optimize mode (-O / PYTHONOPTIMIZE)")
+    if sys.pycache_prefix is not None:
+        raise RuntimeError(f"Refusing to execute Layer 1 pytest worker with PYTHONPYCACHEPREFIX set: {sys.pycache_prefix!r}")
     # Remove any repo-local source/audit directories from sys.path BEFORE importing pytest so a
     # suite-local pytest.py / pluggy.py / sitecustomize.py can NEVER shadow the real test framework,
     # while preserving the active interpreter's own site-packages (including an untracked in-repo `.venv`).
@@ -448,15 +453,45 @@ def _check_for_pytest_plugins_decl(py_path: Path, repo_root: Path) -> str | None
 
 def discover_python_suites(repo_root: Path) -> tuple[list[tuple[Path, list[Path]]], list[str]]:
     audits_dir = repo_root / "audits"
+    scripts_dir = repo_root / "scripts"
     suites: list[tuple[Path, list[Path]]] = []
     errors: list[str] = []
     tracked_venv = _forbidden_tracked_venv_files(repo_root.resolve())
     if tracked_venv:
-        errors.append(f"Forbidden git-tracked virtual environment / pyvenv.cfg / .pth / sitecustomize files: {tracked_venv}")
+        errors.append(
+            f"Forbidden git-tracked virtual environment / bytecode / extension / pyvenv.cfg / .pth / sitecustomize files: {tracked_venv}"
+        )
     if audits_dir.is_symlink():
         return [], errors + ["Forbidden symlink at audits/"]
     if not audits_dir.is_dir():
         return [], errors + ["Missing audits/ directory"]
+
+    # Reject pre-existing bytecode, compiled extensions, symlinks, or site hooks in scripts/ or top-level repo root
+    for top_repo_entry in sorted(repo_root.iterdir()):
+        nm_lc = top_repo_entry.name.lower()
+        if nm_lc == "__pycache__" or nm_lc in {"sitecustomize.py", "usercustomize.py", "pyvenv.cfg"} or nm_lc.endswith(FORBIDDEN_COMPILED_SUFFIXES):
+            errors.append(
+                f"Forbidden top-level bytecode/extension/hook artifact in repo root: {top_repo_entry.name}"
+            )
+    if scripts_dir.is_symlink():
+        errors.append("Forbidden symlink at scripts/")
+    elif scripts_dir.is_dir():
+        for dirpath, dirnames, filenames in os.walk(scripts_dir, followlinks=False):
+            dp = Path(dirpath)
+            for d in sorted(dirnames):
+                full_d = dp / d
+                if full_d.is_symlink():
+                    errors.append(f"Forbidden symlink directory under scripts/: {full_d.relative_to(repo_root).as_posix()}")
+                if d.lower() in FORBIDDEN_PYTEST_DIRS:
+                    errors.append(f"Forbidden bytecode/venv/shadow directory under scripts/: {full_d.relative_to(repo_root).as_posix()}")
+            dirnames[:] = [d for d in sorted(dirnames) if d.lower() not in FORBIDDEN_PYTEST_DIRS and not (dp / d).is_symlink()]
+            for fn in sorted(filenames):
+                full_f = dp / fn
+                if full_f.is_symlink():
+                    errors.append(f"Forbidden symlink file under scripts/: {full_f.relative_to(repo_root).as_posix()}")
+                fn_lc = fn.lower()
+                if fn_lc in {"sitecustomize.py", "usercustomize.py", "pyvenv.cfg"} or fn_lc.endswith(FORBIDDEN_COMPILED_SUFFIXES):
+                    errors.append(f"Forbidden bytecode/extension/hook file under scripts/: {full_f.relative_to(repo_root).as_posix()}")
 
     for top_entry in sorted(audits_dir.iterdir()):
         if top_entry.is_file() and top_entry.suffix.lower() == ".py":
@@ -467,22 +502,44 @@ def discover_python_suites(repo_root: Path) -> tuple[list[tuple[Path, list[Path]
 
     for dirpath, dirnames, filenames in os.walk(audits_dir, followlinks=False):
         dp = Path(dirpath)
+        next_dirs: list[str] = []
         for d in sorted(dirnames):
             full_d = dp / d
             if full_d.is_symlink():
                 errors.append(f"Forbidden symlink directory under audits/: {full_d.relative_to(repo_root).as_posix()}")
-            if d.lower() in FORBIDDEN_PYTEST_DIRS:
+                continue
+            d_lc = d.lower()
+            if d_lc in FORBIDDEN_PYTEST_DIRS:
                 rel_d = full_d.relative_to(repo_root).as_posix()
-                errors.append(f"Forbidden pytest/pluggy/venv directory under audits/: {rel_d}")
-        dirnames[:] = [d for d in sorted(dirnames) if d not in {".lake", "__pycache__"} and not (dp / d).is_symlink()]
+                errors.append(f"Forbidden pytest/pluggy/venv/bytecode directory under audits/: {rel_d}")
+                continue
+            if d_lc == ".lake":
+                if d != ".lake" or not (dp / "lakefile.toml").is_file():
+                    errors.append(f"Forbidden .lake directory outside a Lean package: {full_d.relative_to(repo_root).as_posix()}")
+                    continue
+                for sub_root, sub_dirs, sub_files in os.walk(full_d, followlinks=False):
+                    sr = Path(sub_root)
+                    for sd in sorted(sub_dirs):
+                        if sd.lower() in FORBIDDEN_PYTEST_DIRS:
+                            errors.append(f"Forbidden directory inside .lake/: {(sr / sd).relative_to(repo_root).as_posix()}")
+                    for sf in sorted(sub_files):
+                        sf_lc = sf.lower()
+                        if sf_lc.endswith(".py") or sf_lc.endswith(FORBIDDEN_COMPILED_SUFFIXES):
+                            errors.append(f"Forbidden Python/bytecode/extension file inside .lake/: {(sr / sf).relative_to(repo_root).as_posix()}")
+                continue
+            next_dirs.append(d)
+        dirnames[:] = next_dirs
         for fn in sorted(filenames):
             full_f = dp / fn
             if full_f.is_symlink():
                 errors.append(f"Forbidden symlink file under audits/: {full_f.relative_to(repo_root).as_posix()}")
             fn_lc = fn.lower()
-            if fn_lc in FORBIDDEN_PYTEST_FILES or fn_lc.endswith(".pth"):
+            if fn_lc.endswith(".py") and not fn.endswith(".py"):
                 rel = full_f.relative_to(repo_root).as_posix()
-                errors.append(f"Forbidden pytest hook/config/shadowing/.pth file under audits/: {rel}")
+                errors.append(f"Forbidden non-lowercase .py extension under audits/ (must end with lowercase .py): {rel}")
+            if fn_lc in FORBIDDEN_PYTEST_FILES or fn_lc.endswith(FORBIDDEN_COMPILED_SUFFIXES):
+                rel = full_f.relative_to(repo_root).as_posix()
+                errors.append(f"Forbidden pytest hook/config/shadowing/bytecode/extension file under audits/: {rel}")
 
     for sub in sorted(audits_dir.iterdir()):
         if not sub.is_dir():
@@ -490,8 +547,12 @@ def discover_python_suites(repo_root: Path) -> tuple[list[tuple[Path, list[Path]
         py_files: list[Path] = []
         test_files: list[Path] = []
         for dirpath, dirnames, filenames in os.walk(sub, followlinks=False):
-            dirnames[:] = [d for d in sorted(dirnames) if d not in {".lake", "__pycache__"}]
             dp = Path(dirpath)
+            dirnames[:] = [
+                d
+                for d in sorted(dirnames)
+                if d.lower() not in FORBIDDEN_PYTEST_DIRS and d.lower() != ".lake" and not (dp / d).is_symlink()
+            ]
             for fn in sorted(filenames):
                 if fn.endswith(".py"):
                     fp = dp / fn
@@ -512,6 +573,9 @@ def discover_python_suites(repo_root: Path) -> tuple[list[tuple[Path, list[Path]
 
 
 def main(argv: list[str] | None = None) -> int:
+    if sys.flags.optimize != 0:
+        print("ERROR: Refusing to run Layer 1 pytest witness gate under Python optimize mode (-O / PYTHONOPTIMIZE).", file=sys.stderr)
+        return 1
     args = sys.argv[1:] if argv is None else argv
     if len(args) >= 5 and args[0] == "--suite-worker":
         repo_root = Path(args[1]).resolve()
@@ -543,6 +607,11 @@ def main(argv: list[str] | None = None) -> int:
                 "PYTHONHOME",
                 "PYTHONPLATLIBDIR",
                 "PYTHONINSPECT",
+                "PYTHONPYCACHEPREFIX",
+                "PYTHONOPTIMIZE",
+                "PYTHONBREAKPOINT",
+                "PYTHON_FROZEN_MODULES",
+                "PYTHONPROFILEIMPORTTIME",
                 "PYTEST_ADDOPTS",
                 "PYTEST_PLUGINS",
             ):

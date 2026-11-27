@@ -773,7 +773,7 @@ def build() -> None:
     graveyard_data = json.loads(graves_src.read_text(encoding="utf-8"))
     join_txt = join_src.read_text(encoding="utf-8")
 
-    version = str(claims_data.get("version", "0.5.11"))
+    version = str(claims_data.get("version", "0.5.12"))
     release_tag = f"v{version}"
     siphon_cutoff = str(claims_data.get("siphon_cutoff_utc", claims_data.get("updated_utc", "2026-11-27")))
     repo_url = safe_https(claims_data["repo_url"])

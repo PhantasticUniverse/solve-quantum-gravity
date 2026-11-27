@@ -5,24 +5,38 @@ from __future__ import annotations
 
 import ast
 import datetime
-import importlib.util
 import json
+import os
 import re
 import sys
+import types
 from collections import deque
 from pathlib import Path
 from urllib.parse import urlparse
 
-try:
-    from check_lean_policy import strip_lean_comments
-except ModuleNotFoundError:
-    _clp_path = Path(__file__).resolve().parent / "check_lean_policy.py"
-    _clp_spec = importlib.util.spec_from_file_location("check_lean_policy", _clp_path)
-    if _clp_spec is None or _clp_spec.loader is None:
-        raise
-    _clp_mod = importlib.util.module_from_spec(_clp_spec)
-    _clp_spec.loader.exec_module(_clp_mod)
-    strip_lean_comments = _clp_mod.strip_lean_comments
+
+def _load_strip_lean_comments():
+    """Load `strip_lean_comments` directly from source text (never .pyc) and reject bytecode under scripts/."""
+    scripts_dir = Path(__file__).resolve().parent
+    bad_exts = (".pyc", ".pyo", ".so", ".pyd", ".dylib", ".dll", ".pth")
+    for dirpath, dirnames, filenames in os.walk(scripts_dir, followlinks=False):
+        dp = Path(dirpath)
+        for d in sorted(dirnames):
+            if d.lower() == "__pycache__" or (dp / d).is_symlink():
+                raise RuntimeError(f"Forbidden bytecode or symlink directory under scripts/: {(dp / d).relative_to(scripts_dir.parent)}")
+        for fn in sorted(filenames):
+            if fn.lower().endswith(bad_exts) or (dp / fn).is_symlink():
+                raise RuntimeError(f"Forbidden bytecode/extension or symlink file under scripts/: {(dp / fn).relative_to(scripts_dir.parent)}")
+    clp_path = scripts_dir / "check_lean_policy.py"
+    if not clp_path.is_file() or clp_path.is_symlink():
+        raise RuntimeError(f"Missing or symlinked check_lean_policy.py: {clp_path}")
+    mod = types.ModuleType("check_lean_policy")
+    mod.__file__ = str(clp_path)
+    exec(compile(clp_path.read_text(encoding="utf-8"), str(clp_path), "exec"), mod.__dict__)
+    return mod.strip_lean_comments
+
+
+strip_lean_comments = _load_strip_lean_comments()
 
 VALID_STATUSES = {
     "verified_within_scope",

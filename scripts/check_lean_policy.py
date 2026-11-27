@@ -274,6 +274,13 @@ TRACKED_BUILD_SUFFIXES = (
     ".hash",
     ".ir",
     ".ir.sig",
+    ".pyc",
+    ".pyo",
+    ".so",
+    ".pyd",
+    ".dylib",
+    ".dll",
+    ".pth",
 )
 
 BANNED_PATTERNS = [
@@ -930,8 +937,8 @@ def check_audits_tree_hygiene(repo_root: Path, audits_dir: Path) -> str | None:
         for rel in (entry for entry in raw_tracked.split("\0") if entry):
             parts_lc = [seg.lower() for seg in rel.split("/") if seg]
             rel_lc = rel.lower()
-            if ".lake" in parts_lc or rel_lc.endswith(TRACKED_BUILD_SUFFIXES):
-                return f"Forbidden tracked Lean build artifact in git: {rel}"
+            if ".lake" in parts_lc or "__pycache__" in parts_lc or rel_lc.endswith(TRACKED_BUILD_SUFFIXES):
+                return f"Forbidden tracked Lean/Python build artifact in git: {rel}"
     return None
 
 
