@@ -24,6 +24,8 @@ Security & integrity invariants:
 from __future__ import annotations
 
 import ast
+import ctypes
+import hashlib
 import inspect
 import json
 import os
@@ -256,32 +258,44 @@ def _has_tracked_prefix_icase(repo_resolved: Path, rel_prefix_lc: str) -> bool:
     return False
 
 
-def _has_symlink_component_in_repo(
+def _walk_posix_path(
     raw_path: Path,
     repo_resolved: Path,
     *,
     allowed_venv_root: Path | None = None,
-) -> bool:
+) -> tuple[Path, bool, bool]:
     """
     Walk `raw_path` using physical POSIX namei() semantics (never collapsing `symlink/..`
-    lexically) and return True if ANY symlink component resides strictly inside `repo_resolved`
-    (its physical parent is at or under `repo_resolved`), while allowing symlinks strictly
-    outside the repository (including `/tmp` or a symlinked repository root) and standard
-    Linux venv `<venv>/lib64 -> lib` self-links.
+    lexically) and return `(final_phys, touched_repo, has_bad_repo_symlink)`:
+      - `has_bad_repo_symlink` is True if ANY symlink component resides strictly inside
+        `repo_resolved` (its physical parent is at or under `repo_resolved`), while allowing
+        symlinks strictly outside the repository (including `/tmp` or a symlinked repository
+        root), standard Linux `<venv>/lib64 -> lib`, and Debian/Ubuntu
+        `<venv>/local/{lib,bin,include} -> ../{lib,bin,include}` self-links inside a
+        validated `allowed_venv_root`.
+      - `touched_repo` is True if any intermediate physical directory lay strictly inside
+        `repo_resolved` or the final physical path is at or under `repo_resolved`.
     """
     raw_str = str(raw_path)
+    touched_repo = False
     if os.path.isabs(raw_str):
         cur_phys = Path("/")
         queue = [seg for seg in raw_str.split("/") if seg and seg != "."]
     else:
         cwd_env = os.environ.get("PWD")
-        if cwd_env and os.path.isabs(cwd_env) and _has_symlink_component_in_repo(Path(cwd_env), repo_resolved):
-            return True
+        if cwd_env and os.path.isabs(cwd_env):
+            _, _, cwd_bad = _walk_posix_path(
+                Path(cwd_env), repo_resolved, allowed_venv_root=allowed_venv_root
+            )
+            if cwd_bad:
+                return Path(cwd_env), True, True
         cur_phys = Path.cwd().resolve()
         queue = [seg for seg in raw_str.split("/") if seg and seg != "."]
 
     hops = 0
     while queue:
+        if _rel_icase(cur_phys, repo_resolved):
+            touched_repo = True
         seg = queue.pop(0)
         if not seg or seg == ".":
             continue
@@ -294,19 +308,30 @@ def _has_symlink_component_in_repo(
                 try:
                     t_lib64 = os.readlink(nxt)
                 except OSError:
-                    return True
+                    return nxt, True, True
                 if t_lib64 not in {"lib", "./lib"}:
-                    return True
+                    return nxt, True, True
+            elif (
+                allowed_venv_root is not None
+                and _rel_icase(cur_phys, allowed_venv_root) == "local"
+                and seg in {"lib", "bin", "include"}
+            ):
+                try:
+                    t_local = os.readlink(nxt)
+                except OSError:
+                    return nxt, True, True
+                if t_local != f"../{seg}":
+                    return nxt, True, True
             else:
-                return True
+                return nxt, True, True
         if nxt.is_symlink():
             hops += 1
             if hops > 40:
-                return True
+                return nxt, touched_repo, True
             try:
                 target = os.readlink(nxt)
             except OSError:
-                return True
+                return nxt, touched_repo, True
             t_segs = [s for s in target.split("/") if s and s != "."]
             if os.path.isabs(target):
                 cur_phys = Path("/")
@@ -315,10 +340,282 @@ def _has_symlink_component_in_repo(
                 queue = t_segs + queue
             continue
         cur_phys = nxt
-    return False
+
+    if _is_same_or_under_icase(cur_phys, repo_resolved):
+        touched_repo = True
+    return cur_phys, touched_repo, False
 
 
-def _trusted_interpreter_dirs(repo_resolved: Path) -> list[Path]:
+def _has_symlink_component_in_repo(
+    raw_path: Path,
+    repo_resolved: Path,
+    *,
+    allowed_venv_root: Path | None = None,
+) -> bool:
+    """Return True if `raw_path` traverses any forbidden symlink component inside `repo_resolved`."""
+    return _walk_posix_path(raw_path, repo_resolved, allowed_venv_root=allowed_venv_root)[2]
+
+
+def _is_in_ci() -> bool:
+    return os.environ.get("CI") in {"true", "1"} or os.environ.get("GITHUB_ACTIONS") == "true"
+
+
+def _check_venv_lib_tree(venv_root: Path) -> None:
+    """Mirror run_all_audits.sh symlink guards for `<venv>/{lib,lib64,local}`."""
+    lib_dir = venv_root / "lib"
+    if lib_dir.is_symlink():
+        raise RuntimeError(f"Refusing in-repo virtual environment with symlinked lib/: {lib_dir}")
+    if lib_dir.is_dir():
+        for child in sorted(lib_dir.iterdir()):
+            if child.is_symlink():
+                raise RuntimeError(f"Refusing in-repo virtual environment with symlinked lib component: {child}")
+            if child.is_dir():
+                for grand in sorted(child.iterdir()):
+                    if grand.is_symlink():
+                        raise RuntimeError(
+                            f"Refusing in-repo virtual environment with symlinked site-packages component: {grand}"
+                        )
+
+    lib64_dir = venv_root / "lib64"
+    if lib64_dir.is_symlink():
+        try:
+            t_lib64 = os.readlink(lib64_dir)
+        except OSError as exc:
+            raise RuntimeError(f"Failed to readlink {lib64_dir}: {exc}") from exc
+        if t_lib64 not in {"lib", "./lib"}:
+            raise RuntimeError(
+                f"Refusing in-repo virtual environment with untrusted lib64 symlink: {lib64_dir} -> {t_lib64}"
+            )
+    elif lib64_dir.is_dir():
+        for child in sorted(lib64_dir.iterdir()):
+            if child.is_symlink():
+                raise RuntimeError(f"Refusing in-repo virtual environment with symlinked lib64 component: {child}")
+            if child.is_dir():
+                for grand in sorted(child.iterdir()):
+                    if grand.is_symlink():
+                        raise RuntimeError(
+                            f"Refusing in-repo virtual environment with symlinked lib64 site-packages component: {grand}"
+                        )
+
+    local_dir = venv_root / "local"
+    if local_dir.is_symlink():
+        raise RuntimeError(f"Refusing in-repo virtual environment with symlinked local/: {local_dir}")
+    if local_dir.is_dir():
+        for depth1 in sorted(local_dir.iterdir()):
+            if depth1.is_symlink():
+                try:
+                    t_local = os.readlink(depth1)
+                except OSError as exc:
+                    raise RuntimeError(f"Failed to readlink {depth1}: {exc}") from exc
+                if depth1.name in {"lib", "bin", "include"} and t_local == f"../{depth1.name}":
+                    continue
+                raise RuntimeError(
+                    f"Refusing in-repo virtual environment with untrusted local/ symlink: {depth1} -> {t_local}"
+                )
+            if depth1.is_dir():
+                for depth2 in sorted(depth1.iterdir()):
+                    if depth2.is_symlink():
+                        raise RuntimeError(
+                            f"Refusing in-repo virtual environment with symlink inside local/: {depth2}"
+                        )
+                    if depth2.is_dir():
+                        for depth3 in sorted(depth2.iterdir()):
+                            if depth3.is_symlink():
+                                raise RuntimeError(
+                                    f"Refusing in-repo virtual environment with symlink inside local/: {depth3}"
+                                )
+
+
+def _resolve_and_validate_in_repo_venv(repo_resolved: Path) -> Path | None:
+    """
+    Validate `sys.prefix`, `sys.exec_prefix`, `sys.base_prefix`, and `sys.base_exec_prefix`
+    and fail closed on any CI in-repo environment, symlink traversal, tracked venv, or
+    untrusted in-repo prefix. Returns the validated in-repo venv root (local only) or None.
+    """
+    in_ci = _is_in_ci()
+    forbidden_subtrees = [(repo_resolved / sub).resolve() for sub in _REPO_SOURCE_SUBTREES]
+
+    # Base prefixes must never live inside or traverse through the repository.
+    for label, raw_base in (
+        ("sys.base_prefix", getattr(sys, "base_prefix", "")),
+        ("sys.base_exec_prefix", getattr(sys, "base_exec_prefix", "")),
+    ):
+        if not raw_base:
+            continue
+        base_phys, base_touched, base_bad_sym = _walk_posix_path(Path(raw_base), repo_resolved)
+        if base_bad_sym or base_touched or _is_same_or_under_icase(base_phys, repo_resolved):
+            raise RuntimeError(f"Refusing Python interpreter with in-repo {label}: {raw_base}")
+
+    validated_venv: Path | None = None
+    for label, raw_val in (("sys.prefix", sys.prefix), ("sys.exec_prefix", sys.exec_prefix)):
+        if not raw_val:
+            raise RuntimeError(f"Empty {label} in Layer 1 pytest runner")
+        pref_phys, touched, bad_sym = _walk_posix_path(Path(raw_val), repo_resolved)
+        if bad_sym:
+            raise RuntimeError(f"Refusing {label} containing an in-repo symlink component: {raw_val}")
+        if not _is_same_or_under_icase(pref_phys, repo_resolved):
+            if touched:
+                raise RuntimeError(f"Refusing {label} traversing through repository: {raw_val}")
+            continue
+        if in_ci:
+            raise RuntimeError(f"Refusing in-repo Python virtual environment in CI ({label}): {pref_phys}")
+        rel_prefix_lc = _rel_icase(pref_phys, repo_resolved)
+        if not rel_prefix_lc:
+            raise RuntimeError(f"Refusing {label} equal to repository root: {pref_phys}")
+        if any(_is_same_or_under_icase(pref_phys, f) for f in forbidden_subtrees):
+            raise RuntimeError(f"Refusing {label} inside forbidden repository subtree: {pref_phys}")
+        pyvenv_cfg = pref_phys / "pyvenv.cfg"
+        if not pyvenv_cfg.is_file() or pyvenv_cfg.is_symlink():
+            raise RuntimeError(f"Refusing in-repo {label} with missing or symlinked pyvenv.cfg: {pref_phys}")
+        bin_dir = pref_phys / "bin"
+        if bin_dir.is_symlink() or not bin_dir.is_dir():
+            raise RuntimeError(f"Refusing in-repo {label} with missing or symlinked bin/ directory: {pref_phys}")
+        if _has_tracked_prefix_icase(repo_resolved, rel_prefix_lc):
+            raise RuntimeError(f"Refusing git-tracked in-repo virtual environment ({label}): {rel_prefix_lc}")
+        _check_venv_lib_tree(pref_phys)
+        if validated_venv is not None and _rel_icase(pref_phys, validated_venv) != "":
+            raise RuntimeError(f"Refusing mismatched in-repo sys.prefix ({validated_venv}) vs {label} ({pref_phys})")
+        validated_venv = pref_phys
+    return validated_venv
+
+
+def _get_os_self_executable() -> Path | None:
+    """Return the kernel-verified real path of the currently executing process binary."""
+    if sys.platform.startswith("linux"):
+        proc_exe = Path("/proc/self/exe")
+        if proc_exe.exists():
+            return proc_exe.resolve()
+        return None
+    if sys.platform == "darwin":
+        libc = ctypes.CDLL(None)
+        fn = libc._NSGetExecutablePath
+        fn.argtypes = [ctypes.c_char_p, ctypes.POINTER(ctypes.c_uint32)]
+        fn.restype = ctypes.c_int
+        size = ctypes.c_uint32(4096)
+        buf = ctypes.create_string_buffer(size.value)
+        rc = fn(buf, ctypes.byref(size))
+        if rc != 0:
+            buf = ctypes.create_string_buffer(size.value + 1)
+            rc = fn(buf, ctypes.byref(size))
+            if rc != 0:
+                return None
+        raw = os.fsdecode(buf.value)
+        return Path(raw).resolve() if raw else None
+    return None
+
+
+def _verify_real_process_executable(final_exe: Path, prefix_resolved: Path) -> None:
+    """Verify `final_exe` is a real binary matching the running Python process (blocking forged `sys.executable`)."""
+    if not final_exe.is_file() or not os.access(final_exe, os.X_OK):
+        raise RuntimeError(f"Refusing missing or non-executable sys.executable target: {final_exe}")
+    try:
+        with final_exe.open("rb") as fh:
+            head = fh.read(2)
+    except OSError as exc:
+        raise RuntimeError(f"Failed to inspect sys.executable target {final_exe}: {exc}") from exc
+    if head == b"#!":
+        raise RuntimeError(f"Refusing script-backed sys.executable target: {final_exe}")
+
+    real_self = _get_os_self_executable()
+    if real_self is None:
+        if sys.platform == "darwin" or sys.platform.startswith("linux"):
+            raise RuntimeError("Failed to determine OS-verified executable path for current Python process")
+        return
+
+    try:
+        if os.path.samefile(final_exe, real_self):
+            return
+    except OSError as exc:
+        raise RuntimeError(f"Failed to compare sys.executable ({final_exe}) with running process ({real_self}): {exc}") from exc
+
+    # macOS Framework Python launchers (`<...>.framework/Versions/X.Y/bin/python*` or venv `--copies`
+    # copies thereof) re-exec `<...>.framework/Versions/X.Y/Resources/Python.app/Contents/MacOS/Python`.
+    if sys.platform == "darwin":
+        parts = real_self.parts
+        if (
+            len(parts) >= 8
+            and parts[-5:] == ("Resources", "Python.app", "Contents", "MacOS", "Python")
+            and real_self.parents[5].name == "Versions"
+            and real_self.parents[6].name.endswith(".framework")
+        ):
+            fw_bin = real_self.parents[4] / "bin"
+            if fw_bin.is_dir():
+                try:
+                    if final_exe.name.startswith("python") and os.path.samefile(final_exe.parent, fw_bin):
+                        return
+                except OSError:
+                    pass
+                pyvenv_cfg = prefix_resolved / "pyvenv.cfg"
+                pref_bin = prefix_resolved / "bin"
+                if (
+                    pyvenv_cfg.is_file()
+                    and not pyvenv_cfg.is_symlink()
+                    and pref_bin.is_dir()
+                    and os.path.samefile(final_exe.parent, pref_bin)
+                ):
+                    final_sha = hashlib.sha256(final_exe.read_bytes()).hexdigest()
+                    for cand in sorted(fw_bin.iterdir()):
+                        if (
+                            not cand.name.startswith("python")
+                            or cand.is_symlink()
+                            or not cand.is_file()
+                            or not os.access(cand, os.X_OK)
+                        ):
+                            continue
+                        if hashlib.sha256(cand.read_bytes()).hexdigest() == final_sha:
+                            return
+
+    raise RuntimeError(
+        f"Refusing forged sys.executable ({sys.executable!r} -> {final_exe}) "
+        f"that does not match running Python binary ({real_self})"
+    )
+
+
+def _validate_interpreter_executable(repo_resolved: Path, allowed_venv_root: Path | None) -> None:
+    """
+    Validate `sys.executable` hop-by-hop using POSIX namei() semantics (mirroring
+    `run_all_audits.sh`) and verify the resolved binary matches the running Python process.
+    """
+    raw_exe = sys.executable
+    if not raw_exe:
+        raise RuntimeError("Empty sys.executable in Layer 1 pytest runner")
+    in_ci = _is_in_ci()
+    allowed_bin = (allowed_venv_root / "bin").resolve() if allowed_venv_root is not None else None
+
+    cur_exe = Path(raw_exe)
+    final_exe: Path | None = None
+    for _ in range(40):
+        cur_dir_phys, touched_repo, bad_sym = _walk_posix_path(
+            cur_exe.parent, repo_resolved, allowed_venv_root=allowed_venv_root
+        )
+        if bad_sym:
+            raise RuntimeError(f"Refusing sys.executable traversing an in-repo symlink: {raw_exe} (hop: {cur_exe})")
+        if touched_repo or _is_same_or_under_icase(cur_dir_phys, repo_resolved):
+            if in_ci:
+                raise RuntimeError(f"Refusing in-repo Python executable in CI: {raw_exe} (hop: {cur_exe})")
+            if allowed_bin is None or _rel_icase(cur_dir_phys, allowed_bin) != "":
+                raise RuntimeError(
+                    f"Refusing Python executable outside validated <venv>/bin/: {raw_exe} (hop: {cur_exe})"
+                )
+        cur_norm = cur_dir_phys / cur_exe.name
+        if not cur_norm.is_symlink():
+            final_exe = cur_norm
+            break
+        try:
+            link_target = os.readlink(cur_norm)
+        except OSError as exc:
+            raise RuntimeError(f"Failed to readlink sys.executable hop {cur_norm}: {exc}") from exc
+        if not link_target:
+            raise RuntimeError(f"Empty symlink target for sys.executable hop {cur_norm}")
+        cur_exe = Path(link_target) if os.path.isabs(link_target) else (cur_dir_phys / link_target)
+
+    if final_exe is None:
+        raise RuntimeError(f"Refusing sys.executable with symlink loop (>40 hops): {raw_exe}")
+
+    _verify_real_process_executable(final_exe, Path(sys.prefix).resolve())
+
+
+def _trusted_interpreter_dirs(repo_resolved: Path, allowed_venv_root: Path | None = None) -> list[Path]:
     """
     Return the active Python interpreter's own stdlib / site-packages directories so a
     genuine untracked repo-local virtual environment (such as `.venv` created locally by
@@ -328,23 +625,10 @@ def _trusted_interpreter_dirs(repo_resolved: Path) -> list[Path]:
       - the repository root and all source/audit/config subtrees (case-insensitively).
     """
     forbidden_subtrees = [(repo_resolved / sub).resolve() for sub in _REPO_SOURCE_SUBTREES]
-    raw_prefix = Path(sys.prefix)
-    prefix_resolved = raw_prefix.resolve()
-    pyvenv_cfg = prefix_resolved / "pyvenv.cfg"
-    in_ci = os.environ.get("CI") in {"true", "1"} or os.environ.get("GITHUB_ACTIONS") == "true"
-
-    in_repo_venv = False
-    rel_prefix_lc = _rel_icase(prefix_resolved, repo_resolved)
-    if (
-        not in_ci
-        and rel_prefix_lc
-        and not any(_is_same_or_under_icase(prefix_resolved, f) for f in forbidden_subtrees)
-        and not _has_symlink_component_in_repo(raw_prefix, repo_resolved)
-        and pyvenv_cfg.is_file()
-        and not pyvenv_cfg.is_symlink()
-        and not _has_tracked_prefix_icase(repo_resolved, rel_prefix_lc)
-    ):
-        in_repo_venv = True
+    if allowed_venv_root is None:
+        allowed_venv_root = _resolve_and_validate_in_repo_venv(repo_resolved)
+    in_repo_venv = allowed_venv_root is not None
+    prefix_resolved = allowed_venv_root if in_repo_venv else Path(sys.prefix).resolve()
 
     candidates: list[str] = []
     sc_paths = sysconfig.get_paths()
@@ -359,13 +643,12 @@ def _trusted_interpreter_dirs(repo_resolved: Path) -> list[Path]:
         if isinstance(usp, str):
             candidates.append(usp)
 
-    venv_root_opt = prefix_resolved if in_repo_venv else None
     trusted: list[Path] = []
     seen: set[Path] = set()
     for raw in candidates:
         if not raw:
             continue
-        if _has_symlink_component_in_repo(Path(raw), repo_resolved, allowed_venv_root=venv_root_opt):
+        if _has_symlink_component_in_repo(Path(raw), repo_resolved, allowed_venv_root=allowed_venv_root):
             raise RuntimeError(f"Refusing interpreter path containing an in-repo symlink component: {raw}")
         try:
             p = Path(raw).resolve()
@@ -387,28 +670,37 @@ def _path_in_any_root(path: Path, roots: list[Path]) -> bool:
     return any(_is_same_or_under_icase(path, root) for root in roots)
 
 
-def _validate_sys_path_no_repo_symlinks(repo_resolved: Path) -> None:
+def _validate_sys_path_no_repo_symlinks(repo_resolved: Path, allowed_venv_root: Path | None) -> None:
     """Fail closed if any active sys.path entry traverses a symlink component residing inside the repo."""
-    prefix_resolved = Path(sys.prefix).resolve()
-    venv_root_opt = prefix_resolved if _rel_icase(prefix_resolved, repo_resolved) else None
     for entry in sys.path:
         if not entry:
             continue
-        if _has_symlink_component_in_repo(Path(entry), repo_resolved, allowed_venv_root=venv_root_opt):
+        if _has_symlink_component_in_repo(Path(entry), repo_resolved, allowed_venv_root=allowed_venv_root):
             raise RuntimeError(f"Refusing sys.path entry containing an in-repo symlink component: {entry}")
 
 
-def _run_suite_worker(repo_root: Path, suite_dir: Path, report_path: Path, test_files: list[Path]) -> int:
+def _validate_runtime_environment(repo_resolved: Path) -> tuple[Path | None, list[Path]]:
+    """Fail-closed startup checks shared by both main() and isolated --suite-worker subprocesses."""
     if sys.flags.optimize != 0:
-        raise RuntimeError("Refusing to execute Layer 1 pytest worker under Python optimize mode (-O / PYTHONOPTIMIZE)")
+        raise RuntimeError("Refusing to execute Layer 1 pytest witness gate under Python optimize mode (-O / PYTHONOPTIMIZE)")
     if sys.pycache_prefix is not None:
-        raise RuntimeError(f"Refusing to execute Layer 1 pytest worker with PYTHONPYCACHEPREFIX set: {sys.pycache_prefix!r}")
+        raise RuntimeError(f"Refusing to execute Layer 1 pytest witness gate with PYTHONPYCACHEPREFIX set: {sys.pycache_prefix!r}")
+    for env_var in ("PYTHONEXECUTABLE", "__PYVENV_LAUNCHER__"):
+        if os.environ.get(env_var):
+            raise RuntimeError(f"Refusing to execute Layer 1 pytest witness gate with {env_var} set: {os.environ.get(env_var)!r}")
+    allowed_venv_root = _resolve_and_validate_in_repo_venv(repo_resolved)
+    _validate_interpreter_executable(repo_resolved, allowed_venv_root)
+    _validate_sys_path_no_repo_symlinks(repo_resolved, allowed_venv_root)
+    trusted_dirs = _trusted_interpreter_dirs(repo_resolved, allowed_venv_root=allowed_venv_root)
+    return allowed_venv_root, trusted_dirs
+
+
+def _run_suite_worker(repo_root: Path, suite_dir: Path, report_path: Path, test_files: list[Path]) -> int:
     # Remove any repo-local source/audit directories from sys.path BEFORE importing pytest so a
     # suite-local pytest.py / pluggy.py / sitecustomize.py can NEVER shadow the real test framework,
     # while preserving the active interpreter's own site-packages (including an untracked in-repo `.venv`).
     repo_resolved = repo_root.resolve()
-    _validate_sys_path_no_repo_symlinks(repo_resolved)
-    trusted_dirs = _trusted_interpreter_dirs(repo_resolved)
+    _, trusted_dirs = _validate_runtime_environment(repo_resolved)
     forbidden_subtrees = [(repo_resolved / sub).resolve() for sub in _REPO_SOURCE_SUBTREES]
 
     filtered_path: list[str] = []
@@ -649,6 +941,19 @@ def main(argv: list[str] | None = None) -> int:
     if sys.flags.optimize != 0:
         print("ERROR: Refusing to run Layer 1 pytest witness gate under Python optimize mode (-O / PYTHONOPTIMIZE).", file=sys.stderr)
         return 1
+    if sys.pycache_prefix is not None:
+        print(
+            f"ERROR: Refusing to run Layer 1 pytest witness gate with PYTHONPYCACHEPREFIX set ({sys.pycache_prefix!r}).",
+            file=sys.stderr,
+        )
+        return 1
+    for env_var in ("PYTHONEXECUTABLE", "__PYVENV_LAUNCHER__"):
+        if os.environ.get(env_var):
+            print(
+                f"ERROR: Refusing to run Layer 1 pytest witness gate with {env_var} set ({os.environ.get(env_var)!r}).",
+                file=sys.stderr,
+            )
+            return 1
     args = sys.argv[1:] if argv is None else argv
     if len(args) >= 5 and args[0] == "--suite-worker":
         repo_root = Path(args[1]).resolve()
@@ -660,8 +965,7 @@ def main(argv: list[str] | None = None) -> int:
     repo_root = Path(__file__).resolve().parent.parent
     try:
         repo_resolved = repo_root.resolve()
-        _validate_sys_path_no_repo_symlinks(repo_resolved)
-        _trusted_interpreter_dirs(repo_resolved)
+        _validate_runtime_environment(repo_resolved)
     except RuntimeError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
