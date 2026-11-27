@@ -27,8 +27,10 @@ import ast
 import inspect
 import json
 import os
+import site
 import subprocess
 import sys
+import sysconfig
 import tempfile
 from pathlib import Path
 
@@ -102,7 +104,7 @@ class StrictWitnessRecorder:
         except OSError:
             self.forbidden_plugins.append(f"unresolvable plugin {label}")
             return
-        if p.is_relative_to(self.repo_root) or not any(p.is_relative_to(root) for root in self.allowed_plugin_roots):
+        if not any(p.is_relative_to(root) for root in self.allowed_plugin_roots):
             display = p.relative_to(self.repo_root).as_posix() if p.is_relative_to(self.repo_root) else str(p)
             self.forbidden_plugins.append(f"{label} ({display})")
 
@@ -184,14 +186,84 @@ class StrictWitnessRecorder:
                 self.failed.append(report.nodeid)
 
 
+_REPO_SOURCE_SUBTREES = ("audits", "scripts", "campaigns", "site", "site_src", "protocol")
+
+
+def _trusted_interpreter_dirs(repo_resolved: Path) -> list[Path]:
+    """
+    Return the active Python interpreter's own stdlib / site-packages directories so a
+    repo-local virtual environment (such as `.venv` created by README / join.txt) works
+    cleanly while strictly excluding the repository root and all source/audit subtrees
+    from shadowing installed frameworks.
+    """
+    forbidden_subtrees = [(repo_resolved / sub).resolve() for sub in _REPO_SOURCE_SUBTREES]
+    prefix_resolved = Path(sys.prefix).resolve()
+    in_repo_venv = (
+        prefix_resolved != repo_resolved
+        and prefix_resolved.is_relative_to(repo_resolved)
+        and not any(prefix_resolved.is_relative_to(f) for f in forbidden_subtrees)
+        and (prefix_resolved / "pyvenv.cfg").is_file()
+    )
+
+    candidates: list[str] = []
+    sc_paths = sysconfig.get_paths()
+    for key in ("stdlib", "platstdlib", "purelib", "platlib"):
+        val = sc_paths.get(key)
+        if val:
+            candidates.append(val)
+    if hasattr(site, "getsitepackages"):
+        candidates.extend(site.getsitepackages())
+    if hasattr(site, "getusersitepackages"):
+        usp = site.getusersitepackages()
+        if isinstance(usp, str):
+            candidates.append(usp)
+
+    trusted: list[Path] = []
+    seen: set[Path] = set()
+    for raw in candidates:
+        if not raw:
+            continue
+        try:
+            p = Path(raw).resolve()
+        except OSError:
+            continue
+        if p in seen or not p.is_dir():
+            continue
+        if p == repo_resolved or any(p.is_relative_to(f) for f in forbidden_subtrees):
+            continue
+        if p.is_relative_to(repo_resolved):
+            if not (in_repo_venv and p != prefix_resolved and p.is_relative_to(prefix_resolved)):
+                continue
+        seen.add(p)
+        trusted.append(p)
+    return trusted
+
+
+def _path_in_any_root(path: Path, roots: list[Path]) -> bool:
+    return any(path.is_relative_to(root) for root in roots)
+
+
 def _run_suite_worker(repo_root: Path, suite_dir: Path, report_path: Path, test_files: list[Path]) -> int:
-    # Remove any repo-local directories from sys.path BEFORE importing pytest so a suite-local
-    # pytest.py / pluggy.py / sitecustomize.py can NEVER shadow the real test framework.
+    # Remove any repo-local source/audit directories from sys.path BEFORE importing pytest so a
+    # suite-local pytest.py / pluggy.py / sitecustomize.py can NEVER shadow the real test framework,
+    # while preserving the active interpreter's own site-packages (including an in-repo `.venv`).
     repo_resolved = repo_root.resolve()
-    sys.path[:] = [
-        p for p in sys.path
-        if p and not Path(p).resolve().is_relative_to(repo_resolved)
-    ]
+    trusted_dirs = _trusted_interpreter_dirs(repo_resolved)
+    forbidden_subtrees = [(repo_resolved / sub).resolve() for sub in _REPO_SOURCE_SUBTREES]
+
+    filtered_path: list[str] = []
+    for entry in sys.path:
+        if not entry:
+            continue
+        try:
+            ep = Path(entry).resolve()
+        except OSError:
+            continue
+        if ep.is_relative_to(repo_resolved) and not _path_in_any_root(ep, trusted_dirs):
+            continue
+        filtered_path.append(entry)
+    sys.path[:] = filtered_path
+
     import _pytest
     import pluggy
     import pytest
@@ -202,7 +274,9 @@ def _run_suite_worker(repo_root: Path, suite_dir: Path, report_path: Path, test_
         if not mf:
             raise RuntimeError(f"Installed test framework module {mod.__name__} missing __file__")
         mp = Path(mf).resolve()
-        if mp.is_relative_to(repo_resolved):
+        if any(mp.is_relative_to(f) for f in forbidden_subtrees):
+            raise RuntimeError(f"Refusing to execute shadowed {mod.__name__} inside repo source tree: {mp}")
+        if mp.is_relative_to(repo_resolved) and not _path_in_any_root(mp, trusted_dirs):
             raise RuntimeError(f"Refusing to execute shadowed {mod.__name__} inside repository: {mp}")
         allowed_roots.append(mp.parent)
 

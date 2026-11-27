@@ -150,7 +150,7 @@
   if (!dataEl) return;
   const DATA = JSON.parse(dataEl.textContent || "{}");
   const REPO_URL = String(DATA.repo_url || "");
-  const RELEASE_TAG = `v${String(DATA.version || "0.5.5")}`;
+  const RELEASE_TAG = `v${String(DATA.version || "0.5.6")}`;
   const REVIEW_ISSUE_URL = REPO_URL
     ? `${REPO_URL}/issues/new?template=03-correction-or-scope-review.yml`
     : "#";
@@ -345,7 +345,7 @@
       const kind = node.getAttribute("data-flow-kind");
       const id = node.getAttribute("data-flow-id");
       if (!flowHi) {
-        node.classList.remove("is-dim", "is-primary");
+        node.classList.remove("is-dim", "is-active", "is-primary");
         return;
       }
       const isPrimary = flowHi.target.kind === kind && flowHi.target.id === id;
@@ -355,6 +355,7 @@
         (kind === "task" && flowHi.activeTasks.has(id)) ||
         (kind === "grave" && flowHi.activeGraves.has(id));
       node.classList.toggle("is-primary", isPrimary);
+      node.classList.toggle("is-active", isActive);
       node.classList.toggle("is-dim", !isActive);
     });
 
@@ -391,7 +392,7 @@
         : uiState.dagHover || uiState.dagFocus;
     let dagSummary = defaultDagReadout;
     if (!activeDagCid) {
-      dagNodes.forEach((n) => n.classList.remove("is-dim"));
+      dagNodes.forEach((n) => n.classList.remove("is-primary", "is-active", "is-dim"));
       dagEdges.forEach((e) => {
         e.classList.remove("is-dim", "is-upstream", "is-downstream");
         e.setAttribute("marker-end", "url(#arrow)");
@@ -406,7 +407,10 @@
       }
       dagNodes.forEach((n) => {
         const nid = n.getAttribute("data-claim-id");
-        const active = nid === activeDagCid || ancestors.has(nid) || descendants.has(nid);
+        const isPrimary = nid === activeDagCid;
+        const active = isPrimary || ancestors.has(nid) || descendants.has(nid);
+        n.classList.toggle("is-primary", isPrimary);
+        n.classList.toggle("is-active", active);
         n.classList.toggle("is-dim", !active);
       });
       dagEdges.forEach((e) => {
@@ -513,14 +517,18 @@
   };
 
   // Observatory tab interactions (selection follows focus + arrow/Home/End keyboard navigation)
-  const switchObsView = (view) =>
+  const switchObsView = (view) => {
+    const next = view || "flow";
     setState({
-      obsView: view || "flow",
+      obsView: next,
       flowHover: null,
       dagHover: null,
-      flowSource: uiState.flowFocus ? "focus" : null,
-      dagSource: uiState.dagFocus ? "focus" : null,
+      flowFocus: next === "flow" ? uiState.flowFocus : null,
+      dagFocus: next === "dag" ? uiState.dagFocus : null,
+      flowSource: next === "flow" && uiState.flowFocus ? "focus" : null,
+      dagSource: next === "dag" && uiState.dagFocus ? "focus" : null,
     });
+  };
 
   obsTabs.forEach((tab, idx) => {
     tab.addEventListener("click", () => {

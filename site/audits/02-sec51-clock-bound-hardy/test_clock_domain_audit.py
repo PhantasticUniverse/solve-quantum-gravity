@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import sys
 import numpy as np
 import pytest
 
@@ -12,6 +13,7 @@ from clock_domain_audit import (
     hardy_classical_wigner,
     hardy_svd_spectrum,
     log_asymmetric_threshold_product,
+    slepian_log_lower_bound,
     slepian_lower_bound,
     squeezed_classical_wigner,
     squeezed_critical_omega,
@@ -287,12 +289,34 @@ def test_large_w_subnormal_nan_and_overflow_guards():
     with pytest.raises(ValueError, match="Insufficient binary64 SVD precision"):
         hardy_svd_spectrum(0.25, 100.0, 100.0, M=128)
 
-    # Slepian conservative bound: forced intersection (k_q + k_p > M) returns exact 0.0 (never > upper bound)
+    # Slepian conservative bound: forced intersection (k_q + k_p > M) returns exact 0.0 (never > upper bound),
+    # and large-cutoff bounds exceeding DBL_MAX saturate conservatively to sys.float_info.max (< 2 * exp(xi_star))
+    # rather than returning +inf for a finite operator, while slepian_log_lower_bound reports the unclipped log bound.
     assert slepian_lower_bound(12.0, 400.0, M=28) == 0.0
+    assert slepian_log_lower_bound(12.0, 400.0, M=28) == -math.inf
     assert slepian_lower_bound(1.5, 750.0, M=64) == 0.0
-    assert math.isinf(slepian_lower_bound(50.0, 750.0, M=64))
+    log_lb_big = slepian_log_lower_bound(50.0, 750.0, M=64)
+    assert math.isfinite(log_lb_big) and 737.0 < log_lb_big < math.log(2.0) + 750.0
+    assert slepian_lower_bound(50.0, 750.0, M=64) == sys.float_info.max
     w_large_r = squeezed_classical_wigner(1.0, 1.0, 400.0, 100.0)
     assert math.isfinite(w_large_r) and 0.99 <= w_large_r <= 1.0
+
+    # Symmetric cancellation-safe log threshold under frequency exchange (M1 regression)
+    r_cancel = 2.2699964896838465e-5
+    lp_ab = log_asymmetric_threshold_product(10.0, 100.0, r_cancel)
+    lp_ba = log_asymmetric_threshold_product(100.0, 10.0, r_cancel)
+    assert lp_ab == lp_ba
+    assert lp_ab > 0.0 and math.isclose(lp_ab, 4.820489201457001e-21, rel_tol=1e-12)
+
+    # Exact subnormal vacuum expectation at w = ulp(0.0), r = 372.5 (M2 regression)
+    vac_sub = squeezed_exact_vacuum_expectation(math.ulp(0.0), 372.5)
+    assert math.isfinite(vac_sub) and math.isclose(vac_sub, 5.663048414055164, rel_tol=1e-12)
+    assert math.isinf(squeezed_exact_vacuum_expectation(squeezed_critical_omega(372.5), 372.5))
+    assert math.isinf(squeezed_exact_vacuum_expectation(math.ulp(0.0), 372.6))
+
+    # Commuting r=0 resolvent preserves representable tiny positive tails at L = DBL_MAX
+    _, r_tiny_tail, _ = squeezed_svd_spectrum(1e-4, 1e-4, 0.0, 1.0, sys.float_info.max, N=10)
+    assert math.isclose(r_tiny_tail, 1.1125925574907577e-308, rel_tol=1e-12)
 
     # Verify smooth rho-quadrature accuracy <= 1e-8 on BOTH closed-form small-w rows AND stiff angular/Hardy rows
     for L_val in (100.0, 1000.0):
@@ -318,7 +342,7 @@ def test_large_w_subnormal_nan_and_overflow_guards():
         q_grid, _, _, _ = build_self_dual_fft_grid(M_even)
         assert q_grid[M_even // 2] == 0.0
 
-    # NaN and bool inputs must be rejected explicitly
+    # NaN, bool, and non-integer dimension inputs must be rejected explicitly
     for fn, args in (
         (squeezed_critical_omega, (float("nan"),)),
         (squeezed_critical_omega, (True,)),
@@ -329,3 +353,7 @@ def test_large_w_subnormal_nan_and_overflow_guards():
     ):
         with pytest.raises(ValueError, match="finite"):
             fn(*args)
+    with pytest.raises(ValueError, match="integer"):
+        build_self_dual_fft_grid(True)  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="integer"):
+        build_fock_quadratics(20.5)  # type: ignore[arg-type]

@@ -53,7 +53,6 @@ TAG_PATH_RE = re.compile(r"/releases/tag/[^/\s]+/?$", re.IGNORECASE)
 SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
 ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+$")
-LEAN_SYMBOL_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_'?!]*(\.[A-Za-z_][A-Za-z0-9_'?!]*)*$")
 
 
 def is_valid_iso_date(val: object) -> bool:
@@ -155,6 +154,9 @@ _LEAN_CMD_STARTERS = {
     "example",
     "private",
     "protected",
+    "public",
+    "local",
+    "scoped",
     "noncomputable",
     "nonrec",
     "deriving",
@@ -224,8 +226,15 @@ def _tokenize_lean_top_level(stripped: str) -> list[str]:
             continue
         if ch.isalpha() or ch == "_":
             j = i + 1
-            while j < n and (stripped[j].isalnum() or stripped[j] in {"_", ".", "'", "?", "!"}):
-                j += 1
+            while j < n:
+                cj = stripped[j]
+                if cj.isalnum() or cj in {"_", "'", "?", "!"}:
+                    j += 1
+                elif cj == "." and j + 1 < n and (stripped[j + 1].isalpha() or stripped[j + 1] == "_"):
+                    # Only consume '.' inside qualified identifiers (stops before universe binders like `polyId.{u}`)
+                    j += 1
+                else:
+                    break
             tokens.append(stripped[i:j])
             i = j
             continue

@@ -288,11 +288,28 @@ pre code {
   min-inline-size: 0;
 }
 
+.site-header:not(.is-wide) .site-brand {
+  flex: 0 1 auto;
+}
+
 .brand-mark {
   font-family: var(--font-serif);
-  font-size: clamp(1rem, 4.2vw, 1.25rem);
+  font-size: clamp(0.88rem, 3.7vw, 1.25rem);
   font-weight: 600;
   letter-spacing: -0.02em;
+}
+
+@media (max-width: 420px) {
+  .site-header:not(.is-wide) .header-inner {
+    padding: 0.68rem 0.68rem;
+    gap: 0.45rem;
+  }
+
+  .site-header:not(.is-wide) .menu-button {
+    padding: 0.36rem 0.6rem;
+    gap: 0.35rem;
+    font-size: 0.84rem;
+  }
 }
 
 .brand-tag {
@@ -1070,16 +1087,16 @@ h2 {
 
 .flow-node {
   cursor: pointer;
-  transition: opacity 0.16s;
 }
 
 .flow-node.is-dim {
-  opacity: 0.24;
+  opacity: 1;
 }
 
 .flow-box {
   fill: #101624;
   stroke-width: 1.35;
+  transition: fill 0.16s, stroke-width 0.16s, stroke-opacity 0.16s;
 }
 
 .flow-box-claim {
@@ -1091,11 +1108,30 @@ h2 {
   fill: #1a1216;
 }
 
-.flow-node:hover:not(.is-dim) .flow-box,
+.flow-node.is-dim .flow-box {
+  fill: #0c101a;
+  stroke-opacity: 0.42;
+}
+
+.flow-node.is-dim .flow-label {
+  fill: #9ba7be;
+}
+
+.flow-node.is-dim .flow-meta {
+  fill: #8d9ab3;
+}
+
+.flow-node.is-active .flow-box {
+  fill: #172135;
+  stroke-width: 1.95;
+  stroke-opacity: 1;
+}
+
+.flow-node:hover .flow-box,
 .flow-node:focus-visible .flow-box,
 .flow-node.is-primary .flow-box {
-  fill: #1a2438;
-  stroke-width: 2.2;
+  fill: #1d2942;
+  stroke-width: 2.35;
   stroke-opacity: 1;
 }
 
@@ -1270,23 +1306,44 @@ h2 {
 
 .dag-node {
   cursor: pointer;
-  transition: opacity 0.16s;
 }
 
 .dag-node.is-dim {
-  opacity: 0.28;
+  opacity: 1;
 }
 
 .dag-node-box {
   fill: #121722;
   stroke-width: 1.6;
   rx: 8;
+  transition: fill 0.16s, stroke-width 0.16s, stroke-opacity 0.16s;
 }
 
-.dag-node:hover:not(.is-dim) .dag-node-box,
-.dag-node:focus-visible .dag-node-box {
-  fill: #1a2233;
-  stroke-width: 2.4;
+.dag-node.is-dim .dag-node-box {
+  fill: #0c101a;
+  stroke-opacity: 0.42;
+}
+
+.dag-node.is-dim .dag-node-title {
+  fill: #9ba7be;
+}
+
+.dag-node.is-dim .dag-node-meta {
+  fill: #8d9ab3;
+}
+
+.dag-node.is-active .dag-node-box {
+  fill: #172135;
+  stroke-width: 2.05;
+  stroke-opacity: 1;
+}
+
+.dag-node:hover .dag-node-box,
+.dag-node:focus-visible .dag-node-box,
+.dag-node.is-primary .dag-node-box {
+  fill: #1d2942;
+  stroke-width: 2.45;
+  stroke-opacity: 1;
 }
 
 .dag-node-id {
@@ -1898,26 +1955,44 @@ dialog.claim-dialog::backdrop {
     background-color: CanvasText;
     forced-color-adjust: none;
   }
+  .flow-node.is-dim,
+  .dag-node.is-dim {
+    opacity: 1;
+  }
   .dag-node-box,
   .flow-box,
   .flow-box-claim,
   .flow-box-grave,
-  .flow-node:hover:not(.is-dim) .flow-box,
+  .flow-node.is-dim .flow-box,
+  .dag-node.is-dim .dag-node-box,
+  .flow-node.is-active .flow-box,
+  .dag-node.is-active .dag-node-box,
+  .flow-node:hover .flow-box,
   .flow-node:focus-visible .flow-box,
   .flow-node.is-primary .flow-box,
-  .dag-node:hover:not(.is-dim) .dag-node-box,
-  .dag-node:focus-visible .dag-node-box {
+  .dag-node:hover .dag-node-box,
+  .dag-node:focus-visible .dag-node-box,
+  .dag-node.is-primary .dag-node-box {
     fill: Canvas;
     stroke: CanvasText;
+    stroke-opacity: 1;
+  }
+  .flow-node.is-dim .flow-box,
+  .dag-node.is-dim .dag-node-box {
+    stroke-dasharray: 3 2;
   }
   .flow-col-hdr,
   .flow-col-hdr-grave,
   .flow-id,
   .flow-label,
   .flow-meta,
+  .flow-node.is-dim .flow-label,
+  .flow-node.is-dim .flow-meta,
   .dag-node-id,
   .dag-node-title,
   .dag-node-meta,
+  .dag-node.is-dim .dag-node-title,
+  .dag-node.is-dim .dag-node-meta,
   .flow-node circle,
   .flow-node-claim rect:nth-of-type(2),
   .dag-svg marker path {
@@ -1933,9 +2008,16 @@ dialog.claim-dialog::backdrop {
   .flow-edge-sc.is-ci-edge.is-active,
   .flow-edge-ct.is-active,
   .flow-edge-cg.is-active,
+  .flow-pulse.is-ci-edge,
+  .flow-pulse.is-active,
   .dag-edge.is-upstream,
   .dag-edge.is-downstream,
-  .flow-node.is-primary .flow-box {
+  .dag-pulse.is-upstream,
+  .dag-pulse.is-downstream,
+  .flow-node.is-active .flow-box,
+  .flow-node.is-primary .flow-box,
+  .dag-node.is-active .dag-node-box,
+  .dag-node.is-primary .dag-node-box {
     stroke: Highlight;
   }
 }

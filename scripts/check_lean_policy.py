@@ -95,13 +95,20 @@ ALLOWED_DERIVING_CLASSES = [
 
 # Strict allowlist of benign Lean 4.36.0 core environment extensions in modData.entries.
 # Explicitly excludes parserExtension, macroAttribute, appUnexpanderAttribute, delabAttribute,
-# implementedByAttr, externAttr, csimpAttr, exportAttr, initAttr, metaExt, elab/simproc/tactic/rpc/widget exts.
+# externAttr, csimpAttr, exportAttr, initAttr, metaExt, elab/simproc/tactic/rpc/widget exts.
+# Note: `Lean.Compiler.implementedByAttr` is NOT generally allowlisted; it is accepted ONLY
+# in the isolated audit when its entry count is bounded by compiler-generated `*.ctorIdx._impl`
+# declarations emitted by Lean 4.36.0's own `inductive` elaborator (user `@[implemented_by]`
+# remains blocked in both Layer A and Layer B CST).
 ALLOWED_ENV_EXTENSIONS = [
     "Lean.protectedExt",
     "Lean.noncomputableExt",
     "_private.Lean.Namespace.0.Lean.namespacesExt",
     "Lean.auxRecExt",
+    "_private.Lean.AuxRecursor.0.Lean.sparseCasesOnExt",
+    "_private.Lean.Meta.Constructions.SparseCasesOn.0.Lean.Meta.sparseCasesOnInfoExt",
     "Lean.noConfusionExt",
+    "Lean.Elab.Term.elabAsElim",
     "Lean.declRangeExt",
     "Lean.docStringExt",
     "_private.Lean.DocString.Extension.0.Lean.moduleDocExt",
@@ -125,6 +132,7 @@ ALLOWED_ENV_EXTENSIONS = [
     "_private.Lean.Compiler.LCNF.ToImpureType.0.Lean.Compiler.LCNF.impureTypeExt",
     "_private.Lean.Compiler.LCNF.ToImpureType.0.Lean.Compiler.LCNF.impureTrivialStructureInfoExt",
     "_private.Lean.Compiler.LCNF.ToImpureType.0.Lean.Compiler.LCNF.ctorLayoutExt",
+    "Lean.Compiler.LCNF.specExtension",
     "_private.Lean.Compiler.LCNF.Specialize.0.Lean.Compiler.LCNF.Specialize.specCacheExt",
     "Lean.Compiler.LCNF.UnreachableBranches.functionSummariesExt",
     "Lean.deprecatedModuleExt",
@@ -1042,15 +1050,30 @@ open Lean in
     let modData := env.header.moduleData[idx.toNat]!
     if modData.isModule then
       throw <| IO.userError s!"DISALLOWED_MODULE_SYSTEM {{modName}}"
-    for (extName, _) in modData.entries do
+    let isBenignCtorIdxImpl (c : Name) : Bool :=
+      match c with
+      | .str (.str indName "ctorIdx") "_impl" =>
+        modData.constNames.contains indName &&
+        match env.find? indName with
+        | some (.inductInfo _) => true
+        | _ => false
+      | _ => false
+    let mut ctorIdxImplCount : Nat := 0
+    for c in modData.constNames do
+      if isBenignCtorIdxImpl c then
+        ctorIdxImplCount := ctorIdxImplCount + 1
+    for (extName, extEntries) in modData.entries do
       let extStr := extName.toString
-      if !allowedExts.contains extStr then
+      if extStr == "Lean.Compiler.implementedByAttr" then
+        if extEntries.size > ctorIdxImplCount then
+          throw <| IO.userError s!"DISALLOWED_ENV_EXTENSION {{modName}} uses {{extStr}} (entries={{extEntries.size}} > ctorIdx._impl={{ctorIdxImplCount}})"
+      else if !allowedExts.contains extStr then
         throw <| IO.userError s!"DISALLOWED_ENV_EXTENSION {{modName}} uses {{extStr}}"
     for c in modData.constNames do
       match env.find? c with
       | none => throw <| IO.userError s!"MISSING_CONSTANT {{c}}"
       | some ci =>
-        if ci.isUnsafe then
+        if ci.isUnsafe && !isBenignCtorIdxImpl c then
           throw <| IO.userError s!"DISALLOWED_UNSAFE {{c}}"
         match ci with
         | .axiomInfo _ => throw <| IO.userError s!"DISALLOWED_AXIOM_DECL {{c}}"

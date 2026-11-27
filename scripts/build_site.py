@@ -773,7 +773,7 @@ def build() -> None:
     graveyard_data = json.loads(graves_src.read_text(encoding="utf-8"))
     join_txt = join_src.read_text(encoding="utf-8")
 
-    version = str(claims_data.get("version", "0.5.5"))
+    version = str(claims_data.get("version", "0.5.6"))
     release_tag = f"v{version}"
     siphon_cutoff = str(claims_data.get("siphon_cutoff_utc", claims_data.get("updated_utc", "2026-11-27")))
     repo_url = safe_https(claims_data["repo_url"])
@@ -1098,7 +1098,7 @@ def build() -> None:
             <span class="legend-item"><span class="legend-swatch" style="background:#f27c72"></span>Gap / Obstruction</span>
             <span class="legend-item"><span class="legend-swatch" style="background:#c79be0"></span>Blocked upstream</span>
           </div>
-          <span class="map-hint">Layer 1 CI: L=Lean4 &middot; S=SymPy &middot; N=Numerical (Layer 2 manual review shown separately below)</span>
+          <span class="map-hint">Layer 1 CI: L=Lean 4 &middot; S=SymPy &middot; N=Numerical (Layer 2 manual review shown separately below)</span>
         </div>
 
         <p class="map-pan-cue" aria-hidden="true">Swipe horizontally to pan the full observatory &harr;</p>

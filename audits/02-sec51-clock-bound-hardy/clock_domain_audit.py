@@ -48,11 +48,20 @@ from __future__ import annotations
 
 import math
 import numbers
+import sys
+import mpmath
 import numpy as np
+
+
+def _require_int(val: object, name: str) -> int:
+    if not isinstance(val, numbers.Integral) or isinstance(val, bool):
+        raise ValueError(f"{name} must be an integer, got {val!r}")
+    return int(val)
 
 
 def build_self_dual_fft_grid(M: int) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Build M-point self-dual FFT grid (hbar = 1) where q_max = p_max = sqrt(pi * M / 2)."""
+    M = _require_int(M, "M")
     if M <= 0 or M % 2 != 0:
         raise ValueError(f"M must be a positive even integer, got {M}")
     X = math.sqrt(math.pi * M / 2.0)
@@ -228,8 +237,10 @@ def classical_wigner_quadrature_log(
     Hardy alpha in [0.25, 2.0]) to <= 1e-8 absolute error (<= 3e-10 measured across all 44 audit rows).
     """
     _require_finite(L)
-    if L <= 0:
-        raise ValueError("L must be strictly positive")
+    n_rad = _require_int(n_rad, "n_rad")
+    n_ang = _require_int(n_ang, "n_ang")
+    if L <= 0 or n_rad <= 0 or n_ang <= 0:
+        raise ValueError("L, n_rad, and n_ang must be strictly positive")
     panels = ((0.0, 0.5), (0.5, 2.0), (2.0, 6.0), (6.0, 16.0), (16.0, 45.0))
     n_per_panel = max(4, n_rad // len(panels))
     x_gl, w_gl = np.polynomial.legendre.leggauss(n_per_panel)
@@ -249,8 +260,10 @@ def classical_wigner_quadrature_log(
     log_u = log_u_fn(q, p)
     diff = math.log(L) - log_u
     with np.errstate(over="ignore", under="ignore"):
-        safe_diff = np.clip(diff, -709.0, 709.0)
-        ratio = np.where(diff > 709.0, 0.0, np.where(diff < -709.0, 1.0, 1.0 / (1.0 + np.exp(safe_diff))))
+        pos = diff > 0.0
+        t_pos = np.exp(-np.where(pos, diff, 0.0))
+        t_neg = np.exp(np.where(pos, 0.0, diff))
+        ratio = np.where(pos, t_pos / (1.0 + t_pos), 1.0 / (1.0 + t_neg))
     ang_avg = np.mean(ratio, axis=1)
     return _clamp_unit_interval(float(np.dot(w_rho, ang_avg)), "classical_wigner_quadrature_log")
 
@@ -273,15 +286,15 @@ def hardy_classical_wigner(alpha: float, L: float) -> float:
     return classical_wigner_quadrature_log(log_u_fn, L)
 
 
-def slepian_lower_bound(alpha: float, xi_star: float, M: int = 384) -> float:
+def slepian_log_lower_bound(alpha: float, xi_star: float, M: int = 384) -> float:
     """
-    Rigorous conservative discrete time-bandlimiting operator lower bound:
-        U(Xi_*) >= e^{Xi_*} (2*I - P_R - Q_R) >= e^{Xi_*} (1 - ||P_R Q_R||) I,
+    Logarithm of the rigorous conservative discrete time-bandlimiting operator lower bound:
+        log(e^{Xi_*} (1 - ||P_R Q_R||)) = Xi_* + log(1 - ||P_R Q_R||),
     where R = sqrt(Xi_* / (2 * alpha)). Evaluates the cutoff mask in log space (always retaining
     q = 0 / p = 0 since Xi_* > 0) so extreme alpha > DBL_MAX/2 never drops zero modes, returns
-    exact 0.0 whenever Grassmann's dimension bound rank(P_R) + rank(Q_R) > M forces a nontrivial
+    `-inf` whenever Grassmann's dimension bound rank(P_R) + rank(Q_R) > M forces a nontrivial
     subspace intersection (||P_R Q_R|| = 1), and applies a conservative floating-point backward-error
-    margin on ||P_R Q_R|| so rounding noise can never inflate the lower bound above the true spectrum.
+    margin on ||P_R Q_R|| so rounding noise can never inflate the bound above the true spectrum.
     """
     _require_finite(alpha, xi_star)
     if alpha <= 0 or xi_star <= 0:
@@ -294,18 +307,36 @@ def slepian_lower_bound(alpha: float, xi_star: float, M: int = 384) -> float:
     k_q = int(np.count_nonzero(mask_q))
     k_p = int(np.count_nonzero(mask_p))
     if k_q == 0 or k_p == 0:
-        return _safe_exp(xi_star)
+        return float(xi_star)
     if k_q + k_p > M:
         # Forced subspace intersection of dimension >= k_q + k_p - M >= 1 => ||P_R Q_R|| = 1 exactly
-        return 0.0
+        return -math.inf
     sub = F[np.ix_(mask_p, mask_q)]
     sigma_max = float(np.linalg.svd(sub, compute_uv=False)[0])
     # Conservative backward-error upper bound on ||P_R Q_R|| (covers unitary DFT construction + SVD)
     sigma_upper = min(1.0, sigma_max + 32.0 * M * _FLOAT64_EPS)
     gap = max(0.0, 1.0 - sigma_upper)
     if gap == 0.0:
+        return -math.inf
+    return float(xi_star) + math.log(gap)
+
+
+def slepian_lower_bound(alpha: float, xi_star: float, M: int = 384) -> float:
+    """
+    Rigorous conservative discrete time-bandlimiting operator lower bound in binary64:
+        U(Xi_*) >= e^{Xi_*} (2*I - P_R - Q_R) >= e^{Xi_*} (1 - ||P_R Q_R||) I.
+    Whenever the exact log lower bound `slepian_log_lower_bound(alpha, xi_star, M)` exceeds the
+    binary64 overflow threshold `log(DBL_MAX)`, returns the finite certified lower bound
+    `sys.float_info.max` (< exp(log_lb) <= lmin(U(Xi_*)) <= 2 * exp(Xi_*)) rather than `+inf`,
+    preserving the lower-bound inequality against the finite operator norm 2 * exp(Xi_*).
+    Use `slepian_log_lower_bound` when the unclipped log bound is needed for Xi_* > 709.
+    """
+    log_lb = slepian_log_lower_bound(alpha, xi_star, M=M)
+    if log_lb == -math.inf:
         return 0.0
-    return _safe_exp(xi_star + math.log(gap))
+    if log_lb > 709.782712893384:
+        return sys.float_info.max
+    return math.exp(log_lb)
 
 
 def build_fock_quadratics(N: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -315,6 +346,7 @@ def build_fock_quadratics(N: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
       <n|q^2|n> = <n|p^2|n> = n + 1/2
       <n|q^2|n+2> = +1/2 * sqrt((n+1)(n+2)),  <n|p^2|n+2> = -1/2 * sqrt((n+1)(n+2)).
     """
+    N = _require_int(N, "N")
     if N < 10:
         raise ValueError(f"Fock dimension N must be >= 10, got {N}")
     diag = np.arange(N, dtype=np.float64) + 0.5
@@ -343,20 +375,53 @@ def squeezed_critical_omega(r: float) -> float:
     return 2.0 * math.atanh(math.exp(-2.0 * r))
 
 
+def _mp_log_tanh_half(x: "mpmath.mpf") -> "mpmath.mpf":
+    """Arbitrary-precision log(tanh(x / 2)) using exact mpmath evaluation without cancellation."""
+    if x < 2:
+        return mpmath.log(mpmath.tanh(x / 2))
+    return -2 * mpmath.atanh(mpmath.exp(-x))
+
+
 def log_asymmetric_threshold_product(w1: float, w2: float, r: float) -> float:
     """
-    Overflow-free log(e^{4r} * tanh(w1/2) * tanh(w2/2)) accurate across subnormal and large w.
-    Use the sign of this log value (>= 0 collapses, < 0 subcritical) for regime decisions near 4AB = 1,
-    where exp(log_prod) can round to 1.0 in binary64. For r == 0 and w1, w2 > 745.1332 (where
-    log(tanh(w/2)) underflows below binary64 subnormal floor), returns -5e-324 to preserve the
-    strict mathematical < 0 sign of the commuting subcritical control.
+    Overflow-free, frequency-symmetric log(e^{4r} * tanh(w1/2) * tanh(w2/2)) accurate across
+    subnormal, small, large, and near-canceling inputs. Canonicalizes `(w_lo, w_hi)` so
+    `log_asymmetric_threshold_product(w1, w2, r) == log_asymmetric_threshold_product(w2, w1, r)`
+    bit-for-bit, and refines near-canceling regimes with adaptive arbitrary-precision `mpmath`
+    so the regime sign (>= 0 collapses, < 0 subcritical) is immune to binary64 cancellation.
+    For r == 0 and w1, w2 > 745.1332 (where log(tanh(w/2)) underflows below binary64 subnormal
+    floor), returns -5e-324 to preserve the strict mathematical < 0 sign of the commuting control.
     """
     _require_finite(w1, w2, r)
     if w1 <= 0 or w2 <= 0 or r < 0:
         raise ValueError("w1, w2 must be > 0 and r >= 0")
-    val = 4.0 * r + _log_tanh_half(w1) + _log_tanh_half(w2)
-    if r == 0.0 and val == 0.0:
-        return -math.ldexp(1.0, -1074)
+    w_lo, w_hi = (float(w1), float(w2)) if w1 <= w2 else (float(w2), float(w1))
+    t_lo = _log_tanh_half(w_lo)
+    t_hi = _log_tanh_half(w_hi)
+    four_r = 4.0 * float(r)
+    val = math.fsum((four_r, t_lo, t_hi))
+    if r == 0.0:
+        if val == 0.0:
+            return -math.ldexp(1.0, -1074)
+        return val
+
+    scale = four_r - t_lo - t_hi  # strictly positive sum of absolute magnitudes
+    if abs(val) <= 1024.0 * _FLOAT64_EPS * scale or val == 0.0:
+        # Adaptive high-precision evaluation on exact binary64 values (w_lo, w_hi, r)
+        for dps in (80, 160, 320, 640):
+            with mpmath.workdps(dps):
+                mw_lo = mpmath.mpf(w_lo)
+                mw_hi = mpmath.mpf(w_hi)
+                mr = mpmath.mpf(float(r))
+                m_lo = mpmath.mpf(0) if w_lo > 10000.0 else _mp_log_tanh_half(mw_lo)
+                m_hi = mpmath.mpf(0) if w_hi > 10000.0 else _mp_log_tanh_half(mw_hi)
+                m_val = 4 * mr + m_lo + m_hi
+                m_scale = 4 * mr - m_lo - m_hi
+                if m_val == 0 or abs(m_val) > m_scale * mpmath.mpf(10) ** (-(dps - 20)):
+                    res = float(m_val)
+                    if res == 0.0 and m_val != 0:
+                        return math.copysign(math.ldexp(1.0, -1074), 1.0 if m_val > 0 else -1.0)
+                    return res
     return val
 
 
@@ -474,27 +539,61 @@ def squeezed_gaussian_cutoff_expectation(
 
 def squeezed_exact_vacuum_expectation(w: float, r: float) -> float:
     """
-    Exact <0| exp(H_1) + exp(H_2) |0> in the subcritical symmetric regime w < w_crit(r).
-    Reuses `squeezed_critical_omega(r)` directly so `w == squeezed_critical_omega(r)`
-    always returns `inf` with zero 1-ULP rounding discrepancy.
+    Exact <0| exp(H_1) + exp(H_2) |0> in the subcritical symmetric regime w < w_crit(r):
+        2 * exp(w / 2) / sqrt(1 - (exp(2w) - 1) * sinh^2(r)).
+    Retains the explicit convention that `w == squeezed_critical_omega(r)` returns `inf`
+    (with zero 1-ULP rounding discrepancy), while evaluating the exact scaled identity in
+    log space + adaptive arbitrary precision so subnormal frequencies (e.g. w = 5e-324, r = 372.5)
+    never lose precision from `squeezed_critical_omega(r)` subnormal rounding.
     """
     _require_finite(w, r)
     if w <= 0 or r < 0:
         raise ValueError("w must be > 0 and r >= 0")
-    if r == 0.0:
-        return 2.0 * _safe_exp(0.5 * w)
-    delta = squeezed_critical_omega(r) - w  # > 0 iff w < w_crit(r)
-    if delta <= 0.0:
+    w_f = float(w)
+    r_f = float(r)
+    if r_f == 0.0:
+        return 2.0 * _safe_exp(0.5 * w_f)
+    if w_f == squeezed_critical_omega(r_f):
         return math.inf
-    one_minus_factor_sq = -math.expm1(-2.0 * delta)
-    if one_minus_factor_sq <= 0.0:
+    # Fast overflow check: if either 2w or 2r exceeds 1e6, (exp(2w)-1)*sinh^2(r) >> 1 across all binary64 > 0
+    if w_f > 1e6 or r_f > 1e6:
         return math.inf
-    log_val = (
-        math.log(2.0)
-        + 0.5 * w
-        - (r + math.log1p(math.exp(-2.0 * r)) - math.log(2.0))
-        - 0.5 * math.log(one_minus_factor_sq)
+
+    log_expm1_2w = (
+        math.log(2.0) + math.log(w_f)
+        if w_f < 1e-10
+        else (math.log(math.expm1(2.0 * w_f)) if w_f < 350.0 else 2.0 * w_f)
     )
+    log_sinh_r = (
+        math.log(r_f)
+        if r_f < 1e-10
+        else (math.log(math.sinh(r_f)) if r_f < 350.0 else r_f - math.log(2.0))
+    )
+    log_term = log_expm1_2w + 2.0 * log_sinh_r
+
+    # Use high-precision exact formula whenever near boundary, subnormal, or large r
+    if abs(log_term) < 1e-2 or r_f > 300.0 or w_f < 1e-8 or r_f < 1e-8:
+        for dps in (80, 160, 320):
+            with mpmath.workdps(dps):
+                mw = mpmath.mpf(w_f)
+                mr = mpmath.mpf(r_f)
+                term = mpmath.expm1(2 * mw) * (mpmath.sinh(mr) ** 2)
+                if term >= 1:
+                    return math.inf
+                one_minus = 1 - term
+                if one_minus > mpmath.mpf(10) ** (-(dps - 20)):
+                    log_val = mpmath.log(2) + mw / 2 - mpmath.log(one_minus) / 2
+                    if log_val > mpmath.mpf("709.782712893384"):
+                        return math.inf
+                    return float(mpmath.exp(log_val))
+        return math.inf
+
+    if log_term >= 0.0:
+        return math.inf
+    one_minus_term = -math.expm1(log_term)
+    if one_minus_term <= 0.0:
+        return math.inf
+    log_val = math.log(2.0) + 0.5 * w_f - 0.5 * math.log(one_minus_term)
     return _safe_exp(log_val)
 
 
@@ -516,6 +615,7 @@ def squeezed_svd_spectrum(
     would corrupt lmin or R(Xi_*, L).
     """
     _require_finite(w1, w2, r, xi_star, L)
+    N = _require_int(N, "N")
     if w1 <= 0 or w2 <= 0 or r < 0 or xi_star <= 0 or L <= 0:
         raise ValueError("Invalid parameter sign")
     if N < 10:
@@ -526,10 +626,9 @@ def squeezed_svd_spectrum(
         log_u0 = float(np.logaddexp(min(0.5 * w1, xi_star), min(0.5 * w2, xi_star)))
         lmin = _safe_exp(log_u0)
         diff = math.log(L) - log_u0
-        if diff > 709.0:
-            comp_resolvent = 0.0
-        elif diff < -709.0:
-            comp_resolvent = 1.0
+        if diff > 0.0:
+            t = math.exp(-diff)
+            comp_resolvent = t / (1.0 + t)
         else:
             comp_resolvent = 1.0 / (1.0 + math.exp(diff))
         return lmin, comp_resolvent, lmin
