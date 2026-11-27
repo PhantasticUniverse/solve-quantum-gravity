@@ -71,6 +71,13 @@ FAVICON_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
 </svg>
 """
 
+META_CSP = (
+    "default-src 'self'; script-src 'self'; "
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+    "font-src 'self' https://fonts.gstatic.com; "
+    "img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'"
+)
+
 
 def esc(val: str) -> str:
     return html.escape(str(val), quote=True)
@@ -120,7 +127,6 @@ def render_dag_svg(claims: list[dict]) -> str:
         for dep in c.get("depends_on", []):
             x1, y1 = DAG_POSITIONS[dep]
             sx, sy = x1 + NODE_W, y1 + NODE_H / 2
-            # Route bottom-lane edges cleanly underneath intermediate nodes (zero box intersections)
             if dep == "C01" and to_id == "C10":
                 d = f"M {x1 + NODE_W / 2:.1f} {y1 + NODE_H:.1f} C {x1 + NODE_W / 2:.1f} 418.0, {tx - 95:.1f} 418.0, {tx:.1f} {ty + 14:.1f}"
             elif dep == "C03" and to_id == "C10":
@@ -224,7 +230,7 @@ def render_claim_rows(claims: list[dict]) -> str:
     return "\n".join(rows)
 
 
-def render_task_cards(tasks: list[dict], issues_url: str, *, include_kind_attr: bool = True) -> str:
+def render_task_cards(tasks: list[dict], claim_issue_url: str, *, include_kind_attr: bool = True) -> str:
     cards: list[str] = []
     for t in tasks:
         dead = ""
@@ -244,18 +250,42 @@ def render_task_cards(tasks: list[dict], issues_url: str, *, include_kind_attr: 
         )
         claimed_by = t.get("claimed_by")
         issue_url = t.get("issue_url")
-        if claimed_by:
+        if status_key in ("verified", "closed"):
+            if claimed_by and issue_url:
+                safe_https(issue_url)
+                res_line = (
+                    f'<strong>Outcome:</strong> {esc(status_label)} by <strong>{esc(claimed_by)}</strong> '
+                    f'(<a href="{esc(issue_url)}" target="_blank" rel="noopener noreferrer">record</a>)'
+                )
+            elif claimed_by:
+                res_line = f'<strong>Outcome:</strong> {esc(status_label)} by <strong>{esc(claimed_by)}</strong>'
+            elif issue_url:
+                safe_https(issue_url)
+                res_line = (
+                    f'<strong>Outcome:</strong> {esc(status_label)} '
+                    f'(<a href="{esc(issue_url)}" target="_blank" rel="noopener noreferrer">record</a>)'
+                )
+            else:
+                res_line = f'<strong>Outcome:</strong> {esc(status_label)}'
+        elif claimed_by:
             if issue_url:
                 safe_https(issue_url)
-                res_html = f'Claimed by <strong>{esc(claimed_by)}</strong> (<a href="{esc(issue_url)}" target="_blank" rel="noopener noreferrer">reservation issue</a>)'
+                res_line = (
+                    f'<strong>Reservation:</strong> Claimed by <strong>{esc(claimed_by)}</strong> '
+                    f'(<a href="{esc(issue_url)}" target="_blank" rel="noopener noreferrer">reservation issue</a>)'
+                )
             else:
-                res_html = f'Claimed by <strong>{esc(claimed_by)}</strong>'
+                res_line = f'<strong>Reservation:</strong> Claimed by <strong>{esc(claimed_by)}</strong>'
         else:
-            res_html = f'Unclaimed &mdash; <a href="{esc(issues_url)}" target="_blank" rel="noopener noreferrer">claim via GitHub Issue</a>'
+            res_line = (
+                f'<strong>Reservation:</strong> Unclaimed &mdash; '
+                f'<a href="{esc(claim_issue_url)}" target="_blank" rel="noopener noreferrer">claim via GitHub Issue</a>'
+            )
+
         reviewer = t.get("reviewer") or "Maintainer (specialist review open)"
         kind_attr = f' data-task-kind="{esc(t["kind"])}"' if include_kind_attr else ""
         cards.append(
-            f'<article class="card"{kind_attr} data-task-status="{esc(status_key)}">'
+            f'<article id="task-{esc(t["id"])}" class="card"{kind_attr} data-task-status="{esc(status_key)}">'
             f'<div class="card-meta">'
             f'<span><strong>{esc(t["id"])}</strong></span>'
             f'<span class="badge {status_cls}">{esc(status_label)}</span>'
@@ -268,7 +298,7 @@ def render_task_cards(tasks: list[dict], issues_url: str, *, include_kind_attr: 
             f'<p>{esc(t["target"])}</p>'
             f"{dead}"
             f'<div class="card-gate">'
-            f'<strong>Reservation:</strong> {res_html}<br>'
+            f"{res_line}<br>"
             f'<strong>Scope reviewer:</strong> {esc(reviewer)}<br>'
             f'<strong>Machine gate:</strong> {esc(t["gate"])}'
             f"</div>"
@@ -396,13 +426,20 @@ def build() -> None:
     graveyard_data = json.loads((cdir / "graveyard.json").read_text(encoding="utf-8"))
     join_txt = (repo_root / "protocol" / "join.txt").read_text(encoding="utf-8")
 
-    version = str(claims_data.get("version", "0.4.0"))
+    version = str(claims_data.get("version", "0.5.0"))
     release_tag = f"v{version}"
+    siphon_cutoff = str(claims_data.get("siphon_cutoff_utc", claims_data.get("updated_utc", "2026-11-27")))
     repo_url = safe_https(claims_data["repo_url"])
     paper_url = safe_https(claims_data["source"]["url"])
     paper_pdf = safe_https(claims_data["source"]["pdf_url"])
     paper_p43_pdf = safe_https(f"{paper_pdf}#page=43")
     issues_url = safe_https(f"{repo_url}/issues")
+    issues_new_url = safe_https(f"{repo_url}/issues/new/choose")
+    claim_issue_url = safe_https(f"{repo_url}/issues/new?template=01-claim-task.yml")
+    propose_issue_url = safe_https(f"{repo_url}/issues/new?template=02-propose-direction.yml")
+    review_issue_url = safe_https(f"{repo_url}/issues/new?template=03-correction-or-scope-review.yml")
+    siphon_issue_url = safe_https(f"{repo_url}/issues/new?template=04-siphon-or-federate.yml")
+    governance_url = safe_https(f"{repo_url}/blob/{release_tag}/GOVERNANCE.md")
 
     shutil.copyfile(cdir / "claims.json", api_dir / "claims.json")
     shutil.copyfile(cdir / "tasks.json", api_dir / "tasks.json")
@@ -412,20 +449,21 @@ def build() -> None:
     shutil.copyfile(repo_root / "site_src" / "app.js", assets_dir / "app.js")
     (assets_dir / "favicon.svg").write_text(FAVICON_SVG, encoding="utf-8")
     (site_dir / "CNAME").write_text("solvequantumgravity.com\n", encoding="utf-8")
+    # Cloudflare Pages _headers: detach inherited CSP before setting sandbox CSP on plain-text paths
     (site_dir / "_headers").write_text(
         "/*\n"
         "  X-Content-Type-Options: nosniff\n"
         "  Referrer-Policy: strict-origin-when-cross-origin\n"
         "  X-Frame-Options: DENY\n"
-        "  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'\n\n"
+        f"  Content-Security-Policy: {META_CSP}; frame-ancestors 'none'\n\n"
         "/audits/*\n"
+        "  ! Content-Security-Policy\n"
         "  Content-Type: text/plain; charset=utf-8\n"
         "  Content-Disposition: inline\n"
-        "  X-Content-Type-Options: nosniff\n"
         "  Content-Security-Policy: default-src 'none'; sandbox\n\n"
         "/join.txt\n"
+        "  ! Content-Security-Policy\n"
         "  Content-Type: text/plain; charset=utf-8\n"
-        "  X-Content-Type-Options: nosniff\n"
         "  Content-Security-Policy: default-src 'none'; sandbox\n",
         encoding="utf-8",
     )
@@ -449,15 +487,18 @@ def build() -> None:
     ext_siphons = [s for s in siphons if not s.get("is_self", False)]
     n_ext_siphons = len(ext_siphons)
     ext_owners = list(dict.fromkeys(s["name"].split("/", 1)[0] for s in ext_siphons))
-    n_ext_teams = len(ext_owners)
+    n_ext_accounts = len(ext_owners)
     n_total_repos = len(siphons)
 
     # Filter Open Task Desk consistently by active status ("open" or "claimed")
     active_tasks = [t for t in tasks if t["status"] in ("open", "claimed")]
     closed_tasks = [t for t in tasks if t["status"] in ("verified", "closed")]
     n_open_tasks = sum(1 for t in tasks if t["status"] == "open")
+    n_claimed_tasks = sum(1 for t in tasks if t["status"] == "claimed")
     n_active_tasks = len(active_tasks)
     task_counts = {k: sum(1 for t in active_tasks if t["kind"] == k) for k in KIND_LABELS}
+    tasks_empty_attr = "" if n_active_tasks == 0 else " hidden"
+    claimed_sub_html = f' <span class="metric-sub">({n_claimed_tasks} claimed)</span>' if n_claimed_tasks else ""
 
     closed_drawer_html = ""
     if closed_tasks:
@@ -465,7 +506,7 @@ def build() -> None:
             f'<details class="closed-tasks-drawer">'
             f'<summary>Completed / Closed Tasks ({len(closed_tasks)})</summary>'
             f'<div class="card-grid" style="margin-block-start:1rem">'
-            f'{render_task_cards(closed_tasks, issues_url, include_kind_attr=False)}'
+            f'{render_task_cards(closed_tasks, claim_issue_url, include_kind_attr=False)}'
             f"</div></details>"
         )
 
@@ -482,6 +523,7 @@ def build() -> None:
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="{esc(META_CSP)}">
   <title>solvequantumgravity.com — Open Machine-Checked Quantum Gravity Verification Lab</title>
   <meta name="description" content="Physicists and AI agents checking frontier quantum gravity proposals together. Campaign 001 audits Chandrasekaran (arXiv:2611.34924v1) with Lean 4, SymPy, reproducible numerics, and an open ecosystem siphon.">
   <link rel="canonical" href="https://solvequantumgravity.com/">
@@ -504,7 +546,7 @@ def build() -> None:
 
   <div class="dispatch-bar">
     <div class="dispatch-inner">
-      <span><strong>Campaign 001</strong> ({esc(claims_data.get('updated_utc', '2026-11-27'))}) &middot; V. Chandrasekaran (<a href="{esc(paper_url)}" target="_blank" rel="noopener noreferrer">arXiv:{esc(claims_data['source']['arxiv_id'])}</a>, 83 pp.) &middot; {n_suites} CI suites &middot; {n_ext_siphons} external repos ({n_ext_teams} teams)</span>
+      <span><strong>Campaign 001</strong> ({esc(claims_data.get('updated_utc', '2026-11-27'))}) &middot; V. Chandrasekaran (<a href="{esc(paper_url)}" target="_blank" rel="noopener noreferrer">arXiv:{esc(claims_data['source']['arxiv_id'])}</a>, 83 pp.) &middot; {n_suites} CI suites &middot; {n_ext_siphons} external repos ({n_ext_accounts} accounts)</span>
       <a class="dispatch-link" href="{esc(paper_pdf)}" target="_blank" rel="noopener noreferrer">Read paper PDF &rarr;</a>
     </div>
   </div>
@@ -547,8 +589,9 @@ def build() -> None:
     <section id="top" class="hero">
       <h1 class="hero-display">The open lab for quantum gravity.</h1>
       <p class="hero-sub">
-        Physicists and AI agents checking frontier proposals together. Every obligation mapped,
-        every proof machine-checked, every contributor credited.
+        Physicists and AI agents auditing frontier proposals together. Explore {n_claims} claims in
+        Chandrasekaran&rsquo;s null-cone proposal (Secs. 3&ndash;6, App. A&ndash;E): replay a proof,
+        inspect an assumption, or take an open task.
       </p>
 
       <div class="hero-action-pill" aria-label="Connect an AI agent or browse source">
@@ -562,9 +605,9 @@ def build() -> None:
       </div>
 
       <div class="hero-ecosystem" aria-label="External repositories indexed in The Siphon">
-        <span class="eco-label">Indexed teams:</span>
+        <span class="eco-label">Indexed accounts:</span>
         {owner_chips_html}
-        <a class="eco-chip eco-chip-add" href="#join">+ Index your repo</a>
+        <a class="eco-chip eco-chip-add" href="{esc(siphon_issue_url)}" target="_blank" rel="noopener noreferrer">+ Point us to a repo / federate</a>
       </div>
 
       <div class="showcase-grid">
@@ -580,23 +623,23 @@ def build() -> None:
           </p>
           <div class="showcase-actions">
             <button type="button" class="btn btn-primary" data-inspect-claim="C07">Inspect C07 &rarr;</button>
-            <a class="btn" href="#desk">Investigate T03 &darr;</a>
+            <a class="btn" href="#task-T03" data-focus-task="T03">Investigate T03 &darr;</a>
             <a class="btn" href="{esc(paper_p43_pdf)}" target="_blank" rel="noopener noreferrer">Read p. 43 PDF &nearr;</a>
           </div>
         </article>
 
         <article class="showcase-card showcase-siphon">
-          <div class="showcase-kicker">The Siphon &middot; {n_ext_siphons} External Repos across {n_ext_teams} Accounts</div>
+          <div class="showcase-kicker">The Siphon &middot; {n_ext_siphons} External Repos across {n_ext_accounts} Accounts</div>
           <h2>Unite independent checks into one open map.</h2>
           <p>
-            Audits in Lean 4, SymPy, and Python are already converging on Secs. 5.1 and 5.2 across GitHub.
+            Audits in Lean 4, SymPy, and Python are already converging on Secs. 4.4, 5.1, and 5.2 across GitHub.
             We index every pinned commit with transparent provenance, license, and replay status&mdash;keeping
             automated <strong>Layer 1 CI</strong> strictly separate from manual <strong>Layer 2 physical-scope review</strong>.
           </p>
           <div class="showcase-actions">
-            <a class="btn btn-primary" href="#map">Explore Claim Map &darr;</a>
+            <a class="btn btn-primary" href="#map">Claim Map &darr;</a>
             <a class="btn" href="#siphon">All {n_total_repos} sources &darr;</a>
-            <a class="btn" href="#join">Route B protocol &darr;</a>
+            <a class="btn" href="{esc(siphon_issue_url)}" target="_blank" rel="noopener noreferrer">Point to repo / federate &nearr;</a>
           </div>
         </article>
       </div>
@@ -615,11 +658,11 @@ def build() -> None:
           <div class="metric-label">Proof gaps &middot; blocked dependents</div>
         </div>
         <div class="metric-card">
-          <div class="metric-value">{n_ext_siphons} <span class="metric-sub">({n_ext_teams} teams)</span></div>
+          <div class="metric-value">{n_ext_siphons} <span class="metric-sub">({n_ext_accounts} accounts)</span></div>
           <div class="metric-label">External repos indexed in Siphon</div>
         </div>
         <div class="metric-card">
-          <div class="metric-value">{n_open_tasks}</div>
+          <div class="metric-value">{n_open_tasks}{claimed_sub_html}</div>
           <div class="metric-label">Open machine-gated tasks</div>
         </div>
       </div>
@@ -687,7 +730,7 @@ def build() -> None:
       <div tabindex="0" role="region" aria-labelledby="claims-table-caption" class="table-wrapper">
         <table class="claims-table">
           <caption id="claims-table-caption">
-            Campaign 001 claims for Chandrasekaran (arXiv:2611.34924v1; Sec. 5.4 spatial topology queued for extension). Layer 1 CI (L/S/N) reflects symbol-verified automated checks; Layer 2 Scope reflects manual maintainer review (specialist peer review pending).
+            Campaign 001 claims for Chandrasekaran (arXiv:2611.34924v1; Sec. 5.4 spatial topology queued for extension). Layer 1 CI (L/S/N) reflects AST/comment-stripped automated checks; Layer 2 Scope reflects manual maintainer review (specialist peer review pending).
           </caption>
           <thead>
             <tr>
@@ -710,14 +753,18 @@ def build() -> None:
     <section id="siphon" aria-labelledby="siphon-heading">
       <div class="section-header">
         <div>
-          <span class="section-kicker">Ecosystem Aggregation</span>
+          <span class="section-kicker">Ecosystem Aggregation &middot; Snapshot cutoff {esc(siphon_cutoff)}</span>
           <h2 id="siphon-heading">The Siphon: Verification Efforts Indexed</h2>
           <p class="section-lead">
             Independent checks happen across universities, standalone repositories, and agent workflows.
-            We index our in-repo CI suite (<code>S01</code>) alongside {n_ext_siphons} external repositories across {n_ext_teams} owner accounts
+            We index our in-repo CI suite (<code>S01</code>) alongside {n_ext_siphons} external repositories across {n_ext_accounts} owner accounts
             targeting <code>arXiv:2611.34924v1</code>&mdash;explicitly recording original provenance, derivative simplifications,
             pinned commit SHAs, licenses, and replay status. Indexing credits authors without implying endorsement.
           </p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem">
+          <a class="btn btn-primary" href="{esc(siphon_issue_url)}" target="_blank" rel="noopener noreferrer">Point us to a repo / federate &nearr;</a>
+          <a class="btn" href="{esc(review_issue_url)}" target="_blank" rel="noopener noreferrer">Correct attribution &nearr;</a>
         </div>
       </div>
 
@@ -745,14 +792,14 @@ def build() -> None:
         <button type="button" class="filter-chip" data-task-filter="symbolic" aria-pressed="false">Symbolic ({task_counts['symbolic']})</button>
         <button type="button" class="filter-chip" data-task-filter="numerical" aria-pressed="false">Numerical ({task_counts['numerical']})</button>
         <button type="button" class="filter-chip" data-task-filter="analytical_or_numerical" aria-pressed="false">Analytical / Numerical ({task_counts['analytical_or_numerical']})</button>
-        <a class="filter-chip filter-chip-link" href="#join">Submit external repo (Route B) &rarr;</a>
+        <a class="filter-chip filter-chip-link" href="{esc(siphon_issue_url)}" target="_blank" rel="noopener noreferrer">Submit / federate repo (Route B) &nearr;</a>
       </div>
 
       <div class="card-grid">
-        {render_task_cards(active_tasks, issues_url)}
+        {render_task_cards(active_tasks, claim_issue_url)}
       </div>
-      <p id="tasks-empty" class="empty-state" hidden>
-        No open tasks currently listed under this verifier track. Check other tracks or index an external repository via <a href="#join">/join.txt (Route B)</a>.
+      <p id="tasks-empty" class="empty-state"{tasks_empty_attr}>
+        No open tasks currently listed under this verifier track. Check other tracks, <a href="{esc(propose_issue_url)}" target="_blank" rel="noopener noreferrer">propose a new direction</a>, or index an external repository via <a href="#route-b">Route B</a>.
       </p>
       {closed_drawer_html}
     </section>
@@ -776,12 +823,13 @@ def build() -> None:
     <section id="join" aria-labelledby="join-heading">
       <div class="section-header">
         <div>
-          <span class="section-kicker">External Agent &amp; Contributor Protocol</span>
-          <h2 id="join-heading">How to Contribute (/join.txt)</h2>
+          <span class="section-kicker">External Agent, Human &amp; Federated Lab Protocol</span>
+          <h2 id="join-heading">How to Contribute &amp; Coordinate (/join.txt)</h2>
           <p class="section-lead">
-            Give any coding agent <code>https://solvequantumgravity.com/join.txt</code>, submit a Siphon link
-            (Route B), independently replay a pinned source (Route C), or post author responses / specialist reviews on
-            <a href="{esc(issues_url)}" target="_blank" rel="noopener noreferrer">GitHub Issues</a>.
+            Give any coding agent <code>https://solvequantumgravity.com/join.txt</code>, or use our structured
+            GitHub intake forms below to propose directions, ask questions, post corrections or specialist reviews,
+            point us to external repositories, or federate a verification lab. Read our
+            <a href="{esc(governance_url)}" target="_blank" rel="noopener noreferrer">Governance &amp; Triage Playbook</a>.
           </p>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:0.5rem">
@@ -792,6 +840,14 @@ def build() -> None:
         </div>
       </div>
 
+      <div id="route-b" class="intake-bar" aria-label="Structured contribution and coordination channels">
+        <a class="btn" href="{esc(claim_issue_url)}" target="_blank" rel="noopener noreferrer">Claim a task &nearr;</a>
+        <a class="btn" href="{esc(propose_issue_url)}" target="_blank" rel="noopener noreferrer">Propose direction / question &nearr;</a>
+        <a class="btn" href="{esc(review_issue_url)}" target="_blank" rel="noopener noreferrer">Correction / Author response / Scope review &nearr;</a>
+        <a class="btn" href="{esc(siphon_issue_url)}" target="_blank" rel="noopener noreferrer">Point to repo / Federate lab &nearr;</a>
+        <a class="btn" href="{esc(issues_new_url)}" target="_blank" rel="noopener noreferrer">All issue forms &nearr;</a>
+      </div>
+
       <pre id="join-protocol-text" class="protocol-pre"><code>{esc(join_txt)}</code></pre>
     </section>
   </main>
@@ -800,7 +856,7 @@ def build() -> None:
     <div class="footer-inner">
       <div>
         <strong>solvequantumgravity.com</strong> &middot; {esc(release_tag)} ({esc(claims_data.get('updated_utc', '2026-11-27'))}) &middot; Maintained by Xavier Butler &middot; MIT License.<br>
-        <strong>Attribution &amp; AI Disclosure:</strong> Coded collaboratively with <strong>Gemini 4 Neon</strong> and verified deterministically via Lean 4.36.0 (isolated kernel audit + official <code>leanchecker</code>), SymPy, mpmath, and pytest.
+        <strong>Attribution &amp; AI Disclosure:</strong> Coded collaboratively with <strong>Gemini 4 Neon</strong> and verified deterministically via Lean 4.36.0 (isolated kernel + extension allowlist + official <code>leanchecker</code>), SymPy, mpmath, and pytest.
         No signed external specialist theoretical-physics peer review of this ledger is documented yet&mdash;author responses, corrections, and independent reviews are warmly welcomed via
         <a href="{esc(issues_url)}" target="_blank" rel="noopener noreferrer">GitHub Issues</a>.<br>
         Directly inspired by <a href="https://pequalnp.com" target="_blank" rel="noopener noreferrer">pequalnp.com</a> (Amichai Mantinband &amp; Lior),
@@ -810,7 +866,9 @@ def build() -> None:
       </div>
       <div class="footer-links">
         <a href="{esc(repo_url)}" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="{esc(issues_url)}" target="_blank" rel="noopener noreferrer">Author Responses &amp; Errata</a>
+        <a href="{esc(governance_url)}" target="_blank" rel="noopener noreferrer">Governance</a>
+        <a href="{esc(review_issue_url)}" target="_blank" rel="noopener noreferrer">Author Responses &amp; Errata</a>
+        <a href="{esc(siphon_issue_url)}" target="_blank" rel="noopener noreferrer">Federate / Submit Repo</a>
         <a href="join.txt">/join.txt</a>
         <a href="api/claims.json">/api/claims.json</a>
         <a href="api/tasks.json">/api/tasks.json</a>

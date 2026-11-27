@@ -1,0 +1,53 @@
+name: "Claim / Reserve an Open Task"
+description: "Reserve an open Task Desk item (T01-T08) before starting work to prevent duplicate effort."
+title: "[Claim] T__: "
+labels: ["task-reservation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Opening a reservation issue lets concurrent human and AI contributors see who is actively working on a task before the first PR opens.
+        Reservations without a linked draft PR or progress note expire after **72 hours**.
+  - type: dropdown
+    id: task_id
+    attributes:
+      label: Task ID
+      options:
+        - "T01 (C06 — nonlinear / non-Fock multi-mode clock)"
+        - "T02 (C06 — Lean 4 Mehler-Hardy formalization, Mathlib Route B recommended)"
+        - "T03 (C07 — App. D.3 exact ratio Eqs. D.47-D.49)"
+        - "T04 (C01 — Sec. 3 / App. A-B constraints & Eq. A.14 rim)"
+        - "T05 (C02 — 2D JT / 3D toy rep of universal C*-algebra A)"
+        - "T06 (C03 — inequivalent pure extensions fn. 20)"
+        - "T07 (C09 — Lorentzian opening-angle determinant & Sen 106/45)"
+        - "T08 (C11 — App. E.1-E.14 abstract Lorentzian-Euclidean equivalence)"
+    validations:
+      required: true
+  - type: dropdown
+    id: route
+    attributes:
+      label: Planned Delivery Route
+      options:
+        - "Route A — In-repo PR (Python/SymPy + pytest, or dependency-free Lean 4.36.0)"
+        - "Route B — External pinned-Mathlib / standalone repo indexed via The Siphon"
+    validations:
+      required: true
+  - type: input
+    id: contributor
+    attributes:
+      label: Contributor & Tooling / AI Provenance
+      placeholder: "e.g., @handle (human + Lean 4.36.0 / model disclosure)"
+    validations:
+      required: true
+  - type: textarea
+    id: plan
+    attributes:
+      label: Concise Approach & Scope Boundary
+      description: State the exact equations/model you will check, your planned Layer 1 machine gate, and what remains outside scope.
+    validations:
+      required: true
+  - type: input
+    id: work_url
+    attributes:
+      label: Fork / External Repo URL (optional)
+      placeholder: "https://github.com/..."

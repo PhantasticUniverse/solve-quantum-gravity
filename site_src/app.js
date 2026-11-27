@@ -275,7 +275,7 @@
       .replaceAll('"', "&quot;")
       .replaceAll("'", "&#39;");
 
-  const safeHttpsUrl = (url) => (/^https:\/\/[^\s]+$/i.test(String(url)) ? String(url) : "#");
+  const safeHttpsUrl = (url) => (/^https:\/\/[^\s\x00-\x1f]+$/i.test(String(url)) ? String(url) : "#");
 
   const safeAuditRef = (ref) => {
     const s = String(ref || "");
@@ -333,10 +333,14 @@
       l2.status === "maintainer_reviewed"
         ? `Maintainer reviewed (${escapeHtml(l2.reviewer || "maintainer")}, ${escapeHtml(l2.date || "")})`
         : "Pending maintainer assessment";
-    const specLabel =
-      l2.specialist_peer_review === "reviewed"
-        ? "Signed specialist review recorded"
-        : `Pending (physicists: <a href="${escapeHtml(safeHttpsUrl(ISSUES_URL))}" target="_blank" rel="noopener noreferrer">submit review via GitHub Issues</a>)`;
+    const hasVerifiedSpecialist =
+      l2.specialist_peer_review === "reviewed" &&
+      Boolean(l2.specialist_reviewer && l2.specialist_date && l2.specialist_scope && l2.specialist_review_url);
+    const specLabel = hasVerifiedSpecialist
+      ? `${escapeHtml(l2.specialist_reviewer)} (${escapeHtml(l2.specialist_date)}) — ${escapeHtml(
+          l2.specialist_scope
+        )} (<a href="${escapeHtml(safeHttpsUrl(l2.specialist_review_url))}" target="_blank" rel="noopener noreferrer">review record</a>)`
+      : `Pending (physicists: <a href="${escapeHtml(safeHttpsUrl(ISSUES_URL))}" target="_blank" rel="noopener noreferrer">submit review via GitHub Issues</a>)`;
 
     const obligations = c.open_obligations || [];
     const obligationsHtml = obligations.length
@@ -373,9 +377,11 @@
           .join("")}</ul>`
       : `<p style="margin:0;color:var(--ink-muted)">No ecosystem sources linked yet.</p>`;
 
+    const arxivLabel = DATA.source?.arxiv_id ? `arXiv:${DATA.source.arxiv_id}` : "Primary Source";
+
     dialogBody.innerHTML = `
       <div>
-        <p class="dialog-section-label">Primary Source Anchor (arXiv:2611.34924v1)</p>
+        <p class="dialog-section-label">Primary Source Anchor (${escapeHtml(arxivLabel)})</p>
         <p style="margin:0;font-family:var(--font-mono);font-size:0.83rem">${escapeHtml(c.location)}</p>
       </div>
       <div>
@@ -455,22 +461,63 @@
     });
   });
 
-  // 7. Filter chips for Open Task Desk cards
+  // 7. Filter chips & direct task focus links for Open Task Desk cards
   const taskFilterBtns = document.querySelectorAll("[data-task-filter]");
   const taskCards = document.querySelectorAll("[data-task-kind]");
   const tasksEmpty = document.getElementById("tasks-empty");
+
+  const applyTaskFilter = (kind) => {
+    taskFilterBtns.forEach((b) =>
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-task-filter") === kind))
+    );
+    let shown = 0;
+    taskCards.forEach((card) => {
+      const ck = card.getAttribute("data-task-kind");
+      const visible = kind === "all" || ck === kind;
+      card.hidden = !visible;
+      if (visible) shown += 1;
+    });
+    if (tasksEmpty) tasksEmpty.hidden = shown > 0;
+  };
+
+  if (tasksEmpty && taskCards.length === 0) {
+    tasksEmpty.hidden = false;
+  }
+
   taskFilterBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const kind = btn.getAttribute("data-task-filter");
-      taskFilterBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-      let shown = 0;
-      taskCards.forEach((card) => {
-        const ck = card.getAttribute("data-task-kind");
-        const visible = kind === "all" || ck === kind;
-        card.hidden = !visible;
-        if (visible) shown += 1;
-      });
-      if (tasksEmpty) tasksEmpty.hidden = shown > 0;
+    btn.addEventListener("click", () => applyTaskFilter(btn.getAttribute("data-task-filter") || "all"));
+  });
+
+  const focusTaskCard = (taskId) => {
+    const el = document.getElementById(`task-${taskId}`);
+    if (!el) return;
+    if (el.hasAttribute("data-task-kind")) {
+      applyTaskFilter("all");
+    } else {
+      const drawer = el.closest("details");
+      if (drawer) drawer.open = true;
+    }
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    el.classList.remove("is-target-flash");
+    void el.offsetWidth;
+    el.classList.add("is-target-flash");
+  };
+
+  document.querySelectorAll("[data-focus-task]").forEach((link) => {
+    link.addEventListener("click", (ev) => {
+      const tid = link.getAttribute("data-focus-task");
+      if (tid) {
+        ev.preventDefault();
+        history.replaceState(null, "", `#task-${tid}`);
+        focusTaskCard(tid);
+      }
     });
   });
+
+  const syncTaskHash = () => {
+    const m = window.location.hash.match(/^#task-([A-Za-z0-9_-]+)$/);
+    if (m) focusTaskCard(m[1]);
+  };
+  window.addEventListener("hashchange", syncTaskHash);
+  syncTaskHash();
 })();

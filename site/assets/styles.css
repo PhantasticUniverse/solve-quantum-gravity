@@ -1153,6 +1153,12 @@ h2 {
   flex-direction: column;
   gap: 0.6rem;
   min-inline-size: 0;
+  scroll-margin-block-start: 5.5rem;
+}
+
+.card.is-target-flash {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .card-meta {
@@ -1272,7 +1278,14 @@ h2 {
   margin-block-end: 0.5rem;
 }
 
-/* ---------- Protocol / Code Box ---------- */
+/* ---------- Protocol / Code Box & Intake Channels ---------- */
+
+.intake-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-end: 1rem;
+}
 
 .protocol-pre {
   background: #0d1017;

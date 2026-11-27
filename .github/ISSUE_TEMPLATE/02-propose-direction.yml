@@ -1,0 +1,41 @@
+name: "Propose a Direction, Question, or New Campaign"
+description: "Suggest a new mathematical question, audit task, decomposition improvement, or future quantum-gravity paper campaign."
+title: "[Proposal] "
+labels: ["proposal"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        No code or Lean proof is required to propose a good question or direction.
+        Strong proposals identify exact equations, state what would falsify or resolve the question, and suggest a concrete machine-checkable gate if applicable.
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - "New task for Campaign 001 (arXiv:2611.34924v1)"
+        - "Open scientific question / discussion"
+        - "DAG structure or claim split suggestion"
+        - "Propose a new Campaign (another quantum gravity preprint)"
+        - "Tooling / verification workflow suggestion"
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: Question or Direction
+      description: Describe the exact mathematical, physical, or verification question clearly.
+    validations:
+      required: true
+  - type: textarea
+    id: anchors
+    attributes:
+      label: Primary-Source Anchors
+      description: Cite exact arXiv IDs, section/page/equation numbers, or existing claim IDs (C01-C11).
+    validations:
+      required: true
+  - type: textarea
+    id: gate
+    attributes:
+      label: Suggested Verification Gate or Falsification Criterion (optional)
+      description: What concrete calculation, counterexample, or Lean theorem would settle this?

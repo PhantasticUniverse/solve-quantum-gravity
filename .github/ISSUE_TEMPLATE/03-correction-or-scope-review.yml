@@ -1,0 +1,40 @@
+name: "Correction, Author Response, Attribution Fix, or Specialist Scope Review"
+description: "Report a math/code/citation error, submit an author response/erratum, fix Siphon credit, or provide a specialist Layer 2 review."
+title: "[Review / Correction] "
+labels: ["review-or-correction"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        We warmly welcome responses from the primary paper's author, Siphon repository authors, and independent theoretical or mathematical physicists.
+        Every reported discrepancy is checked directly against primary sources.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Submission Type
+      options:
+        - "Mathematical / technical error in an in-repo audit"
+        - "Primary paper author response / erratum / v2 notice"
+        - "Specialist physicist Layer 2 physical-scope review"
+        - "Siphon attribution, license, provenance, or scope correction"
+        - "Security / CI gate / website bug report"
+    validations:
+      required: true
+  - type: input
+    id: target
+    attributes:
+      label: Affected Claim, Audit, Task, or Siphon ID
+      placeholder: "e.g., C07, Audit 02 (PROOF.md:51), S05"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Exact Evidence & Primary-Source Reference
+      description: Quote the exact line, equation, commit SHA, or counterexample. For specialist Layer 2 reviews, please state your name/affiliation (optional) and the exact scope you reviewed.
+    validations:
+      required: true
+  - type: textarea
+    id: proposed_fix
+    attributes:
+      label: Suggested Correction or Status Change (optional)

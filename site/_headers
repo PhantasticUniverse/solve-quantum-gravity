@@ -2,15 +2,15 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 
 /audits/*
+  ! Content-Security-Policy
   Content-Type: text/plain; charset=utf-8
   Content-Disposition: inline
-  X-Content-Type-Options: nosniff
   Content-Security-Policy: default-src 'none'; sandbox
 
 /join.txt
+  ! Content-Security-Policy
   Content-Type: text/plain; charset=utf-8
-  X-Content-Type-Options: nosniff
   Content-Security-Policy: default-src 'none'; sandbox

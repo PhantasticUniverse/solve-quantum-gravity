@@ -22,7 +22,8 @@ Summary of verified scope:
        - a < 0.50 (subcrit): Dom(Q) dense, lmin saturates.
        - a = 0.50 (CRITICAL): Dom(Q) = {0}, lmin -> inf slowly, upper-bounded by
          <0|U(Xi_*)|0> = (4/sqrt(pi)) sqrt(Xi_*) + O(Xi_*^{-1/2}), R -> 1.
-       - a > 0.50 (SUPERCRIT): Dom(Q) = {0}, explicit Slepian lower bound e^{Xi_*}(1 - ||P_R Q_R||), R -> 1.
+       - a > 0.50 (SUPERCRIT): Dom(Q) = {0}, lmin -> inf (proved via precompactness on all a > 0.50;
+         explicit Slepian lower bound e^{Xi_*}(1 - ||P_R Q_R||) diverges for a >= 1 and exponentially for a > 1), R -> 1.
     2. Symmetric two-squeezed-quadratic model:
        H_1 = (w/2)(e^{2r} q^2 + e^{-2r} p^2), H_2 = (w/2)(e^{-2r} q^2 + e^{2r} p^2), r > 0.
        Sharp boundary: w_crit(r) = ln(coth r)  <==>  e^w * tanh(r) = 1  <==>  tanh(w/2) * e^{2r} = 1.
@@ -162,12 +163,15 @@ def build_fock_quadratics(N: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
 
 
 def squeezed_critical_omega(r: float) -> float:
-    """Exact Hardy-Mehler critical coupling w_crit(r) = ln(coth r) for symmetric w_1 = w_2 = w."""
+    """
+    Exact Hardy-Mehler critical coupling w_crit(r) = ln(coth r) = 2 * atanh(exp(-2r))
+    for symmetric w_1 = w_2 = w. Accurate without underflow to 0 for large r up to ~350.
+    """
     if r < 0:
         raise ValueError("r must be nonnegative")
     if r == 0.0:
         return math.inf
-    return math.log(1.0 / math.tanh(r))
+    return 2.0 * math.atanh(math.exp(-2.0 * r))
 
 
 def asymmetric_threshold_product(w1: float, w2: float, r: float) -> float:
@@ -179,15 +183,16 @@ def asymmetric_threshold_product(w1: float, w2: float, r: float) -> float:
 
 def squeezed_critical_squeezing(w1: float, w2: float, r: float) -> float:
     """
-    Critically squeezed Gaussian parameter rho_* = r - atanh(e^{-w1}) on the critical curve
-    e^{4r} tanh(w1/2) tanh(w2/2) = 1 (satisfies e^{w1} tanh(r - rho_*) = e^{w2} tanh(r + rho_*) = 1).
+    Critically squeezed Gaussian parameter rho_* = r - atanh(e^{-w1}) = r + 0.5 * ln(tanh(w1/2))
+    on the critical curve e^{4r} tanh(w1/2) tanh(w2/2) = 1
+    (satisfies e^{w1} tanh(r - rho_*) = e^{w2} tanh(r + rho_*) = 1).
     """
     if w1 <= 0 or w2 <= 0 or r <= 0:
         raise ValueError("w1, w2, and r must be strictly positive")
     prod = asymmetric_threshold_product(w1, w2, r)
     if not math.isclose(prod, 1.0, rel_tol=1e-9, abs_tol=1e-9):
         raise ValueError(f"Parameters are not on the critical curve (4AB = {prod:.12g} != 1)")
-    return r - math.atanh(math.exp(-w1))
+    return r + 0.5 * math.log(math.tanh(0.5 * w1))
 
 
 def squeezed_gaussian_cutoff_expectation(
@@ -200,18 +205,24 @@ def squeezed_gaussian_cutoff_expectation(
     """
     Exact analytic expectation <psi_rho | exp(min(H_1, Xi_*)) + exp(min(H_2, Xi_*)) | psi_rho>
     using log-space squeezed-vacuum photon weights and direct geometric tail summation
-    (zero Fock-truncation bias and zero `1 - prob_below` catastrophic cancellation at large Xi_*).
+    (zero Fock-truncation bias, zero `1 - prob_below` cancellation, and remainder-scaled
+    stopping tolerance). Guards |delta| <= 12 where direct series summation is fast and exact.
     """
     if w1 <= 0 or w2 <= 0 or r < 0 or xi_star <= 0:
         raise ValueError("Invalid parameter sign")
 
     def single_term(w: float, delta: float) -> float:
-        abs_th = abs(math.tanh(delta))
-        if abs_th == 0.0:
+        abs_d = abs(delta)
+        if abs_d == 0.0:
             return math.exp(min(0.5 * w, xi_star))
-        log_th2 = 2.0 * math.log(abs_th)
-        # p_0 = sech(delta)
-        log_p = -math.log(math.cosh(delta))
+        if abs_d > 12.0:
+            raise ValueError(
+                f"Relative squeezing |delta|={abs_d:.3g} exceeds direct photon-series guard (<= 12.0)"
+            )
+        # Exact stable log(tanh^2(|delta|)) and log(sech(|delta|))
+        log_th2 = -4.0 * math.atanh(math.exp(-2.0 * abs_d))
+        log_p = -abs_d - math.log1p(math.exp(-2.0 * abs_d)) + math.log(2.0)
+        one_minus_q = -math.expm1(log_th2)  # = sech^2(delta) > 0
         total = 0.0
         n = 0
         # 1. Pre-cutoff sum: w * (2n + 1/2) < xi_star
@@ -223,11 +234,11 @@ def squeezed_gaussian_cutoff_expectation(
             n += 1
             log_p += math.log((2 * n - 1) / (2 * n)) + log_th2
         # 2. Direct post-cutoff tail sum: exp(xi_star) * sum_{k >= n} p_k
-        #    Converges geometrically because abs_th^2 < 1.
+        #    Stopping criterion accounts for full geometric remainder <= term / (1 - q).
         while True:
             term = math.exp(log_p + xi_star)
             total += term
-            if term <= total * 1e-16:
+            if term <= total * 1e-16 * one_minus_q:
                 break
             n += 1
             log_p += math.log((2 * n - 1) / (2 * n)) + log_th2
@@ -238,14 +249,15 @@ def squeezed_gaussian_cutoff_expectation(
 
 def squeezed_exact_vacuum_expectation(w: float, r: float) -> float:
     """
-    Exact <0| exp(H_1) + exp(H_2) |0> in the subcritical symmetric regime w < ln(coth r).
-    Uses a log-domain boundary check and -expm1(-2*delta) for stability near w -> w_crit(r).
+    Exact <0| exp(H_1) + exp(H_2) |0> in the subcritical symmetric regime w < w_crit(r).
+    Reuses `squeezed_critical_omega(r)` directly so `w == squeezed_critical_omega(r)`
+    always returns `inf` with zero 1-ULP rounding discrepancy.
     """
     if w <= 0 or r < 0:
         raise ValueError("w must be > 0 and r >= 0")
     if r == 0.0:
         return 2.0 * math.exp(0.5 * w)
-    delta = -(w + math.log(math.tanh(r)))  # > 0 iff e^w tanh(r) < 1
+    delta = squeezed_critical_omega(r) - w  # > 0 iff w < w_crit(r)
     if delta <= 0.0:
         return math.inf
     one_minus_factor_sq = -math.expm1(-2.0 * delta)

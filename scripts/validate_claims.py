@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""Validate all campaign claim graphs, siphon sources, Layer 1 witnesses, Layer 2 reviews, tasks, and graveyard."""
+"""Validate all campaign claim graphs, siphon sources, AST/comment-stripped Layer 1 witnesses, Layer 2 reviews, tasks, and graveyard."""
 
 from __future__ import annotations
 
+import ast
 import json
 import re
 import sys
 from collections import deque
 from pathlib import Path
 from urllib.parse import urlparse
+
+from check_lean_policy import strip_lean_comments
 
 VALID_STATUSES = {
     "verified_within_scope",
@@ -29,7 +32,7 @@ PROPAGATING_STATUSES = {
     "unverified",
 }
 
-VALID_TASK_KINDS = {"lean", "symbolic", "numerical", "analytical_or_numerical", "siphon"}
+VALID_TASK_KINDS = {"lean", "symbolic", "numerical", "analytical_or_numerical"}
 VALID_TASK_STATUSES = {"open", "claimed", "verified", "closed"}
 VALID_TASK_DIFFICULTIES = {"warmup", "solid", "hard", "open_research"}
 VALID_WITNESS_KINDS = {"lean", "symbolic", "numerical"}
@@ -48,6 +51,7 @@ PINNED_PATH_RE = re.compile(r"(?:/releases/tag/[^/\s]+|/commit/[0-9a-f]{7,40})/?
 TAG_PATH_RE = re.compile(r"/releases/tag/[^/\s]+/?$", re.IGNORECASE)
 SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
 ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+$")
 
 
 def load_json(path: Path) -> dict:
@@ -104,7 +108,11 @@ def validate_audit_relative_path(ref: str, repo_root: Path) -> str | None:
 
 
 def validate_witness_symbol(kind: str, rel_file: str, symbol: str, repo_root: Path) -> str | None:
-    """Verify that a claimed Layer 1 theorem/test symbol actually exists in the referenced audit file."""
+    """
+    Verify that a claimed Layer 1 witness symbol is a REAL executable proof/test (unspoofable via comments):
+      - `lean`: comment-stripped .lean file containing `theorem <symbol>` or `lemma <symbol>`.
+      - `symbolic`/`numerical`: AST-parsed `test_*.py` file containing a top-level `def test_*` matching `symbol`.
+    """
     perr = validate_audit_relative_path(rel_file, repo_root)
     if perr:
         return perr
@@ -113,13 +121,28 @@ def validate_witness_symbol(kind: str, rel_file: str, symbol: str, repo_root: Pa
     if kind == "lean":
         if not rel_file.endswith(".lean"):
             return f"Lean witness must point to a .lean file, got {rel_file!r}"
-        if not re.search(rf"\b(?:theorem|lemma|def|structure)\s+{re.escape(symbol)}\b", text):
-            return f"Lean symbol `{symbol}` not found in {rel_file}"
+        try:
+            stripped = strip_lean_comments(text)
+        except ValueError as exc:
+            return f"Lean witness file failed comment stripping ({rel_file}): {exc}"
+        if not re.search(rf"\b(?:theorem|lemma)\s+{re.escape(symbol)}\b", stripped):
+            return f"Lean theorem/lemma `{symbol}` not found in comment-stripped {rel_file}"
     elif kind in {"symbolic", "numerical"}:
-        if not rel_file.endswith(".py"):
-            return f"{kind} witness must point to a .py file, got {rel_file!r}"
-        if not re.search(rf"\bdef\s+{re.escape(symbol)}\b", text):
-            return f"Python function/test `{symbol}` not found in {rel_file}"
+        if not (path.name.startswith("test_") and rel_file.endswith(".py")):
+            return f"{kind} witness must point to an executed pytest file `test_*.py`, got {rel_file!r}"
+        if not symbol.startswith("test_"):
+            return f"{kind} witness symbol must be a collected pytest test function (`test_*`), got {symbol!r}"
+        try:
+            tree = ast.parse(text, filename=rel_file)
+        except SyntaxError as exc:
+            return f"Python syntax error in {rel_file}: {exc}"
+        top_level_tests = {
+            node.name
+            for node in tree.body
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith("test_")
+        }
+        if symbol not in top_level_tests:
+            return f"Top-level pytest function `{symbol}` not found in AST of {rel_file}"
     else:
         return f"Unknown witness kind: {kind!r}"
     return None
@@ -133,11 +156,15 @@ def validate_campaign(
 ) -> tuple[list[str], dict[str, set[str]]]:
     errors: list[str] = []
 
-    for req_key in ("campaign_id", "title", "repo_url", "source", "claims"):
+    for req_key in ("campaign_id", "title", "repo_url", "version", "source", "claims"):
         if req_key not in claims_data:
             errors.append(f"Missing top-level key in claims.json: {req_key}")
     if errors:
         return errors, {}
+
+    ver = claims_data["version"]
+    if not isinstance(ver, str) or not SEMVER_RE.fullmatch(ver):
+        errors.append(f"Invalid semantic version in claims.json: {ver!r} (expected X.Y.Z)")
 
     repo_url = claims_data["repo_url"]
     if not is_safe_https_url(repo_url):
@@ -250,6 +277,15 @@ def validate_campaign(
                     errors.append(f"Claim {cid} maintainer_reviewed layer2_review requires reviewer")
                 if not isinstance(l2.get("date"), str) or not ISO_DATE_RE.fullmatch(l2["date"]):
                     errors.append(f"Claim {cid} maintainer_reviewed layer2_review requires YYYY-MM-DD date")
+            if spec_status == "reviewed":
+                if not isinstance(l2.get("specialist_reviewer"), str) or not l2["specialist_reviewer"].strip():
+                    errors.append(f"Claim {cid} specialist_peer_review='reviewed' requires specialist_reviewer")
+                if not isinstance(l2.get("specialist_date"), str) or not ISO_DATE_RE.fullmatch(l2["specialist_date"]):
+                    errors.append(f"Claim {cid} specialist_peer_review='reviewed' requires YYYY-MM-DD specialist_date")
+                if not isinstance(l2.get("specialist_scope"), str) or not l2["specialist_scope"].strip():
+                    errors.append(f"Claim {cid} specialist_peer_review='reviewed' requires specialist_scope")
+                if not is_safe_https_url(l2.get("specialist_review_url", "")):
+                    errors.append(f"Claim {cid} specialist_peer_review='reviewed' requires https specialist_review_url")
             expected_bool = l2_status == "maintainer_reviewed"
             if isinstance(ev.get("physical_scope_reviewed"), bool) and ev["physical_scope_reviewed"] != expected_bool:
                 errors.append(
@@ -271,7 +307,7 @@ def validate_campaign(
             if perr:
                 errors.append(f"Claim {cid} audit_ref error: {perr}")
 
-        # Validate Layer 1 witness records (exact Lean theorem or pytest/Python symbol pins)
+        # Validate Layer 1 witness records (comment-stripped Lean theorems & AST-parsed pytest tests)
         witnesses = claim.get("layer1_witnesses", [])
         if not isinstance(witnesses, list):
             errors.append(f"Claim {cid} layer1_witnesses must be a list")
@@ -309,14 +345,21 @@ def validate_campaign(
             if sref not in siphons:
                 errors.append(f"Unknown siphon_ref {sref} on claim {cid}")
 
-    # Enforce bidirectional symmetry between siphon_sources.claims_touched and claim.siphon_refs
+    # Enforce bidirectional symmetry AND strict S01-to-Layer-1 consistency
     for sid, s in siphons.items():
         touched = set(s.get("claims_touched", [])) if _is_str_list(s.get("claims_touched", [])) else set()
         for cid in touched:
             if cid not in by_id:
                 errors.append(f"Siphon source {sid} references unknown claim {cid}")
-            elif sid not in by_id[cid].get("siphon_refs", []):
-                errors.append(f"Asymmetry: {sid}.claims_touched includes {cid}, but {cid}.siphon_refs lacks {sid}")
+            else:
+                if sid not in by_id[cid].get("siphon_refs", []):
+                    errors.append(f"Asymmetry: {sid}.claims_touched includes {cid}, but {cid}.siphon_refs lacks {sid}")
+                if s.get("is_self") is True:
+                    ev = by_id[cid].get("evidence", {})
+                    if not any(ev.get(k) is True for k in LAYER1_FLAG_TO_KIND):
+                        errors.append(
+                            f"Self siphon {sid} (in_repo_ci_verified) references {cid}, which has no Layer 1 CI check"
+                        )
     for cid, claim in by_id.items():
         for sid in (claim.get("siphon_refs", []) if _is_str_list(claim.get("siphon_refs", [])) else []):
             if sid in siphons and cid not in siphons[sid].get("claims_touched", []):
@@ -365,11 +408,14 @@ def validate_campaign(
                 errors.append(f"Task {tid} has invalid kind {t.get('kind')!r}")
             if t.get("difficulty") not in VALID_TASK_DIFFICULTIES:
                 errors.append(f"Task {tid} has invalid difficulty {t.get('difficulty')!r}")
-            if t.get("status") not in VALID_TASK_STATUSES:
-                errors.append(f"Task {tid} has invalid status {t.get('status')!r}")
-            if t.get("status") == "claimed":
+            tstatus = t.get("status")
+            if tstatus not in VALID_TASK_STATUSES:
+                errors.append(f"Task {tid} has invalid status {tstatus!r}")
+            if tstatus == "claimed":
                 if not isinstance(t.get("claimed_by"), str) or not t["claimed_by"].strip():
                     errors.append(f"Task {tid} has status='claimed' without non-empty claimed_by")
+            elif tstatus == "open" and t.get("claimed_by") is not None:
+                errors.append(f"Task {tid} has status='open' but sets non-null claimed_by={t['claimed_by']!r}")
             if t.get("issue_url") is not None and not is_safe_https_url(t["issue_url"]):
                 errors.append(f"Task {tid} has invalid https issue_url: {t['issue_url']!r}")
             if t.get("reviewer") is not None and (not isinstance(t["reviewer"], str) or not t["reviewer"].strip()):
@@ -464,7 +510,7 @@ def main() -> int:
         print(
             f"\nValidated {cdir.name}: {len(claims_data['claims'])} claims, "
             f"{n_ext_siphon} external siphon repos, {n_tasks} desk tasks, {n_graves} graveyard entries "
-            "(acyclic DAG, symmetric refs, verified Layer 1 witnesses, separated Layer 2 reviews, "
+            "(acyclic DAG, symmetric refs, AST/comment-stripped Layer 1 witnesses, separated Layer 2 reviews, "
             "strict audits/<suite>/<file> allowlist & pinned https URLs verified)."
         )
     return 0

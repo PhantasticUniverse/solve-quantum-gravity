@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import numpy as np
+import pytest
 
 from clock_domain_audit import (
     asymmetric_threshold_product,
@@ -82,13 +83,28 @@ def test_squeezed_numerical_vacuum_matches_exact_formula():
 
 
 def test_squeezed_near_boundary_subcritical_stays_finite():
-    """Verify log-domain boundary stability: genuinely subcritical w = w_crit - 5e-13 must remain finite (~2.61e6)."""
+    """Verify log-domain boundary stability across many r values (zero 1-ULP mismatch & no large-r underflow)."""
     r = 0.5
     wc = squeezed_critical_omega(r)
     val = squeezed_exact_vacuum_expectation(wc - 5e-13, r)
     assert math.isfinite(val)
     assert 2.5e6 < val < 2.75e6
-    assert math.isinf(squeezed_exact_vacuum_expectation(wc, r))
+
+    # Exact criticality must return inf across a wide grid of r (no 1-ULP mismatch)
+    for k in range(1, 101):
+        rk = 0.05 * k
+        wck = squeezed_critical_omega(rk)
+        assert wck > 0.0
+        assert math.isinf(squeezed_exact_vacuum_expectation(wck, rk))
+
+    # Large r = 25.0 must NOT underflow w_crit to 0.0
+    wc_25 = squeezed_critical_omega(25.0)
+    assert math.isclose(wc_25, 2.0 * math.exp(-50.0), rel_tol=1e-12)
+    assert math.isinf(squeezed_exact_vacuum_expectation(wc_25, 25.0))
+
+    # Guard against unbounded series loop for extreme relative squeezing |delta| > 12
+    with pytest.raises(ValueError, match="exceeds direct photon-series guard"):
+        squeezed_gaussian_cutoff_expectation(1.0, 1.0, 25.0, 0.0, 10.0)
 
 
 def test_squeezed_three_regimes_subcrit_critical_supercrit():

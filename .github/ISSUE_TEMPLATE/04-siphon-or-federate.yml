@@ -1,0 +1,56 @@
+name: "Point Us to a Repo / Federate a Lab (The Siphon — Route B)"
+description: "Submit an external audit repository, pinned-Mathlib formalization, preprint, or partner verification hub to index or federate."
+title: "[Siphon / Federate] "
+labels: ["siphon-intake"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form to point us to your own repository, another public audit you spotted, or a sister verification lab interested in federation.
+        **Security & provenance policy:** All submitted links are reviewed read-only against primary sources before merging. Indexing credits authors and pins an immutable commit SHA without implying endorsement.
+  - type: dropdown
+    id: submission_type
+    attributes:
+      label: Type of External Resource
+      options:
+        - "External audit / formalization repository (GitHub / GitLab)"
+        - "Pinned-Mathlib Lean 4 solution to an open Task Desk item (T02/T05/T06/T08)"
+        - "Zenodo / arXiv preprint or technical note"
+        - "Partner verification hub / federation proposal"
+    validations:
+      required: true
+  - type: input
+    id: repo_url
+    attributes:
+      label: Pinned HTTPS URL (commit SHA preferred)
+      placeholder: "https://github.com/<owner>/<repo>/commit/<40-char-sha>"
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: License (verified in repo)
+      placeholder: "e.g., MIT, Apache-2.0, CC-BY-4.0, or 'No explicit license declared'"
+    validations:
+      required: true
+  - type: input
+    id: claims
+    attributes:
+      label: Relevant Claim IDs (C01-C11) or Task IDs (T01-T08)
+      placeholder: "e.g., C05, C07 (or T02)"
+    validations:
+      required: true
+  - type: textarea
+    id: provenance
+    attributes:
+      label: Authorship, Tooling & Lineage Disclosure
+      description: Name human authors, AI models/assistants if disclosed, Lean/Python toolchain versions, and whether this builds on or simplifies an earlier indexed repo (e.g., S02).
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Scope-Bounded Summary of Results
+      description: State cleanly what is proved/tested and what remains assumed or open.
+    validations:
+      required: true

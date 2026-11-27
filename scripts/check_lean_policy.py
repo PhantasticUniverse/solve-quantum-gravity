@@ -5,32 +5,34 @@ Deterministic Lean 4 policy checker for solvequantumgravity.com (Layer 1 CI Gate
 Enforces across EVERY Lean package under `audits/*/`:
   1. Zero symlinks anywhere under `audits/`, zero stray top-level `audits/*.lean`, zero `.lean`
      files hidden inside dot-directories (e.g., `.lake/`), and zero git-tracked build caches
-     (`.lake/`, `.olean`, `.ilean`, `.trace`).
+     (`.lake/`, `.olean`, `.olean.private`, `.olean.server`, `.ilean`, `.trace`, `.hash`, `.ir`, `.ir.sig`).
   2. Exact pinned `lean-toolchain` (`leanprover/lean4:v4.36.0`).
   3. No `lakefile.lean`; strict `tomllib`-validated `lakefile.toml` schema allowlist
      (forbids remote `[[require]]`, `lean_exe`, `extern_lib`, `precompileModules`, `srcDir`,
-     hooks, reserved stdlib roots `{Init, Lean, Std, Lake, Leanpkg}`, leading dots or `..`;
-     requires `defaultTargets` matching declared `lean_lib`s and exact
-     `moreLeanArgs = ["-DwarningAsError=true"]`); validates `lake-manifest.json` as a JSON object
-     with `packages == []` and `lakeDir == ".lake"` if present.
-  4. Fail-closed lexer-aware static scan rejecting comments-masked cheats, guillemet identifiers
-     `«...»`, raw strings (`r#*"`), interpolated/macro strings (`... ! "..."`), `{`/`}` inside
-     strings, non-allowlisted `import` targets, balanced-bracket banned attributes (`@[...]` /
-     `attribute [...]`), compiler/option overrides, notations/syntax, and metaprogramming.
-  5. Clean rebuild from scratch (wipes `.lake/` before `lake build` so forged `.olean` caches
-     can never bypass typechecking), followed by a strict post-build `.olean*` filesystem
-     whitelist verifying zero unexpected or shadowing `.olean*` artifacts exist.
+     hooks, ALL Lean 4.36.0 sysroot roots `{Init, Lean, Std, Lake, Leanpkg, LakeMain, LeanChecker,
+     LeanExport, LeanIR, Leanc}`, leading dots or `..`; requires `defaultTargets` matching declared
+     `lean_lib`s and exact `moreLeanArgs = ["-DwarningAsError=true"]`); validates `lake-manifest.json`
+     as a JSON object with `packages == []` and `lakeDir == ".lake"` if present.
+  4. Fail-closed lexer-aware static scan handling 3-character `/--` and `/-!` openers (rejecting
+     ambiguous `/--/` directly), guillemets `«...»`, unconditional raw strings `r#+"`,
+     interpolated/macro strings (`... ! "..."`), `{`/`}` inside strings, non-allowlisted `import`
+     targets, strict allowlist on `@[...]` / `attribute [...]` attributes, `binder_predicate`,
+     `unlock_limits`, cheats, notations/syntax, and metaprogramming.
+  5. Clean rebuild from scratch (wipes `.lake/` before `lake build`), followed by a strict
+     post-build `.olean*` filesystem whitelist verifying zero unexpected or shadowing `.olean*`
+     artifacts exist.
   6. **Isolated kernel/environment audit (NEVER run under `lake env`):** Runs `lean --stdin`
      directly with `LEAN_PATH` cleared so `import Lean` loads strictly from the trusted sysroot,
      appends the package `.lake/build/lib/lean` directory AFTER `getBuiltinSearchPath` (sysroot
      first), loads compiled `.olean`s strictly as inert data with `loadExts := false`, checks
-     `modData.isModule == false` on EVERY package module, enforces `Init`/`Init.*`/package-only
-     transitive imports, rejects `.axiomInfo`/`.opaqueInfo`/`isUnsafe`, checks `Lean.collectAxioms`
-     on EVERY constant against `{propext, Classical.choice, Quot.sound}`, and verifies exact
-     stdout + empty stderr.
+     `modData.isModule == false` on EVERY package module, enforces a strict **kernel-level
+     environment-extension allowlist** over `modData.entries` (rejecting any parser/macro/elab/
+     delab/simproc/meta/implemented_by/extern/csimp/export/init extension even if smuggled past
+     static scanning), enforces `Init`/`Init.*`/package-only transitive imports, rejects
+     `.axiomInfo`/`.opaqueInfo`/`isUnsafe`, checks `Lean.collectAxioms` on EVERY constant against
+     `{propext, Classical.choice, Quot.sound}`, and verifies exact stdout + empty stderr.
   7. **Independent kernel proof-term replay:** Runs the official bundled Lean 4.36.0 `leanchecker`
-     binary (`<sysroot>/bin/leanchecker`) on every declared module with sysroot FIRST in
-     `LEAN_PATH`.
+     binary (`<sysroot>/bin/leanchecker`) on every declared module with sysroot FIRST in `LEAN_PATH`.
 """
 
 from __future__ import annotations
@@ -48,7 +50,82 @@ PINNED_TOOLCHAIN = "leanprover/lean4:v4.36.0"
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 ALLOWED_LAKE_TOP_KEYS = {"name", "version", "defaultTargets", "lean_lib"}
 ALLOWED_LIB_KEYS = {"name", "moreLeanArgs"}
-RESERVED_STDLIB_ROOTS = {"init", "lean", "std", "lake", "leanpkg"}
+RESERVED_STDLIB_ROOTS = {
+    "init",
+    "lean",
+    "std",
+    "lake",
+    "leanpkg",
+    "lakemain",
+    "leanchecker",
+    "leanexport",
+    "leanir",
+    "leanc",
+}
+
+# Strict allowlist of benign proof-only attribute names permitted inside @[...] or attribute [...]
+ALLOWED_ATTR_NAMES = {
+    "simp",
+    "ext",
+    "refl",
+    "symm",
+    "trans",
+    "reducible",
+    "semireducible",
+    "irreducible",
+}
+
+# Strict allowlist of benign Lean 4.36.0 core environment extensions in modData.entries.
+# Explicitly excludes parserExtension, macroAttribute, appUnexpanderAttribute, delabAttribute,
+# implementedByAttr, externAttr, csimpAttr, exportAttr, initAttr, metaExt, elab/simproc/tactic/rpc/widget exts.
+ALLOWED_ENV_EXTENSIONS = [
+    "Lean.protectedExt",
+    "_private.Lean.Namespace.0.Lean.namespacesExt",
+    "Lean.auxRecExt",
+    "Lean.noConfusionExt",
+    "Lean.declRangeExt",
+    "Lean.docStringExt",
+    "_private.Lean.DocString.Extension.0.Lean.moduleDocExt",
+    "reducibilityCore",
+    "recExt",
+    "Lean.Compiler.inlineAttrs",
+    "_private.Lean.Util.CollectAxioms.0.Lean.exportedAxiomsExt",
+    "Lean.projectionFnInfoExt",
+    "_private.Lean.Structure.0.Lean.structureExt",
+    "_private.Lean.Compiler.ModPkgExt.0.Lean.modPkgExt",
+    "Lean.Meta.Match.Extension.extension",
+    "Lean.Meta.instanceExtension",
+    "Lean.IR.declMapExt",
+    "_private.Lean.ExtraModUses.0.Lean.extraModUses",
+    "_private.Lean.Compiler.LCNF.MonoTypes.0.Lean.Compiler.LCNF.trivialStructureInfoExt",
+    "Lean.Compiler.LCNF.monoTypeExt",
+    "Lean.Compiler.LCNF.baseExt",
+    "Lean.Compiler.LCNF.monoExt",
+    "Lean.Compiler.LCNF.impureSigExt",
+    "_private.Lean.Compiler.LCNF.ToImpureType.0.Lean.Compiler.LCNF.impureTypeExt",
+    "_private.Lean.Compiler.LCNF.ToImpureType.0.Lean.Compiler.LCNF.impureTrivialStructureInfoExt",
+    "_private.Lean.Compiler.LCNF.ToImpureType.0.Lean.Compiler.LCNF.ctorLayoutExt",
+    "_private.Lean.Compiler.LCNF.Specialize.0.Lean.Compiler.LCNF.Specialize.specCacheExt",
+    "Lean.Compiler.LCNF.UnreachableBranches.functionSummariesExt",
+    "Lean.deprecatedModuleExt",
+    "Lean.backwardDefeqAttr",
+    "Lean.Meta.simpExtension",
+    "Lean.Meta.completionBlackListExt",
+    "Lean.Elab.Structural.eqnInfoExt",
+    "Lean.Meta.Grind.grindExt",
+    "Lean.Meta.extExtension",
+]
+
+TRACKED_BUILD_SUFFIXES = (
+    ".olean",
+    ".olean.private",
+    ".olean.server",
+    ".ilean",
+    ".trace",
+    ".hash",
+    ".ir",
+    ".ir.sig",
+)
 
 BANNED_PATTERNS = [
     (r"\bsorry\b", "sorry"),
@@ -65,6 +142,8 @@ BANNED_PATTERNS = [
     (r"\bsyntax\b", "syntax"),
     (r"\bbuiltin_syntax\b", "builtin_syntax"),
     (r"\bdeclare_syntax_cat\b", "declare_syntax_cat"),
+    (r"\bbinder_predicate\b", "binder_predicate"),
+    (r"\bunlock_limits\b", "unlock_limits"),
     (r"\belab\b", "elab"),
     (r"\belab_rules\b", "elab_rules"),
     (r"\bbuiltin_elab\b", "builtin_elab"),
@@ -93,25 +172,6 @@ BANNED_PATTERNS = [
     (r"\blogNamedWarning\b", "logNamedWarning"),
 ]
 
-BANNED_ATTR_TOKENS = {
-    "init",
-    "tactic",
-    "delab",
-    "app_unexpander",
-    "export",
-    "extern",
-    "implemented_by",
-    "csimp",
-    "macro",
-    "macro_expander",
-    "command_elab",
-    "term_elab",
-    "tactic_elab",
-    "simproc",
-    "dsimproc",
-    "unsafe",
-}
-
 
 def _is_ident_char(ch: str) -> bool:
     return ch.isalnum() or ch in {"_", "'", "?"}
@@ -121,10 +181,12 @@ def strip_lean_comments(src: str) -> str:
     """
     Fail-closed lexer-aware Lean comment stripper preserving exact line numbers.
 
-    - Handles `--` line comments and nested `/- ... -/` block comments.
-    - Rejects ALL guillemet identifiers `«...»`, raw strings (`r#*"`), macro/interpolated string
-      prefix syntax (`... ! "..."`, with or without whitespace), and `{` or `}` inside double-quoted
-      string literals at depth 0 to eliminate every known comment/string lexer desync vector.
+    - Handles `--` line comments, 3-character `/--` (when not `/---`) and `/-!` doc-comment
+      openers, and nested `/- ... -/` block comments.
+    - Explicitly rejects ambiguous `/--/` sequences at depth 0 (preventing doc-comment lexer desync).
+    - Rejects ALL guillemet identifiers `«...»`, raw strings (`r#+"`), macro/interpolated string
+      prefix syntax (`! "..."`, with or without whitespace), and `{` or `}` inside double-quoted
+      string literals at depth 0.
     """
     out: list[str] = []
     i = 0
@@ -138,8 +200,8 @@ def strip_lean_comments(src: str) -> str:
                 line_no = src[:i].count("\n") + 1
                 raise ValueError(f"Guillemet identifier syntax `{ch}` is forbidden in audit Lean files (line {line_no})")
 
-            # Fail-closed on Lean 4 raw strings r#"..."# (and r##"..."##, etc.)
-            if ch == "r" and (i == 0 or not _is_ident_char(src[i - 1])):
+            # Fail-closed unconditionally on Lean 4 raw strings r#"..."# (and r##"..."##, etc.)
+            if ch == "r":
                 j = i + 1
                 while j < n and src[j] == "#":
                     j += 1
@@ -199,7 +261,22 @@ def strip_lean_comments(src: str) -> str:
                     i += 1
                 continue
 
-            # Block comment start
+            # Fail-closed on `/--/` (3-char doc-comment opener in Lean 4 that desyncs 2-char scanners)
+            if src[i : i + 4] == "/--/":
+                line_no = src[:i].count("\n") + 1
+                raise ValueError(f"Ambiguous doc-comment sequence `/--/` forbidden in audit Lean files (line {line_no})")
+
+            # 3-character Lean 4 doc-comment openers: `/--` (when not `/---`) and `/-!`
+            if src[i : i + 3] == "/--" and src[i + 3 : i + 4] != "-":
+                depth = 1
+                i += 3
+                continue
+            if src[i : i + 3] == "/-!":
+                depth = 1
+                i += 3
+                continue
+
+            # Standard 2-character block comment start
             if src[i : i + 2] == "/-":
                 depth = 1
                 i += 2
@@ -229,7 +306,6 @@ def check_imports_allowlist(stripped: str, declared_mods: set[str], filename: st
     for m in re.finditer(r"\bimport\b", stripped):
         line_no = stripped[: m.start()].count("\n") + 1
         rest = stripped[m.end() :]
-        # Match the next non-whitespace token (even across a newline)
         tok_m = re.match(r"\s+([A-Za-z_][A-Za-z0-9_.]*)", rest)
         if not tok_m:
             return f"Malformed `import` directive in {filename}:{line_no}"
@@ -242,8 +318,39 @@ def check_imports_allowlist(stripped: str, declared_mods: set[str], filename: st
     return None
 
 
-def check_attributes_balanced(stripped: str, filename: str) -> str | None:
-    """Scan every `@[...]` and `attribute [...]` with balanced bracket tracking to reject dangerous attributes."""
+def _split_top_level_commas(body: str) -> list[str]:
+    """Split an attribute body on top-level commas (outside nested [...], (...), {...})."""
+    items: list[str] = []
+    buf: list[str] = []
+    b_depth = p_depth = c_depth = 0
+    for ch in body:
+        if ch == "[":
+            b_depth += 1
+        elif ch == "]":
+            b_depth = max(0, b_depth - 1)
+        elif ch == "(":
+            p_depth += 1
+        elif ch == ")":
+            p_depth = max(0, p_depth - 1)
+        elif ch == "{":
+            c_depth += 1
+        elif ch == "}":
+            c_depth = max(0, c_depth - 1)
+        if ch == "," and b_depth == 0 and p_depth == 0 and c_depth == 0:
+            items.append("".join(buf).strip())
+            buf = []
+        else:
+            buf.append(ch)
+    if buf:
+        items.append("".join(buf).strip())
+    return [it for it in items if it]
+
+
+def check_attributes_allowlist(stripped: str, filename: str) -> str | None:
+    """
+    Scan every `@[...]` and `attribute [...]` with balanced bracket tracking and enforce a
+    strict ALLOWLIST of benign proof-only attribute names (`ALLOWED_ATTR_NAMES`).
+    """
     for m in re.finditer(r"@\[|\battribute\s*\[", stripped):
         line_no = stripped[: m.start()].count("\n") + 1
         start = m.end()
@@ -258,15 +365,26 @@ def check_attributes_balanced(stripped: str, filename: str) -> str | None:
             i += 1
         if depth != 0:
             return f"Unterminated attribute bracket in {filename}:{line_no}"
-        body = stripped[start : i - 1]
-        for tok in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", body):
-            if tok in BANNED_ATTR_TOKENS or tok.startswith("builtin_"):
-                return f"Disallowed attribute token `{tok}` in {filename}:{line_no}"
+        body = stripped[start : i - 1].strip()
+        if not body:
+            return f"Empty attribute bracket in {filename}:{line_no}"
+        for item in _split_top_level_commas(body):
+            # Allow optional leading `local ` / `scoped ` or `-` only for allowlisted proof attrs?
+            # Fail closed: require bare allowlisted attribute name (optionally with `-` removal prefix).
+            attr_m = re.match(r"^-?\s*([A-Za-z_][A-Za-z0-9_.]*)", item)
+            if not attr_m:
+                return f"Unrecognized attribute syntax `{item}` in {filename}:{line_no}"
+            attr_name = attr_m.group(1)
+            if attr_name not in ALLOWED_ATTR_NAMES:
+                return (
+                    f"Disallowed attribute `{attr_name}` in {filename}:{line_no} "
+                    f"(allowed proof attributes: {sorted(ALLOWED_ATTR_NAMES)})"
+                )
     return None
 
 
 def check_audits_tree_hygiene(repo_root: Path, audits_dir: Path) -> str | None:
-    """Reject symlinks, stray top-level audits/*.lean, hidden dot-dir .lean files, and tracked .lake/."""
+    """Reject symlinks, stray top-level audits/*.lean, hidden dot-dir .lean files, and tracked build artifacts."""
     for dirpath, dirnames, filenames in os.walk(audits_dir, followlinks=False):
         dp = Path(dirpath)
         for dname in list(dirnames):
@@ -305,7 +423,7 @@ def check_audits_tree_hygiene(repo_root: Path, audits_dir: Path) -> str | None:
         if tracked.returncode == 0:
             for rel in tracked.stdout.splitlines():
                 parts = Path(rel).parts
-                if ".lake" in parts or rel.endswith((".olean", ".ilean", ".trace", ".hash")):
+                if ".lake" in parts or rel.endswith(TRACKED_BUILD_SUFFIXES):
                     return f"Forbidden tracked Lean build artifact in git: {rel}"
     return None
 
@@ -407,7 +525,6 @@ def verify_post_build_oleans(pkg_dir: Path, declared_mods: set[str]) -> str | No
                 return f"Forbidden symlink inside build output: {fp}"
             if ".olean" in fname:
                 rel = fp.relative_to(olean_root)
-                # Strip `.olean` (plus optional `.server` / `.private` suffix)
                 stem = rel.name.split(".olean", 1)[0]
                 mod_parts = list(rel.parts[:-1]) + [stem]
                 mod_name = ".".join(mod_parts)
@@ -431,9 +548,12 @@ def build_isolated_kernel_audit_script(mod_names: list[str], pkg_olean_dir: Path
       - Sets `searchPathRef` with `getBuiltinSearchPath` FIRST and `pkg_olean_dir` LAST.
       - Loads compiled `.olean`s strictly as inert data with `loadExts := false`.
       - Checks `modData.isModule == false` on EVERY package module.
+      - Enforces a strict allowlist on `modData.entries` environment extensions (blocking
+        parser/macro/elab/delab/meta/implemented_by/extern/csimp/export/init smuggling at kernel level).
     """
     import_entries = ", ".join(f"{{ module := `{m} }}" for m in mod_names)
     mod_list = ", ".join(f"`{m}" for m in mod_names)
+    allowed_exts_lean = ", ".join(f'"{e}"' for e in ALLOWED_ENV_EXTENSIONS)
     escaped_dir = str(pkg_olean_dir).replace("\\", "\\\\").replace('"', '\\"')
     return f"""import Lean
 
@@ -452,8 +572,9 @@ open Lean in
     if !isInit && !isPkg then
       throw <| IO.userError s!"DISALLOWED_IMPORT {{mName}}"
 
-  -- 2. Inspect EVERY package module header and EVERY constant declared in it
+  -- 2. Inspect EVERY package module header, environment extensions, and EVERY constant
   let allowed : List Name := [`propext, `Classical.choice, `Quot.sound]
+  let allowedExts : List String := [{allowed_exts_lean}]
   let mut totalConsts : Nat := 0
   let mut totalThms : Nat := 0
   for modName in mods do
@@ -462,6 +583,10 @@ open Lean in
     let modData := env.header.moduleData[idx.toNat]!
     if modData.isModule then
       throw <| IO.userError s!"DISALLOWED_MODULE_SYSTEM {{modName}}"
+    for (extName, _) in modData.entries do
+      let extStr := extName.toString
+      if !allowedExts.contains extStr then
+        throw <| IO.userError s!"DISALLOWED_ENV_EXTENSION {{modName}} uses {{extStr}}"
     for c in modData.constNames do
       match env.find? c with
       | none => throw <| IO.userError s!"MISSING_CONSTANT {{c}}"
@@ -499,7 +624,6 @@ def check_package(pkg_dir: Path) -> int:
         print(f"  ERROR: No .lean files found in {pkg_dir.name}", file=sys.stderr)
         return 1
 
-    # First pass: collect and validate all module names before checking imports
     file_mods: list[tuple[Path, str]] = []
     for lf in lean_files:
         rel = lf.relative_to(pkg_dir).with_suffix("")
@@ -521,7 +645,6 @@ def check_package(pkg_dir: Path) -> int:
     all_imports = [m for _, m in file_mods]
     declared_mods = set(all_imports)
 
-    # Second pass: fail-closed static scan (comments/strings, banned tokens, import allowlist, attributes)
     for lf, _ in file_mods:
         raw = lf.read_text(encoding="utf-8")
         try:
@@ -535,7 +658,7 @@ def check_package(pkg_dir: Path) -> int:
             print(f"  ERROR: {imp_err}", file=sys.stderr)
             return 1
 
-        attr_err = check_attributes_balanced(stripped, lf.name)
+        attr_err = check_attributes_allowlist(stripped, lf.name)
         if attr_err:
             print(f"  ERROR: {attr_err}", file=sys.stderr)
             return 1
@@ -563,7 +686,6 @@ def check_package(pkg_dir: Path) -> int:
         print(f"  ERROR: {olean_err}", file=sys.stderr)
         return 1
 
-    # Clean environment with LEAN_PATH stripped so trusted Lean resolves strictly from sysroot
     clean_env = {k: v for k, v in os.environ.items() if k != "LEAN_PATH"}
     sysroot_proc = subprocess.run(
         ["lean", "--print-prefix"],
@@ -578,7 +700,7 @@ def check_package(pkg_dir: Path) -> int:
     sysroot = Path(sysroot_proc.stdout.strip())
     pkg_olean_dir = (pkg_dir / ".lake" / "build" / "lib" / "lean").resolve()
 
-    # 3. Isolated kernel/environment inspection (`lean --stdin`, NO `lake env`, sysroot FIRST)
+    # 3. Isolated kernel/environment inspection (`lean --stdin`, NO `lake env`, sysroot FIRST, ext allowlist)
     audit_script = build_isolated_kernel_audit_script(all_imports, pkg_olean_dir)
     ax_proc = subprocess.run(
         ["lean", "--stdin"],
@@ -628,8 +750,8 @@ def check_package(pkg_dir: Path) -> int:
     total_consts, total_thms = int(m.group(1)), int(m.group(2))
     print(
         f"  [PASS] {pkg_dir.name}: {total_thms} theorems ({total_consts} total constants) "
-        f"isolated-kernel + leanchecker replayed (loadExts=false, Init-only imports), 0 warnings, "
-        f"standard axioms only {sorted(ALLOWED_AXIOMS)}."
+        f"isolated-kernel + ext-allowlist + leanchecker replayed (loadExts=false, Init-only imports), "
+        f"0 warnings, standard axioms only {sorted(ALLOWED_AXIOMS)}."
     )
     return 0
 

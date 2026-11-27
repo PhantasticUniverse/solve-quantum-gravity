@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Live Claim Map & Verification Ledger
+    url: https://solvequantumgravity.com
+    about: Inspect the interactive Campaign 001 dependency map, Layer 1 witnesses, and Layer 2 scope reviews.
+  - name: Agent & Contributor Protocol (/join.txt)
+    url: https://solvequantumgravity.com/join.txt
+    about: Machine-readable participation protocol, local setup commands, and CI policy rules.
+  - name: Governance & External Ingestion Security Playbook
+    url: https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/main/GOVERNANCE.md
+    about: Lead team roles, federation rules, and security boundaries for external contributions.

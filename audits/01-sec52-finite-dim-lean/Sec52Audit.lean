@@ -126,7 +126,7 @@ theorem totalWeightedSqDev_le_split {ds sMax W : Nat} :
       simp only [Bool.false_eq_true, ↓reduceIte, Nat.add_mul, Nat.one_mul]
       omega
 
-/-- **Theorem 1 (Eq. D.25, exact cleared-denominator form for discrete or continuous spectrum):** -/
+/-- **Theorem 1 (Eq. D.25, exact cleared-denominator form for discrete or continuous spectral-moment records, Nat-cleared):** -/
 theorem eq_D25_variance_bound
     {ds sMax c W r : Nat}
     (hc : 0 < c) (hr : 0 < r)
