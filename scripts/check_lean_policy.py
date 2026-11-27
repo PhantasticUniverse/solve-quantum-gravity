@@ -864,8 +864,20 @@ def run_prebuild_cst_gate(
     return None, authored_thms
 
 
+def _walk_lean_files(root: Path) -> list[Path]:
+    """Case-insensitively discover all *.lean files under root (excluding .lake directories)."""
+    found: list[Path] = []
+    for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+        dirnames[:] = [d for d in sorted(dirnames) if d.lower() != ".lake" and not (Path(dirpath) / d).is_symlink()]
+        dp = Path(dirpath)
+        for fn in sorted(filenames):
+            if fn.lower().endswith(".lean"):
+                found.append(dp / fn)
+    return found
+
+
 def check_audits_tree_hygiene(repo_root: Path, audits_dir: Path) -> str | None:
-    """Reject symlinks, stray top-level audits/*.lean, hidden dot-dir .lean files, and tracked build artifacts."""
+    """Reject symlinks, stray top-level audits/*.lean, non-lowercase .lean/config names, dot-dirs, and tracked build artifacts."""
     if audits_dir.is_symlink():
         return "Forbidden symlink at audits/"
     for dirpath, dirnames, filenames in os.walk(audits_dir, followlinks=False):
@@ -874,7 +886,9 @@ def check_audits_tree_hygiene(repo_root: Path, audits_dir: Path) -> str | None:
             full_d = dp / dname
             if full_d.is_symlink():
                 return f"Forbidden symlink directory under audits/: {full_d.relative_to(repo_root)}"
-            if dname == ".lake":
+            if dname.lower() == ".lake":
+                if dname != ".lake":
+                    return f"Forbidden non-lowercase .lake directory under audits/: {full_d.relative_to(repo_root)}"
                 for sub_root, sub_dirs, sub_files in os.walk(full_d, followlinks=False):
                     sr = Path(sub_root)
                     for sd in sub_dirs:
@@ -893,7 +907,14 @@ def check_audits_tree_hygiene(repo_root: Path, audits_dir: Path) -> str | None:
             full_f = dp / fname
             if full_f.is_symlink():
                 return f"Forbidden symlink file under audits/: {full_f.relative_to(repo_root)}"
-            if dp == audits_dir and fname.lower().endswith(".lean"):
+            fn_lc = fname.lower()
+            if fn_lc == "lakefile.lean":
+                return f"Forbidden lakefile.lean under audits/ (use declarative lakefile.toml): {full_f.relative_to(repo_root)}"
+            if fn_lc.endswith(".lean") and not fname.endswith(".lean"):
+                return f"Forbidden non-lowercase .lean extension under audits/ (must end with lowercase .lean): {full_f.relative_to(repo_root)}"
+            if fn_lc in {"lakefile.toml", "lean-toolchain", "lake-manifest.json"} and fname != fn_lc:
+                return f"Forbidden non-lowercase Lean config filename under audits/: {full_f.relative_to(repo_root)}"
+            if dp == audits_dir and fn_lc.endswith(".lean"):
                 return f"Stray top-level Lean file forbidden (must live inside a package dir): {full_f.relative_to(repo_root)}"
 
     if (repo_root / ".git").exists():
@@ -916,7 +937,7 @@ def check_audits_tree_hygiene(repo_root: Path, audits_dir: Path) -> str | None:
 
 def validate_lakefile_and_toolchain(pkg_dir: Path) -> tuple[list[str], str | None]:
     """Validate pinned lean-toolchain, lake-manifest.json (if present), and strict lakefile.toml allowlist."""
-    if (pkg_dir / "lakefile.lean").exists():
+    if any(p.name.lower() == "lakefile.lean" for p in pkg_dir.iterdir()):
         return [], f"{pkg_dir.name}/lakefile.lean is forbidden; use declarative lakefile.toml."
 
     tc_path = pkg_dir / "lean-toolchain"
@@ -1138,10 +1159,17 @@ def check_package(pkg_dir: Path, repo_root: Path) -> tuple[int, dict[str, set[st
         print(f"  ERROR: {err}", file=sys.stderr)
         return 1, {}
 
-    lean_files = sorted(p for p in pkg_dir.rglob("*.lean") if ".lake" not in p.parts)
+    lean_files = _walk_lean_files(pkg_dir)
     if not lean_files:
         print(f"  ERROR: No .lean files found in {pkg_dir.name}", file=sys.stderr)
         return 1, {}
+    for lf in lean_files:
+        if not lf.name.endswith(".lean"):
+            print(
+                f"  ERROR: Non-lowercase .lean extension forbidden in {pkg_dir.name}: {lf.relative_to(pkg_dir)}",
+                file=sys.stderr,
+            )
+            return 1, {}
 
     file_mods: list[tuple[Path, str]] = []
     mod_to_rel: dict[str, str] = {}
@@ -1165,6 +1193,13 @@ def check_package(pkg_dir: Path, repo_root: Path) -> tuple[int, dict[str, set[st
 
     all_imports = [m for _, m in file_mods]
     declared_mods = set(all_imports)
+    missing_libs = [ln for ln in lib_names if ln not in declared_mods]
+    if missing_libs:
+        print(
+            f"  ERROR: Declared lean_lib target(s) in {pkg_dir.name}/lakefile.toml have no discovered root .lean file: {missing_libs}",
+            file=sys.stderr,
+        )
+        return 1, {}
 
     # Layer A: Fail-closed Python static scan
     for lf, _ in file_mods:
@@ -1387,9 +1422,8 @@ def main() -> int:
         for d in audits_dir.iterdir()
         if d.is_dir()
         and (
-            (d / "lakefile.toml").exists()
-            or (d / "lakefile.lean").exists()
-            or any(p for p in d.rglob("*.lean") if ".lake" not in p.parts)
+            any(p.name.lower() in {"lakefile.toml", "lakefile.lean"} for p in d.iterdir())
+            or bool(_walk_lean_files(d))
         )
     )
     if not pkg_dirs:

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+unset CDPATH || true
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ROOT_REAL="$(cd "$ROOT_DIR" && pwd -P)"
 export PYTHONDONTWRITEBYTECODE=1
@@ -80,9 +81,30 @@ _validate_in_repo_venv_dir() {
     echo "ERROR: $label directory does not exist: $raw_dir" >&2
     exit 1
   fi
-  local dir_real dir_lc sub rel_lc cur cur_real cur_lc parent
+  local dir_real dir_lc sub rel_lc cur cur_real cur_lc parent parent_real parent_lc
   dir_real="$(cd "$trimmed" && pwd -P)"
   dir_lc="$(_ascii_lower "$dir_real")"
+
+  # Reject any symlink component residing inside the repository even if its target points outside
+  cur="$trimmed"
+  while [[ -n "$cur" && "$cur" != "/" && "$cur" != "." ]]; do
+    parent="$(dirname "$cur")"
+    if [[ -d "$parent" ]]; then
+      parent_real="$(cd "$parent" && pwd -P)"
+      parent_lc="$(_ascii_lower "$parent_real")"
+      if [[ "$parent_lc" == "$ROOT_LC" || "$parent_lc" == "$ROOT_LC/"* ]]; then
+        if [[ -L "$cur" ]]; then
+          echo "ERROR: Refusing symlinked in-repo $label component: $cur" >&2
+          exit 1
+        fi
+      fi
+    fi
+    if [[ "$parent" == "$cur" ]]; then
+      break
+    fi
+    cur="$parent"
+  done
+
   if [[ "$dir_lc" != "$ROOT_LC" && "$dir_lc" != "$ROOT_LC/"* ]]; then
     return 0
   fi
@@ -122,6 +144,10 @@ _validate_in_repo_venv_dir() {
     echo "ERROR: Refusing in-repo $label with missing or symlinked pyvenv.cfg: $dir_real" >&2
     exit 1
   fi
+  if [[ -L "$trimmed/bin" || -L "$dir_real/bin" || ! -d "$dir_real/bin" ]]; then
+    echo "ERROR: Refusing in-repo $label with missing or symlinked bin/ directory: $dir_real" >&2
+    exit 1
+  fi
   rel_lc="${dir_lc#"$ROOT_LC/"}"
   if _has_tracked_prefix_icase "$rel_lc"; then
     echo "ERROR: Refusing git-tracked in-repo $label: $rel_lc" >&2
@@ -131,11 +157,11 @@ _validate_in_repo_venv_dir() {
 
 # Select Python securely (fail-closed on any untrusted in-repo VIRTUAL_ENV, .venv, or PATH interpreter):
 if [[ "$IN_CI" -eq 1 ]]; then
-  if [[ -n "$(find "$ROOT_DIR" -maxdepth 1 -iname '.venv')" ]]; then
+  if [[ -n "$(find "$ROOT_DIR" -mindepth 1 -maxdepth 1 -iname '.venv')" ]]; then
     echo "ERROR: In-repo .venv is forbidden in CI environments." >&2
     exit 1
   fi
-  PYTHON="$(command -v python3)"
+  PYTHON="$(command -v python3 || true)"
 elif [[ -n "${VIRTUAL_ENV:-}" ]]; then
   if [[ -d "${VIRTUAL_ENV}" ]]; then
     _validate_in_repo_venv_dir "${VIRTUAL_ENV}" "VIRTUAL_ENV"
@@ -161,7 +187,7 @@ elif [[ -e "$ROOT_DIR/.venv" ]]; then
     exit 1
   fi
 else
-  PYTHON="$(command -v python3)"
+  PYTHON="$(command -v python3 || true)"
 fi
 
 if [[ -z "${PYTHON:-}" || ! -x "$PYTHON" ]]; then
@@ -169,21 +195,33 @@ if [[ -z "${PYTHON:-}" || ! -x "$PYTHON" ]]; then
   exit 1
 fi
 
-# Post-selection verification across ALL branches (including CI and PATH fallback):
+# Post-selection verification across ALL branches (preserving un-dereferenced paths to catch symlinks):
 py_bin_dir="$(dirname "$PYTHON")"
+while [[ "$py_bin_dir" == */ && "$py_bin_dir" != "/" ]]; do
+  py_bin_dir="${py_bin_dir%/}"
+done
 py_bin_real="$(cd "$py_bin_dir" && pwd -P)"
 py_bin_lc="$(_ascii_lower "$py_bin_real")"
-if [[ "$py_bin_lc" == "$ROOT_LC" || "$py_bin_lc" == "$ROOT_LC/"* ]]; then
+py_parent_raw="$(dirname "$py_bin_dir")"
+py_parent_lc=""
+if [[ -d "$py_parent_raw" ]]; then
+  py_parent_real="$(cd "$py_parent_raw" && pwd -P)"
+  py_parent_lc="$(_ascii_lower "$py_parent_real")"
+fi
+if [[ "$py_bin_lc" == "$ROOT_LC" || "$py_bin_lc" == "$ROOT_LC/"* || "$py_parent_lc" == "$ROOT_LC" || "$py_parent_lc" == "$ROOT_LC/"* ]]; then
   if [[ "$IN_CI" -eq 1 ]]; then
     echo "ERROR: Refusing Python interpreter inside repository in CI: $PYTHON" >&2
     exit 1
   fi
-  if [[ "$py_bin_lc" == "$ROOT_LC" || "$(basename "$py_bin_real")" != "bin" ]]; then
+  if [[ -L "$py_bin_dir" ]]; then
+    echo "ERROR: Refusing symlinked Python bin/ directory: $py_bin_dir" >&2
+    exit 1
+  fi
+  if [[ "$py_bin_lc" == "$ROOT_LC" || "$(basename "$py_bin_dir")" != "bin" || "$(basename "$py_bin_real")" != "bin" ]]; then
     echo "ERROR: Refusing in-repo Python outside a dedicated <venv>/bin/ directory: $PYTHON" >&2
     exit 1
   fi
-  py_prefix_dir="$(dirname "$py_bin_real")"
-  _validate_in_repo_venv_dir "$py_prefix_dir" "selected Python environment"
+  _validate_in_repo_venv_dir "$py_parent_raw" "selected Python environment"
 fi
 
 echo "Using Python: $PYTHON"

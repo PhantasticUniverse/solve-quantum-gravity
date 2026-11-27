@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import ast
 import datetime
+import importlib.util
 import json
 import re
 import sys
@@ -12,7 +13,16 @@ from collections import deque
 from pathlib import Path
 from urllib.parse import urlparse
 
-from check_lean_policy import strip_lean_comments
+try:
+    from check_lean_policy import strip_lean_comments
+except ModuleNotFoundError:
+    _clp_path = Path(__file__).resolve().parent / "check_lean_policy.py"
+    _clp_spec = importlib.util.spec_from_file_location("check_lean_policy", _clp_path)
+    if _clp_spec is None or _clp_spec.loader is None:
+        raise
+    _clp_mod = importlib.util.module_from_spec(_clp_spec)
+    _clp_spec.loader.exec_module(_clp_mod)
+    strip_lean_comments = _clp_mod.strip_lean_comments
 
 VALID_STATUSES = {
     "verified_within_scope",
