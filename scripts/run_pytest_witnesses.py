@@ -50,7 +50,7 @@ FORBIDDEN_PYTEST_FILES = {
     "_pytest.py",
     "pluggy.py",
 }
-FORBIDDEN_PYTEST_DIRS = {"_pytest", "pytest", "pluggy", ".venv", "__pycache__"}
+FORBIDDEN_PYTEST_DIRS = {"_pytest", "pytest", "pluggy", ".venv", "__pycache__", "sitecustomize", "usercustomize"}
 FORBIDDEN_COMPILED_SUFFIXES = (".pyc", ".pyo", ".so", ".pyd", ".dylib", ".dll", ".pth")
 
 
@@ -189,7 +189,15 @@ class StrictWitnessRecorder:
 
 
 _REPO_SOURCE_SUBTREES = ("audits", "scripts", "campaigns", "site", "site_src", "protocol", ".github", ".git")
-_FORBIDDEN_TRACKED_SEGMENTS = {".venv", "__pycache__", "pyvenv.cfg", "sitecustomize.py", "usercustomize.py"}
+_FORBIDDEN_TRACKED_SEGMENTS = {
+    ".venv",
+    "__pycache__",
+    "pyvenv.cfg",
+    "sitecustomize",
+    "sitecustomize.py",
+    "usercustomize",
+    "usercustomize.py",
+}
 
 
 def _forbidden_tracked_venv_files(repo_resolved: Path) -> list[str]:
@@ -248,12 +256,18 @@ def _has_tracked_prefix_icase(repo_resolved: Path, rel_prefix_lc: str) -> bool:
     return False
 
 
-def _has_symlink_component_in_repo(raw_path: Path, repo_resolved: Path) -> bool:
+def _has_symlink_component_in_repo(
+    raw_path: Path,
+    repo_resolved: Path,
+    *,
+    allowed_venv_root: Path | None = None,
+) -> bool:
     """
     Walk `raw_path` using physical POSIX namei() semantics (never collapsing `symlink/..`
     lexically) and return True if ANY symlink component resides strictly inside `repo_resolved`
     (its physical parent is at or under `repo_resolved`), while allowing symlinks strictly
-    outside the repository (including `/tmp` or a symlinked repository root).
+    outside the repository (including `/tmp` or a symlinked repository root) and standard
+    Linux venv `<venv>/lib64 -> lib` self-links.
     """
     raw_str = str(raw_path)
     if os.path.isabs(raw_str):
@@ -276,7 +290,15 @@ def _has_symlink_component_in_repo(raw_path: Path, repo_resolved: Path) -> bool:
             continue
         nxt = cur_phys / seg
         if _is_same_or_under_icase(cur_phys, repo_resolved) and nxt.is_symlink():
-            return True
+            if allowed_venv_root is not None and _rel_icase(cur_phys, allowed_venv_root) == "" and seg == "lib64":
+                try:
+                    t_lib64 = os.readlink(nxt)
+                except OSError:
+                    return True
+                if t_lib64 not in {"lib", "./lib"}:
+                    return True
+            else:
+                return True
         if nxt.is_symlink():
             hops += 1
             if hops > 40:
@@ -337,18 +359,19 @@ def _trusted_interpreter_dirs(repo_resolved: Path) -> list[Path]:
         if isinstance(usp, str):
             candidates.append(usp)
 
+    venv_root_opt = prefix_resolved if in_repo_venv else None
     trusted: list[Path] = []
     seen: set[Path] = set()
     for raw in candidates:
         if not raw:
             continue
+        if _has_symlink_component_in_repo(Path(raw), repo_resolved, allowed_venv_root=venv_root_opt):
+            raise RuntimeError(f"Refusing interpreter path containing an in-repo symlink component: {raw}")
         try:
             p = Path(raw).resolve()
         except OSError:
             continue
         if p in seen or not p.is_dir():
-            continue
-        if _has_symlink_component_in_repo(Path(raw), repo_resolved):
             continue
         if _rel_icase(p, repo_resolved) == "" or any(_is_same_or_under_icase(p, f) for f in forbidden_subtrees):
             continue
@@ -364,6 +387,17 @@ def _path_in_any_root(path: Path, roots: list[Path]) -> bool:
     return any(_is_same_or_under_icase(path, root) for root in roots)
 
 
+def _validate_sys_path_no_repo_symlinks(repo_resolved: Path) -> None:
+    """Fail closed if any active sys.path entry traverses a symlink component residing inside the repo."""
+    prefix_resolved = Path(sys.prefix).resolve()
+    venv_root_opt = prefix_resolved if _rel_icase(prefix_resolved, repo_resolved) else None
+    for entry in sys.path:
+        if not entry:
+            continue
+        if _has_symlink_component_in_repo(Path(entry), repo_resolved, allowed_venv_root=venv_root_opt):
+            raise RuntimeError(f"Refusing sys.path entry containing an in-repo symlink component: {entry}")
+
+
 def _run_suite_worker(repo_root: Path, suite_dir: Path, report_path: Path, test_files: list[Path]) -> int:
     if sys.flags.optimize != 0:
         raise RuntimeError("Refusing to execute Layer 1 pytest worker under Python optimize mode (-O / PYTHONOPTIMIZE)")
@@ -373,14 +407,13 @@ def _run_suite_worker(repo_root: Path, suite_dir: Path, report_path: Path, test_
     # suite-local pytest.py / pluggy.py / sitecustomize.py can NEVER shadow the real test framework,
     # while preserving the active interpreter's own site-packages (including an untracked in-repo `.venv`).
     repo_resolved = repo_root.resolve()
+    _validate_sys_path_no_repo_symlinks(repo_resolved)
     trusted_dirs = _trusted_interpreter_dirs(repo_resolved)
     forbidden_subtrees = [(repo_resolved / sub).resolve() for sub in _REPO_SOURCE_SUBTREES]
 
     filtered_path: list[str] = []
     for entry in sys.path:
         if not entry:
-            continue
-        if _has_symlink_component_in_repo(Path(entry), repo_resolved):
             continue
         try:
             ep = Path(entry).resolve()
@@ -502,7 +535,10 @@ def discover_python_suites(repo_root: Path) -> tuple[list[tuple[Path, list[Path]
     # Reject pre-existing bytecode, compiled extensions, symlinks, or site hooks in scripts/ or top-level repo root
     for top_repo_entry in sorted(repo_root.iterdir()):
         nm_lc = top_repo_entry.name.lower()
-        if nm_lc == "__pycache__" or nm_lc in {"sitecustomize.py", "usercustomize.py", "pyvenv.cfg"} or nm_lc.endswith(FORBIDDEN_COMPILED_SUFFIXES):
+        if (
+            nm_lc in {"__pycache__", "sitecustomize", "usercustomize", "sitecustomize.py", "usercustomize.py", "pyvenv.cfg"}
+            or nm_lc.endswith(FORBIDDEN_COMPILED_SUFFIXES)
+        ):
             errors.append(
                 f"Forbidden top-level bytecode/extension/hook artifact in repo root: {top_repo_entry.name}"
             )
@@ -553,9 +589,13 @@ def discover_python_suites(repo_root: Path) -> tuple[list[tuple[Path, list[Path]
                 for sub_root, sub_dirs, sub_files in os.walk(full_d, followlinks=False):
                     sr = Path(sub_root)
                     for sd in sorted(sub_dirs):
+                        if (sr / sd).is_symlink():
+                            errors.append(f"Forbidden symlink directory inside .lake/: {(sr / sd).relative_to(repo_root).as_posix()}")
                         if sd.lower() in FORBIDDEN_PYTEST_DIRS:
                             errors.append(f"Forbidden directory inside .lake/: {(sr / sd).relative_to(repo_root).as_posix()}")
                     for sf in sorted(sub_files):
+                        if (sr / sf).is_symlink():
+                            errors.append(f"Forbidden symlink file inside .lake/: {(sr / sf).relative_to(repo_root).as_posix()}")
                         sf_lc = sf.lower()
                         if sf_lc.endswith(".py") or sf_lc.endswith(FORBIDDEN_COMPILED_SUFFIXES):
                             errors.append(f"Forbidden Python/bytecode/extension file inside .lake/: {(sr / sf).relative_to(repo_root).as_posix()}")
@@ -618,6 +658,13 @@ def main(argv: list[str] | None = None) -> int:
         return _run_suite_worker(repo_root, suite_dir, report_path, test_files)
 
     repo_root = Path(__file__).resolve().parent.parent
+    try:
+        repo_resolved = repo_root.resolve()
+        _validate_sys_path_no_repo_symlinks(repo_resolved)
+        _trusted_interpreter_dirs(repo_resolved)
+    except RuntimeError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
     suites, disc_errors = discover_python_suites(repo_root)
     if disc_errors:
         for err in disc_errors:

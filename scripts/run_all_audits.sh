@@ -45,7 +45,7 @@ if [[ -e "$ROOT_REAL/.git" ]]; then
     while :; do
       seg="${rem%%/*}"
       case "$seg" in
-        .venv|__pycache__|pyvenv.cfg|sitecustomize.py|usercustomize.py) bad=1 ;;
+        .venv|__pycache__|pyvenv.cfg|sitecustomize|sitecustomize.py|usercustomize|usercustomize.py) bad=1 ;;
       esac
       if [[ "$rem" != */* ]]; then
         case "$seg" in
@@ -194,7 +194,7 @@ _validate_in_repo_venv_dir() {
   _walk_and_check_dir "$raw_dir" "$label"
   local dir_real="$WALK_DIR_REAL"
   local dir_lc="$WALK_DIR_LC"
-  local sub rel_lc
+  local sub rel_lc venv_lib_links venv_lib64_links lib64_target venv_local_links
 
   if [[ "$dir_lc" != "$ROOT_LC" && "$dir_lc" != "$ROOT_LC/"* ]]; then
     if [[ "$WALK_TOUCHED_REPO" -eq 1 ]]; then
@@ -224,6 +224,48 @@ _validate_in_repo_venv_dir() {
   if [[ -L "$dir_real/bin" || ! -d "$dir_real/bin" ]]; then
     echo "ERROR: Refusing in-repo $label with missing or symlinked bin/ directory: $dir_real" >&2
     exit 1
+  fi
+  if [[ -L "$dir_real/lib" ]]; then
+    echo "ERROR: Refusing in-repo $label with symlinked lib/ directory: $dir_real/lib" >&2
+    exit 1
+  fi
+  if [[ -d "$dir_real/lib" ]]; then
+    venv_lib_links="$(find "$dir_real/lib" -mindepth 1 -maxdepth 2 -type l)"
+    if [[ -n "$venv_lib_links" ]]; then
+      echo "ERROR: Refusing in-repo $label with symlinked lib/python*/site-packages component:" >&2
+      printf '%s\n' "$venv_lib_links" >&2
+      exit 1
+    fi
+  fi
+  if [[ -L "$dir_real/lib64" ]]; then
+    lib64_target="$(readlink "$dir_real/lib64")"
+    if [[ "$lib64_target" != "lib" && "$lib64_target" != "./lib" ]]; then
+      echo "ERROR: Refusing in-repo $label with untrusted lib64 symlink target: $dir_real/lib64 -> $lib64_target" >&2
+      exit 1
+    fi
+  elif [[ -d "$dir_real/lib64" ]]; then
+    venv_lib64_links="$(find "$dir_real/lib64" -mindepth 1 -maxdepth 2 -type l)"
+    if [[ -n "$venv_lib64_links" ]]; then
+      echo "ERROR: Refusing in-repo $label with symlinked lib64/python*/site-packages component:" >&2
+      printf '%s\n' "$venv_lib64_links" >&2
+      exit 1
+    fi
+  fi
+  if [[ -L "$dir_real/local" ]]; then
+    echo "ERROR: Refusing in-repo $label with symlinked local/ directory: $dir_real/local" >&2
+    exit 1
+  fi
+  if [[ -d "$dir_real/local" ]]; then
+    local local_link local_target
+    while IFS= read -r local_link; do
+      [[ -z "$local_link" ]] && continue
+      local_target="$(readlink "$local_link")"
+      if [[ "$local_link" == "$dir_real/local/"* && "$local_link" != "$dir_real/local/"*/* && ( "$local_target" == "../lib" || "$local_target" == "../bin" || "$local_target" == "../include" ) ]]; then
+        continue
+      fi
+      echo "ERROR: Refusing in-repo $label with untrusted local/ symlink: $local_link -> $local_target" >&2
+      exit 1
+    done < <(find "$dir_real/local" -mindepth 1 -maxdepth 3 -type l)
   fi
   rel_lc="${dir_lc#"$ROOT_LC/"}"
   if _has_tracked_prefix_icase "$rel_lc"; then
@@ -357,8 +399,8 @@ if [[ -n "$stray_audits" ]]; then
   printf '%s\n' "$stray_audits" >&2
   exit 1
 fi
-bytecode_bad="$(find "$ROOT_REAL/audits" "$ROOT_REAL/scripts" "$ROOT_REAL/campaigns" "$ROOT_REAL/site_src" "$ROOT_REAL/protocol" \( -iname '__pycache__' -o -iname '*.pyc' -o -iname '*.pyo' -o -iname '*.so' -o -iname '*.pyd' -o -iname '*.dylib' -o -iname '*.dll' -o -iname '*.pth' -o -iname 'sitecustomize.py' -o -iname 'usercustomize.py' -o -iname 'pyvenv.cfg' \))"
-root_bytecode_bad="$(find "$ROOT_REAL" -mindepth 1 -maxdepth 1 \( -iname '__pycache__' -o -iname '*.pyc' -o -iname '*.pyo' -o -iname '*.so' -o -iname '*.pyd' -o -iname '*.dylib' -o -iname '*.dll' -o -iname '*.pth' -o -iname 'sitecustomize.py' -o -iname 'usercustomize.py' -o -iname 'pyvenv.cfg' \))"
+bytecode_bad="$(find "$ROOT_REAL/audits" "$ROOT_REAL/scripts" "$ROOT_REAL/campaigns" "$ROOT_REAL/site_src" "$ROOT_REAL/protocol" \( -iname '__pycache__' -o -iname '*.pyc' -o -iname '*.pyo' -o -iname '*.so' -o -iname '*.pyd' -o -iname '*.dylib' -o -iname '*.dll' -o -iname '*.pth' -o -iname 'sitecustomize' -o -iname 'sitecustomize.py' -o -iname 'usercustomize' -o -iname 'usercustomize.py' -o -iname 'pyvenv.cfg' \))"
+root_bytecode_bad="$(find "$ROOT_REAL" -mindepth 1 -maxdepth 1 \( -iname '__pycache__' -o -iname '*.pyc' -o -iname '*.pyo' -o -iname '*.so' -o -iname '*.pyd' -o -iname '*.dylib' -o -iname '*.dll' -o -iname '*.pth' -o -iname 'sitecustomize' -o -iname 'sitecustomize.py' -o -iname 'usercustomize' -o -iname 'usercustomize.py' -o -iname 'pyvenv.cfg' \))"
 if [[ -n "$bytecode_bad" || -n "$root_bytecode_bad" ]]; then
   echo "ERROR: Pre-existing Python bytecode (__pycache__, *.pyc/*.pyo), compiled extensions (*.so/*.pyd/*.dylib/*.dll), .pth, pyvenv.cfg, or sitecustomize/usercustomize files are forbidden (run with PYTHONDONTWRITEBYTECODE=1 and remove them before auditing):" >&2
   [[ -n "$bytecode_bad" ]] && printf '%s\n' "$bytecode_bad" >&2
