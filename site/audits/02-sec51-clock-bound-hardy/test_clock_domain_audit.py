@@ -1,0 +1,188 @@
+"""Pytest verification suite for Audit 02 (Section 5.1 noncommuting clock bound)."""
+
+from __future__ import annotations
+
+import math
+import numpy as np
+
+from clock_domain_audit import (
+    asymmetric_threshold_product,
+    build_fock_quadratics,
+    hardy_classical_wigner,
+    hardy_svd_spectrum,
+    slepian_lower_bound,
+    squeezed_classical_wigner,
+    squeezed_critical_omega,
+    squeezed_critical_squeezing,
+    squeezed_exact_vacuum_expectation,
+    squeezed_gaussian_cutoff_expectation,
+    squeezed_svd_spectrum,
+)
+
+
+def test_exact_galerkin_fock_quadratics_have_no_boundary_defect():
+    """Verify exact <N-1|q^2|N-1> = <N-1|p^2|N-1> = N - 0.5 and [q, p] harmonic spectrum."""
+    N = 40
+    q2, p2, _ = build_fock_quadratics(N)
+    assert math.isclose(q2[-1, -1], N - 0.5, rel_tol=1e-14)
+    assert math.isclose(p2[-1, -1], N - 0.5, rel_tol=1e-14)
+    h0 = 0.5 * (q2 + p2)
+    assert np.allclose(h0, np.diag(np.arange(N) + 0.5), atol=1e-13)
+
+
+def test_hardy_subcritical_saturates():
+    """Below Hardy threshold (a = 0.25 < 0.5), lmin saturates and complementary resolvent stays small."""
+    lmin_16, r_16 = hardy_svd_spectrum(alpha=0.25, xi_star=16.0, L=100.0, M=256)
+    lmin_24, r_24 = hardy_svd_spectrum(alpha=0.25, xi_star=24.0, L=100.0, M=256)
+    assert abs(lmin_24 - lmin_16) / lmin_16 < 1e-4
+    assert abs(r_24 - r_16) < 1e-5
+    assert r_24 < 0.05
+
+
+def test_hardy_supercritical_diverges_against_deterministic_wigner():
+    """Above Hardy threshold (a = 1.50 > 0.5), complementary resolvent -> 1 while classical Wigner drops small."""
+    L = 1000.0
+    w_cl = hardy_classical_wigner(alpha=1.50, L=L)
+    lmin_8, r_8 = hardy_svd_spectrum(alpha=1.50, xi_star=8.0, L=L, M=256)
+    lmin_24, r_24 = hardy_svd_spectrum(alpha=1.50, xi_star=24.0, L=L, M=256)
+    assert w_cl < 0.10
+    assert lmin_24 > 100.0 * lmin_8
+    assert r_24 > 0.99
+    assert r_24 > r_8 + 0.80
+
+
+def test_hardy_grid_stability_including_extreme_supercritical():
+    """Verify FFT grid stability at both (a=1.50, Xi*=16) and (a=2.00, Xi*=24)."""
+    lmin_256, r_256 = hardy_svd_spectrum(alpha=1.50, xi_star=16.0, L=100.0, M=256)
+    lmin_512, r_512 = hardy_svd_spectrum(alpha=1.50, xi_star=16.0, L=100.0, M=512)
+    assert abs(lmin_512 - lmin_256) / lmin_512 < 0.03
+    assert abs(r_512 - r_256) < 1e-3
+
+    lmin_a, r_a = hardy_svd_spectrum(alpha=2.00, xi_star=24.0, L=100.0, M=384)
+    lmin_b, r_b = hardy_svd_spectrum(alpha=2.00, xi_star=24.0, L=100.0, M=512)
+    assert abs(lmin_b - lmin_a) / lmin_b < 0.08
+    assert r_a > 0.9999 and r_b > 0.9999
+
+
+def test_slepian_operator_lower_bound():
+    """Verify exact operator inequality lmin(U(Xi_*)) >= e^{Xi_*} (1 - ||P_R Q_R||)."""
+    lmin, _ = hardy_svd_spectrum(alpha=1.50, xi_star=24.0, L=100.0, M=256)
+    lb = slepian_lower_bound(alpha=1.50, xi_star=24.0, M=256)
+    assert lb > 100.0
+    assert lmin >= lb * (1.0 - 1e-9)
+
+
+def test_squeezed_numerical_vacuum_matches_exact_formula():
+    """Verify numerically computed <0|U(Xi_*)|0> matches closed-form squeezed vacuum expectation."""
+    r = 0.5
+    for w in (0.3, 0.5):
+        ex_vac = squeezed_exact_vacuum_expectation(w, r)
+        _, _, num_vac = squeezed_svd_spectrum(w, w, r, xi_star=30.0, L=100.0, N=180)
+        assert math.isclose(num_vac, ex_vac, rel_tol=1e-4)
+
+
+def test_squeezed_near_boundary_subcritical_stays_finite():
+    """Verify log-domain boundary stability: genuinely subcritical w = w_crit - 5e-13 must remain finite (~2.61e6)."""
+    r = 0.5
+    wc = squeezed_critical_omega(r)
+    val = squeezed_exact_vacuum_expectation(wc - 5e-13, r)
+    assert math.isfinite(val)
+    assert 2.5e6 < val < 2.75e6
+    assert math.isinf(squeezed_exact_vacuum_expectation(wc, r))
+
+
+def test_squeezed_three_regimes_subcrit_critical_supercrit():
+    """Verify subcritical saturation, symmetric critical slow growth, and supercritical rapid growth."""
+    r = 0.5
+    L = 100.0
+    wc = squeezed_critical_omega(r)
+
+    # Subcritical w = 0.5 < wc: saturates
+    l_sub_20, r_sub_20, _ = squeezed_svd_spectrum(0.5, 0.5, r, 20.0, L, N=180)
+    l_sub_30, r_sub_30, _ = squeezed_svd_spectrum(0.5, 0.5, r, 30.0, L, N=180)
+    assert abs(l_sub_30 - l_sub_20) / l_sub_20 < 1e-3
+    assert r_sub_30 < 0.05
+
+    # Symmetric critical w = wc: slow divergence upper-bounded by <0|U|0> = Theta(sqrt(Xi*))
+    l_c_10, _, _ = squeezed_svd_spectrum(wc, wc, r, 10.0, L, N=180)
+    l_c_30, _, _ = squeezed_svd_spectrum(wc, wc, r, 30.0, L, N=180)
+    assert l_c_30 > l_c_10 * 1.05
+    assert l_c_30 < l_c_10 * 10.0
+
+    # Supercritical w = 2.0 > wc: measured rapid growth while deterministic Wigner stays small
+    w_cl = squeezed_classical_wigner(2.0, 2.0, r, L)
+    l_sup_10, r_sup_10, _ = squeezed_svd_spectrum(2.0, 2.0, r, 10.0, L, N=180)
+    l_sup_30, r_sup_30, _ = squeezed_svd_spectrum(2.0, 2.0, r, 30.0, L, N=180)
+    assert w_cl < 0.25
+    assert l_sup_30 > 500.0 * l_sup_10
+    assert r_sup_30 > 0.999 and r_sup_30 > r_sup_10 + 0.20
+
+
+def test_asymmetric_criticality_squeezed_vs_ordinary_vacuum():
+    """
+    On the asymmetric critical curve (w1 != w2, 4AB = 1) with strict ordering H1 < H2:
+      r = ln(2)/2, w1 = ln(9/5), w2 = ln(15)
+    - Ordinary vacuum <0|U(Xi*)|0> grows exponentially (~157 -> 3.99e4 -> 1.40e7 at Xi*=10,20,30).
+    - Critically squeezed Gaussian |psi_{rho*}> stays Theta(sqrt(Xi*)) matching exact asymptotic coefficient.
+    - Variational bound lmin(U(Xi*)) <= <psi_{rho*}|U(Xi*)|psi_{rho*}> holds across cutoffs.
+    """
+    r = 0.5 * math.log(2.0)
+    w1 = math.log(9.0 / 5.0)
+    w2 = math.log(15.0)
+    assert math.isclose(asymmetric_threshold_product(w1, w2, r), 1.0, rel_tol=1e-12)
+    assert w2 / w1 > math.exp(4.0 * r)  # Guarantees H_2 > H_1 strictly
+
+    # Ordinary vacuum explodes exponentially
+    vac_10 = squeezed_gaussian_cutoff_expectation(w1, w2, r, 0.0, 10.0)
+    vac_20 = squeezed_gaussian_cutoff_expectation(w1, w2, r, 0.0, 20.0)
+    vac_30 = squeezed_gaussian_cutoff_expectation(w1, w2, r, 0.0, 30.0)
+    assert 150.0 < vac_10 < 170.0
+    assert 3.8e4 < vac_20 < 4.2e4
+    assert 1.35e7 < vac_30 < 1.45e7
+
+    # Critically squeezed trial state matches (2/sqrt(pi))*(sqrt(sinh(w1)/w1) + sqrt(sinh(w2)/w2)) * sqrt(Xi*)
+    rho_star = squeezed_critical_squeezing(w1, w2, r)
+    coeff = (2.0 / math.sqrt(math.pi)) * (
+        math.sqrt(math.sinh(w1) / w1) + math.sqrt(math.sinh(w2) / w2)
+    )
+    sq_100 = squeezed_gaussian_cutoff_expectation(w1, w2, r, rho_star, 100.0)
+    sq_400 = squeezed_gaussian_cutoff_expectation(w1, w2, r, rho_star, 400.0)
+    assert math.isclose(sq_400 / math.sqrt(400.0), coeff, rel_tol=0.05)
+    assert math.isclose(sq_400 / sq_100, 2.0, rel_tol=0.08)
+
+    # Lowest eigenvalue stays below the critically squeezed expectation at Xi* = 20
+    lmin_20, _, _ = squeezed_svd_spectrum(w1, w2, r, 20.0, 100.0, N=200)
+    sq_20 = squeezed_gaussian_cutoff_expectation(w1, w2, r, rho_star, 20.0)
+    assert lmin_20 <= sq_20 * (1.0 + 1e-6)
+
+
+def test_squeezed_high_r_fock_truncation_convergence():
+    """Verify Fock truncation convergence even at r = 1.0, w = 1.0, Xi* = 30 (N = 240 vs 300)."""
+    l_240, r_240, _ = squeezed_svd_spectrum(1.0, 1.0, 1.0, 30.0, 100.0, N=240)
+    l_300, r_300, _ = squeezed_svd_spectrum(1.0, 1.0, 1.0, 30.0, 100.0, N=300)
+    assert abs(l_300 - l_240) / l_300 < 5e-3
+    assert abs(r_300 - r_240) < 1e-6
+
+
+def test_asymmetric_strictly_monotone_collapse():
+    """Even when H_2 > H_1 strictly (monotone clock), exp(H_1) + exp(H_2) collapses when e^{4r} tanh(w1/2) tanh(w2/2) > 1."""
+    r, w1, w2 = 0.2, 2.0, 5.0
+    q2, p2, _ = build_fock_quadratics(200)
+    h1 = 0.5 * w1 * (math.exp(2.0 * r) * q2 + math.exp(-2.0 * r) * p2)
+    h2 = 0.5 * w2 * (math.exp(-2.0 * r) * q2 + math.exp(2.0 * r) * p2)
+    assert float(np.linalg.eigvalsh(h2 - h1).min()) > 0.5
+    assert asymmetric_threshold_product(w1, w2, r) > 1.0
+    l_10, r_10, _ = squeezed_svd_spectrum(w1, w2, r, 10.0, 100.0, N=200)
+    l_30, r_30, _ = squeezed_svd_spectrum(w1, w2, r, 30.0, 100.0, N=200)
+    assert l_30 > 50.0 * l_10
+    assert r_30 > 0.99 and r_30 > r_10 + 0.40
+
+
+def test_commuting_control_never_collapses():
+    """When r = 0 (H_1 = H_2 commute), even w = 5.0 never collapses: lmin = 2*exp(w/2)."""
+    l_10, _, _ = squeezed_svd_spectrum(5.0, 5.0, 0.0, 10.0, 100.0, N=140)
+    l_30, r_30, _ = squeezed_svd_spectrum(5.0, 5.0, 0.0, 30.0, 100.0, N=140)
+    expected = 2.0 * math.exp(2.5)
+    assert math.isclose(l_30, expected, rel_tol=1e-9)
+    assert math.isclose(l_10, expected, rel_tol=1e-9)
+    assert math.isclose(r_30, expected / (100.0 + expected), rel_tol=1e-9)

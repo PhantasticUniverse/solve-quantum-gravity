@@ -90,8 +90,10 @@ for f in \
   site/api/graveyard.json \
   site/audits/01-sec52-finite-dim-lean/Sec52Audit.lean \
   site/audits/02-sec51-clock-bound-hardy/clock_domain_audit.py \
+  site/audits/02-sec51-clock-bound-hardy/test_clock_domain_audit.py \
   site/audits/02-sec51-clock-bound-hardy/PROOF.md \
   site/audits/03-symbolic-checks/symbolic_checks.py \
+  site/audits/03-symbolic-checks/test_symbolic_checks.py \
   site/audits/04-sec44-open-cut-lean/OpenCutAudit.lean; do
   test -s "$ROOT_DIR/$f" || { echo "Missing or empty build output: $f" >&2; exit 1; }
 done

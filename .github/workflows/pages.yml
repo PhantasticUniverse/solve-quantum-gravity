@@ -1,7 +1,8 @@
 name: Deploy solvequantumgravity.com to GitHub Pages (Manual Fallback)
 
 # Primary hosting is Cloudflare Pages (auto-deploys `site/` on push to `main`).
-# Trigger this workflow manually (or re-enable `push: branches: [main]`) if hosting on GitHub Pages instead.
+# This manual fallback runs the FULL Layer 1 scientific verification suite before deploying
+# so an unverified revision can never be published through GitHub Pages.
 on:
   workflow_dispatch:
 
@@ -20,7 +21,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -30,16 +31,24 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Build static site
+      - name: Install exact pinned Python dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
+
+      - name: Install elan & exact pinned Lean 4.36.0 toolchain
+        run: |
+          PINNED_TOOLCHAIN="leanprover/lean4:v4.36.0"
+          curl --proto '=https' --tlsv1.2 --retry 3 -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain "$PINNED_TOOLCHAIN"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Run full Layer 1 verification & rebuild static site
         run: |
           export PYTHONDONTWRITEBYTECODE=1
-          python3 scripts/validate_claims.py
-          python3 scripts/build_site.py
+          ./scripts/run_all_audits.sh
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload site artifact
+      - name: Upload verified site artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: site

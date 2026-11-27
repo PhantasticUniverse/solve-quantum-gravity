@@ -1,26 +1,26 @@
 /-!
-# Audit 04 (Lean 4): Section 4.4 Open-Cut Cauchy-Schwarz Bound for arXiv:2611.34924v1
+# Audit 04 (Lean 4): Section 4.4 Open-Cut Finite-Sum Cauchy-Schwarz Core for arXiv:2611.34924v1
 
 Target claim: `C04` — V. Chandrasekaran, *An algebraic quantization of gravity from the null cone*,
 arXiv:2611.34924v1 (25 Nov 2026), Section 4.4 (pp. 31-33, Eq. 4.30).
 
 ## Scope (Layer 1 vs. Layer 2)
-This standalone Lean 4.36.0 module (zero external dependencies, zero `sorry`, `-DwarningAsError=true`,
-standard core axioms only) formalizes the exact finite-sum Cauchy-Schwarz inequality of arbitrary
-length `N` in both nonnegative integer form and arbitrary integer form:
+- **Layer 1 (Machine-checked in Lean 4.36.0 — zero dependencies, zero `sorry`, `-DwarningAsError=true`,
+  standard core axioms only):** Proves the arbitrary-length finite-sum Cauchy-Schwarz inequality over
+  both arbitrary integers (`cauchy_schwarz_int_list : List (Int × Int)`) and nonnegative integers
+  (`cauchy_schwarz_nat_list : List (Nat × Nat)`), plus the cleared-denominator partial-sum bound
+  `open_cut_partial_sum_bounded` independent of list length `L.length`:
+    `(sum_{i=1}^N a_i * b_i)^2 <= (sum_{i=1}^N a_i^2) * (sum_{i=1}^N b_i^2)`.
+- **Layer 2 (Analytical completion to Hilbert-space Eq. 4.30):** Approximating the nonnegative real
+  moduli `|<phi | U_2 | i>|` and `|<i | U_1 | psi>|` from below by rationals `a_i / D, b_i / D`
+  (with cleared-denominator bounds `A_sq, B_sq` representing `D^2 ||phi||^2, D^2 ||psi||^2`) and
+  taking the monotone supremum over finite index subsets completes Chandrasekaran's Eq. (4.30):
+    `sum_i |<phi | U_2 | i><i | U_1 | psi>| <= ||phi|| * ||psi||`
+  for fixed normalizable external states `|phi>, |psi> in H_omega`.
 
-  `(sum_{i=1}^N a_i * b_i)^2 <= (sum_{i=1}^N a_i^2) * (sum_{i=1}^N b_i^2)`.
-
-Applying this bound to the nonnegative real moduli `a_i = |<phi | U_2 | i>|` and
-`b_i = |<i | U_1 | psi>|` (after rational approximation and passage to the supremum over finite
-subsets) yields Chandrasekaran's Eq. (4.30):
-  `sum_i |<phi | U_2 | i><i | U_1 | psi>| <= ||phi|| * ||psi||`,
-establishing absolute convergence of single-cut open vector transition amplitudes between fixed
-normalizable states `|phi>, |psi> in H_omega`.
-
-**Layer 2 boundary:** Eq. (4.30) applies strictly to open-cut vector inner products between fixed
-normalizable external states. It does NOT establish convergence of closed-cut traces (see Audit 01)
-or joint absolute path summability across multiple cuts (see Audit 03 Walsh counterexample).
+**Scope boundary:** Eq. (4.30) applies strictly to single-cut open vector inner products between
+fixed normalizable external states. It does NOT establish convergence of closed-cut traces
+(Audit 01 / `C07`) or joint absolute path summability across multiple cuts (Audit 03 / `G03`).
 -/
 
 namespace OpenCutAudit
@@ -95,8 +95,8 @@ theorem lagrange_step (a b : Int) :
     rw [Int.mul_add, Int.mul_add, Int.mul_add]
     omega
 
-/-- **Theorem 1 (Arbitrary-Length Finite-Sum Cauchy-Schwarz Inequality, Eq. 4.30 core):**
-    For every finite list of paired amplitudes `L`, `(sum a_i b_i)^2 <= (sum a_i^2)(sum b_i^2)`. -/
+/-- **Theorem 1 (Arbitrary-Length Finite-Sum Integer Cauchy-Schwarz Inequality):**
+    For every finite list of paired integers `L`, `(sum a_i b_i)^2 <= (sum a_i^2)(sum b_i^2)`. -/
 theorem cauchy_schwarz_int_list :
     ∀ (L : List (Int × Int)),
       dotInt L * dotInt L ≤ sumSqLeft L * sumSqRight L
@@ -128,6 +128,47 @@ theorem cauchy_schwarz_int_list :
     rw [h_lhs, h_rhs, hlag]
     omega
 
+def dotNat : List (Nat × Nat) → Nat
+  | [] => 0
+  | (a, b) :: rest => a * b + dotNat rest
+
+def sumSqLeftNat : List (Nat × Nat) → Nat
+  | [] => 0
+  | (a, _) :: rest => a * a + sumSqLeftNat rest
+
+def sumSqRightNat : List (Nat × Nat) → Nat
+  | [] => 0
+  | (_, b) :: rest => b * b + sumSqRightNat rest
+
+def toIntPairs : List (Nat × Nat) → List (Int × Int)
+  | [] => []
+  | (a, b) :: rest => ((a : Int), (b : Int)) :: toIntPairs rest
+
+theorem dotInt_toIntPairs : ∀ (L : List (Nat × Nat)), dotInt (toIntPairs L) = (dotNat L : Int)
+  | [] => rfl
+  | (a, b) :: rest => by
+    simp only [toIntPairs, dotInt, dotNat, dotInt_toIntPairs rest, Int.natCast_add, Int.natCast_mul]
+
+theorem sumSqLeft_toIntPairs : ∀ (L : List (Nat × Nat)), sumSqLeft (toIntPairs L) = (sumSqLeftNat L : Int)
+  | [] => rfl
+  | (a, _) :: rest => by
+    simp only [toIntPairs, sumSqLeft, sumSqLeftNat, sumSqLeft_toIntPairs rest, Int.natCast_add, Int.natCast_mul]
+
+theorem sumSqRight_toIntPairs : ∀ (L : List (Nat × Nat)), sumSqRight (toIntPairs L) = (sumSqRightNat L : Int)
+  | [] => rfl
+  | (_, b) :: rest => by
+    simp only [toIntPairs, sumSqRight, sumSqRightNat, sumSqRight_toIntPairs rest, Int.natCast_add, Int.natCast_mul]
+
+/-- **Theorem 1b (Arbitrary-Length Finite-Sum Nonnegative-Integer Cauchy-Schwarz Inequality):**
+    For every finite list of nonnegative pairs `L : List (Nat × Nat)`,
+    `(sum a_i b_i)^2 <= (sum a_i^2)(sum b_i^2)`. -/
+theorem cauchy_schwarz_nat_list (L : List (Nat × Nat)) :
+    dotNat L * dotNat L ≤ sumSqLeftNat L * sumSqRightNat L := by
+  have h := cauchy_schwarz_int_list (toIntPairs L)
+  rw [dotInt_toIntPairs, sumSqLeft_toIntPairs, sumSqRight_toIntPairs] at h
+  rw [← Int.natCast_mul, ← Int.natCast_mul] at h
+  exact Int.ofNat_le.mp h
+
 theorem sumSqLeft_nonneg : ∀ (L : List (Int × Int)), 0 ≤ sumSqLeft L
   | [] => by simp [sumSqLeft]
   | (x, _) :: ps => by
@@ -138,8 +179,9 @@ theorem sumSqLeft_nonneg : ∀ (L : List (Int × Int)), 0 ≤ sumSqLeft L
 
 /-- **Theorem 2 (Cleared-Denominator Rational Cauchy-Schwarz for Open-Cut Partial Sums):**
     If finite rational moduli `a_i / D, b_i / D` satisfy `sum a_i^2 <= A_sq` and
-    `sum b_i^2 <= B_sq` (representing `||phi||^2` and `||psi||^2`), then the open-cut partial sum
-    obeys `(sum a_i b_i)^2 <= A_sq * B_sq` independently of the cut truncation size `L.length`. -/
+    `sum b_i^2 <= B_sq` (where `A_sq, B_sq` represent the cleared-denominator bounds
+    `D^2 ||phi||^2` and `D^2 ||psi||^2`, clearing `D^4` from both sides), then the open-cut
+    partial sum obeys `(sum a_i b_i)^2 <= A_sq * B_sq` independently of `L.length`. -/
 theorem open_cut_partial_sum_bounded
     (L : List (Int × Int)) (A_sq B_sq : Int)
     (hA : sumSqLeft L ≤ A_sq) (hB : sumSqRight L ≤ B_sq)

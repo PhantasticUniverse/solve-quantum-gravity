@@ -29,7 +29,6 @@ KIND_LABELS = {
     "symbolic": "Symbolic",
     "numerical": "Numerical",
     "analytical_or_numerical": "Analytical / Numerical",
-    "siphon": "Siphon",
 }
 
 DIFFICULTY_LABELS = {
@@ -37,6 +36,13 @@ DIFFICULTY_LABELS = {
     "solid": "Solid",
     "hard": "Hard",
     "open_research": "Open Research",
+}
+
+TASK_STATUS_LABELS = {
+    "open": "Open",
+    "claimed": "Claimed",
+    "verified": "Verified",
+    "closed": "Closed",
 }
 
 # Strictly left-to-right 7-column topological DAG layout (1132 x 436 viewBox):
@@ -134,13 +140,13 @@ def render_dag_svg(claims: list[dict]) -> str:
         col = STATUS_COLORS_DARK.get(c["status"], "#94a3b8")
         lines = [ln.strip() for ln in c["short_label"].splitlines() if ln.strip()][:2]
         ev = c["evidence"]
+        # Strictly Layer 1 automated CI flags ONLY (L/S/N); Layer 2 manual review is kept separate
         ev_tag = "".join(
             ch if ev[k] else "·"
             for ch, k in (
                 ("L", "lean_checked"),
                 ("S", "symbolic_checked"),
                 ("N", "numerical_tested"),
-                ("P", "physical_scope_reviewed"),
             )
         )
         siph_count = len(c.get("siphon_refs", []))
@@ -180,14 +186,28 @@ def render_claim_rows(claims: list[dict]) -> str:
     rows: list[str] = []
     for c in claims:
         ev = c["evidence"]
+        witnesses = c.get("layer1_witnesses", [])
+        n_wit = len(witnesses)
+        wit_note = f" ({n_wit} symbol witness{'es' if n_wit != 1 else ''})" if n_wit else ""
         ev_html = (
-            '<div class="ev-dots" aria-label="In-repo evidence flags">'
-            f'<span class="ev-pill {"on" if ev["lean_checked"] else ""}" title="In-repo Lean 4 checked">L</span>'
-            f'<span class="ev-pill {"on" if ev["symbolic_checked"] else ""}" title="In-repo symbolic checked">S</span>'
-            f'<span class="ev-pill {"on" if ev["numerical_tested"] else ""}" title="In-repo numerical tested">N</span>'
-            f'<span class="ev-pill {"on" if ev["physical_scope_reviewed"] else ""}" title="Physical scope reviewed">P</span>'
+            f'<div class="ev-dots" aria-label="Layer 1 automated CI checks{esc(wit_note)}">'
+            f'<span class="ev-pill {"on" if ev["lean_checked"] else ""}" title="Layer 1 CI: Lean 4 checked">L</span>'
+            f'<span class="ev-pill {"on" if ev["symbolic_checked"] else ""}" title="Layer 1 CI: SymPy symbolic checked">S</span>'
+            f'<span class="ev-pill {"on" if ev["numerical_tested"] else ""}" title="Layer 1 CI: Numerical/pytest tested">N</span>'
             "</div>"
+            + (f'<span class="ev-sub">{n_wit} witness{"es" if n_wit != 1 else ""}</span>' if n_wit else '<span class="ev-sub">none yet</span>')
         )
+        l2 = c.get("layer2_review", {})
+        if l2.get("status") == "maintainer_reviewed":
+            l2_html = (
+                f'<span class="scope-tag scope-maintainer">Maintainer &middot; {esc(l2.get("date", ""))}</span>'
+                f'<span class="ev-sub">Specialist: {esc(l2.get("specialist_peer_review", "pending"))}</span>'
+            )
+        else:
+            l2_html = (
+                '<span class="scope-tag scope-pending">Pending</span>'
+                f'<span class="ev-sub">Specialist: {esc(l2.get("specialist_peer_review", "pending"))}</span>'
+            )
         siph = ", ".join(c.get("siphon_refs", [])) or "—"
         st_label = c["status"].replace("_", " ")
         rows.append(
@@ -196,6 +216,7 @@ def render_claim_rows(claims: list[dict]) -> str:
             f'<td><strong>{esc(c["title"])}</strong><span class="claim-loc">{esc(c["location"])}</span></td>'
             f'<td><span class="badge badge-{esc(c["status"])}">{esc(st_label)}</span></td>'
             f"<td>{ev_html}</td>"
+            f"<td>{l2_html}</td>"
             f'<td><code>{esc(siph)}</code></td>'
             f'<td><button type="button" class="btn" data-inspect-claim="{esc(c["id"])}">Inspect</button></td>'
             f"</tr>"
@@ -203,7 +224,7 @@ def render_claim_rows(claims: list[dict]) -> str:
     return "\n".join(rows)
 
 
-def render_task_cards(tasks: list[dict]) -> str:
+def render_task_cards(tasks: list[dict], issues_url: str, *, include_kind_attr: bool = True) -> str:
     cards: list[str] = []
     for t in tasks:
         dead = ""
@@ -211,18 +232,46 @@ def render_task_cards(tasks: list[dict]) -> str:
             dead = f'<p><strong>Known dead end:</strong> {esc(" ".join(t["known_dead_ends"]))}</p>'
         kind_label = KIND_LABELS.get(t["kind"], t["kind"])
         diff_label = DIFFICULTY_LABELS.get(t["difficulty"], t["difficulty"])
+        status_key = t["status"]
+        status_label = TASK_STATUS_LABELS.get(status_key, status_key)
+        status_cls = "badge-verified_within_scope" if status_key in ("verified", "closed") else (
+            "badge-partially_checked" if status_key == "claimed" else "badge-open_obligation"
+        )
+        route_badge = (
+            '<span class="badge badge-route">Mathlib Route B recommended</span>'
+            if t.get("route") == "route_b_mathlib_recommended"
+            else ""
+        )
+        claimed_by = t.get("claimed_by")
+        issue_url = t.get("issue_url")
+        if claimed_by:
+            if issue_url:
+                safe_https(issue_url)
+                res_html = f'Claimed by <strong>{esc(claimed_by)}</strong> (<a href="{esc(issue_url)}" target="_blank" rel="noopener noreferrer">reservation issue</a>)'
+            else:
+                res_html = f'Claimed by <strong>{esc(claimed_by)}</strong>'
+        else:
+            res_html = f'Unclaimed &mdash; <a href="{esc(issues_url)}" target="_blank" rel="noopener noreferrer">claim via GitHub Issue</a>'
+        reviewer = t.get("reviewer") or "Maintainer (specialist review open)"
+        kind_attr = f' data-task-kind="{esc(t["kind"])}"' if include_kind_attr else ""
         cards.append(
-            f'<article class="card" data-task-kind="{esc(t["kind"])}">'
+            f'<article class="card"{kind_attr} data-task-status="{esc(status_key)}">'
             f'<div class="card-meta">'
             f'<span><strong>{esc(t["id"])}</strong></span>'
+            f'<span class="badge {status_cls}">{esc(status_label)}</span>'
             f'<span>target <code>{esc(t["claim_id"])}</code></span>'
             f'<span class="badge badge-neutral">{esc(kind_label)}</span>'
             f'<span>{esc(diff_label)}</span>'
+            f"{route_badge}"
             f"</div>"
             f'<h3>{esc(t["title"])}</h3>'
             f'<p>{esc(t["target"])}</p>'
             f"{dead}"
-            f'<div class="card-gate"><strong>Machine gate:</strong> {esc(t["gate"])}</div>'
+            f'<div class="card-gate">'
+            f'<strong>Reservation:</strong> {res_html}<br>'
+            f'<strong>Scope reviewer:</strong> {esc(reviewer)}<br>'
+            f'<strong>Machine gate:</strong> {esc(t["gate"])}'
+            f"</div>"
             f"</article>"
         )
     return "\n".join(cards)
@@ -234,25 +283,27 @@ def render_siphon_cards(sources: list[dict]) -> str:
         touched = ", ".join(s.get("claims_touched", []))
         url = safe_https(s["repo_url"])
         role_badge = "In-repo CI" if s.get("is_self") else "External repo"
+        resolved = s.get("resolved_commit")
+        pin_note = f" &middot; commit <code>{esc(resolved[:8])}</code>" if resolved else ""
         cards.append(
             f'<article class="card">'
             f'<div class="card-meta">'
             f'<span><strong>{esc(s["id"])}</strong></span>'
             f'<span class="badge badge-neutral">{esc(role_badge)}</span>'
             f'<span>{esc(s["date"])}</span>'
-            f'<span>claims: <code>{esc(touched)}</code></span>'
+            f'<span>claims: <code>{esc(touched)}</code>{pin_note}</span>'
             f"</div>"
             f'<h3><a href="{esc(url)}" target="_blank" rel="noopener noreferrer">{esc(s["name"])}</a></h3>'
             f'<p>{esc(s["summary"])}</p>'
             f'<div class="card-gate"><strong>Stack:</strong> {esc(s["stack"])}<br>'
             f'<strong>Provenance:</strong> {esc(s["model_provenance"])}<br>'
-            f'<strong>Verification status:</strong> {esc(s.get("replay_status", "indexed"))} &middot; License: {esc(s.get("license", "see repo"))}</div>'
+            f'<strong>Verification status:</strong> {esc(s["replay_status"])} &middot; <strong>License:</strong> {esc(s["license"])}</div>'
             f"</article>"
         )
     return "\n".join(cards)
 
 
-def render_graveyard_items(entries: list[dict], repo_url: str) -> str:
+def render_graveyard_items(entries: list[dict], repo_url: str, release_tag: str) -> str:
     items: list[str] = []
     for idx, g in enumerate(entries):
         open_attr = " open" if idx == 0 else ""
@@ -262,17 +313,22 @@ def render_graveyard_items(entries: list[dict], repo_url: str) -> str:
             ref_html = f'<a href="{esc(ref)}" target="_blank" rel="noopener noreferrer">{esc(ref)}</a>'
         else:
             safe_audit_rel(ref)
-            gh = safe_https(f"{repo_url}/blob/main/{ref}")
+            gh = safe_https(f"{repo_url}/blob/{release_tag}/{ref}")
             ref_html = (
                 f'<a href="{esc(ref)}" target="_blank" rel="noopener noreferrer"><code>{esc(ref)}</code></a> '
-                f'(<a href="{esc(gh)}" target="_blank" rel="noopener noreferrer">view on GitHub</a>)'
+                f'(<a href="{esc(gh)}" target="_blank" rel="noopener noreferrer">view {esc(release_tag)} on GitHub</a>)'
             )
+        recons = g.get("reconsideration_criterion", "")
+        recons_html = f"<p><strong>Reconsideration criterion:</strong> {esc(recons)}</p>" if recons else ""
+        gdate = g.get("date", "")
+        date_html = f" &middot; {esc(gdate)}" if gdate else ""
         items.append(
             f"<details{open_attr}>"
-            f"<summary><span><code>{esc(g['id'])}</code> &middot; <code>{esc(g['claim_id'])}</code> &mdash; {esc(g['title'])}</span></summary>"
+            f"<summary><span><code>{esc(g['id'])}</code> &middot; <code>{esc(g['claim_id'])}</code>{date_html} &mdash; {esc(g['title'])}</span></summary>"
             f'<div class="grave-body">'
             f'<div class="grave-verdict">{esc(g["verdict"])}</div>'
             f"<p>{esc(g['summary'])}</p>"
+            f"{recons_html}"
             f"<p><strong>Evidence artifact:</strong> {ref_html}</p>"
             f"</div>"
             f"</details>"
@@ -281,11 +337,19 @@ def render_graveyard_items(entries: list[dict], repo_url: str) -> str:
 
 
 def mirror_audit_files(repo_root: Path, site_dir: Path, claims: list[dict], graves: list[dict]) -> int:
-    """Mirror referenced local audit source files into site/audits/ so every link resolves on-domain."""
+    """Mirror referenced local audit & witness source files into site/audits/ so every link resolves on-domain."""
     refs: set[str] = set()
+    witness_suites: set[str] = set()
     for c in claims:
         for r in c.get("audit_refs", []):
             refs.add(r)
+        for w in c.get("layer1_witnesses", []):
+            wf = w.get("file", "")
+            if wf:
+                refs.add(wf)
+                parts = Path(wf).parts
+                if len(parts) >= 2 and parts[0] == "audits":
+                    witness_suites.add(parts[1])
     for g in graves:
         eref = g.get("evidence_ref", "")
         if eref and not eref.startswith("https://"):
@@ -311,9 +375,7 @@ def mirror_audit_files(repo_root: Path, site_dir: Path, claims: list[dict], grav
             raise ValueError(f"Mirrored destination escapes site/audits/: {rel}")
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(src, dst)
-    # Count unique audit suite directories referenced
-    suites = {Path(r).parts[1] for r in refs if len(Path(r).parts) >= 2 and Path(r).parts[0] == "audits"}
-    return len(suites)
+    return len(witness_suites)
 
 
 def build() -> None:
@@ -323,7 +385,7 @@ def build() -> None:
     api_dir = site_dir / "api"
     assets_dir = site_dir / "assets"
 
-    # Rebuild site/ completely from scratch so no rogue committed files (_redirects, evil.html, etc.) can persist
+    # Rebuild site/ completely from scratch so no stray or stale files can persist
     if site_dir.exists():
         shutil.rmtree(site_dir)
     api_dir.mkdir(parents=True, exist_ok=True)
@@ -334,9 +396,12 @@ def build() -> None:
     graveyard_data = json.loads((cdir / "graveyard.json").read_text(encoding="utf-8"))
     join_txt = (repo_root / "protocol" / "join.txt").read_text(encoding="utf-8")
 
+    version = str(claims_data.get("version", "0.4.0"))
+    release_tag = f"v{version}"
     repo_url = safe_https(claims_data["repo_url"])
     paper_url = safe_https(claims_data["source"]["url"])
     paper_pdf = safe_https(claims_data["source"]["pdf_url"])
+    paper_p43_pdf = safe_https(f"{paper_pdf}#page=43")
     issues_url = safe_https(f"{repo_url}/issues")
 
     shutil.copyfile(cdir / "claims.json", api_dir / "claims.json")
@@ -351,14 +416,17 @@ def build() -> None:
         "/*\n"
         "  X-Content-Type-Options: nosniff\n"
         "  Referrer-Policy: strict-origin-when-cross-origin\n"
-        "  X-Frame-Options: DENY\n\n"
+        "  X-Frame-Options: DENY\n"
+        "  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'\n\n"
         "/audits/*\n"
         "  Content-Type: text/plain; charset=utf-8\n"
         "  Content-Disposition: inline\n"
-        "  X-Content-Type-Options: nosniff\n\n"
+        "  X-Content-Type-Options: nosniff\n"
+        "  Content-Security-Policy: default-src 'none'; sandbox\n\n"
         "/join.txt\n"
         "  Content-Type: text/plain; charset=utf-8\n"
-        "  X-Content-Type-Options: nosniff\n",
+        "  X-Content-Type-Options: nosniff\n"
+        "  Content-Security-Policy: default-src 'none'; sandbox\n",
         encoding="utf-8",
     )
 
@@ -378,10 +446,33 @@ def build() -> None:
     n_checked_claims = sum(
         1 for c in claims if c["status"] in ("verified_within_scope", "partially_checked")
     )
-    n_ext_siphons = sum(1 for s in siphons if not s.get("is_self", False))
-    n_open_tasks = sum(1 for t in tasks if t["status"] == "open")
+    ext_siphons = [s for s in siphons if not s.get("is_self", False)]
+    n_ext_siphons = len(ext_siphons)
+    ext_owners = list(dict.fromkeys(s["name"].split("/", 1)[0] for s in ext_siphons))
+    n_ext_teams = len(ext_owners)
+    n_total_repos = len(siphons)
 
-    task_counts = {k: sum(1 for t in tasks if t["kind"] == k) for k in KIND_LABELS}
+    # Filter Open Task Desk consistently by active status ("open" or "claimed")
+    active_tasks = [t for t in tasks if t["status"] in ("open", "claimed")]
+    closed_tasks = [t for t in tasks if t["status"] in ("verified", "closed")]
+    n_open_tasks = sum(1 for t in tasks if t["status"] == "open")
+    n_active_tasks = len(active_tasks)
+    task_counts = {k: sum(1 for t in active_tasks if t["kind"] == k) for k in KIND_LABELS}
+
+    closed_drawer_html = ""
+    if closed_tasks:
+        closed_drawer_html = (
+            f'<details class="closed-tasks-drawer">'
+            f'<summary>Completed / Closed Tasks ({len(closed_tasks)})</summary>'
+            f'<div class="card-grid" style="margin-block-start:1rem">'
+            f'{render_task_cards(closed_tasks, issues_url, include_kind_attr=False)}'
+            f"</div></details>"
+        )
+
+    owner_chips_html = "".join(
+        f'<a class="eco-chip" href="#siphon">{esc(owner)}</a>' for owner in ext_owners
+    )
+
     agent_prompt = "Read https://solvequantumgravity.com/join.txt and join Campaign 001."
     embedded_json = safe_json_for_script(claims_data)
 
@@ -391,17 +482,17 @@ def build() -> None:
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>solvequantumgravity.com — Open Machine-Checked Quantum Gravity Verification Ledger</title>
-  <meta name="description" content="An open, machine-gated claim dependency map, Lean 4 / numerical / symbolic audit harness, and ecosystem siphon for frontier quantum gravity proposals. Campaign 001 audits arXiv:2611.34924v1.">
+  <title>solvequantumgravity.com — Open Machine-Checked Quantum Gravity Verification Lab</title>
+  <meta name="description" content="Physicists and AI agents checking frontier quantum gravity proposals together. Campaign 001 audits Chandrasekaran (arXiv:2611.34924v1) with Lean 4, SymPy, reproducible numerics, and an open ecosystem siphon.">
   <link rel="canonical" href="https://solvequantumgravity.com/">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="solvequantumgravity.com">
   <meta property="og:url" content="https://solvequantumgravity.com/">
-  <meta property="og:title" content="solvequantumgravity.com — Machine-Checked Quantum Gravity Verification Ledger">
+  <meta property="og:title" content="solvequantumgravity.com — The Open Lab for Quantum Gravity">
   <meta property="og:description" content="Open claim dependency map, Lean 4 &amp; numerical audit suites, and ecosystem siphon for frontier quantum gravity proposals (Campaign 001: arXiv:2611.34924v1).">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="solvequantumgravity.com — Quantum Gravity Verification Ledger">
+  <meta name="twitter:title" content="solvequantumgravity.com — The Open Lab for Quantum Gravity">
   <meta name="twitter:description" content="Machine-gated claim dependency map, Lean 4 / SVD / SymPy audits, and ecosystem siphon for arXiv:2611.34924v1.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -411,11 +502,18 @@ def build() -> None:
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
 
+  <div class="dispatch-bar">
+    <div class="dispatch-inner">
+      <span><strong>Campaign 001</strong> ({esc(claims_data.get('updated_utc', '2026-11-27'))}) &middot; V. Chandrasekaran (<a href="{esc(paper_url)}" target="_blank" rel="noopener noreferrer">arXiv:{esc(claims_data['source']['arxiv_id'])}</a>, 83 pp.) &middot; {n_suites} CI suites &middot; {n_ext_siphons} external repos ({n_ext_teams} teams)</span>
+      <a class="dispatch-link" href="{esc(paper_pdf)}" target="_blank" rel="noopener noreferrer">Read paper PDF &rarr;</a>
+    </div>
+  </div>
+
   <header class="site-header">
     <div class="header-inner">
       <a class="site-brand" href="#top">
         <span class="brand-mark">solvequantumgravity.com</span>
-        <span class="brand-tag">Campaign 001 &middot; v{esc(claims_data.get('version', '0.2.0'))}</span>
+        <span class="brand-tag">{esc(release_tag)}</span>
       </a>
 
       <nav class="site-nav" aria-label="Primary">
@@ -447,34 +545,60 @@ def build() -> None:
 
   <main id="main-content" class="container">
     <section id="top" class="hero">
-      <div class="status-pill">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span>Campaign 001 ({esc(claims_data.get('updated_utc', '2026-11-26'))}) &middot; Constructive audit of <a href="{esc(paper_url)}" target="_blank" rel="noopener noreferrer">arXiv:{esc(claims_data['source']['arxiv_id'])}</a> (<a href="{esc(paper_pdf)}" target="_blank" rel="noopener noreferrer">PDF</a>)</span>
-      </div>
-      <h1>Can we machine-check quantum gravity, one obligation at a time?</h1>
+      <h1 class="hero-display">The open lab for quantum gravity.</h1>
       <p class="hero-sub">
-        The domain name is deliberately bold; the day-to-day work is deliberately modest.
-        <strong>solvequantumgravity.com</strong> breaks frontier theoretical proposals into an explicit claim
-        dependency graph, checks bounded mathematical obligations with deterministic tools (Lean 4, SymPy,
-        reproducible numerics), and indexes independent verification work from across the ecosystem into one
-        attributable record.
+        Physicists and AI agents checking frontier proposals together. Every obligation mapped,
+        every proof machine-checked, every contributor credited.
       </p>
 
-      <div class="credit-callout">
-        <strong>Campaign 001 acknowledges Venkatesa Chandrasekaran</strong> (Leinweber Institute for Theoretical Physics, Stanford) for
-        <em>An algebraic quantization of gravity from the null cone</em> (<a href="{esc(paper_url)}" target="_blank" rel="noopener noreferrer">arXiv:2611.34924v1</a>)—an ambitious,
-        transparently documented 83-page construction that states its own open obligations explicitly (e.g., footnotes 18 and 20) and gives the community concrete mathematical statements to test.
-        Pinpointing an unresolved proof gap tests a specific derivation step; it does not settle whether 4D null-cone quantum gravity ultimately works.
-        Directly inspired by <a href="https://pequalnp.com" target="_blank" rel="noopener noreferrer">pequalnp.com</a> (Amichai Mantinband &amp; Lior) and
-        <a href="https://www.yukon.org" target="_blank" rel="noopener noreferrer">ecdsa.fail / yukon.org</a> (Eigen Labs).
+      <div class="hero-action-pill" aria-label="Connect an AI agent or browse source">
+        <span class="pill-live"><span class="live-dot" aria-hidden="true"></span><strong>{n_total_repos} repos</strong> &middot; {n_suites} CI suites</span>
+        <code class="pill-cmd">{esc(agent_prompt)}</code>
+        <div class="pill-actions">
+          <button type="button" class="btn btn-primary" data-copy="{esc(agent_prompt)}">Copy prompt</button>
+          <a class="btn" href="join.txt">/join.txt</a>
+          <a class="btn" href="{esc(repo_url)}" target="_blank" rel="noopener noreferrer">GitHub &nearr;</a>
+        </div>
       </div>
 
-      <div class="join-bar" aria-label="Connect an AI agent">
-        <span class="join-bar-label">Agent prompt</span>
-        <code>{esc(agent_prompt)}</code>
-        <button type="button" class="btn btn-primary" data-copy="{esc(agent_prompt)}">Copy prompt</button>
-        <a class="btn" href="join.txt">Open /join.txt</a>
-        <a class="btn" href="{esc(repo_url)}" target="_blank" rel="noopener noreferrer">GitHub repo</a>
+      <div class="hero-ecosystem" aria-label="External repositories indexed in The Siphon">
+        <span class="eco-label">Indexed teams:</span>
+        {owner_chips_html}
+        <a class="eco-chip eco-chip-add" href="#join">+ Index your repo</a>
+      </div>
+
+      <div class="showcase-grid">
+        <article class="showcase-card showcase-finding">
+          <div class="showcase-kicker">Lead Scientific Question &middot; Sec. 5.2 (p. 43) &middot; Lean 4 Verified</div>
+          <h2>If three cutoffs include every basis state, why do their amplitudes disagree?</h2>
+          <p>
+            On p. 43 of <em>An algebraic quantization of gravity from the null cone</em> (<a href="{esc(paper_url)}" target="_blank" rel="noopener noreferrer">arXiv:2611.34924v1</a>),
+            <strong>Venkatesa Chandrasekaran</strong> invokes single-cut vector convergence (Eq. 4.29) to close a trace in Eq. (5.38).
+            In Lean 4 (<code>Sec52Audit.lean</code>), three duplicate-free cofinal exhaustions of one infinite basis give
+            <code>+2N</code>, exact <code>+2</code>, and <code>&le; &minus;36N</code>&mdash;isolating the exact trace premise
+            needed while leaving physical 4D dimension open.
+          </p>
+          <div class="showcase-actions">
+            <button type="button" class="btn btn-primary" data-inspect-claim="C07">Inspect C07 &rarr;</button>
+            <a class="btn" href="#desk">Investigate T03 &darr;</a>
+            <a class="btn" href="{esc(paper_p43_pdf)}" target="_blank" rel="noopener noreferrer">Read p. 43 PDF &nearr;</a>
+          </div>
+        </article>
+
+        <article class="showcase-card showcase-siphon">
+          <div class="showcase-kicker">The Siphon &middot; {n_ext_siphons} External Repos across {n_ext_teams} Accounts</div>
+          <h2>Unite independent checks into one open map.</h2>
+          <p>
+            Audits in Lean 4, SymPy, and Python are already converging on Secs. 5.1 and 5.2 across GitHub.
+            We index every pinned commit with transparent provenance, license, and replay status&mdash;keeping
+            automated <strong>Layer 1 CI</strong> strictly separate from manual <strong>Layer 2 physical-scope review</strong>.
+          </p>
+          <div class="showcase-actions">
+            <a class="btn btn-primary" href="#map">Explore Claim Map &darr;</a>
+            <a class="btn" href="#siphon">All {n_total_repos} sources &darr;</a>
+            <a class="btn" href="#join">Route B protocol &darr;</a>
+          </div>
+        </article>
       </div>
 
       <div class="metrics-grid">
@@ -484,20 +608,29 @@ def build() -> None:
         </div>
         <div class="metric-card">
           <div class="metric-value">{n_suites}</div>
-          <div class="metric-label">In-repo deterministic audit suites</div>
+          <div class="metric-label">In-repo deterministic CI suites</div>
         </div>
         <div class="metric-card">
           <div class="metric-value">{n_gaps} &middot; {n_blocked}</div>
           <div class="metric-label">Proof gaps &middot; blocked dependents</div>
         </div>
         <div class="metric-card">
-          <div class="metric-value">{n_ext_siphons}</div>
-          <div class="metric-label">External verification repos indexed</div>
+          <div class="metric-value">{n_ext_siphons} <span class="metric-sub">({n_ext_teams} teams)</span></div>
+          <div class="metric-label">External repos indexed in Siphon</div>
         </div>
         <div class="metric-card">
           <div class="metric-value">{n_open_tasks}</div>
           <div class="metric-label">Open machine-gated tasks</div>
         </div>
+      </div>
+
+      <div class="credit-callout">
+        <strong>Acknowledging Venkatesa Chandrasekaran</strong> (Leinweber Institute for Theoretical Physics, Stanford):
+        <a href="{esc(paper_url)}" target="_blank" rel="noopener noreferrer">arXiv:2611.34924v1</a> states its own open obligations transparently (footnotes 18 and 20) and gives the community concrete mathematical claims to test.
+        Pinpointing a missing premise tests a specific derivation step; it does not settle whether 4D null-cone quantum gravity works.
+        Directly inspired by <a href="https://pequalnp.com" target="_blank" rel="noopener noreferrer">pequalnp.com</a> (Amichai Mantinband &amp; Lior),
+        <a href="https://ecdsa.fail" target="_blank" rel="noopener noreferrer">ecdsa.fail</a>, and
+        <a href="https://www.yukon.org" target="_blank" rel="noopener noreferrer">yukon.org</a> (Eigen Labs).
       </div>
     </section>
 
@@ -508,7 +641,7 @@ def build() -> None:
           <h2 id="map-heading">Interactive Claim Dependency Map</h2>
           <p class="section-lead">
             Hover or focus any node to trace upstream dependencies (amber) and downstream dependents (coral).
-            Click any node to inspect equations, mirrored machine-checked artifacts, and indexed external repos.
+            Click any node to inspect verified Layer 1 witnesses, separate Layer 2 scope reviews, and pinned external repos.
           </p>
         </div>
       </div>
@@ -522,7 +655,7 @@ def build() -> None:
             <span class="legend-item"><span class="legend-swatch" style="background:#f27c72"></span>Gap identified</span>
             <span class="legend-item"><span class="legend-swatch" style="background:#c79be0"></span>Blocked upstream</span>
           </div>
-          <span class="map-hint">In-repo CI flags: L=Lean4 · S=SymPy · N=Numerical · P=Scope · # src=sources</span>
+          <span class="map-hint">Layer 1 CI: L=Lean4 &middot; S=SymPy &middot; N=Numerical &middot; # src=sources (Layer 2 manual review shown separately below)</span>
         </div>
         <div class="map-scroll">
           {render_dag_svg(claims)}
@@ -536,8 +669,9 @@ def build() -> None:
           <span class="section-kicker">Two-Layer Verification Record</span>
           <h2 id="ledger-heading">Claim Ledger</h2>
           <p class="section-lead">
-            Layer 1 (in-repo deterministic Lean / SymPy / numerical CI checks) and Layer 2 (physical scope review)
-            are recorded separately and never collapsed into a single score. External repos are listed under Sources.
+            <strong>Layer 1 CI</strong> (automated Lean 4, SymPy, and pytest witnesses) and
+            <strong>Layer 2 Scope</strong> (manual maintainer assessment &amp; independent specialist peer review)
+            occupy separate columns and are never collapsed. Click <em>Inspect</em> on any claim to see exact theorem/test symbols and review rationale.
           </p>
         </div>
       </div>
@@ -553,14 +687,15 @@ def build() -> None:
       <div tabindex="0" role="region" aria-labelledby="claims-table-caption" class="table-wrapper">
         <table class="claims-table">
           <caption id="claims-table-caption">
-            Campaign 001 claims for Chandrasekaran (arXiv:2611.34924v1; Sec. 5.4 spatial topology queued for extension). L/S/N/P reflect in-repo CI checks; external repos are linked under Sources.
+            Campaign 001 claims for Chandrasekaran (arXiv:2611.34924v1; Sec. 5.4 spatial topology queued for extension). Layer 1 CI (L/S/N) reflects symbol-verified automated checks; Layer 2 Scope reflects manual maintainer review (specialist peer review pending).
           </caption>
           <thead>
             <tr>
               <th scope="col">ID</th>
               <th scope="col">Claim &amp; Primary Location</th>
               <th scope="col">Status</th>
-              <th scope="col">In-repo CI (L/S/N/P)</th>
+              <th scope="col">Layer 1 CI (L/S/N)</th>
+              <th scope="col">Layer 2 Scope</th>
               <th scope="col">Sources</th>
               <th scope="col">Details</th>
             </tr>
@@ -578,10 +713,10 @@ def build() -> None:
           <span class="section-kicker">Ecosystem Aggregation</span>
           <h2 id="siphon-heading">The Siphon: Verification Efforts Indexed</h2>
           <p class="section-lead">
-            Independent checks happen across universities, private agent loops, and standalone repositories.
-            Here we index our in-repo CI suite (<code>S01</code>) alongside {n_ext_siphons} external repositories
-            targeting <code>arXiv:2611.34924v1</code>—with identical transparency on tooling, model provenance,
-            and review status.
+            Independent checks happen across universities, standalone repositories, and agent workflows.
+            We index our in-repo CI suite (<code>S01</code>) alongside {n_ext_siphons} external repositories across {n_ext_teams} owner accounts
+            targeting <code>arXiv:2611.34924v1</code>&mdash;explicitly recording original provenance, derivative simplifications,
+            pinned commit SHAs, licenses, and replay status. Indexing credits authors without implying endorsement.
           </p>
         </div>
       </div>
@@ -597,27 +732,29 @@ def build() -> None:
           <span class="section-kicker">Machine-Gated Queue</span>
           <h2 id="desk-heading">Open Task Desk</h2>
           <p class="section-lead">
-            Every task specifies a deterministic acceptance gate. Check open PRs before claiming a task to avoid duplication.
+            Every open task names a deterministic acceptance gate, reservation link, and scope reviewer.
+            Analysis-heavy Lean tasks (<code>T02</code>, <code>T05</code>, <code>T06</code>, <code>T08</code>) recommend a pinned-Mathlib external repository indexed via Route B.
             Machine-readable feed: <a href="api/tasks.json"><code>/api/tasks.json</code></a>.
           </p>
         </div>
       </div>
 
-      <div class="filter-row" role="group" aria-label="Filter open tasks by verifier type">
-        <button type="button" class="filter-chip" data-task-filter="all" aria-pressed="true">All ({len(tasks)})</button>
+      <div class="filter-row" role="group" aria-label="Filter active tasks by verifier type">
+        <button type="button" class="filter-chip" data-task-filter="all" aria-pressed="true">Active ({n_active_tasks})</button>
         <button type="button" class="filter-chip" data-task-filter="lean" aria-pressed="false">Lean 4 ({task_counts['lean']})</button>
         <button type="button" class="filter-chip" data-task-filter="symbolic" aria-pressed="false">Symbolic ({task_counts['symbolic']})</button>
         <button type="button" class="filter-chip" data-task-filter="numerical" aria-pressed="false">Numerical ({task_counts['numerical']})</button>
         <button type="button" class="filter-chip" data-task-filter="analytical_or_numerical" aria-pressed="false">Analytical / Numerical ({task_counts['analytical_or_numerical']})</button>
-        <button type="button" class="filter-chip" data-task-filter="siphon" aria-pressed="false">Siphon ({task_counts['siphon']})</button>
+        <a class="filter-chip filter-chip-link" href="#join">Submit external repo (Route B) &rarr;</a>
       </div>
 
       <div class="card-grid">
-        {render_task_cards(tasks)}
+        {render_task_cards(active_tasks, issues_url)}
       </div>
       <p id="tasks-empty" class="empty-state" hidden>
-        No tasks currently listed under this verifier track. Check other tracks or index an external repository via <a href="#join">/join.txt</a>.
+        No open tasks currently listed under this verifier track. Check other tracks or index an external repository via <a href="#join">/join.txt (Route B)</a>.
       </p>
+      {closed_drawer_html}
     </section>
 
     <section id="graveyard" class="accordion" aria-labelledby="graveyard-heading">
@@ -626,14 +763,14 @@ def build() -> None:
           <span class="section-kicker">Permanent Record of Obstructions &amp; Dead Ends</span>
           <h2 id="graveyard-heading">Obstructions &amp; Graveyard</h2>
           <p class="section-lead">
-            Pinned proof gaps, counterexamples, and scope boundaries—preserved (in the spirit of
-            <a href="https://pequalnp.com/graveyard" target="_blank" rel="noopener noreferrer">pequalnp.com/graveyard</a>)
+            Dated proof gaps, counterexamples, and scope boundaries with explicit reconsideration criteria&mdash;preserved
+            in the spirit of <a href="https://pequalnp.com/graveyard" target="_blank" rel="noopener noreferrer">pequalnp.com/graveyard</a>
             so contributors do not repeat dead routes.
           </p>
         </div>
       </div>
 
-      {render_graveyard_items(graves, repo_url)}
+      {render_graveyard_items(graves, repo_url, release_tag)}
     </section>
 
     <section id="join" aria-labelledby="join-heading">
@@ -643,7 +780,7 @@ def build() -> None:
           <h2 id="join-heading">How to Contribute (/join.txt)</h2>
           <p class="section-lead">
             Give any coding agent <code>https://solvequantumgravity.com/join.txt</code>, submit a Siphon link
-            for work done elsewhere, or post author responses / errata on
+            (Route B), independently replay a pinned source (Route C), or post author responses / specialist reviews on
             <a href="{esc(issues_url)}" target="_blank" rel="noopener noreferrer">GitHub Issues</a>.
           </p>
         </div>
@@ -662,12 +799,13 @@ def build() -> None:
   <footer class="site-footer">
     <div class="footer-inner">
       <div>
-        <strong>solvequantumgravity.com</strong> &middot; v{esc(claims_data.get('version', '0.2.0'))} ({esc(claims_data.get('updated_utc', '2026-11-26'))}) &middot; Maintained by Xavier Butler &middot; MIT License.<br>
-        <strong>Attribution &amp; AI Disclosure:</strong> Coded collaboratively with <strong>Gemini 4 Neon</strong> and verified deterministically via Lean 4.36.0, SymPy, mpmath, and pytest.
-        No signed external specialist theoretical-physics peer review of this ledger is documented yet—author responses, corrections, and independent reviews are warmly welcomed via
+        <strong>solvequantumgravity.com</strong> &middot; {esc(release_tag)} ({esc(claims_data.get('updated_utc', '2026-11-27'))}) &middot; Maintained by Xavier Butler &middot; MIT License.<br>
+        <strong>Attribution &amp; AI Disclosure:</strong> Coded collaboratively with <strong>Gemini 4 Neon</strong> and verified deterministically via Lean 4.36.0 (isolated kernel audit + official <code>leanchecker</code>), SymPy, mpmath, and pytest.
+        No signed external specialist theoretical-physics peer review of this ledger is documented yet&mdash;author responses, corrections, and independent reviews are warmly welcomed via
         <a href="{esc(issues_url)}" target="_blank" rel="noopener noreferrer">GitHub Issues</a>.<br>
-        Directly inspired by <a href="https://pequalnp.com" target="_blank" rel="noopener noreferrer">pequalnp.com</a> (Amichai Mantinband &amp; Lior) and
-        <a href="https://www.yukon.org" target="_blank" rel="noopener noreferrer">ecdsa.fail / yukon.org</a> (Eigen Labs).
+        Directly inspired by <a href="https://pequalnp.com" target="_blank" rel="noopener noreferrer">pequalnp.com</a> (Amichai Mantinband &amp; Lior),
+        <a href="https://ecdsa.fail" target="_blank" rel="noopener noreferrer">ecdsa.fail</a>, and
+        <a href="https://www.yukon.org" target="_blank" rel="noopener noreferrer">yukon.org</a> (Eigen Labs).
         Campaign 001 studies V. Chandrasekaran, <a href="{esc(paper_url)}" target="_blank" rel="noopener noreferrer">arXiv:2611.34924v1</a>.
       </div>
       <div class="footer-links">
@@ -681,7 +819,7 @@ def build() -> None:
     </div>
   </footer>
 
-  <!-- Native modal Claim Inspector (no role="dialog" / aria-modal per dialog guide) -->
+  <!-- Native modal Claim Inspector dialog -->
   <dialog id="claim-dialog" class="claim-dialog" closedby="any" aria-labelledby="claim-dialog-title">
     <div class="dialog-head">
       <div>
@@ -704,8 +842,9 @@ def build() -> None:
 </html>
 """
 
-    (site_dir / "index.html").write_text(html_doc, encoding="utf-8")
-    print(f"Built static site into {site_dir.relative_to(repo_root)}/ ({len(html_doc):,} bytes, {n_suites} audit suites mirrored)")
+    html_bytes = html_doc.encode("utf-8")
+    (site_dir / "index.html").write_bytes(html_bytes)
+    print(f"Built static site into {site_dir.relative_to(repo_root)}/ ({len(html_bytes):,} UTF-8 bytes, {n_suites} audit suites mirrored)")
 
 
 if __name__ == "__main__":

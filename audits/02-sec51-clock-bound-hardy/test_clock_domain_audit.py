@@ -13,7 +13,9 @@ from clock_domain_audit import (
     slepian_lower_bound,
     squeezed_classical_wigner,
     squeezed_critical_omega,
+    squeezed_critical_squeezing,
     squeezed_exact_vacuum_expectation,
+    squeezed_gaussian_cutoff_expectation,
     squeezed_svd_spectrum,
 )
 
@@ -24,13 +26,12 @@ def test_exact_galerkin_fock_quadratics_have_no_boundary_defect():
     q2, p2, _ = build_fock_quadratics(N)
     assert math.isclose(q2[-1, -1], N - 0.5, rel_tol=1e-14)
     assert math.isclose(p2[-1, -1], N - 0.5, rel_tol=1e-14)
-    # 0.5*(q^2 + p^2) must be exact diagonal n + 1/2
     h0 = 0.5 * (q2 + p2)
     assert np.allclose(h0, np.diag(np.arange(N) + 0.5), atol=1e-13)
 
 
 def test_hardy_subcritical_saturates():
-    """Below Hardy threshold (a = 0.25 < 0.5), lmin saturates and resolvent stays small."""
+    """Below Hardy threshold (a = 0.25 < 0.5), lmin saturates and complementary resolvent stays small."""
     lmin_16, r_16 = hardy_svd_spectrum(alpha=0.25, xi_star=16.0, L=100.0, M=256)
     lmin_24, r_24 = hardy_svd_spectrum(alpha=0.25, xi_star=24.0, L=100.0, M=256)
     assert abs(lmin_24 - lmin_16) / lmin_16 < 1e-4
@@ -39,7 +40,7 @@ def test_hardy_subcritical_saturates():
 
 
 def test_hardy_supercritical_diverges_against_deterministic_wigner():
-    """Above Hardy threshold (a = 1.50 > 0.5), quantum resolvent -> 1 while classical Wigner drops small."""
+    """Above Hardy threshold (a = 1.50 > 0.5), complementary resolvent -> 1 while classical Wigner drops small."""
     L = 1000.0
     w_cl = hardy_classical_wigner(alpha=1.50, L=L)
     lmin_8, r_8 = hardy_svd_spectrum(alpha=1.50, xi_star=8.0, L=L, M=256)
@@ -57,7 +58,6 @@ def test_hardy_grid_stability_including_extreme_supercritical():
     assert abs(lmin_512 - lmin_256) / lmin_512 < 0.03
     assert abs(r_512 - r_256) < 1e-3
 
-    # High-coupling check (a=2.00, Xi*=24): lmin is ~3.3e6, R > 0.9999 on both M=384 and M=512
     lmin_a, r_a = hardy_svd_spectrum(alpha=2.00, xi_star=24.0, L=100.0, M=384)
     lmin_b, r_b = hardy_svd_spectrum(alpha=2.00, xi_star=24.0, L=100.0, M=512)
     assert abs(lmin_b - lmin_a) / lmin_b < 0.08
@@ -81,8 +81,18 @@ def test_squeezed_numerical_vacuum_matches_exact_formula():
         assert math.isclose(num_vac, ex_vac, rel_tol=1e-4)
 
 
+def test_squeezed_near_boundary_subcritical_stays_finite():
+    """Verify log-domain boundary stability: genuinely subcritical w = w_crit - 5e-13 must remain finite (~2.61e6)."""
+    r = 0.5
+    wc = squeezed_critical_omega(r)
+    val = squeezed_exact_vacuum_expectation(wc - 5e-13, r)
+    assert math.isfinite(val)
+    assert 2.5e6 < val < 2.75e6
+    assert math.isinf(squeezed_exact_vacuum_expectation(wc, r))
+
+
 def test_squeezed_three_regimes_subcrit_critical_supercrit():
-    """Verify subcritical saturation, critical slow growth, and supercritical exponential explosion."""
+    """Verify subcritical saturation, symmetric critical slow growth, and supercritical rapid growth."""
     r = 0.5
     L = 100.0
     wc = squeezed_critical_omega(r)
@@ -93,19 +103,57 @@ def test_squeezed_three_regimes_subcrit_critical_supercrit():
     assert abs(l_sub_30 - l_sub_20) / l_sub_20 < 1e-3
     assert r_sub_30 < 0.05
 
-    # Critical w = wc: slow divergence (strictly growing with Xi*, upper-bounded by <0|U|0> = Theta(sqrt(Xi*)))
+    # Symmetric critical w = wc: slow divergence upper-bounded by <0|U|0> = Theta(sqrt(Xi*))
     l_c_10, _, _ = squeezed_svd_spectrum(wc, wc, r, 10.0, L, N=180)
     l_c_30, _, _ = squeezed_svd_spectrum(wc, wc, r, 30.0, L, N=180)
     assert l_c_30 > l_c_10 * 1.05
     assert l_c_30 < l_c_10 * 10.0
 
-    # Supercritical w = 2.0 > wc: exponential growth while deterministic Wigner stays small
+    # Supercritical w = 2.0 > wc: measured rapid growth while deterministic Wigner stays small
     w_cl = squeezed_classical_wigner(2.0, 2.0, r, L)
     l_sup_10, r_sup_10, _ = squeezed_svd_spectrum(2.0, 2.0, r, 10.0, L, N=180)
     l_sup_30, r_sup_30, _ = squeezed_svd_spectrum(2.0, 2.0, r, 30.0, L, N=180)
     assert w_cl < 0.25
     assert l_sup_30 > 500.0 * l_sup_10
     assert r_sup_30 > 0.999 and r_sup_30 > r_sup_10 + 0.20
+
+
+def test_asymmetric_criticality_squeezed_vs_ordinary_vacuum():
+    """
+    On the asymmetric critical curve (w1 != w2, 4AB = 1) with strict ordering H1 < H2:
+      r = ln(2)/2, w1 = ln(9/5), w2 = ln(15)
+    - Ordinary vacuum <0|U(Xi*)|0> grows exponentially (~157 -> 3.99e4 -> 1.40e7 at Xi*=10,20,30).
+    - Critically squeezed Gaussian |psi_{rho*}> stays Theta(sqrt(Xi*)) matching exact asymptotic coefficient.
+    - Variational bound lmin(U(Xi*)) <= <psi_{rho*}|U(Xi*)|psi_{rho*}> holds across cutoffs.
+    """
+    r = 0.5 * math.log(2.0)
+    w1 = math.log(9.0 / 5.0)
+    w2 = math.log(15.0)
+    assert math.isclose(asymmetric_threshold_product(w1, w2, r), 1.0, rel_tol=1e-12)
+    assert w2 / w1 > math.exp(4.0 * r)  # Guarantees H_2 > H_1 strictly
+
+    # Ordinary vacuum explodes exponentially
+    vac_10 = squeezed_gaussian_cutoff_expectation(w1, w2, r, 0.0, 10.0)
+    vac_20 = squeezed_gaussian_cutoff_expectation(w1, w2, r, 0.0, 20.0)
+    vac_30 = squeezed_gaussian_cutoff_expectation(w1, w2, r, 0.0, 30.0)
+    assert 150.0 < vac_10 < 170.0
+    assert 3.8e4 < vac_20 < 4.2e4
+    assert 1.35e7 < vac_30 < 1.45e7
+
+    # Critically squeezed trial state matches (2/sqrt(pi))*(sqrt(sinh(w1)/w1) + sqrt(sinh(w2)/w2)) * sqrt(Xi*)
+    rho_star = squeezed_critical_squeezing(w1, w2, r)
+    coeff = (2.0 / math.sqrt(math.pi)) * (
+        math.sqrt(math.sinh(w1) / w1) + math.sqrt(math.sinh(w2) / w2)
+    )
+    sq_100 = squeezed_gaussian_cutoff_expectation(w1, w2, r, rho_star, 100.0)
+    sq_400 = squeezed_gaussian_cutoff_expectation(w1, w2, r, rho_star, 400.0)
+    assert math.isclose(sq_400 / math.sqrt(400.0), coeff, rel_tol=0.05)
+    assert math.isclose(sq_400 / sq_100, 2.0, rel_tol=0.08)
+
+    # Lowest eigenvalue stays below the critically squeezed expectation at Xi* = 20
+    lmin_20, _, _ = squeezed_svd_spectrum(w1, w2, r, 20.0, 100.0, N=200)
+    sq_20 = squeezed_gaussian_cutoff_expectation(w1, w2, r, rho_star, 20.0)
+    assert lmin_20 <= sq_20 * (1.0 + 1e-6)
 
 
 def test_squeezed_high_r_fock_truncation_convergence():

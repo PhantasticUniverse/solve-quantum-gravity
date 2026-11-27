@@ -7,25 +7,29 @@ Appendix D.2 (pp. 71-72, Eqs. D.22-D.25).
 
 ## Scope (Layer 1 vs. Layer 2)
 This standalone Lean 4.36.0 module (zero external dependencies, zero `sorry`, `-DwarningAsError=true`,
-standard core axioms `{propext, Classical.choice, Quot.sound}` only) formalizes:
+standard core axioms `{propext, Classical.choice, Quot.sound}` only) formalizes three distinct
+layers of results, with explicit types separating finite-list algebra from continuum operator translation:
 
-1. **Part I — Valid Conditional Core of Eqs. (D.25), (5.32), and (5.38):**
-   - `BasisState` carries an abstract per-state weighted second moment `weightedSqDev` bounded by
-     `w * ds^2` inside the narrow area band `I` and by `W * sMax^2` outside `I`—covering both
-     discrete eigenvalues and continuous area spectra (cf. App. D.2, p. 72).
-   - `eq_D25_variance_bound`: exact integer-cleared form of Eq. (D.25) with positivity witness.
-   - `eq_532_538_chained_nonpositive`: chains `eq_D25_variance_bound` with the squared
-     Cauchy-Schwarz boost bound (Eq. 5.32) and cycle-parameter inequality to derive Eq. (5.38)
-     (`2 * num - delta_eta * T <= 0`).
-   - `conditional_finite_dim_if_unconditional_convergence`: if cycle partial sums `Z_k <= 0`
-     must converge within `eps < Z_uncut` to an uncut amplitude `Z_uncut`, contradiction follows.
+1. **Part I — Cleared Finite-List Algebraic Core of Eqs. (D.25), (5.32), and (5.38):**
+   - `BasisState` stores finite natural-number weights (`weight : Nat`) and nonnegative second moments
+     (`weightedSqDev : Nat`) bounded by `w * ds^2` inside the area band `I` and `W * sMax^2` outside `I`.
+   - `eq_D25_variance_bound`: exact integer-cleared finite-list inequality matching Eq. (D.25).
+   - `eq_532_538_chained_nonpositive`: chains `eq_D25_variance_bound` taking the squared boost bound
+     (Eq. 5.32) and cycle-parameter inequality as explicit hypotheses to derive `2 * num - delta_eta * T <= 0`.
+   - `conditional_finite_dim_if_unconditional_convergence`: derives a contradiction if integer partial
+     sums `Z_k <= 0` must lie within `eps < Z_uncut` of `Z_uncut`.
+   - *Layer 2 boundary for Part I:* Translating real continuum spectral moments and Hilbert-space
+     operators of App. D.2 into these cleared `Nat`-weighted records is an analytical Layer 2 step
+     outside the Lean theorem statement.
 
-2. **Part II — One-Line Collapse Under Finite Closed Trace:**
-   - `one_line_finiteness_from_trace_bound`: if `0 < c <= w_i` (Eq. 5.30c) and the closed-cut
-     normalization obeys `traceWeight L <= M` (i.e., `C_b` is Hilbert-Schmidt), then
-     `L.length <= M / c` immediately—without boosts, gravitons, or cycles.
+2. **Part II — Finite-List Rank Bound Under Positive Lower Weight:**
+   - `one_line_finiteness_from_trace_bound`: for any finite list `L : List BasisState` whose entries
+     satisfy `0 < c <= st.weight` and `traceWeight L <= M`, proves `L.length <= M / c` directly.
+   - *Layer 2 boundary for Part II:* Under Eq. (5.30c) (`C_b^dagger C_b >= c * 1 > 0`), applying this
+     lemma to any orthonormal subset shows a finite closed trace `Tr(C_b^dagger C_b) <= M` already
+     forces `dim H_D <= M / c` without boosts, gravitons, or cycles.
 
-3. **Part III — Formalized Doubled-Space Operator Counterexample on `Bool × Nat`:**
+3. **Part III — Headline Standalone Lean Result: Doubled-Space Operator Kernel Counterexample on `Bool × Nat`:**
    - Basis: `BasisIdx := Bool × Nat`, with area `s(false, n) = 0` and `s(true, n) = 1`.
    - Weights: choosing `s_b = 3/2, sigma_s = 1` in Eq. (5.25) gives `C_b^dagger C_b = e^{-s} f_b(s) = e^{-9/8} * 1`
      on `s in {0, 1}` with `m_{b,D} = f_b(0) = e^{-9/8}`, satisfying EVERY inequality of Eq. (5.30c):

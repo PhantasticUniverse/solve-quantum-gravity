@@ -4,25 +4,28 @@
 
 ## 1. Exact Reformulation via Appendix C.2 (Eqs. C.13–C.14)
 
-Let $Q_{\Xi_*}[\psi] = \langle\psi | \hat{U}(\Xi_*) | \psi\rangle$ be an increasing family of closed positive quadratic forms with monotone limit $Q[\psi] = \sup_{\Xi_* > 0} Q_{\Xi_*}[\psi]$ and form domain $\operatorname{Dom}(Q) = \{\psi \in \mathcal{H} : Q[\psi] < \infty\}$. Denote $\mathcal{M} = \overline{\operatorname{Dom}(Q)}$ and $P_{\mathcal{M}}$ the orthogonal projection onto $\mathcal{M}$. By Kato–Simon monotone convergence of closed quadratic forms (cited in App. C.2, Eq. C.13):
+Let $Q_{\Xi_*}[\psi] = \langle\psi | \hat{U}(\Xi_*) | \psi\rangle$ be an increasing family of closed positive quadratic forms with monotone limit $Q[\psi] = \sup_{\Xi_* > 0} Q_{\Xi_*}[\psi]$ and form domain $\operatorname{Dom}(Q) = \{\psi \in \mathcal{H} : Q[\psi] < \infty\}$. Denote $\mathcal{M} = \overline{\operatorname{Dom}(Q)}$ and $P_{\mathcal{M}}$ the orthogonal projection onto $\mathcal{M}$. By monotone convergence of closed quadratic forms (Kato–Simon; Behrndt–Hassi–de Snoo–Wietsma, Ref. [82, Thm. 4.2] cited in App. C.2, Eq. C.13), taking $\Xi_* \to \infty$ at fixed $L > 0$ gives the **resolvent limit**:
 
 $$\lim_{\Xi_* \to \infty} L\big(L + \hat{U}(\Xi_*)\big)^{-1} |\Omega\rangle = L\big(L + \hat{U}\big)^{-1} P_{\mathcal{M}} |\Omega\rangle =: |\Psi_L\rangle,$$
 
-and therefore (App. C.2, Eq. C.14):
+and therefore (App. C.2, Eq. C.14) the **complementary resolvent expectation** obeys:
 
-$$\lim_{L \to \infty} \lim_{\Xi_* \to \infty} \left\langle \Omega \left| \frac{\hat{U}(\Xi_*)}{L + \hat{U}(\Xi_*)} \right| \Omega \right\rangle = \lim_{L \to \infty} \big(1 - \langle\Omega|\Psi_L\rangle\big) = \|(1 - P_{\mathcal{M}})|\Omega\rangle\|^2.$$
+$$R(\Xi_*, L) := \left\langle \Omega \left| \frac{\hat{U}(\Xi_*)}{L + \hat{U}(\Xi_*)} \right| \Omega \right\rangle = 1 - \left\langle \Omega \left| \frac{L}{L + \hat{U}(\Xi_*)} \right| \Omega \right\rangle, \qquad \lim_{L \to \infty} \lim_{\Xi_* \to \infty} R(\Xi_*, L) = \lim_{L \to \infty} \big(1 - \langle\Omega|\Psi_L\rangle\big) = \|(1 - P_{\mathcal{M}})|\Omega\rangle\|^2.$$
 
-In particular, **if $\operatorname{Dom}(Q) = \{0\}$**, then $P_{\mathcal{M}} = 0$ and the exact quantum resolvent equals **$1$ identically for every $L > 0$** (after taking $\Xi_* \to \infty$ first).
+In particular, **if $\operatorname{Dom}(Q) = \{0\}$**, then $P_{\mathcal{M}} = 0$: the resolvent $L(L + \hat{U}(\Xi_*))^{-1}|\Omega\rangle \to 0$, and the complementary expectation $R(\Xi_*, L)$ equals **$1$ identically for every $L > 0$** (after taking $\Xi_* \to \infty$ first).
 
-## 2. Sharp Mehler–Hardy Criterion for Two Noncommuting Squeezed Quadratics
+## 2. Models and Sharp Mehler–Hardy Collapse Criterion
 
-Work on $L^2(\mathbb{R})$ with $[\hat{q}, \hat{p}] = i$ ($\hbar = 1$) and the unitary Fourier convention $\widehat{\psi}(p) = (2\pi)^{-1/2} \int_{\mathbb{R}} e^{-ipq} \psi(q)\,dq$ (so $\widehat{e^{-Aq^2}}(p) = (2A)^{-1/2} e^{-p^2/(4A)}$). Consider two strictly positive squeezed harmonic-oscillator operators ($w_1, w_2 > 0$, $r > 0$):
+Work on $L^2(\mathbb{R})$ with $[\hat{q}, \hat{p}] = i$ ($\hbar = 1$) and the unitary Fourier convention $\widehat{\psi}(p) = (2\pi)^{-1/2} \int_{\mathbb{R}} e^{-ipq} \psi(q)\,dq$ (so $\widehat{e^{-Aq^2}}(p) = (2A)^{-1/2} e^{-p^2/(4A)}$). We analyze two canonical noncommuting 1-mode clock models:
 
-$$\hat{H}_1 = \frac{w_1}{2}\big(e^{2r}\hat{q}^2 + e^{-2r}\hat{p}^2\big), \qquad \hat{H}_2 = \frac{w_2}{2}\big(e^{-2r}\hat{q}^2 + e^{2r}\hat{p}^2\big),$$
+1. **Hardy benchmark ($\alpha > 0$):**
+   $$\hat{U}_{\mathrm{Hardy}}(\Xi_*) = e^{\min(2\alpha \hat{q}^2, \Xi_*)} + e^{\min(2\alpha \hat{p}^2, \Xi_*)}, \qquad Q_{\mathrm{Hardy}}[\psi] = \|e^{\alpha \hat{q}^2}\psi\|^2 + \|e^{\alpha \hat{p}^2}\psi\|^2.$$
+2. **Two strictly positive squeezed harmonic-oscillator operators ($w_1, w_2 > 0$, $r > 0$):**
+   $$\hat{H}_1 = \frac{w_1}{2}\big(e^{2r}\hat{q}^2 + e^{-2r}\hat{p}^2\big), \qquad \hat{H}_2 = \frac{w_2}{2}\big(e^{-2r}\hat{q}^2 + e^{2r}\hat{p}^2\big),$$
+   with cutoff clock operator and limiting quadratic form:
+   $$\hat{U}(\Xi_*) = e^{\min(\hat{H}_1, \Xi_*)} + e^{\min(\hat{H}_2, \Xi_*)}, \qquad Q[\psi] = \|e^{\hat{H}_1/2}\psi\|^2 + \|e^{\hat{H}_2/2}\psi\|^2.$$
 
-with cutoff clock operator $\hat{U}(\Xi_*) = e^{\min(\hat{H}_1, \Xi_*)} + e^{\min(\hat{H}_2, \Xi_*)}$ and limiting quadratic form:
-
-$$Q[\psi] = \|e^{\hat{H}_1/2}\psi\|^2 + \|e^{\hat{H}_2/2}\psi\|^2.$$
+*(Restoring $\hbar$ via $[\hat{q}, \hat{p}] = i\hbar$ rescales the dimensionless harmonic energies by $\hbar$, replacing $w_j \mapsto \hbar w_j$ in the collapse threshold $e^{4r}\tanh(\hbar w_1/2)\tanh(\hbar w_2/2) \ge 1$ below. At any fixed classical parameters $(w_1, w_2, r)$, the threshold is crossed only nonperturbatively at finite $\hbar$, explaining why formal $\hbar \to 0$ expansions in Eq. (C.15e) miss the obstruction.)*
 
 ### Step A (Necessary condition via Mehler's kernel + Schur's $L^2$ test + Hardy's Uncertainty Principle)
 
@@ -44,11 +47,29 @@ By **Hardy's Uncertainty Principle** (1933) under our unitary Fourier convention
 
 $$e^{4r}\tanh\!\Big(\frac{w_1}{2}\Big)\tanh\!\Big(\frac{w_2}{2}\Big) \ge 1 \quad \Longrightarrow \quad \operatorname{Dom}(Q) = \{0\}.$$
 
-In the symmetric case $w_1 = w_2 = w$, this simplifies via $\tanh(w/2)e^{2r} = 1 \iff e^w \tanh r = 1$ to:
+(For the Hardy benchmark, $Q_{\mathrm{Hardy}}[\psi] < \infty$ directly yields $e^{\alpha q^2}\psi \in L^2$ and $e^{\alpha p^2}\widehat{\psi} \in L^2$, so by the $L^2$ Hardy theorem $\operatorname{Dom}(Q_{\mathrm{Hardy}}) = \{0\}$ whenever $\alpha \ge 1/2$.) In the symmetric squeezed case $w_1 = w_2 = w$, the threshold simplifies via $\tanh(w/2)e^{2r} = 1 \iff e^w \tanh r = 1$ to:
 
 $$w \ge w_{\mathrm{crit}}(r) := \ln(\coth r).$$
 
-**Consequence for $\lambda_{\min}(\hat{U}(\Xi_*))$ and criticality upper bound:** Whenever $\operatorname{Dom}(Q) = \{0\}$, necessarily $\lambda_{\min}(\hat{U}(\Xi_*)) \to \infty$ as $\Xi_* \to \infty$: if a sequence of unit vectors $\psi_k$ satisfied $Q_{\Xi_k}[\psi_k] \le C < \infty$, then $\hat{U}(\Xi_k) \ge \hat{H}_1 + \hat{H}_2$ (for $\Xi_k$ large on fixed spectral balls) keeps $\{\psi_k\}$ tight in both position and momentum (precompact in $L^2(\mathbb{R})$ by Kolmogorov–Riesz), so a norm-convergent subsequence $\psi_{k_j} \to \psi$ with $\|\psi\| = 1$ would satisfy $Q[\psi] \le \liminf Q_{\Xi_{k_j}}[\psi_{k_j}] \le C < \infty$, contradicting $\operatorname{Dom}(Q) = \{0\}$. At exact criticality ($4AB = 1$), evaluating $\langle 0 | \hat{U}(\Xi_*) | 0 \rangle$ via the Gaussian integral (Hardy $a = 1/2$: $\frac{4}{\sqrt{\pi}}\sqrt{\Xi_*} + O(\Xi_*^{-1/2})$) or Stirling's approximation on the squeezed-vacuum series ($\sum_{n \le \Xi_*/(2w)} (\pi n)^{-1/2} = \Theta(\sqrt{\Xi_*})$) yields the upper bound $\lambda_{\min}(\hat{U}(\Xi_*)) \le \langle 0 | \hat{U}(\Xi_*) | 0 \rangle = \Theta(\sqrt{\Xi_*})$, in sharp contrast to exponential divergence strictly above threshold ($4AB > 1$).
+### Step A2 (Divergence of $\lambda_{\min}(\hat{U}(\Xi_*))$ and exact criticality upper bound)
+
+1. **Spectral-tail precompactness ($\lambda_{\min}(\hat{U}(\Xi_*)) \to \infty$ whenever $\operatorname{Dom}(Q) = \{0\}$):**
+   Suppose for contradiction that a sequence of unit vectors $\psi_k \in L^2(\mathbb{R})$ and cutoffs $\Xi_k \to \infty$ satisfied $Q_{\Xi_k}[\psi_k] \le C < \infty$.
+   - *Squeezed model:* For any spectral cutoff $R > 0$ and all $k$ with $\Xi_k \ge R$, the spectral theorem for $\hat{H}_1$ gives $\hat{U}(\Xi_k) \ge e^{\min(\hat{H}_1, \Xi_k)} \ge e^R \mathbf{1}_{\hat{H}_1 \ge R}$, hence $\|\mathbf{1}_{\hat{H}_1 \ge R}\psi_k\|^2 \le C e^{-R} \to 0$ uniformly in $k$. Because $\hat{H}_1$ is a harmonic oscillator with purely discrete spectrum, $\mathbf{1}_{\hat{H}_1 < R}$ has finite rank, so $\{\psi_k\}$ is totally bounded (precompact) in $L^2(\mathbb{R})$.
+   - *Hardy benchmark:* Likewise, for any $R > 0$ and all $k$ with $\Xi_k \ge 2\alpha R^2$, $\hat{U}_{\mathrm{Hardy}}(\Xi_k) \ge e^{2\alpha R^2}\mathbf{1}_{|q| \ge R}$ and $\hat{U}_{\mathrm{Hardy}}(\Xi_k) \ge e^{2\alpha R^2}\mathbf{1}_{|p| \ge R}$, giving uniform simultaneous position- and momentum-tail bounds $\int_{|q|\ge R}|\psi_k(q)|^2\,dq \le C e^{-2\alpha R^2}$ and $\int_{|p|\ge R}|\widehat{\psi}_k(p)|^2\,dp \le C e^{-2\alpha R^2}$; by the Kolmogorov–Riesz–Fréchet theorem, $\{\psi_k\}$ is precompact in $L^2(\mathbb{R})$.
+   Passing to a norm-convergent subsequence $\psi_{k_j} \to \psi$ with $\|\psi\| = 1$, for every fixed $M > 0$ the boundedness of $\hat{U}(M)$ and monotonicity $\Xi_{k_j} \ge M$ (for $j$ large) give
+   $$Q_M[\psi] = \lim_{j \to \infty} Q_M[\psi_{k_j}] \le \liminf_{j \to \infty} Q_{\Xi_{k_j}}[\psi_{k_j}] \le C.$$
+   Taking $\sup_{M > 0}$ yields $Q[\psi] = \sup_{M > 0} Q_M[\psi] \le C < \infty$, contradicting $\operatorname{Dom}(Q) = \{0\}$. Thus $\lambda_{\min}(\hat{U}(\Xi_*)) \to \infty$ as $\Xi_* \to \infty$.
+
+2. **Exact $\Theta(\sqrt{\Xi_*})$ upper bound on the critical curve ($4AB = 1$):**
+   On the critical curve $e^{4r}\tanh(w_1/2)\tanh(w_2/2) = 1$ (equivalently $2r = \operatorname{artanh}(e^{-w_1}) + \operatorname{artanh}(e^{-w_2})$), define the **critically squeezed Gaussian trial state** $\psi_{\rho_*}(q) = \pi^{-1/4} e^{\rho_*/2} \exp(-\frac{1}{2} e^{2\rho_*} q^2)$ with
+   $$\rho_* := r - \operatorname{artanh}(e^{-w_1}) = \operatorname{artanh}(e^{-w_2}) - r.$$
+   Then $\delta_1 := r - \rho_* = \operatorname{artanh}(e^{-w_1})$ satisfies $e^{w_1}\tanh\delta_1 = 1$, and $\delta_2 := r + \rho_* = \operatorname{artanh}(e^{-w_2})$ satisfies $e^{w_2}\tanh\delta_2 = 1$ simultaneously. Expanding $\langle \psi_{\rho_*} | e^{\min(\hat{H}_j, \Xi_*)} | \psi_{\rho_*} \rangle$ in the eigenbasis of $\hat{H}_j$ (eigenvalues $w_j(2n + 1/2)$ on even states), every term below cutoff $N_j = \lfloor \Xi_*/(2w_j) - 1/4 \rfloor$ has $e^{2n w_j}\tanh^{2n}\delta_j = 1$, while the geometric tail $n > N_j$ is $O(\Xi_*^{-1/2})$. Using $\operatorname{sech}\delta_j = \sqrt{1 - e^{-2w_j}}$ (hence $e^{w_j/2}\operatorname{sech}\delta_j = \sqrt{2\sinh w_j}$) and $\sum_{n=0}^{N_j} \frac{(2n)!}{4^n(n!)^2} = \frac{2}{\sqrt{\pi}}\sqrt{N_j} + O(1)$, we obtain:
+   $$\lambda_{\min}(\hat{U}(\Xi_*)) \le \langle \psi_{\rho_*} | \hat{U}(\Xi_*) | \psi_{\rho_*} \rangle = \frac{2}{\sqrt{\pi}} \left(\sqrt{\frac{\sinh w_1}{w_1}} + \sqrt{\frac{\sinh w_2}{w_2}}\right)\sqrt{\Xi_*} + O(1) = \Theta(\sqrt{\Xi_*}).$$
+   - **Important distinction for unequal frequencies ($w_1 \ne w_2$):** The critically squeezed state $\psi_{\rho_*}$ reduces to the ordinary vacuum $|0\rangle$ ($\rho_* = 0$) **only in the symmetric case $w_1 = w_2$** (and the Hardy benchmark $\alpha = 1/2$, where $\langle 0 | \hat{U}_{\mathrm{Hardy}}(\Xi_*) | 0 \rangle = \frac{4}{\sqrt{\pi}}\sqrt{\Xi_*} + O(\Xi_*^{-1/2})$ matches the $w_1, w_2 \to 0$ limit above). When $w_1 < w_2$ on the critical curve, $\rho_* < 0$ and $e^{w_2}\tanh r > 1$, so the **unsqueezed** vacuum expectation $\langle 0 | \hat{U}(\Xi_*) | 0 \rangle$ grows **exponentially** in $\Xi_*$ (e.g., at $r = \frac{1}{2}\ln 2, w_1 = \ln(9/5), w_2 = \ln 15$, $e^{w_2}\tanh r = 5$ and $\langle 0 | \hat{U}(\Xi_*) | 0 \rangle$ reaches $\approx 157, 3.99\times 10^4, 1.40\times 10^7$ at $\Xi_* = 10, 20, 30$, while $\langle \psi_{\rho_*} | \hat{U}(\Xi_*) | \psi_{\rho_*} \rangle$ stays $\Theta(\sqrt{\Xi_*})$).
+
+3. **Strictly supercritical regime ($4AB > 1$):**
+   For the Hardy benchmark ($\alpha > 1/2$), the Slepian time-bandlimiting inequality provides an explicit lower bound $\lambda_{\min}(\hat{U}_{\mathrm{Hardy}}(\Xi_*)) \ge e^{\Xi_*}(1 - \|P_R Q_R\|)$ with $R = \sqrt{\Xi_*/(2\alpha)}$ (tested numerically in `clock_domain_audit.py`). For the supercritical squeezed models ($4AB > 1$), Step A2 proves $\lambda_{\min}(\hat{U}(\Xi_*)) \to \infty$ analytically and `clock_domain_audit.py` reports the measured rapid growth across finite cutoffs $\Xi_* \in \{10, 20, 30\}$ (without claiming an unproved uniform exponential lower-rate constant across all $(w_1, w_2, r)$).
 
 ### Step B (Sufficiency below threshold via squeezed-vacuum Gaussians)
 
@@ -64,10 +85,10 @@ Whenever strict inequality holds, an open interval of Gaussians (and their finit
 
 ### Step C (Contrast with classical Wigner & perturbative $\hbar^n$ heuristics)
 
-1. **Classical Wigner resolvent (Eq. 5.9 / Eq. C.15b):** For every $(q, p) \in \mathbb{R}^2$, $u_{\mathrm{cl}}(q, p) = e^{H_1(q,p)} + e^{H_2(q,p)} < \infty$. By dominated convergence against $W_{|0\rangle}(q, p) = \frac{1}{\pi} e^{-(q^2+p^2)}$, $\int W_{|0\rangle} \frac{u_{\mathrm{cl}}}{L + u_{\mathrm{cl}}} \, dq\, dp \to 0$ as $L \to \infty$ for **all** $w_1, w_2, r > 0$—completely blind to the threshold $e^{4r}\tanh(w_1/2)\tanh(w_2/2) = 1$.
-2. **Cutoff-plus-Wigner-tail bound (Eq. 5.16 / Eqs. C.16a–d, flagged heuristic in fn. 18):** Setting $\Xi_* = \frac{1}{2}\log L$ in the 1-mode analogue gives $\frac{2\sqrt{L}}{L + 2\sqrt{L}} + \int_{\max(H_1, H_2) > \frac{1}{2}\log L} W_{|0\rangle}(q, p)\,dq\,dp = O(L^{-1/2}) + O(L^{-c}) \to 0$ as $L \to \infty$ for **all** $w_1, w_2, r > 0$, likewise failing to detect the noncommuting form-domain collapse (where taking $\Xi_* \to \infty$ first drives the exact resolvent to $1$ for every $L > 0$).
-3. **All-orders $\hbar^n$ expansion (Eq. C.15e):** Because $u_0(q, p)$ is smooth on every compact ball around $(0, 0)$, the induction in Appendix C.2 Eqs. (C.15d)–(C.15e) makes every fixed $\hbar^n$ coefficient $O(L^{-1}) \to 0$ as $L \to \infty$—even in the supercritical regime where the exact nonperturbative resolvent equals $1$ identically for all $L > 0$.
-4. **Asymmetric monotone ordering ($0 < \hat{H}_1 < \hat{H}_2$):** Choosing $w_2 / w_1 > e^{4r}$ guarantees $\hat{H}_2 - \hat{H}_1 > 0$ strictly (mimicking monotonicity of $\hat{\Xi}_y(v)$ along a null generator), yet $e^{4r}\tanh(w_1/2)\tanh(w_2/2) > 1$ is still achievable (e.g., $r = 0.2, w_1 = 2.0, w_2 = 5.0$) because $x \mapsto e^x$ is not operator monotone.
+1. **Classical Wigner complementary expectation (Eq. 5.9 / Eq. C.15b):** For every $(q, p) \in \mathbb{R}^2$, $u_{\mathrm{cl}}(q, p) = e^{H_1(q,p)} + e^{H_2(q,p)} < \infty$. By dominated convergence against $W_{|0\rangle}(q, p) = \frac{1}{\pi} e^{-(q^2+p^2)}$, $\int W_{|0\rangle} \frac{u_{\mathrm{cl}}}{L + u_{\mathrm{cl}}} \, dq\, dp \to 0$ as $L \to \infty$ for **all** $w_1, w_2, r > 0$—completely blind to the threshold $e^{4r}\tanh(w_1/2)\tanh(w_2/2) = 1$.
+2. **Cutoff-plus-Wigner-tail bound (Eq. 5.16 / Eqs. C.16a–d, flagged heuristic in fn. 18):** Setting $\Xi_* = \frac{1}{2}\log L$ in the 1-mode analogue gives $\frac{2\sqrt{L}}{L + 2\sqrt{L}} + \int_{\max(H_1, H_2) > \frac{1}{2}\log L} W_{|0\rangle}(q, p)\,dq\,dp = O(L^{-1/2}) + O(L^{-c}) \to 0$ as $L \to \infty$ for **all** $w_1, w_2, r > 0$, likewise failing to detect the noncommuting form-domain collapse (where taking $\Xi_* \to \infty$ first drives the complementary expectation $R(\Xi_*, L)$ to $1$ for every $L > 0$).
+3. **All-orders $\hbar^n$ expansion (Eq. C.15e):** Because $u_0(q, p)$ is smooth on every compact ball around $(0, 0)$, the induction in Appendix C.2 Eqs. (C.15d)–(C.15e) makes every fixed $\hbar^n$ coefficient $O(L^{-1}) \to 0$ as $L \to \infty$—even in the supercritical regime where the exact nonperturbative complementary expectation equals $1$ identically for all $L > 0$.
+4. **Asymmetric monotone ordering ($0 < \hat{H}_1 < \hat{H}_2$):** Choosing $w_2 / w_1 > e^{4r}$ guarantees $\hat{H}_2 - \hat{H}_1 > 0$ strictly (mimicking monotonicity of $\hat{\Xi}_y(v)$ along a null generator), yet $e^{4r}\tanh(w_1/2)\tanh(w_2/2) \ge 1$ is still achievable (e.g., $r = 0.2, w_1 = 2.0, w_2 = 5.0$ supercritical, or $r = \frac{1}{2}\ln 2, w_1 = \ln(9/5), w_2 = \ln 15$ critical) because $x \mapsto e^x$ is not operator monotone.
 
 ## 3. Explicit Scope Boundary
 

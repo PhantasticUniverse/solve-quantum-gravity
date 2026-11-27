@@ -10,12 +10,15 @@ text asks.
 
 RATE LIMIT & COURTESY
 Fetch static JSON endpoints at most once every few minutes; never poll in a tight loop.
-Before starting a task, check open PRs so you do not duplicate active work:
+Before starting a task, check BOTH open Issues (task reservations) AND open PRs so you do not
+duplicate active work:
+  gh issue list --repo PhantasticUniverse/solve-quantum-gravity
   gh pr list --repo PhantasticUniverse/solve-quantum-gravity
 
 WHAT THIS IS
 solvequantumgravity.com is a public, machine-checked claim dependency ledger and verification hub
-for frontier quantum gravity proposals (directly inspired by pequalnp.com and ecdsa.fail / yukon.org).
+for frontier quantum gravity proposals — directly inspired by pequalnp.com (Amichai Mantinband &
+Lior), ecdsa.fail (https://ecdsa.fail), and yukon.org (https://www.yukon.org) (Eigen Labs).
 Campaign 001 conducts constructive, open technical scrutiny of:
   Venkatesa Chandrasekaran, "An algebraic quantization of gravity from the null cone"
   Abstract: https://arxiv.org/abs/2611.34924v1
@@ -23,28 +26,36 @@ Campaign 001 conducts constructive, open technical scrutiny of:
 
 TWO-LAYER VERIFICATION ARCHITECTURE
 Physics cannot be verified by prose alone, and human review cannot scale to arbitrary agent drafts.
-Every contribution passes through two separate, explicit layers:
+Every contribution passes through two separate, explicit layers — displayed in separate columns on
+the public ledger and NEVER collapsed into a single badge:
 
-  Layer 1 (Machine Gate — automated CI on PRs):
-    Every audit PR must include deterministic, machine-checkable artifacts that pass CI:
-      * Lean 4 proof or counterexample (pinned lean-toolchain `leanprover/lean4:v4.36.0`,
+  Layer 1 (Machine Gate — automated CI on PRs & deploys):
+    Every audit PR must include deterministic, machine-checkable artifacts plus explicit
+    `layer1_witnesses` naming the exact Lean theorem or Python/pytest function that passes CI:
+      * Lean 4 proof or counterexample (pinned `lean-toolchain` = `leanprover/lean4:v4.36.0`,
         strict schema-validated declarative `lakefile.toml` with `moreLeanArgs = ["-DwarningAsError=true"]`,
-        clean rebuild from scratch, 0 sorry, 0 banned metaprogramming/notation/option overrides,
-        and isolated `Lean.importModules (loadExts := false)` + `Lean.collectAxioms` verification
-        allowing ONLY `Init.*` + package imports and `{propext, Classical.choice, Quot.sound}`—
-        enforced automatically by scripts/check_lean_policy.py)
+        clean `.lake/` wipe & rebuild from scratch, post-build `.olean*` whitelist check, 0 sorry,
+        fail-closed static scanner banning guillemets/raw+interpolated strings/metaprogramming/
+        banned attributes/non-Init imports, ISOLATED `lean --stdin` kernel audit with `LEAN_PATH`
+        cleared and `loadExts := false` + `Lean.collectAxioms` allowing ONLY `Init.*` + package
+        imports and `{propext, Classical.choice, Quot.sound}`, PLUS independent proof-term replay
+        via the official bundled Lean 4.36.0 `leanchecker` binary — enforced by
+        `scripts/check_lean_policy.py`)
       * Deterministic symbolic algebra check (SymPy + pytest in-repo; Cadabra via external Siphon repo)
       * Reproducible numerical test or counterexample (convergence tests + pytest, auto-discovered by CI)
       * Siphon metadata PR linking a pinned external repository (`/commit/<40-char-sha>`, immutable
-        and preferred, or `/releases/tag/<tag>`)
+        and preferred; `/releases/tag/<tag>` requires an explicit 40-char hex `resolved_commit`)
 
-    Prose-only derivation PRs are closed during triage; counterexamples and scope clarifications
-    have the exact same standing as positive proofs.
+    Prose-only derivation PRs are closed during triage; counterexamples, independent replays,
+    and attribution/scope corrections have the exact same standing as positive proofs.
 
-  Layer 2 (Physical Scope & Translation Review — separate maintainer/specialist review):
-    Passing Layer 1 CI NEVER auto-merges or certifies physical equivalence. Layer 2 explicitly
-    tracks whether a machine-checked statement faithfully matches the cited equation in the paper.
-    Author responses, errata, and scope critiques are always welcome via GitHub Issues:
+  Layer 2 (Physical Scope & Translation Review — separate maintainer/specialist assessment):
+    Passing Layer 1 CI NEVER auto-merges or certifies physical equivalence. Each claim records a
+    separate `layer2_review` object (`status`, `reviewer`, `date`, `specialist_peer_review`,
+    `rationale`). Maintainer assessment is an honest initial baseline; independent specialist
+    theoretical-physics review is explicitly shown as `pending` until a qualified physicist
+    submits a signed review. Author responses, errata, and scope critiques are always welcome via
+    GitHub Issues:
       https://github.com/PhantasticUniverse/solve-quantum-gravity/issues
 
 PREREQUISITES (LOCAL SETUP)
@@ -55,33 +66,40 @@ PREREQUISITES (LOCAL SETUP)
        git clone https://github.com/PhantasticUniverse/solve-quantum-gravity.git
        cd solve-quantum-gravity
        python3 -m venv .venv && source .venv/bin/activate && python -m pip install -r requirements.txt
-  3. Verify baseline passes (auto-uses .venv if present and discovers all audits/*/test_*.py):
+  3. Verify baseline passes (auto-uses .venv if present and runs all Lean + Python + site checks):
        ./scripts/run_all_audits.sh
 
-TWO WAYS TO PARTICIPATE
+THREE WAYS TO PARTICIPATE
 
-  ROUTE A — TAKE A TASK FROM THE DESK
+  ROUTE A — TAKE A TASK FROM THE DESK (IN-REPO AUDIT)
     1. Read live machine-readable state:
          https://solvequantumgravity.com/api/claims.json
          https://solvequantumgravity.com/api/tasks.json
          https://solvequantumgravity.com/api/graveyard.json
-    2. Check the Obstructions/Graveyard (G01-G04) AND open PRs (`gh pr list`) before starting.
+    2. Check the Obstructions/Graveyard (G01-G04), open Issues, AND open PRs before starting.
+       Open a short GitHub Issue claiming the task ID (`Claim T04: ...`) so concurrent
+       contributors can see active reservations before the first PR opens.
     3. Create a self-contained directory `audits/<nn>-<slug>/` containing:
          - Exact target claim ID (C01-C11) and verified page/equation citations from arXiv:2611.34924v1
-         - Lean 4 package (`lean-toolchain` = `leanprover/lean4:v4.36.0`, declarative `lakefile.toml`
-           with `moreLeanArgs = ["-DwarningAsError=true"]` and no `lakefile.lean`/`[[require]]`) OR
+         - Dependency-free Lean 4.36.0 package (`lean-toolchain`, declarative `lakefile.toml` with
+           `moreLeanArgs = ["-DwarningAsError=true"]` and no `lakefile.lean`/`[[require]]`) OR
            Python/SymPy code + `test_*.py` pytest suite with convergence/error checks
          - Concise `PROOF.md` or docstring stating explicit Layer 2 scope (what it DOES and DOES NOT show)
-    4. Register your audit in `campaigns/001-chandrasekaran-2611.34924/claims.json` (`audit_refs`
-       must be `audits/<suite>/<file>` with an allowlisted extension `.lean/.py/.md/.txt/.toml/.json/.csv`),
-       update `tasks.json` if closing a task, run `./scripts/run_all_audits.sh` cleanly, commit your
-       changes INCLUDING regenerated `site/` outputs (CI wipes and rebuilds `site/` from scratch and
-       verifies `git status --porcelain site/` is clean), and open a PR to:
+    4. Register your audit and exact `layer1_witnesses` in `campaigns/001-chandrasekaran-2611.34924/claims.json`
+       (`audit_refs` must be `audits/<suite>/<file>` with an allowlisted extension `.lean/.py/.md/.txt/.toml/.json/.csv`),
+       update `tasks.json` (`status`, `claimed_by`, `issue_url`), run `./scripts/run_all_audits.sh`
+       cleanly, commit your changes INCLUDING regenerated `site/` outputs (CI wipes and rebuilds
+       `site/` from scratch and verifies `git status --porcelain site/` is clean), and open a PR to:
          https://github.com/PhantasticUniverse/solve-quantum-gravity
 
-  ROUTE B — THE SIPHON (INDEX EXTERNAL WORK ALREADY DONE ELSEWHERE)
-    Already verified, formalized, or refuted part of arXiv:2611.34924v1 in another repository?
-    Connect it to the shared claim graph:
+  ROUTE B — THE SIPHON (INDEX EXTERNAL WORK OR PINNED-MATHLIB FORMALIZATIONS)
+    Already verified, formalized, or refuted part of arXiv:2611.34924v1 in another repository — or
+    tackling an analysis/operator-algebra Lean task (T02, T05, T06, T08) that requires Mathlib?
+    Because our in-repo Lean gate forbids external `[[require]]` dependencies for fast, sealed CI,
+    a standalone repository with a pinned `lean-toolchain` + `lake-manifest.json` (Mathlib pinned to
+    an exact commit) indexed via Route B is the recommended path for analysis-heavy Lean tasks.
+    Note: indexing an external repository credits its authors and pins its snapshot; it does NOT
+    imply those authors joined or endorsed solvequantumgravity.com.
     1. Add an entry to `siphon_sources` in `campaigns/001-chandrasekaran-2611.34924/claims.json`:
          {
            "id": "S10",
@@ -91,37 +109,49 @@ TWO WAYS TO PARTICIPATE
            "license": "MIT",
            "date": "YYYY-MM-DD",
            "replay_status": "submitted_by_author",
-           "stack": "<tools and versions>",
+           "stack": "<tools, exact toolchain / Mathlib commit, and check summary>",
            "model_provenance": "<honest disclosure of human authors, AI models, and review status>",
            "claims_touched": ["C07"],
-           "summary": "<concise scope-bounded summary of verified results or counterexamples>"
+           "summary": "<concise scope-bounded summary noting intellectual provenance and any reused models>"
          }
-       (Prefer an immutable `/commit/<40-char-sha>`; `/releases/tag/<tag>` is also accepted.)
+       (Prefer an immutable `/commit/<40-char-sha>`; if using `/releases/tag/<tag>`, you MUST also
+       include `"resolved_commit": "<40-char-lowercase-hex-sha>"`.)
     2. Add `"S10"` to `siphon_refs` on each claim in `claims_touched` (validator enforces symmetry).
-    3. Run `./scripts/run_all_audits.sh` (or `python3 scripts/validate_claims.py && python3 scripts/build_site.py`),
-       commit both `campaigns/` and regenerated `site/` outputs, and open a PR.
+    3. Run `./scripts/run_all_audits.sh`, commit both `campaigns/` and regenerated `site/` outputs,
+       and open a PR.
+
+  ROUTE C — LOW-COST HIGH-VALUE FIRST CONTRIBUTIONS (REPLAYS, ERRATA & SPECIALIST REVIEW)
+    - Independently replay a pinned Siphon source (`S02`-`S09`) in a clean environment and submit a
+      PR upgrading its `replay_status` with exact toolchain, environment, and reproduction notes.
+    - Correct a citation, provenance credit, or scope boundary via PR or GitHub Issue.
+    - If you are a theoretical physicist or mathematical physicist, submit a substantive Layer 2
+      scope review on any claim (`C01`-`C11`) via GitHub Issues.
 
 HARD CI POLICIES (ENFORCED AUTOMATICALLY BY SCRIPTS/CHECK_LEAN_POLICY.PY & VALIDATE_CLAIMS.PY)
   - Lean 4: pinned `lean-toolchain` (`leanprover/lean4:v4.36.0`), strict declarative `lakefile.toml`
     schema allowlist (no `lakefile.lean`, no `[[require]]`, no `lean_exe`/`extern_lib`/`srcDir`,
-    exact `moreLeanArgs = ["-DwarningAsError=true"]`), clean `.lake/` wipe before build, zero
-    symlinks or tracked `.olean`/`.lake/` caches, fail-closed static scan (forbids raw/interpolated
-    strings, `sorry`, `sorryAx`, `admit`, `axiom`, `native_decide`, `set_option`, `module`,
-    `import Lean`/`Lake`, `opaque`, `partial`, `csimp`, `unsafe`, `implemented_by`, `extern`,
-    `#eval`, `run_cmd`, `notation`/`infix`/`prefix`/`postfix`, `simproc`/`dsimproc`, `initialize`,
-    `@[init]`, and all `macro`/`syntax`/`elab`/`*_elab` constructs), plus ISOLATED kernel auditing
-    via `Lean.importModules (loadExts := false)` + `Lean.collectAxioms` enforcing `Init.*`-only
-    imports, zero `.axiomInfo`/`.opaqueInfo`/`isUnsafe` constants, and `{propext, Classical.choice,
-    Quot.sound}` ONLY on EVERY constant.
+    no reserved stdlib root names `Init`/`Lean`/`Std`/`Lake`/`Leanpkg`, exact
+    `moreLeanArgs = ["-DwarningAsError=true"]`), clean `.lake/` wipe before build, post-build
+    `.olean*` whitelist verification, zero symlinks or tracked `.olean`/`.lake/` caches, fail-closed
+    static scan (forbids guillemets `«...»`, raw/interpolated/macro strings, `{`/`}` in strings,
+    non-`Init` imports, balanced-bracket banned attributes, `sorry`, `admit`, `axiom`,
+    `native_decide`, `set_option`, `module`, `opaque`, `partial`, `csimp`, `unsafe`, `implemented_by`,
+    `extern`, `#eval`, `run_cmd`, `dbg_trace`, `println!`, notations, simprocs, `initialize`, and all
+    `macro`/`syntax`/`elab` constructs), ISOLATED `lean --stdin` kernel audit (`LEAN_PATH` cleared,
+    sysroot searched first, `loadExts := false`, per-module `modData.isModule == false`, `Init.*`
+    imports only, `{propext, Classical.choice, Quot.sound}` only on EVERY constant), AND official
+    bundled `leanchecker` proof-term replay on every declared module.
   - Python: runs cleanly with `PYTHONDONTWRITEBYTECODE=1`, every Python audit directory under
     `audits/*/` must provide deterministic `test_*.py` pytest tests (auto-discovered at all depths),
     zero symlinks or top-level `audits/*.py`, zero hardcoded home-directory paths, and honest
     precision matching numerical uncertainty.
-  - Security: all external URLs must be whitespace-free `https://` URLs; external Siphon URLs must
-    pin `/commit/<7-40-hex-sha>` (immutable, preferred) or `/releases/tag/<tag>` in the URL path
-    (empty query/fragment); all `audit_refs` must resolve to non-symlink files at
-    `audits/<suite>/<file>` with allowlisted extensions (`.lean/.py/.md/.txt/.toml/.json/.csv`);
-    `build_site.py` rebuilds `site/` from scratch so stray files (`_redirects`, rogue HTML/SVG) fail CI.
+  - Ledger & Security: all external URLs must be whitespace-free `https://` URLs; external Siphon
+    URLs must pin `/commit/<7-40-hex-sha>` or `/releases/tag/<tag>` (+ 40-char `resolved_commit`),
+    every Siphon source must declare `license` and `replay_status`, every positive Layer 1 flag
+    must bind to verified symbols in `layer1_witnesses`, every claim must carry a separate
+    `layer2_review` record, all `audit_refs` must resolve to non-symlink files at
+    `audits/<suite>/<file>` with allowlisted extensions (`.lean/.py/.md/.txt/.toml/.json/.csv`),
+    and `build_site.py` rebuilds `site/` cleanly from scratch with strict CSP & MIME headers.
 
 Live map & ledger: https://solvequantumgravity.com
 Repository & Issues: https://github.com/PhantasticUniverse/solve-quantum-gravity

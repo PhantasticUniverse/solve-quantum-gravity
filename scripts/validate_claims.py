@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate all campaign claim graphs, siphon sources, task desks, and graveyard ledgers."""
+"""Validate all campaign claim graphs, siphon sources, Layer 1 witnesses, Layer 2 reviews, tasks, and graveyard."""
 
 from __future__ import annotations
 
@@ -32,11 +32,22 @@ PROPAGATING_STATUSES = {
 VALID_TASK_KINDS = {"lean", "symbolic", "numerical", "analytical_or_numerical", "siphon"}
 VALID_TASK_STATUSES = {"open", "claimed", "verified", "closed"}
 VALID_TASK_DIFFICULTIES = {"warmup", "solid", "hard", "open_research"}
+VALID_WITNESS_KINDS = {"lean", "symbolic", "numerical"}
+VALID_LAYER2_STATUSES = {"maintainer_reviewed", "pending"}
+VALID_SPECIALIST_STATUSES = {"pending", "reviewed"}
 EVIDENCE_KEYS = ("lean_checked", "symbolic_checked", "numerical_tested", "physical_scope_reviewed")
+LAYER1_FLAG_TO_KIND = {
+    "lean_checked": "lean",
+    "symbolic_checked": "symbolic",
+    "numerical_tested": "numerical",
+}
 ALLOWED_AUDIT_EXTENSIONS = {".lean", ".py", ".md", ".txt", ".toml", ".json", ".csv"}
 
 AUDIT_REL_RE = re.compile(r"^audits/[A-Za-z0-9._/-]+$")
 PINNED_PATH_RE = re.compile(r"(?:/releases/tag/[^/\s]+|/commit/[0-9a-f]{7,40})/?$", re.IGNORECASE)
+TAG_PATH_RE = re.compile(r"/releases/tag/[^/\s]+/?$", re.IGNORECASE)
+SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
+ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 def load_json(path: Path) -> dict:
@@ -78,7 +89,6 @@ def validate_audit_relative_path(ref: str, repo_root: Path) -> str | None:
             f"Disallowed audit file extension {p.suffix!r} in {ref!r} "
             f"(allowed: {sorted(ALLOWED_AUDIT_EXTENSIONS)})"
         )
-    # Reject symlinks along every path component
     cur = repo_root
     for part in p.parts:
         cur = cur / part
@@ -90,6 +100,28 @@ def validate_audit_relative_path(ref: str, repo_root: Path) -> str | None:
         return f"Path escapes audits/ directory: {ref!r}"
     if not resolved.is_file():
         return f"Missing audit file: {ref!r}"
+    return None
+
+
+def validate_witness_symbol(kind: str, rel_file: str, symbol: str, repo_root: Path) -> str | None:
+    """Verify that a claimed Layer 1 theorem/test symbol actually exists in the referenced audit file."""
+    perr = validate_audit_relative_path(rel_file, repo_root)
+    if perr:
+        return perr
+    path = (repo_root / rel_file).resolve()
+    text = path.read_text(encoding="utf-8")
+    if kind == "lean":
+        if not rel_file.endswith(".lean"):
+            return f"Lean witness must point to a .lean file, got {rel_file!r}"
+        if not re.search(rf"\b(?:theorem|lemma|def|structure)\s+{re.escape(symbol)}\b", text):
+            return f"Lean symbol `{symbol}` not found in {rel_file}"
+    elif kind in {"symbolic", "numerical"}:
+        if not rel_file.endswith(".py"):
+            return f"{kind} witness must point to a .py file, got {rel_file!r}"
+        if not re.search(rf"\bdef\s+{re.escape(symbol)}\b", text):
+            return f"Python function/test `{symbol}` not found in {rel_file}"
+    else:
+        return f"Unknown witness kind: {kind!r}"
     return None
 
 
@@ -110,6 +142,7 @@ def validate_campaign(
     repo_url = claims_data["repo_url"]
     if not is_safe_https_url(repo_url):
         errors.append(f"Invalid https repo_url: {repo_url!r}")
+    repo_base = repo_url.rstrip("/") if isinstance(repo_url, str) else ""
 
     src = claims_data["source"]
     for req_src in ("title", "author", "arxiv_id", "url", "pdf_url"):
@@ -130,7 +163,16 @@ def validate_campaign(
         if sid in siphons:
             errors.append(f"Duplicate siphon id: {sid}")
         siphons[sid] = s
-        for req_s in ("name", "date", "summary", "stack", "model_provenance", "repo_url"):
+        for req_s in (
+            "name",
+            "date",
+            "summary",
+            "stack",
+            "model_provenance",
+            "repo_url",
+            "license",
+            "replay_status",
+        ):
             if not isinstance(s.get(req_s), str) or not s[req_s].strip():
                 errors.append(f"Siphon {sid} missing required field {req_s}")
         if not _is_str_list(s.get("claims_touched", [])):
@@ -143,19 +185,33 @@ def validate_campaign(
             self_siphon_count += 1
             if self_siphon_count > 1:
                 errors.append(f"Multiple is_self=true siphon sources forbidden ({sid})")
-            if isinstance(repo_url, str) and not rurl.startswith(repo_url):
+            if repo_base and rurl != repo_base and not rurl.startswith(repo_base + "/"):
                 errors.append(f"Self siphon {sid} repo_url must match canonical repo_url {repo_url!r}")
         elif not is_pinned_repo_url(rurl):
             errors.append(
                 f"External siphon {sid} repo_url must pin /commit/<sha> or /releases/tag/<tag> (no query/fragment): {rurl!r}"
             )
+        else:
+            parsed_path = urlparse(rurl).path
+            if TAG_PATH_RE.search(parsed_path):
+                rc = s.get("resolved_commit")
+                if not isinstance(rc, str) or not SHA40_RE.fullmatch(rc):
+                    errors.append(
+                        f"External siphon {sid} uses a /releases/tag/ URL and MUST supply a 40-char lowercase hex resolved_commit"
+                    )
+        if "resolved_commit" in s and s["resolved_commit"] is not None:
+            if not isinstance(s["resolved_commit"], str) or not SHA40_RE.fullmatch(s["resolved_commit"]):
+                errors.append(f"Siphon {sid} resolved_commit must be a 40-char lowercase hex SHA")
 
     by_id: dict[str, dict] = {}
     for claim in claims:
-        for req in ("id", "title", "short_label", "location", "statement", "depends_on", "status", "evidence"):
+        for req in ("id", "title", "short_label", "location", "statement", "depends_on", "status", "evidence", "layer2_review"):
             if req not in claim:
                 errors.append(f"Claim {claim.get('id', '?')} missing required field {req}")
         cid = claim.get("id", "?")
+        for req_str in ("id", "title", "short_label", "location", "statement", "status"):
+            if req_str in claim and (not isinstance(claim[req_str], str) or not claim[req_str].strip()):
+                errors.append(f"Claim {cid} field {req_str} must be a non-empty string")
         if cid in by_id:
             errors.append(f"Duplicate claim id: {cid}")
         by_id[cid] = claim
@@ -176,7 +232,32 @@ def validate_campaign(
             if not isinstance(ev.get(ek), bool):
                 errors.append(f"Claim {cid} evidence.{ek} must be a boolean")
 
-        has_layer1 = any(ev.get(k) is True for k in ("lean_checked", "symbolic_checked", "numerical_tested"))
+        # Validate Layer 2 manual review record separately from Layer 1 CI
+        l2 = claim.get("layer2_review")
+        if not isinstance(l2, dict):
+            errors.append(f"Claim {cid} layer2_review must be an object")
+        else:
+            l2_status = l2.get("status")
+            if l2_status not in VALID_LAYER2_STATUSES:
+                errors.append(f"Claim {cid} layer2_review.status invalid: {l2_status!r}")
+            spec_status = l2.get("specialist_peer_review")
+            if spec_status not in VALID_SPECIALIST_STATUSES:
+                errors.append(f"Claim {cid} layer2_review.specialist_peer_review invalid: {spec_status!r}")
+            if not isinstance(l2.get("rationale"), str) or not l2["rationale"].strip():
+                errors.append(f"Claim {cid} layer2_review.rationale must be a non-empty string")
+            if l2_status == "maintainer_reviewed":
+                if not isinstance(l2.get("reviewer"), str) or not l2["reviewer"].strip():
+                    errors.append(f"Claim {cid} maintainer_reviewed layer2_review requires reviewer")
+                if not isinstance(l2.get("date"), str) or not ISO_DATE_RE.fullmatch(l2["date"]):
+                    errors.append(f"Claim {cid} maintainer_reviewed layer2_review requires YYYY-MM-DD date")
+            expected_bool = l2_status == "maintainer_reviewed"
+            if isinstance(ev.get("physical_scope_reviewed"), bool) and ev["physical_scope_reviewed"] != expected_bool:
+                errors.append(
+                    f"Claim {cid} evidence.physical_scope_reviewed ({ev['physical_scope_reviewed']}) "
+                    f"disagrees with layer2_review.status ({l2_status!r})"
+                )
+
+        has_layer1 = any(ev.get(k) is True for k in LAYER1_FLAG_TO_KIND)
         audit_refs = claim.get("audit_refs", []) if _is_str_list(claim.get("audit_refs", [])) else []
         if status == "verified_within_scope" and (not has_layer1 or not audit_refs):
             errors.append(
@@ -189,6 +270,40 @@ def validate_campaign(
             perr = validate_audit_relative_path(ref, repo_root)
             if perr:
                 errors.append(f"Claim {cid} audit_ref error: {perr}")
+
+        # Validate Layer 1 witness records (exact Lean theorem or pytest/Python symbol pins)
+        witnesses = claim.get("layer1_witnesses", [])
+        if not isinstance(witnesses, list):
+            errors.append(f"Claim {cid} layer1_witnesses must be a list")
+            witnesses = []
+        witness_kinds_seen: set[str] = set()
+        for idx, w in enumerate(witnesses):
+            if not isinstance(w, dict):
+                errors.append(f"Claim {cid} layer1_witnesses[{idx}] must be an object")
+                continue
+            wkind = w.get("kind")
+            wfile = w.get("file")
+            wsym = w.get("symbol")
+            wscope = w.get("scope")
+            if wkind not in VALID_WITNESS_KINDS:
+                errors.append(f"Claim {cid} layer1_witnesses[{idx}] invalid kind: {wkind!r}")
+                continue
+            if not isinstance(wfile, str) or not isinstance(wsym, str) or not wsym.strip():
+                errors.append(f"Claim {cid} layer1_witnesses[{idx}] requires string file and symbol")
+                continue
+            if not isinstance(wscope, str) or not wscope.strip():
+                errors.append(f"Claim {cid} layer1_witnesses[{idx}] requires non-empty scope")
+            werr = validate_witness_symbol(wkind, wfile, wsym, repo_root)
+            if werr:
+                errors.append(f"Claim {cid} layer1_witnesses[{idx}] error: {werr}")
+            else:
+                witness_kinds_seen.add(wkind)
+
+        for flag_key, wkind in LAYER1_FLAG_TO_KIND.items():
+            if ev.get(flag_key) is True and wkind not in witness_kinds_seen:
+                errors.append(
+                    f"Claim {cid} sets evidence.{flag_key}=true without a verified {wkind!r} entry in layer1_witnesses"
+                )
 
         for sref in (claim.get("siphon_refs", []) if _is_str_list(claim.get("siphon_refs", [])) else []):
             if sref not in siphons:
@@ -252,6 +367,13 @@ def validate_campaign(
                 errors.append(f"Task {tid} has invalid difficulty {t.get('difficulty')!r}")
             if t.get("status") not in VALID_TASK_STATUSES:
                 errors.append(f"Task {tid} has invalid status {t.get('status')!r}")
+            if t.get("status") == "claimed":
+                if not isinstance(t.get("claimed_by"), str) or not t["claimed_by"].strip():
+                    errors.append(f"Task {tid} has status='claimed' without non-empty claimed_by")
+            if t.get("issue_url") is not None and not is_safe_https_url(t["issue_url"]):
+                errors.append(f"Task {tid} has invalid https issue_url: {t['issue_url']!r}")
+            if t.get("reviewer") is not None and (not isinstance(t["reviewer"], str) or not t["reviewer"].strip()):
+                errors.append(f"Task {tid} reviewer must be null or a non-empty string")
 
     # Validate graveyard.json if present
     if graveyard_data is not None:
@@ -261,9 +383,11 @@ def validate_campaign(
             if gid in seen_g:
                 errors.append(f"Duplicate graveyard id: {gid}")
             seen_g.add(gid)
-            for req_g in ("id", "claim_id", "title", "verdict", "summary", "evidence_ref"):
+            for req_g in ("id", "claim_id", "title", "verdict", "summary", "evidence_ref", "date", "reconsideration_criterion"):
                 if not isinstance(g.get(req_g), str) or not g[req_g].strip():
                     errors.append(f"Graveyard entry {gid} missing required field {req_g}")
+            if isinstance(g.get("date"), str) and not ISO_DATE_RE.fullmatch(g["date"]):
+                errors.append(f"Graveyard entry {gid} date must be YYYY-MM-DD, got {g['date']!r}")
             if g.get("claim_id") not in by_id:
                 errors.append(f"Graveyard entry {gid} targets unknown claim {g.get('claim_id')}")
             eref = g.get("evidence_ref", "")
@@ -301,15 +425,17 @@ def format_report(data: dict, upstream_issues: dict[str, set[str]]) -> str:
         "",
         f"Source: {data['source']['author']}, *{data['source']['title']}* (`arXiv:{data['source']['arxiv_id']}`)",
         "",
-        "| ID | Status | Evidence (L / S / N / P) | Siphon | Upstream Flags | Claim |",
-        "| :--- | :--- | :---: | :---: | :--- | :--- |",
+        "| ID | Status | Layer 1 CI (L / S / N) | Layer 2 Scope | Siphon | Upstream Flags | Claim |",
+        "| :--- | :--- | :---: | :--- | :---: | :--- | :--- |",
     ]
     for c in data["claims"]:
         ev = c["evidence"]
-        ev_str = " / ".join("Y" if ev[k] else "-" for k in EVIDENCE_KEYS)
+        ev_str = " / ".join("Y" if ev[k] else "-" for k in ("lean_checked", "symbolic_checked", "numerical_tested"))
+        l2 = c.get("layer2_review", {})
+        l2_str = f"{l2.get('status', 'pending')} ({l2.get('specialist_peer_review', 'pending')} spec.)"
         siph = ", ".join(c.get("siphon_refs", [])) or "-"
         up = ", ".join(sorted(upstream_issues[c["id"]])) or "none"
-        lines.append(f"| `{c['id']}` | `{c['status']}` | `{ev_str}` | `{siph}` | {up} | {c['title']} |")
+        lines.append(f"| `{c['id']}` | `{c['status']}` | `{ev_str}` | `{l2_str}` | `{siph}` | {up} | {c['title']} |")
     return "\n".join(lines)
 
 
@@ -338,7 +464,8 @@ def main() -> int:
         print(
             f"\nValidated {cdir.name}: {len(claims_data['claims'])} claims, "
             f"{n_ext_siphon} external siphon repos, {n_tasks} desk tasks, {n_graves} graveyard entries "
-            "(acyclic DAG, symmetric refs, strict audits/<suite>/<file> allowlist & pinned https URLs verified)."
+            "(acyclic DAG, symmetric refs, verified Layer 1 witnesses, separated Layer 2 reviews, "
+            "strict audits/<suite>/<file> allowlist & pinned https URLs verified)."
         )
     return 0
 

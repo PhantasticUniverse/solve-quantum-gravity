@@ -6,32 +6,37 @@ Target claim: C06 — Chandrasekaran (arXiv:2611.34924v1), Section 5.1 (pp. 35-3
 Eq. (5.7), Eq. (5.16), Footnote 18 (p. 37), and Appendix C.2 (pp. 65-67, Eqs. C.11-C.16).
 
 See `PROOF.md` in this directory for the complete analytical derivation (Mehler kernel +
-Hardy's uncertainty principle + exact squeezed-vacuum expectation + asymmetric criterion).
+Schur L^2 bound + Hardy's uncertainty principle + spectral-tail precompactness + exact
+critically-squeezed trial-state bound).
 
 Summary of verified scope:
   By Appendix C.2 Eq. (C.13)-(C.14), taking Xi_* -> infinity at fixed L gives
-      lim_{L -> inf} lim_{Xi_* -> inf} (1 - <Omega | Psi_L>) = ||(1 - P_M) |Omega>||^2,
-  where M = closure(Dom(Q)) is the closure of the quadratic form domain.
+      lim_{L -> inf} lim_{Xi_* -> inf} R(Xi_*, L) = ||(1 - P_M) |Omega>||^2,
+  where R(Xi_*, L) = <Omega | U(Xi_*)/(L + U(Xi_*)) | Omega> = 1 - <Omega | L/(L + U(Xi_*)) | Omega>
+  is the complementary resolvent expectation and M = closure(Dom(Q)).
 
   This audit tests Footnote 18's heuristic method (classical Wigner integral Eqs. 5.9/C.15b,
   cutoff-plus-tail bound Eqs. 5.16/C.16a-d, and all-orders hbar^n expansion Eq. C.15e) on three
   canonical noncommuting 1-mode models ([q, p] = i, hbar = 1):
     1. Hardy benchmark: U(Xi_*) = exp(min(2*a*q^2, Xi_*)) + exp(min(2*a*p^2, Xi_*))
        - a < 0.50 (subcrit): Dom(Q) dense, lmin saturates.
-       - a = 0.50 (CRITICAL): Dom(Q) = {0}, lmin diverges slowly (upper-bounded by
-         <0|U(Xi_*)|0> = Theta(sqrt(Xi_*))), R -> 1.
-       - a > 0.50 (SUPERCRIT): Dom(Q) = {0}, lmin diverges exponentially, R -> 1.
+       - a = 0.50 (CRITICAL): Dom(Q) = {0}, lmin -> inf slowly, upper-bounded by
+         <0|U(Xi_*)|0> = (4/sqrt(pi)) sqrt(Xi_*) + O(Xi_*^{-1/2}), R -> 1.
+       - a > 0.50 (SUPERCRIT): Dom(Q) = {0}, explicit Slepian lower bound e^{Xi_*}(1 - ||P_R Q_R||), R -> 1.
     2. Symmetric two-squeezed-quadratic model:
        H_1 = (w/2)(e^{2r} q^2 + e^{-2r} p^2), H_2 = (w/2)(e^{-2r} q^2 + e^{2r} p^2), r > 0.
        Sharp boundary: w_crit(r) = ln(coth r)  <==>  e^w * tanh(r) = 1  <==>  tanh(w/2) * e^{2r} = 1.
-       - w < w_crit(r) (subcrit): Dom(Q) dense; <0|U|0> = 2 e^{w/2} / (cosh r * sqrt(1 - e^{2w} tanh^2 r)).
-       - w = w_crit(r) (CRITICAL): Dom(Q) = {0}, lmin diverges slowly (strictly upper-bounded
-         by <0|U(Xi_*)|0> = Theta(sqrt(Xi_*))).
-       - w > w_crit(r) (SUPERCRIT): Dom(Q) = {0}, exponential growth of lmin -> inf.
+       - w < w_crit(r) (subcrit): Dom(Q) dense; exact <0|U|0> finite.
+       - w = w_crit(r) (CRITICAL): Dom(Q) = {0}, lmin -> inf slowly (upper-bounded by
+         <0|U(Xi_*)|0> = (4/sqrt(pi)) sqrt(sinh(w)/w) sqrt(Xi_*) + O(1)).
+       - w > w_crit(r) (SUPERCRIT): Dom(Q) = {0}, lmin -> inf (rapid measured growth across cutoffs).
     3. Asymmetric monotone model (0 < H_1 < H_2 strictly, mimicking monotone Xi_y(v_1) <= Xi_y(v_2)):
        H_1 = (w_1/2)(e^{2r} q^2 + e^{-2r} p^2), H_2 = (w_2/2)(e^{-2r} q^2 + e^{2r} p^2) with w_2/w_1 > e^{4r}.
-       Sharp boundary: e^{4r} * tanh(w_1/2) * tanh(w_2/2) = 1. Because x -> exp(x) is NOT operator
-       monotone, Dom(Q) still collapses to {0} strictly above threshold even when H_2 - H_1 > 0!
+       Sharp boundary: e^{4r} * tanh(w_1/2) * tanh(w_2/2) = 1.
+       - At asymmetric criticality (w_1 != w_2), ordinary vacuum <0|U(Xi_*)|0> diverges exponentially,
+         while the critically squeezed Gaussian |psi_{rho_*}> with rho_* = r - atanh(e^{-w_1}) obeys
+         lmin <= <psi_{rho_*}|U(Xi_*)|psi_{rho_*}> = Theta(sqrt(Xi_*)).
+       - Strictly above threshold, Dom(Q) = {0} even when H_2 - H_1 > 0 strictly.
 
   Layer 2 boundary: This refutes the classical-Wigner heuristic proof method of Eq. (5.16)/fn. 18
   for noncommuting exponentiated quadratics; it does NOT yet settle whether the full multi-mode
@@ -64,7 +69,7 @@ def hardy_svd_spectrum(
     L: float,
     M: int = 384,
 ) -> tuple[float, float]:
-    """Compute (lambda_min, <0| U(Xi_*)/(L + U(Xi_*)) |0>) for Hardy benchmark via thin SVD."""
+    """Compute (lambda_min, R(Xi_*, L) = <0| U(Xi_*)/(L + U(Xi_*)) |0>) for Hardy benchmark via thin SVD."""
     if alpha <= 0 or xi_star <= 0 or L <= 0:
         raise ValueError("alpha, xi_star, and L must be strictly positive")
     q, p, F, omega = build_self_dual_fft_grid(M)
@@ -74,8 +79,8 @@ def hardy_svd_spectrum(
     _, svals, vh = np.linalg.svd(stacked, full_matrices=False)
     evals = svals**2
     coeffs = vh @ omega
-    resolvent = float(np.sum((np.abs(coeffs) ** 2) * (evals / (L + evals))))
-    return float(evals.min()), resolvent
+    comp_resolvent = float(np.sum((np.abs(coeffs) ** 2) * (evals / (L + evals))))
+    return float(evals.min()), comp_resolvent
 
 
 def classical_wigner_quadrature(
@@ -85,7 +90,7 @@ def classical_wigner_quadrature(
     n_ang: int = 96,
 ) -> float:
     """
-    Deterministic 2D polar quadrature for the classical Wigner expectation in |0>:
+    Deterministic 2D polar quadrature for the classical Wigner complementary expectation in |0>:
         W_|0>(q, p) = (1 / pi) * exp(-(q^2 + p^2)).
     Setting rho = q^2 + p^2 in [0, inf), theta in [0, 2*pi):
         <f>_W = (1 / (2*pi)) * int_0^{2*pi} dtheta * int_0^inf e^{-rho} f(sqrt(rho) cos theta, sqrt(rho) sin theta) drho.
@@ -94,13 +99,11 @@ def classical_wigner_quadrature(
     if L <= 0:
         raise ValueError("L must be strictly positive")
     rho, w_rho = np.polynomial.laguerre.laggauss(n_rad)
-    # Periodic symmetry in theta over [0, 2*pi)
     theta = np.linspace(0.0, 2.0 * math.pi, n_ang, endpoint=False)
     sqrt_rho = np.sqrt(rho)[:, None]
     q = sqrt_rho * np.cos(theta)[None, :]
     p = sqrt_rho * np.sin(theta)[None, :]
     u_val = u_fn(q, p)
-    # Stable evaluation of u / (L + u) = 1 / (1 + L/u) without overflow for huge u
     ratio = np.where(np.isinf(u_val), 1.0, u_val / (L + u_val))
     ang_avg = np.mean(ratio, axis=1)
     return float(np.dot(w_rho, ang_avg))
@@ -110,10 +113,12 @@ def hardy_classical_wigner(alpha: float, L: float) -> float:
     """Deterministic polar quadrature for <u_cl / (L + u_cl)>_W in Hardy benchmark."""
     if alpha <= 0:
         raise ValueError("alpha must be strictly positive")
+
     def u_fn(q: np.ndarray, p: np.ndarray) -> np.ndarray:
         return np.exp(np.minimum(2.0 * alpha * q**2, 700.0)) + np.exp(
             np.minimum(2.0 * alpha * p**2, 700.0)
         )
+
     return classical_wigner_quadrature(u_fn, L)
 
 
@@ -172,14 +177,81 @@ def asymmetric_threshold_product(w1: float, w2: float, r: float) -> float:
     return math.exp(4.0 * r) * math.tanh(0.5 * w1) * math.tanh(0.5 * w2)
 
 
+def squeezed_critical_squeezing(w1: float, w2: float, r: float) -> float:
+    """
+    Critically squeezed Gaussian parameter rho_* = r - atanh(e^{-w1}) on the critical curve
+    e^{4r} tanh(w1/2) tanh(w2/2) = 1 (satisfies e^{w1} tanh(r - rho_*) = e^{w2} tanh(r + rho_*) = 1).
+    """
+    if w1 <= 0 or w2 <= 0 or r <= 0:
+        raise ValueError("w1, w2, and r must be strictly positive")
+    prod = asymmetric_threshold_product(w1, w2, r)
+    if not math.isclose(prod, 1.0, rel_tol=1e-9, abs_tol=1e-9):
+        raise ValueError(f"Parameters are not on the critical curve (4AB = {prod:.12g} != 1)")
+    return r - math.atanh(math.exp(-w1))
+
+
+def squeezed_gaussian_cutoff_expectation(
+    w1: float,
+    w2: float,
+    r: float,
+    rho: float,
+    xi_star: float,
+) -> float:
+    """
+    Exact analytic expectation <psi_rho | exp(min(H_1, Xi_*)) + exp(min(H_2, Xi_*)) | psi_rho>
+    using log-space squeezed-vacuum photon weights and direct geometric tail summation
+    (zero Fock-truncation bias and zero `1 - prob_below` catastrophic cancellation at large Xi_*).
+    """
+    if w1 <= 0 or w2 <= 0 or r < 0 or xi_star <= 0:
+        raise ValueError("Invalid parameter sign")
+
+    def single_term(w: float, delta: float) -> float:
+        abs_th = abs(math.tanh(delta))
+        if abs_th == 0.0:
+            return math.exp(min(0.5 * w, xi_star))
+        log_th2 = 2.0 * math.log(abs_th)
+        # p_0 = sech(delta)
+        log_p = -math.log(math.cosh(delta))
+        total = 0.0
+        n = 0
+        # 1. Pre-cutoff sum: w * (2n + 1/2) < xi_star
+        while True:
+            energy = w * (2 * n + 0.5)
+            if energy >= xi_star:
+                break
+            total += math.exp(log_p + energy)
+            n += 1
+            log_p += math.log((2 * n - 1) / (2 * n)) + log_th2
+        # 2. Direct post-cutoff tail sum: exp(xi_star) * sum_{k >= n} p_k
+        #    Converges geometrically because abs_th^2 < 1.
+        while True:
+            term = math.exp(log_p + xi_star)
+            total += term
+            if term <= total * 1e-16:
+                break
+            n += 1
+            log_p += math.log((2 * n - 1) / (2 * n)) + log_th2
+        return total
+
+    return single_term(w1, r - rho) + single_term(w2, r + rho)
+
+
 def squeezed_exact_vacuum_expectation(w: float, r: float) -> float:
-    """Exact <0| exp(H_1) + exp(H_2) |0> in subcritical regime w < ln(coth r)."""
+    """
+    Exact <0| exp(H_1) + exp(H_2) |0> in the subcritical symmetric regime w < ln(coth r).
+    Uses a log-domain boundary check and -expm1(-2*delta) for stability near w -> w_crit(r).
+    """
     if w <= 0 or r < 0:
         raise ValueError("w must be > 0 and r >= 0")
-    factor = math.exp(w) * math.tanh(r)
-    if factor >= 1.0 - 1e-12:
+    if r == 0.0:
+        return 2.0 * math.exp(0.5 * w)
+    delta = -(w + math.log(math.tanh(r)))  # > 0 iff e^w tanh(r) < 1
+    if delta <= 0.0:
         return math.inf
-    return 2.0 * math.exp(0.5 * w) / (math.cosh(r) * math.sqrt(1.0 - factor**2))
+    one_minus_factor_sq = -math.expm1(-2.0 * delta)
+    if one_minus_factor_sq <= 0.0:
+        return math.inf
+    return 2.0 * math.exp(0.5 * w) / (math.cosh(r) * math.sqrt(one_minus_factor_sq))
 
 
 def squeezed_svd_spectrum(
@@ -191,7 +263,7 @@ def squeezed_svd_spectrum(
     N: int = 240,
 ) -> tuple[float, float, float]:
     """
-    Compute (lambda_min, <0| U(Xi_*)/(L + U(Xi_*)) |0>, <0| U(Xi_*) |0>) for
+    Compute (lambda_min, R(Xi_*, L) = <0| U(Xi_*)/(L + U(Xi_*)) |0>, <0| U(Xi_*) |0>) for
     H_1 = (w1/2)(e^{2r} q^2 + e^{-2r} p^2), H_2 = (w2/2)(e^{-2r} q^2 + e^{2r} p^2) via thin SVD.
     """
     if w1 <= 0 or w2 <= 0 or r < 0 or xi_star <= 0 or L <= 0:
@@ -207,19 +279,21 @@ def squeezed_svd_spectrum(
     evals = svals**2
     coeffs = vh @ omega
     weights = coeffs**2
-    resolvent = float(np.sum(weights * (evals / (L + evals))))
+    comp_resolvent = float(np.sum(weights * (evals / (L + evals))))
     vac_exp = float(np.sum(weights * evals))
-    return float(evals.min()), resolvent, vac_exp
+    return float(evals.min()), comp_resolvent, vac_exp
 
 
 def squeezed_classical_wigner(w1: float, w2: float, r: float, L: float) -> float:
-    """Deterministic polar quadrature for classical Wigner expectation <u_cl / (L + u_cl)>_W."""
+    """Deterministic polar quadrature for classical Wigner complementary expectation <u_cl / (L + u_cl)>_W."""
     if w1 <= 0 or w2 <= 0 or r < 0:
         raise ValueError("Invalid parameter sign")
+
     def u_fn(q: np.ndarray, p: np.ndarray) -> np.ndarray:
         h1 = 0.5 * w1 * (math.exp(2.0 * r) * q**2 + math.exp(-2.0 * r) * p**2)
         h2 = 0.5 * w2 * (math.exp(-2.0 * r) * q**2 + math.exp(2.0 * r) * p**2)
         return np.exp(np.minimum(h1, 700.0)) + np.exp(np.minimum(h2, 700.0))
+
     return classical_wigner_quadrature(u_fn, L)
 
 
@@ -252,7 +326,7 @@ def run_audit() -> None:
 
     print("\n[2] Symmetric Two-Squeezed-Quadratic Model (1-mode noncommuting toy for fn. 18):")
     print("    H_1 = (w/2)(e^{2r} q^2 + e^{-2r} p^2), H_2 = (w/2)(e^{-2r} q^2 + e^{2r} p^2)")
-    print("    Exact boundary: w_crit(r) = ln(coth r); slow divergence at equality (<= Theta(sqrt(Xi*))), exponential above.")
+    print("    Exact boundary: w_crit(r) = ln(coth r); at equality lmin <= <0|U|0> = Theta(sqrt(Xi*)).")
     for r in (0.0, 0.5, 1.0):
         w_crit = squeezed_critical_omega(r)
         crit_str = "inf (commuting)" if math.isinf(w_crit) else f"{w_crit:.5f}"
@@ -261,7 +335,6 @@ def run_audit() -> None:
         print(f"    {'w':>7} | {'regime':>9} | {'Wigner':>9} | {'R(Xi=10)':>8} | {'R(Xi=20)':>8} | {'R(Xi=30)':>8} | {'lmin(Xi=30)':>11} | {'<0|U|0> exact':>13}")
         print("    " + "-" * 88)
         ws = [0.5, 1.0, 2.0, 3.0] if r == 0.0 else [0.5, w_crit, 1.0, 2.0, 3.0]
-        # Avoid duplicate 1.0 if close, sort ascending
         ws = sorted(set(ws))
         for w in ws:
             w_cl = squeezed_classical_wigner(w, w, r, L)
@@ -283,7 +356,20 @@ def run_audit() -> None:
                 f"    {w:7.4f} | {regime:>9} | {w_cl:9.4f} | {res[0]:8.4f} | {res[1]:8.4f} | {res[2]:8.4f} | {lmin_last:11.2e} | {ex_str:>13}"
             )
 
-    print("\n[3] Asymmetric Monotone Model (strictly ordered 0 < H_1 < H_2, mimicking Xi_y(v_1) <= Xi_y(v_2)):")
+    print("\n[3] Asymmetric Monotone Models (0 < H_1 < H_2 strictly, mimicking monotone Xi_y(v)):")
+    # 3a: Asymmetric critical point showing ordinary |0> diverges exponentially while |psi_{rho_*}> is Theta(sqrt(Xi*))
+    r_c = 0.5 * math.log(2.0)
+    w1_c, w2_c = math.log(9.0 / 5.0), math.log(15.0)
+    rho_star = squeezed_critical_squeezing(w1_c, w2_c, r_c)
+    vac_10 = squeezed_gaussian_cutoff_expectation(w1_c, w2_c, r_c, 0.0, 10.0)
+    vac_30 = squeezed_gaussian_cutoff_expectation(w1_c, w2_c, r_c, 0.0, 30.0)
+    sq_10 = squeezed_gaussian_cutoff_expectation(w1_c, w2_c, r_c, rho_star, 10.0)
+    sq_30 = squeezed_gaussian_cutoff_expectation(w1_c, w2_c, r_c, rho_star, 30.0)
+    print(f"    Asymmetric CRITICAL (r=ln(2)/2, w1=ln(9/5), w2=ln(15), 4AB=1, rho*={rho_star:.4f}):")
+    print(f"      unsqueezed <0|U|0>: Xi*=10 -> {vac_10:.1f}, Xi*=30 -> {vac_30:.3e} (exponential)")
+    print(f"      critically squeezed <psi_rho*|U|psi_rho*>: Xi*=10 -> {sq_10:.2f}, Xi*=30 -> {sq_30:.2f} (Theta(sqrt(Xi*)))")
+
+    # 3b: Strictly monotone supercritical collapse
     r_asym, w1_a, w2_a = 0.2, 2.0, 5.0
     q2, p2, _ = build_fock_quadratics(200)
     h1_m = 0.5 * w1_a * (math.exp(2.0 * r_asym) * q2 + math.exp(-2.0 * r_asym) * p2)
@@ -293,9 +379,9 @@ def run_audit() -> None:
     l10, r10, _ = squeezed_svd_spectrum(w1_a, w2_a, r_asym, 10.0, L, N=200)
     l30, r30, _ = squeezed_svd_spectrum(w1_a, w2_a, r_asym, 30.0, L, N=200)
     w_cl_a = squeezed_classical_wigner(w1_a, w2_a, r_asym, L)
-    print(f"    r={r_asym}, w1={w1_a}, w2={w2_a}: lmin(H_2 - H_1) = {min_diff:+.3f} > 0 (strictly monotone!)")
-    print(f"    e^{{4r}} tanh(w1/2) tanh(w2/2) = {prod:.4f} > 1  |  Wigner(L=100) = {w_cl_a:.4f}")
-    print(f"    Xi*=10 -> lmin={l10:.2e}, R={r10:.4f}  |  Xi*=30 -> lmin={l30:.2e}, R={r30:.4f}")
+    print(f"    Asymmetric SUPERCRIT (r={r_asym}, w1={w1_a}, w2={w2_a}): lmin(H_2 - H_1) = {min_diff:+.3f} > 0")
+    print(f"      e^{{4r}} tanh(w1/2) tanh(w2/2) = {prod:.4f} > 1  |  Wigner(L=100) = {w_cl_a:.4f}")
+    print(f"      Xi*=10 -> lmin={l10:.2e}, R={r10:.4f}  |  Xi*=30 -> lmin={l30:.2e}, R={r30:.4f}")
 
 
 if __name__ == "__main__":

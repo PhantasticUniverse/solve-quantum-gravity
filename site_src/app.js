@@ -3,7 +3,7 @@
 
   const hasNativePopover = Object.hasOwn(HTMLElement.prototype, "popover");
 
-  // 1. Responsive Navbar layout sync (navbar guide: ResizeObserver + setAttribute/removeAttribute)
+  // 1. Responsive Navbar layout sync (ResizeObserver + setAttribute/removeAttribute)
   const header = document.querySelector(".site-header");
   const inner = header?.querySelector(".header-inner");
   const menu = document.getElementById("site-menu");
@@ -12,7 +12,7 @@
   if (header && inner && menu) {
     let lastWidth = 0;
 
-    // Lightweight local fallback when native Popover API is unavailable (zero third-party CDN!)
+    // Lightweight local fallback when native Popover API is unavailable (zero third-party CDN)
     if (!hasNativePopover && menuBtn) {
       menuBtn.addEventListener("click", () => {
         if (!header.classList.contains("is-wide")) {
@@ -152,6 +152,8 @@
   if (!dataEl) return;
   const DATA = JSON.parse(dataEl.textContent || "{}");
   const REPO_URL = String(DATA.repo_url || "");
+  const RELEASE_TAG = `v${String(DATA.version || "0.4.0")}`;
+  const ISSUES_URL = REPO_URL ? `${REPO_URL}/issues` : "#";
   const claimsById = new Map((DATA.claims || []).map((c) => [c.id, c]));
   const siphonsById = new Map((DATA.siphon_sources || []).map((s) => [s.id, s]));
 
@@ -304,12 +306,37 @@
     dialogTitle.textContent = c.title;
 
     const ev = c.evidence || {};
+    const l2 = c.layer2_review || {};
+    const witnesses = c.layer1_witnesses || [];
     const deps = [...(c.depends_on || [])];
     const downstream = [...walk(cid, childrenMap)].sort();
     const propagating = new Set(["gap_identified", "refuted", "unverified_assumption", "open_obligation", "unverified"]);
     const upstreamFlags = [...walk(cid, parentsMap)]
       .filter((aid) => propagating.has(claimsById.get(aid)?.status))
       .sort();
+
+    const witnessesHtml = witnesses.length
+      ? `<ul class="dialog-list">${witnesses
+          .map((w) => {
+            const validRel = safeAuditRef(w.file);
+            const fileHtml = validRel
+              ? `<a href="${escapeHtml(validRel)}" target="_blank" rel="noopener noreferrer"><code>${escapeHtml(validRel)}</code></a>`
+              : `<code>${escapeHtml(w.file || "")}</code>`;
+            return `<li><span class="badge badge-neutral">${escapeHtml(w.kind || "")}</span> <code>${escapeHtml(
+              w.symbol || ""
+            )}</code> in ${fileHtml} &mdash; ${escapeHtml(w.scope || "")}</li>`;
+          })
+          .join("")}</ul>`
+      : `<p style="margin:0;color:var(--ink-muted)">No Layer 1 automated witness symbols recorded yet.</p>`;
+
+    const l2StatusLabel =
+      l2.status === "maintainer_reviewed"
+        ? `Maintainer reviewed (${escapeHtml(l2.reviewer || "maintainer")}, ${escapeHtml(l2.date || "")})`
+        : "Pending maintainer assessment";
+    const specLabel =
+      l2.specialist_peer_review === "reviewed"
+        ? "Signed specialist review recorded"
+        : `Pending (physicists: <a href="${escapeHtml(safeHttpsUrl(ISSUES_URL))}" target="_blank" rel="noopener noreferrer">submit review via GitHub Issues</a>)`;
 
     const obligations = c.open_obligations || [];
     const obligationsHtml = obligations.length
@@ -323,7 +350,9 @@
             if (!validRel) return "";
             const safeRel = escapeHtml(validRel);
             const ghLink = REPO_URL
-              ? ` · <a href="${escapeHtml(safeHttpsUrl(`${REPO_URL}/blob/main/${validRel}`))}" target="_blank" rel="noopener noreferrer">GitHub</a>`
+              ? ` &middot; <a href="${escapeHtml(
+                  safeHttpsUrl(`${REPO_URL}/blob/${RELEASE_TAG}/${validRel}`)
+                )}" target="_blank" rel="noopener noreferrer">GitHub (${escapeHtml(RELEASE_TAG)})</a>`
               : "";
             return `<li><a href="${safeRel}" target="_blank" rel="noopener noreferrer"><code>${safeRel}</code></a>${ghLink}</li>`;
           })
@@ -336,10 +365,10 @@
             const s = siphonsById.get(sid);
             if (!s) return "";
             const url = safeHttpsUrl(s.repo_url);
-            const linkLabel = s.is_self ? "repo source" : "pinned source";
+            const linkLabel = s.is_self ? `repo (${RELEASE_TAG})` : "pinned source";
             return `<li><strong>${escapeHtml(s.id)}: ${escapeHtml(s.name)}</strong> (${escapeHtml(
               s.replay_status || "indexed"
-            )}) — <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${linkLabel}</a></li>`;
+            )}) &mdash; <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(linkLabel)}</a></li>`;
           })
           .join("")}</ul>`
       : `<p style="margin:0;color:var(--ink-muted)">No ecosystem sources linked yet.</p>`;
@@ -354,12 +383,20 @@
         <p style="margin:0">${escapeHtml(c.statement)}</p>
       </div>
       <div>
-        <p class="dialog-section-label">4-Axis In-Repo Verification Scope</p>
-        <div class="ev-dots">
+        <p class="dialog-section-label">Layer 1 &middot; Automated In-Repo CI Checks &amp; Verified Witnesses</p>
+        <div class="ev-dots" style="margin-block-end:0.55rem">
           <span class="ev-pill ${ev.lean_checked ? "on" : ""}">Lean 4: ${ev.lean_checked ? "YES" : "NO"}</span>
           <span class="ev-pill ${ev.symbolic_checked ? "on" : ""}">Symbolic: ${ev.symbolic_checked ? "YES" : "NO"}</span>
           <span class="ev-pill ${ev.numerical_tested ? "on" : ""}">Numerical: ${ev.numerical_tested ? "YES" : "NO"}</span>
-          <span class="ev-pill ${ev.physical_scope_reviewed ? "on" : ""}">Scope Reviewed: ${ev.physical_scope_reviewed ? "YES" : "NO"}</span>
+        </div>
+        ${witnessesHtml}
+      </div>
+      <div>
+        <p class="dialog-section-label">Layer 2 &middot; Physical Scope &amp; Translation Review (Separate from CI)</p>
+        <div class="dialog-layer2-box">
+          <p style="margin:0 0 0.35rem"><strong>Assessment:</strong> ${l2StatusLabel}</p>
+          <p style="margin:0 0 0.35rem"><strong>Independent specialist peer review:</strong> ${specLabel}</p>
+          <p style="margin:0"><strong>Rationale:</strong> ${escapeHtml(l2.rationale || "No rationale recorded.")}</p>
         </div>
       </div>
       <div>
@@ -418,7 +455,7 @@
     });
   });
 
-  // 7. Filter chips for Task Desk cards
+  // 7. Filter chips for Open Task Desk cards
   const taskFilterBtns = document.querySelectorAll("[data-task-filter]");
   const taskCards = document.querySelectorAll("[data-task-kind]");
   const tasksEmpty = document.getElementById("tasks-empty");

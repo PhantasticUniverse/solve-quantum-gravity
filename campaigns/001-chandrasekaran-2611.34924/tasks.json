@@ -1,6 +1,6 @@
 {
   "campaign_id": "001-chandrasekaran-2611.34924",
-  "schema_version": 2,
+  "schema_version": 3,
   "tasks": [
     {
       "id": "T01",
@@ -9,23 +9,31 @@
       "kind": "numerical",
       "difficulty": "hard",
       "status": "open",
-      "gate": "Reproducible Python script + pytest suite with mode-cutoff convergence checks",
-      "target": "External Siphon repo S04 (ipitchford) has already established Weyl/normal/Wick UV obstructions in the linearized round-cone chiral-boson Fock sector. Remaining open obligation: discretize the nonlinear gravitational focusing operator Ξ_y(v) in Eq. (4.22)/(4.26) using the radiative symplectic potential 1-form α = (1/4) ∫ v² (∂_v q̄)^{AB} δq̄_{AB} dv (Eq. 3.42c, whose variation δα enters Ω in Eq. 3.42b), evaluate effective symplectic/squeezing spectra (or 1-mode subspace restrictions) across mode cutoffs M at fixed corner area s, and test whether nonlinear backreaction or non-Fock realizations avoid UV domain collapse.",
+      "route": "in_repo",
+      "claimed_by": null,
+      "issue_url": null,
+      "reviewer": "Xavier Butler (maintainer; specialist peer review open)",
+      "gate": "Reproducible Python script + pytest suite for a fixed discretized model reporting cutoff/ordering error bars (acknowledging finite truncations cannot alone prove a continuum domain)",
+      "target": "External Siphon repo S04 (ipitchford) has already analyzed Weyl/normal/Wick UV obstructions in the linearized round-cone chiral-boson Fock sector. Remaining open obligation: discretize a concrete nonlinear truncation of the gravitational focusing operator Ξ_y(v) in Eq. (4.22)/(4.26) using the radiative symplectic potential 1-form α = (1/4) ∫ v² (∂_v q̄)^{AB} δq̄_{AB} dv (Eq. 3.42c, whose variation δα enters Ω in Eq. 3.42b), compare operator orderings and cutoff errors across mode cutoffs M at fixed corner area s, and test whether nonlinear backreaction alters the UV divergence seen in 1-mode and linearized Fock models.",
       "known_dead_ends": [
-        "Classical Wigner Monte Carlo or quadrature alone (Eqs. 5.9/C.15b & 5.16/C.16a-d) cannot detect form-domain collapse; linearized Fock orderings fail (S04); see Obstruction G02."
+        "Classical Wigner Monte Carlo or quadrature alone (Eqs. 5.9/C.15b & 5.16/C.16a-d) cannot detect form-domain collapse; linearized Fock orderings fail (S04); finite-cutoff grids alone cannot certify continuum form-domain density without an analytic bound; see Obstruction G02."
       ]
     },
     {
       "id": "T02",
       "claim_id": "C06",
-      "title": "Formalize Mehler-Hardy domain-collapse theorem in Lean 4",
+      "title": "Formalize Mehler-Hardy domain-collapse theorem in Lean 4 (pinned Mathlib Route B recommended)",
       "kind": "lean",
       "difficulty": "hard",
       "status": "open",
-      "gate": "Lean 4 module compiling with -DwarningAsError=true, 0 sorry, standard axioms only",
-      "target": "Formalize the analytical derivation in audits/02-sec51-clock-bound-hardy/PROOF.md showing that for two positive quadratic forms H₁, H₂ with squeezing r > 0 and e^{4r} tanh(w₁/2) tanh(w₂/2) ≥ 1, Dom(e^{H₁/2}) ∩ Dom(e^{H₂/2}) = {0}, forcing P_M = 0 in Eq. (C.13).",
+      "route": "route_b_mathlib_recommended",
+      "claimed_by": null,
+      "issue_url": null,
+      "reviewer": "Xavier Butler (maintainer; specialist peer review open)",
+      "gate": "Pinned-Mathlib Route B external Lean 4 repo (indexed via Siphon with exact toolchain/commit SHA, 0 sorry, std axioms) OR dependency-free in-repo Lean 4 module proving the exact squeezed-pair theorem including equality",
+      "target": "Formalize the analytical derivation in audits/02-sec51-clock-bound-hardy/PROOF.md under the unitary Fourier convention (ℏ=1) and limit order Ξ_* → ∞ before L → ∞: for the exact squeezed pair H₁ = (w₁/2)(e^{2r}q² + e^{-2r}p²), H₂ = (w₂/2)(e^{-2r}q² + e^{2r}p²) with r > 0 and e^{4r} tanh(w₁/2) tanh(w₂/2) ≥ 1, prove Dom(e^{H₁/2}) ∩ Dom(e^{H₂/2}) = {0} (including equality via Schur's L² bound + Hardy's equality theorem), forcing P_M = 0 in Eq. (C.13). Because our in-repo Lean gate forbids external [[require]] dependencies, a reviewed pinned-Mathlib external repository linked via Route B (The Siphon) is the practical route for this analysis-heavy formalization.",
       "known_dead_ends": [
-        "Finite-dimensional Fock truncations have bounded operators and cannot prove infinite-dimensional domain emptiness without an analytic lower bound (e.g., Slepian or Mehler)."
+        "Finite-dimensional Fock truncations have bounded operators and cannot prove infinite-dimensional domain emptiness without an analytic lower bound (e.g., Mehler + Schur + Hardy)."
       ]
     },
     {
@@ -35,21 +43,29 @@
       "kind": "analytical_or_numerical",
       "difficulty": "open_research",
       "status": "open",
-      "gate": "Executable symbolic/numerical check or Lean 4 formalization of the nonperturbative ratio bound",
-      "target": "Independent audit S02 noted that a nonperturbative positive lower bound on the cyclic-vs-separate ratio in Eq. (D.47) would bypass the closed-cut exhaustion gap in Eq. (5.38), whereas Eq. (D.49) evaluates it only at one loop on a regular saddle. Test whether one-loop saddle dominance survives nonperturbative graviton focusing fluctuations.",
+      "route": "in_repo",
+      "claimed_by": null,
+      "issue_url": null,
+      "reviewer": "Xavier Butler (maintainer; specialist peer review open)",
+      "gate": "Executable symbolic/numerical check (finite-cutoff positivity evidence as a partial deliverable) or analytic/Lean proof of a uniform nonperturbative lower bound on Eq. (D.47)",
+      "target": "Independent audit S02 noted that a uniform nonperturbative strictly positive lower bound on the cyclic-vs-separate ratio in Eq. (D.47) (for n > 1) would yield a trace bound bypassing the closed-cut exhaustion gap on p. 43, whereas Eq. (D.49) bounds only the regular one-loop contribution at n = 2. Test whether one-loop saddle positivity survives nonperturbative graviton focusing fluctuations (cleanly separating finite-cutoff partial evidence from a uniform nonperturbative proof).",
       "known_dead_ends": [
-        "Appealing to Eq. (4.29) or Appendix E.3 Condition 5 is circular; see Obstruction G01."
+        "Distinguish two distinct obstructions on C07: (1) p. 43's appeal to Eq. (4.29) is a missing implication (vector Cauchy-Schwarz does not yield trace-class convergence); (2) appealing to Appendix E.3 Eq. (E.17) / Condition 5 is strictly circular because Eq. (E.17) already imports dim H_D < ∞ from Eq. (5.39c). See Obstruction G01."
       ]
     },
     {
       "id": "T04",
       "claim_id": "C01",
-      "title": "Machine-check first-order null constraints & corner symplectic form (Sec. 3, App. A-B)",
+      "title": "Machine-check first-order null constraints, Eq. (A.14) rim term & corner cancellation (Sec. 3, App. A-B)",
       "kind": "symbolic",
       "difficulty": "solid",
       "status": "open",
-      "gate": "Deterministic SymPy script + pytest suite in-repo (or Cadabra via pinned external Siphon repo) verifying Eqs. (3.34)-(3.42) & (3.66)",
-      "target": "Symbolically verify the pullback of θ = θ_M + dα (with θ_M = (1/16π G_N) B_{μν} ∧ δω^{μν}, Eq. 3.34) onto intersecting null cones in adapted tetrad variables (App. A.1-A.3) and confirm cancellation of internal corner boundary terms in Eq. (3.66) and App. B.2.",
+      "route": "in_repo",
+      "claimed_by": null,
+      "issue_url": null,
+      "reviewer": "Xavier Butler (maintainer; specialist peer review open)",
+      "gate": "Deterministic SymPy script + pytest suite in-repo (or Cadabra via pinned external Siphon repo) explicitly auditing Eq. (A.14)'s finite-cap domain/boundary data and testing propagation into Eq. (3.66)",
+      "target": "Start by independently auditing external repo S06's reported finite-cap two-form rim discrepancy in Eq. (A.14) (1/256 at cap fraction 1/2 in checks/03-3.py), tracking the exact integration domain and boundary data, then determine whether any discrepancy propagates into the pullback of θ = θ_M + dα (Eq. 3.34) and internal corner boundary cancellation in Eq. (3.66) and App. B.2 (note: a bulk identity alone does not settle the corner term).",
       "known_dead_ends": []
     },
     {
@@ -59,43 +75,61 @@
       "kind": "lean",
       "difficulty": "hard",
       "status": "open",
-      "gate": "Lean 4 module (-DwarningAsError=true, 0 sorry, std axioms) constructing a faithful rep or obstruction",
-      "target": "Formalize the Sec. 2 JT-gravity null-cone algebra (pp. 5-11) and verify whether the field-shift invariance Eq. (4.2d) and causal factorization Eq. (4.2e) with boundary phase cocycles admit an explicit faithful unitary representation, isolating what changes in 4D.",
+      "route": "route_b_mathlib_recommended",
+      "claimed_by": null,
+      "issue_url": null,
+      "reviewer": "Xavier Butler (maintainer; specialist peer review open)",
+      "gate": "In-repo dependency-free Lean 4 module OR pinned-Mathlib Route B external Lean 4 repo explicitly naming the toy algebra, boundary phases, and map to C02 assumptions (distinguishing nontrivial existence from faithfulness)",
+      "target": "Formalize the Sec. 2 JT-gravity null-cone algebra (pp. 5-11) and verify whether the field-shift invariance Eq. (4.2d) and causal factorization Eq. (4.2e) with boundary phase cocycles admit an explicit nontrivial (or stronger: faithful) unitary representation, explicitly recording the translation map to C02's 4D hypotheses and isolating what changes in 4D. For operator-algebra infrastructure beyond Lean core `Init`, use a pinned-Mathlib Route B repository linked via The Siphon.",
       "known_dead_ends": []
     },
     {
       "id": "T06",
       "claim_id": "C03",
-      "title": "Construct inequivalent pure extensions ω of incoming C*-subalgebra A_in (fn. 20)",
+      "title": "Construct inequivalent pure extensions ω of incoming C*-subalgebra A_in at fixed clock range (fn. 20)",
       "kind": "lean",
-      "difficulty": "solid",
+      "difficulty": "hard",
       "status": "open",
-      "gate": "Lean 4 module (-DwarningAsError=true, 0 sorry, std axioms) exhibiting inequivalent GNS reps or uniqueness conditions",
-      "target": "Address footnote 20 (p. 38): characterize explicit algebraic conditions under which two pure extensions ω₁, ω₂ of the fixed-area Gaussian state on the incoming C*-subalgebra A_in (generating M_A = B(K_A)) to an enlarged Weyl/source C*-algebra yield unitarily equivalent vs. inequivalent GNS representations over the same clock range.",
+      "route": "route_b_mathlib_recommended",
+      "claimed_by": null,
+      "issue_url": null,
+      "reviewer": "Xavier Butler (maintainer; specialist peer review open)",
+      "gate": "In-repo Lean 4 module OR pinned-Mathlib Route B external repo exhibiting inequivalent pure extensions of a concrete subalgebra (with translation obligations to the paper's algebra & fixed clock range explicitly documented)",
+      "target": "Address footnote 20 (p. 38): characterize explicit algebraic conditions under which two pure extensions ω₁, ω₂ of the fixed-area Gaussian state on the incoming C*-subalgebra A_in (generating M_A = B(K_A)) yield unitarily equivalent vs. inequivalent GNS representations over the same clock range. A toy C*-algebra model can show why purity alone does not fix unitary equivalence while keeping the paper's specific algebra and clock range as explicit Layer 2 obligations; pinned-Mathlib Route B is recommended for C*-algebraic machinery.",
       "known_dead_ends": []
     },
     {
       "id": "T07",
       "claim_id": "C09",
-      "title": "Independently reproduce Lorentzian opening-angle cancellation & Sen log term (Eqs. 5.67-5.69)",
+      "title": "Independently derive Lorentzian opening-angle determinant & Sen 106/45 log term (Eqs. 5.67-5.69)",
       "kind": "symbolic",
       "difficulty": "solid",
       "status": "open",
-      "gate": "Runnable SymPy/mpmath + pytest verification of Eqs. (5.67)-(5.69) and Sen's 106/45 coefficient",
-      "target": "Independently derive the Lorentzian replica opening-angle contribution to the graviton + ghost determinant on 4D Schwarzschild (Sec. 5.3, Eqs. 5.67-5.69 & App. D.3), tracking zero-mode subtractions and boundary conditions explicitly against q = 257/302 and Sen's Euclidean 106/45 coefficient.",
-      "known_dead_ends": []
+      "route": "in_repo",
+      "claimed_by": null,
+      "issue_url": null,
+      "reviewer": "Xavier Butler (maintainer; specialist peer review open)",
+      "gate": "Runnable SymPy/mpmath + pytest derivation computing the heat-kernel/determinant pieces from first principles (not merely asserting 257/90 - 1/2 = 106/45)",
+      "target": "Independently derive the Lorentzian replica opening-angle contribution to the 4D Schwarzschild graviton + ghost one-loop determinant (Sec. 5.3, Eqs. 5.67-5.69 & App. D.3), explicitly recording the ensemble held fixed (fixed mass with angular momenta summed, subtracting 1/2 from 257/90), ghost contribution, zero-mode subtractions, boundary conditions, and log-area vs. log-radius factors against q = 257/302 and Sen's 106/45 coefficient (arXiv:1205.0971v2 Eqs. 1.2-1.5).",
+      "known_dead_ends": [
+        "A unit test that only asserts rational arithmetic (e.g., 257/90 - 1/2 = 106/45 or 53/45) certifies an arithmetic identity, not a heat-kernel determinant derivation."
+      ]
     },
     {
       "id": "T08",
       "claim_id": "C11",
-      "title": "Formalize Appendix E equivalence between Lorentzian and Euclidean axioms (E.1-E.14)",
+      "title": "Formalize Appendix E abstract Lorentzian-Euclidean equivalence (Eqs. E.1-E.14)",
       "kind": "lean",
       "difficulty": "hard",
       "status": "open",
-      "gate": "Lean 4 module (-DwarningAsError=true, 0 sorry, std axioms) proving Conditions 1-5 => isometric V & integer weights",
-      "target": "Formalize the abstract operator-algebra reconstruction theorem in Appendix E.1-E.2 (pp. 76-79), cleanly separating the abstract theorem (valid if Conditions 1-5 hold) from its circular verification in Appendix E.3 (Eq. E.17).",
+      "route": "route_b_mathlib_recommended",
+      "claimed_by": null,
+      "issue_url": null,
+      "reviewer": "Xavier Butler (maintainer; specialist peer review open)",
+      "gate": "In-repo Lean 4 module OR pinned-Mathlib Route B external repo proving the energy-filtered reconstruction (Eqs. E.1-E.14) and explicitly tracking the finite cylinder-trace hypothesis needed to remove the filter",
+      "target": "Formalize the abstract operator-algebra reconstruction theorem in Appendix E.1-E.2 (pp. 76-79), separating Eqs. (E.1)-(E.14) cleanly from the gravitational realization in Eq. (E.17). Explicitly model the smooth energy-filtered sector in Condition 5, state the finite cylinder-trace assumption required to remove the filter in the unrestricted Euclidean correspondence, and record any imported Euclidean Type-I/integer-weight theorem (arXiv:2310.02189) as an explicit hypothesis unless proved in the deliverable. Pinned-Mathlib Route B is recommended for functional-analytic machinery.",
       "known_dead_ends": [
-        "Do not assume Eq. (5.39c) inside E.1-E.2; keep Condition 5 as an explicit hypothesis."
+        "Do not assume Eq. (5.39c) inside E.1-E.2; keep Condition 5 and the finite cylinder-trace premise as explicit hypotheses."
       ]
     }
   ]
