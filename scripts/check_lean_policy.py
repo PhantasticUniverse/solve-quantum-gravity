@@ -182,6 +182,7 @@ BANNED_CST_KIND_SUBSTRS = [
     "idbg",
     "interpolatedstr",
     "set_option",
+    "setoption",
     "command.eval",
     "guardcmd",
     "reducecmd",
@@ -778,20 +779,29 @@ run_cmd do
               let mk6 := mods[6]![0]!.getKind.toString
               if mk6 == "Lean.Parser.Command.partial" then
                 throw <| IO.userError s!"CST_DISALLOWED_MODIFIER {{path}} partial"
-          if decl.getNumArgs >= 2 && decl[1]!.getNumArgs >= 1 then
-            let declRawNm := decl[1]![0]!.getId.toString
-            if declRawNm == "ctorIdx._impl" || declRawNm.endsWith ".ctorIdx._impl" then
-              throw <| IO.userError s!"CST_BANNED_SYNTAX {{path}} reserved_ctorIdx_impl:{{declRawNm}}"
+          let declRawNm : String :=
+            if dk == "Lean.Parser.Command.instance" then
+              if decl.getNumArgs >= 4 && decl[3]!.getNumArgs >= 1 && decl[3]![0]!.getNumArgs >= 1 then
+                decl[3]![0]![0]!.getId.toString
+              else ""
+            else if decl.getNumArgs >= 2 && decl[1]!.getNumArgs >= 1 then
+              decl[1]![0]!.getId.toString
+            else
+              ""
+          let fullDeclNm : String :=
+            if declRawNm.isEmpty then ""
+            else if declRawNm.startsWith "_root_." then
+              (declRawNm.drop 7).toString
+            else
+              let pfx := activeNsPrefix scopeStack
+              if pfx.isEmpty then declRawNm else String.intercalate "." (pfx ++ [declRawNm])
+          if fullDeclNm == "ctorIdx._impl" || fullDeclNm.endsWith ".ctorIdx._impl" || declRawNm == "ctorIdx._impl" || declRawNm.endsWith ".ctorIdx._impl" then
+            throw <| IO.userError s!"CST_BANNED_SYNTAX {{path}} reserved_ctorIdx_impl:{{fullDeclNm}}"
+          if (dk == "Lean.Parser.Command.structure" || dk == "Lean.Parser.Command.inductive") && (fullDeclNm == "ctorIdx" || fullDeclNm.endsWith ".ctorIdx") then
+            throw <| IO.userError s!"CST_BANNED_SYNTAX {{path}} reserved_ctorIdx_type:{{fullDeclNm}}"
           if dk == "Lean.Parser.Command.theorem" && !(mods.getNumArgs >= 3 && hasAtom "private" mods[2]!) then
-            if decl.getNumArgs >= 2 && decl[1]!.getNumArgs >= 1 then
-              let rawNm := decl[1]![0]!.getId.toString
-              let fullNm :=
-                if rawNm.startsWith "_root_." then
-                  (rawNm.drop 7).toString
-                else
-                  let pfx := activeNsPrefix scopeStack
-                  if pfx.isEmpty then rawNm else String.intercalate "." (pfx ++ [rawNm])
-              IO.println s!"AUTHORED_THM {{path}} {{fullNm}}"
+            if !fullDeclNm.isEmpty then
+              IO.println s!"AUTHORED_THM {{path}} {{fullDeclNm}}"
         walkCheck path cmd
         totalCmds := totalCmds + 1
         s := s'

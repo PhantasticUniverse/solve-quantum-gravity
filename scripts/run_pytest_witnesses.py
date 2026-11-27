@@ -186,21 +186,62 @@ class StrictWitnessRecorder:
                 self.failed.append(report.nodeid)
 
 
-_REPO_SOURCE_SUBTREES = ("audits", "scripts", "campaigns", "site", "site_src", "protocol")
+_REPO_SOURCE_SUBTREES = ("audits", "scripts", "campaigns", "site", "site_src", "protocol", ".github", ".git")
+_FORBIDDEN_TRACKED_SEGMENTS = {".venv", "pyvenv.cfg", "sitecustomize.py", "usercustomize.py"}
+
+
+def _forbidden_tracked_venv_files(repo_resolved: Path) -> list[str]:
+    """Return any git-tracked .venv, pyvenv.cfg, *.pth, or sitecustomize/usercustomize path at any depth/casing."""
+    bad: list[str] = []
+    for tracked in _git_tracked_files(repo_resolved):
+        parts = [seg.lower() for seg in tracked.split("/") if seg]
+        if not parts:
+            continue
+        if any(seg in _FORBIDDEN_TRACKED_SEGMENTS for seg in parts) or parts[-1].endswith(".pth"):
+            bad.append(tracked)
+    return bad
+
+
+def _is_same_or_under_icase(path: Path, root: Path) -> bool:
+    """Case-insensitive path containment with exact segment boundary (handles macOS APFS & Linux)."""
+    p_lc = path.as_posix().rstrip("/").lower()
+    r_lc = root.as_posix().rstrip("/").lower()
+    return p_lc == r_lc or p_lc.startswith(r_lc + "/")
+
+
+def _rel_icase(path: Path, root: Path) -> str | None:
+    p_lc = path.as_posix().rstrip("/").lower()
+    r_lc = root.as_posix().rstrip("/").lower()
+    if p_lc == r_lc:
+        return ""
+    if p_lc.startswith(r_lc + "/"):
+        return p_lc[len(r_lc) + 1 :]
+    return None
 
 
 def _git_tracked_files(repo_resolved: Path, *pathspecs: str) -> list[str]:
     """Return any git-tracked paths matching pathspecs when repo_resolved is a git checkout."""
     if not (repo_resolved / ".git").exists():
         return []
-    proc = subprocess.run(
-        ["git", "-C", str(repo_resolved), "ls-files", "--", *pathspecs],
-        capture_output=True,
-        text=True,
-    )
+    cmd = ["git", "-C", str(repo_resolved), "ls-files"]
+    if pathspecs:
+        cmd.extend(["--", *pathspecs])
+    proc = subprocess.run(cmd, capture_output=True, text=True)
     if proc.returncode != 0:
         raise RuntimeError(f"git ls-files check failed: {proc.stderr.strip()}")
     return [line.strip() for line in proc.stdout.splitlines() if line.strip()]
+
+
+def _has_tracked_prefix_icase(repo_resolved: Path, rel_prefix_lc: str) -> bool:
+    """Return True if any git-tracked path equals or lives under rel_prefix_lc (case-insensitively)."""
+    norm = rel_prefix_lc.strip("/").lower()
+    if not norm:
+        return True
+    for tracked in _git_tracked_files(repo_resolved):
+        t_lc = tracked.lower()
+        if t_lc == norm or t_lc.startswith(norm + "/"):
+            return True
+    return False
 
 
 def _trusted_interpreter_dirs(repo_resolved: Path) -> list[Path]:
@@ -208,28 +249,26 @@ def _trusted_interpreter_dirs(repo_resolved: Path) -> list[Path]:
     Return the active Python interpreter's own stdlib / site-packages directories so a
     genuine untracked repo-local virtual environment (such as `.venv` created locally by
     README / join.txt) works cleanly while strictly excluding:
-      - any in-repo virtual environment in CI (`CI=true` / `GITHUB_ACTIONS=true`),
-      - any git-tracked or symlinked `pyvenv.cfg` / venv directory inside the repository,
-      - the repository root and all source/audit subtrees (`audits/`, `scripts/`, etc.).
+      - any in-repo virtual environment in CI (`CI=true`/`CI=1`/`GITHUB_ACTIONS=true`),
+      - any git-tracked (case-insensitively) or symlinked `pyvenv.cfg` / venv directory inside the repo,
+      - the repository root and all source/audit/config subtrees (case-insensitively).
     """
     forbidden_subtrees = [(repo_resolved / sub).resolve() for sub in _REPO_SOURCE_SUBTREES]
-    prefix_raw = Path(sys.prefix)
-    prefix_resolved = prefix_raw.resolve()
+    prefix_resolved = Path(sys.prefix).resolve()
     pyvenv_cfg = prefix_resolved / "pyvenv.cfg"
-    in_ci = os.environ.get("CI") == "true" or os.environ.get("GITHUB_ACTIONS") == "true"
+    in_ci = os.environ.get("CI") in {"true", "1"} or os.environ.get("GITHUB_ACTIONS") == "true"
 
     in_repo_venv = False
+    rel_prefix_lc = _rel_icase(prefix_resolved, repo_resolved)
     if (
         not in_ci
-        and prefix_resolved != repo_resolved
-        and prefix_resolved.is_relative_to(repo_resolved)
-        and not any(prefix_resolved.is_relative_to(f) for f in forbidden_subtrees)
+        and rel_prefix_lc
+        and not any(_is_same_or_under_icase(prefix_resolved, f) for f in forbidden_subtrees)
         and pyvenv_cfg.is_file()
         and not pyvenv_cfg.is_symlink()
+        and not _has_tracked_prefix_icase(repo_resolved, rel_prefix_lc)
     ):
-        rel_prefix = prefix_resolved.relative_to(repo_resolved).as_posix()
-        if not _git_tracked_files(repo_resolved, rel_prefix):
-            in_repo_venv = True
+        in_repo_venv = True
 
     candidates: list[str] = []
     sc_paths = sysconfig.get_paths()
@@ -255,10 +294,10 @@ def _trusted_interpreter_dirs(repo_resolved: Path) -> list[Path]:
             continue
         if p in seen or not p.is_dir():
             continue
-        if p == repo_resolved or any(p.is_relative_to(f) for f in forbidden_subtrees):
+        if _rel_icase(p, repo_resolved) == "" or any(_is_same_or_under_icase(p, f) for f in forbidden_subtrees):
             continue
-        if p.is_relative_to(repo_resolved):
-            if not (in_repo_venv and p != prefix_resolved and p.is_relative_to(prefix_resolved)):
+        if _is_same_or_under_icase(p, repo_resolved):
+            if not (in_repo_venv and _rel_icase(p, prefix_resolved)):
                 continue
         seen.add(p)
         trusted.append(p)
@@ -266,13 +305,13 @@ def _trusted_interpreter_dirs(repo_resolved: Path) -> list[Path]:
 
 
 def _path_in_any_root(path: Path, roots: list[Path]) -> bool:
-    return any(path.is_relative_to(root) for root in roots)
+    return any(_is_same_or_under_icase(path, root) for root in roots)
 
 
 def _run_suite_worker(repo_root: Path, suite_dir: Path, report_path: Path, test_files: list[Path]) -> int:
     # Remove any repo-local source/audit directories from sys.path BEFORE importing pytest so a
     # suite-local pytest.py / pluggy.py / sitecustomize.py can NEVER shadow the real test framework,
-    # while preserving the active interpreter's own site-packages (including an in-repo `.venv`).
+    # while preserving the active interpreter's own site-packages (including an untracked in-repo `.venv`).
     repo_resolved = repo_root.resolve()
     trusted_dirs = _trusted_interpreter_dirs(repo_resolved)
     forbidden_subtrees = [(repo_resolved / sub).resolve() for sub in _REPO_SOURCE_SUBTREES]
@@ -285,7 +324,7 @@ def _run_suite_worker(repo_root: Path, suite_dir: Path, report_path: Path, test_
             ep = Path(entry).resolve()
         except OSError:
             continue
-        if ep.is_relative_to(repo_resolved) and not _path_in_any_root(ep, trusted_dirs):
+        if _is_same_or_under_icase(ep, repo_resolved) and not _path_in_any_root(ep, trusted_dirs):
             continue
         filtered_path.append(entry)
     sys.path[:] = filtered_path
@@ -300,9 +339,9 @@ def _run_suite_worker(repo_root: Path, suite_dir: Path, report_path: Path, test_
         if not mf:
             raise RuntimeError(f"Installed test framework module {mod.__name__} missing __file__")
         mp = Path(mf).resolve()
-        if any(mp.is_relative_to(f) for f in forbidden_subtrees):
+        if any(_is_same_or_under_icase(mp, f) for f in forbidden_subtrees):
             raise RuntimeError(f"Refusing to execute shadowed {mod.__name__} inside repo source tree: {mp}")
-        if mp.is_relative_to(repo_resolved) and not _path_in_any_root(mp, trusted_dirs):
+        if _is_same_or_under_icase(mp, repo_resolved) and not _path_in_any_root(mp, trusted_dirs):
             raise RuntimeError(f"Refusing to execute shadowed {mod.__name__} inside repository: {mp}")
         allowed_roots.append(mp.parent)
 
@@ -387,9 +426,9 @@ def discover_python_suites(repo_root: Path) -> tuple[list[tuple[Path, list[Path]
     audits_dir = repo_root / "audits"
     suites: list[tuple[Path, list[Path]]] = []
     errors: list[str] = []
-    tracked_venv = _git_tracked_files(repo_root.resolve(), ".venv", "pyvenv.cfg", "*/pyvenv.cfg")
+    tracked_venv = _forbidden_tracked_venv_files(repo_root.resolve())
     if tracked_venv:
-        errors.append(f"Forbidden git-tracked virtual environment / pyvenv.cfg files: {tracked_venv}")
+        errors.append(f"Forbidden git-tracked virtual environment / pyvenv.cfg / .pth / sitecustomize files: {tracked_venv}")
     if audits_dir.is_symlink():
         return [], errors + ["Forbidden symlink at audits/"]
     if not audits_dir.is_dir():
