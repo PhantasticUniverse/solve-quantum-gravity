@@ -316,14 +316,16 @@ def render_ecosystem_flow_svg(
         pin = _short_siphon_ref(s, n_suites)
         n_touched = len(s.get("claims_touched", []))
         claim_word = "claim" if n_touched == 1 else "claims"
+        short_trunc = _truncate(short, 21)
+        vis_siphon = f"{sid} {short_trunc} {pin}"
         siphon_nodes.append(
             f'<g class="flow-node flow-node-siphon" role="button" tabindex="0" '
             f'data-flow-kind="siphon" data-flow-id="{esc(sid)}" '
-            f'aria-label="Inspect repository {esc(sid)}: {esc(s["name"])} ({n_touched} {claim_word} linked)">'
+            f'aria-label="{esc(vis_siphon)} — Inspect repository {esc(s["name"])} ({n_touched} {claim_word} linked)">'
             f'<rect class="flow-box" x="{x}" y="{y}" width="{s_w}" height="{s_h}" rx="7" stroke="{col}" stroke-opacity="0.62" />'
             f'<circle cx="{x + 13}" cy="{y + s_h / 2:.1f}" r="3.4" fill="{col}" />'
-            f'<text class="flow-id" x="{x + 23}" y="{y + 19.5:.1f}" fill="{col}">{esc(sid)}</text>'
-            f'<text class="flow-label" x="{x + 51}" y="{y + 19.5:.1f}">{esc(_truncate(short, 21))}</text>'
+            f'<text class="flow-id" x="{x + 23}" y="{y + 19.5:.1f}" fill="{col}">{esc(sid)}</text> '
+            f'<text class="flow-label" x="{x + 51}" y="{y + 19.5:.1f}">{esc(short_trunc)}</text> '
             f'<text class="flow-meta" x="{x + s_w - 9}" y="{y + 19.5:.1f}" text-anchor="end">{esc(pin)}</text>'
             f"</g>"
         )
@@ -340,15 +342,18 @@ def render_ecosystem_flow_svg(
             for ch, k in (("L", "lean_checked"), ("S", "symbolic_checked"), ("N", "numerical_tested"))
         )
         short_one = " ".join(ln.strip() for ln in c["short_label"].splitlines() if ln.strip())
+        short_trunc = _truncate(short_one, 32)
+        c_meta = f"{ev_tag} · {len(c.get('siphon_refs', []))} src"
+        vis_claim = f"{cid} {c_meta} {short_trunc}"
         claim_nodes.append(
             f'<g class="flow-node flow-node-claim" role="button" tabindex="0" '
             f'data-flow-kind="claim" data-flow-id="{esc(cid)}" '
-            f'aria-label="Inspect claim {esc(cid)}: {esc(c["title"])}">'
+            f'aria-label="{esc(vis_claim)} — Inspect claim {esc(c["title"])}">'
             f'<rect class="flow-box flow-box-claim" x="{x}" y="{y}" width="{c_w}" height="{c_h}" rx="8" stroke="{col}" />'
             f'<rect x="{x + 1}" y="{y + 6}" width="3.5" height="{c_h - 12}" rx="2" fill="{col}" />'
-            f'<text class="flow-id" x="{x + 12}" y="{y + 16}" fill="{col}">{esc(cid)}</text>'
-            f'<text class="flow-meta" x="{x + c_w - 10}" y="{y + 16}" text-anchor="end">{esc(ev_tag)} · {len(c.get("siphon_refs", []))} src</text>'
-            f'<text class="flow-label" x="{x + 12}" y="{y + 30}">{esc(_truncate(short_one, 32))}</text>'
+            f'<text class="flow-id" x="{x + 12}" y="{y + 16}" fill="{col}">{esc(cid)}</text> '
+            f'<text class="flow-meta" x="{x + c_w - 10}" y="{y + 16}" text-anchor="end">{esc(c_meta)}</text> '
+            f'<text class="flow-label" x="{x + 12}" y="{y + 30}">{esc(short_trunc)}</text>'
             f"</g>"
         )
 
@@ -359,14 +364,17 @@ def render_ecosystem_flow_svg(
         x, y = t_pos[tid]
         col = "#74b4f0" if t["status"] == "claimed" else "#e6b355"
         k_short = {"lean": "Lean 4", "symbolic": "SymPy", "numerical": "Num", "analytical_or_numerical": "Analyt/Num"}.get(t["kind"], t["kind"])
+        t_meta = f"{t['claim_id']} · {k_short}"
+        t_trunc = _truncate(t["title"], 35)
+        vis_task = f"{tid} {t_meta} {t_trunc}"
         task_nodes.append(
             f'<g class="flow-node flow-node-task" role="button" tabindex="0" '
             f'data-flow-kind="task" data-flow-id="{esc(tid)}" '
-            f'aria-label="Jump to open task {esc(tid)} targeting {esc(t["claim_id"])}: {esc(t["title"])}">'
+            f'aria-label="{esc(vis_task)} — Jump to open task: {esc(t["title"])}">'
             f'<rect class="flow-box" x="{x}" y="{y}" width="{r_w}" height="{t_h}" rx="7" stroke="{col}" stroke-opacity="0.65" />'
-            f'<text class="flow-id" x="{x + 10}" y="{y + 14.5:.1f}" fill="{col}">{esc(tid)}</text>'
-            f'<text class="flow-meta" x="{x + r_w - 9}" y="{y + 14.5:.1f}" text-anchor="end">{esc(t["claim_id"])} · {esc(k_short)}</text>'
-            f'<text class="flow-label" x="{x + 10}" y="{y + 27.5:.1f}">{esc(_truncate(t["title"], 35))}</text>'
+            f'<text class="flow-id" x="{x + 10}" y="{y + 14.5:.1f}" fill="{col}">{esc(tid)}</text> '
+            f'<text class="flow-meta" x="{x + r_w - 9}" y="{y + 14.5:.1f}" text-anchor="end">{esc(t_meta)}</text> '
+            f'<text class="flow-label" x="{x + 10}" y="{y + 27.5:.1f}">{esc(t_trunc)}</text>'
             f"</g>"
         )
 
@@ -375,13 +383,15 @@ def render_ecosystem_flow_svg(
         gid = g["id"]
         x, y = g_pos[gid]
         col = "#f27c72"
+        g_trunc = _truncate(g["title"], 28)
+        vis_grave = f"{gid} {g_trunc} {g['claim_id']}"
         grave_nodes.append(
             f'<g class="flow-node flow-node-grave" role="button" tabindex="0" '
             f'data-flow-kind="grave" data-flow-id="{esc(gid)}" '
-            f'aria-label="Inspect recorded obstruction {esc(gid)} on {esc(g["claim_id"])}: {esc(g["title"])}">'
+            f'aria-label="{esc(vis_grave)} — Inspect recorded obstruction: {esc(g["title"])}">'
             f'<rect class="flow-box flow-box-grave" x="{x}" y="{y}" width="{r_w}" height="{g_h}" rx="6" stroke="{col}" stroke-opacity="0.62" />'
-            f'<text class="flow-id" x="{x + 10}" y="{y + 18}" fill="{col}">{esc(gid)}</text>'
-            f'<text class="flow-label" x="{x + 41}" y="{y + 18}">{esc(_truncate(g["title"], 28))}</text>'
+            f'<text class="flow-id" x="{x + 10}" y="{y + 18}" fill="{col}">{esc(gid)}</text> '
+            f'<text class="flow-label" x="{x + 41}" y="{y + 18}">{esc(g_trunc)}</text> '
             f'<text class="flow-meta" x="{x + r_w - 9}" y="{y + 18}" text-anchor="end">{esc(g["claim_id"])}</text>'
             f"</g>"
         )
@@ -456,16 +466,17 @@ def render_dag_svg(claims: list[dict]) -> tuple[str, int]:
         )
         siph_count = len(c.get("siphon_refs", []))
         meta = f"{ev_tag} · {siph_count} src"
-        tspans = "".join(
+        tspans = " ".join(
             f'<tspan x="{x + 9}" dy="{14 if idx == 0 else 13}">{esc(line)}</tspan>'
             for idx, line in enumerate(lines)
         )
+        vis_dag = f"{cid} {meta} {' '.join(lines)}"
         nodes_svg.append(
             f'<g class="dag-node" role="button" tabindex="0" data-claim-id="{esc(cid)}" '
-            f'aria-label="Inspect claim {esc(cid)}: {esc(c["title"])}">'
+            f'aria-label="{esc(vis_dag)} — Inspect claim {esc(c["title"])}">'
             f'<rect class="dag-node-box" x="{x}" y="{y}" width="{NODE_W}" height="{NODE_H}" stroke="{col}" />'
-            f'<text class="dag-node-id" x="{x + 9}" y="{y + 17}" fill="{col}">{esc(cid)}</text>'
-            f'<text class="dag-node-meta" x="{x + NODE_W - 9}" y="{y + 17}" text-anchor="end">{esc(meta)}</text>'
+            f'<text class="dag-node-id" x="{x + 9}" y="{y + 17}" fill="{col}">{esc(cid)}</text> '
+            f'<text class="dag-node-meta" x="{x + NODE_W - 9}" y="{y + 17}" text-anchor="end">{esc(meta)}</text> '
             f'<text class="dag-node-title" x="{x + 9}" y="{y + 23}">{tspans}</text>'
             f"</g>"
         )
@@ -693,7 +704,7 @@ def render_graveyard_items(entries: list[dict], repo_url: str, release_tag: str)
         gdate = g.get("date", "")
         date_html = f" &middot; {esc(gdate)}" if gdate else ""
         items.append(
-            f'<details id="grave-{esc(g["id"])}" tabindex="-1"{open_attr}>'
+            f'<details id="grave-{esc(g["id"])}"{open_attr}>'
             f"<summary><span><code>{esc(g['id'])}</code> &middot; <code>{esc(g['claim_id'])}</code>{date_html} &mdash; {esc(g['title'])}</span></summary>"
             f'<div class="grave-body">'
             f'<div class="grave-verdict">{esc(g["verdict"])}</div>'
@@ -773,7 +784,7 @@ def build() -> None:
     graveyard_data = json.loads(graves_src.read_text(encoding="utf-8"))
     join_txt = join_src.read_text(encoding="utf-8")
 
-    version = str(claims_data.get("version", "0.5.13"))
+    version = str(claims_data.get("version", "0.5.14"))
     release_tag = f"v{version}"
     siphon_cutoff = str(claims_data.get("siphon_cutoff_utc", claims_data.get("updated_utc", "2026-11-27")))
     repo_url = safe_https(claims_data["repo_url"])

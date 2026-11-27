@@ -150,7 +150,7 @@
   if (!dataEl) return;
   const DATA = JSON.parse(dataEl.textContent || "{}");
   const REPO_URL = String(DATA.repo_url || "");
-  const RELEASE_TAG = `v${String(DATA.version || "0.5.13")}`;
+  const RELEASE_TAG = `v${String(DATA.version || "0.5.14")}`;
   const REVIEW_ISSUE_URL = REPO_URL
     ? `${REPO_URL}/issues/new?template=03-correction-or-scope-review.yml`
     : "#";
@@ -561,11 +561,15 @@
     });
   }
 
-  const flashElement = (el) => {
+  const flashElement = (el, focusTarget = el) => {
     if (!el) return;
-    if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
+    const target = focusTarget || el;
+    // Never place tabindex="-1" on a <details> shadow host (excludes <summary> and links from Tab order in Chromium)
+    if (target.tagName !== "DETAILS" && !target.hasAttribute("tabindex") && target.tabIndex < 0) {
+      target.setAttribute("tabindex", "-1");
+    }
     el.scrollIntoView({ behavior: reducedMotionMq.matches ? "auto" : "smooth", block: "center" });
-    el.focus({ preventScroll: true });
+    if (target.tagName !== "DETAILS") target.focus({ preventScroll: true });
     el.classList.remove("is-target-flash");
     void el.offsetWidth;
     el.classList.add("is-target-flash");
@@ -592,7 +596,8 @@
     const el = document.getElementById(`grave-${gid}`);
     if (!el) return;
     if (el.tagName === "DETAILS") el.open = true;
-    flashElement(el);
+    const summary = el.querySelector(":scope > summary");
+    flashElement(el, summary || el);
   };
 
   const activateFlowNode = (kind, id) => {
