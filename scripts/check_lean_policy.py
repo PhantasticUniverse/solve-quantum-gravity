@@ -926,9 +926,11 @@ def check_audits_tree_hygiene(repo_root: Path, audits_dir: Path) -> str | None:
                 return f"Stray top-level Lean file forbidden (must live inside a package dir): {full_f.relative_to(repo_root)}"
 
     if (repo_root / ".git").exists():
+        clean_git_env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
         tracked = subprocess.run(
             ["git", "ls-files", "-z", "--", "audits/"],
             cwd=repo_root,
+            env=clean_git_env,
             capture_output=True,
         )
         if tracked.returncode != 0:
@@ -1234,12 +1236,13 @@ def check_package(pkg_dir: Path, repo_root: Path) -> tuple[int, dict[str, set[st
                 print(f"  ERROR: Banned construct `{label}` in {lf.name}:{line_no}", file=sys.stderr)
                 return 1, {}
 
-    # Strip ALL LEAN_*, LAKE_*, and ELAN_TOOLCHAIN env vars and explicitly disable Lake 5.0's
-    # out-of-tree artifact cache and ~/.lake/config.toml so cached .olean files can NEVER bypass typechecking.
+    # Strip ALL ELAN_*, LEAN_*, and LAKE_* env vars (including ELAN_HOME / ELAN_TOOLCHAIN) and
+    # explicitly disable Lake 5.0's out-of-tree artifact cache and ~/.lake/config.toml so
+    # attacker-redirected toolchains or cached .olean files can NEVER bypass typechecking.
     clean_env = {
         k: v
         for k, v in os.environ.items()
-        if k != "ELAN_TOOLCHAIN" and not k.startswith("LEAN_") and not k.startswith("LAKE_")
+        if not k.startswith("ELAN_") and not k.startswith("LEAN_") and not k.startswith("LAKE_")
     }
     clean_env["LAKE_CONFIG"] = os.devnull
     clean_env["LAKE_ARTIFACT_CACHE"] = "false"

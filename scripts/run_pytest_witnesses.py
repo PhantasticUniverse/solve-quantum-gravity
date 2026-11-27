@@ -238,7 +238,8 @@ def _git_tracked_files(repo_resolved: Path, *pathspecs: str) -> list[str]:
     cmd = ["git", "-C", str(repo_resolved), "ls-files", "-z"]
     if pathspecs:
         cmd.extend(["--", *pathspecs])
-    proc = subprocess.run(cmd, capture_output=True)
+    clean_git_env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    proc = subprocess.run(cmd, env=clean_git_env, capture_output=True)
     if proc.returncode != 0:
         err = proc.stderr.decode("utf-8", errors="replace").strip()
         raise RuntimeError(f"git ls-files -z check failed: {err}")
@@ -396,6 +397,10 @@ def _check_venv_lib_tree(venv_root: Path) -> None:
                         raise RuntimeError(
                             f"Refusing in-repo virtual environment with symlinked lib64 site-packages component: {grand}"
                         )
+
+    inc_dir = venv_root / "include"
+    if inc_dir.is_symlink():
+        raise RuntimeError(f"Refusing in-repo virtual environment with symlinked include/: {inc_dir}")
 
     local_dir = venv_root / "local"
     if local_dir.is_symlink():
@@ -615,11 +620,44 @@ def _validate_interpreter_executable(repo_resolved: Path, allowed_venv_root: Pat
     _verify_real_process_executable(final_exe, Path(sys.prefix).resolve())
 
 
+_WORKER_FORBIDDEN_ENV = (
+    "PYTHONPATH",
+    "PYTHONSTARTUP",
+    "PYTHONUSERBASE",
+    "PYTHONHOME",
+    "PYTHONPLATLIBDIR",
+    "PYTHONINSPECT",
+    "PYTHONPYCACHEPREFIX",
+    "PYTHONOPTIMIZE",
+    "PYTHONBREAKPOINT",
+    "PYTHON_FROZEN_MODULES",
+    "PYTHONPROFILEIMPORTTIME",
+    "PYTHONEXECUTABLE",
+    "__PYVENV_LAUNCHER__",
+    "PYTEST_ADDOPTS",
+    "PYTEST_PLUGINS",
+)
+
+
+def _venv_includes_system_site_packages(prefix_resolved: Path) -> bool:
+    pyvenv_cfg = prefix_resolved / "pyvenv.cfg"
+    if not pyvenv_cfg.is_file() or pyvenv_cfg.is_symlink():
+        return False
+    try:
+        for line in pyvenv_cfg.read_text(encoding="utf-8", errors="replace").splitlines():
+            key, sep, val = line.partition("=")
+            if sep and key.strip().lower() == "include-system-site-packages":
+                return val.strip().lower() == "true"
+    except OSError:
+        return False
+    return False
+
+
 def _trusted_interpreter_dirs(repo_resolved: Path, allowed_venv_root: Path | None = None) -> list[Path]:
     """
-    Return the active Python interpreter's own stdlib / site-packages directories so a
-    genuine untracked repo-local virtual environment (such as `.venv` created locally by
-    README / join.txt) works cleanly while strictly excluding:
+    Return the active Python interpreter's own stdlib / site-packages directories (excluding
+    `PYTHONUSERBASE` / user site-packages) so a genuine untracked repo-local virtual environment
+    (such as `.venv` created locally by README / join.txt) works cleanly while strictly excluding:
       - any in-repo virtual environment in CI (`CI=true`/`CI=1`/`GITHUB_ACTIONS=true`),
       - any git-tracked (case-insensitively) or symlinked `pyvenv.cfg` / venv directory inside the repo,
       - the repository root and all source/audit/config subtrees (case-insensitively).
@@ -638,10 +676,10 @@ def _trusted_interpreter_dirs(repo_resolved: Path, allowed_venv_root: Path | Non
             candidates.append(val)
     if hasattr(site, "getsitepackages"):
         candidates.extend(site.getsitepackages())
-    if hasattr(site, "getusersitepackages"):
-        usp = site.getusersitepackages()
-        if isinstance(usp, str):
-            candidates.append(usp)
+        if _venv_includes_system_site_packages(prefix_resolved):
+            base_prefixes = [p for p in (getattr(sys, "base_prefix", ""), getattr(sys, "base_exec_prefix", "")) if p]
+            if base_prefixes:
+                candidates.extend(site.getsitepackages(base_prefixes))
 
     trusted: list[Path] = []
     seen: set[Path] = set()
@@ -679,13 +717,14 @@ def _validate_sys_path_no_repo_symlinks(repo_resolved: Path, allowed_venv_root: 
             raise RuntimeError(f"Refusing sys.path entry containing an in-repo symlink component: {entry}")
 
 
-def _validate_runtime_environment(repo_resolved: Path) -> tuple[Path | None, list[Path]]:
+def _validate_runtime_environment(repo_resolved: Path, *, strict_worker: bool = False) -> tuple[Path | None, list[Path]]:
     """Fail-closed startup checks shared by both main() and isolated --suite-worker subprocesses."""
     if sys.flags.optimize != 0:
         raise RuntimeError("Refusing to execute Layer 1 pytest witness gate under Python optimize mode (-O / PYTHONOPTIMIZE)")
     if sys.pycache_prefix is not None:
         raise RuntimeError(f"Refusing to execute Layer 1 pytest witness gate with PYTHONPYCACHEPREFIX set: {sys.pycache_prefix!r}")
-    for env_var in ("PYTHONEXECUTABLE", "__PYVENV_LAUNCHER__"):
+    forbidden_vars = _WORKER_FORBIDDEN_ENV if strict_worker else ("PYTHONEXECUTABLE", "__PYVENV_LAUNCHER__")
+    for env_var in forbidden_vars:
         if os.environ.get(env_var):
             raise RuntimeError(f"Refusing to execute Layer 1 pytest witness gate with {env_var} set: {os.environ.get(env_var)!r}")
     allowed_venv_root = _resolve_and_validate_in_repo_venv(repo_resolved)
@@ -696,11 +735,15 @@ def _validate_runtime_environment(repo_resolved: Path) -> tuple[Path | None, lis
 
 
 def _run_suite_worker(repo_root: Path, suite_dir: Path, report_path: Path, test_files: list[Path]) -> int:
-    # Remove any repo-local source/audit directories from sys.path BEFORE importing pytest so a
-    # suite-local pytest.py / pluggy.py / sitecustomize.py can NEVER shadow the real test framework,
-    # while preserving the active interpreter's own site-packages (including an untracked in-repo `.venv`).
+    # Enforce strict environment & sys.path isolation BEFORE importing pytest even when
+    # `--suite-worker` is invoked directly, so neither repo files nor PYTHONPATH /
+    # PYTHONUSERBASE / third-party plugin autoloading can shadow or hijack the test framework.
     repo_resolved = repo_root.resolve()
-    _, trusted_dirs = _validate_runtime_environment(repo_resolved)
+    _, trusted_dirs = _validate_runtime_environment(repo_resolved, strict_worker=True)
+    for bad_env in _WORKER_FORBIDDEN_ENV:
+        os.environ.pop(bad_env, None)
+    os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
+    os.environ["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
     forbidden_subtrees = [(repo_resolved / sub).resolve() for sub in _REPO_SOURCE_SUBTREES]
 
     filtered_path: list[str] = []
@@ -711,7 +754,7 @@ def _run_suite_worker(repo_root: Path, suite_dir: Path, report_path: Path, test_
             ep = Path(entry).resolve()
         except OSError:
             continue
-        if _is_same_or_under_icase(ep, repo_resolved) and not _path_in_any_root(ep, trusted_dirs):
+        if not _path_in_any_root(ep, trusted_dirs):
             continue
         filtered_path.append(entry)
     sys.path[:] = filtered_path
@@ -728,8 +771,8 @@ def _run_suite_worker(repo_root: Path, suite_dir: Path, report_path: Path, test_
         mp = Path(mf).resolve()
         if any(_is_same_or_under_icase(mp, f) for f in forbidden_subtrees):
             raise RuntimeError(f"Refusing to execute shadowed {mod.__name__} inside repo source tree: {mp}")
-        if _is_same_or_under_icase(mp, repo_resolved) and not _path_in_any_root(mp, trusted_dirs):
-            raise RuntimeError(f"Refusing to execute shadowed {mod.__name__} inside repository: {mp}")
+        if not _path_in_any_root(mp, trusted_dirs):
+            raise RuntimeError(f"Refusing to execute {mod.__name__} outside trusted interpreter directories: {mp}")
         allowed_roots.append(mp.parent)
 
     # Append suite_dir AFTER stdlib & site-packages so suite helpers import cleanly without shadowing frameworks
@@ -786,6 +829,20 @@ def _run_suite_worker(repo_root: Path, suite_dir: Path, report_path: Path, test_
             "session_shouldstop": recorder.session_shouldstop,
         }
         report_path.write_text(json.dumps(payload), encoding="utf-8", newline="\n")
+    if (
+        recorder.forbidden_plugins
+        or recorder.skipped_plugins
+        or recorder.collect_skipped
+        or recorder.collect_failed
+        or recorder.deselected
+        or recorder.skipped
+        or recorder.xfailed
+        or recorder.failed
+        or recorder.session_finished is not True
+        or recorder.session_exitstatus != 0
+        or recorder.session_shouldstop
+    ):
+        return rc or 1
     return rc
 
 
@@ -960,7 +1017,11 @@ def main(argv: list[str] | None = None) -> int:
         suite_dir = Path(args[2]).resolve()
         report_path = Path(args[3]).resolve()
         test_files = [Path(p).resolve() for p in args[4:]]
-        return _run_suite_worker(repo_root, suite_dir, report_path, test_files)
+        try:
+            return _run_suite_worker(repo_root, suite_dir, report_path, test_files)
+        except RuntimeError as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 1
 
     repo_root = Path(__file__).resolve().parent.parent
     try:
@@ -984,25 +1045,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Running strict isolated pytest in {suite_dir.name} ({len(test_files)} test file(s))...")
             report_path = Path(tmpdir) / f"suite-{idx}-{suite_dir.name}.json"
             env = dict(os.environ)
-            for bad_env in (
-                "PYTHONPATH",
-                "PYTHONSTARTUP",
-                "PYTHONUSERBASE",
-                "PYTHONHOME",
-                "PYTHONPLATLIBDIR",
-                "PYTHONINSPECT",
-                "PYTHONPYCACHEPREFIX",
-                "PYTHONOPTIMIZE",
-                "PYTHONBREAKPOINT",
-                "PYTHON_FROZEN_MODULES",
-                "PYTHONPROFILEIMPORTTIME",
-                "PYTHONEXECUTABLE",
-                "__PYVENV_LAUNCHER__",
-                "PYTEST_ADDOPTS",
-                "PYTEST_PLUGINS",
-            ):
+            for bad_env in _WORKER_FORBIDDEN_ENV:
                 env.pop(bad_env, None)
             env["PYTHONDONTWRITEBYTECODE"] = "1"
+            env["PYTHONNOUSERSITE"] = "1"
             env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
 
             proc = subprocess.run(

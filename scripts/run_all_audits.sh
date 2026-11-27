@@ -5,8 +5,8 @@ unset CDPATH || true
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ROOT_REAL="$(cd "$ROOT_DIR" && pwd -P)"
 export PYTHONDONTWRITEBYTECODE=1
-unset PYTHONPATH PYTHONSTARTUP PYTHONUSERBASE PYTHONHOME PYTHONPLATLIBDIR PYTHONINSPECT PYTHONSAFEPATH PYTHONPYCACHEPREFIX PYTHONOPTIMIZE PYTHONBREAKPOINT PYTHON_FROZEN_MODULES PYTHONPROFILEIMPORTTIME PYTHONEXECUTABLE __PYVENV_LAUNCHER__ PYTEST_ADDOPTS PYTEST_PLUGINS ELAN_TOOLCHAIN || true
-for _env_var in $(compgen -v LAKE_ || true) $(compgen -v LEAN_ || true); do
+unset PYTHONPATH PYTHONSTARTUP PYTHONUSERBASE PYTHONHOME PYTHONPLATLIBDIR PYTHONINSPECT PYTHONSAFEPATH PYTHONPYCACHEPREFIX PYTHONOPTIMIZE PYTHONBREAKPOINT PYTHON_FROZEN_MODULES PYTHONPROFILEIMPORTTIME PYTHONEXECUTABLE __PYVENV_LAUNCHER__ PYTEST_ADDOPTS PYTEST_PLUGINS || true
+for _env_var in $(compgen -v LAKE_ || true) $(compgen -v LEAN_ || true) $(compgen -v ELAN_ || true) $(compgen -v GIT_ || true); do
   unset "$_env_var" || true
 done
 unset _env_var || true
@@ -255,16 +255,21 @@ _validate_in_repo_venv_dir() {
       exit 1
     fi
   fi
+  if [[ -L "$dir_real/include" ]]; then
+    echo "ERROR: Refusing in-repo $label with symlinked include/ directory: $dir_real/include" >&2
+    exit 1
+  fi
   if [[ -L "$dir_real/local" ]]; then
     echo "ERROR: Refusing in-repo $label with symlinked local/ directory: $dir_real/local" >&2
     exit 1
   fi
   if [[ -d "$dir_real/local" ]]; then
-    local local_link local_target
+    local local_link local_base local_target
     while IFS= read -r local_link; do
       [[ -z "$local_link" ]] && continue
       local_target="$(readlink "$local_link")"
-      if [[ "$local_link" == "$dir_real/local/"* && "$local_link" != "$dir_real/local/"*/* && ( "$local_target" == "../lib" || "$local_target" == "../bin" || "$local_target" == "../include" ) ]]; then
+      local_base="${local_link#"$dir_real/local/"}"
+      if [[ "$local_link" == "$dir_real/local/"* && "$local_base" != */* && ( "$local_base" == "lib" || "$local_base" == "bin" || "$local_base" == "include" ) && "$local_target" == "../$local_base" ]]; then
         continue
       fi
       echo "ERROR: Refusing in-repo $label with untrusted local/ symlink: $local_link -> $local_target" >&2
