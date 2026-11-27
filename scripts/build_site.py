@@ -75,7 +75,7 @@ META_CSP = (
     "default-src 'self'; script-src 'self'; "
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
     "font-src 'self' https://fonts.gstatic.com; "
-    "img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'"
+    "img-src 'self' data:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"
 )
 
 
@@ -93,7 +93,7 @@ def safe_https(url: str) -> str:
 
 
 def safe_audit_rel(ref: str) -> str:
-    if not isinstance(ref, str) or not AUDIT_REL_RE.fullmatch(ref):
+    if not isinstance(ref, str) or "//" in ref or not AUDIT_REL_RE.fullmatch(ref):
         raise ValueError(f"Unsafe audit relative path rejected during site build: {ref!r}")
     p = Path(ref)
     if p.is_absolute() or len(p.parts) < 3 or any(part.startswith(".") or part == ".." for part in p.parts):
@@ -129,6 +129,8 @@ def _short_siphon_label(s: dict) -> str:
         return "GravitonR / cert"
     if owner == "12alexanderbell-graham":
         return "12alexanderbell / ang"
+    if owner == "vixhal-baraiya":
+        return "baraiya / null-clock"
     return owner
 
 
@@ -166,7 +168,7 @@ def render_ecosystem_flow_svg(
 ) -> tuple[str, int]:
     """
     Render a 3-column reality-backed Ecosystem Flow SVG:
-      Left   : Pinned Siphon repositories (S01..S13)
+      Left   : Pinned Siphon repositories (all entries in claims.json siphon_sources)
       Center : Campaign 001 claims (C01..C11)
       Right  : Open machine-gated tasks (ordered by target claim for minimal crossings) + Obstructions (G01..G04)
     """
@@ -277,10 +279,12 @@ def render_ecosystem_flow_svg(
         col = _siphon_accent(s)
         short = _short_siphon_label(s)
         pin = _short_siphon_ref(s, n_suites)
+        n_touched = len(s.get("claims_touched", []))
+        claim_word = "claim" if n_touched == 1 else "claims"
         siphon_nodes.append(
             f'<g class="flow-node flow-node-siphon" role="button" tabindex="0" '
             f'data-flow-kind="siphon" data-flow-id="{esc(sid)}" '
-            f'aria-label="Inspect repository {esc(sid)}: {esc(s["name"])} ({len(s.get("claims_touched", []))} claims linked)">'
+            f'aria-label="Inspect repository {esc(sid)}: {esc(s["name"])} ({n_touched} {claim_word} linked)">'
             f'<rect class="flow-box" x="{x}" y="{y}" width="{s_w}" height="{s_h}" rx="7" stroke="{col}" stroke-opacity="0.62" />'
             f'<circle cx="{x + 13}" cy="{y + s_h / 2:.1f}" r="3.4" fill="{col}" />'
             f'<text class="flow-id" x="{x + 23}" y="{y + 19.5:.1f}" fill="{col}">{esc(sid)}</text>'
@@ -348,7 +352,7 @@ def render_ecosystem_flow_svg(
         )
 
     mid_y = vb_h / 2
-    svg = f"""<svg class="flow-svg" viewBox="0 0 1160 {vb_h}" role="group" aria-label="Interactive Campaign 001 ecosystem verification flow linking 13 repositories, 11 claims, 8 open tasks, and 4 obstructions">
+    svg = f"""<svg class="flow-svg" viewBox="0 0 1160 {vb_h}" role="group" aria-label="Interactive Campaign 001 ecosystem verification flow linking {len(siphons)} repositories, {len(claims)} claims, {len(ordered_tasks)} open tasks, and {len(ordered_graves)} obstructions">
   <g class="obs-null-cone-bg" aria-hidden="true">
     <line x1="220" y1="18" x2="940" y2="{vb_h - 18}" stroke="#dbb259" stroke-opacity="0.06" stroke-width="1" stroke-dasharray="4 6" />
     <line x1="940" y1="18" x2="220" y2="{vb_h - 18}" stroke="#dbb259" stroke-opacity="0.06" stroke-width="1" stroke-dasharray="4 6" />
@@ -366,13 +370,14 @@ def render_ecosystem_flow_svg(
     return svg, edge_count
 
 
-def render_dag_svg(claims: list[dict]) -> str:
+def render_dag_svg(claims: list[dict]) -> tuple[str, int]:
     missing = [c["id"] for c in claims if c["id"] not in DAG_POSITIONS]
     if missing:
         raise ValueError(f"DAG_POSITIONS missing claim(s): {missing}. Add explicit topological coordinates.")
 
     edges_svg: list[str] = []
     pulses_svg: list[str] = []
+    dag_edge_count = 0
     for c in claims:
         to_id = c["id"]
         x2, y2 = DAG_POSITIONS[to_id]
@@ -394,6 +399,7 @@ def render_dag_svg(claims: list[dict]) -> str:
             pulses_svg.append(
                 f'<path class="dag-pulse" data-from="{esc(dep)}" data-to="{esc(to_id)}" d="{d}" />'
             )
+            dag_edge_count += 1
 
     nodes_svg: list[str] = []
     for c in claims:
@@ -427,10 +433,10 @@ def render_dag_svg(claims: list[dict]) -> str:
             f"</g>"
         )
 
-    return f"""<svg class="dag-svg" viewBox="0 0 1132 436" role="group" aria-label="Interactive Campaign 001 claim dependency graph">
+    svg = f"""<svg class="dag-svg" viewBox="0 0 1132 436" role="group" aria-label="Interactive Campaign 001 claim dependency graph with {len(claims)} claims and {dag_edge_count} directed dependency edges">
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#4c5b78" />
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#7b91ba" />
     </marker>
     <marker id="arrow-up" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#dbb259" />
@@ -447,6 +453,7 @@ def render_dag_svg(claims: list[dict]) -> str:
   <g aria-hidden="true">{''.join(pulses_svg)}</g>
   {''.join(nodes_svg)}
 </svg>"""
+    return svg, dag_edge_count
 
 
 def render_ledger_stream(siphons: list[dict], n_suites: int) -> str:
@@ -715,7 +722,7 @@ def build() -> None:
     graveyard_data = json.loads((cdir / "graveyard.json").read_text(encoding="utf-8"))
     join_txt = (repo_root / "protocol" / "join.txt").read_text(encoding="utf-8")
 
-    version = str(claims_data.get("version", "0.5.1"))
+    version = str(claims_data.get("version", "0.5.2"))
     release_tag = f"v{version}"
     siphon_cutoff = str(claims_data.get("siphon_cutoff_utc", claims_data.get("updated_utc", "2026-11-27")))
     repo_url = safe_https(claims_data["repo_url"])
@@ -735,15 +742,18 @@ def build() -> None:
     shutil.copyfile(repo_root / "protocol" / "join.txt", site_dir / "join.txt")
     shutil.copyfile(repo_root / "site_src" / "styles.css", assets_dir / "styles.css")
     shutil.copyfile(repo_root / "site_src" / "app.js", assets_dir / "app.js")
-    (assets_dir / "favicon.svg").write_text(FAVICON_SVG, encoding="utf-8")
-    (site_dir / "CNAME").write_text("solvequantumgravity.com\n", encoding="utf-8")
-    # Cloudflare Pages _headers: detach inherited CSP before setting sandbox CSP + frame-ancestors on plain-text paths
+    (assets_dir / "favicon.svg").write_text(FAVICON_SVG, encoding="utf-8", newline="\n")
+    (site_dir / "CNAME").write_text("solvequantumgravity.com\n", encoding="utf-8", newline="\n")
+    # Cloudflare Pages _headers: detach inherited CSP before setting sandbox CSP + frame-ancestors on plain-text & API paths
     (site_dir / "_headers").write_text(
         "/*\n"
         "  X-Content-Type-Options: nosniff\n"
         "  Referrer-Policy: strict-origin-when-cross-origin\n"
         "  X-Frame-Options: DENY\n"
         f"  Content-Security-Policy: {META_CSP}; frame-ancestors 'none'\n\n"
+        "/api/*\n"
+        "  ! Content-Security-Policy\n"
+        "  Content-Security-Policy: default-src 'none'; frame-ancestors 'none'\n\n"
         "/audits/*\n"
         "  ! Content-Security-Policy\n"
         "  Content-Type: text/plain; charset=utf-8\n"
@@ -754,6 +764,7 @@ def build() -> None:
         "  Content-Type: text/plain; charset=utf-8\n"
         "  Content-Security-Policy: default-src 'none'; sandbox; frame-ancestors 'none'\n",
         encoding="utf-8",
+        newline="\n",
     )
 
     claims = claims_data["claims"]
@@ -763,6 +774,7 @@ def build() -> None:
 
     n_suites = mirror_audit_files(repo_root, site_dir, claims, graves)
     flow_svg, n_flow_links = render_ecosystem_flow_svg(claims, siphons, tasks, graves, n_suites)
+    dag_svg, n_dag_edges = render_dag_svg(claims)
 
     n_claims = len(claims)
     n_gaps = sum(1 for c in claims if c["status"] in ("gap_identified", "refuted"))
@@ -790,6 +802,11 @@ def build() -> None:
     if n_spec_reviewed == 0:
         spec_caption_note = "specialist peer review pending"
         spec_footer_note = "No signed external specialist theoretical-physics peer review of this ledger is documented yet"
+    elif n_spec_reviewed == n_claims:
+        spec_caption_note = f"all {n_claims}/{n_claims} claims specialist-reviewed"
+        spec_footer_note = (
+            f"All {n_claims} claims carry a signed external specialist theoretical-physics review record"
+        )
     else:
         spec_caption_note = f"{n_spec_reviewed}/{n_claims} claims specialist-reviewed; remainder pending"
         spec_footer_note = (
@@ -903,7 +920,7 @@ def build() -> None:
     </div>
   </header>
 
-  <main id="main-content" class="container">
+  <main id="main-content" class="container" tabindex="-1">
     <section id="top" class="hero">
       <h1 class="hero-display">The open lab for quantum gravity.</h1>
       <p class="hero-sub">
@@ -1010,10 +1027,10 @@ def build() -> None:
       <div id="observatory-shell" class="map-shell">
         <div class="obs-controls">
           <div class="obs-tablist" role="tablist" aria-label="Observatory views">
-            <button type="button" role="tab" id="tab-flow" class="obs-tab" data-obs-view="flow" aria-selected="true" tabindex="0">
+            <button type="button" role="tab" id="tab-flow" class="obs-tab" data-obs-view="flow" aria-controls="panel-flow" aria-selected="true" tabindex="0">
               Ecosystem Flow ({n_total_repos} Repos &rarr; {n_claims} Claims &rarr; {n_active_tasks} Tasks)
             </button>
-            <button type="button" role="tab" id="tab-dag" class="obs-tab" data-obs-view="dag" aria-selected="false" tabindex="-1">
+            <button type="button" role="tab" id="tab-dag" class="obs-tab" data-obs-view="dag" aria-controls="panel-dag" aria-selected="false" tabindex="-1">
               Claim Dependencies (C01&ndash;C{n_claims:02d} DAG)
             </button>
           </div>
@@ -1043,14 +1060,14 @@ def build() -> None:
 
           <div id="panel-dag" role="tabpanel" aria-labelledby="tab-dag" hidden>
             <div class="map-scroll">
-              {render_dag_svg(claims)}
+              {dag_svg}
             </div>
           </div>
         </div>
 
-        <div class="obs-readout" id="obs-readout">
+        <div class="obs-readout" id="obs-readout" data-dag-readout="{n_claims} claims linked by {n_dag_edges} directed dependency edges (C01–C{n_claims:02d}). Hover or focus any claim to trace upstream dependencies and downstream impact; click to inspect.">
           <span class="obs-readout-dot" aria-hidden="true"></span>
-          <span id="obs-readout-text">{n_total_repos} verified/indexed repos &rarr; {n_flow_links} real links across {n_claims} claims, {n_active_tasks} open tasks &amp; {len(graves)} obstructions. Hover any node to trace; click to inspect.</span>
+          <span id="obs-readout-text">{n_total_repos} verified/indexed repos &rarr; {n_flow_links} real links across {n_claims} claims, {n_active_tasks} open tasks &amp; {len(graves)} obstructions. Hover or focus any node to trace; click to inspect.</span>
         </div>
 
         <div class="obs-stream" aria-label="Verified ledger snapshot">
@@ -1216,7 +1233,7 @@ def build() -> None:
     <div class="footer-inner">
       <div>
         <strong>solvequantumgravity.com</strong> &middot; {esc(release_tag)} ({esc(claims_data.get('updated_utc', '2026-11-27'))}) &middot; Maintained by Xavier Butler &middot; MIT License.<br>
-        <strong>Attribution &amp; AI Disclosure:</strong> Coded collaboratively with <strong>Gemini 4 Neon</strong> and verified deterministically via Lean 4.36.0 (pre-build CST allowlist + isolated kernel + extension allowlist + compiled <code>.thmInfo</code> witness binding + official <code>leanchecker</code>), SymPy, mpmath, and zero-skip pytest.
+        <strong>Attribution &amp; AI Disclosure:</strong> Coded collaboratively with <strong>Gemini 4 Neon</strong> and verified deterministically via Lean 4.36.0 (case-insensitive pre-build CST allowlist + isolated kernel + extension allowlist + unique public <code>.thmInfo</code> witness binding + official <code>leanchecker</code>), SymPy, mpmath, and isolated zero-skip pytest.
         {esc(spec_footer_note)}&mdash;author responses, corrections, and independent reviews are warmly welcomed via
         <a href="{esc(review_issue_url)}" target="_blank" rel="noopener noreferrer">GitHub Issues</a>.<br>
         Directly inspired by <a href="https://pequalnp.com" target="_blank" rel="noopener noreferrer">pequalnp.com</a> (Amichai Mantinband &amp; Lior),

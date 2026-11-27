@@ -214,7 +214,38 @@ def test_commuting_control_never_collapses():
     """When r = 0 (H_1 = H_2 commute), even w = 5.0 never collapses: lmin = 2*exp(w/2)."""
     l_10, _, _ = squeezed_svd_spectrum(5.0, 5.0, 0.0, 10.0, 100.0, N=140)
     l_30, r_30, _ = squeezed_svd_spectrum(5.0, 5.0, 0.0, 30.0, 100.0, N=140)
+    # Commuting control: r = 0 never collapses
     expected = 2.0 * math.exp(2.5)
     assert math.isclose(l_30, expected, rel_tol=1e-9)
     assert math.isclose(l_10, expected, rel_tol=1e-9)
     assert math.isclose(r_30, expected / (100.0 + expected), rel_tol=1e-9)
+
+
+def test_large_w_subnormal_nan_and_overflow_guards():
+    """Verify large-w critical squeezing accuracy, subnormal stability, NaN rejection, and overflow -> inf."""
+    # Large-w critical curve (w1 = 40.0, r = 1e-16): _log_tanh_half avoids tanh(20) == 1.0 precision loss
+    r_small = 1e-16
+    w1_big = 40.0
+    w2_exact = -math.log(math.tanh(2.0 * r_small + math.atanh(math.exp(-w1_big))))
+    rho_expected = r_small - math.atanh(math.exp(-w1_big))
+    assert math.isclose(asymmetric_threshold_product(w1_big, w2_exact, r_small), 1.0, rel_tol=1e-12)
+    assert math.isclose(squeezed_critical_squeezing(w1_big, w2_exact, r_small), rho_expected, rel_tol=1e-11)
+
+    # Subnormal w must not raise math domain error in _log_tanh_half
+    sub_prod = asymmetric_threshold_product(5e-324, 1.0, 1.0)
+    assert math.isfinite(sub_prod) and sub_prod >= 0.0
+
+    # Extreme valid inputs return inf rather than raising OverflowError
+    assert math.isinf(squeezed_exact_vacuum_expectation(1500.0, 0.0))
+    assert math.isinf(squeezed_gaussian_cutoff_expectation(1500.0, 1500.0, 0.0, 0.0, 750.0))
+
+    # NaN inputs must be rejected explicitly
+    for fn, args in (
+        (squeezed_critical_omega, (float("nan"),)),
+        (asymmetric_threshold_product, (float("nan"), 1.0, 0.5)),
+        (squeezed_exact_vacuum_expectation, (float("nan"), 0.5)),
+        (hardy_classical_wigner, (float("nan"), 100.0)),
+        (squeezed_gaussian_cutoff_expectation, (1.0, 1.0, 0.5, float("nan"), 10.0)),
+    ):
+        with pytest.raises(ValueError, match="finite"):
+            fn(*args)

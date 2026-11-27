@@ -23,8 +23,8 @@ body:
   - type: input
     id: target
     attributes:
-      label: Affected Claim, Audit, Task, or Siphon ID
-      placeholder: "e.g., C07, Audit 02 (PROOF.md:51), S05"
+      label: Affected Claim, Audit, Task, Siphon ID, or Website Section
+      placeholder: "e.g., C07, Audit 02 (PROOF.md:51), S05, or homepage #panel-flow"
     validations:
       required: true
   - type: textarea

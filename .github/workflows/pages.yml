@@ -1,8 +1,14 @@
 name: Deploy solvequantumgravity.com to GitHub Pages (Manual Fallback)
 
-# Primary hosting is Cloudflare Pages (auto-deploys `site/` on push to `main`).
-# This manual fallback runs full Layer 1 verification inside a least-privilege `build` job
-# (`contents: read` only) before passing the verified static artifact to a separate `deploy` job.
+# Primary hosting is Cloudflare Pages (auto-deploys `site/` on push to `main` and enforces `site/_headers`).
+# Note: GitHub Pages ignores Cloudflare's `site/_headers` file, so using this manual fallback requires
+# an equivalent edge header layer (CSP `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`,
+# and sandboxed `text/plain` CSP on `/audits/*` and `/join.txt`).
+#
+# All actions below are direct Node20 actions pinned to immutable 40-char commit SHAs (zero mutable
+# composite wrappers such as `upload-pages-artifact`'s transitive `@v4` call). Verification runs in
+# a least-privilege `build` job (`contents: read` only, `persist-credentials: false`) before passing
+# the verified tarball to a separate `deploy` job.
 on:
   workflow_dispatch:
 
@@ -23,14 +29,16 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Set up Python 3.12
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
 
-      - name: Install exact pinned Python dependencies
-        run: python -m pip install --no-cache-dir -r requirements.txt
+      - name: Install exact pinned Python dependencies (no unpinned transitives)
+        run: python -m pip install --no-cache-dir --no-deps -r requirements.txt
 
       - name: Install verified pinned elan (v4.4.0) & Lean 4.36.0 toolchain
         run: |
@@ -60,13 +68,23 @@ jobs:
             exit 1
           fi
 
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - name: Pack verified site/ tarball for GitHub Pages
+        run: |
+          tar \
+            --dereference --hard-dereference \
+            --directory site \
+            -cvf "$RUNNER_TEMP/artifact.tar" \
+            --exclude=.git \
+            --exclude=.github \
+            .
 
-      - name: Upload verified site artifact
-        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+      - name: Upload verified site artifact (direct SHA-pinned upload-artifact, zero mutable transitives)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          path: site
+          name: github-pages
+          path: ${{ runner.temp }}/artifact.tar
+          retention-days: 1
+          if-no-files-found: error
 
   deploy:
     name: Deploy Verified Artifact to GitHub Pages

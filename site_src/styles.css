@@ -240,11 +240,13 @@ pre code {
 
 .dispatch-bar a {
   color: #e4c171;
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgb(228 193 113 / 0.72);
 }
 
 .dispatch-bar a:hover {
-  text-decoration: underline;
+  text-decoration-color: #e4c171;
 }
 
 .dispatch-link {
@@ -768,8 +770,7 @@ h2 {
 
 .obs-tablist {
   display: flex;
-  flex-wrap: nowrap;
-  overflow-x: auto;
+  flex-wrap: wrap;
   gap: 0.25rem;
   flex: 1 1 auto;
   min-inline-size: 0;
@@ -778,7 +779,7 @@ h2 {
 
 .obs-tab {
   position: relative;
-  flex: none;
+  flex: 0 1 auto;
   font-family: var(--font-mono);
   font-size: 0.76rem;
   font-weight: 600;
@@ -789,6 +790,16 @@ h2 {
   padding: 0.48rem 0.78rem 0.56rem;
   cursor: pointer;
   white-space: nowrap;
+  max-inline-size: 100%;
+}
+
+@media (max-width: 720px) {
+  .obs-tab {
+    white-space: normal;
+    text-align: start;
+    flex: 1 1 11rem;
+    padding: 0.46rem 0.62rem 0.54rem;
+  }
 }
 
 .obs-tab:hover {
@@ -936,15 +947,15 @@ h2 {
 
 .flow-edge {
   fill: none;
-  stroke: #405070;
-  stroke-width: 1.25;
-  stroke-opacity: 0.28;
+  stroke: #6b80a8;
+  stroke-width: 1.35;
+  stroke-opacity: 0.85;
   transition: stroke 0.16s, stroke-width 0.16s, stroke-opacity 0.16s;
 }
 
 .flow-edge.is-ci-edge {
   stroke: #63c795;
-  stroke-opacity: 0.42;
+  stroke-opacity: 0.78;
 }
 
 .flow-edge.is-active {
@@ -1021,6 +1032,8 @@ h2 {
   }
 }
 
+/* Pre-JS default: animate only when reduced motion is NOT requested; after hydration,
+   `.is-motion-running` tracks explicit effective motion state (including user opt-in under reduced motion). */
 @media (prefers-reduced-motion: no-preference) {
   .map-shell:not(.is-motion-paused) .flow-pulse.is-ci-edge:not(.is-dim) {
     opacity: 0.72;
@@ -1037,6 +1050,22 @@ h2 {
     opacity: 0.92;
     animation: obs-flow-stream 2.6s linear infinite;
   }
+}
+
+.map-shell.is-motion-running .flow-pulse.is-ci-edge:not(.is-dim) {
+  opacity: 0.72;
+  animation: obs-flow-stream 4.2s linear infinite;
+}
+
+.map-shell.is-motion-running .flow-pulse.is-active {
+  opacity: 0.95;
+  animation: obs-flow-stream 2.6s linear infinite;
+}
+
+.map-shell.is-motion-running .dag-pulse.is-upstream,
+.map-shell.is-motion-running .dag-pulse.is-downstream {
+  opacity: 0.92;
+  animation: obs-flow-stream 2.6s linear infinite;
 }
 
 .flow-node {
@@ -1216,8 +1245,8 @@ h2 {
 
 .dag-edge {
   fill: none;
-  stroke: #344057;
-  stroke-width: 1.5;
+  stroke: #6b80a8;
+  stroke-width: 1.55;
   transition: stroke 0.16s, stroke-width 0.16s, opacity 0.16s;
 }
 

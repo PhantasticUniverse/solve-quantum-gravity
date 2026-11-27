@@ -87,6 +87,7 @@ ALLOWED_ATTR_NAMES = {
 # implementedByAttr, externAttr, csimpAttr, exportAttr, initAttr, metaExt, elab/simproc/tactic/rpc/widget exts.
 ALLOWED_ENV_EXTENSIONS = [
     "Lean.protectedExt",
+    "Lean.noncomputableExt",
     "_private.Lean.Namespace.0.Lean.namespacesExt",
     "Lean.auxRecExt",
     "Lean.noConfusionExt",
@@ -147,34 +148,42 @@ ALLOWED_CST_DECL_KINDS = [
     "Lean.Parser.Command.example",
 ]
 
-# Banned CST node-kind substrings rejected anywhere inside the parsed syntax tree
+# Banned CST node-kind substrings (lowercased!) rejected anywhere inside the parsed syntax tree
 BANNED_CST_KIND_SUBSTRS = [
     "sorry",
     "admit",
-    "nativeDecide",
-    "dbgTrace",
-    "interpolatedStr",
+    "nativedecide",
+    "dbgtrace",
+    "idbg",
+    "interpolatedstr",
     "set_option",
-    "Command.eval",
-    "guardCmd",
-    "reduceCmd",
-    "runCmd",
+    "command.eval",
+    "guardcmd",
+    "reducecmd",
+    "runcmd",
+    "runtac",
+    "includestr",
     "macro",
     "syntax",
     "elab",
     "simproc",
     "notation",
     "mixfix",
-    "binderPredicate",
-    "Command.axiom",
-    "Command.opaque",
-    "Command.unsafe",
-    "Command.partial",
-    "Command.meta",
-    "Command.exit",
+    "binderpredicate",
+    "command.axiom",
+    "command.opaque",
+    "unsafe",
+    "partial",
+    "command.meta",
+    "command.exit",
     "initialize",
     "tactic_extension",
     "unlock_limits",
+    "thrownamederror",
+    "lognamederror",
+    "lognamedwarning",
+    "tactic.trace",
+    "panic",
 ]
 
 # Exact CST node kinds banned anywhere in the tree (avoids substring collisions like Term.instBinder)
@@ -192,6 +201,20 @@ BANNED_CST_IDENTS = [
     "native_decide",
     "idbg",
     "dbg_trace",
+    "dbgTrace",
+    "dbgTraceVal",
+    "dbgSleep",
+    "dbgStackTrace",
+    "dbgTraceIfShared",
+    "panic",
+    "panicWithPos",
+    "panicWithPosWithDecl",
+    "ofReduceBool",
+    "ofReduceNat",
+    "reduceBool",
+    "reduceNat",
+    "trustCompiler",
+    "include_str",
     "unlock_limits",
     "throwNamedError",
     "throwNamedErrorAt",
@@ -218,6 +241,10 @@ BANNED_PATTERNS = [
     (r"\badmit\b", "admit"),
     (r"\baxiom\b", "custom axiom declaration"),
     (r"\bnative_decide\b", "native_decide"),
+    (r"\bdecide\b[^\n;]*\bnative\b", "decide +native / native config"),
+    (r"\binclude_str\b", "include_str"),
+    (r"\bby_elab\b", "by_elab"),
+    (r"\brun_tac\b", "run_tac"),
     (r"\binitialize\b", "initialize"),
     (r"\bbuiltin_initialize\b", "builtin_initialize"),
     (r"#eval\b", "#eval"),
@@ -262,6 +289,12 @@ BANNED_PATTERNS = [
     (r"\bset_option\b", "set_option"),
     (r"\bmodule\b", "module system header"),
     (r"\bdbg_trace\b", "dbg_trace"),
+    (r"\bdbgTrace(?:Val|IfShared)?\b", "dbgTrace*"),
+    (r"\bdbgSleep\b", "dbgSleep"),
+    (r"\bdbgStackTrace\b", "dbgStackTrace"),
+    (r"\bpanic!", "panic!"),
+    (r"\bpanicWithPos(?:WithDecl)?\b", "panicWithPos*"),
+    (r"\b(?:ofReduceBool|ofReduceNat|reduceBool|reduceNat|trustCompiler)\b", "native reduction/compiler axiom"),
     (r"\bprintln!", "println!"),
     (r"\bthrowNamedError(?:At)?\b", "throwNamedError(At)"),
     (r"\blogNamedError(?:At)?\b", "logNamedError(At)"),
@@ -538,6 +571,11 @@ run_cmd do
         args.foldl (fun acc c => match acc with | some _ => acc | none => firstAtomOrIdent c) none
       | _ => none
 
+    let rec hasAtom (target : String) : Syntax → Bool
+      | .atom _ val => val == target
+      | .node _ _ args => args.any (hasAtom target)
+      | _ => false
+
     let rec walkCheck (fname : String) (stx : Syntax) : IO Unit := do
       match stx with
       | .ident _ _ val _ =>
@@ -547,11 +585,17 @@ run_cmd do
           throw <| IO.userError s!"CST_BANNED_IDENT {{fname}} {{s}}"
       | .node _ k args =>
         let ks := k.toString
+        let kl := ks.toLower
         if bannedExactKinds.contains ks then
           throw <| IO.userError s!"CST_BANNED_SYNTAX {{fname}} {{ks}}"
         for bad in bannedKindSubstrs do
-          if hasSubstr ks bad then
+          if hasSubstr kl bad then
             throw <| IO.userError s!"CST_BANNED_SYNTAX {{fname}} {{ks}}"
+        if ks == "Lean.Parser.Command.sectionHeader" && hasAtom "meta" stx then
+          throw <| IO.userError s!"CST_BANNED_SYNTAX {{fname}} meta_section"
+        if ks == "Lean.Parser.Tactic.decide" then
+          if args.size > 1 && (firstAtomOrIdent args[1]!).isSome then
+            throw <| IO.userError s!"CST_DISALLOWED_DECIDE_CONFIG {{fname}}"
         if ks == "Lean.Parser.Term.attrInstance" then
           if args.size < 2 then
             throw <| IO.userError s!"CST_MALFORMED_ATTR {{fname}}"
@@ -614,11 +658,17 @@ run_cmd do
             throw <| IO.userError s!"CST_DISALLOWED_DECL_KIND {{path}} {{dk}}"
           if mods.getNumArgs >= 7 then
             if mods[4]!.getNumArgs > 0 then
-              throw <| IO.userError s!"CST_DISALLOWED_MODIFIER {{path}} meta"
+              let mk4 := mods[4]![0]!.getKind.toString
+              if mk4 == "Lean.Parser.Command.meta" then
+                throw <| IO.userError s!"CST_DISALLOWED_MODIFIER {{path}} meta"
             if mods[5]!.getNumArgs > 0 then
               throw <| IO.userError s!"CST_DISALLOWED_MODIFIER {{path}} unsafe"
             if mods[6]!.getNumArgs > 0 then
-              throw <| IO.userError s!"CST_DISALLOWED_MODIFIER {{path}} partial"
+              let mk6 := mods[6]![0]!.getKind.toString
+              if mk6 == "Lean.Parser.Command.partial" then
+                throw <| IO.userError s!"CST_DISALLOWED_MODIFIER {{path}} partial"
+        if ck == "Lean.Parser.Command.section" && hasAtom "meta" cmd[0]! then
+          throw <| IO.userError s!"CST_BANNED_SYNTAX {{path}} meta_section"
         walkCheck path cmd
         totalCmds := totalCmds + 1
         s := s'
@@ -863,7 +913,10 @@ open Lean in
         | .opaqueInfo _ => throw <| IO.userError s!"DISALLOWED_OPAQUE_DECL {{c}}"
         | .thmInfo _ =>
           totalThms := totalThms + 1
-          IO.println s!"THM {{modName}} {{c}}"
+          let cStr := c.toString
+          let isAux := (cStr.splitOn "._proof_").length > 1
+          if !Lean.isPrivateName c && !isAux then
+            IO.println s!"THM {{modName}} {{cStr}}"
         | _ => pure ()
       let (axs, _) ← Core.CoreM.toIO (Lean.collectAxioms c)
         {{ fileName := "<audit>", fileMap := default }}
@@ -953,7 +1006,7 @@ def check_package(pkg_dir: Path, repo_root: Path) -> tuple[int, dict[str, set[st
     if lake_dir.exists():
         shutil.rmtree(lake_dir)
 
-    build = subprocess.run(["lake", "build"], cwd=pkg_dir, capture_output=True, text=True)
+    build = subprocess.run(["lake", "build"], cwd=pkg_dir, env=clean_env, capture_output=True, text=True)
     if build.returncode != 0:
         print(build.stdout)
         print(build.stderr, file=sys.stderr)
@@ -1060,9 +1113,15 @@ def check_package(pkg_dir: Path, repo_root: Path) -> tuple[int, dict[str, set[st
     return 0, compiled_thms
 
 
-def verify_lean_witnesses_against_oleans(repo_root: Path, compiled_thms: dict[str, set[str]]) -> list[str]:
-    """Verify every `kind == 'lean'` Layer 1 witness exists as a compiled `.thmInfo` constant in its module."""
+def verify_lean_witnesses_against_oleans(
+    repo_root: Path, compiled_thms: dict[str, set[str]]
+) -> tuple[list[str], list[tuple[str, str, str]]]:
+    """
+    Verify every `kind == 'lean'` Layer 1 witness resolves to EXACTLY ONE compiled public
+    non-auxiliary `.thmInfo` constant in its module.
+    """
     errors: list[str] = []
+    resolved: list[tuple[str, str, str]] = []
     for claims_path in sorted((repo_root / "campaigns").glob("*/claims.json")):
         data = json.loads(claims_path.read_text(encoding="utf-8"))
         for claim in data.get("claims", []):
@@ -1078,13 +1137,22 @@ def verify_lean_witnesses_against_oleans(repo_root: Path, compiled_thms: dict[st
                     )
                     continue
                 thms = compiled_thms[rel]
-                # Match exact full constant name OR namespace-qualified suffix `.<symbol>`
-                matched = any(c == sym or c.endswith("." + sym) for c in thms)
-                if not matched:
+                if sym in thms:
+                    matches = [sym]
+                else:
+                    matches = sorted(c for c in thms if c.endswith("." + sym))
+                if len(matches) == 0:
                     errors.append(
-                        f"Claim {cid} layer1_witnesses[{idx}]: `{sym}` is NOT a compiled .thmInfo theorem in {rel}"
+                        f"Claim {cid} layer1_witnesses[{idx}]: `{sym}` is NOT a compiled public .thmInfo theorem in {rel}"
                     )
-    return errors
+                elif len(matches) > 1:
+                    errors.append(
+                        f"Claim {cid} layer1_witnesses[{idx}]: `{sym}` is ambiguous in {rel} "
+                        f"(matches {matches}); specify the unique fully qualified theorem name"
+                    )
+                else:
+                    resolved.append((cid, rel, matches[0]))
+    return errors, resolved
 
 
 def main() -> int:
@@ -1117,18 +1185,17 @@ def main() -> int:
             return rc
         all_compiled_thms.update(pkg_thms)
 
-    witness_errs = verify_lean_witnesses_against_oleans(repo_root, all_compiled_thms)
+    witness_errs, resolved_witnesses = verify_lean_witnesses_against_oleans(repo_root, all_compiled_thms)
     if witness_errs:
         for err in witness_errs:
             print(f"ERROR: {err}", file=sys.stderr)
         return 1
 
-    n_lean_witnesses = 0
-    for claims_path in sorted((repo_root / "campaigns").glob("*/claims.json")):
-        data = json.loads(claims_path.read_text(encoding="utf-8"))
-        for c in data.get("claims", []):
-            n_lean_witnesses += sum(1 for w in c.get("layer1_witnesses", []) if isinstance(w, dict) and w.get("kind") == "lean")
-    print(f"  [PASS] Verified all {n_lean_witnesses} Layer 1 Lean witnesses directly against compiled .olean .thmInfo entries.")
+    print(
+        f"  [PASS] Verified all {len(resolved_witnesses)} Layer 1 Lean witnesses uniquely against compiled public .olean .thmInfo constants:"
+    )
+    for cid, rel, full_name in resolved_witnesses:
+        print(f"    - {cid}: {full_name} ({rel})")
     return 0
 
 

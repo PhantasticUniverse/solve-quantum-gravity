@@ -19,18 +19,29 @@ body:
         - "Partner verification hub / federation proposal"
     validations:
       required: true
+  - type: dropdown
+    id: relationship
+    attributes:
+      label: Your Relationship to This Resource
+      description: Indexing a third-party pointer credits authors without implying endorsement or partnership; formal federation requires an authorized representative.
+      options:
+        - "Third-party pointer (public repo / preprint I spotted — not speaking for authors)"
+        - "Author / maintainer of this repository or preprint"
+        - "Authorized representative requesting formal lab federation"
+    validations:
+      required: true
   - type: input
     id: repo_url
     attributes:
-      label: Pinned HTTPS URL (commit SHA preferred)
-      placeholder: "https://github.com/<owner>/<repo>/commit/<40-char-sha>"
+      label: Pinned HTTPS URL (40-char commit SHA preferred; Zenodo/arXiv/hub URL for repo-free preprints or labs)
+      placeholder: "https://github.com/<owner>/<repo>/commit/<40-char-sha> (or https://doi.org/... / https://lab.example/)"
     validations:
       required: true
   - type: input
     id: license
     attributes:
-      label: License (verified in repo)
-      placeholder: "e.g., MIT, Apache-2.0, CC-BY-4.0, or 'No explicit license declared'"
+      label: License (verified in repo, or 'N/A — lab federation / preprint' if no code repo)
+      placeholder: "e.g., MIT, Apache-2.0, CC-BY-4.0, 'No explicit license declared', or 'N/A — lab federation'"
     validations:
       required: true
   - type: input

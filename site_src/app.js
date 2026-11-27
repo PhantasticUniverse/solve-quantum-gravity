@@ -150,7 +150,7 @@
   if (!dataEl) return;
   const DATA = JSON.parse(dataEl.textContent || "{}");
   const REPO_URL = String(DATA.repo_url || "");
-  const RELEASE_TAG = `v${String(DATA.version || "0.5.1")}`;
+  const RELEASE_TAG = `v${String(DATA.version || "0.5.2")}`;
   const REVIEW_ISSUE_URL = REPO_URL
     ? `${REPO_URL}/issues/new?template=03-correction-or-scope-review.yml`
     : "#";
@@ -199,8 +199,8 @@
   const panelFlow = document.getElementById("panel-flow");
   const panelDag = document.getElementById("panel-dag");
   const motionBtn = document.getElementById("obs-motion-btn");
+  const readoutBox = document.getElementById("obs-readout");
   const readoutEl = document.getElementById("obs-readout-text");
-  const defaultReadout = readoutEl ? readoutEl.textContent || "" : "";
 
   const flowNodes = [...document.querySelectorAll(".flow-node")];
   const flowEdges = [...document.querySelectorAll(".flow-edge")];
@@ -208,6 +208,11 @@
   const dagNodes = [...document.querySelectorAll(".dag-node")];
   const dagEdges = [...document.querySelectorAll(".dag-edge")];
   const dagPulses = [...document.querySelectorAll(".dag-pulse")];
+
+  const defaultFlowReadout = readoutEl ? readoutEl.textContent || "" : "";
+  const defaultDagReadout =
+    (readoutBox && readoutBox.getAttribute("data-dag-readout")) ||
+    `${(DATA.claims || []).length} claims linked by ${dagEdges.length} directed dependency edges. Hover or focus any claim to trace; click to inspect.`;
 
   const claimFilterBtns = [...document.querySelectorAll("[data-claim-filter]")];
   const claimRows = [...document.querySelectorAll(".claims-table tbody tr[data-status]")];
@@ -219,14 +224,20 @@
 
   const uiState = {
     obsView: "flow",
-    motionPaused: reducedMotionMq.matches,
+    reducedMotion: reducedMotionMq.matches,
+    motionOverride: null, // null = follow OS preference; true = paused; false = explicitly running
     flowHover: null,
     flowFocus: null,
+    flowSource: null, // "hover" | "focus" | null — latest input wins so keyboard focus beats a parked pointer
     dagHover: null,
     dagFocus: null,
+    dagSource: null,
     claimFilter: "all",
     taskFilter: "all",
   };
+
+  const isEffectiveMotionPaused = () =>
+    uiState.motionOverride !== null ? uiState.motionOverride : uiState.reducedMotion;
 
   const computeFlowHighlight = (target) => {
     if (!target) return null;
@@ -234,7 +245,7 @@
     const activeClaims = new Set();
     const activeTasks = new Set();
     const activeGraves = new Set();
-    let summary = defaultReadout;
+    let summary = defaultFlowReadout;
 
     if (target.kind === "siphon") {
       const s = siphonsById.get(target.id);
@@ -296,12 +307,19 @@
     if (panelFlow) panelFlow.hidden = uiState.obsView !== "flow";
     if (panelDag) panelDag.hidden = uiState.obsView !== "dag";
 
-    // Motion pause state (WCAG 2.2.2 Pause/Resume button — label swaps, no aria-pressed)
-    if (obsShell) obsShell.classList.toggle("is-motion-paused", uiState.motionPaused);
-    if (motionBtn) motionBtn.textContent = uiState.motionPaused ? "Resume flow" : "Pause flow";
+    // Effective motion state (WCAG 2.2.2 Pause/Resume button — matches actual animation state even under OS reduced motion)
+    const motionPaused = isEffectiveMotionPaused();
+    if (obsShell) {
+      obsShell.classList.toggle("is-motion-paused", motionPaused);
+      obsShell.classList.toggle("is-motion-running", !motionPaused);
+    }
+    if (motionBtn) motionBtn.textContent = motionPaused ? "Resume flow" : "Pause flow";
 
-    // Flow SVG highlight derived cleanly from state
-    const activeFlowTarget = uiState.flowHover || uiState.flowFocus;
+    // Flow SVG highlight derived cleanly from state (most recent input wins: keyboard focus beats a parked pointer)
+    const activeFlowTarget =
+      uiState.flowSource === "focus"
+        ? uiState.flowFocus || uiState.flowHover
+        : uiState.flowHover || uiState.flowFocus;
     const flowHi = computeFlowHighlight(activeFlowTarget);
     flowNodes.forEach((node) => {
       const kind = node.getAttribute("data-flow-kind");
@@ -346,9 +364,12 @@
     flowEdges.forEach(syncFlowEdge);
     flowPulses.forEach(syncFlowEdge);
 
-    // DAG SVG highlight derived cleanly from state
-    const activeDagCid = uiState.dagHover || uiState.dagFocus;
-    let dagSummary = defaultReadout;
+    // DAG SVG highlight derived cleanly from state (most recent input wins)
+    const activeDagCid =
+      uiState.dagSource === "focus"
+        ? uiState.dagFocus || uiState.dagHover
+        : uiState.dagHover || uiState.dagFocus;
+    let dagSummary = defaultDagReadout;
     if (!activeDagCid) {
       dagNodes.forEach((n) => n.classList.remove("is-dim"));
       dagEdges.forEach((e) => {
@@ -392,7 +413,8 @@
     }
 
     if (readoutEl) {
-      readoutEl.textContent = uiState.obsView === "flow" ? (flowHi ? flowHi.summary : defaultReadout) : dagSummary;
+      readoutEl.textContent =
+        uiState.obsView === "flow" ? (flowHi ? flowHi.summary : defaultFlowReadout) : dagSummary;
     }
 
     // Claim ledger table filters
@@ -451,7 +473,13 @@
 
   if (motionBtn) {
     motionBtn.addEventListener("click", () => {
-      setState({ motionPaused: !uiState.motionPaused });
+      setState({ motionOverride: !isEffectiveMotionPaused() });
+    });
+  }
+
+  if (typeof reducedMotionMq.addEventListener === "function") {
+    reducedMotionMq.addEventListener("change", (ev) => {
+      setState({ reducedMotion: ev.matches, motionOverride: null });
     });
   }
 
@@ -491,11 +519,14 @@
 
   const activateFlowNode = (kind, id) => {
     if (kind === "claim") openClaimDialog(id);
-    else if (kind === "siphon") focusSiphonCard(id);
-    else if (kind === "task") {
+    else if (kind === "siphon") {
+      history.replaceState(null, "", `#siphon-${id}`);
+      focusSiphonCard(id);
+    } else if (kind === "task") {
       history.replaceState(null, "", `#task-${id}`);
       focusTaskCard(id);
     } else if (kind === "grave") {
+      history.replaceState(null, "", `#grave-${id}`);
       focusGraveItem(id);
     }
   };
@@ -503,10 +534,14 @@
   flowNodes.forEach((node) => {
     const kind = node.getAttribute("data-flow-kind");
     const id = node.getAttribute("data-flow-id");
-    node.addEventListener("pointerenter", () => setState({ flowHover: { kind, id } }));
-    node.addEventListener("pointerleave", () => setState({ flowHover: null }));
-    node.addEventListener("focus", () => setState({ flowFocus: { kind, id } }));
-    node.addEventListener("blur", () => setState({ flowFocus: null }));
+    node.addEventListener("pointerenter", () => setState({ flowHover: { kind, id }, flowSource: "hover" }));
+    node.addEventListener("pointerleave", () =>
+      setState({ flowHover: null, flowSource: uiState.flowFocus ? "focus" : null })
+    );
+    node.addEventListener("focus", () => setState({ flowFocus: { kind, id }, flowSource: "focus" }));
+    node.addEventListener("blur", () =>
+      setState({ flowFocus: null, flowSource: uiState.flowHover ? "hover" : null })
+    );
     node.addEventListener("click", () => activateFlowNode(kind, id));
     node.addEventListener("keydown", (ev) => {
       if (ev.key === "Enter" || ev.key === " ") {
@@ -518,10 +553,14 @@
 
   dagNodes.forEach((node) => {
     const cid = node.getAttribute("data-claim-id");
-    node.addEventListener("pointerenter", () => setState({ dagHover: cid }));
-    node.addEventListener("pointerleave", () => setState({ dagHover: null }));
-    node.addEventListener("focus", () => setState({ dagFocus: cid }));
-    node.addEventListener("blur", () => setState({ dagFocus: null }));
+    node.addEventListener("pointerenter", () => setState({ dagHover: cid, dagSource: "hover" }));
+    node.addEventListener("pointerleave", () =>
+      setState({ dagHover: null, dagSource: uiState.dagFocus ? "focus" : null })
+    );
+    node.addEventListener("focus", () => setState({ dagFocus: cid, dagSource: "focus" }));
+    node.addEventListener("blur", () =>
+      setState({ dagFocus: null, dagSource: uiState.dagHover ? "hover" : null })
+    );
     node.addEventListener("click", () => openClaimDialog(cid));
     node.addEventListener("keydown", (ev) => {
       if (ev.key === "Enter" || ev.key === " ") {

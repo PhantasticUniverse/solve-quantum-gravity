@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import ast
+import datetime
 import json
 import re
 import sys
@@ -47,11 +48,23 @@ LAYER1_FLAG_TO_KIND = {
 ALLOWED_AUDIT_EXTENSIONS = {".lean", ".py", ".md", ".txt", ".toml", ".json", ".csv"}
 
 AUDIT_REL_RE = re.compile(r"^audits/[A-Za-z0-9._/-]+$")
-PINNED_PATH_RE = re.compile(r"(?:/releases/tag/[^/\s]+|/commit/[0-9a-f]{40})/?$", re.IGNORECASE)
+PINNED_PATH_RE = re.compile(r"(?:(?i:/releases/tag/[^/\s]+)|/commit/[0-9a-f]{40})/?$")
 TAG_PATH_RE = re.compile(r"/releases/tag/[^/\s]+/?$", re.IGNORECASE)
 SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
 ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+$")
+LEAN_SYMBOL_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_'?!]*(\.[A-Za-z_][A-Za-z0-9_'?!]*)*$")
+
+
+def is_valid_iso_date(val: object) -> bool:
+    """Validate a real calendar YYYY-MM-DD date (rejects impossible dates like 2026-02-31)."""
+    if not isinstance(val, str) or not ISO_DATE_RE.fullmatch(val):
+        return False
+    try:
+        datetime.date.fromisoformat(val)
+    except ValueError:
+        return False
+    return True
 
 
 def load_json(path: Path) -> dict:
@@ -67,7 +80,7 @@ def is_safe_https_url(url: str) -> bool:
 
 
 def is_pinned_repo_url(url: str) -> bool:
-    """Require a pinned /commit/<7-40-hex-sha> (immutable, preferred) or /releases/tag/<tag> path."""
+    """Require a pinned /commit/<40-char-lowercase-hex-sha> (immutable, preferred) or /releases/tag/<tag> path."""
     if not is_safe_https_url(url):
         return False
     parsed = urlparse(url)
@@ -81,8 +94,8 @@ def _is_str_list(val: object) -> bool:
 
 
 def validate_audit_relative_path(ref: str, repo_root: Path) -> str | None:
-    if not isinstance(ref, str) or not AUDIT_REL_RE.fullmatch(ref):
-        return f"Audit ref must match ^audits/[A-Za-z0-9._/-]+$ with no colons or whitespace: {ref!r}"
+    if not isinstance(ref, str) or "//" in ref or not AUDIT_REL_RE.fullmatch(ref):
+        return f"Audit ref must match ^audits/[A-Za-z0-9._/-]+$ with no double slashes, colons, or whitespace: {ref!r}"
     p = Path(ref)
     if p.is_absolute() or len(p.parts) < 3:
         return f"Audit ref must live inside a suite directory (audits/<suite>/<file>): {ref!r}"
@@ -121,14 +134,27 @@ def validate_witness_symbol(kind: str, rel_file: str, symbol: str, repo_root: Pa
     if kind == "lean":
         if not rel_file.endswith(".lean"):
             return f"Lean witness must point to a .lean file, got {rel_file!r}"
+        if not LEAN_SYMBOL_RE.fullmatch(symbol):
+            return f"Invalid Lean theorem symbol syntax: {symbol!r}"
         try:
             stripped = strip_lean_comments(text)
         except ValueError as exc:
             return f"Lean witness file failed comment stripping ({rel_file}): {exc}"
-        # Core Init Lean 4.36.0 has `theorem` (not `lemma`); also require exact identifier end boundary
-        # (and compiled .olean .thmInfo membership is independently verified by check_lean_policy.py).
-        if not re.search(rf"\btheorem\s+{re.escape(symbol)}(?![A-Za-z0-9_'?!])", stripped):
-            return f"Lean theorem `{symbol}` not found in comment-stripped {rel_file}"
+        # Accept either a full namespace-qualified theorem name (`Ns.thm`) or leaf name (`thm`);
+        # exact unique compiled public `.thmInfo` resolution is enforced by check_lean_policy.py.
+        leaf = symbol.rsplit(".", 1)[-1]
+        candidates = [symbol] if leaf == symbol else [symbol, leaf]
+        matched_public = False
+        for cand in candidates:
+            for m in re.finditer(rf"\btheorem\s+{re.escape(cand)}(?![A-Za-z0-9_'?!])", stripped):
+                prefix = stripped[max(0, m.start() - 24) : m.start()]
+                if not re.search(r"\bprivate\s+$", prefix):
+                    matched_public = True
+                    break
+            if matched_public:
+                break
+        if not matched_public:
+            return f"Public Lean theorem `{symbol}` not found in comment-stripped {rel_file}"
     elif kind in {"symbolic", "numerical"}:
         if not (path.name.startswith("test_") and rel_file.endswith(".py")):
             return f"{kind} witness must point to an executed pytest file `test_*.py`, got {rel_file!r}"
@@ -168,12 +194,18 @@ def validate_campaign(
     if not isinstance(ver, str) or not SEMVER_RE.fullmatch(ver):
         errors.append(f"Invalid semantic version in claims.json: {ver!r} (expected X.Y.Z)")
 
+    if "updated_utc" in claims_data and not is_valid_iso_date(claims_data["updated_utc"]):
+        errors.append(f"Invalid calendar YYYY-MM-DD updated_utc: {claims_data['updated_utc']!r}")
+
     repo_url = claims_data["repo_url"]
     if not is_safe_https_url(repo_url):
         errors.append(f"Invalid https repo_url: {repo_url!r}")
     repo_base = repo_url.rstrip("/") if isinstance(repo_url, str) else ""
 
     src = claims_data["source"]
+    if not isinstance(src, dict):
+        errors.append("claims.json field `source` must be an object")
+        return errors, {}
     for req_src in ("title", "author", "arxiv_id", "url", "pdf_url"):
         if not isinstance(src.get(req_src), str) or not src[req_src].strip():
             errors.append(f"Missing or empty source.{req_src}")
@@ -181,10 +213,22 @@ def validate_campaign(
         if url_key in src and not is_safe_https_url(src[url_key]):
             errors.append(f"Invalid https URL in source.{url_key}: {src[url_key]!r}")
 
-    claims = claims_data.get("claims", [])
+    claims = claims_data.get("claims")
+    if not isinstance(claims, list) or not claims:
+        errors.append("claims.json field `claims` must be a non-empty list")
+        return errors, {}
+
+    raw_siphons = claims_data.get("siphon_sources", [])
+    if not isinstance(raw_siphons, list):
+        errors.append("claims.json field `siphon_sources` must be a list")
+        return errors, {}
+
     siphons: dict[str, dict] = {}
     self_siphon_count = 0
-    for s in claims_data.get("siphon_sources", []):
+    for s in raw_siphons:
+        if not isinstance(s, dict):
+            errors.append("Every siphon_sources entry must be an object")
+            continue
         sid = s.get("id")
         if not isinstance(sid, str) or not sid:
             errors.append("Siphon source missing string id")
@@ -204,10 +248,17 @@ def validate_campaign(
         ):
             if not isinstance(s.get(req_s), str) or not s[req_s].strip():
                 errors.append(f"Siphon {sid} missing required field {req_s}")
+        if isinstance(s.get("date"), str) and not is_valid_iso_date(s["date"]):
+            errors.append(f"Siphon {sid} date must be a valid calendar YYYY-MM-DD date, got {s['date']!r}")
         if not _is_str_list(s.get("claims_touched", [])):
             errors.append(f"Siphon {sid} claims_touched must be a list of strings")
         rurl = s.get("repo_url", "")
-        is_self = bool(s.get("is_self", False))
+        raw_is_self = s.get("is_self", False)
+        if not isinstance(raw_is_self, bool):
+            errors.append(f"Siphon {sid} is_self must be a boolean, got {raw_is_self!r}")
+            is_self = False
+        else:
+            is_self = raw_is_self
         if not is_safe_https_url(rurl):
             errors.append(f"Siphon {sid} has non-https repo_url: {rurl!r}")
         elif is_self:
@@ -219,7 +270,7 @@ def validate_campaign(
                 errors.append(f"Self siphon {sid} repo_url must equal {expected_self_url!r}, got {rurl!r}")
         elif not is_pinned_repo_url(rurl):
             errors.append(
-                f"External siphon {sid} repo_url must pin /commit/<sha> or /releases/tag/<tag> (no query/fragment): {rurl!r}"
+                f"External siphon {sid} repo_url must pin /commit/<40-char-lowercase-sha> or /releases/tag/<tag> (no query/fragment): {rurl!r}"
             )
         else:
             parsed_path = urlparse(rurl).path
@@ -232,6 +283,9 @@ def validate_campaign(
         if "resolved_commit" in s and s["resolved_commit"] is not None:
             if not isinstance(s["resolved_commit"], str) or not SHA40_RE.fullmatch(s["resolved_commit"]):
                 errors.append(f"Siphon {sid} resolved_commit must be a 40-char lowercase hex SHA")
+
+    if self_siphon_count != 1:
+        errors.append(f"Campaign must declare exactly one is_self=true siphon entry (S01), found {self_siphon_count}")
 
     by_id: dict[str, dict] = {}
     for claim in claims:
@@ -278,17 +332,24 @@ def validate_campaign(
             if l2_status == "maintainer_reviewed":
                 if not isinstance(l2.get("reviewer"), str) or not l2["reviewer"].strip():
                     errors.append(f"Claim {cid} maintainer_reviewed layer2_review requires reviewer")
-                if not isinstance(l2.get("date"), str) or not ISO_DATE_RE.fullmatch(l2["date"]):
-                    errors.append(f"Claim {cid} maintainer_reviewed layer2_review requires YYYY-MM-DD date")
+                if not is_valid_iso_date(l2.get("date")):
+                    errors.append(f"Claim {cid} maintainer_reviewed layer2_review requires valid calendar YYYY-MM-DD date")
+            elif l2_status == "pending":
+                if l2.get("reviewer") is not None or l2.get("date") is not None:
+                    errors.append(f"Claim {cid} pending layer2_review must have null reviewer and date")
             if spec_status == "reviewed":
                 if not isinstance(l2.get("specialist_reviewer"), str) or not l2["specialist_reviewer"].strip():
                     errors.append(f"Claim {cid} specialist_peer_review='reviewed' requires specialist_reviewer")
-                if not isinstance(l2.get("specialist_date"), str) or not ISO_DATE_RE.fullmatch(l2["specialist_date"]):
-                    errors.append(f"Claim {cid} specialist_peer_review='reviewed' requires YYYY-MM-DD specialist_date")
+                if not is_valid_iso_date(l2.get("specialist_date")):
+                    errors.append(f"Claim {cid} specialist_peer_review='reviewed' requires valid calendar YYYY-MM-DD specialist_date")
                 if not isinstance(l2.get("specialist_scope"), str) or not l2["specialist_scope"].strip():
                     errors.append(f"Claim {cid} specialist_peer_review='reviewed' requires specialist_scope")
                 if not is_safe_https_url(l2.get("specialist_review_url", "")):
                     errors.append(f"Claim {cid} specialist_peer_review='reviewed' requires https specialist_review_url")
+            elif spec_status == "pending":
+                for skey in ("specialist_reviewer", "specialist_date", "specialist_scope", "specialist_review_url"):
+                    if l2.get(skey) is not None:
+                        errors.append(f"Claim {cid} pending specialist_peer_review must not set stale {skey}")
             expected_bool = l2_status == "maintainer_reviewed"
             if isinstance(ev.get("physical_scope_reviewed"), bool) and ev["physical_scope_reviewed"] != expected_bool:
                 errors.append(
@@ -402,8 +463,15 @@ def validate_campaign(
 
     # Validate tasks.json if present
     if tasks_data is not None:
+        raw_tasks = tasks_data.get("tasks", [])
+        if not isinstance(raw_tasks, list):
+            errors.append("tasks.json field `tasks` must be a list")
+            raw_tasks = []
         seen_t: set[str] = set()
-        for t in tasks_data.get("tasks", []):
+        for t in raw_tasks:
+            if not isinstance(t, dict):
+                errors.append("Every tasks.json entry must be an object")
+                continue
             tid = t.get("id", "?")
             if tid in seen_t:
                 errors.append(f"Duplicate task id: {tid}")
@@ -425,6 +493,8 @@ def validate_campaign(
             if tstatus == "claimed":
                 if not isinstance(t.get("claimed_by"), str) or not t["claimed_by"].strip():
                     errors.append(f"Task {tid} has status='claimed' without non-empty claimed_by")
+                if not is_safe_https_url(t.get("issue_url", "")):
+                    errors.append(f"Task {tid} has status='claimed' without a valid https reservation issue_url")
             elif tstatus == "open" and t.get("claimed_by") is not None:
                 errors.append(f"Task {tid} has status='open' but sets non-null claimed_by={t['claimed_by']!r}")
             if t.get("issue_url") is not None and not is_safe_https_url(t["issue_url"]):
@@ -434,8 +504,15 @@ def validate_campaign(
 
     # Validate graveyard.json if present
     if graveyard_data is not None:
+        raw_graves = graveyard_data.get("entries", [])
+        if not isinstance(raw_graves, list):
+            errors.append("graveyard.json field `entries` must be a list")
+            raw_graves = []
         seen_g: set[str] = set()
-        for g in graveyard_data.get("entries", []):
+        for g in raw_graves:
+            if not isinstance(g, dict):
+                errors.append("Every graveyard.json entry must be an object")
+                continue
             gid = g.get("id", "?")
             if gid in seen_g:
                 errors.append(f"Duplicate graveyard id: {gid}")
@@ -443,8 +520,8 @@ def validate_campaign(
             for req_g in ("id", "claim_id", "title", "verdict", "summary", "evidence_ref", "date", "reconsideration_criterion"):
                 if not isinstance(g.get(req_g), str) or not g[req_g].strip():
                     errors.append(f"Graveyard entry {gid} missing required field {req_g}")
-            if isinstance(g.get("date"), str) and not ISO_DATE_RE.fullmatch(g["date"]):
-                errors.append(f"Graveyard entry {gid} date must be YYYY-MM-DD, got {g['date']!r}")
+            if isinstance(g.get("date"), str) and not is_valid_iso_date(g["date"]):
+                errors.append(f"Graveyard entry {gid} date must be a valid calendar YYYY-MM-DD date, got {g['date']!r}")
             if g.get("claim_id") not in by_id:
                 errors.append(f"Graveyard entry {gid} targets unknown claim {g.get('claim_id')}")
             eref = g.get("evidence_ref", "")
