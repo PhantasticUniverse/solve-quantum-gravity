@@ -29,6 +29,7 @@ import hashlib
 import inspect
 import json
 import os
+import shutil
 import site
 import subprocess
 import sys
@@ -527,6 +528,40 @@ def _verify_real_process_executable(final_exe: Path, prefix_resolved: Path) -> N
             raise RuntimeError("Failed to determine OS-verified executable path for current Python process")
         return
 
+    is_macos_framework_app = (
+        sys.platform == "darwin"
+        and len(real_self.parts) >= 8
+        and real_self.parts[-5:] == ("Resources", "Python.app", "Contents", "MacOS", "Python")
+        and real_self.parents[5].name == "Versions"
+        and real_self.parents[6].name.endswith(".framework")
+    )
+
+    # On macOS (darwin), CPython honors __PYVENV_LAUNCHER__ during startup to override both
+    # sys.executable and sys.prefix and then unsets __PYVENV_LAUNCHER__ from os.environ before
+    # user code executes. For non-Framework interpreters, sys.orig_argv[0] MUST match
+    # sys.executable (same parent directory and basename without dereferencing the venv symlink).
+    if sys.platform == "darwin" and not is_macos_framework_app:
+        orig_argv = getattr(sys, "orig_argv", None)
+        if not orig_argv or not orig_argv[0]:
+            raise RuntimeError("Missing sys.orig_argv[0] while validating macOS Python launcher")
+        orig0 = orig_argv[0]
+        resolved_orig = orig0 if os.sep in orig0 else shutil.which(orig0)
+        if not resolved_orig:
+            raise RuntimeError(f"Unable to locate invoked Python launcher {orig0!r} to verify against sys.executable")
+        orig_path = Path(resolved_orig)
+        exe_path = Path(sys.executable)
+        try:
+            same_launcher_dir = os.path.samefile(orig_path.parent, exe_path.parent)
+        except OSError as exc:
+            raise RuntimeError(
+                f"Failed to verify macOS Python launcher directory ({orig_path} vs {exe_path}): {exc}"
+            ) from exc
+        if not same_launcher_dir or orig_path.name != exe_path.name:
+            raise RuntimeError(
+                f"Refusing launcher-overridden Python environment (__PYVENV_LAUNCHER__ / argv0 mismatch): "
+                f"invoked {orig_path} but sys.executable is {exe_path}"
+            )
+
     try:
         if os.path.samefile(final_exe, real_self):
             return
@@ -535,40 +570,33 @@ def _verify_real_process_executable(final_exe: Path, prefix_resolved: Path) -> N
 
     # macOS Framework Python launchers (`<...>.framework/Versions/X.Y/bin/python*` or venv `--copies`
     # copies thereof) re-exec `<...>.framework/Versions/X.Y/Resources/Python.app/Contents/MacOS/Python`.
-    if sys.platform == "darwin":
-        parts = real_self.parts
-        if (
-            len(parts) >= 8
-            and parts[-5:] == ("Resources", "Python.app", "Contents", "MacOS", "Python")
-            and real_self.parents[5].name == "Versions"
-            and real_self.parents[6].name.endswith(".framework")
-        ):
-            fw_bin = real_self.parents[4] / "bin"
-            if fw_bin.is_dir():
-                try:
-                    if final_exe.name.startswith("python") and os.path.samefile(final_exe.parent, fw_bin):
+    if is_macos_framework_app:
+        fw_bin = real_self.parents[4] / "bin"
+        if fw_bin.is_dir():
+            try:
+                if final_exe.name.startswith("python") and os.path.samefile(final_exe.parent, fw_bin):
+                    return
+            except OSError:
+                pass
+            pyvenv_cfg = prefix_resolved / "pyvenv.cfg"
+            pref_bin = prefix_resolved / "bin"
+            if (
+                pyvenv_cfg.is_file()
+                and not pyvenv_cfg.is_symlink()
+                and pref_bin.is_dir()
+                and os.path.samefile(final_exe.parent, pref_bin)
+            ):
+                final_sha = hashlib.sha256(final_exe.read_bytes()).hexdigest()
+                for cand in sorted(fw_bin.iterdir()):
+                    if (
+                        not cand.name.startswith("python")
+                        or cand.is_symlink()
+                        or not cand.is_file()
+                        or not os.access(cand, os.X_OK)
+                    ):
+                        continue
+                    if hashlib.sha256(cand.read_bytes()).hexdigest() == final_sha:
                         return
-                except OSError:
-                    pass
-                pyvenv_cfg = prefix_resolved / "pyvenv.cfg"
-                pref_bin = prefix_resolved / "bin"
-                if (
-                    pyvenv_cfg.is_file()
-                    and not pyvenv_cfg.is_symlink()
-                    and pref_bin.is_dir()
-                    and os.path.samefile(final_exe.parent, pref_bin)
-                ):
-                    final_sha = hashlib.sha256(final_exe.read_bytes()).hexdigest()
-                    for cand in sorted(fw_bin.iterdir()):
-                        if (
-                            not cand.name.startswith("python")
-                            or cand.is_symlink()
-                            or not cand.is_file()
-                            or not os.access(cand, os.X_OK)
-                        ):
-                            continue
-                        if hashlib.sha256(cand.read_bytes()).hexdigest() == final_sha:
-                            return
 
     raise RuntimeError(
         f"Refusing forged sys.executable ({sys.executable!r} -> {final_exe}) "
@@ -1186,9 +1214,36 @@ def main(argv: list[str] | None = None) -> int:
                 all_passed_witnesses.add((rel, base_fn))
 
     # Verify every symbolic/numerical Layer 1 witness in campaigns/*/claims.json actually PASSED
+    # (rejecting any symlinked campaigns/ directory, campaign subdir, or claims.json and failing closed on 0 files).
+    repo_real = repo_root.resolve()
+    campaigns_dir = repo_real / "campaigns"
+    if campaigns_dir.is_symlink() or not campaigns_dir.is_dir():
+        print("ERROR: Missing or symlinked campaigns/ directory", file=sys.stderr)
+        return 1
+    claims_files: list[Path] = []
+    for entry in sorted(campaigns_dir.iterdir()):
+        if entry.is_symlink():
+            print(f"ERROR: Forbidden symlink in campaigns/: {entry.name}", file=sys.stderr)
+            return 1
+        if not entry.is_dir():
+            continue
+        cp = entry / "claims.json"
+        if cp.is_symlink():
+            print(f"ERROR: Forbidden symlink in campaign path: campaigns/{entry.name}/claims.json", file=sys.stderr)
+            return 1
+        if cp.exists():
+            cp_real = cp.resolve()
+            if not cp_real.is_file() or not cp_real.is_relative_to(repo_real):
+                print(f"ERROR: Invalid campaign claims file: campaigns/{entry.name}/claims.json", file=sys.stderr)
+                return 1
+            claims_files.append(cp_real)
+    if not claims_files:
+        print("ERROR: No campaign claims.json files found under campaigns/", file=sys.stderr)
+        return 1
+
     missing: list[str] = []
     checked_count = 0
-    for claims_path in sorted((repo_root / "campaigns").glob("*/claims.json")):
+    for claims_path in claims_files:
         data = json.loads(claims_path.read_text(encoding="utf-8"))
         for claim in data.get("claims", []):
             cid = claim.get("id", "?")
@@ -1201,6 +1256,9 @@ def main(argv: list[str] | None = None) -> int:
                     missing.append(
                         f"Claim {cid} layer1_witnesses[{idx}]: ({key[0]}::{key[1]}) did NOT execute and pass in pytest"
                     )
+    if checked_count < 1:
+        print("ERROR: Zero symbolic/numerical Layer 1 witnesses discovered across campaigns/*/claims.json", file=sys.stderr)
+        return 1
     if missing:
         for err in missing:
             print(f"ERROR: {err}", file=sys.stderr)

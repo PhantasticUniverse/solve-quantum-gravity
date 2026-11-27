@@ -229,6 +229,7 @@ BANNED_CST_EXACT_KINDS = [
     "Lean.Parser.Term.doDebugAssert",
     "Lean.Parser.Term.unreachable",
     "Lean.Parser.Term.omission",
+    "Lean.Parser.Tactic.tacticStop_",
 ]
 
 # Banned identifier names rejected anywhere in CST `.ident` nodes
@@ -1393,6 +1394,35 @@ def check_package(pkg_dir: Path, repo_root: Path) -> tuple[int, dict[str, set[st
     return 0, authored_compiled_thms
 
 
+def _discover_regular_claims_files(repo_root: Path) -> tuple[list[Path], list[str]]:
+    """Return all regular in-repo campaigns/*/claims.json files, rejecting symlinks and empty campaigns/."""
+    repo_real = repo_root.resolve()
+    campaigns_dir = repo_real / "campaigns"
+    if campaigns_dir.is_symlink() or not campaigns_dir.is_dir():
+        return [], ["Missing or symlinked campaigns/ directory"]
+    files: list[Path] = []
+    errors: list[str] = []
+    for entry in sorted(campaigns_dir.iterdir()):
+        if entry.is_symlink():
+            errors.append(f"Forbidden symlink in campaigns/: {entry.name}")
+            continue
+        if not entry.is_dir():
+            continue
+        cp = entry / "claims.json"
+        if cp.is_symlink():
+            errors.append(f"Forbidden symlink in campaign path: campaigns/{entry.name}/claims.json")
+            continue
+        if cp.exists():
+            cp_real = cp.resolve()
+            if not cp_real.is_file() or not cp_real.is_relative_to(repo_real):
+                errors.append(f"Invalid campaign claims file: campaigns/{entry.name}/claims.json")
+                continue
+            files.append(cp_real)
+    if not files and not errors:
+        errors.append("No campaign claims.json files found under campaigns/")
+    return files, errors
+
+
 def verify_lean_witnesses_against_oleans(
     repo_root: Path, compiled_thms: dict[str, set[str]]
 ) -> tuple[list[str], list[tuple[str, str, str]]]:
@@ -1400,9 +1430,12 @@ def verify_lean_witnesses_against_oleans(
     Verify every `kind == 'lean'` Layer 1 witness resolves to EXACTLY ONE compiled public
     non-auxiliary `.thmInfo` constant in its module.
     """
+    claims_files, disc_errors = _discover_regular_claims_files(repo_root)
+    if disc_errors:
+        return disc_errors, []
     errors: list[str] = []
     resolved: list[tuple[str, str, str]] = []
-    for claims_path in sorted((repo_root / "campaigns").glob("*/claims.json")):
+    for claims_path in claims_files:
         data = json.loads(claims_path.read_text(encoding="utf-8"))
         for claim in data.get("claims", []):
             cid = claim.get("id", "?")
@@ -1432,6 +1465,8 @@ def verify_lean_witnesses_against_oleans(
                     )
                 else:
                     resolved.append((cid, rel, matches[0]))
+    if not resolved and not errors:
+        errors.append("Zero Lean Layer 1 witnesses discovered across campaigns/*/claims.json")
     return errors, resolved
 
 
