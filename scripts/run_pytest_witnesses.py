@@ -50,6 +50,7 @@ import site
 import subprocess
 import sys
 import sysconfig
+import types
 import unittest
 from pathlib import Path
 from typing import Callable
@@ -166,6 +167,14 @@ class StrictWitnessRecorder:
         self._audit_plugin_manager(session.config.pluginmanager)
         self.initial_plugin_ids = {id(p) for p in session.config.pluginmanager.get_plugins()}
         self.plugins_frozen = True
+        self._pytest_mod = sys.modules.get("pytest")
+        self._orig_pytest_mark = getattr(self._pytest_mod, "mark", None)
+        self._orig_mark_cls = getattr(self._pytest_mod, "Mark", None)
+        self._orig_mark_gen_cls = type(self._orig_pytest_mark) if self._orig_pytest_mark is not None else None
+        self._orig_mark_gen_getattr = (
+            getattr(self._orig_mark_gen_cls, "__getattr__", None) if self._orig_mark_gen_cls is not None else None
+        )
+        self._orig_mark_keys = set(vars(self._orig_pytest_mark).keys()) if self._orig_pytest_mark is not None else set()
 
     def pytest_collectstart(self, collector) -> None:
         if type(collector).__name__ == "Module":
@@ -197,13 +206,53 @@ class StrictWitnessRecorder:
         except OSError:
             return False
 
+    def _audit_pytest_mark_integrity(self) -> None:
+        if self._pytest_mod is None or self._orig_pytest_mark is None:
+            return
+        cur_mark = getattr(self._pytest_mod, "mark", None)
+        if cur_mark is not self._orig_pytest_mark:
+            self._record_violation(
+                "collect_failed",
+                self.collect_failed,
+                "pytest.mark was replaced at runtime",
+            )
+            return
+        if type(cur_mark) is not self._orig_mark_gen_cls or getattr(self._orig_mark_gen_cls, "__getattr__", None) is not self._orig_mark_gen_getattr:
+            self._record_violation(
+                "collect_failed",
+                self.collect_failed,
+                "pytest.mark generator class or __getattr__ was mutated at runtime",
+            )
+        cur_vars = vars(cur_mark)
+        if "parametrize" in cur_vars or set(cur_vars.keys()) != self._orig_mark_keys:
+            self._record_violation(
+                "collect_failed",
+                self.collect_failed,
+                f"pytest.mark instance attributes were mutated at runtime: {sorted(cur_vars.keys())}",
+            )
+
+    def _scan_loaded_audit_modules(self) -> None:
+        audits_root = (self.repo_root / "audits").resolve()
+        for _mod_name, loaded_mod in list(sys.modules.items()):
+            mod_file = getattr(loaded_mod, "__file__", None)
+            if not isinstance(mod_file, str) or not mod_file:
+                continue
+            try:
+                mf_resolved = Path(mod_file).resolve()
+                if not mf_resolved.is_relative_to(audits_root):
+                    continue
+                mf_rel = mf_resolved.relative_to(self.repo_root).as_posix()
+            except (OSError, ValueError):
+                continue
+            self._scan_forbidden_types(mf_rel, vars(loaded_mod), set())
+
     def _scan_forbidden_types(
         self,
         origin_label: str,
         namespace: dict[str, object],
         seen_ids: set[int],
     ) -> None:
-        """Recursively reject any repo-local Test* or unittest.TestCase class reachable from a module."""
+        """Recursively reject any repo-local Test*/test*/unittest.TestCase class or class test* attribute."""
         stack: list[tuple[str, object]] = list(namespace.items())
         while stack:
             attr_name, attr_val = stack.pop()
@@ -218,11 +267,16 @@ class StrictWitnessRecorder:
                     self.collect_failed,
                     f"{origin_label}::{attr_name} (unittest.TestCase subclasses are forbidden; use flat top-level def test_* functions)",
                 )
-            elif attr_name.startswith("Test") or attr_val.__name__.startswith("Test"):
+            elif (
+                attr_name.startswith("Test")
+                or attr_name.startswith("test")
+                or attr_val.__name__.startswith("Test")
+                or attr_val.__name__.startswith("test")
+            ):
                 self._record_violation(
                     "collect_failed",
                     self.collect_failed,
-                    f"{origin_label}::{attr_name} (Test* classes are forbidden; use flat top-level def test_* functions)",
+                    f"{origin_label}::{attr_name} (Test*/test* classes are forbidden; use flat top-level def test_* functions)",
                 )
             for base in attr_val.__mro__:
                 if not self._is_repo_local_type(base):
@@ -230,6 +284,12 @@ class StrictWitnessRecorder:
                 for sub_name, sub_val in base.__dict__.items():
                     if isinstance(sub_val, type) and id(sub_val) not in seen_ids:
                         stack.append((f"{attr_name}.{sub_name}", sub_val))
+                    elif (sub_name.startswith("test") or sub_name == "runTest") and callable(sub_val):
+                        self._record_violation(
+                            "collect_failed",
+                            self.collect_failed,
+                            f"{origin_label}::{attr_name}.{sub_name} (test*/runTest callable attribute inside class is forbidden)",
+                        )
 
     def pytest_collection_finish(self, session) -> None:
         self._audit_plugin_manager(session.config.pluginmanager)
@@ -285,14 +345,18 @@ class StrictWitnessRecorder:
                                         self.collect_failed,
                                         f"{item.nodeid} (user fixture {fx_name} requests forbidden fixture {arg_fx})",
                                     )
+        self._audit_pytest_mark_integrity()
         self.collected_files = counts
         # Flat-function runtime parity audit:
         # 1. Every collected item must be a flat top-level function (no class-based items).
-        # 2. Every collected test_*.py module must have zero repo-local Test*/unittest.TestCase types,
-        #    zero uncollected test*/runTest callables, and exact bytecode identity for every declared def test_*.
-        # 3. Every loaded module under audits/ in sys.modules must contain zero repo-local Test*/unittest.TestCase types.
+        # 2. Every collected test_*.py module must have zero repo-local Test*/test*/unittest.TestCase types,
+        #    zero uncollected test*/runTest callables, and exact unwrapped bytecode/object/pytestmark identity
+        #    for every declared def test_*.
+        # 3. Every loaded module under audits/ in sys.modules must contain zero forbidden types/class test attrs.
         seen_mod_rels: set[str] = set()
+        collected_items_by_sym: dict[tuple[str, str], list[object]] = {}
         for item in session.items:
+            rel = self.nodeid_to_rel.get(item.nodeid, "")
             _, _, func_part = item.nodeid.partition("::")
             if "::" in func_part:
                 self._record_violation(
@@ -300,6 +364,8 @@ class StrictWitnessRecorder:
                     self.collect_failed,
                     f"{item.nodeid} (class-based pytest items are forbidden; use flat top-level def test_* functions)",
                 )
+            elif rel and func_part:
+                collected_items_by_sym.setdefault((rel, func_part.split("[", 1)[0]), []).append(item)
             listchain_fn = getattr(item, "listchain", None)
             if not callable(listchain_fn):
                 continue
@@ -344,15 +410,14 @@ class StrictWitnessRecorder:
             for stmt in mod_tree.body:
                 if isinstance(stmt, ast.FunctionDef) and stmt.name.startswith("test_"):
                     rt_fn = mod_vars.get(stmt.name)
-                    if not callable(rt_fn):
+                    if not isinstance(rt_fn, types.FunctionType) or hasattr(rt_fn, "__wrapped__"):
                         self._record_violation(
                             "collect_failed",
                             self.collect_failed,
-                            f"{mod_rel}::{stmt.name} (declared test function is not callable at runtime)",
+                            f"{mod_rel}::{stmt.name} (declared test function was wrapped or replaced at runtime)",
                         )
                         continue
-                    unwrapped = inspect.unwrap(rt_fn)
-                    code_obj = getattr(unwrapped, "__code__", None)
+                    code_obj = getattr(rt_fn, "__code__", None)
                     valid_lines = (
                         {stmt.lineno, stmt.decorator_list[0].lineno}
                         if stmt.decorator_list
@@ -374,23 +439,35 @@ class StrictWitnessRecorder:
                             self.collect_failed,
                             f"{mod_rel}::{stmt.name} (runtime function bytecode does not match declared AST body at line {stmt.lineno})",
                         )
+                    for item in collected_items_by_sym.get((mod_rel, stmt.name), ()):
+                        if getattr(item, "obj", None) is not rt_fn:
+                            self._record_violation(
+                                "collect_failed",
+                                self.collect_failed,
+                                f"{mod_rel}::{stmt.name} (collected pytest item object does not match declared function)",
+                            )
+                            break
+                    if stmt.decorator_list:
+                        marks = getattr(rt_fn, "pytestmark", ())
+                        param_marks = [
+                            m
+                            for m in marks
+                            if (self._orig_mark_cls is None or isinstance(m, self._orig_mark_cls))
+                            and getattr(m, "name", None) == "parametrize"
+                        ]
+                        if len(param_marks) != len(stmt.decorator_list):
+                            self._record_violation(
+                                "collect_failed",
+                                self.collect_failed,
+                                f"{mod_rel}::{stmt.name} (expected {len(stmt.decorator_list)} pytest.mark.parametrize mark(s), found {len(param_marks)})",
+                            )
 
-        audits_root = (self.repo_root / "audits").resolve()
-        for mod_name, loaded_mod in list(sys.modules.items()):
-            mod_file = getattr(loaded_mod, "__file__", None)
-            if not isinstance(mod_file, str) or not mod_file:
-                continue
-            try:
-                mf_resolved = Path(mod_file).resolve()
-                if not mf_resolved.is_relative_to(audits_root):
-                    continue
-                mf_rel = mf_resolved.relative_to(self.repo_root).as_posix()
-            except (OSError, ValueError):
-                continue
-            self._scan_forbidden_types(mf_rel, vars(loaded_mod), set())
+        self._scan_loaded_audit_modules()
 
     def pytest_sessionfinish(self, session, exitstatus) -> None:
         self._audit_plugin_manager(session.config.pluginmanager)
+        self._audit_pytest_mark_integrity()
+        self._scan_loaded_audit_modules()
         self.session_finished = True
         self.session_exitstatus = int(exitstatus)
         self.session_shouldstop = bool(getattr(session, "shouldstop", False))
@@ -1393,6 +1470,13 @@ def _collect_testcase_aliases(tree: ast.AST) -> set[str]:
     return aliases
 
 
+def _attr_root_name(node: ast.Attribute) -> str | None:
+    cur: ast.AST = node.value
+    while isinstance(cur, ast.Attribute):
+        cur = cur.value
+    return cur.id if isinstance(cur, ast.Name) else None
+
+
 def _is_allowed_test_decorator(dec: ast.expr) -> bool:
     """Strict allowlist for decorators on `def test_*`: ONLY `@pytest.mark.parametrize(...)`."""
     if not isinstance(dec, ast.Call):
@@ -1605,6 +1689,28 @@ def _check_audit_python_ast(py_path: Path, repo_root: Path) -> str | None:
                             f"Forbidden test method `{sub_node.name}` inside class `{node.name}` in "
                             f"{rel}:{sub_node.lineno} (use flat top-level def test_* in test_*.py)"
                         )
+            # Also reject direct class-body attribute bindings named test*/runTest (e.g. `test_secret = _f`)
+            cls_stack: list[ast.AST] = list(node.body)
+            while cls_stack:
+                cur_c = cls_stack.pop()
+                if isinstance(cur_c, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                    continue
+                if isinstance(cur_c, ast.Name) and isinstance(cur_c.ctx, ast.Store):
+                    if cur_c.id.startswith("test") or cur_c.id == "runTest":
+                        return (
+                            f"Forbidden test attribute binding `{cur_c.id}` inside class `{node.name}` in "
+                            f"{rel}:{getattr(cur_c, 'lineno', node.lineno)}"
+                        )
+                elif isinstance(cur_c, ast.ExceptHandler):
+                    if cur_c.name and (cur_c.name.startswith("test") or cur_c.name == "runTest"):
+                        return f"Forbidden test exception binding `{cur_c.name}` inside class `{node.name}` in {rel}:{cur_c.lineno}"
+                elif isinstance(cur_c, (ast.MatchAs, ast.MatchStar)):
+                    if cur_c.name and (cur_c.name.startswith("test") or cur_c.name == "runTest"):
+                        return f"Forbidden test pattern binding `{cur_c.name}` inside class `{node.name}` in {rel}:{node.lineno}"
+                elif isinstance(cur_c, ast.MatchMapping):
+                    if cur_c.rest and (cur_c.rest.startswith("test") or cur_c.rest == "runTest"):
+                        return f"Forbidden test mapping binding `{cur_c.rest}` inside class `{node.name}` in {rel}:{node.lineno}"
+                cls_stack.extend(ast.iter_child_nodes(cur_c))
         if isinstance(node, ast.Name):
             if isinstance(node.ctx, ast.Store) and (
                 node.id.startswith("pytest_") or node.id == "__test__"
@@ -1612,7 +1718,9 @@ def _check_audit_python_ast(py_path: Path, repo_root: Path) -> str | None:
                 return f"Forbidden pytest hook or __test__ binding `{node.id}` in {rel}:{node.lineno}"
         elif isinstance(node, ast.Attribute):
             if isinstance(node.ctx, (ast.Store, ast.Del)) and (
-                node.attr.startswith("pytest_") or _is_test_symbol_name(node.attr)
+                node.attr.startswith("pytest_")
+                or _is_test_symbol_name(node.attr)
+                or _attr_root_name(node) == "pytest"
             ):
                 return f"Forbidden pytest/test attribute modification `.{node.attr}` in {rel}:{node.lineno}"
         elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.ExceptHandler)):
@@ -1646,7 +1754,18 @@ def _check_audit_python_ast(py_path: Path, repo_root: Path) -> str | None:
                     for arg in all_args:
                         if arg.arg in FORBIDDEN_PYTEST_FIXTURES:
                             return f"Forbidden pytest introspection fixture `{arg.arg}` on `{nm}` in {rel}:{node.lineno}"
-        elif isinstance(node, (ast.Import, ast.ImportFrom)):
+        elif isinstance(node, ast.Import):
+            for alias in node.names:
+                root_pkg = alias.name.split(".", 1)[0]
+                if root_pkg == "unittest":
+                    return f"Forbidden `unittest` import in {rel}:{node.lineno} (use flat top-level pytest `def test_*` functions)"
+                bound = alias.asname or root_pkg
+                if bound.startswith("pytest_") or bound == "__test__":
+                    return f"Forbidden pytest hook or __test__ import binding `{bound}` in {rel}:{node.lineno}"
+        elif isinstance(node, ast.ImportFrom):
+            mod_root = (node.module or "").split(".", 1)[0]
+            if mod_root == "unittest":
+                return f"Forbidden `unittest` import in {rel}:{node.lineno} (use flat top-level pytest `def test_*` functions)"
             for alias in node.names:
                 if alias.name == "*":
                     return f"Forbidden wildcard import in {rel}:{node.lineno}"

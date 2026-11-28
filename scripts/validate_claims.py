@@ -561,13 +561,39 @@ def validate_witness_symbol(kind: str, rel_file: str, symbol: str, repo_root: Pa
                 if serr:
                     return serr
 
+        def _attr_root(nd: ast.Attribute) -> str | None:
+            c: ast.AST = nd.value
+            while isinstance(c, ast.Attribute):
+                c = c.value
+            return c.id if isinstance(c, ast.Name) else None
+
+        for stmt in tree.body:
+            if isinstance(stmt, ast.Assign) and isinstance(stmt.value, (ast.Lambda, ast.Name, ast.Attribute, ast.Call)):
+                for tgt in stmt.targets:
+                    for sub in ast.walk(tgt):
+                        if isinstance(sub, ast.Name) and _is_noncanonical_test_fn(sub.id):
+                            return f"Forbidden non-canonical test callable binding `{sub.id}` in {rel_file}:{stmt.lineno}"
+            elif isinstance(stmt, ast.AnnAssign) and stmt.value is not None and isinstance(stmt.value, (ast.Lambda, ast.Name, ast.Attribute, ast.Call)):
+                if isinstance(stmt.target, ast.Name) and _is_noncanonical_test_fn(stmt.target.id):
+                    return f"Forbidden non-canonical test callable binding `{stmt.target.id}` in {rel_file}:{stmt.lineno}"
+
         for node in ast.walk(tree):
             if isinstance(node, ast.ClassDef):
                 return f"Forbidden class definition `{node.name}` in test file {rel_file}:{node.lineno} (use flat top-level def test_* functions)"
             if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store) and node.id == "__test__":
                 return f"Forbidden `__test__` binding in {rel_file}:{node.lineno}"
-            if isinstance(node, ast.Attribute) and isinstance(node.ctx, (ast.Store, ast.Del)) and _is_test_sym(node.attr):
-                return f"Forbidden test/`__test__` attribute modification `.{node.attr}` in {rel_file}:{node.lineno}"
+            if isinstance(node, ast.Attribute) and isinstance(node.ctx, (ast.Store, ast.Del)) and (
+                _is_test_sym(node.attr) or node.attr.startswith("pytest_") or _attr_root(node) == "pytest"
+            ):
+                return f"Forbidden test/pytest attribute modification `.{node.attr}` in {rel_file}:{node.lineno}"
+            if isinstance(node, ast.Import):
+                if any(alias.name.split(".", 1)[0] == "unittest" for alias in node.names):
+                    return f"Forbidden `unittest` import in {rel_file}:{node.lineno}"
+            if isinstance(node, ast.ImportFrom):
+                if (node.module or "").split(".", 1)[0] == "unittest":
+                    return f"Forbidden `unittest` import in {rel_file}:{node.lineno}"
+                if any(alias.name == "*" for alias in node.names):
+                    return f"Forbidden wildcard import in {rel_file}:{node.lineno}"
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ExceptHandler)):
                 if (node.name or "") == "__test__":
                     return f"Forbidden `__test__` definition in {rel_file}:{node.lineno}"
@@ -585,9 +611,6 @@ def validate_witness_symbol(kind: str, rel_file: str, symbol: str, repo_root: Pa
                                     f"Forbidden decorator on `{node.name}` in {rel_file}:{node.lineno} "
                                     "(only `@pytest.mark.parametrize(...)` is permitted on `def test_*`)"
                                 )
-            if isinstance(node, ast.ImportFrom):
-                if any(alias.name == "*" for alias in node.names):
-                    return f"Forbidden wildcard import in {rel_file}:{node.lineno}"
             if isinstance(node, (ast.Global, ast.Nonlocal)):
                 for gname in node.names:
                     if _is_test_sym(gname) or gname == "pytest":
