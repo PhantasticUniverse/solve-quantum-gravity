@@ -167,64 +167,270 @@ class StrictWitnessRecorder:
         self._audit_plugin_manager(session.config.pluginmanager)
         self.initial_plugin_ids = {id(p) for p in session.config.pluginmanager.get_plugins()}
         self.plugins_frozen = True
-        self._recorded_marks: dict[int, list[object]] = {}
+        self._recorded_marks: dict[int, list[tuple[object, tuple[Path, str, int] | None, tuple[Path, str, int] | None]]] = {}
+        self._mark_creation_sites: dict[int, tuple[Path, str, int]] = {}
+        self._mark_refs: list[object] = []
+        self._fn_refs: list[object] = []
+        self._guards_active = False
         self._pytest_mod = sys.modules.get("pytest")
+        self._orig_pytest_mod_cls = type(self._pytest_mod) if self._pytest_mod is not None else None
+        self._guarded_pytest_mod_cls = None
         self._orig_pytest_mark = getattr(self._pytest_mod, "mark", None)
         self._orig_mark_cls = getattr(self._pytest_mod, "Mark", None)
-        self._orig_mark_init = getattr(self._orig_mark_cls, "__init__", None) if self._orig_mark_cls is not None else None
         self._orig_mark_gen_cls = type(self._orig_pytest_mark) if self._orig_pytest_mark is not None else None
         self._orig_mark_gen_getattr = (
             getattr(self._orig_mark_gen_cls, "__getattr__", None) if self._orig_mark_gen_cls is not None else None
         )
         self._orig_mark_keys = set(vars(self._orig_pytest_mark).keys()) if self._orig_pytest_mark is not None else set()
         self._orig_md_cls = None
-        self._orig_md_call = None
-        self._orig_md_with_args = None
-        self._guarded_md_call = None
-        self._guarded_mg_setattr = None
-        self._guarded_mg_delattr = None
+        self._guarded_mark_gen_cls = None
+        self._guarded_md_cls = None
+        self._guarded_mark_cls = None
 
-        if self._orig_pytest_mark is not None and self._orig_mark_gen_cls is not None:
+        if (
+            self._pytest_mod is not None
+            and self._orig_pytest_mod_cls is not None
+            and self._orig_pytest_mark is not None
+            and self._orig_mark_gen_cls is not None
+            and self._orig_mark_cls is not None
+        ):
             sample_dec = self._orig_pytest_mark.parametrize
             self._orig_md_cls = type(sample_dec)
-            self._orig_md_call = self._orig_md_cls.__call__
-            self._orig_md_with_args = self._orig_md_cls.with_args
             recorder_self = self
-            orig_mg_setattr = self._orig_mark_gen_cls.__setattr__
-            orig_mg_delattr = self._orig_mark_gen_cls.__delattr__
-            orig_md_call = self._orig_md_call
+            orig_mg_getattr = self._orig_mark_gen_getattr
+            orig_mod_cls = self._orig_pytest_mod_cls
+            orig_mg_cls = self._orig_mark_gen_cls
+            orig_md_cls = self._orig_md_cls
+            orig_mark_cls = self._orig_mark_cls
 
-            def _guarded_mg_setattr(mg_self, name, value):
-                if mg_self is recorder_self._orig_pytest_mark:
-                    recorder_self._record_violation(
-                        "collect_failed",
-                        recorder_self.collect_failed,
-                        f"Live mutation of pytest.mark.{name} is forbidden",
+            def _capture_caller_site(frame) -> tuple[Path, str, int]:
+                co = frame.f_code
+                try:
+                    cpath = Path(co.co_filename).resolve()
+                except OSError:
+                    cpath = Path(co.co_filename)
+                return (cpath, co.co_name, int(frame.f_lineno))
+
+            class _FrozenClassMeta(type):
+                def __setattr__(cls, name, value):
+                    if recorder_self._guards_active:
+                        recorder_self._record_violation(
+                            "collect_failed",
+                            recorder_self.collect_failed,
+                            f"Live class mutation of {cls.__name__}.{name} is forbidden",
+                        )
+                        raise AttributeError(f"Live class mutation of {cls.__name__}.{name} is forbidden")
+                    return super().__setattr__(name, value)
+
+                def __delattr__(cls, name):
+                    if recorder_self._guards_active:
+                        recorder_self._record_violation(
+                            "collect_failed",
+                            recorder_self.collect_failed,
+                            f"Live class deletion of {cls.__name__}.{name} is forbidden",
+                        )
+                        raise AttributeError(f"Live class deletion of {cls.__name__}.{name} is forbidden")
+                    return super().__delattr__(name)
+
+            class _GuardedPytestModule(orig_mod_cls, metaclass=_FrozenClassMeta):
+                def __getattribute__(mod_self, name):
+                    if recorder_self._guards_active and name == "__dict__":
+                        recorder_self._record_violation(
+                            "collect_failed",
+                            recorder_self.collect_failed,
+                            "Direct __dict__ access on pytest module is forbidden",
+                        )
+                        raise AttributeError("Direct __dict__ access on pytest module is forbidden")
+                    return orig_mod_cls.__getattribute__(mod_self, name)
+
+                def __setattr__(mod_self, name, value):
+                    if recorder_self._guards_active:
+                        recorder_self._record_violation(
+                            "collect_failed",
+                            recorder_self.collect_failed,
+                            f"Live mutation of pytest.{name} is forbidden",
+                        )
+                        raise AttributeError(f"Live mutation of pytest.{name} is forbidden")
+                    return orig_mod_cls.__setattr__(mod_self, name, value)
+
+                def __delattr__(mod_self, name):
+                    if recorder_self._guards_active:
+                        recorder_self._record_violation(
+                            "collect_failed",
+                            recorder_self.collect_failed,
+                            f"Live deletion of pytest.{name} is forbidden",
+                        )
+                        raise AttributeError(f"Live deletion of pytest.{name} is forbidden")
+                    return orig_mod_cls.__delattr__(mod_self, name)
+
+            class _GuardedMark(orig_mark_cls, metaclass=_FrozenClassMeta):
+                def __getattribute__(m_self, name):
+                    if recorder_self._guards_active and name == "__dict__":
+                        recorder_self._record_violation(
+                            "collect_failed",
+                            recorder_self.collect_failed,
+                            "Direct __dict__ access on pytest Mark is forbidden",
+                        )
+                        raise AttributeError("Direct __dict__ access on pytest Mark is forbidden")
+                    return object.__getattribute__(m_self, name)
+
+                def __setattr__(m_self, name, value):
+                    if recorder_self._guards_active:
+                        recorder_self._record_violation(
+                            "collect_failed",
+                            recorder_self.collect_failed,
+                            f"Live mutation of pytest Mark.{name} is forbidden",
+                        )
+                        raise AttributeError(f"Live mutation of pytest Mark.{name} is forbidden")
+                    return object.__setattr__(m_self, name, value)
+
+                def __delattr__(m_self, name):
+                    if recorder_self._guards_active:
+                        recorder_self._record_violation(
+                            "collect_failed",
+                            recorder_self.collect_failed,
+                            f"Live deletion of pytest Mark.{name} is forbidden",
+                        )
+                        raise AttributeError(f"Live deletion of pytest Mark.{name} is forbidden")
+                    return object.__delattr__(m_self, name)
+
+            def _make_guarded_mark(name, args, kwargs, param_ids_from=None, param_ids_generated=None):
+                m = object.__new__(_GuardedMark)
+                object.__setattr__(m, "name", name)
+                object.__setattr__(m, "args", args)
+                object.__setattr__(m, "kwargs", kwargs)
+                object.__setattr__(m, "_param_ids_from", param_ids_from)
+                object.__setattr__(m, "_param_ids_generated", param_ids_generated)
+                return m
+
+            class _GuardedMarkDecorator(orig_md_cls, metaclass=_FrozenClassMeta):
+                def __getattribute__(md_self, name):
+                    if recorder_self._guards_active and name == "__dict__":
+                        recorder_self._record_violation(
+                            "collect_failed",
+                            recorder_self.collect_failed,
+                            "Direct __dict__ access on pytest MarkDecorator is forbidden",
+                        )
+                        raise AttributeError("Direct __dict__ access on pytest MarkDecorator is forbidden")
+                    return object.__getattribute__(md_self, name)
+
+                def __setattr__(md_self, name, value):
+                    if recorder_self._guards_active:
+                        recorder_self._record_violation(
+                            "collect_failed",
+                            recorder_self.collect_failed,
+                            f"Live mutation of pytest MarkDecorator.{name} is forbidden",
+                        )
+                        raise AttributeError(f"Live mutation of pytest MarkDecorator.{name} is forbidden")
+                    return object.__setattr__(md_self, name, value)
+
+                def __delattr__(md_self, name):
+                    if recorder_self._guards_active:
+                        recorder_self._record_violation(
+                            "collect_failed",
+                            recorder_self.collect_failed,
+                            f"Live deletion of pytest MarkDecorator.{name} is forbidden",
+                        )
+                        raise AttributeError(f"Live deletion of pytest MarkDecorator.{name} is forbidden")
+                    return object.__delattr__(md_self, name)
+
+                def _with_args_from_frame(md_self, args, kwargs, caller_frame):
+                    cur_m = object.__getattribute__(md_self, "mark")
+                    m_name = object.__getattribute__(cur_m, "name")
+                    cur_args = object.__getattribute__(cur_m, "args")
+                    cur_kwargs = object.__getattribute__(cur_m, "kwargs")
+                    other_m = _make_guarded_mark(m_name, args, kwargs)
+                    param_ids_from = None
+                    if m_name == "parametrize":
+                        if "ids" in kwargs or len(args) >= 4:
+                            param_ids_from = other_m
+                        elif "ids" in cur_kwargs or len(cur_args) >= 4:
+                            param_ids_from = cur_m
+                    combined = _make_guarded_mark(
+                        m_name,
+                        cur_args + args,
+                        dict(cur_kwargs, **kwargs),
+                        param_ids_from=param_ids_from,
                     )
-                return orig_mg_setattr(mg_self, name, value)
+                    recorder_self._mark_creation_sites[id(combined)] = _capture_caller_site(caller_frame)
+                    recorder_self._mark_refs.append(combined)
+                    return _make_guarded_dec(combined)
 
-            def _guarded_mg_delattr(mg_self, name):
-                if mg_self is recorder_self._orig_pytest_mark:
-                    recorder_self._record_violation(
-                        "collect_failed",
-                        recorder_self.collect_failed,
-                        f"Live deletion of pytest.mark.{name} is forbidden",
-                    )
-                return orig_mg_delattr(mg_self, name)
+                def with_args(md_self, *args, **kwargs):
+                    return md_self._with_args_from_frame(args, kwargs, sys._getframe(1))
 
-            def _guarded_md_call(md_self, *args, **kwargs):
-                if len(args) == 1 and not kwargs and isinstance(args[0], types.FunctionType):
-                    recorder_self._recorded_marks.setdefault(id(args[0]), []).append(md_self.mark)
-                return orig_md_call(md_self, *args, **kwargs)
+                def __call__(md_self, *args, **kwargs):
+                    if len(args) == 1 and not kwargs and isinstance(args[0], types.FunctionType):
+                        fn_obj = args[0]
+                        cur_m = object.__getattribute__(md_self, "mark")
+                        apply_site = _capture_caller_site(sys._getframe(1))
+                        creation_site = recorder_self._mark_creation_sites.get(id(cur_m))
+                        recorder_self._fn_refs.append(fn_obj)
+                        recorder_self._recorded_marks.setdefault(id(fn_obj), []).append(
+                            (cur_m, creation_site, apply_site)
+                        )
+                        raw_existing = getattr(fn_obj, "pytestmark", ())
+                        if isinstance(raw_existing, list):
+                            existing = list(raw_existing)
+                        elif isinstance(raw_existing, tuple):
+                            existing = list(raw_existing)
+                        elif raw_existing is not None:
+                            existing = [raw_existing]
+                        else:
+                            existing = []
+                        fn_obj.pytestmark = [*existing, cur_m]
+                        return fn_obj
+                    return md_self._with_args_from_frame(args, kwargs, sys._getframe(1))
 
-            self._orig_mg_setattr = orig_mg_setattr
-            self._orig_mg_delattr = orig_mg_delattr
-            self._guarded_mg_setattr = _guarded_mg_setattr
-            self._guarded_mg_delattr = _guarded_mg_delattr
-            self._guarded_md_call = _guarded_md_call
-            self._orig_mark_gen_cls.__setattr__ = _guarded_mg_setattr
-            self._orig_mark_gen_cls.__delattr__ = _guarded_mg_delattr
-            self._orig_md_cls.__call__ = _guarded_md_call
+            def _make_guarded_dec(mark_obj):
+                d = object.__new__(_GuardedMarkDecorator)
+                object.__setattr__(d, "mark", mark_obj)
+                return d
+
+            class _GuardedMarkGenerator(orig_mg_cls, metaclass=_FrozenClassMeta):
+                def __getattribute__(mg_self, name):
+                    if recorder_self._guards_active and name == "__dict__":
+                        recorder_self._record_violation(
+                            "collect_failed",
+                            recorder_self.collect_failed,
+                            "Direct __dict__ access on pytest.mark is forbidden",
+                        )
+                        raise AttributeError("Direct __dict__ access on pytest.mark is forbidden")
+                    return object.__getattribute__(mg_self, name)
+
+                def __setattr__(mg_self, name, value):
+                    if recorder_self._guards_active:
+                        recorder_self._record_violation(
+                            "collect_failed",
+                            recorder_self.collect_failed,
+                            f"Live mutation of pytest.mark.{name} is forbidden",
+                        )
+                        raise AttributeError(f"Live mutation of pytest.mark.{name} is forbidden")
+                    return object.__setattr__(mg_self, name, value)
+
+                def __delattr__(mg_self, name):
+                    if recorder_self._guards_active:
+                        recorder_self._record_violation(
+                            "collect_failed",
+                            recorder_self.collect_failed,
+                            f"Live deletion of pytest.mark.{name} is forbidden",
+                        )
+                        raise AttributeError(f"Live deletion of pytest.mark.{name} is forbidden")
+                    return object.__delattr__(mg_self, name)
+
+                def __getattr__(mg_self, name):
+                    if orig_mg_getattr is not None:
+                        orig_mg_getattr(mg_self, name)
+                    base_mark = _make_guarded_mark(name, (), {})
+                    return _make_guarded_dec(base_mark)
+
+            self._guarded_pytest_mod_cls = _GuardedPytestModule
+            self._guarded_mark_gen_cls = _GuardedMarkGenerator
+            self._guarded_md_cls = _GuardedMarkDecorator
+            self._guarded_mark_cls = _GuardedMark
+            self._guards_active = True
+            object.__setattr__(self._pytest_mod, "__class__", _GuardedPytestModule)
+            object.__setattr__(self._orig_pytest_mark, "__class__", _GuardedMarkGenerator)
 
     def pytest_pyfunc_call(self, pyfuncitem) -> object | None:
         # Enforce non-None return rejection directly (immune to warnings.simplefilter('ignore') / filterwarnings).
@@ -279,6 +485,19 @@ class StrictWitnessRecorder:
     def _audit_pytest_mark_integrity(self) -> None:
         if self._pytest_mod is None or self._orig_pytest_mark is None:
             return
+        if sys.modules.get("pytest") is not self._pytest_mod:
+            self._record_violation(
+                "collect_failed",
+                self.collect_failed,
+                "sys.modules['pytest'] was replaced at runtime",
+            )
+            return
+        if self._guarded_pytest_mod_cls is not None and type(self._pytest_mod) is not self._guarded_pytest_mod_cls:
+            self._record_violation(
+                "collect_failed",
+                self.collect_failed,
+                "pytest module guard class was removed or replaced at runtime",
+            )
         cur_mark = getattr(self._pytest_mod, "mark", None)
         if cur_mark is not self._orig_pytest_mark:
             self._record_violation(
@@ -288,32 +507,15 @@ class StrictWitnessRecorder:
             )
             return
         if (
-            type(cur_mark) is not self._orig_mark_gen_cls
+            (self._guarded_mark_gen_cls is not None and type(cur_mark) is not self._guarded_mark_gen_cls)
             or getattr(self._orig_mark_gen_cls, "__getattr__", None) is not self._orig_mark_gen_getattr
-            or getattr(self._orig_mark_gen_cls, "__setattr__", None) is not self._guarded_mg_setattr
-            or getattr(self._orig_mark_gen_cls, "__delattr__", None) is not self._guarded_mg_delattr
         ):
             self._record_violation(
                 "collect_failed",
                 self.collect_failed,
-                "pytest.mark generator class hooks were mutated at runtime",
+                "pytest.mark generator guard class or hooks were mutated at runtime",
             )
-        if self._orig_md_cls is not None and (
-            getattr(self._orig_md_cls, "__call__", None) is not self._guarded_md_call
-            or getattr(self._orig_md_cls, "with_args", None) is not self._orig_md_with_args
-        ):
-            self._record_violation(
-                "collect_failed",
-                self.collect_failed,
-                "pytest MarkDecorator.__call__ or with_args was mutated at runtime",
-            )
-        if self._orig_mark_cls is not None and getattr(self._orig_mark_cls, "__init__", None) is not self._orig_mark_init:
-            self._record_violation(
-                "collect_failed",
-                self.collect_failed,
-                "pytest.Mark.__init__ was mutated at runtime",
-            )
-        cur_vars = vars(cur_mark)
+        cur_vars = object.__getattribute__(cur_mark, "__dict__")
         if "parametrize" in cur_vars or set(cur_vars.keys()) != self._orig_mark_keys:
             self._record_violation(
                 "collect_failed",
@@ -334,7 +536,14 @@ class StrictWitnessRecorder:
                 mf_rel = mf_resolved.relative_to(self.repo_root).as_posix()
             except (OSError, ValueError):
                 continue
-            self._scan_forbidden_types(mf_rel, vars(loaded_mod), set())
+            loaded_vars = vars(loaded_mod)
+            if self._pytest_mod is not None and "pytest" in loaded_vars and loaded_vars["pytest"] is not self._pytest_mod:
+                self._record_violation(
+                    "collect_failed",
+                    self.collect_failed,
+                    f"{mf_rel} (module `pytest` binding was replaced at runtime)",
+                )
+            self._scan_forbidden_types(mf_rel, loaded_vars, set())
 
     def _scan_forbidden_types(
         self,
@@ -492,6 +701,12 @@ class StrictWitnessRecorder:
             if mod_obj is None:
                 continue
             mod_vars = vars(mod_obj)
+            if self._pytest_mod is not None and "pytest" in mod_vars and mod_vars["pytest"] is not self._pytest_mod:
+                self._record_violation(
+                    "collect_failed",
+                    self.collect_failed,
+                    f"{mod_rel} (module `pytest` binding was replaced at runtime)",
+                )
             if "pytestmark" in mod_vars:
                 self._record_violation(
                     "collect_failed",
@@ -563,16 +778,36 @@ class StrictWitnessRecorder:
                                 f"{mod_rel}::{stmt.name} (unexpected pytestmark attached to undecorated test function)",
                             )
                     else:
-                        if (
-                            len(actual_marks) != len(stmt.decorator_list)
-                            or len(recorded_marks) != len(stmt.decorator_list)
-                            or not all(
-                                a is b
-                                and (self._orig_mark_cls is None or isinstance(a, self._orig_mark_cls))
-                                and getattr(a, "name", None) == "parametrize"
-                                for a, b in zip(actual_marks, recorded_marks)
-                            )
-                        ):
+                        marks_valid = (
+                            len(actual_marks) == len(stmt.decorator_list)
+                            and len(recorded_marks) == len(stmt.decorator_list)
+                        )
+                        if marks_valid:
+                            for a, rec_entry, ast_dec in zip(
+                                actual_marks, recorded_marks, reversed(stmt.decorator_list)
+                            ):
+                                rec_mark, creation_site, apply_site = rec_entry
+                                dec_start = ast_dec.lineno
+                                dec_end = getattr(ast_dec, "end_lineno", None) or dec_start
+                                if (
+                                    a is not rec_mark
+                                    or (
+                                        self._guarded_mark_cls is not None
+                                        and type(a) is not self._guarded_mark_cls
+                                    )
+                                    or getattr(a, "name", None) != "parametrize"
+                                    or creation_site is None
+                                    or creation_site[0] != mod_resolved
+                                    or creation_site[1] != "<module>"
+                                    or not (dec_start <= creation_site[2] <= dec_end)
+                                    or apply_site is None
+                                    or apply_site[0] != mod_resolved
+                                    or apply_site[1] != "<module>"
+                                    or not (dec_start <= apply_site[2] <= dec_end or apply_site[2] == stmt.lineno)
+                                ):
+                                    marks_valid = False
+                                    break
+                        if not marks_valid:
                             self._record_violation(
                                 "collect_failed",
                                 self.collect_failed,
@@ -585,11 +820,11 @@ class StrictWitnessRecorder:
         self._audit_plugin_manager(session.config.pluginmanager)
         self._audit_pytest_mark_integrity()
         self._scan_loaded_audit_modules()
-        if self._orig_mark_gen_cls is not None and getattr(self, "_orig_mg_setattr", None) is not None:
-            self._orig_mark_gen_cls.__setattr__ = self._orig_mg_setattr
-            self._orig_mark_gen_cls.__delattr__ = self._orig_mg_delattr
-        if self._orig_md_cls is not None and self._orig_md_call is not None:
-            self._orig_md_cls.__call__ = self._orig_md_call
+        self._guards_active = False
+        if self._pytest_mod is not None and self._orig_pytest_mod_cls is not None:
+            object.__setattr__(self._pytest_mod, "__class__", self._orig_pytest_mod_cls)
+        if self._orig_pytest_mark is not None and self._orig_mark_gen_cls is not None:
+            object.__setattr__(self._orig_pytest_mark, "__class__", self._orig_mark_gen_cls)
         self.session_finished = True
         self.session_exitstatus = int(exitstatus)
         self.session_shouldstop = bool(getattr(session, "shouldstop", False))
@@ -1601,9 +1836,15 @@ def _attr_root_name(node: ast.AST) -> str | None:
     return cur.id if isinstance(cur, ast.Name) else None
 
 
-def _collect_pytest_aliases(tree: ast.AST) -> set[str]:
-    """Fixpoint collection of local variables/aliases derived from `pytest`."""
-    aliases: set[str] = {"pytest"}
+def _collect_symbol_aliases(tree: ast.AST, seed_names: set[str], *, import_module: str | None = None) -> set[str]:
+    """Fixpoint collection of local variables/aliases derived from `seed_names` (and optional module import)."""
+    aliases: set[str] = set(seed_names)
+    if import_module is not None:
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    if alias.name == import_module:
+                        aliases.add(alias.asname or alias.name)
     changed = True
     while changed:
         changed = False
@@ -1637,7 +1878,28 @@ def _collect_pytest_aliases(tree: ast.AST) -> set[str]:
                             if isinstance(sub, ast.Name) and sub.id not in aliases:
                                 aliases.add(sub.id)
                                 changed = True
+            elif isinstance(node, ast.comprehension):
+                if _expr_references_any(node.iter, aliases):
+                    for sub in ast.walk(node.target):
+                        if isinstance(sub, ast.Name) and sub.id not in aliases:
+                            aliases.add(sub.id)
+                            changed = True
+            elif isinstance(node, ast.Match):
+                if _expr_references_any(node.subject, aliases):
+                    for mc in node.cases:
+                        for sub in ast.walk(mc.pattern):
+                            if isinstance(sub, (ast.MatchAs, ast.MatchStar)) and sub.name and sub.name not in aliases:
+                                aliases.add(sub.name)
+                                changed = True
+                            elif isinstance(sub, ast.MatchMapping) and sub.rest and sub.rest not in aliases:
+                                aliases.add(sub.rest)
+                                changed = True
     return aliases
+
+
+def _collect_pytest_aliases(tree: ast.AST) -> set[str]:
+    """Fixpoint collection of local variables/aliases derived from `pytest`."""
+    return _collect_symbol_aliases(tree, {"pytest"})
 
 
 def _is_allowed_test_decorator(dec: ast.expr) -> bool:
@@ -1651,7 +1913,15 @@ def _is_allowed_test_decorator(dec: ast.expr) -> bool:
     if not isinstance(mark, ast.Attribute) or mark.attr != "mark":
         return False
     root = mark.value
-    return isinstance(root, ast.Name) and root.id == "pytest"
+    if not (isinstance(root, ast.Name) and root.id == "pytest"):
+        return False
+    for arg_node in [*dec.args, *(kw.value for kw in dec.keywords)]:
+        for sub in ast.walk(arg_node):
+            if isinstance(sub, ast.Attribute) and sub.attr in {"mark", "parametrize", "pytestmark"}:
+                return False
+            if isinstance(sub, ast.Name) and sub.id == "pytestmark":
+                return False
+    return True
 
 
 def _enclosing_header_nodes(
@@ -1838,6 +2108,7 @@ def _check_audit_python_ast(py_path: Path, repo_root: Path) -> str | None:
 
     tc_aliases = _collect_testcase_aliases(tree)
     pytest_aliases = _collect_pytest_aliases(tree)
+    sys_aliases = _collect_symbol_aliases(tree, {"sys"}, import_module="sys")
     for node in ast.walk(tree):
         if isinstance(node, ast.ClassDef):
             if is_test_file:
@@ -1889,14 +2160,19 @@ def _check_audit_python_ast(py_path: Path, repo_root: Path) -> str | None:
             ):
                 return f"Forbidden pytest hook or __test__ binding `{node.id}` in {rel}:{node.lineno}"
         elif isinstance(node, ast.Attribute):
+            root_nm = _attr_root_name(node) or ""
             if node.attr == "pytestmark":
                 return f"Forbidden `.pytestmark` access/modification in {rel}:{node.lineno}"
+            if node.attr == "modules" and root_nm in sys_aliases:
+                return f"Forbidden `sys.modules` access/modification in {rel}:{node.lineno}"
+            if node.attr == "__dict__" and (root_nm in pytest_aliases or _is_test_symbol_name(root_nm)):
+                return f"Forbidden `.__dict__` access on `{root_nm}` in {rel}:{node.lineno}"
             if isinstance(node.ctx, (ast.Store, ast.Del)):
-                root_nm = _attr_root_name(node) or ""
                 if (
                     node.attr.startswith("pytest_")
                     or node.attr in {"mark", "parametrize", "pytestmark"}
                     or _is_test_symbol_name(node.attr)
+                    or _is_noncanonical_test_fn_name(node.attr)
                     or root_nm in pytest_aliases
                     or _is_test_symbol_name(root_nm)
                 ):
@@ -1953,6 +2229,8 @@ def _check_audit_python_ast(py_path: Path, repo_root: Path) -> str | None:
             mod_root = (node.module or "").split(".", 1)[0]
             if mod_root in {"unittest", "_pytest", "pytest"}:
                 return f"Forbidden `from {node.module} import ...` in {rel}:{node.lineno} (use plain `import pytest`; unittest/_pytest forbidden)"
+            if mod_root == "sys" and any(alias.name == "modules" for alias in node.names):
+                return f"Forbidden `from sys import modules` in {rel}:{node.lineno}"
             for alias in node.names:
                 if alias.name == "*":
                     return f"Forbidden wildcard import in {rel}:{node.lineno}"

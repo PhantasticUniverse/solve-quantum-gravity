@@ -479,7 +479,15 @@ def validate_witness_symbol(kind: str, rel_file: str, symbol: str, repo_root: Pa
             if not isinstance(mark, ast.Attribute) or mark.attr != "mark":
                 return False
             root = mark.value
-            return isinstance(root, ast.Name) and root.id == "pytest"
+            if not (isinstance(root, ast.Name) and root.id == "pytest"):
+                return False
+            for arg_node in [*dec.args, *(kw.value for kw in dec.keywords)]:
+                for sub in ast.walk(arg_node):
+                    if isinstance(sub, ast.Attribute) and sub.attr in {"mark", "parametrize", "pytestmark"}:
+                        return False
+                    if isinstance(sub, ast.Name) and sub.id == "pytestmark":
+                        return False
+            return True
 
         def _hdr_nodes(nd: ast.FunctionDef | ast.AsyncFunctionDef) -> list[ast.AST]:
             roots: list[ast.AST] = list(nd.decorator_list)
@@ -584,30 +592,70 @@ def validate_witness_symbol(kind: str, rel_file: str, symbol: str, repo_root: Pa
                     return True
             return False
 
-        pytest_aliases: set[str] = {"pytest"}
-        changed_pa = True
-        while changed_pa:
-            changed_pa = False
-            for nd in ast.walk(tree):
-                if isinstance(nd, ast.Assign) and _expr_refs(nd.value, pytest_aliases):
-                    for tgt in nd.targets:
-                        for sub in ast.walk(tgt):
-                            if isinstance(sub, ast.Name) and sub.id not in pytest_aliases:
-                                pytest_aliases.add(sub.id)
-                                changed_pa = True
-                elif isinstance(nd, ast.AnnAssign) and nd.value is not None and _expr_refs(nd.value, pytest_aliases):
-                    if isinstance(nd.target, ast.Name) and nd.target.id not in pytest_aliases:
-                        pytest_aliases.add(nd.target.id)
-                        changed_pa = True
-                elif isinstance(nd, ast.NamedExpr) and _expr_refs(nd.value, pytest_aliases) and nd.target.id not in pytest_aliases:
-                    pytest_aliases.add(nd.target.id)
-                    changed_pa = True
+        def _collect_local_aliases(seeds: set[str], *, import_mod: str | None = None) -> set[str]:
+            als: set[str] = set(seeds)
+            if import_mod is not None:
+                for nd in ast.walk(tree):
+                    if isinstance(nd, ast.Import):
+                        for al in nd.names:
+                            if al.name == import_mod:
+                                als.add(al.asname or al.name)
+            ch = True
+            while ch:
+                ch = False
+                for nd in ast.walk(tree):
+                    if isinstance(nd, ast.Assign) and _expr_refs(nd.value, als):
+                        for tgt in nd.targets:
+                            for sub in ast.walk(tgt):
+                                if isinstance(sub, ast.Name) and sub.id not in als:
+                                    als.add(sub.id)
+                                    ch = True
+                    elif isinstance(nd, ast.AnnAssign) and nd.value is not None and _expr_refs(nd.value, als):
+                        if isinstance(nd.target, ast.Name) and nd.target.id not in als:
+                            als.add(nd.target.id)
+                            ch = True
+                    elif isinstance(nd, ast.NamedExpr) and _expr_refs(nd.value, als) and nd.target.id not in als:
+                        als.add(nd.target.id)
+                        ch = True
+                    elif isinstance(nd, (ast.For, ast.AsyncFor)) and _expr_refs(nd.iter, als):
+                        for sub in ast.walk(nd.target):
+                            if isinstance(sub, ast.Name) and sub.id not in als:
+                                als.add(sub.id)
+                                ch = True
+                    elif isinstance(nd, (ast.With, ast.AsyncWith)):
+                        for witem in nd.items:
+                            if witem.optional_vars is not None and _expr_refs(witem.context_expr, als):
+                                for sub in ast.walk(witem.optional_vars):
+                                    if isinstance(sub, ast.Name) and sub.id not in als:
+                                        als.add(sub.id)
+                                        ch = True
+                    elif isinstance(nd, ast.comprehension) and _expr_refs(nd.iter, als):
+                        for sub in ast.walk(nd.target):
+                            if isinstance(sub, ast.Name) and sub.id not in als:
+                                als.add(sub.id)
+                                ch = True
+                    elif isinstance(nd, ast.Match) and _expr_refs(nd.subject, als):
+                        for mc in nd.cases:
+                            for sub in ast.walk(mc.pattern):
+                                if isinstance(sub, (ast.MatchAs, ast.MatchStar)) and sub.name and sub.name not in als:
+                                    als.add(sub.name)
+                                    ch = True
+                                elif isinstance(sub, ast.MatchMapping) and sub.rest and sub.rest not in als:
+                                    als.add(sub.rest)
+                                    ch = True
+            return als
 
-        # Check enclosing module scope (including inside if/try/with/for) for non-canonical test* callable/import bindings
+        pytest_aliases = _collect_local_aliases({"pytest"})
+        sys_aliases = _collect_local_aliases({"sys"}, import_mod="sys")
+
+        # Check enclosing module scope (including def headers & compound blocks) for non-canonical test* bindings
         mod_stack: list[ast.AST] = list(tree.body)
         while mod_stack:
             cur_m = mod_stack.pop()
-            if isinstance(cur_m, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            if isinstance(cur_m, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                mod_stack.extend(_hdr_nodes(cur_m))
+                continue
+            if isinstance(cur_m, ast.ClassDef):
                 continue
             if isinstance(cur_m, ast.Assign) and not _is_pure_literal(cur_m.value):
                 for tgt in cur_m.targets:
@@ -617,6 +665,28 @@ def validate_witness_symbol(kind: str, rel_file: str, symbol: str, repo_root: Pa
             elif isinstance(cur_m, ast.AnnAssign) and cur_m.value is not None and not _is_pure_literal(cur_m.value):
                 if isinstance(cur_m.target, ast.Name) and _is_noncanonical_test_fn(cur_m.target.id):
                     return f"Forbidden non-canonical test callable binding `{cur_m.target.id}` in {rel_file}:{cur_m.lineno}"
+            elif isinstance(cur_m, ast.NamedExpr) and not _is_pure_literal(cur_m.value):
+                if _is_noncanonical_test_fn(cur_m.target.id):
+                    return f"Forbidden non-canonical test walrus binding `{cur_m.target.id}` in {rel_file}:{cur_m.lineno}"
+            elif isinstance(cur_m, (ast.For, ast.AsyncFor)):
+                for sub in ast.walk(cur_m.target):
+                    if isinstance(sub, ast.Name) and _is_noncanonical_test_fn(sub.id):
+                        return f"Forbidden non-canonical test loop binding `{sub.id}` in {rel_file}:{cur_m.lineno}"
+            elif isinstance(cur_m, (ast.With, ast.AsyncWith)):
+                for witem in cur_m.items:
+                    if witem.optional_vars is not None:
+                        for sub in ast.walk(witem.optional_vars):
+                            if isinstance(sub, ast.Name) and _is_noncanonical_test_fn(sub.id):
+                                return f"Forbidden non-canonical test context binding `{sub.id}` in {rel_file}:{cur_m.lineno}"
+            elif isinstance(cur_m, ast.ExceptHandler):
+                if cur_m.name and _is_noncanonical_test_fn(cur_m.name):
+                    return f"Forbidden non-canonical test exception binding `{cur_m.name}` in {rel_file}:{cur_m.lineno}"
+            elif isinstance(cur_m, (ast.MatchAs, ast.MatchStar)):
+                if cur_m.name and _is_noncanonical_test_fn(cur_m.name):
+                    return f"Forbidden non-canonical test pattern binding `{cur_m.name}` in {rel_file}:{getattr(cur_m, 'lineno', 1)}"
+            elif isinstance(cur_m, ast.MatchMapping):
+                if cur_m.rest and _is_noncanonical_test_fn(cur_m.rest):
+                    return f"Forbidden non-canonical test mapping binding `{cur_m.rest}` in {rel_file}:{getattr(cur_m, 'lineno', 1)}"
             elif isinstance(cur_m, (ast.Import, ast.ImportFrom)):
                 for alias in cur_m.names:
                     bound = alias.asname or alias.name.split(".", 1)[0]
@@ -633,12 +703,17 @@ def validate_witness_symbol(kind: str, rel_file: str, symbol: str, repo_root: Pa
                 if isinstance(node.ctx, ast.Store) and node.id == "__test__":
                     return f"Forbidden `__test__` binding in {rel_file}:{node.lineno}"
             if isinstance(node, ast.Attribute):
+                rnm = _attr_root(node) or ""
                 if node.attr == "pytestmark":
                     return f"Forbidden `.pytestmark` access/modification in {rel_file}:{node.lineno}"
+                if node.attr == "modules" and rnm in sys_aliases:
+                    return f"Forbidden `sys.modules` access/modification in {rel_file}:{node.lineno}"
+                if node.attr == "__dict__" and (rnm in pytest_aliases or _is_test_sym(rnm)):
+                    return f"Forbidden `.__dict__` access on `{rnm}` in {rel_file}:{node.lineno}"
                 if isinstance(node.ctx, (ast.Store, ast.Del)):
-                    rnm = _attr_root(node) or ""
                     if (
                         _is_test_sym(node.attr)
+                        or _is_noncanonical_test_fn(node.attr)
                         or node.attr.startswith("pytest_")
                         or node.attr in {"mark", "parametrize", "pytestmark"}
                         or rnm in pytest_aliases
@@ -660,6 +735,8 @@ def validate_witness_symbol(kind: str, rel_file: str, symbol: str, repo_root: Pa
                 mroot = (node.module or "").split(".", 1)[0]
                 if mroot in {"unittest", "_pytest", "pytest"}:
                     return f"Forbidden `from {node.module} import ...` in {rel_file}:{node.lineno}"
+                if mroot == "sys" and any(alias.name == "modules" for alias in node.names):
+                    return f"Forbidden `from sys import modules` in {rel_file}:{node.lineno}"
                 if any(alias.name == "*" for alias in node.names):
                     return f"Forbidden wildcard import in {rel_file}:{node.lineno}"
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ExceptHandler)):
