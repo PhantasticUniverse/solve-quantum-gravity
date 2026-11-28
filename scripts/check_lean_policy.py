@@ -968,6 +968,27 @@ def check_audits_tree_hygiene(repo_root: Path, audits_dir: Path) -> str | None:
     return None
 
 
+def _reject_json_constant(token: str) -> None:
+    raise ValueError(f"Non-standard JSON constant forbidden: {token!r}")
+
+
+def _no_duplicate_json_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    out: dict[str, object] = {}
+    for k, v in pairs:
+        if k in out:
+            raise ValueError(f"Duplicate JSON object key forbidden: {k!r}")
+        out[k] = v
+    return out
+
+
+def _loads_strict_json(raw: str) -> object:
+    return json.loads(
+        raw,
+        parse_constant=_reject_json_constant,
+        object_pairs_hook=_no_duplicate_json_keys,
+    )
+
+
 def validate_lakefile_and_toolchain(pkg_dir: Path) -> tuple[list[str], str | None]:
     """Validate pinned lean-toolchain, lake-manifest.json (if present), and strict lakefile.toml allowlist."""
     if any(p.name.lower() == "lakefile.lean" for p in pkg_dir.iterdir()):
@@ -983,8 +1004,8 @@ def validate_lakefile_and_toolchain(pkg_dir: Path) -> tuple[list[str], str | Non
     manifest_path = pkg_dir / "lake-manifest.json"
     if manifest_path.exists():
         try:
-            mf = json.loads(manifest_path.read_text(encoding="utf-8"))
-        except json.JSONDecodeError as exc:
+            mf = _loads_strict_json(manifest_path.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, ValueError) as exc:
             return [], f"{pkg_dir.name}/lake-manifest.json invalid JSON: {exc}"
         if not isinstance(mf, dict):
             return [], f"{pkg_dir.name}/lake-manifest.json must be a JSON object."
@@ -1481,7 +1502,14 @@ def verify_lean_witnesses_against_oleans(
     errors: list[str] = []
     resolved: list[tuple[str, str, str]] = []
     for claims_path in claims_files:
-        data = json.loads(claims_path.read_text(encoding="utf-8"))
+        try:
+            data = _loads_strict_json(claims_path.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, ValueError) as exc:
+            errors.append(f"Invalid JSON in {claims_path.relative_to(repo_root.resolve()).as_posix()}: {exc}")
+            continue
+        if not isinstance(data, dict):
+            errors.append(f"Expected JSON object in {claims_path.relative_to(repo_root.resolve()).as_posix()}")
+            continue
         for claim in data.get("claims", []):
             cid = claim.get("id", "?")
             for idx, w in enumerate(claim.get("layer1_witnesses", [])):

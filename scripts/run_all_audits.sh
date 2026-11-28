@@ -1,6 +1,12 @@
-#!/usr/bin/env bash
+#!/bin/bash -p
 set -euo pipefail
 IFS=$' \t\n'
+if [[ $- != *p* ]]; then
+  while IFS= read -r _fn; do
+    [[ -n "$_fn" ]] && builtin unset -f "$_fn" || true
+  done < <(builtin compgen -A function || true)
+  builtin unset _fn || true
+fi
 unset GLOBIGNORE CDPATH || true
 
 _self_src="${BASH_SOURCE[0]}"
@@ -75,14 +81,14 @@ fi
 _has_tracked_prefix_icase() {
   local prefix_lc="$1"
   [[ -e "$ROOT_REAL/.git" ]] || return 1
-  git -C "$ROOT_REAL" ls-files -z >/dev/null
+  command git -C "$ROOT_REAL" ls-files -z >/dev/null
   local p p_lc
   while IFS= read -r -d '' p; do
     p_lc="$(_ascii_lower "$p")"
     if [[ "$p_lc" == "$prefix_lc" || "$p_lc" == "$prefix_lc/"* ]]; then
       return 0
     fi
-  done < <(git -C "$ROOT_REAL" ls-files -z)
+  done < <(command git -C "$ROOT_REAL" ls-files -z)
   return 1
 }
 
@@ -90,7 +96,7 @@ _has_tracked_prefix_icase() {
 # .pth, sitecustomize/usercustomize, .gitattributes/.gitmodules, gitlink/symlink, or Cloudflare
 # server-side function/worker/redirect file is git-tracked at ANY depth or casing.
 if [[ -e "$ROOT_REAL/.git" ]]; then
-  git -C "$ROOT_REAL" ls-files -s -z >/dev/null
+  command git -C "$ROOT_REAL" ls-files -s -z >/dev/null
   tracked_bad=()
   while IFS= read -r -d '' rec; do
     mode="${rec%% *}"
@@ -124,7 +130,7 @@ if [[ -e "$ROOT_REAL/.git" ]]; then
     if [[ "$bad" -eq 1 ]]; then
       tracked_bad+=("$p")
     fi
-  done < <(git -C "$ROOT_REAL" ls-files -s -z)
+  done < <(command git -C "$ROOT_REAL" ls-files -s -z)
   if [[ "${#tracked_bad[@]}" -gt 0 ]]; then
     echo "ERROR: Forbidden git-tracked files detected (venv/bytecode/extension/hook/.gitattributes/.gitmodules/symlink/submodule/Cloudflare worker):" >&2
     printf '%s\n' "${tracked_bad[@]}" >&2
@@ -133,7 +139,7 @@ if [[ -e "$ROOT_REAL/.git" ]]; then
 fi
 
 # Reject Cloudflare server-side Functions/Worker/Redirects/Wrangler configs even when untracked
-cf_bad="$(find "$ROOT_REAL" -maxdepth 2 \( -iname 'functions' -o -iname '_worker.js' -o -iname '_redirects' -o -iname 'wrangler.toml' -o -iname 'wrangler.json' -o -iname 'wrangler.jsonc' \))"
+cf_bad="$(command find "$ROOT_REAL" -maxdepth 2 \( -iname 'functions' -o -iname '_worker.js' -o -iname '_redirects' -o -iname 'wrangler.toml' -o -iname 'wrangler.json' -o -iname 'wrangler.jsonc' \))"
 if [[ -n "$cf_bad" ]]; then
   echo "ERROR: Disallowed Cloudflare Pages Functions/Worker/Redirects/Wrangler config found:" >&2
   printf '%s\n' "$cf_bad" >&2
@@ -223,7 +229,7 @@ _walk_posix_dir_stream() {
         echo "ERROR: Excessive symlink hops resolving $label directory: $raw_display" >&2
         exit 1
       fi
-      target="$(readlink "$next")"
+      target="$(command readlink "$next")"
       if [[ -z "$target" ]]; then
         echo "ERROR: Failed to readlink $label component: $next" >&2
         exit 1
@@ -312,7 +318,7 @@ _validate_in_repo_venv_dir() {
     exit 1
   fi
   if [[ -d "$dir_real/lib" ]]; then
-    venv_lib_links="$(find "$dir_real/lib" -mindepth 1 -maxdepth 2 -type l)"
+    venv_lib_links="$(command find "$dir_real/lib" -mindepth 1 -maxdepth 2 -type l)"
     if [[ -n "$venv_lib_links" ]]; then
       echo "ERROR: Refusing in-repo $label with symlinked lib/python*/site-packages component:" >&2
       printf '%s\n' "$venv_lib_links" >&2
@@ -320,13 +326,13 @@ _validate_in_repo_venv_dir() {
     fi
   fi
   if [[ -L "$dir_real/lib64" ]]; then
-    lib64_target="$(readlink "$dir_real/lib64")"
+    lib64_target="$(command readlink "$dir_real/lib64")"
     if [[ "$lib64_target" != "lib" && "$lib64_target" != "./lib" ]]; then
       echo "ERROR: Refusing in-repo $label with untrusted lib64 symlink target: $dir_real/lib64 -> $lib64_target" >&2
       exit 1
     fi
   elif [[ -d "$dir_real/lib64" ]]; then
-    venv_lib64_links="$(find "$dir_real/lib64" -mindepth 1 -maxdepth 2 -type l)"
+    venv_lib64_links="$(command find "$dir_real/lib64" -mindepth 1 -maxdepth 2 -type l)"
     if [[ -n "$venv_lib64_links" ]]; then
       echo "ERROR: Refusing in-repo $label with symlinked lib64/python*/site-packages component:" >&2
       printf '%s\n' "$venv_lib64_links" >&2
@@ -345,14 +351,14 @@ _validate_in_repo_venv_dir() {
     local local_link local_base local_target
     while IFS= read -r -d '' local_link; do
       [[ -z "$local_link" ]] && continue
-      local_target="$(readlink "$local_link")"
+      local_target="$(command readlink "$local_link")"
       local_base="${local_link#"$dir_real/local/"}"
       if [[ "$local_link" == "$dir_real/local/"* && "$local_base" != */* && ( "$local_base" == "lib" || "$local_base" == "bin" || "$local_base" == "include" ) && "$local_target" == "../$local_base" ]]; then
         continue
       fi
       echo "ERROR: Refusing in-repo $label with untrusted local/ symlink: $local_link -> $local_target" >&2
       exit 1
-    done < <(find "$dir_real/local" -mindepth 1 -maxdepth 3 -type l -print0)
+    done < <(command find "$dir_real/local" -mindepth 1 -maxdepth 3 -type l -print0)
   fi
   rel_lc="${dir_lc#"$ROOT_LC/"}"
   if _has_tracked_prefix_icase "$rel_lc"; then
@@ -363,7 +369,7 @@ _validate_in_repo_venv_dir() {
 
 # Select Python securely (fail-closed on any untrusted in-repo VIRTUAL_ENV, .venv, or PATH interpreter):
 if [[ "$IN_CI" -eq 1 ]]; then
-  if [[ -n "$(find "$ROOT_REAL" -mindepth 1 -maxdepth 1 -iname '.venv')" ]]; then
+  if [[ -n "$(command find "$ROOT_REAL" -mindepth 1 -maxdepth 1 -iname '.venv')" ]]; then
     echo "ERROR: In-repo .venv is forbidden in CI environments." >&2
     exit 1
   fi
@@ -404,7 +410,7 @@ fi
 # Post-selection verification across ALL branches:
 # 1. Walk ALL ancestors of dirname("$PYTHON") to catch multi-segment/trailing-dot/.. in-repo symlinks & CI paths.
 # 2. Follow EVERY symlink hop of "$PYTHON" itself (pure-bash readlink loop, never executing $PYTHON first).
-py_bin_dir="$(dirname -- "$PYTHON")"
+py_bin_dir="$(command dirname -- "$PYTHON")"
 _walk_and_check_dir "$py_bin_dir" "selected Python directory"
 py_bin_real="$WALK_DIR_REAL"
 py_bin_lc="$WALK_DIR_LC"
@@ -419,19 +425,19 @@ if [[ "$WALK_TOUCHED_REPO" -eq 1 || "$py_bin_lc" == "$ROOT_LC" || "$py_bin_lc" =
     echo "ERROR: Refusing Python path traversing through repository: $PYTHON" >&2
     exit 1
   fi
-  if [[ "$py_bin_lc" == "$ROOT_LC" || "$(basename -- "$py_bin_real")" != "bin" ]]; then
+  if [[ "$py_bin_lc" == "$ROOT_LC" || "$(command basename -- "$py_bin_real")" != "bin" ]]; then
     echo "ERROR: Refusing in-repo Python outside a dedicated <venv>/bin/ directory: $PYTHON" >&2
     exit 1
   fi
-  _validate_in_repo_venv_dir "$(dirname -- "$py_bin_real")" "selected Python environment"
+  _validate_in_repo_venv_dir "$(command dirname -- "$py_bin_real")" "selected Python environment"
   in_repo_venv_ok=1
 fi
 
 cur_py="$PYTHON"
 hop=0
 while [[ "$hop" -lt 40 ]]; do
-  cur_py_dir="$(dirname -- "$cur_py")"
-  cur_py_base="$(basename -- "$cur_py")"
+  cur_py_dir="$(command dirname -- "$cur_py")"
+  cur_py_base="$(command basename -- "$cur_py")"
   _walk_and_check_dir "$cur_py_dir" "selected Python executable target"
   cur_dir_real="$WALK_DIR_REAL"
   cur_dir_lc="$WALK_DIR_LC"
@@ -449,7 +455,7 @@ while [[ "$hop" -lt 40 ]]; do
   if [[ ! -L "$cur_py_norm" ]]; then
     break
   fi
-  link_target="$(readlink "$cur_py_norm")"
+  link_target="$(command readlink "$cur_py_norm")"
   if [[ -z "$link_target" ]]; then
     echo "ERROR: Failed to readlink Python executable: $cur_py_norm" >&2
     exit 1
@@ -474,20 +480,20 @@ echo "Using Python: $PYTHON"
 
 # Fail closed BEFORE executing ANY Python script if symlinks, stray files, bytecode caches,
 # compiled extensions, .pth, pyvenv.cfg, or sitecustomize/usercustomize exist under code/audit dirs or repo root.
-audits_symlinks="$(find "$ROOT_REAL/audits" "$ROOT_REAL/scripts" -type l)"
+audits_symlinks="$(command find "$ROOT_REAL/audits" "$ROOT_REAL/scripts" -type l)"
 if [[ -n "$audits_symlinks" ]]; then
   echo "ERROR: Symlinks are forbidden anywhere under audits/ or scripts/." >&2
   printf '%s\n' "$audits_symlinks" >&2
   exit 1
 fi
-stray_audits="$(find "$ROOT_REAL/audits" -maxdepth 1 \( -iname '*.py' -o -iname '*.lean' \))"
+stray_audits="$(command find "$ROOT_REAL/audits" -maxdepth 1 \( -iname '*.py' -o -iname '*.lean' \))"
 if [[ -n "$stray_audits" ]]; then
   echo "ERROR: Stray top-level .py or .lean files under audits/ are forbidden (use audits/<suite>/)." >&2
   printf '%s\n' "$stray_audits" >&2
   exit 1
 fi
-bytecode_bad="$(find "$ROOT_REAL/audits" "$ROOT_REAL/scripts" "$ROOT_REAL/campaigns" "$ROOT_REAL/site_src" "$ROOT_REAL/protocol" \( -iname '__pycache__' -o -iname '*.pyc' -o -iname '*.pyo' -o -iname '*.so' -o -iname '*.pyd' -o -iname '*.dylib' -o -iname '*.dll' -o -iname '*.pth' -o -iname 'sitecustomize' -o -iname 'sitecustomize.py' -o -iname 'usercustomize' -o -iname 'usercustomize.py' -o -iname 'pyvenv.cfg' \))"
-root_bytecode_bad="$(find "$ROOT_REAL" -mindepth 1 -maxdepth 1 \( -iname '__pycache__' -o -iname '*.pyc' -o -iname '*.pyo' -o -iname '*.so' -o -iname '*.pyd' -o -iname '*.dylib' -o -iname '*.dll' -o -iname '*.pth' -o -iname 'sitecustomize' -o -iname 'sitecustomize.py' -o -iname 'usercustomize' -o -iname 'usercustomize.py' -o -iname 'pyvenv.cfg' \))"
+bytecode_bad="$(command find "$ROOT_REAL/audits" "$ROOT_REAL/scripts" "$ROOT_REAL/campaigns" "$ROOT_REAL/site_src" "$ROOT_REAL/protocol" \( -iname '__pycache__' -o -iname '*.pyc' -o -iname '*.pyo' -o -iname '*.so' -o -iname '*.pyd' -o -iname '*.dylib' -o -iname '*.dll' -o -iname '*.pth' -o -iname 'sitecustomize' -o -iname 'sitecustomize.py' -o -iname 'usercustomize' -o -iname 'usercustomize.py' -o -iname 'pyvenv.cfg' \))"
+root_bytecode_bad="$(command find "$ROOT_REAL" -mindepth 1 -maxdepth 1 \( -iname '__pycache__' -o -iname '*.pyc' -o -iname '*.pyo' -o -iname '*.so' -o -iname '*.pyd' -o -iname '*.dylib' -o -iname '*.dll' -o -iname '*.pth' -o -iname 'sitecustomize' -o -iname 'sitecustomize.py' -o -iname 'usercustomize' -o -iname 'usercustomize.py' -o -iname 'pyvenv.cfg' \))"
 if [[ -n "$bytecode_bad" || -n "$root_bytecode_bad" ]]; then
   echo "ERROR: Pre-existing Python bytecode (__pycache__, *.pyc/*.pyo), compiled extensions (*.so/*.pyd/*.dylib/*.dll), .pth, pyvenv.cfg, or sitecustomize/usercustomize files are forbidden (run with PYTHONDONTWRITEBYTECODE=1 and remove them before auditing):" >&2
   [[ -n "$bytecode_bad" ]] && printf '%s\n' "$bytecode_bad" >&2
@@ -503,7 +509,7 @@ while IFS= read -r -d '' sp; do
     run_all_audits.sh|validate_claims.py|check_lean_policy.py|run_pytest_witnesses.py|build_site.py) ;;
     *) scripts_bad+=("scripts/$sbase") ;;
   esac
-done < <(find "$ROOT_REAL/scripts" -mindepth 1 -print0)
+done < <(command find "$ROOT_REAL/scripts" -mindepth 1 -print0)
 if [[ "${#scripts_bad[@]}" -gt 0 ]]; then
   echo "ERROR: Unexpected file or subdirectory under scripts/ is forbidden:" >&2
   printf '%s\n' "${scripts_bad[@]}" >&2
@@ -554,7 +560,7 @@ for f in \
   site/audits/03-symbolic-checks/symbolic_checks.py \
   site/audits/03-symbolic-checks/test_symbolic_checks.py \
   site/audits/04-sec44-open-cut-lean/OpenCutAudit.lean; do
-  test -s "$ROOT_REAL/$f" || { echo "Missing or empty build output: $f" >&2; exit 1; }
+  [[ -s "$ROOT_REAL/$f" ]] || { echo "Missing or empty build output: $f" >&2; exit 1; }
 done
 echo "All site artifacts and mirrored audits present and non-empty."
 

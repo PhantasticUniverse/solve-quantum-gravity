@@ -100,9 +100,22 @@ def _reject_json_constant(token: str) -> None:
     raise ValueError(f"Non-standard JSON constant forbidden: {token!r}")
 
 
+def _no_duplicate_json_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    out: dict[str, object] = {}
+    for k, v in pairs:
+        if k in out:
+            raise ValueError(f"Duplicate JSON object key forbidden: {k!r}")
+        out[k] = v
+    return out
+
+
 def load_json(path: Path) -> dict:
     with path.open("r", encoding="utf-8") as fh:
-        data = json.load(fh, parse_constant=_reject_json_constant)
+        data = json.load(
+            fh,
+            parse_constant=_reject_json_constant,
+            object_pairs_hook=_no_duplicate_json_keys,
+        )
     if not isinstance(data, dict):
         raise ValueError(f"Expected top-level JSON object in {path.name}, got {type(data).__name__}")
     return data
@@ -450,56 +463,108 @@ def validate_witness_symbol(kind: str, rel_file: str, symbol: str, repo_root: Pa
             tree = ast.parse(text, filename=rel_file)
         except SyntaxError as exc:
             return f"Python syntax error in {rel_file}: {exc}"
-        seen_top_tests: set[str] = set()
-        for stmt in tree.body:
-            if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                if stmt.name.startswith("test_"):
-                    if stmt.name in seen_top_tests:
-                        return f"Duplicate top-level test definition `{stmt.name}` in {rel_file}:{stmt.lineno}"
-                    seen_top_tests.add(stmt.name)
-            elif isinstance(stmt, ast.ClassDef):
-                if stmt.name.startswith("Test"):
-                    if stmt.name in seen_top_tests:
-                        return f"Duplicate top-level test class definition `{stmt.name}` in {rel_file}:{stmt.lineno}"
-                    seen_top_tests.add(stmt.name)
+        def _is_test_sym(nm: str) -> bool:
+            return nm == "__test__" or nm.startswith("test_") or nm.startswith("Test")
+
+        def _hdr_nodes(nd: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef) -> list[ast.AST]:
+            roots: list[ast.AST] = list(nd.decorator_list)
+            roots.extend(getattr(nd, "type_params", ()))
+            if isinstance(nd, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                roots.extend(nd.args.defaults)
+                roots.extend(d for d in nd.args.kw_defaults if d is not None)
+                if nd.returns is not None:
+                    roots.append(nd.returns)
+                all_a = [*nd.args.posonlyargs, *nd.args.args, *nd.args.kwonlyargs]
+                if nd.args.vararg is not None:
+                    all_a.append(nd.args.vararg)
+                if nd.args.kwarg is not None:
+                    all_a.append(nd.args.kwarg)
+                for a in all_a:
+                    if a.annotation is not None:
+                        roots.append(a.annotation)
             else:
-                stack: list[ast.AST] = [stmt]
-                while stack:
-                    cur = stack.pop()
-                    if isinstance(cur, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                        if cur.name.startswith("test_"):
-                            return f"Forbidden conditional/compound-block test definition `{cur.name}` in {rel_file}:{cur.lineno}"
-                        continue
-                    if isinstance(cur, ast.ClassDef):
-                        if cur.name.startswith("Test"):
-                            return f"Forbidden conditional/compound-block test class definition `{cur.name}` in {rel_file}:{cur.lineno}"
-                        continue
-                    if isinstance(cur, ast.ExceptHandler):
-                        if cur.name and (cur.name == "__test__" or cur.name.startswith("test_") or cur.name.startswith("Test")):
-                            return f"Forbidden top-level test exception binding `{cur.name}` in {rel_file}:{cur.lineno}"
-                    elif isinstance(cur, ast.Name) and isinstance(cur.ctx, (ast.Store, ast.Del)):
-                        if cur.id == "__test__" or cur.id.startswith("test_") or cur.id.startswith("Test"):
-                            return f"Forbidden top-level test rebinding/deletion `{cur.id}` in {rel_file}:{getattr(cur, 'lineno', stmt.lineno)}"
-                    elif isinstance(cur, (ast.Import, ast.ImportFrom)):
-                        for alias in cur.names:
-                            bound = alias.asname or alias.name.split(".", 1)[0]
-                            if bound == "__test__" or bound.startswith("test_") or bound.startswith("Test"):
-                                return f"Forbidden top-level test import binding `{bound}` in {rel_file}:{cur.lineno}"
-                    elif isinstance(cur, (ast.MatchAs, ast.MatchStar)):
-                        if cur.name and (cur.name == "__test__" or cur.name.startswith("test_") or cur.name.startswith("Test")):
-                            return f"Forbidden top-level test pattern binding `{cur.name}` in {rel_file}:{stmt.lineno}"
-                    elif isinstance(cur, ast.MatchMapping):
-                        if cur.rest and (cur.rest == "__test__" or cur.rest.startswith("test_") or cur.rest.startswith("Test")):
-                            return f"Forbidden top-level test mapping binding `{cur.rest}` in {rel_file}:{stmt.lineno}"
-                    stack.extend(ast.iter_child_nodes(cur))
+                roots.extend(nd.bases)
+                roots.extend(nd.keywords)
+            return roots
+
+        def _check_enclosing(roots: list[ast.AST], scope_lbl: str, fallback_ln: int) -> str | None:
+            stack: list[ast.AST] = list(roots)
+            while stack:
+                cur = stack.pop()
+                if isinstance(cur, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                    if _is_test_sym(cur.name):
+                        return f"Forbidden conditional/compound-block test definition `{cur.name}` in {scope_lbl} of {rel_file}:{cur.lineno}"
+                    stack.extend(_hdr_nodes(cur))
+                    continue
+                if isinstance(cur, ast.ExceptHandler):
+                    if cur.name and _is_test_sym(cur.name):
+                        return f"Forbidden test exception binding `{cur.name}` in {scope_lbl} of {rel_file}:{cur.lineno}"
+                elif isinstance(cur, ast.Name) and isinstance(cur.ctx, (ast.Store, ast.Del)):
+                    if _is_test_sym(cur.id):
+                        return f"Forbidden test rebinding/deletion `{cur.id}` in {scope_lbl} of {rel_file}:{getattr(cur, 'lineno', fallback_ln)}"
+                elif isinstance(cur, (ast.Import, ast.ImportFrom)):
+                    for alias in cur.names:
+                        if alias.name == "*":
+                            return f"Forbidden wildcard import in {scope_lbl} of {rel_file}:{cur.lineno}"
+                        bound = alias.asname or alias.name.split(".", 1)[0]
+                        if _is_test_sym(bound):
+                            return f"Forbidden test import binding `{bound}` in {scope_lbl} of {rel_file}:{cur.lineno}"
+                elif isinstance(cur, (ast.MatchAs, ast.MatchStar)):
+                    if cur.name and _is_test_sym(cur.name):
+                        return f"Forbidden test pattern binding `{cur.name}` in {scope_lbl} of {rel_file}:{fallback_ln}"
+                elif isinstance(cur, ast.MatchMapping):
+                    if cur.rest and _is_test_sym(cur.rest):
+                        return f"Forbidden test mapping binding `{cur.rest}` in {scope_lbl} of {rel_file}:{fallback_ln}"
+                stack.extend(ast.iter_child_nodes(cur))
+            return None
+
+        def _check_scope(stmts: list[ast.stmt], scope_lbl: str) -> str | None:
+            seen_defs: set[str] = set()
+            for stmt in stmts:
+                if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    if stmt.name == "__test__" or stmt.name.startswith("Test"):
+                        return f"Forbidden cross-kind/suppression function definition `{stmt.name}` in {scope_lbl} of {rel_file}:{stmt.lineno}"
+                    if _is_test_sym(stmt.name) and stmt.name in seen_defs:
+                        return f"Duplicate test definition `{stmt.name}` in {scope_lbl} of {rel_file}:{stmt.lineno}"
+                    herr = _check_enclosing(_hdr_nodes(stmt), scope_lbl, stmt.lineno)
+                    if herr:
+                        return herr
+                    seen_defs.add(stmt.name)
+                elif isinstance(stmt, ast.ClassDef):
+                    if stmt.name == "__test__" or stmt.name.startswith("test_"):
+                        return f"Forbidden cross-kind/suppression class definition `{stmt.name}` in {scope_lbl} of {rel_file}:{stmt.lineno}"
+                    if _is_test_sym(stmt.name) and stmt.name in seen_defs:
+                        return f"Duplicate test class definition `{stmt.name}` in {scope_lbl} of {rel_file}:{stmt.lineno}"
+                    herr = _check_enclosing(_hdr_nodes(stmt), scope_lbl, stmt.lineno)
+                    if herr:
+                        return herr
+                    seen_defs.add(stmt.name)
+                    cerr = _check_scope(stmt.body, f"class {stmt.name}")
+                    if cerr:
+                        return cerr
+                else:
+                    serr = _check_enclosing([stmt], scope_lbl, stmt.lineno)
+                    if serr:
+                        return serr
+            return None
+
+        scope_err = _check_scope(tree.body, "module")
+        if scope_err:
+            return scope_err
         for node in ast.walk(tree):
             if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store) and node.id == "__test__":
                 return f"Forbidden `__test__` binding in {rel_file}:{node.lineno}"
             if isinstance(node, ast.Attribute) and isinstance(node.ctx, (ast.Store, ast.Del)) and node.attr == "__test__":
                 return f"Forbidden `__test__` attribute modification in {rel_file}:{node.lineno}"
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.ExceptHandler)):
+                if (node.name or "") == "__test__":
+                    return f"Forbidden `__test__` definition in {rel_file}:{node.lineno}"
+            if isinstance(node, ast.ImportFrom):
+                if any(alias.name == "*" for alias in node.names):
+                    return f"Forbidden wildcard import in {rel_file}:{node.lineno}"
             if isinstance(node, (ast.Global, ast.Nonlocal)):
                 for gname in node.names:
-                    if gname == "__test__" or gname.startswith("test_") or gname.startswith("Test"):
+                    if _is_test_sym(gname):
                         return f"Forbidden test scope declaration `{gname}` in {rel_file}:{node.lineno}"
         top_level_tests = {
             node.name
@@ -1001,6 +1066,7 @@ def validate_tracked_tree(repo_root: Path) -> list[str]:
     if proc.returncode != 0:
         return [f"Failed to enumerate git-tracked files: {proc.stderr.decode('utf-8', errors='replace').strip()}"]
     seen_lc: dict[str, str] = {}
+    seen_dirs_lc: dict[str, str] = {}
     for rec in proc.stdout.split(b"\0"):
         if not rec:
             continue
@@ -1015,8 +1081,20 @@ def validate_tracked_tree(repo_root: Path) -> list[str]:
         rel_lc = rel.lower()
         if rel_lc in seen_lc:
             errors.append(f"Case-colliding tracked paths forbidden: {seen_lc[rel_lc]!r} vs {rel!r}")
+        elif rel_lc in seen_dirs_lc:
+            errors.append(f"Case-colliding tracked file/directory forbidden: {seen_dirs_lc[rel_lc]!r} vs {rel!r}")
         else:
             seen_lc[rel_lc] = rel
+        raw_parts = rel.split("/")
+        for depth in range(1, len(raw_parts)):
+            dprefix = "/".join(raw_parts[:depth])
+            dprefix_lc = dprefix.lower()
+            if dprefix_lc in seen_dirs_lc and seen_dirs_lc[dprefix_lc] != dprefix:
+                errors.append(f"Case-colliding tracked directories forbidden: {seen_dirs_lc[dprefix_lc]!r} vs {dprefix!r}")
+            elif dprefix_lc in seen_lc:
+                errors.append(f"Case-colliding tracked directory/file forbidden: {dprefix!r} vs {seen_lc[dprefix_lc]!r}")
+            else:
+                seen_dirs_lc[dprefix_lc] = dprefix
         segs_lc = [seg.lower() for seg in rel.split("/") if seg]
         if any(seg in {".gitattributes", ".gitmodules"} for seg in segs_lc):
             errors.append(f"Forbidden tracked git config file: {rel!r}")

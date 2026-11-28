@@ -7,6 +7,8 @@ import html
 import json
 import re
 import shutil
+import sys
+import tempfile
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -89,8 +91,21 @@ def _reject_json_constant(token: str) -> None:
     raise ValueError(f"Non-standard JSON constant forbidden: {token!r}")
 
 
+def _no_duplicate_json_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    out: dict[str, object] = {}
+    for k, v in pairs:
+        if k in out:
+            raise ValueError(f"Duplicate JSON object key forbidden: {k!r}")
+        out[k] = v
+    return out
+
+
 def _load_strict_json(path: Path) -> dict:
-    data = json.loads(path.read_text(encoding="utf-8"), parse_constant=_reject_json_constant)
+    data = json.loads(
+        path.read_text(encoding="utf-8"),
+        parse_constant=_reject_json_constant,
+        object_pairs_hook=_no_duplicate_json_keys,
+    )
     if not isinstance(data, dict):
         raise ValueError(f"Expected JSON object in {path.name}, got {type(data).__name__}")
     return data
@@ -776,14 +791,14 @@ def mirror_audit_files(repo_root: Path, site_dir: Path, claims: list[dict], grav
     return len(witness_suites)
 
 
-def build() -> None:
+def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, int]:
     repo_root = Path(__file__).resolve().parent.parent
     cdir = repo_root / "campaigns" / "001-chandrasekaran-2611.34924"
-    site_dir = repo_root / "site"
+    site_dir = repo_root / "site" if output_dir is None else output_dir
     api_dir = site_dir / "api"
     assets_dir = site_dir / "assets"
 
-    # Rebuild site/ completely from scratch so no stray or stale files can persist
+    # Rebuild target directory completely from scratch so no stray or stale files can persist
     if site_dir.exists():
         shutil.rmtree(site_dir)
     api_dir.mkdir(parents=True, exist_ok=True)
@@ -805,7 +820,7 @@ def build() -> None:
     if tasks_data.get("campaign_id") != camp_id or graveyard_data.get("campaign_id") != camp_id:
         raise ValueError("Mismatched campaign_id across claims.json, tasks.json, and graveyard.json")
 
-    version = str(claims_data.get("version", "0.5.25"))
+    version = str(claims_data.get("version", "0.5.26"))
     if not SEMVER_RE.fullmatch(version):
         raise ValueError(f"Invalid semantic version in claims.json: {version!r}")
     release_tag = f"v{version}"
@@ -1406,8 +1421,71 @@ def build() -> None:
     html_bytes = html_doc.encode("utf-8")
     (site_dir / "index.html").write_bytes(html_bytes)
     (site_dir / "404.html").write_bytes(not_found_doc.encode("utf-8"))
-    print(f"Built static site into {site_dir.relative_to(repo_root)}/ ({len(html_bytes):,} UTF-8 bytes, 404.html, {n_suites} audit suites mirrored)")
+    if not quiet:
+        label = (
+            f"{site_dir.relative_to(repo_root)}/"
+            if site_dir.is_relative_to(repo_root)
+            else f"{site_dir}/"
+        )
+        print(f"Built static site into {label} ({len(html_bytes):,} UTF-8 bytes, 404.html, {n_suites} audit suites mirrored)")
+    return len(html_bytes), n_suites
+
+
+def check_site() -> int:
+    """Read-only drift check: build into a temporary directory and verify byte-for-byte parity with site/."""
+    repo_root = Path(__file__).resolve().parent.parent
+    site_dir = repo_root / "site"
+    if not site_dir.is_dir() or site_dir.is_symlink():
+        print("ERROR: Missing or symlinked site/ directory.", file=sys.stderr)
+        return 1
+    with tempfile.TemporaryDirectory(prefix="sqg-site-check-") as tmp:
+        expected_dir = Path(tmp) / "site"
+        html_len, n_suites = build(output_dir=expected_dir, quiet=True)
+        expected_files = sorted(
+            p.relative_to(expected_dir).as_posix()
+            for p in expected_dir.rglob("*")
+            if p.is_file()
+        )
+        actual_files: list[str] = []
+        for p in sorted(site_dir.rglob("*")):
+            if p.is_symlink():
+                print(f"ERROR: Forbidden symlink in site/: {p.relative_to(site_dir).as_posix()}", file=sys.stderr)
+                return 1
+            if p.is_file():
+                actual_files.append(p.relative_to(site_dir).as_posix())
+        missing = sorted(set(expected_files) - set(actual_files))
+        extra = sorted(set(actual_files) - set(expected_files))
+        drifted = [
+            rel
+            for rel in expected_files
+            if rel in actual_files
+            and (expected_dir / rel).read_bytes() != (site_dir / rel).read_bytes()
+        ]
+        if missing or extra or drifted:
+            if missing:
+                print(f"ERROR: Missing site/ file(s): {missing}", file=sys.stderr)
+            if extra:
+                print(f"ERROR: Unexpected extra site/ file(s): {extra}", file=sys.stderr)
+            if drifted:
+                print(f"ERROR: Byte-drifted site/ file(s): {drifted}", file=sys.stderr)
+            return 1
+        print(
+            f"Verified site/ byte-for-byte parity (read-only --check: {len(expected_files)} files, "
+            f"{html_len:,} UTF-8 bytes index.html, {n_suites} audit suites mirrored)."
+        )
+        return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else argv
+    if not args:
+        build()
+        return 0
+    if args == ["--check"]:
+        return check_site()
+    print(f"ERROR: Unknown arguments {args!r} (supported: none or --check).", file=sys.stderr)
+    return 1
 
 
 if __name__ == "__main__":
-    build()
+    raise SystemExit(main())

@@ -1134,71 +1134,149 @@ def _has_fixture_decorator(node: ast.FunctionDef | ast.AsyncFunctionDef) -> bool
     return False
 
 
+def _reject_json_constant(token: str) -> None:
+    raise ValueError(f"Non-standard JSON constant forbidden: {token!r}")
+
+
+def _no_duplicate_json_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    out: dict[str, object] = {}
+    for k, v in pairs:
+        if k in out:
+            raise ValueError(f"Duplicate JSON object key forbidden: {k!r}")
+        out[k] = v
+    return out
+
+
+def _loads_strict_json(raw: str) -> object:
+    return json.loads(
+        raw,
+        parse_constant=_reject_json_constant,
+        object_pairs_hook=_no_duplicate_json_keys,
+    )
+
+
+def _is_test_symbol_name(name: str) -> bool:
+    return name == "__test__" or name.startswith("test_") or name.startswith("Test")
+
+
+def _enclosing_header_nodes(
+    node: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef,
+) -> list[ast.AST]:
+    """Return all AST subtrees of a def/class header that execute in the enclosing scope."""
+    roots: list[ast.AST] = list(node.decorator_list)
+    roots.extend(getattr(node, "type_params", ()))
+    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        roots.extend(node.args.defaults)
+        roots.extend(d for d in node.args.kw_defaults if d is not None)
+        if node.returns is not None:
+            roots.append(node.returns)
+        all_args = [
+            *node.args.posonlyargs,
+            *node.args.args,
+            *node.args.kwonlyargs,
+        ]
+        if node.args.vararg is not None:
+            all_args.append(node.args.vararg)
+        if node.args.kwarg is not None:
+            all_args.append(node.args.kwarg)
+        for arg in all_args:
+            if arg.annotation is not None:
+                roots.append(arg.annotation)
+    else:
+        roots.extend(node.bases)
+        roots.extend(node.keywords)
+    return roots
+
+
+def _check_enclosing_nodes(
+    roots: list[ast.AST],
+    rel: str,
+    scope_label: str,
+    fallback_lineno: int,
+) -> str | None:
+    """Walk enclosing-scope expressions/statements without descending into nested def/class bodies."""
+    stack: list[ast.AST] = list(roots)
+    while stack:
+        cur = stack.pop()
+        if isinstance(cur, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            if _is_test_symbol_name(cur.name):
+                return (
+                    f"Forbidden conditional/compound-block test definition `{cur.name}` in "
+                    f"{scope_label} of {rel}:{cur.lineno}"
+                )
+            stack.extend(_enclosing_header_nodes(cur))
+            continue
+        if isinstance(cur, ast.ExceptHandler):
+            if cur.name and _is_test_symbol_name(cur.name):
+                return (
+                    f"Forbidden test exception binding `{cur.name}` in "
+                    f"{scope_label} of {rel}:{cur.lineno}"
+                )
+        elif isinstance(cur, ast.Name) and isinstance(cur.ctx, (ast.Store, ast.Del)):
+            if _is_test_symbol_name(cur.id):
+                return (
+                    f"Forbidden test rebinding/deletion/suppression `{cur.id}` in "
+                    f"{scope_label} of {rel}:{getattr(cur, 'lineno', fallback_lineno)}"
+                )
+        elif isinstance(cur, (ast.Import, ast.ImportFrom)):
+            for alias in cur.names:
+                if alias.name == "*":
+                    return f"Forbidden wildcard import in {scope_label} of {rel}:{cur.lineno}"
+                bound = alias.asname or alias.name.split(".", 1)[0]
+                if _is_test_symbol_name(bound):
+                    return f"Forbidden test import binding `{bound}` in {scope_label} of {rel}:{cur.lineno}"
+        elif isinstance(cur, (ast.MatchAs, ast.MatchStar)):
+            if cur.name and _is_test_symbol_name(cur.name):
+                return f"Forbidden test pattern binding `{cur.name}` in {scope_label} of {rel}:{fallback_lineno}"
+        elif isinstance(cur, ast.MatchMapping):
+            if cur.rest and _is_test_symbol_name(cur.rest):
+                return f"Forbidden test mapping binding `{cur.rest}` in {scope_label} of {rel}:{fallback_lineno}"
+        stack.extend(ast.iter_child_nodes(cur))
+    return None
+
+
 def _check_scope_duplicate_and_rebinding(
     body: list[ast.stmt],
     rel: str,
     is_test_file: bool,
     scope_label: str,
 ) -> str | None:
-    """Reject duplicate `test_*`/`Test*` definitions, post-def rebinding/`del`, and `__test__` suppression."""
+    """Reject duplicate/cross-kind/compound-block `test_*`/`Test*`/`__test__` defs and enclosing-scope rebinding."""
     seen_defs: set[str] = set()
     for stmt in body:
         if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            if stmt.name.startswith("test_"):
-                if stmt.name in seen_defs:
+            if is_test_file:
+                if stmt.name == "__test__" or stmt.name.startswith("Test"):
+                    return (
+                        f"Forbidden cross-kind/suppression function definition `{stmt.name}` in "
+                        f"{scope_label} of {rel}:{stmt.lineno}"
+                    )
+                if _is_test_symbol_name(stmt.name) and stmt.name in seen_defs:
                     return f"Duplicate test definition `{stmt.name}` in {scope_label} of {rel}:{stmt.lineno}"
-                seen_defs.add(stmt.name)
+                herr = _check_enclosing_nodes(_enclosing_header_nodes(stmt), rel, scope_label, stmt.lineno)
+                if herr:
+                    return herr
+            seen_defs.add(stmt.name)
         elif isinstance(stmt, ast.ClassDef):
-            if stmt.name.startswith("Test"):
-                if stmt.name in seen_defs:
+            if is_test_file:
+                if stmt.name == "__test__" or stmt.name.startswith("test_"):
+                    return (
+                        f"Forbidden cross-kind/suppression class definition `{stmt.name}` in "
+                        f"{scope_label} of {rel}:{stmt.lineno}"
+                    )
+                if _is_test_symbol_name(stmt.name) and stmt.name in seen_defs:
                     return f"Duplicate test class definition `{stmt.name}` in {scope_label} of {rel}:{stmt.lineno}"
-                seen_defs.add(stmt.name)
+                herr = _check_enclosing_nodes(_enclosing_header_nodes(stmt), rel, scope_label, stmt.lineno)
+                if herr:
+                    return herr
+            seen_defs.add(stmt.name)
             cerr = _check_scope_duplicate_and_rebinding(stmt.body, rel, is_test_file, f"class {stmt.name}")
             if cerr:
                 return cerr
         elif is_test_file:
-            # Inspect direct bindings/deletions in this scope and reject conditional/compound-block test defs
-            stack: list[ast.AST] = [stmt]
-            while stack:
-                cur = stack.pop()
-                if isinstance(cur, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                    if cur.name.startswith("test_"):
-                        return (
-                            f"Forbidden conditional/compound-block test definition `{cur.name}` in "
-                            f"{scope_label} of {rel}:{cur.lineno}"
-                        )
-                    continue
-                if isinstance(cur, ast.ClassDef):
-                    if cur.name.startswith("Test"):
-                        return (
-                            f"Forbidden conditional/compound-block test class definition `{cur.name}` in "
-                            f"{scope_label} of {rel}:{cur.lineno}"
-                        )
-                    continue
-                if isinstance(cur, ast.ExceptHandler):
-                    if cur.name and (cur.name == "__test__" or cur.name.startswith("test_") or cur.name.startswith("Test")):
-                        return (
-                            f"Forbidden test exception binding `{cur.name}` in "
-                            f"{scope_label} of {rel}:{cur.lineno}"
-                        )
-                elif isinstance(cur, ast.Name) and isinstance(cur.ctx, (ast.Store, ast.Del)):
-                    if cur.id == "__test__" or cur.id.startswith("test_") or cur.id.startswith("Test"):
-                        return (
-                            f"Forbidden test rebinding/deletion/suppression `{cur.id}` in "
-                            f"{scope_label} of {rel}:{getattr(cur, 'lineno', stmt.lineno)}"
-                        )
-                elif isinstance(cur, (ast.Import, ast.ImportFrom)):
-                    for alias in cur.names:
-                        bound = alias.asname or alias.name.split(".", 1)[0]
-                        if bound == "__test__" or bound.startswith("test_") or bound.startswith("Test"):
-                            return f"Forbidden test import binding `{bound}` in {scope_label} of {rel}:{cur.lineno}"
-                elif isinstance(cur, (ast.MatchAs, ast.MatchStar)):
-                    if cur.name and (cur.name == "__test__" or cur.name.startswith("test_") or cur.name.startswith("Test")):
-                        return f"Forbidden test pattern binding `{cur.name}` in {scope_label} of {rel}:{stmt.lineno}"
-                elif isinstance(cur, ast.MatchMapping):
-                    if cur.rest and (cur.rest == "__test__" or cur.rest.startswith("test_") or cur.rest.startswith("Test")):
-                        return f"Forbidden test mapping binding `{cur.rest}` in {scope_label} of {rel}:{stmt.lineno}"
-                stack.extend(ast.iter_child_nodes(cur))
+            serr = _check_enclosing_nodes([stmt], rel, scope_label, stmt.lineno)
+            if serr:
+                return serr
     return None
 
 
@@ -1206,9 +1284,11 @@ def _check_audit_python_ast(py_path: Path, repo_root: Path) -> str | None:
     """
     Structural AST integrity gate on audit Python files: enforces valid syntax, bans
     `pytest_plugins` and all `pytest_*` hook definitions/bindings (including pattern-matching
-    captures and global/nonlocal bindings), bans duplicate `test_*`/`Test*` definitions,
-    post-def `test_*` rebinding/`del`, and `__test__` suppression, and bans pytest introspection
-    fixtures (`request`, `pytestconfig`, `monkeypatch`) on test/fixture functions.
+    captures and global/nonlocal bindings), bans wildcard `import *`, bans duplicate,
+    cross-kind, or compound-block `test_*`/`Test*`/`__test__` definitions, enclosing-scope
+    `test_*` rebinding/`del` (including `:=` in def/class headers), and `__test__` suppression,
+    and bans pytest introspection fixtures (`request`, `pytestconfig`, `monkeypatch`) on
+    test/fixture functions.
     """
     rel = py_path.relative_to(repo_root).as_posix()
     is_test_file = py_path.name.startswith("test_")
@@ -1224,16 +1304,16 @@ def _check_audit_python_ast(py_path: Path, repo_root: Path) -> str | None:
     for node in ast.walk(tree):
         if isinstance(node, ast.Name):
             if isinstance(node.ctx, ast.Store) and (
-                node.id.startswith("pytest_") or (is_test_file and node.id == "__test__")
+                node.id.startswith("pytest_") or node.id == "__test__"
             ):
                 return f"Forbidden pytest hook or __test__ binding `{node.id}` in {rel}:{node.lineno}"
         elif isinstance(node, ast.Attribute):
-            if isinstance(node.ctx, (ast.Store, ast.Del)) and is_test_file and node.attr == "__test__":
+            if isinstance(node.ctx, (ast.Store, ast.Del)) and node.attr == "__test__":
                 return f"Forbidden `__test__` attribute modification in {rel}:{node.lineno}"
         elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.ExceptHandler)):
             nm = node.name or ""
-            if nm.startswith("pytest_"):
-                return f"Forbidden pytest hook definition `{nm}` in {rel}:{node.lineno}"
+            if nm.startswith("pytest_") or nm == "__test__":
+                return f"Forbidden pytest hook or __test__ definition `{nm}` in {rel}:{node.lineno}"
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 is_test_or_fixture = nm.startswith("test_") or _has_fixture_decorator(node)
                 if is_test_or_fixture:
@@ -1247,20 +1327,21 @@ def _check_audit_python_ast(py_path: Path, repo_root: Path) -> str | None:
                             return f"Forbidden pytest introspection fixture `{arg.arg}` on `{nm}` in {rel}:{node.lineno}"
         elif isinstance(node, (ast.Import, ast.ImportFrom)):
             for alias in node.names:
+                if alias.name == "*":
+                    return f"Forbidden wildcard import in {rel}:{node.lineno}"
                 bound = alias.asname or alias.name.split(".", 1)[0]
-                if bound.startswith("pytest_"):
-                    return f"Forbidden pytest hook import binding `{bound}` in {rel}:{node.lineno}"
+                if bound.startswith("pytest_") or bound == "__test__":
+                    return f"Forbidden pytest hook or __test__ import binding `{bound}` in {rel}:{node.lineno}"
         elif isinstance(node, (ast.MatchAs, ast.MatchStar)):
-            if node.name and node.name.startswith("pytest_"):
-                return f"Forbidden pytest hook pattern binding `{node.name}` in {rel}:{node.lineno}"
+            if node.name and (node.name.startswith("pytest_") or node.name == "__test__"):
+                return f"Forbidden pytest hook or __test__ pattern binding `{node.name}` in {rel}:{node.lineno}"
         elif isinstance(node, ast.MatchMapping):
-            if node.rest and node.rest.startswith("pytest_"):
-                return f"Forbidden pytest hook mapping binding `{node.rest}` in {rel}:{node.lineno}"
+            if node.rest and (node.rest.startswith("pytest_") or node.rest == "__test__"):
+                return f"Forbidden pytest hook or __test__ mapping binding `{node.rest}` in {rel}:{node.lineno}"
         elif isinstance(node, (ast.Global, ast.Nonlocal)):
             for gname in node.names:
-                if gname.startswith("pytest_") or (
-                    is_test_file
-                    and (gname == "__test__" or gname.startswith("test_") or gname.startswith("Test"))
+                if gname.startswith("pytest_") or gname == "__test__" or (
+                    is_test_file and _is_test_symbol_name(gname)
                 ):
                     return f"Forbidden pytest/test scope declaration `{gname}` in {rel}:{node.lineno}"
     return None
@@ -1531,8 +1612,8 @@ def main(argv: list[str] | None = None) -> int:
             if not raw_line.strip():
                 continue
             try:
-                envelope = json.loads(raw_line)
-            except json.JSONDecodeError as exc:
+                envelope = _loads_strict_json(raw_line)
+            except (json.JSONDecodeError, ValueError) as exc:
                 print(
                     f"ERROR: Malformed JSON on report pipe for {suite_dir.name} line {line_no}: {exc}",
                     file=sys.stderr,
@@ -1718,7 +1799,14 @@ def main(argv: list[str] | None = None) -> int:
     missing: list[str] = []
     checked_count = 0
     for claims_path in claims_files:
-        data = json.loads(claims_path.read_text(encoding="utf-8"))
+        try:
+            data = _loads_strict_json(claims_path.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, ValueError) as exc:
+            print(f"ERROR: Invalid JSON in {claims_path.relative_to(repo_real).as_posix()}: {exc}", file=sys.stderr)
+            return 1
+        if not isinstance(data, dict):
+            print(f"ERROR: Expected JSON object in {claims_path.relative_to(repo_real).as_posix()}", file=sys.stderr)
+            return 1
         for claim in data.get("claims", []):
             cid = claim.get("id", "?")
             for idx, w in enumerate(claim.get("layer1_witnesses", [])):
