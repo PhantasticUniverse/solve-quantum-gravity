@@ -6,18 +6,22 @@ Security & integrity invariants:
   1. Discovers every Python audit suite under `audits/*/` (requiring at least one `test_*.py`
      for every suite containing any `.py` file) and FORBIDS `conftest.py`, `pytest.ini`,
      `tox.ini`, `setup.cfg`, or `pyproject.toml` anywhere under `audits/`.
-  2. Executes EACH suite in a fresh isolated Python subprocess with `--noconftest`,
+  2. Executes EACH suite in a fresh isolated Python subprocess (`-B -s`) with `--noconftest`,
      `--import-mode=append`, `-o addopts=`, `-c /dev/null`, `-p no:cacheprovider`,
-     `PYTHONDONTWRITEBYTECODE=1`, and `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`, stripping
-     `PYTHONPATH`/`PYTHONSTARTUP`/`PYTEST_ADDOPTS`/`PYTEST_PLUGINS`, pruning repo paths
-     before importing `pytest`, and appending `suite_dir` after stdlib & site-packages
-     so suite helpers cannot shadow installed frameworks or collide across suites.
-  3. Hooks `pytest_collectreport`, `pytest_deselected`, `pytest_collection_finish`, and
+     `PYTHONDONTWRITEBYTECODE=1`, `PYTHONNOUSERSITE=1`, and `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`,
+     stripping `PYTHONPATH`/`PYTHONSTARTUP`/`PYTEST_ADDOPTS`/`PYTEST_PLUGINS`, scrubbing
+     `sys.argv`, pruning repo paths before importing `pytest`, and appending `suite_dir` after
+     stdlib & site-packages so suite helpers cannot shadow installed frameworks or collide.
+  3. Streams real-time append-only failure/skip/xfail/plugin events AND the final summary over an
+     anonymous inherited pipe (`os.pipe()` + `pass_fds`) authenticated with a per-run HMAC-SHA256
+     nonce popped from `os.environ` before importing `pytest`, while AST-gating all `audits/**/*.py`
+     files against `pytest_plugins` bindings and in-process tampering/introspection primitives.
+  4. Hooks `pytest_collectreport`, `pytest_deselected`, `pytest_collection_finish`, and
      `pytest_runtest_logreport` to FORBID collection-stage skips/errors (`allow_module_level`,
-     `importorskip`), deselections, empty `test_*.py` files, runtime skips/xfails/failures,
-     and early `pytest.exit(..., returncode=0)` aborts — verifying exact collected-vs-passed
-     parity over full parametrized case IDs.
-  4. Verifies that EVERY `"symbolic"` and `"numerical"` Layer 1 witness in
+     `importorskip`), deselections, introspection fixtures (`request`, `pytestconfig`, `monkeypatch`),
+     empty `test_*.py` files, runtime skips/xfails/failures, and early `pytest.exit(..., returncode=0)`
+     aborts — verifying exact collected-vs-passed parity over full parametrized case IDs.
+  5. Verifies that EVERY `"symbolic"` and `"numerical"` Layer 1 witness in
      `campaigns/*/claims.json` actually executed and passed.
 """
 
@@ -26,16 +30,20 @@ from __future__ import annotations
 import ast
 import ctypes
 import hashlib
+import hmac
 import inspect
 import json
 import os
+import secrets
 import shutil
 import site
 import subprocess
 import sys
 import sysconfig
-import tempfile
 from pathlib import Path
+from typing import Callable
+
+sys.dont_write_bytecode = True
 
 FORBIDDEN_PYTEST_FILES = {
     "conftest.py",
@@ -57,10 +65,19 @@ FORBIDDEN_PYTEST_DIRS = {"_pytest", "pytest", "pluggy", ".venv", "__pycache__", 
 FORBIDDEN_COMPILED_SUFFIXES = (".pyc", ".pyo", ".so", ".pyd", ".dylib", ".dll", ".pth")
 
 
+FORBIDDEN_PYTEST_FIXTURES = frozenset({"request", "pytestconfig", "monkeypatch"})
+
+
 class StrictWitnessRecorder:
-    def __init__(self, repo_root: Path, allowed_plugin_roots: list[Path]) -> None:
+    def __init__(
+        self,
+        repo_root: Path,
+        allowed_plugin_roots: list[Path],
+        emit_event: Callable[[dict[str, object]], None] | None = None,
+    ) -> None:
         self.repo_root = repo_root.resolve()
         self.allowed_plugin_roots = [r.resolve() for r in allowed_plugin_roots]
+        self._emit_event = emit_event
         self.rootpath = self.repo_root
         self.collected_nodeids: list[str] = []
         self.collected_files: dict[str, int] = {}
@@ -84,6 +101,11 @@ class StrictWitnessRecorder:
         self.session_exitstatus: int | None = None
         self.session_shouldstop: bool = False
 
+    def _record_violation(self, event: str, bucket: list[str], value: str) -> None:
+        bucket.append(value)
+        if self._emit_event is not None:
+            self._emit_event({"kind": "event", "event": event, "value": value})
+
     def _rel_from_fspath(self, fspath: str) -> str:
         p = Path(fspath)
         resolved = p.resolve() if p.is_absolute() else (self.rootpath / p).resolve()
@@ -94,7 +116,7 @@ class StrictWitnessRecorder:
             return
         label = name or getattr(plugin, "__name__", None) or type(plugin).__name__
         if self.plugins_frozen and id(plugin) not in self.initial_plugin_ids:
-            self.forbidden_plugins.append(f"post-configure plugin {label}")
+            self._record_violation("forbidden_plugin", self.forbidden_plugins, f"post-configure plugin {label}")
             return
         target = plugin if inspect.ismodule(plugin) or inspect.isclass(plugin) or inspect.isroutine(plugin) else type(plugin)
         try:
@@ -102,22 +124,22 @@ class StrictWitnessRecorder:
         except (TypeError, OSError):
             src = getattr(target, "__file__", None)
         if not src:
-            self.forbidden_plugins.append(f"unlocated plugin {label}")
+            self._record_violation("forbidden_plugin", self.forbidden_plugins, f"unlocated plugin {label}")
             return
         try:
             p = Path(src).resolve()
         except OSError:
-            self.forbidden_plugins.append(f"unresolvable plugin {label}")
+            self._record_violation("forbidden_plugin", self.forbidden_plugins, f"unresolvable plugin {label}")
             return
         if not any(p.is_relative_to(root) for root in self.allowed_plugin_roots):
             display = p.relative_to(self.repo_root).as_posix() if p.is_relative_to(self.repo_root) else str(p)
-            self.forbidden_plugins.append(f"{label} ({display})")
+            self._record_violation("forbidden_plugin", self.forbidden_plugins, f"{label} ({display})")
 
     def _audit_plugin_manager(self, pluginmanager) -> None:
         for plugin in pluginmanager.get_plugins():
             self._check_plugin_origin(plugin, pluginmanager.get_name(plugin))
         for item in getattr(pluginmanager, "skipped_plugins", ()) or ():
-            self.skipped_plugins.append(str(item))
+            self._record_violation("skipped_plugin", self.skipped_plugins, str(item))
 
     def pytest_plugin_registered(self, plugin, plugin_name, manager) -> None:
         self._check_plugin_origin(plugin, plugin_name)
@@ -134,13 +156,13 @@ class StrictWitnessRecorder:
 
     def pytest_collectreport(self, report) -> None:
         if report.skipped:
-            self.collect_skipped.append(report.nodeid)
+            self._record_violation("collect_skipped", self.collect_skipped, report.nodeid)
         elif report.failed:
-            self.collect_failed.append(report.nodeid)
+            self._record_violation("collect_failed", self.collect_failed, report.nodeid)
 
     def pytest_deselected(self, items) -> None:
         for item in items:
-            self.deselected.append(item.nodeid)
+            self._record_violation("deselected", self.deselected, item.nodeid)
 
     def pytest_collection_finish(self, session) -> None:
         self._audit_plugin_manager(session.config.pluginmanager)
@@ -150,6 +172,13 @@ class StrictWitnessRecorder:
             rel = Path(item.path).resolve().relative_to(self.repo_root).as_posix()
             self.nodeid_to_rel[item.nodeid] = rel
             counts[rel] = counts.get(rel, 0) + 1
+            for fx in getattr(item, "fixturenames", ()) or ():
+                if fx in FORBIDDEN_PYTEST_FIXTURES:
+                    self._record_violation(
+                        "collect_failed",
+                        self.collect_failed,
+                        f"{item.nodeid} (forbidden fixture {fx})",
+                    )
         self.collected_files = counts
 
     def pytest_sessionfinish(self, session, exitstatus) -> None:
@@ -161,7 +190,7 @@ class StrictWitnessRecorder:
     def pytest_runtest_logreport(self, report) -> None:
         # Handle xfail/xpass (pytest marks xfail as skipped+wasxfail and xpass as passed+wasxfail)
         if getattr(report, "wasxfail", None) is not None:
-            self.xfailed.append(report.nodeid)
+            self._record_violation("xfailed", self.xfailed, report.nodeid)
             return
         if report.when == "call":
             if report.passed:
@@ -172,23 +201,23 @@ class StrictWitnessRecorder:
                 base_func = func_part.split("[", 1)[0]
                 self.passed_witnesses.add((rel, base_func))
             elif report.skipped:
-                self.skipped.append(report.nodeid)
+                self._record_violation("skipped", self.skipped, report.nodeid)
             elif report.failed:
-                self.failed.append(report.nodeid)
+                self._record_violation("failed", self.failed, report.nodeid)
         elif report.when == "setup":
             if report.passed:
                 self.setup_passed.add(report.nodeid)
             elif report.skipped:
-                self.skipped.append(report.nodeid)
+                self._record_violation("skipped", self.skipped, report.nodeid)
             elif report.failed:
-                self.failed.append(report.nodeid)
+                self._record_violation("failed", self.failed, report.nodeid)
         elif report.when == "teardown":
             if report.passed:
                 self.teardown_passed.add(report.nodeid)
             elif report.skipped:
-                self.skipped.append(report.nodeid)
+                self._record_violation("skipped", self.skipped, report.nodeid)
             elif report.failed:
-                self.failed.append(report.nodeid)
+                self._record_violation("failed", self.failed, report.nodeid)
 
 
 _REPO_SOURCE_SUBTREES = ("audits", "scripts", "campaigns", "site", "site_src", "protocol", ".github", ".git")
@@ -751,6 +780,16 @@ def _validate_runtime_environment(repo_resolved: Path, *, strict_worker: bool = 
         raise RuntimeError("Refusing to execute Layer 1 pytest witness gate under Python optimize mode (-O / PYTHONOPTIMIZE)")
     if sys.pycache_prefix is not None:
         raise RuntimeError(f"Refusing to execute Layer 1 pytest witness gate with PYTHONPYCACHEPREFIX set: {sys.pycache_prefix!r}")
+    if strict_worker:
+        if sys.flags.dont_write_bytecode == 0:
+            raise RuntimeError(
+                "Refusing to execute Layer 1 --suite-worker without -B or PYTHONDONTWRITEBYTECODE=1"
+            )
+        if sys.flags.no_user_site == 0 and getattr(site, "ENABLE_USER_SITE", False):
+            raise RuntimeError(
+                "Refusing to execute Layer 1 --suite-worker with active user site-packages "
+                "(set PYTHONNOUSERSITE=1 or pass -s)"
+            )
     forbidden_vars = _WORKER_FORBIDDEN_ENV if strict_worker else ("PYTHONEXECUTABLE", "__PYVENV_LAUNCHER__")
     for env_var in forbidden_vars:
         if os.environ.get(env_var):
@@ -762,147 +801,375 @@ def _validate_runtime_environment(repo_resolved: Path, *, strict_worker: bool = 
     return allowed_venv_root, trusted_dirs
 
 
-def _run_suite_worker(repo_root: Path, suite_dir: Path, report_path: Path, test_files: list[Path]) -> int:
-    # Enforce strict environment & sys.path isolation BEFORE importing pytest even when
-    # `--suite-worker` is invoked directly, so neither repo files nor PYTHONPATH /
-    # PYTHONUSERBASE / third-party plugin autoloading can shadow or hijack the test framework.
-    repo_resolved = repo_root.resolve()
-    _, trusted_dirs = _validate_runtime_environment(repo_resolved, strict_worker=True)
-    for bad_env in _WORKER_FORBIDDEN_ENV:
-        os.environ.pop(bad_env, None)
-    os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
-    os.environ["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
-    forbidden_subtrees = [(repo_resolved / sub).resolve() for sub in _REPO_SOURCE_SUBTREES]
+def _run_suite_worker(repo_root: Path, suite_dir: Path, report_dest: str, test_files: list[Path]) -> int:
+    # Capture private references, pop the HMAC nonce, scrub sys.argv, and duplicate any
+    # inherited pipe FD BEFORE importing pytest or any test code.
+    _json_dumps = json.dumps
+    _hmac_new = hmac.new
+    _sha256 = hashlib.sha256
+    _os_write = os.write
+    _os_close = os.close
 
-    filtered_path: list[str] = []
-    for entry in sys.path:
-        if not entry:
-            continue
+    report_nonce = os.environ.pop("_SQG_REPORT_NONCE", None)
+    sys.argv[:] = ["pytest"]
+    sys.dont_write_bytecode = True
+
+    private_fd: int | None = None
+    report_path: Path | None = None
+    nonce_bytes: bytes | None = None
+    if report_dest.startswith("fd:"):
         try:
-            ep = Path(entry).resolve()
-        except OSError:
-            continue
-        if not _path_in_any_root(ep, trusted_dirs):
-            continue
-        filtered_path.append(entry)
-    sys.path[:] = filtered_path
+            orig_fd = int(report_dest[3:])
+        except ValueError as exc:
+            raise RuntimeError(f"Invalid pipe descriptor destination: {report_dest!r}") from exc
+        if orig_fd <= 2:
+            raise RuntimeError(f"Refusing stdio descriptor for report pipe: {orig_fd}")
+        if not report_nonce:
+            raise RuntimeError("Missing _SQG_REPORT_NONCE for authenticated pipe report channel")
+        nonce_bytes = report_nonce.encode("ascii")
+        private_fd = os.dup(orig_fd)
+        os.set_inheritable(private_fd, False)
+        _os_close(orig_fd)
+    else:
+        report_path = Path(report_dest).resolve()
+        if report_nonce:
+            nonce_bytes = report_nonce.encode("ascii")
+    del report_nonce
 
-    import _pytest
-    import pluggy
-    import pytest
+    def _emit_pipe_record(record: dict[str, object]) -> None:
+        if private_fd is None or nonce_bytes is None:
+            return
+        canonical = _json_dumps(record, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        sig = _hmac_new(nonce_bytes, canonical, _sha256).hexdigest()
+        line = (_json_dumps({"data": record, "hmac": sig}, separators=(",", ":")) + "\n").encode("utf-8")
+        view = memoryview(line)
+        written = 0
+        while written < len(view):
+            n = _os_write(private_fd, view[written:])
+            if n <= 0:
+                raise OSError("Short/closed write to authenticated report pipe")
+            written += n
 
-    allowed_roots: list[Path] = []
-    for mod in (pytest, _pytest, pluggy):
-        mf = getattr(mod, "__file__", None)
-        if not mf:
-            raise RuntimeError(f"Installed test framework module {mod.__name__} missing __file__")
-        mp = Path(mf).resolve()
-        if any(_is_same_or_under_icase(mp, f) for f in forbidden_subtrees):
-            raise RuntimeError(f"Refusing to execute shadowed {mod.__name__} inside repo source tree: {mp}")
-        if not _path_in_any_root(mp, trusted_dirs):
-            raise RuntimeError(f"Refusing to execute {mod.__name__} outside trusted interpreter directories: {mp}")
-        allowed_roots.append(mp.parent)
-
-    # Append suite_dir AFTER stdlib & site-packages so suite helpers import cleanly without shadowing frameworks
-    suite_str = str(suite_dir.resolve())
-    if suite_str not in sys.path:
-        sys.path.append(suite_str)
-
-    # Mark pytest_sessionstart trylast so built-in fixtures/session plugins register first,
-    # while freezing strictly BEFORE any test file is imported or collected.
-    StrictWitnessRecorder.pytest_sessionstart = pytest.hookimpl(trylast=True)(StrictWitnessRecorder.pytest_sessionstart)
-    recorder = StrictWitnessRecorder(repo_resolved, allowed_roots)
-    rc = 1
     try:
-        rc = int(
-            pytest.main(
-                [
-                    "-q",
-                    "-p",
-                    "no:cacheprovider",
-                    "--noconftest",
-                    "--import-mode=append",
-                    "--rootdir",
-                    str(repo_resolved),
-                    "-o",
-                    "addopts=",
-                    "-c",
-                    os.devnull,
-                    "--strict-markers",
-                    *[str(tf) for tf in test_files],
-                ],
-                plugins=[recorder],
-            )
+        # Enforce strict environment & sys.path isolation BEFORE importing pytest even when
+        # `--suite-worker` is invoked directly, so neither repo files nor PYTHONPATH /
+        # PYTHONUSERBASE / third-party plugin autoloading can shadow or hijack the test framework.
+        repo_resolved = repo_root.resolve()
+        _, trusted_dirs = _validate_runtime_environment(repo_resolved, strict_worker=True)
+        for dirpath, dirnames, filenames in os.walk(suite_dir.resolve(), followlinks=False):
+            dp = Path(dirpath)
+            dirnames[:] = [
+                d
+                for d in sorted(dirnames)
+                if d.lower() not in FORBIDDEN_PYTEST_DIRS and d.lower() != ".lake" and not (dp / d).is_symlink()
+            ]
+            for fn in sorted(filenames):
+                if fn.endswith(".py"):
+                    ast_err = _check_audit_python_ast(dp / fn, repo_resolved)
+                    if ast_err:
+                        raise RuntimeError(ast_err)
+        for bad_env in _WORKER_FORBIDDEN_ENV:
+            os.environ.pop(bad_env, None)
+        os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
+        os.environ["PYTHONNOUSERSITE"] = "1"
+        os.environ["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
+        forbidden_subtrees = [(repo_resolved / sub).resolve() for sub in _REPO_SOURCE_SUBTREES]
+
+        filtered_path: list[str] = []
+        for entry in sys.path:
+            if not entry:
+                continue
+            try:
+                ep = Path(entry).resolve()
+            except OSError:
+                continue
+            if not _path_in_any_root(ep, trusted_dirs):
+                continue
+            filtered_path.append(entry)
+        sys.path[:] = filtered_path
+
+        import _pytest
+        import pluggy
+        import pytest
+
+        allowed_roots: list[Path] = []
+        for mod in (pytest, _pytest, pluggy):
+            mf = getattr(mod, "__file__", None)
+            if not mf:
+                raise RuntimeError(f"Installed test framework module {mod.__name__} missing __file__")
+            mp = Path(mf).resolve()
+            if any(_is_same_or_under_icase(mp, f) for f in forbidden_subtrees):
+                raise RuntimeError(f"Refusing to execute shadowed {mod.__name__} inside repo source tree: {mp}")
+            if not _path_in_any_root(mp, trusted_dirs):
+                raise RuntimeError(f"Refusing to execute {mod.__name__} outside trusted interpreter directories: {mp}")
+            allowed_roots.append(mp.parent)
+
+        # Append suite_dir AFTER stdlib & site-packages so suite helpers import cleanly without shadowing frameworks
+        suite_str = str(suite_dir.resolve())
+        if suite_str not in sys.path:
+            sys.path.append(suite_str)
+
+        # Mark pytest_sessionstart trylast so built-in fixtures/session plugins register first,
+        # while freezing strictly BEFORE any test file is imported or collected.
+        StrictWitnessRecorder.pytest_sessionstart = pytest.hookimpl(trylast=True)(StrictWitnessRecorder.pytest_sessionstart)
+        recorder = StrictWitnessRecorder(
+            repo_resolved,
+            allowed_roots,
+            emit_event=_emit_pipe_record if private_fd is not None else None,
         )
+        rc = 1
+        try:
+            rc = int(
+                pytest.main(
+                    [
+                        "-q",
+                        "-p",
+                        "no:cacheprovider",
+                        "--noconftest",
+                        "--import-mode=append",
+                        "--rootdir",
+                        str(repo_resolved),
+                        "-o",
+                        "addopts=",
+                        "-c",
+                        os.devnull,
+                        "--strict-markers",
+                        *[str(tf) for tf in test_files],
+                    ],
+                    plugins=[recorder],
+                )
+            )
+        finally:
+            payload: dict[str, object] = {
+                "rc": rc,
+                "collected_nodeids": recorder.collected_nodeids,
+                "collected_files": recorder.collected_files,
+                "setup_passed": sorted(recorder.setup_passed),
+                "call_passed": sorted(recorder.call_passed),
+                "teardown_passed": sorted(recorder.teardown_passed),
+                "passed_nodeids": recorder.passed_nodeids,
+                "passed_witnesses": sorted([list(k) for k in recorder.passed_witnesses]),
+                "collect_skipped": recorder.collect_skipped,
+                "collect_failed": recorder.collect_failed,
+                "deselected": recorder.deselected,
+                "skipped": recorder.skipped,
+                "xfailed": recorder.xfailed,
+                "failed": recorder.failed,
+                "forbidden_plugins": sorted(set(recorder.forbidden_plugins)),
+                "skipped_plugins": sorted(set(recorder.skipped_plugins)),
+                "session_finished": recorder.session_finished,
+                "session_exitstatus": recorder.session_exitstatus,
+                "session_shouldstop": recorder.session_shouldstop,
+            }
+            if private_fd is not None:
+                _emit_pipe_record({"kind": "final", "payload": payload})
+            elif report_path is not None:
+                report_path.write_text(_json_dumps(payload), encoding="utf-8", newline="\n")
+        collected_set = set(recorder.collected_nodeids)
+        missing_file_cases = any(
+            recorder.collected_files.get(tf.resolve().relative_to(repo_resolved).as_posix(), 0) < 1
+            for tf in test_files
+        )
+        if (
+            not recorder.collected_nodeids
+            or missing_file_cases
+            or len(recorder.passed_nodeids) != len(recorder.collected_nodeids)
+            or len(collected_set) != len(recorder.collected_nodeids)
+            or recorder.setup_passed != collected_set
+            or recorder.call_passed != collected_set
+            or recorder.teardown_passed != collected_set
+            or recorder.forbidden_plugins
+            or recorder.skipped_plugins
+            or recorder.collect_skipped
+            or recorder.collect_failed
+            or recorder.deselected
+            or recorder.skipped
+            or recorder.xfailed
+            or recorder.failed
+            or recorder.session_finished is not True
+            or recorder.session_exitstatus != 0
+            or recorder.session_shouldstop
+        ):
+            return rc or 1
+        return rc
     finally:
-        payload = {
-            "rc": rc,
-            "collected_nodeids": recorder.collected_nodeids,
-            "collected_files": recorder.collected_files,
-            "setup_passed": sorted(recorder.setup_passed),
-            "call_passed": sorted(recorder.call_passed),
-            "teardown_passed": sorted(recorder.teardown_passed),
-            "passed_nodeids": recorder.passed_nodeids,
-            "passed_witnesses": sorted([list(k) for k in recorder.passed_witnesses]),
-            "collect_skipped": recorder.collect_skipped,
-            "collect_failed": recorder.collect_failed,
-            "deselected": recorder.deselected,
-            "skipped": recorder.skipped,
-            "xfailed": recorder.xfailed,
-            "failed": recorder.failed,
-            "forbidden_plugins": sorted(set(recorder.forbidden_plugins)),
-            "skipped_plugins": sorted(set(recorder.skipped_plugins)),
-            "session_finished": recorder.session_finished,
-            "session_exitstatus": recorder.session_exitstatus,
-            "session_shouldstop": recorder.session_shouldstop,
-        }
-        report_path.write_text(json.dumps(payload), encoding="utf-8", newline="\n")
-    collected_set = set(recorder.collected_nodeids)
-    missing_file_cases = any(
-        recorder.collected_files.get(tf.resolve().relative_to(repo_resolved).as_posix(), 0) < 1
-        for tf in test_files
-    )
-    if (
-        not recorder.collected_nodeids
-        or missing_file_cases
-        or len(recorder.passed_nodeids) != len(recorder.collected_nodeids)
-        or len(collected_set) != len(recorder.collected_nodeids)
-        or recorder.setup_passed != collected_set
-        or recorder.call_passed != collected_set
-        or recorder.teardown_passed != collected_set
-        or recorder.forbidden_plugins
-        or recorder.skipped_plugins
-        or recorder.collect_skipped
-        or recorder.collect_failed
-        or recorder.deselected
-        or recorder.skipped
-        or recorder.xfailed
-        or recorder.failed
-        or recorder.session_finished is not True
-        or recorder.session_exitstatus != 0
-        or recorder.session_shouldstop
-    ):
-        return rc or 1
-    return rc
+        if private_fd is not None:
+            try:
+                _os_close(private_fd)
+            except OSError:
+                pass
 
 
-def _check_for_pytest_plugins_decl(py_path: Path, repo_root: Path) -> str | None:
-    """AST-scan audit Python files to forbid any `pytest_plugins` binding (assign, unpack, walrus, loop, def, import)."""
+FORBIDDEN_AUDIT_IMPORT_MODULES = frozenset(
+    {
+        "gc",
+        "ctypes",
+        "inspect",
+        "faulthandler",
+        "signal",
+        "atexit",
+        "importlib",
+        "runpy",
+        "subprocess",
+        "multiprocessing",
+        "socket",
+        "builtins",
+        "run_pytest_witnesses",
+        "_pytest",
+        "pluggy",
+    }
+)
+
+FORBIDDEN_AUDIT_NAMES = frozenset(
+    {
+        "_exit",
+        "kill",
+        "killpg",
+        "abort",
+        "fork",
+        "fdopen",
+        "closerange",
+        "system",
+        "popen",
+        "execv",
+        "execve",
+        "execvp",
+        "execvpe",
+        "execl",
+        "execle",
+        "execlp",
+        "execlpe",
+        "spawnv",
+        "spawnve",
+        "spawnl",
+        "spawnle",
+        "environ",
+        "get_objects",
+        "get_referrers",
+        "get_referents",
+        "_getframe",
+        "_current_frames",
+        "settrace",
+        "setprofile",
+        "addaudithook",
+        "monitoring",
+        "modules",
+        "argv",
+        "StrictWitnessRecorder",
+        "pluginmanager",
+        "allowed_plugin_roots",
+        "initial_plugin_ids",
+        "plugins_frozen",
+        "testsfailed",
+        "shouldstop",
+        "pytest_sessionfinish",
+        "pytest_runtest_logreport",
+        "pytest_collectreport",
+        "pytest_collection_finish",
+        "_SQG_REPORT_NONCE",
+        "eval",
+        "exec",
+        "compile",
+        "__import__",
+        "getattr",
+        "setattr",
+        "delattr",
+        "globals",
+        "locals",
+        "vars",
+        "breakpoint",
+        "__subclasses__",
+        "__globals__",
+        "__builtins__",
+        "__dict__",
+        "f_locals",
+        "f_globals",
+        "f_back",
+        "tb_frame",
+    }
+)
+
+FORBIDDEN_AUDIT_STRING_TOKENS = (
+    "_SQG_REPORT_NONCE",
+    "StrictWitnessRecorder",
+    "pytest_plugins",
+    "pluginmanager",
+    "allowed_plugin_roots",
+    "initial_plugin_ids",
+    "plugins_frozen",
+    "testsfailed",
+    "pytest_sessionfinish",
+    "pytest_runtest_logreport",
+    "pytest_collectreport",
+    "pytest_collection_finish",
+    "_getframe",
+    "_current_frames",
+    "get_objects",
+    "get_referrers",
+    "get_referents",
+    "os._exit",
+)
+
+
+def _check_audit_python_ast(py_path: Path, repo_root: Path) -> str | None:
+    """
+    AST-scan audit Python files to forbid `pytest_plugins` bindings and in-process
+    harness tampering / introspection / process-bypass primitives.
+    """
     rel = py_path.relative_to(repo_root).as_posix()
     try:
         tree = ast.parse(py_path.read_text(encoding="utf-8"), filename=rel)
     except SyntaxError as exc:
         return f"Python syntax error in {rel}: {exc}"
     for node in ast.walk(tree):
-        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store) and node.id == "pytest_plugins":
-            return f"Forbidden `pytest_plugins` binding in {rel}:{node.lineno}"
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.ExceptHandler)) and node.name == "pytest_plugins":
-            return f"Forbidden `pytest_plugins` definition in {rel}:{node.lineno}"
-        if isinstance(node, (ast.Import, ast.ImportFrom)):
+        if isinstance(node, ast.Name):
+            if isinstance(node.ctx, ast.Store) and node.id == "pytest_plugins":
+                return f"Forbidden `pytest_plugins` binding in {rel}:{node.lineno}"
+            if node.id in FORBIDDEN_AUDIT_NAMES:
+                return f"Forbidden identifier `{node.id}` in {rel}:{node.lineno}"
+        elif isinstance(node, ast.Attribute):
+            if node.attr in FORBIDDEN_AUDIT_NAMES:
+                return f"Forbidden attribute `.{node.attr}` in {rel}:{node.lineno}"
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.ExceptHandler)):
+            if node.name == "pytest_plugins":
+                return f"Forbidden `pytest_plugins` definition in {rel}:{node.lineno}"
+            if node.name in FORBIDDEN_AUDIT_NAMES:
+                return f"Forbidden definition `{node.name}` in {rel}:{node.lineno}"
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith("test_"):
+                all_args = [
+                    *node.args.posonlyargs,
+                    *node.args.args,
+                    *node.args.kwonlyargs,
+                ]
+                for arg in all_args:
+                    if arg.arg in FORBIDDEN_PYTEST_FIXTURES:
+                        return f"Forbidden pytest introspection fixture `{arg.arg}` on `{node.name}` in {rel}:{node.lineno}"
+        elif isinstance(node, ast.Import):
             for alias in node.names:
+                root_mod = alias.name.split(".", 1)[0]
+                bound = alias.asname or root_mod
+                if bound == "pytest_plugins":
+                    return f"Forbidden `pytest_plugins` import binding in {rel}:{node.lineno}"
+                if root_mod in FORBIDDEN_AUDIT_IMPORT_MODULES:
+                    return f"Forbidden module import `{alias.name}` in {rel}:{node.lineno}"
+                if bound in FORBIDDEN_AUDIT_NAMES:
+                    return f"Forbidden import binding `{bound}` in {rel}:{node.lineno}"
+        elif isinstance(node, ast.ImportFrom):
+            root_mod = (node.module or "").split(".", 1)[0] if node.level == 0 and node.module else ""
+            if root_mod in FORBIDDEN_AUDIT_IMPORT_MODULES:
+                return f"Forbidden module import from `{node.module}` in {rel}:{node.lineno}"
+            for alias in node.names:
+                if alias.name == "*" and root_mod in {"os", "sys", "pytest"}:
+                    return f"Forbidden wildcard import from `{node.module}` in {rel}:{node.lineno}"
                 bound = alias.asname or alias.name.split(".", 1)[0]
                 if bound == "pytest_plugins":
                     return f"Forbidden `pytest_plugins` import binding in {rel}:{node.lineno}"
+                if alias.name in FORBIDDEN_AUDIT_NAMES or bound in FORBIDDEN_AUDIT_NAMES:
+                    return f"Forbidden imported symbol `{alias.name}` in {rel}:{node.lineno}"
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+            for bad_tok in FORBIDDEN_AUDIT_STRING_TOKENS:
+                if bad_tok in node.value:
+                    return f"Forbidden harness-internal token `{bad_tok}` in string literal at {rel}:{node.lineno}"
     return None
 
 
@@ -1018,7 +1285,7 @@ def discover_python_suites(repo_root: Path) -> tuple[list[tuple[Path, list[Path]
             for fn in sorted(filenames):
                 if fn.endswith(".py"):
                     fp = dp / fn
-                    perr = _check_for_pytest_plugins_decl(fp, repo_root)
+                    perr = _check_audit_python_ast(fp, repo_root)
                     if perr:
                         errors.append(perr)
                     py_files.append(fp)
@@ -1055,10 +1322,10 @@ def main(argv: list[str] | None = None) -> int:
     if len(args) >= 5 and args[0] == "--suite-worker":
         repo_root = Path(args[1]).resolve()
         suite_dir = Path(args[2]).resolve()
-        report_path = Path(args[3]).resolve()
+        report_dest = args[3]
         test_files = [Path(p).resolve() for p in args[4:]]
         try:
-            return _run_suite_worker(repo_root, suite_dir, report_path, test_files)
+            return _run_suite_worker(repo_root, suite_dir, report_dest, test_files)
         except RuntimeError as exc:
             print(f"ERROR: {exc}", file=sys.stderr)
             return 1
@@ -1080,138 +1347,230 @@ def main(argv: list[str] | None = None) -> int:
     all_passed_witnesses: set[tuple[str, str]] = set()
     script_self = str(Path(__file__).resolve())
 
-    with tempfile.TemporaryDirectory(prefix="sqg-pytest-gate-") as tmpdir:
-        for idx, (suite_dir, test_files) in enumerate(suites):
-            print(f"Running strict isolated pytest in {suite_dir.name} ({len(test_files)} test file(s))...")
-            report_path = Path(tmpdir) / f"suite-{idx}-{suite_dir.name}.json"
-            env = dict(os.environ)
-            for bad_env in _WORKER_FORBIDDEN_ENV:
-                env.pop(bad_env, None)
-            env["PYTHONDONTWRITEBYTECODE"] = "1"
-            env["PYTHONNOUSERSITE"] = "1"
-            env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
+    for suite_dir, test_files in suites:
+        print(f"Running strict isolated pytest in {suite_dir.name} ({len(test_files)} test file(s))...")
+        env = dict(os.environ)
+        for bad_env in _WORKER_FORBIDDEN_ENV:
+            env.pop(bad_env, None)
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
+        env["PYTHONNOUSERSITE"] = "1"
+        env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
 
-            proc = subprocess.run(
-                [
-                    sys.executable,
-                    script_self,
-                    "--suite-worker",
-                    str(repo_root),
-                    str(suite_dir.resolve()),
-                    str(report_path),
-                    *[str(tf.resolve()) for tf in test_files],
-                ],
-                cwd=repo_root,
-                env=env,
+        r_fd, w_fd = os.pipe()
+        os.set_inheritable(r_fd, False)
+        nonce = secrets.token_hex(32)
+        nonce_bytes = nonce.encode("ascii")
+        env["_SQG_REPORT_NONCE"] = nonce
+        raw_chunks: list[bytes] = []
+        proc: subprocess.Popen[bytes] | None = None
+        try:
+            try:
+                proc = subprocess.Popen(
+                    [
+                        sys.executable,
+                        "-B",
+                        "-s",
+                        script_self,
+                        "--suite-worker",
+                        str(repo_root),
+                        str(suite_dir.resolve()),
+                        f"fd:{w_fd}",
+                        *[str(tf.resolve()) for tf in test_files],
+                    ],
+                    cwd=repo_root,
+                    env=env,
+                    pass_fds=(w_fd,),
+                )
+            finally:
+                os.close(w_fd)
+            while True:
+                chunk = os.read(r_fd, 65536)
+                if not chunk:
+                    break
+                raw_chunks.append(chunk)
+        finally:
+            os.close(r_fd)
+        assert proc is not None
+        proc.wait()
+
+        raw_bytes = b"".join(raw_chunks)
+        if not raw_bytes:
+            print(
+                f"ERROR: Isolated pytest worker for {suite_dir.name} failed without producing an authenticated report (rc={proc.returncode})",
+                file=sys.stderr,
             )
+            return proc.returncode or 1
 
-            if not report_path.is_file():
-                print(
-                    f"ERROR: Isolated pytest worker for {suite_dir.name} failed without producing a report (rc={proc.returncode})",
-                    file=sys.stderr,
-                )
-                return proc.returncode or 1
+        try:
+            raw_text = raw_bytes.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            print(
+                f"ERROR: Invalid UTF-8 in report pipe for {suite_dir.name}: {exc}",
+                file=sys.stderr,
+            )
+            return proc.returncode or 1
 
-            rep = json.loads(report_path.read_text(encoding="utf-8"))
-            if rep.get("forbidden_plugins"):
+        streamed_events: dict[str, list[str]] = {}
+        final_payloads: list[dict] = []
+        for line_no, raw_line in enumerate(raw_text.splitlines(), start=1):
+            if not raw_line.strip():
+                continue
+            try:
+                envelope = json.loads(raw_line)
+            except json.JSONDecodeError as exc:
                 print(
-                    f"ERROR: Disallowed/post-configure pytest plugin(s) forbidden in Layer 1 CI ({suite_dir.name}): {rep['forbidden_plugins']}",
+                    f"ERROR: Malformed JSON on report pipe for {suite_dir.name} line {line_no}: {exc}",
                     file=sys.stderr,
                 )
                 return 1
-            if rep.get("skipped_plugins"):
+            if not isinstance(envelope, dict) or "data" not in envelope or not isinstance(envelope.get("hmac"), str):
                 print(
-                    f"ERROR: Skipped pytest plugin(s) forbidden in Layer 1 CI ({suite_dir.name}): {rep['skipped_plugins']}",
+                    f"ERROR: Malformed authenticated report envelope for {suite_dir.name} line {line_no}",
                     file=sys.stderr,
                 )
                 return 1
-            if proc.returncode != 0 or rep.get("rc", 1) != 0:
-                print(f"ERROR: pytest failed in {suite_dir.name} (rc={proc.returncode})", file=sys.stderr)
-                return proc.returncode or int(rep.get("rc", 1)) or 1
-            if rep.get("collect_skipped"):
+            data_obj = envelope["data"]
+            canonical = json.dumps(data_obj, sort_keys=True, separators=(",", ":")).encode("utf-8")
+            expected_sig = hmac.new(nonce_bytes, canonical, hashlib.sha256).hexdigest()
+            if not hmac.compare_digest(expected_sig, envelope["hmac"]):
                 print(
-                    f"ERROR: Collection-stage skipped modules/tests forbidden in Layer 1 CI ({suite_dir.name}): {rep['collect_skipped']}",
+                    f"ERROR: HMAC verification failed on report pipe for {suite_dir.name} line {line_no}",
                     file=sys.stderr,
                 )
                 return 1
-            if rep.get("collect_failed"):
+            if not isinstance(data_obj, dict):
                 print(
-                    f"ERROR: Collection-stage failures in {suite_dir.name}: {rep['collect_failed']}",
+                    f"ERROR: Invalid authenticated report record for {suite_dir.name} line {line_no}",
                     file=sys.stderr,
                 )
                 return 1
-            if rep.get("deselected"):
+            kind = data_obj.get("kind")
+            if kind == "event":
+                ev_name = str(data_obj.get("event", "unknown"))
+                ev_val = str(data_obj.get("value", ""))
+                streamed_events.setdefault(ev_name, []).append(ev_val)
+            elif kind == "final" and isinstance(data_obj.get("payload"), dict):
+                final_payloads.append(data_obj["payload"])
+            else:
                 print(
-                    f"ERROR: Deselected tests are forbidden in Layer 1 CI ({suite_dir.name}): {rep['deselected']}",
-                    file=sys.stderr,
-                )
-                return 1
-            if rep.get("skipped"):
-                print(
-                    f"ERROR: Skipped tests are forbidden in Layer 1 CI ({suite_dir.name}): {rep['skipped']}",
-                    file=sys.stderr,
-                )
-                return 1
-            if rep.get("xfailed"):
-                print(
-                    f"ERROR: Xfailed/xpassed tests are forbidden in Layer 1 CI ({suite_dir.name}): {rep['xfailed']}",
-                    file=sys.stderr,
-                )
-                return 1
-            if rep.get("failed"):
-                print(
-                    f"ERROR: Failed tests recorded in {suite_dir.name}: {rep['failed']}",
-                    file=sys.stderr,
-                )
-                return 1
-            if rep.get("session_finished") is not True or rep.get("session_exitstatus") != 0 or rep.get("session_shouldstop"):
-                print(
-                    f"ERROR: Pytest session in {suite_dir.name} did not finish cleanly "
-                    f"(finished={rep.get('session_finished')}, exitstatus={rep.get('session_exitstatus')}, "
-                    f"shouldstop={rep.get('session_shouldstop')})",
+                    f"ERROR: Unexpected report pipe record kind in {suite_dir.name} line {line_no}: {kind!r}",
                     file=sys.stderr,
                 )
                 return 1
 
-            collected = rep.get("collected_nodeids", [])
-            collected_set = set(collected)
-            passed = rep.get("passed_nodeids", [])
-            setup_passed = set(rep.get("setup_passed", []))
-            call_passed = set(rep.get("call_passed", []))
-            teardown_passed = set(rep.get("teardown_passed", []))
-            collected_files = rep.get("collected_files", {})
-            if not collected:
-                print(f"ERROR: Suite {suite_dir.name} collected zero pytest items", file=sys.stderr)
-                return 1
-            for tf in test_files:
-                rel_tf = tf.resolve().relative_to(repo_root).as_posix()
-                if collected_files.get(rel_tf, 0) < 1:
-                    print(
-                        f"ERROR: Discovered test file {rel_tf} collected zero pytest cases",
-                        file=sys.stderr,
-                    )
-                    return 1
-            if (
-                len(passed) != len(collected)
-                or len(collected_set) != len(collected)
-                or setup_passed != collected_set
-                or call_passed != collected_set
-                or teardown_passed != collected_set
-            ):
-                missing_setup = sorted(collected_set - setup_passed)
-                missing_call = sorted(collected_set - call_passed)
-                missing_teardown = sorted(collected_set - teardown_passed)
+        if streamed_events:
+            print(
+                f"ERROR: Real-time violation event(s) streamed from {suite_dir.name}: {streamed_events}",
+                file=sys.stderr,
+            )
+            return proc.returncode or 1
+        if len(final_payloads) != 1:
+            print(
+                f"ERROR: Expected exactly 1 final authenticated report from {suite_dir.name}, got {len(final_payloads)} (rc={proc.returncode})",
+                file=sys.stderr,
+            )
+            return proc.returncode or 1
+
+        rep = final_payloads[0]
+        if rep.get("forbidden_plugins"):
+            print(
+                f"ERROR: Disallowed/post-configure pytest plugin(s) forbidden in Layer 1 CI ({suite_dir.name}): {rep['forbidden_plugins']}",
+                file=sys.stderr,
+            )
+            return 1
+        if rep.get("skipped_plugins"):
+            print(
+                f"ERROR: Skipped pytest plugin(s) forbidden in Layer 1 CI ({suite_dir.name}): {rep['skipped_plugins']}",
+                file=sys.stderr,
+            )
+            return 1
+        if proc.returncode != 0 or rep.get("rc", 1) != 0:
+            print(f"ERROR: pytest failed in {suite_dir.name} (rc={proc.returncode})", file=sys.stderr)
+            return proc.returncode or int(rep.get("rc", 1)) or 1
+        if rep.get("collect_skipped"):
+            print(
+                f"ERROR: Collection-stage skipped modules/tests forbidden in Layer 1 CI ({suite_dir.name}): {rep['collect_skipped']}",
+                file=sys.stderr,
+            )
+            return 1
+        if rep.get("collect_failed"):
+            print(
+                f"ERROR: Collection-stage failures in {suite_dir.name}: {rep['collect_failed']}",
+                file=sys.stderr,
+            )
+            return 1
+        if rep.get("deselected"):
+            print(
+                f"ERROR: Deselected tests are forbidden in Layer 1 CI ({suite_dir.name}): {rep['deselected']}",
+                file=sys.stderr,
+            )
+            return 1
+        if rep.get("skipped"):
+            print(
+                f"ERROR: Skipped tests are forbidden in Layer 1 CI ({suite_dir.name}): {rep['skipped']}",
+                file=sys.stderr,
+            )
+            return 1
+        if rep.get("xfailed"):
+            print(
+                f"ERROR: Xfailed/xpassed tests are forbidden in Layer 1 CI ({suite_dir.name}): {rep['xfailed']}",
+                file=sys.stderr,
+            )
+            return 1
+        if rep.get("failed"):
+            print(
+                f"ERROR: Failed tests recorded in {suite_dir.name}: {rep['failed']}",
+                file=sys.stderr,
+            )
+            return 1
+        if rep.get("session_finished") is not True or rep.get("session_exitstatus") != 0 or rep.get("session_shouldstop"):
+            print(
+                f"ERROR: Pytest session in {suite_dir.name} did not finish cleanly "
+                f"(finished={rep.get('session_finished')}, exitstatus={rep.get('session_exitstatus')}, "
+                f"shouldstop={rep.get('session_shouldstop')})",
+                file=sys.stderr,
+            )
+            return 1
+
+        collected = rep.get("collected_nodeids", [])
+        collected_set = set(collected)
+        passed = rep.get("passed_nodeids", [])
+        setup_passed = set(rep.get("setup_passed", []))
+        call_passed = set(rep.get("call_passed", []))
+        teardown_passed = set(rep.get("teardown_passed", []))
+        collected_files = rep.get("collected_files", {})
+        if not collected:
+            print(f"ERROR: Suite {suite_dir.name} collected zero pytest items", file=sys.stderr)
+            return 1
+        for tf in test_files:
+            rel_tf = tf.resolve().relative_to(repo_root).as_posix()
+            if collected_files.get(rel_tf, 0) < 1:
                 print(
-                    f"ERROR: Incomplete test-phase completion in {suite_dir.name} "
-                    f"(collected={len(collected)}, missing setup={missing_setup}, "
-                    f"missing call={missing_call}, missing teardown={missing_teardown})",
+                    f"ERROR: Discovered test file {rel_tf} collected zero pytest cases",
                     file=sys.stderr,
                 )
                 return 1
+        if (
+            len(passed) != len(collected)
+            or len(collected_set) != len(collected)
+            or setup_passed != collected_set
+            or call_passed != collected_set
+            or teardown_passed != collected_set
+        ):
+            missing_setup = sorted(collected_set - setup_passed)
+            missing_call = sorted(collected_set - call_passed)
+            missing_teardown = sorted(collected_set - teardown_passed)
+            print(
+                f"ERROR: Incomplete test-phase completion in {suite_dir.name} "
+                f"(collected={len(collected)}, missing setup={missing_setup}, "
+                f"missing call={missing_call}, missing teardown={missing_teardown})",
+                file=sys.stderr,
+            )
+            return 1
 
-            all_passed_nodeids.extend(f"{suite_dir.name}::{nid}" for nid in passed)
-            for rel, base_fn in rep.get("passed_witnesses", []):
-                all_passed_witnesses.add((rel, base_fn))
+        all_passed_nodeids.extend(f"{suite_dir.name}::{nid}" for nid in passed)
+        for rel, base_fn in rep.get("passed_witnesses", []):
+            all_passed_witnesses.add((rel, base_fn))
 
     # Verify every symbolic/numerical Layer 1 witness in campaigns/*/claims.json actually PASSED
     # (rejecting any symlinked campaigns/ directory, campaign subdir, or claims.json and failing closed on 0 files).

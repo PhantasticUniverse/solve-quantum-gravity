@@ -54,6 +54,7 @@ import tomllib
 from pathlib import Path
 
 PINNED_TOOLCHAIN = "leanprover/lean4:v4.36.0"
+PINNED_LEAN_VERSION = PINNED_TOOLCHAIN.split(":v", 1)[1]
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 ALLOWED_LAKE_TOP_KEYS = {"name", "version", "defaultTargets", "lean_lib"}
 ALLOWED_LIB_KEYS = {"name", "moreLeanArgs"}
@@ -1256,6 +1257,24 @@ def check_package(pkg_dir: Path, repo_root: Path) -> tuple[int, dict[str, set[st
     clean_env["LAKE_ARTIFACT_CACHE"] = "false"
     clean_env["LAKE_RESTORE_ARTIFACTS"] = "false"
     clean_env["LAKE_NO_CACHE"] = "1"
+
+    # Verify the resolved `lean` binary on PATH actually reports the exact pinned toolchain version
+    ver_proc = subprocess.run(
+        ["lean", "--version"],
+        cwd=pkg_dir,
+        env=clean_env,
+        capture_output=True,
+        text=True,
+    )
+    if ver_proc.returncode != 0 or not re.search(
+        rf"\bversion\s+{re.escape(PINNED_LEAN_VERSION)}(?:,|\s|$)", ver_proc.stdout
+    ):
+        print(
+            f"  ERROR: Resolved `lean --version` does not match pinned {PINNED_TOOLCHAIN} "
+            f"(expected version {PINNED_LEAN_VERSION}, got stdout={ver_proc.stdout.strip()!r}, stderr={ver_proc.stderr.strip()!r})",
+            file=sys.stderr,
+        )
+        return 1, {}
 
     # Layer B: Pre-build native Lean 4.36.0 CST allowlist gate (zero elaboration, zero lexer desync)
     cst_err, authored_thms = run_prebuild_cst_gate(pkg_dir, [lf for lf, _ in file_mods], all_imports, clean_env, repo_root)

@@ -150,7 +150,7 @@
   if (!dataEl) return;
   const DATA = JSON.parse(dataEl.textContent || "{}");
   const REPO_URL = String(DATA.repo_url || "");
-  const RELEASE_TAG = `v${String(DATA.version || "0.5.20")}`;
+  const RELEASE_TAG = `v${String(DATA.version || "0.5.21")}`;
   const REVIEW_ISSUE_URL = REPO_URL
     ? `${REPO_URL}/issues/new?template=03-correction-or-scope-review.yml`
     : "#";
@@ -568,11 +568,42 @@
     if (target.tagName !== "DETAILS" && !target.hasAttribute("tabindex") && target.tabIndex < 0) {
       target.setAttribute("tabindex", "-1");
     }
-    el.scrollIntoView({ behavior: reducedMotionMq.matches ? "auto" : "smooth", block: "center" });
+    const scrollTarget = target.tagName === "DETAILS" ? el : target;
+    scrollTarget.scrollIntoView({
+      behavior: reducedMotionMq.matches ? "auto" : "smooth",
+      block: "start",
+      inline: "nearest",
+    });
     if (target.tagName !== "DETAILS") target.focus({ preventScroll: true });
     el.classList.remove("is-target-flash");
     void el.offsetWidth;
     el.classList.add("is-target-flash");
+  };
+
+  const ensureSvgNodeVisible = (node) => {
+    const scroller = node.closest(".map-scroll");
+    if (!scroller || scroller.scrollWidth <= scroller.clientWidth + 1) return;
+    const sRect = scroller.getBoundingClientRect();
+    const nRect = node.getBoundingClientRect();
+    if (!nRect.width) return;
+    const pad = Math.min(24, Math.floor(sRect.width * 0.08));
+    const visLeft = sRect.left + pad;
+    const visRight = sRect.right - pad;
+    let targetLeft = scroller.scrollLeft;
+    if (nRect.width >= sRect.width - 2 * pad) {
+      targetLeft = scroller.scrollLeft + (nRect.left - visLeft);
+    } else if (nRect.left < visLeft || nRect.right > visRight) {
+      const nodeCenter = nRect.left + nRect.width / 2;
+      const scrollerCenter = sRect.left + sRect.width / 2;
+      targetLeft = scroller.scrollLeft + (nodeCenter - scrollerCenter);
+    } else {
+      return;
+    }
+    const maxScroll = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+    const clamped = Math.max(0, Math.min(maxScroll, Math.round(targetLeft)));
+    if (Math.abs(clamped - scroller.scrollLeft) > 1) {
+      scroller.scrollLeft = clamped;
+    }
   };
 
   const focusTaskCard = (taskId) => {
@@ -623,7 +654,10 @@
     node.addEventListener("pointerleave", () =>
       setState({ flowHover: null, flowSource: uiState.flowFocus ? "focus" : null })
     );
-    node.addEventListener("focus", () => setState({ flowFocus: { kind, id }, flowSource: "focus" }));
+    node.addEventListener("focus", () => {
+      ensureSvgNodeVisible(node);
+      setState({ flowFocus: { kind, id }, flowSource: "focus" });
+    });
     node.addEventListener("blur", () => {
       if (spaceKeyOwner === node) spaceKeyOwner = null;
       setState({ flowFocus: null, flowSource: uiState.flowHover ? "hover" : null });
@@ -653,7 +687,10 @@
     node.addEventListener("pointerleave", () =>
       setState({ dagHover: null, dagSource: uiState.dagFocus ? "focus" : null })
     );
-    node.addEventListener("focus", () => setState({ dagFocus: cid, dagSource: "focus" }));
+    node.addEventListener("focus", () => {
+      ensureSvgNodeVisible(node);
+      setState({ dagFocus: cid, dagSource: "focus" });
+    });
     node.addEventListener("blur", () => {
       if (spaceKeyOwner === node) spaceKeyOwner = null;
       setState({ dagFocus: null, dagSource: uiState.dagHover ? "hover" : null });

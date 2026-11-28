@@ -784,7 +784,7 @@ def build() -> None:
     graveyard_data = json.loads(graves_src.read_text(encoding="utf-8"))
     join_txt = join_src.read_text(encoding="utf-8")
 
-    version = str(claims_data.get("version", "0.5.20"))
+    version = str(claims_data.get("version", "0.5.21"))
     release_tag = f"v{version}"
     siphon_cutoff = str(claims_data.get("siphon_cutoff_utc", claims_data.get("updated_utc", "2026-11-27")))
     repo_url = safe_https(claims_data["repo_url"])
@@ -806,6 +806,7 @@ def build() -> None:
     shutil.copyfile(js_src, assets_dir / "app.js")
     (assets_dir / "favicon.svg").write_text(FAVICON_SVG, encoding="utf-8", newline="\n")
     (site_dir / "CNAME").write_text("solvequantumgravity.com\n", encoding="utf-8", newline="\n")
+    (site_dir / "robots.txt").write_text("User-agent: *\nAllow: /\n", encoding="utf-8", newline="\n")
     # Cloudflare Pages _headers: detach inherited CSP before setting sandbox CSP + frame-ancestors on plain-text & API paths
     (site_dir / "_headers").write_text(
         "/*\n"
@@ -822,6 +823,10 @@ def build() -> None:
         "  Content-Disposition: inline\n"
         "  Content-Security-Policy: default-src 'none'; sandbox; frame-ancestors 'none'\n\n"
         "/join.txt\n"
+        "  ! Content-Security-Policy\n"
+        "  Content-Type: text/plain; charset=utf-8\n"
+        "  Content-Security-Policy: default-src 'none'; sandbox; frame-ancestors 'none'\n\n"
+        "/robots.txt\n"
         "  ! Content-Security-Policy\n"
         "  Content-Type: text/plain; charset=utf-8\n"
         "  Content-Security-Policy: default-src 'none'; sandbox; frame-ancestors 'none'\n",

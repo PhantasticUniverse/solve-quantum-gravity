@@ -2,7 +2,7 @@
   "campaign_id": "001-chandrasekaran-2611.34924",
   "title": "Campaign 001: Audit of Chandrasekaran (arXiv:2611.34924v1)",
   "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity",
-  "version": "0.5.20",
+  "version": "0.5.21",
   "updated_utc": "2026-11-27",
   "siphon_cutoff_utc": "2026-11-27T05:30Z",
   "source": {
@@ -20,7 +20,7 @@
       "id": "S01",
       "is_self": true,
       "name": "PhantasticUniverse/solve-quantum-gravity (this repo)",
-      "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity/tree/v0.5.20",
+      "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity/tree/v0.5.21",
       "license": "MIT",
       "date": "2026-11-27",
       "replay_status": "in_repo_ci_verified",
@@ -535,7 +535,7 @@
         "reviewer": "Xavier Butler (maintainer)",
         "date": "2026-11-27",
         "specialist_peer_review": "pending",
-        "rationale": "Verified Sec. 5.2 (pp. 41-44) and App. D.2 (p. 72). Page 43 invokes Eq. (4.29) (single-cut normalizable vector inner products) to justify exhaustion-independent convergence of a closed-cut trace, without an independent trace-class premise. Audit 01's three-exhaustion Lean theorem exhibits the exact missing premise; physical 4D dimension via alternative routes (e.g. App. D.3 Eq. D.47) remains open in T03."
+        "rationale": "Verified Sec. 5.2 (pp. 41-44) and App. D.2 (p. 72). Page 43 invokes Eq. (4.29) (single-cut normalizable vector inner products) to justify exhaustion-independent convergence of a closed-cut trace, without an independent trace-class or uniform cut-family premise. Audit 01's three-exhaustion Lean theorem exhibits a concrete failure of exhaustion-independence without such a premise (with S02 separately isolating a weaker sufficient uniform signed bound on small-response cuts); physical 4D dimension via alternative routes (e.g. App. D.3 Eq. D.47) remains open in T03."
       },
       "audit_refs": [
         "audits/01-sec52-finite-dim-lean/Sec52Audit.lean"
@@ -581,7 +581,7 @@
       "short_label": "BH entropy &\nSen 1-loop log",
       "title": "Bekenstein-Hawking entropy and Sen's one-loop logarithmic correction",
       "location": "Sec. 5.3 (pp. 45-49); Eqs. (5.50)-(5.69)",
-      "statement": "Evaluating the von Neumann entropy of ρ_D = exp(-A/(4 G_N ℏ))/Z_{D,1} on H_D yields A/(4 G_N ℏ) + (q/(2(1-q))) log(A/(4 G_N ℏ)) + o(log A) (Eq. 5.65); at one loop q = 257/302 gives log coefficient 257/90 (Eq. 5.68), and fixing mass while summing angular momenta subtracts 1/2 to match Sen's 106/45 coefficient (Eq. 5.69).",
+      "statement": "Evaluating the von Neumann entropy of ρ_D = exp(-Â/(4 G_N ℏ))/Z_{D,1} (with area operator Â) on H_D yields S(ρ_D) = ⟨Â⟩_ρ/(4 G_N ℏ) + (q/(2(1-q))) log(⟨Â⟩_ρ/(4 G_N ℏ)) + o(log ⟨ŝ⟩_ρ) in terms of the ensemble mean ⟨Â⟩_ρ (with ŝ = Â/(4 G_N ℏ), Eqs. 5.50, 5.65); at one loop q = 257/302 gives log coefficient 257/90 (Eq. 5.68), and fixing mass while summing angular momenta subtracts 1/2 to match Sen's 106/45 coefficient (Eq. 5.69).",
       "depends_on": ["C07"],
       "status": "blocked_by_upstream",
       "evidence": {

@@ -325,11 +325,18 @@ def test_large_w_subnormal_nan_and_overflow_guards():
         if w_below > 0.0:
             assert log_asymmetric_threshold_product(w_below, w_below, r_mono) < 0.0
 
-    # Slepian conservative mask & downward rounding must never exceed exact spectrum (Math-M2 regression)
+    # Slepian conservative mask & downward rounding must never exceed exact spectrum (Math-M2 & high-Xi log regression)
     lmin_m4, _ = hardy_svd_spectrum(159.15494309189535, 500.0, 100.0, M=4)
     assert slepian_lower_bound(159.15494309189535, 500.0, M=4) <= lmin_m4
     assert slepian_lower_bound(79.57747154594767, 500.0, M=2) <= 4.1110264258841175e+216
     assert slepian_log_lower_bound(3.1830988618379066e+17, 1e18, M=4) == -math.inf
+    for M_hi in (4, 16, 64):
+        for xi_hi in (1e15, 1e81, 1e85, 1e100, 1e120, 1e300):
+            alpha_hi = max(1e150, xi_hi * 1e50) if xi_hi < 1e250 else 1e308
+            lb_hi = slepian_log_lower_bound(alpha_hi, xi_hi, M=M_hi)
+            # Only the zero mode is unsaturated in each basis => exact log lmin = xi_hi + log(1 - 1/sqrt(M_hi)) + o(1) < xi_hi
+            assert lb_hi < xi_hi
+            assert lb_hi == math.nextafter(xi_hi, -math.inf) if xi_hi >= 1e20 else lb_hi <= xi_hi + math.log(1.0 - 1.0 / math.sqrt(M_hi))
 
     # Subnormal log threshold & huge-r threshold / Wigner cleanliness (Track 1 minors)
     assert math.isclose(log_asymmetric_threshold_product(744.04, 744.04, 1e-323), 1.016305383987326e-323, rel_tol=0.1)

@@ -77,6 +77,7 @@ TAG_PATH_RE = re.compile(r"/releases/tag/[^/\s]+/?$", re.IGNORECASE)
 SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
 ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+$")
+ID_RE = re.compile(r"^[A-Za-z0-9_-]+$")
 
 
 def is_valid_iso_date(val: object) -> bool:
@@ -470,6 +471,9 @@ def validate_campaign(
         if not isinstance(sid, str) or not sid:
             errors.append("Siphon source missing string id")
             continue
+        if not ID_RE.fullmatch(sid):
+            errors.append(f"Invalid siphon id {sid!r} (must match ^[A-Za-z0-9_-]+$)")
+            continue
         if sid in siphons:
             errors.append(f"Duplicate siphon id: {sid}")
         siphons[sid] = s
@@ -535,6 +539,8 @@ def validate_campaign(
         for req_str in ("id", "title", "short_label", "location", "statement", "status"):
             if req_str in claim and (not isinstance(claim[req_str], str) or not claim[req_str].strip()):
                 errors.append(f"Claim {cid} field {req_str} must be a non-empty string")
+        if isinstance(cid, str) and cid and not ID_RE.fullmatch(cid):
+            errors.append(f"Invalid claim id {cid!r} (must match ^[A-Za-z0-9_-]+$)")
         if cid in by_id:
             errors.append(f"Duplicate claim id: {cid}")
         by_id[cid] = claim
@@ -712,6 +718,8 @@ def validate_campaign(
                 errors.append("Every tasks.json entry must be an object")
                 continue
             tid = t.get("id", "?")
+            if isinstance(tid, str) and tid and not ID_RE.fullmatch(tid):
+                errors.append(f"Invalid task id {tid!r} (must match ^[A-Za-z0-9_-]+$)")
             if tid in seen_t:
                 errors.append(f"Duplicate task id: {tid}")
             seen_t.add(tid)
@@ -753,6 +761,8 @@ def validate_campaign(
                 errors.append("Every graveyard.json entry must be an object")
                 continue
             gid = g.get("id", "?")
+            if isinstance(gid, str) and gid and not ID_RE.fullmatch(gid):
+                errors.append(f"Invalid graveyard id {gid!r} (must match ^[A-Za-z0-9_-]+$)")
             if gid in seen_g:
                 errors.append(f"Duplicate graveyard id: {gid}")
             seen_g.add(gid)

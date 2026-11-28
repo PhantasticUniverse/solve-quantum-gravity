@@ -704,7 +704,8 @@ h2 {
 .btn-chip {
   font-family: var(--font-mono);
   font-size: 0.78rem;
-  padding: 0.18rem 0.5rem;
+  min-block-size: 24px;
+  padding: 0.22rem 0.52rem;
 }
 
 .metrics-grid {
@@ -1546,11 +1547,20 @@ h2 {
   font-weight: 600;
 }
 
+.claims-table thead th:first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 3;
+  background: var(--surface-alt);
+  border-inline-end: 1px solid var(--border);
+}
+
 .claims-table tbody th {
   position: sticky;
   inset-inline-start: 0;
   z-index: 1;
   background: var(--surface);
+  border-inline-end: 1px solid var(--border);
   font-family: var(--font-mono);
   font-weight: 700;
   white-space: nowrap;
@@ -1600,6 +1610,7 @@ h2 {
     inset-block-start: 0;
     z-index: 2;
     background: var(--surface-alt);
+    border-inline-end: 0;
     border-block-end: 1px solid var(--border);
   }
 
@@ -1740,6 +1751,7 @@ h2 {
   gap: 0.6rem;
   padding: 0.95rem 1.1rem;
   border-radius: calc(var(--radius-md) - 1px);
+  scroll-margin-block-start: 5.5rem;
   cursor: pointer;
   font-weight: 600;
   line-height: 1.35;
@@ -1799,7 +1811,7 @@ h2 {
 }
 
 .grave-body {
-  padding: 0 1.15rem 1.1rem 2.6rem;
+  padding: 0.35rem 1.15rem 1.1rem 2.6rem;
   color: var(--ink-muted);
   font-size: 0.91rem;
   overflow-wrap: anywhere;
@@ -1879,7 +1891,7 @@ dialog.claim-dialog::backdrop {
   margin-block-start: 0.3rem;
 }
 
-.dialog-head h2:focus {
+.dialog-head h2:focus:not(:focus-visible) {
   outline: none;
 }
 
@@ -1964,6 +1976,9 @@ dialog.claim-dialog::backdrop {
   .accordion summary::before {
     background-color: CanvasText;
     forced-color-adjust: none;
+  }
+  .legend-swatch {
+    border: 1px solid CanvasText;
   }
   .flow-node.is-dim,
   .dag-node.is-dim {

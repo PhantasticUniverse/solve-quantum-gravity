@@ -346,10 +346,20 @@ def slepian_log_lower_bound(alpha: float, xi_star: float, M: int = 384) -> float
     gap = max(0.0, 1.0 - sigma_upper)
     if gap == 0.0:
         return -math.inf
+    x = float(xi_star)
     with mpmath.workdps(80):
-        mp_log_lb = mpmath.mpf(float(xi_star)) + mpmath.log(mpmath.mpf(gap))
+        mp_log_gap = mpmath.log(mpmath.mpf(gap))
+        # Exact downward-directed binary64 rounding of x + log(gap) for ALL positive binary64 x
+        # (including huge x >= 1e80 where fixed-precision addition x + log(gap) would absorb log(gap)):
+        # whenever 0 < -log(gap) < 0.5 * (x - prev_x), the exact sum lies strictly in (prev_x, x),
+        # so prev_x = nextafter(x, -inf) is the exact largest binary64 float <= x + log(gap).
+        prev_x = math.nextafter(x, -math.inf)
+        step_down = mpmath.mpf(x) - mpmath.mpf(prev_x)
+        if mp_log_gap < 0 and -mp_log_gap < step_down:
+            return prev_x
+        mp_log_lb = mpmath.mpf(x) + mp_log_gap
         log_lb = float(mp_log_lb)
-        if mpmath.mpf(log_lb) > mp_log_lb:
+        if mpmath.mpf(log_lb) > mp_log_lb or (mp_log_gap < 0 and log_lb >= x):
             log_lb = math.nextafter(log_lb, -math.inf)
     return log_lb
 
