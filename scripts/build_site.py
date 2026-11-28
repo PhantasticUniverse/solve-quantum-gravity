@@ -100,9 +100,17 @@ def _no_duplicate_json_keys(pairs: list[tuple[str, object]]) -> dict[str, object
     return out
 
 
+_BIDI_CHARS = frozenset(
+    "\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069\u200e\u200f\u061c"
+)
+
+
 def _load_strict_json(path: Path) -> dict:
+    raw = path.read_text(encoding="utf-8")
+    if any(ch in _BIDI_CHARS for ch in raw):
+        raise ValueError(f"Trojan Source / Unicode bidi control character forbidden in {path.name}")
     data = json.loads(
-        path.read_text(encoding="utf-8"),
+        raw,
         parse_constant=_reject_json_constant,
         object_pairs_hook=_no_duplicate_json_keys,
     )
@@ -820,7 +828,7 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
     if tasks_data.get("campaign_id") != camp_id or graveyard_data.get("campaign_id") != camp_id:
         raise ValueError("Mismatched campaign_id across claims.json, tasks.json, and graveyard.json")
 
-    version = str(claims_data.get("version", "0.5.35"))
+    version = str(claims_data.get("version", "0.5.36"))
     if not SEMVER_RE.fullmatch(version):
         raise ValueError(f"Invalid semantic version in claims.json: {version!r}")
     release_tag = f"v{version}"
