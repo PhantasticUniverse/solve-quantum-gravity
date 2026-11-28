@@ -252,6 +252,12 @@ def test_large_w_subnormal_nan_and_overflow_guards():
     with pytest.raises(ValueError, match="critical"):
         squeezed_critical_squeezing(1.0, 25.0, 0.1929842082263262)
 
+    # Subnormal r on symmetric critical curve must succeed and satisfy both critical equations
+    r_sub = 5e-324
+    wc_sub = squeezed_critical_omega(r_sub)
+    rho_sub = squeezed_critical_squeezing(wc_sub, wc_sub, r_sub)
+    assert rho_sub == 0.0
+
     # Subnormal w must not raise math domain error in _log_tanh_half or squeezed_classical_wigner
     sub_prod = asymmetric_threshold_product(5e-324, 1.0, 1.0)
     assert math.isfinite(sub_prod) and sub_prod >= 0.0

@@ -521,7 +521,7 @@ def squeezed_critical_squeezing(w1: float, w2: float, r: float) -> float:
     if w1 <= 0 or w2 <= 0 or r <= 0:
         raise ValueError("w1, w2, and r must be strictly positive")
     log_prod = log_asymmetric_threshold_product(w1, w2, r)
-    tol = 1e-9 * min(1.0, 4.0 * r)
+    tol = max(1e-9 * min(1.0, 4.0 * r), 4.0 * math.ulp(0.0))
     if abs(log_prod) > tol:
         prod = _safe_exp(log_prod)
         raise ValueError(

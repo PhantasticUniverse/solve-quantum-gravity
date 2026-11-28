@@ -1159,6 +1159,8 @@ h2 {
   display: flex;
   align-items: center;
   gap: 0.55rem;
+  max-inline-size: 100%;
+  min-inline-size: 0;
   margin-block-start: 0.65rem;
   padding: 0.55rem 0.8rem;
   background: #0d121d;
@@ -1167,6 +1169,12 @@ h2 {
   font-family: var(--font-mono);
   font-size: 0.74rem;
   color: #cfd6e4;
+}
+
+#obs-readout-text {
+  min-inline-size: 0;
+  flex: 1 1 0;
+  overflow-wrap: anywhere;
 }
 
 .obs-readout-dot {
@@ -1884,6 +1892,28 @@ dialog.claim-dialog::backdrop {
   padding: 1.2rem 1.4rem;
   border-block-end: 1px solid var(--border);
   background: var(--surface-alt);
+}
+
+.dialog-head > div {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+}
+
+.dialog-head form {
+  flex-shrink: 0;
+}
+
+.dialog-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.5rem;
+}
+
+#dialog-claim-id {
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .dialog-head h2 {

@@ -784,7 +784,7 @@ def build() -> None:
     graveyard_data = json.loads(graves_src.read_text(encoding="utf-8"))
     join_txt = join_src.read_text(encoding="utf-8")
 
-    version = str(claims_data.get("version", "0.5.21"))
+    version = str(claims_data.get("version", "0.5.22"))
     release_tag = f"v{version}"
     siphon_cutoff = str(claims_data.get("siphon_cutoff_utc", claims_data.get("updated_utc", "2026-11-27")))
     repo_url = safe_https(claims_data["repo_url"])
@@ -1326,8 +1326,8 @@ def build() -> None:
   <dialog id="claim-dialog" class="claim-dialog" closedby="any" aria-labelledby="claim-dialog-title">
     <div class="dialog-head">
       <div>
-        <div style="display:flex;align-items:center;gap:0.5rem">
-          <code id="dialog-claim-id" style="font-weight:700"></code>
+        <div class="dialog-badges">
+          <code id="dialog-claim-id"></code>
           <span id="dialog-claim-status" class="badge"></span>
         </div>
         <h2 id="claim-dialog-title" tabindex="-1">Claim details</h2>
