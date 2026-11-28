@@ -727,18 +727,27 @@ def validate_witness_symbol(kind: str, rel_file: str, symbol: str, repo_root: Pa
             if isinstance(node, ast.Import):
                 for alias in node.names:
                     rpkg = alias.name.split(".", 1)[0]
-                    if rpkg in {"unittest", "_pytest"}:
+                    if rpkg in {"unittest", "_pytest", "pluggy"}:
                         return f"Forbidden `{rpkg}` import in {rel_file}:{node.lineno}"
                     if rpkg == "pytest" and (alias.name != "pytest" or alias.asname is not None):
                         return f"Forbidden aliased/submodule `pytest` import in {rel_file}:{node.lineno} (use plain `import pytest`)"
             if isinstance(node, ast.ImportFrom):
                 mroot = (node.module or "").split(".", 1)[0]
-                if mroot in {"unittest", "_pytest", "pytest"}:
+                if mroot in {"unittest", "_pytest", "pytest", "pluggy"}:
                     return f"Forbidden `from {node.module} import ...` in {rel_file}:{node.lineno}"
                 if mroot == "sys" and any(alias.name == "modules" for alias in node.names):
                     return f"Forbidden `from sys import modules` in {rel_file}:{node.lineno}"
                 if any(alias.name == "*" for alias in node.names):
                     return f"Forbidden wildcard import in {rel_file}:{node.lineno}"
+            if isinstance(node, ast.Call):
+                is_dyn_imp = (
+                    (isinstance(node.func, ast.Name) and node.func.id == "__import__")
+                    or (isinstance(node.func, ast.Attribute) and node.func.attr == "import_module")
+                )
+                if is_dyn_imp and node.args and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str):
+                    imp_root = node.args[0].value.split(".", 1)[0]
+                    if imp_root in {"unittest", "_pytest", "pytest", "pluggy"}:
+                        return f"Forbidden dynamic import of `{node.args[0].value}` in {rel_file}:{node.lineno}"
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ExceptHandler)):
                 if (node.name or "") == "__test__":
                     return f"Forbidden `__test__` definition in {rel_file}:{node.lineno}"
