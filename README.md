@@ -72,7 +72,7 @@ Prerequisites: **Python 3.12+** and **Lean 4.36.0** via SHA-256-verified `elan v
 Clone the verified release tag, install pinned dependencies, and run the complete verification suite:
 
 ```bash
-git clone --branch v0.5.30 https://github.com/PhantasticUniverse/solve-quantum-gravity.git
+git clone --branch v0.5.31 https://github.com/PhantasticUniverse/solve-quantum-gravity.git
 cd solve-quantum-gravity
 python3 -m venv .venv && source .venv/bin/activate && python -m pip install --no-deps -r requirements.txt
 ./scripts/run_all_audits.sh

@@ -469,47 +469,38 @@ def validate_witness_symbol(kind: str, rel_file: str, symbol: str, repo_root: Pa
         def _is_noncanonical_test_fn(nm: str) -> bool:
             return (nm.startswith("test") and not nm.startswith("test_")) or nm == "runTest"
 
-        def _base_mentions_tc(expr: ast.expr) -> bool:
-            for sub in ast.walk(expr):
-                if isinstance(sub, ast.Name) and sub.id in {"TestCase", "IsolatedAsyncioTestCase"}:
-                    return True
-                if isinstance(sub, ast.Attribute) and sub.attr in {"TestCase", "IsolatedAsyncioTestCase"}:
-                    return True
-            return False
+        def _is_allowed_test_dec(dec: ast.expr) -> bool:
+            if not isinstance(dec, ast.Call):
+                return False
+            fn = dec.func
+            if not isinstance(fn, ast.Attribute) or fn.attr != "parametrize":
+                return False
+            mark = fn.value
+            if not isinstance(mark, ast.Attribute) or mark.attr != "mark":
+                return False
+            root = mark.value
+            return isinstance(root, ast.Name) and root.id == "pytest"
 
-        def _cls_is_test_bearing(nd: ast.ClassDef) -> bool:
-            if nd.name.startswith("Test") or any(_base_mentions_tc(b) for b in nd.bases):
-                return True
-            for sub in ast.walk(nd):
-                if isinstance(sub, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                    if sub.name.startswith("test") or sub.name == "runTest":
-                        return True
-            return False
-
-        def _hdr_nodes(nd: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef) -> list[ast.AST]:
+        def _hdr_nodes(nd: ast.FunctionDef | ast.AsyncFunctionDef) -> list[ast.AST]:
             roots: list[ast.AST] = list(nd.decorator_list)
             roots.extend(getattr(nd, "type_params", ()))
-            if isinstance(nd, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                roots.extend(nd.args.defaults)
-                roots.extend(d for d in nd.args.kw_defaults if d is not None)
-                if nd.returns is not None:
-                    roots.append(nd.returns)
-                all_a = [*nd.args.posonlyargs, *nd.args.args, *nd.args.kwonlyargs]
-                if nd.args.vararg is not None:
-                    all_a.append(nd.args.vararg)
-                if nd.args.kwarg is not None:
-                    all_a.append(nd.args.kwarg)
-                for a in all_a:
-                    if a.annotation is not None:
-                        roots.append(a.annotation)
-            else:
-                roots.extend(nd.bases)
-                roots.extend(nd.keywords)
+            roots.extend(nd.args.defaults)
+            roots.extend(d for d in nd.args.kw_defaults if d is not None)
+            if nd.returns is not None:
+                roots.append(nd.returns)
+            all_a = [*nd.args.posonlyargs, *nd.args.args, *nd.args.kwonlyargs]
+            if nd.args.vararg is not None:
+                all_a.append(nd.args.vararg)
+            if nd.args.kwarg is not None:
+                all_a.append(nd.args.kwarg)
+            for a in all_a:
+                if a.annotation is not None:
+                    roots.append(a.annotation)
             return roots
 
-        def _check_enclosing(roots: list[ast.AST], scope_lbl: str, fallback_ln: int, extra_prot: frozenset[str]) -> str | None:
+        def _check_enclosing(roots: list[ast.AST], scope_lbl: str, fallback_ln: int) -> str | None:
             def _prot(nm: str) -> bool:
-                return _is_test_sym(nm) or nm in extra_prot
+                return _is_test_sym(nm) or nm == "pytest"
 
             stack: list[ast.AST] = list(roots)
             while stack:
@@ -520,105 +511,87 @@ def validate_witness_symbol(kind: str, rel_file: str, symbol: str, repo_root: Pa
                     stack.extend(_hdr_nodes(cur))
                     continue
                 if isinstance(cur, ast.ClassDef):
-                    if _prot(cur.name) or _cls_is_test_bearing(cur):
-                        return f"Forbidden conditional/compound-block test class definition `{cur.name}` in {scope_lbl} of {rel_file}:{cur.lineno}"
-                    stack.extend(_hdr_nodes(cur))
-                    continue
+                    return f"Forbidden class definition `{cur.name}` in test file {rel_file}:{cur.lineno} (use flat top-level def test_* functions)"
                 if isinstance(cur, ast.ExceptHandler):
                     if cur.name and _prot(cur.name):
                         return f"Forbidden test exception binding `{cur.name}` in {scope_lbl} of {rel_file}:{cur.lineno}"
                 elif isinstance(cur, ast.Name) and isinstance(cur.ctx, (ast.Store, ast.Del)):
                     if _prot(cur.id):
-                        return f"Forbidden test rebinding/deletion `{cur.id}` in {scope_lbl} of {rel_file}:{getattr(cur, 'lineno', fallback_ln)}"
-                elif isinstance(cur, (ast.Import, ast.ImportFrom)):
+                        return f"Forbidden test/pytest rebinding/deletion `{cur.id}` in {scope_lbl} of {rel_file}:{getattr(cur, 'lineno', fallback_ln)}"
+                elif isinstance(cur, ast.Import):
+                    for alias in cur.names:
+                        bound = alias.asname or alias.name.split(".", 1)[0]
+                        if bound == "pytest" and alias.name == "pytest" and alias.asname is None:
+                            continue
+                        if _prot(bound):
+                            return f"Forbidden test/pytest import binding `{bound}` in {scope_lbl} of {rel_file}:{cur.lineno}"
+                elif isinstance(cur, ast.ImportFrom):
                     for alias in cur.names:
                         if alias.name == "*":
                             return f"Forbidden wildcard import in {scope_lbl} of {rel_file}:{cur.lineno}"
                         bound = alias.asname or alias.name.split(".", 1)[0]
                         if _prot(bound):
-                            return f"Forbidden test import binding `{bound}` in {scope_lbl} of {rel_file}:{cur.lineno}"
+                            return f"Forbidden test/pytest import binding `{bound}` in {scope_lbl} of {rel_file}:{cur.lineno}"
                 elif isinstance(cur, (ast.MatchAs, ast.MatchStar)):
                     if cur.name and _prot(cur.name):
-                        return f"Forbidden test pattern binding `{cur.name}` in {scope_lbl} of {rel_file}:{fallback_ln}"
+                        return f"Forbidden test/pytest pattern binding `{cur.name}` in {scope_lbl} of {rel_file}:{fallback_ln}"
                 elif isinstance(cur, ast.MatchMapping):
                     if cur.rest and _prot(cur.rest):
-                        return f"Forbidden test mapping binding `{cur.rest}` in {scope_lbl} of {rel_file}:{fallback_ln}"
+                        return f"Forbidden test/pytest mapping binding `{cur.rest}` in {scope_lbl} of {rel_file}:{fallback_ln}"
                 stack.extend(ast.iter_child_nodes(cur))
             return None
 
-        def _check_scope(stmts: list[ast.stmt], scope_lbl: str) -> str | None:
-            prot_classes = frozenset(
-                stmt.name for stmt in stmts if isinstance(stmt, ast.ClassDef) and _cls_is_test_bearing(stmt)
-            )
-            seen_defs: set[str] = set()
-            for stmt in stmts:
-                if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                    if stmt.name == "__test__" or stmt.name.startswith("Test") or stmt.name in prot_classes:
-                        return f"Forbidden cross-kind/suppression function definition `{stmt.name}` in {scope_lbl} of {rel_file}:{stmt.lineno}"
-                    if _is_test_sym(stmt.name) and stmt.name in seen_defs:
-                        return f"Duplicate test definition `{stmt.name}` in {scope_lbl} of {rel_file}:{stmt.lineno}"
-                    herr = _check_enclosing(_hdr_nodes(stmt), scope_lbl, stmt.lineno, prot_classes)
-                    if herr:
-                        return herr
-                    seen_defs.add(stmt.name)
-                elif isinstance(stmt, ast.ClassDef):
-                    if not stmt.name.startswith("Test") and any(_base_mentions_tc(b) for b in stmt.bases):
-                        return f"Forbidden non-Test* unittest.TestCase subclass `{stmt.name}` in {scope_lbl} of {rel_file}:{stmt.lineno}"
-                    if stmt.name == "__test__" or stmt.name.startswith("test"):
-                        return f"Forbidden cross-kind/suppression class definition `{stmt.name}` in {scope_lbl} of {rel_file}:{stmt.lineno}"
-                    if stmt.name in seen_defs:
-                        return f"Duplicate class definition `{stmt.name}` in {scope_lbl} of {rel_file}:{stmt.lineno}"
-                    herr = _check_enclosing(_hdr_nodes(stmt), scope_lbl, stmt.lineno, prot_classes)
-                    if herr:
-                        return herr
-                    seen_defs.add(stmt.name)
-                    cerr = _check_scope(stmt.body, f"class {stmt.name}")
-                    if cerr:
-                        return cerr
-                else:
-                    serr = _check_enclosing([stmt], scope_lbl, stmt.lineno, prot_classes)
-                    if serr:
-                        return serr
-            return None
+        seen_defs: set[str] = set()
+        for stmt in tree.body:
+            if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                if stmt.name == "__test__" or stmt.name == "pytest" or stmt.name.startswith("Test"):
+                    return f"Forbidden cross-kind/suppression function definition `{stmt.name}` in module of {rel_file}:{stmt.lineno}"
+                if isinstance(stmt, ast.AsyncFunctionDef) and stmt.name.startswith("test"):
+                    return f"Forbidden async test definition `{stmt.name}` in {rel_file}:{stmt.lineno}"
+                if _is_test_sym(stmt.name) and stmt.name in seen_defs:
+                    return f"Duplicate test definition `{stmt.name}` in module of {rel_file}:{stmt.lineno}"
+                herr = _check_enclosing(_hdr_nodes(stmt), "module", stmt.lineno)
+                if herr:
+                    return herr
+                seen_defs.add(stmt.name)
+            elif isinstance(stmt, ast.ClassDef):
+                return f"Forbidden class definition `{stmt.name}` in test file {rel_file}:{stmt.lineno} (use flat top-level def test_* functions)"
+            else:
+                serr = _check_enclosing([stmt], "module", stmt.lineno)
+                if serr:
+                    return serr
 
-        scope_err = _check_scope(tree.body, "module")
-        if scope_err:
-            return scope_err
-        forbidden_test_decs = {"property", "cached_property", "abstractmethod", "fixture"}
         for node in ast.walk(tree):
             if isinstance(node, ast.ClassDef):
-                if not node.name.startswith("Test"):
-                    if any(_base_mentions_tc(b) for b in node.bases):
-                        return f"Forbidden non-Test* unittest.TestCase subclass `{node.name}` in {rel_file}:{node.lineno}"
-                    for sub_node in ast.walk(node):
-                        if sub_node is not node and isinstance(sub_node, ast.ClassDef) and _cls_is_test_bearing(sub_node):
-                            return f"Forbidden nested test-bearing class `{sub_node.name}` inside non-Test class `{node.name}` in {rel_file}:{sub_node.lineno}"
-                cerr = _check_scope(node.body, f"class {node.name}")
-                if cerr:
-                    return cerr
+                return f"Forbidden class definition `{node.name}` in test file {rel_file}:{node.lineno} (use flat top-level def test_* functions)"
             if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store) and node.id == "__test__":
                 return f"Forbidden `__test__` binding in {rel_file}:{node.lineno}"
             if isinstance(node, ast.Attribute) and isinstance(node.ctx, (ast.Store, ast.Del)) and _is_test_sym(node.attr):
                 return f"Forbidden test/`__test__` attribute modification `.{node.attr}` in {rel_file}:{node.lineno}"
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.ExceptHandler)):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ExceptHandler)):
                 if (node.name or "") == "__test__":
                     return f"Forbidden `__test__` definition in {rel_file}:{node.lineno}"
                 if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                     if _is_noncanonical_test_fn(node.name):
-                        return f"Forbidden non-canonical test function/method `{node.name}` (must use `test_*` naming) in {rel_file}:{node.lineno}"
+                        return f"Forbidden non-canonical test function `{node.name}` (must use `test_*` naming) in {rel_file}:{node.lineno}"
                     if node.name.startswith("test_"):
+                        if isinstance(node, ast.AsyncFunctionDef):
+                            return f"Forbidden async test function `{node.name}` in {rel_file}:{node.lineno}"
+                        if node not in tree.body:
+                            return f"Forbidden nested/non-top-level test function `{node.name}` in {rel_file}:{node.lineno}"
                         for dec in node.decorator_list:
-                            tgt = dec.func if isinstance(dec, ast.Call) else dec
-                            dec_nm = tgt.id if isinstance(tgt, ast.Name) else (tgt.attr if isinstance(tgt, ast.Attribute) else "")
-                            if dec_nm in forbidden_test_decs:
-                                return f"Forbidden collection-masking decorator `@{dec_nm}` on `{node.name}` in {rel_file}:{node.lineno}"
+                            if not _is_allowed_test_dec(dec):
+                                return (
+                                    f"Forbidden decorator on `{node.name}` in {rel_file}:{node.lineno} "
+                                    "(only `@pytest.mark.parametrize(...)` is permitted on `def test_*`)"
+                                )
             if isinstance(node, ast.ImportFrom):
                 if any(alias.name == "*" for alias in node.names):
                     return f"Forbidden wildcard import in {rel_file}:{node.lineno}"
             if isinstance(node, (ast.Global, ast.Nonlocal)):
                 for gname in node.names:
-                    if _is_test_sym(gname):
-                        return f"Forbidden test scope declaration `{gname}` in {rel_file}:{node.lineno}"
+                    if _is_test_sym(gname) or gname == "pytest":
+                        return f"Forbidden test/pytest scope declaration `{gname}` in {rel_file}:{node.lineno}"
         top_level_tests = {
             node.name
             for node in tree.body
