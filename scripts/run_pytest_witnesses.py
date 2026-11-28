@@ -167,14 +167,84 @@ class StrictWitnessRecorder:
         self._audit_plugin_manager(session.config.pluginmanager)
         self.initial_plugin_ids = {id(p) for p in session.config.pluginmanager.get_plugins()}
         self.plugins_frozen = True
+        self._recorded_marks: dict[int, list[object]] = {}
         self._pytest_mod = sys.modules.get("pytest")
         self._orig_pytest_mark = getattr(self._pytest_mod, "mark", None)
         self._orig_mark_cls = getattr(self._pytest_mod, "Mark", None)
+        self._orig_mark_init = getattr(self._orig_mark_cls, "__init__", None) if self._orig_mark_cls is not None else None
         self._orig_mark_gen_cls = type(self._orig_pytest_mark) if self._orig_pytest_mark is not None else None
         self._orig_mark_gen_getattr = (
             getattr(self._orig_mark_gen_cls, "__getattr__", None) if self._orig_mark_gen_cls is not None else None
         )
         self._orig_mark_keys = set(vars(self._orig_pytest_mark).keys()) if self._orig_pytest_mark is not None else set()
+        self._orig_md_cls = None
+        self._orig_md_call = None
+        self._orig_md_with_args = None
+        self._guarded_md_call = None
+        self._guarded_mg_setattr = None
+        self._guarded_mg_delattr = None
+
+        if self._orig_pytest_mark is not None and self._orig_mark_gen_cls is not None:
+            sample_dec = self._orig_pytest_mark.parametrize
+            self._orig_md_cls = type(sample_dec)
+            self._orig_md_call = self._orig_md_cls.__call__
+            self._orig_md_with_args = self._orig_md_cls.with_args
+            recorder_self = self
+            orig_mg_setattr = self._orig_mark_gen_cls.__setattr__
+            orig_mg_delattr = self._orig_mark_gen_cls.__delattr__
+            orig_md_call = self._orig_md_call
+
+            def _guarded_mg_setattr(mg_self, name, value):
+                if mg_self is recorder_self._orig_pytest_mark:
+                    recorder_self._record_violation(
+                        "collect_failed",
+                        recorder_self.collect_failed,
+                        f"Live mutation of pytest.mark.{name} is forbidden",
+                    )
+                return orig_mg_setattr(mg_self, name, value)
+
+            def _guarded_mg_delattr(mg_self, name):
+                if mg_self is recorder_self._orig_pytest_mark:
+                    recorder_self._record_violation(
+                        "collect_failed",
+                        recorder_self.collect_failed,
+                        f"Live deletion of pytest.mark.{name} is forbidden",
+                    )
+                return orig_mg_delattr(mg_self, name)
+
+            def _guarded_md_call(md_self, *args, **kwargs):
+                if len(args) == 1 and not kwargs and isinstance(args[0], types.FunctionType):
+                    recorder_self._recorded_marks.setdefault(id(args[0]), []).append(md_self.mark)
+                return orig_md_call(md_self, *args, **kwargs)
+
+            self._orig_mg_setattr = orig_mg_setattr
+            self._orig_mg_delattr = orig_mg_delattr
+            self._guarded_mg_setattr = _guarded_mg_setattr
+            self._guarded_mg_delattr = _guarded_mg_delattr
+            self._guarded_md_call = _guarded_md_call
+            self._orig_mark_gen_cls.__setattr__ = _guarded_mg_setattr
+            self._orig_mark_gen_cls.__delattr__ = _guarded_mg_delattr
+            self._orig_md_cls.__call__ = _guarded_md_call
+
+    def pytest_pyfunc_call(self, pyfuncitem) -> object | None:
+        # Enforce non-None return rejection directly (immune to warnings.simplefilter('ignore') / filterwarnings).
+        testfunction = pyfuncitem.obj
+        funcargs = pyfuncitem.funcargs
+        testargs = {arg: funcargs[arg] for arg in pyfuncitem._fixtureinfo.argnames}
+        result = testfunction(**testargs)
+        if hasattr(result, "__await__") or hasattr(result, "__aiter__"):
+            self._record_violation("failed", self.failed, f"{pyfuncitem.nodeid} (returned async/awaitable object)")
+            raise AssertionError(f"Async/awaitable return value forbidden in {pyfuncitem.nodeid}")
+        if result is not None:
+            self._record_violation(
+                "failed",
+                self.failed,
+                f"{pyfuncitem.nodeid} (returned non-None value: {type(result).__name__})",
+            )
+            raise AssertionError(
+                f"Test {pyfuncitem.nodeid} returned non-None value ({type(result).__name__}); use assert instead of return"
+            )
+        return True
 
     def pytest_collectstart(self, collector) -> None:
         if type(collector).__name__ == "Module":
@@ -217,11 +287,31 @@ class StrictWitnessRecorder:
                 "pytest.mark was replaced at runtime",
             )
             return
-        if type(cur_mark) is not self._orig_mark_gen_cls or getattr(self._orig_mark_gen_cls, "__getattr__", None) is not self._orig_mark_gen_getattr:
+        if (
+            type(cur_mark) is not self._orig_mark_gen_cls
+            or getattr(self._orig_mark_gen_cls, "__getattr__", None) is not self._orig_mark_gen_getattr
+            or getattr(self._orig_mark_gen_cls, "__setattr__", None) is not self._guarded_mg_setattr
+            or getattr(self._orig_mark_gen_cls, "__delattr__", None) is not self._guarded_mg_delattr
+        ):
             self._record_violation(
                 "collect_failed",
                 self.collect_failed,
-                "pytest.mark generator class or __getattr__ was mutated at runtime",
+                "pytest.mark generator class hooks were mutated at runtime",
+            )
+        if self._orig_md_cls is not None and (
+            getattr(self._orig_md_cls, "__call__", None) is not self._guarded_md_call
+            or getattr(self._orig_md_cls, "with_args", None) is not self._orig_md_with_args
+        ):
+            self._record_violation(
+                "collect_failed",
+                self.collect_failed,
+                "pytest MarkDecorator.__call__ or with_args was mutated at runtime",
+            )
+        if self._orig_mark_cls is not None and getattr(self._orig_mark_cls, "__init__", None) is not self._orig_mark_init:
+            self._record_violation(
+                "collect_failed",
+                self.collect_failed,
+                "pytest.Mark.__init__ was mutated at runtime",
             )
         cur_vars = vars(cur_mark)
         if "parametrize" in cur_vars or set(cur_vars.keys()) != self._orig_mark_keys:
@@ -366,6 +456,16 @@ class StrictWitnessRecorder:
                 )
             elif rel and func_part:
                 collected_items_by_sym.setdefault((rel, func_part.split("[", 1)[0]), []).append(item)
+            iter_markers_fn = getattr(item, "iter_markers", None)
+            if callable(iter_markers_fn):
+                for mk in iter_markers_fn():
+                    mk_name = getattr(mk, "name", "")
+                    if mk_name != "parametrize":
+                        self._record_violation(
+                            "collect_failed",
+                            self.collect_failed,
+                            f"{item.nodeid} (forbidden non-parametrize pytest marker `{mk_name}`)",
+                        )
             listchain_fn = getattr(item, "listchain", None)
             if not callable(listchain_fn):
                 continue
@@ -392,6 +492,12 @@ class StrictWitnessRecorder:
             if mod_obj is None:
                 continue
             mod_vars = vars(mod_obj)
+            if "pytestmark" in mod_vars:
+                self._record_violation(
+                    "collect_failed",
+                    self.collect_failed,
+                    f"{mod_rel} (module-level `pytestmark` is forbidden)",
+                )
             self._scan_forbidden_types(mod_rel, mod_vars, set())
             for attr_name, attr_val in mod_vars.items():
                 if isinstance(attr_val, type):
@@ -447,19 +553,30 @@ class StrictWitnessRecorder:
                                 f"{mod_rel}::{stmt.name} (collected pytest item object does not match declared function)",
                             )
                             break
-                    if stmt.decorator_list:
-                        marks = getattr(rt_fn, "pytestmark", ())
-                        param_marks = [
-                            m
-                            for m in marks
-                            if (self._orig_mark_cls is None or isinstance(m, self._orig_mark_cls))
-                            and getattr(m, "name", None) == "parametrize"
-                        ]
-                        if len(param_marks) != len(stmt.decorator_list):
+                    actual_marks = list(getattr(rt_fn, "pytestmark", ()))
+                    recorded_marks = list(self._recorded_marks.get(id(rt_fn), ()))
+                    if not stmt.decorator_list:
+                        if actual_marks:
                             self._record_violation(
                                 "collect_failed",
                                 self.collect_failed,
-                                f"{mod_rel}::{stmt.name} (expected {len(stmt.decorator_list)} pytest.mark.parametrize mark(s), found {len(param_marks)})",
+                                f"{mod_rel}::{stmt.name} (unexpected pytestmark attached to undecorated test function)",
+                            )
+                    else:
+                        if (
+                            len(actual_marks) != len(stmt.decorator_list)
+                            or len(recorded_marks) != len(stmt.decorator_list)
+                            or not all(
+                                a is b
+                                and (self._orig_mark_cls is None or isinstance(a, self._orig_mark_cls))
+                                and getattr(a, "name", None) == "parametrize"
+                                for a, b in zip(actual_marks, recorded_marks)
+                            )
+                        ):
+                            self._record_violation(
+                                "collect_failed",
+                                self.collect_failed,
+                                f"{mod_rel}::{stmt.name} (runtime pytestmark objects do not match genuine @pytest.mark.parametrize decorators)",
                             )
 
         self._scan_loaded_audit_modules()
@@ -468,6 +585,11 @@ class StrictWitnessRecorder:
         self._audit_plugin_manager(session.config.pluginmanager)
         self._audit_pytest_mark_integrity()
         self._scan_loaded_audit_modules()
+        if self._orig_mark_gen_cls is not None and getattr(self, "_orig_mg_setattr", None) is not None:
+            self._orig_mark_gen_cls.__setattr__ = self._orig_mg_setattr
+            self._orig_mark_gen_cls.__delattr__ = self._orig_mg_delattr
+        if self._orig_md_cls is not None and self._orig_md_call is not None:
+            self._orig_md_cls.__call__ = self._orig_md_call
         self.session_finished = True
         self.session_exitstatus = int(exitstatus)
         self.session_shouldstop = bool(getattr(session, "shouldstop", False))
@@ -1258,7 +1380,9 @@ def _run_suite_worker(repo_root: Path, suite_dir: Path, report_dest: str, test_f
 
         # Mark pytest_sessionstart trylast so built-in fixtures/session plugins register first,
         # while freezing strictly BEFORE any test file is imported or collected.
+        # Mark pytest_pyfunc_call tryfirst so non-None returns are rejected before warnings filters.
         StrictWitnessRecorder.pytest_sessionstart = pytest.hookimpl(trylast=True)(StrictWitnessRecorder.pytest_sessionstart)
+        StrictWitnessRecorder.pytest_pyfunc_call = pytest.hookimpl(tryfirst=True)(StrictWitnessRecorder.pytest_pyfunc_call)
         recorder = StrictWitnessRecorder(
             repo_resolved,
             allowed_roots,
@@ -1470,11 +1594,50 @@ def _collect_testcase_aliases(tree: ast.AST) -> set[str]:
     return aliases
 
 
-def _attr_root_name(node: ast.Attribute) -> str | None:
-    cur: ast.AST = node.value
-    while isinstance(cur, ast.Attribute):
+def _attr_root_name(node: ast.AST) -> str | None:
+    cur: ast.AST = node
+    while isinstance(cur, (ast.Attribute, ast.Subscript)):
         cur = cur.value
     return cur.id if isinstance(cur, ast.Name) else None
+
+
+def _collect_pytest_aliases(tree: ast.AST) -> set[str]:
+    """Fixpoint collection of local variables/aliases derived from `pytest`."""
+    aliases: set[str] = {"pytest"}
+    changed = True
+    while changed:
+        changed = False
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Assign):
+                if _expr_references_any(node.value, aliases):
+                    for tgt in node.targets:
+                        for sub in ast.walk(tgt):
+                            if isinstance(sub, ast.Name) and sub.id not in aliases:
+                                aliases.add(sub.id)
+                                changed = True
+            elif isinstance(node, ast.AnnAssign):
+                if node.value is not None and _expr_references_any(node.value, aliases):
+                    if isinstance(node.target, ast.Name) and node.target.id not in aliases:
+                        aliases.add(node.target.id)
+                        changed = True
+            elif isinstance(node, ast.NamedExpr):
+                if _expr_references_any(node.value, aliases) and node.target.id not in aliases:
+                    aliases.add(node.target.id)
+                    changed = True
+            elif isinstance(node, (ast.For, ast.AsyncFor)):
+                if _expr_references_any(node.iter, aliases):
+                    for sub in ast.walk(node.target):
+                        if isinstance(sub, ast.Name) and sub.id not in aliases:
+                            aliases.add(sub.id)
+                            changed = True
+            elif isinstance(node, (ast.With, ast.AsyncWith)):
+                for witem in node.items:
+                    if witem.optional_vars is not None and _expr_references_any(witem.context_expr, aliases):
+                        for sub in ast.walk(witem.optional_vars):
+                            if isinstance(sub, ast.Name) and sub.id not in aliases:
+                                aliases.add(sub.id)
+                                changed = True
+    return aliases
 
 
 def _is_allowed_test_decorator(dec: ast.expr) -> bool:
@@ -1674,11 +1837,12 @@ def _check_audit_python_ast(py_path: Path, repo_root: Path) -> str | None:
         return scope_err
 
     tc_aliases = _collect_testcase_aliases(tree)
+    pytest_aliases = _collect_pytest_aliases(tree)
     for node in ast.walk(tree):
         if isinstance(node, ast.ClassDef):
             if is_test_file:
                 return f"Forbidden class definition `{node.name}` in test file {rel}:{node.lineno} (use flat top-level def test_* functions)"
-            if node.name == "__test__" or node.name.startswith("Test") or node.name.startswith("test"):
+            if node.name == "__test__" or node.name == "pytestmark" or node.name.startswith("Test") or node.name.startswith("test"):
                 return f"Forbidden test-like class `{node.name}` in helper module {rel}:{node.lineno} (use flat top-level def test_* in test_*.py)"
             if any(_expr_references_any(b, tc_aliases) for b in node.bases):
                 return f"Forbidden unittest.TestCase subclass `{node.name}` in {rel}:{node.lineno} (use flat top-level def test_* in test_*.py)"
@@ -1689,11 +1853,12 @@ def _check_audit_python_ast(py_path: Path, repo_root: Path) -> str | None:
                             f"Forbidden test method `{sub_node.name}` inside class `{node.name}` in "
                             f"{rel}:{sub_node.lineno} (use flat top-level def test_* in test_*.py)"
                         )
-            # Also reject direct class-body attribute bindings named test*/runTest (e.g. `test_secret = _f`)
+            # Also reject direct class-body attribute/import/header-walrus bindings named test*/runTest
             cls_stack: list[ast.AST] = list(node.body)
             while cls_stack:
                 cur_c = cls_stack.pop()
                 if isinstance(cur_c, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                    cls_stack.extend(_enclosing_header_nodes(cur_c))
                     continue
                 if isinstance(cur_c, ast.Name) and isinstance(cur_c.ctx, ast.Store):
                     if cur_c.id.startswith("test") or cur_c.id == "runTest":
@@ -1701,6 +1866,11 @@ def _check_audit_python_ast(py_path: Path, repo_root: Path) -> str | None:
                             f"Forbidden test attribute binding `{cur_c.id}` inside class `{node.name}` in "
                             f"{rel}:{getattr(cur_c, 'lineno', node.lineno)}"
                         )
+                elif isinstance(cur_c, (ast.Import, ast.ImportFrom)):
+                    for alias in cur_c.names:
+                        bound = alias.asname or alias.name.split(".", 1)[0]
+                        if bound.startswith("test") or bound == "runTest":
+                            return f"Forbidden test import binding `{bound}` inside class `{node.name}` in {rel}:{cur_c.lineno}"
                 elif isinstance(cur_c, ast.ExceptHandler):
                     if cur_c.name and (cur_c.name.startswith("test") or cur_c.name == "runTest"):
                         return f"Forbidden test exception binding `{cur_c.name}` inside class `{node.name}` in {rel}:{cur_c.lineno}"
@@ -1712,21 +1882,34 @@ def _check_audit_python_ast(py_path: Path, repo_root: Path) -> str | None:
                         return f"Forbidden test mapping binding `{cur_c.rest}` inside class `{node.name}` in {rel}:{node.lineno}"
                 cls_stack.extend(ast.iter_child_nodes(cur_c))
         if isinstance(node, ast.Name):
+            if node.id == "pytestmark":
+                return f"Forbidden `pytestmark` reference/binding in {rel}:{node.lineno}"
             if isinstance(node.ctx, ast.Store) and (
                 node.id.startswith("pytest_") or node.id == "__test__"
             ):
                 return f"Forbidden pytest hook or __test__ binding `{node.id}` in {rel}:{node.lineno}"
         elif isinstance(node, ast.Attribute):
-            if isinstance(node.ctx, (ast.Store, ast.Del)) and (
-                node.attr.startswith("pytest_")
-                or _is_test_symbol_name(node.attr)
-                or _attr_root_name(node) == "pytest"
-            ):
-                return f"Forbidden pytest/test attribute modification `.{node.attr}` in {rel}:{node.lineno}"
+            if node.attr == "pytestmark":
+                return f"Forbidden `.pytestmark` access/modification in {rel}:{node.lineno}"
+            if isinstance(node.ctx, (ast.Store, ast.Del)):
+                root_nm = _attr_root_name(node) or ""
+                if (
+                    node.attr.startswith("pytest_")
+                    or node.attr in {"mark", "parametrize", "pytestmark"}
+                    or _is_test_symbol_name(node.attr)
+                    or root_nm in pytest_aliases
+                    or _is_test_symbol_name(root_nm)
+                ):
+                    return f"Forbidden pytest/test attribute modification `.{node.attr}` in {rel}:{node.lineno}"
+        elif isinstance(node, ast.Subscript):
+            if isinstance(node.ctx, (ast.Store, ast.Del)):
+                root_nm = _attr_root_name(node) or ""
+                if root_nm in pytest_aliases or _is_test_symbol_name(root_nm):
+                    return f"Forbidden pytest/test subscript modification on `{root_nm}` in {rel}:{node.lineno}"
         elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.ExceptHandler)):
             nm = node.name or ""
-            if nm.startswith("pytest_") or nm == "__test__":
-                return f"Forbidden pytest hook or __test__ definition `{nm}` in {rel}:{node.lineno}"
+            if nm.startswith("pytest_") or nm in {"__test__", "pytestmark"}:
+                return f"Forbidden pytest hook or __test__/pytestmark definition `{nm}` in {rel}:{node.lineno}"
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 if _is_noncanonical_test_fn_name(nm):
                     return (
@@ -1734,9 +1917,11 @@ def _check_audit_python_ast(py_path: Path, repo_root: Path) -> str | None:
                         f"(must use `test_*` naming; `runTest` is forbidden) in {rel}:{node.lineno}"
                     )
                 if nm.startswith("test_"):
+                    if not is_test_file:
+                        return f"Forbidden unexecuted `def {nm}` in non-test helper module {rel}:{node.lineno} (place tests in test_*.py)"
                     if isinstance(node, ast.AsyncFunctionDef):
                         return f"Forbidden async test function `{nm}` in {rel}:{node.lineno} (use synchronous `def test_*`)"
-                    if is_test_file and node not in tree.body:
+                    if node not in tree.body:
                         return f"Forbidden nested/non-top-level test function `{nm}` in {rel}:{node.lineno}"
                     for dec in node.decorator_list:
                         if not _is_allowed_test_decorator(dec):
@@ -1757,30 +1942,32 @@ def _check_audit_python_ast(py_path: Path, repo_root: Path) -> str | None:
         elif isinstance(node, ast.Import):
             for alias in node.names:
                 root_pkg = alias.name.split(".", 1)[0]
-                if root_pkg == "unittest":
-                    return f"Forbidden `unittest` import in {rel}:{node.lineno} (use flat top-level pytest `def test_*` functions)"
+                if root_pkg in {"unittest", "_pytest"}:
+                    return f"Forbidden `{root_pkg}` import in {rel}:{node.lineno}"
+                if root_pkg == "pytest" and (alias.name != "pytest" or alias.asname is not None):
+                    return f"Forbidden aliased/submodule `pytest` import `{alias.name}` in {rel}:{node.lineno} (use plain `import pytest`)"
                 bound = alias.asname or root_pkg
-                if bound.startswith("pytest_") or bound == "__test__":
-                    return f"Forbidden pytest hook or __test__ import binding `{bound}` in {rel}:{node.lineno}"
+                if bound.startswith("pytest_") or bound in {"__test__", "pytestmark"}:
+                    return f"Forbidden pytest hook or __test__/pytestmark import binding `{bound}` in {rel}:{node.lineno}"
         elif isinstance(node, ast.ImportFrom):
             mod_root = (node.module or "").split(".", 1)[0]
-            if mod_root == "unittest":
-                return f"Forbidden `unittest` import in {rel}:{node.lineno} (use flat top-level pytest `def test_*` functions)"
+            if mod_root in {"unittest", "_pytest", "pytest"}:
+                return f"Forbidden `from {node.module} import ...` in {rel}:{node.lineno} (use plain `import pytest`; unittest/_pytest forbidden)"
             for alias in node.names:
                 if alias.name == "*":
                     return f"Forbidden wildcard import in {rel}:{node.lineno}"
                 bound = alias.asname or alias.name.split(".", 1)[0]
-                if bound.startswith("pytest_") or bound == "__test__":
-                    return f"Forbidden pytest hook or __test__ import binding `{bound}` in {rel}:{node.lineno}"
+                if bound.startswith("pytest_") or bound in {"__test__", "pytestmark"}:
+                    return f"Forbidden pytest hook or __test__/pytestmark import binding `{bound}` in {rel}:{node.lineno}"
         elif isinstance(node, (ast.MatchAs, ast.MatchStar)):
-            if node.name and (node.name.startswith("pytest_") or node.name == "__test__"):
-                return f"Forbidden pytest hook or __test__ pattern binding `{node.name}` in {rel}:{node.lineno}"
+            if node.name and (node.name.startswith("pytest_") or node.name in {"__test__", "pytestmark"}):
+                return f"Forbidden pytest hook or __test__/pytestmark pattern binding `{node.name}` in {rel}:{node.lineno}"
         elif isinstance(node, ast.MatchMapping):
-            if node.rest and (node.rest.startswith("pytest_") or node.rest == "__test__"):
-                return f"Forbidden pytest hook or __test__ mapping binding `{node.rest}` in {rel}:{node.lineno}"
+            if node.rest and (node.rest.startswith("pytest_") or node.rest in {"__test__", "pytestmark"}):
+                return f"Forbidden pytest hook or __test__/pytestmark mapping binding `{node.rest}` in {rel}:{node.lineno}"
         elif isinstance(node, (ast.Global, ast.Nonlocal)):
             for gname in node.names:
-                if gname.startswith("pytest_") or gname == "__test__" or (
+                if gname.startswith("pytest_") or gname in {"__test__", "pytestmark"} or (
                     is_test_file and (_is_test_symbol_name(gname) or gname == "pytest")
                 ):
                     return f"Forbidden pytest/test scope declaration `{gname}` in {rel}:{node.lineno}"

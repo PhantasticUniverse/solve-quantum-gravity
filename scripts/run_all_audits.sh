@@ -76,7 +76,7 @@ unset _clean_path _raw_path _pseg _pseg_phys _pseg_lc _more || true
 if [[ "${HOME:-}" == /* && -d "${HOME}/.elan/bin" ]]; then
   _elan_phys="$(cd -P -- "${HOME}/.elan/bin" 2>/dev/null && pwd -P || printf '%s' "${HOME}/.elan/bin")"
   _elan_lc="$(_ascii_lower "$_elan_phys")"
-  if [[ "$_elan_phys" == /* && "$_elan_lc" != "$ROOT_LC" && "$_elan_lc" != "$ROOT_LC/"* ]]; then
+  if [[ "$_elan_phys" == /* && "$_elan_phys" != *:* && "$_elan_lc" != "$ROOT_LC" && "$_elan_lc" != "$ROOT_LC/"* ]]; then
     export PATH="${_elan_phys}${PATH:+:${PATH}}"
   fi
   unset _elan_phys _elan_lc || true

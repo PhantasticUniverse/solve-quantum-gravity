@@ -561,37 +561,105 @@ def validate_witness_symbol(kind: str, rel_file: str, symbol: str, repo_root: Pa
                 if serr:
                     return serr
 
-        def _attr_root(nd: ast.Attribute) -> str | None:
-            c: ast.AST = nd.value
-            while isinstance(c, ast.Attribute):
+        def _attr_root(nd: ast.AST) -> str | None:
+            c: ast.AST = nd
+            while isinstance(c, (ast.Attribute, ast.Subscript)):
                 c = c.value
             return c.id if isinstance(c, ast.Name) else None
 
-        for stmt in tree.body:
-            if isinstance(stmt, ast.Assign) and isinstance(stmt.value, (ast.Lambda, ast.Name, ast.Attribute, ast.Call)):
-                for tgt in stmt.targets:
+        def _is_pure_literal(expr: ast.expr) -> bool:
+            if isinstance(expr, ast.Constant):
+                return True
+            if isinstance(expr, (ast.List, ast.Tuple, ast.Set)):
+                return all(_is_pure_literal(e) for e in expr.elts)
+            if isinstance(expr, ast.Dict):
+                return all((k is None or _is_pure_literal(k)) and _is_pure_literal(v) for k, v in zip(expr.keys, expr.values))
+            return False
+
+        def _expr_refs(expr: ast.expr, names: set[str]) -> bool:
+            for sub in ast.walk(expr):
+                if isinstance(sub, ast.Name) and sub.id in names:
+                    return True
+                if isinstance(sub, ast.Attribute) and sub.attr in names:
+                    return True
+            return False
+
+        pytest_aliases: set[str] = {"pytest"}
+        changed_pa = True
+        while changed_pa:
+            changed_pa = False
+            for nd in ast.walk(tree):
+                if isinstance(nd, ast.Assign) and _expr_refs(nd.value, pytest_aliases):
+                    for tgt in nd.targets:
+                        for sub in ast.walk(tgt):
+                            if isinstance(sub, ast.Name) and sub.id not in pytest_aliases:
+                                pytest_aliases.add(sub.id)
+                                changed_pa = True
+                elif isinstance(nd, ast.AnnAssign) and nd.value is not None and _expr_refs(nd.value, pytest_aliases):
+                    if isinstance(nd.target, ast.Name) and nd.target.id not in pytest_aliases:
+                        pytest_aliases.add(nd.target.id)
+                        changed_pa = True
+                elif isinstance(nd, ast.NamedExpr) and _expr_refs(nd.value, pytest_aliases) and nd.target.id not in pytest_aliases:
+                    pytest_aliases.add(nd.target.id)
+                    changed_pa = True
+
+        # Check enclosing module scope (including inside if/try/with/for) for non-canonical test* callable/import bindings
+        mod_stack: list[ast.AST] = list(tree.body)
+        while mod_stack:
+            cur_m = mod_stack.pop()
+            if isinstance(cur_m, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                continue
+            if isinstance(cur_m, ast.Assign) and not _is_pure_literal(cur_m.value):
+                for tgt in cur_m.targets:
                     for sub in ast.walk(tgt):
                         if isinstance(sub, ast.Name) and _is_noncanonical_test_fn(sub.id):
-                            return f"Forbidden non-canonical test callable binding `{sub.id}` in {rel_file}:{stmt.lineno}"
-            elif isinstance(stmt, ast.AnnAssign) and stmt.value is not None and isinstance(stmt.value, (ast.Lambda, ast.Name, ast.Attribute, ast.Call)):
-                if isinstance(stmt.target, ast.Name) and _is_noncanonical_test_fn(stmt.target.id):
-                    return f"Forbidden non-canonical test callable binding `{stmt.target.id}` in {rel_file}:{stmt.lineno}"
+                            return f"Forbidden non-canonical test callable binding `{sub.id}` in {rel_file}:{cur_m.lineno}"
+            elif isinstance(cur_m, ast.AnnAssign) and cur_m.value is not None and not _is_pure_literal(cur_m.value):
+                if isinstance(cur_m.target, ast.Name) and _is_noncanonical_test_fn(cur_m.target.id):
+                    return f"Forbidden non-canonical test callable binding `{cur_m.target.id}` in {rel_file}:{cur_m.lineno}"
+            elif isinstance(cur_m, (ast.Import, ast.ImportFrom)):
+                for alias in cur_m.names:
+                    bound = alias.asname or alias.name.split(".", 1)[0]
+                    if _is_noncanonical_test_fn(bound):
+                        return f"Forbidden non-canonical test import binding `{bound}` in {rel_file}:{cur_m.lineno}"
+            mod_stack.extend(ast.iter_child_nodes(cur_m))
 
         for node in ast.walk(tree):
             if isinstance(node, ast.ClassDef):
                 return f"Forbidden class definition `{node.name}` in test file {rel_file}:{node.lineno} (use flat top-level def test_* functions)"
-            if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store) and node.id == "__test__":
-                return f"Forbidden `__test__` binding in {rel_file}:{node.lineno}"
-            if isinstance(node, ast.Attribute) and isinstance(node.ctx, (ast.Store, ast.Del)) and (
-                _is_test_sym(node.attr) or node.attr.startswith("pytest_") or _attr_root(node) == "pytest"
-            ):
-                return f"Forbidden test/pytest attribute modification `.{node.attr}` in {rel_file}:{node.lineno}"
+            if isinstance(node, ast.Name):
+                if node.id == "pytestmark":
+                    return f"Forbidden `pytestmark` reference/binding in {rel_file}:{node.lineno}"
+                if isinstance(node.ctx, ast.Store) and node.id == "__test__":
+                    return f"Forbidden `__test__` binding in {rel_file}:{node.lineno}"
+            if isinstance(node, ast.Attribute):
+                if node.attr == "pytestmark":
+                    return f"Forbidden `.pytestmark` access/modification in {rel_file}:{node.lineno}"
+                if isinstance(node.ctx, (ast.Store, ast.Del)):
+                    rnm = _attr_root(node) or ""
+                    if (
+                        _is_test_sym(node.attr)
+                        or node.attr.startswith("pytest_")
+                        or node.attr in {"mark", "parametrize", "pytestmark"}
+                        or rnm in pytest_aliases
+                        or _is_test_sym(rnm)
+                    ):
+                        return f"Forbidden test/pytest attribute modification `.{node.attr}` in {rel_file}:{node.lineno}"
+            if isinstance(node, ast.Subscript) and isinstance(node.ctx, (ast.Store, ast.Del)):
+                rnm = _attr_root(node) or ""
+                if rnm in pytest_aliases or _is_test_sym(rnm):
+                    return f"Forbidden test/pytest subscript modification on `{rnm}` in {rel_file}:{node.lineno}"
             if isinstance(node, ast.Import):
-                if any(alias.name.split(".", 1)[0] == "unittest" for alias in node.names):
-                    return f"Forbidden `unittest` import in {rel_file}:{node.lineno}"
+                for alias in node.names:
+                    rpkg = alias.name.split(".", 1)[0]
+                    if rpkg in {"unittest", "_pytest"}:
+                        return f"Forbidden `{rpkg}` import in {rel_file}:{node.lineno}"
+                    if rpkg == "pytest" and (alias.name != "pytest" or alias.asname is not None):
+                        return f"Forbidden aliased/submodule `pytest` import in {rel_file}:{node.lineno} (use plain `import pytest`)"
             if isinstance(node, ast.ImportFrom):
-                if (node.module or "").split(".", 1)[0] == "unittest":
-                    return f"Forbidden `unittest` import in {rel_file}:{node.lineno}"
+                mroot = (node.module or "").split(".", 1)[0]
+                if mroot in {"unittest", "_pytest", "pytest"}:
+                    return f"Forbidden `from {node.module} import ...` in {rel_file}:{node.lineno}"
                 if any(alias.name == "*" for alias in node.names):
                     return f"Forbidden wildcard import in {rel_file}:{node.lineno}"
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ExceptHandler)):
