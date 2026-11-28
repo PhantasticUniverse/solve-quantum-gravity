@@ -759,6 +759,16 @@ def validate_witness_symbol(kind: str, rel_file: str, symbol: str, repo_root: Pa
                             return f"Forbidden async test function `{node.name}` in {rel_file}:{node.lineno}"
                         if node not in tree.body:
                             return f"Forbidden nested/non-top-level test function `{node.name}` in {rel_file}:{node.lineno}"
+                        if (
+                            node.args.defaults
+                            or any(d is not None for d in node.args.kw_defaults)
+                            or node.args.vararg is not None
+                            or node.args.kwarg is not None
+                        ):
+                            return (
+                                f"Forbidden default argument or *args/**kwargs on test function `{node.name}` in {rel_file}:{node.lineno} "
+                                "(use fixtures or @pytest.mark.parametrize instead)"
+                            )
                         for dec in node.decorator_list:
                             if not _is_allowed_test_dec(dec):
                                 return (

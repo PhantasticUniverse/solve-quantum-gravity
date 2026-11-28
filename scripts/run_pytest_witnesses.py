@@ -612,20 +612,41 @@ class StrictWitnessRecorder:
                     return True
                 return any(fp.is_relative_to(root) for root in recorder_self.allowed_plugin_roots)
 
+            _stdlib_dir = Path(sysconfig.get_paths().get("stdlib", "")).resolve() if sysconfig.get_paths().get("stdlib") else None
+            _stdlib_tb_files = (
+                {_stdlib_dir / nm for nm in ("traceback.py", "linecache.py", "inspect.py")}
+                if _stdlib_dir is not None
+                else set()
+            )
+
+            def _caller_is_stdlib_tb_reader(frame) -> bool:
+                if frame is None or not _stdlib_tb_files:
+                    return False
+                raw_fn = getattr(frame.f_code, "co_filename", "")
+                if not raw_fn or raw_fn.startswith("<"):
+                    return False
+                try:
+                    return Path(raw_fn).resolve() in _stdlib_tb_files
+                except OSError:
+                    return False
+
             class _GuardedInternalModule(types.ModuleType, metaclass=_FrozenClassMeta):
                 def __getattribute__(mod_self, name):
                     if recorder_self._guards_active and name == "__dict__":
                         caller = sys._getframe(1)
-                        if not _caller_is_trusted_framework(caller):
-                            mname = types.ModuleType.__getattribute__(mod_self, "__name__")
-                            recorder_self._record_violation(
-                                "collect_failed",
-                                recorder_self.collect_failed,
-                                f"Direct __dict__ access on internal framework module `{mname}` is forbidden",
-                            )
-                            raise AttributeError(
-                                f"Direct __dict__ access on internal framework module `{mname}` is forbidden"
-                            )
+                        if _caller_is_trusted_framework(caller):
+                            return types.ModuleType.__getattribute__(mod_self, name)
+                        if _caller_is_stdlib_tb_reader(caller):
+                            return types.MappingProxyType(types.ModuleType.__getattribute__(mod_self, name))
+                        mname = types.ModuleType.__getattribute__(mod_self, "__name__")
+                        recorder_self._record_violation(
+                            "collect_failed",
+                            recorder_self.collect_failed,
+                            f"Direct __dict__ access on internal framework module `{mname}` is forbidden",
+                        )
+                        raise AttributeError(
+                            f"Direct __dict__ access on internal framework module `{mname}` is forbidden"
+                        )
                     return types.ModuleType.__getattribute__(mod_self, name)
 
                 def __setattr__(mod_self, name, value):
@@ -1030,21 +1051,25 @@ class StrictWitnessRecorder:
                 f"{pyfuncitem.nodeid} (test function missing verified AST bytecode record)",
             )
             raise AssertionError(f"Unverified test function {pyfuncitem.nodeid}")
-        exp_fn, exp_fp, exp_globals, exp_defaults_snap, exp_kwdefaults_snap = expected_entry
+        exp_fn, exp_fp, exp_globals, exp_has_decs, exp_param_names = expected_entry
+        allowed_fn_attrs = {"pytestmark"} if exp_has_decs else set()
         if (
             testfunction is not exp_fn
             or not isinstance(testfunction, types.FunctionType)
             or hasattr(testfunction, "__wrapped__")
+            or hasattr(testfunction, "__signature__")
+            or not (set(vars(testfunction).keys()) <= allowed_fn_attrs)
             or testfunction.__closure__ is not None
             or testfunction.__globals__ is not exp_globals
+            or testfunction.__defaults__ is not None
+            or testfunction.__kwdefaults__ is not None
             or self._fn_code_fingerprint(testfunction.__code__) != exp_fp
-            or self._fn_deep_freeze_value(testfunction.__defaults__) != exp_defaults_snap
-            or self._fn_deep_freeze_value(testfunction.__kwdefaults__) != exp_kwdefaults_snap
+            or set(pyfuncitem._fixtureinfo.argnames) != exp_param_names
         ):
             self._record_violation(
                 "failed",
                 self.failed,
-                f"{pyfuncitem.nodeid} (test function bytecode/globals/defaults mutated before execution)",
+                f"{pyfuncitem.nodeid} (test function bytecode/globals/signature/defaults mutated before execution)",
             )
             raise AssertionError(f"Mutated test function detected for {pyfuncitem.nodeid}")
         funcargs = pyfuncitem.funcargs
@@ -1342,6 +1367,12 @@ class StrictWitnessRecorder:
                                 except OSError:
                                     origin_allowed = False
                         if not origin_allowed:
+                            if func is not None and (hasattr(func, "__signature__") or hasattr(func, "__wrapped__")):
+                                self._record_violation(
+                                    "collect_failed",
+                                    self.collect_failed,
+                                    f"{item.nodeid} (user fixture {fx_name} must not define __signature__ or __wrapped__)",
+                                )
                             for arg_fx in getattr(fdef, "argnames", ()) or ():
                                 if arg_fx in FORBIDDEN_PYTEST_FIXTURES:
                                     self._record_violation(
@@ -1436,6 +1467,13 @@ class StrictWitnessRecorder:
             for attr_name, attr_val in mod_vars.items():
                 if isinstance(attr_val, type):
                     continue
+                if type(attr_val).__name__ == "FixtureFunctionDefinition":
+                    if hasattr(attr_val, "__signature__"):
+                        self._record_violation(
+                            "collect_failed",
+                            self.collect_failed,
+                            f"{mod_rel}::{attr_name} (user fixture wrapper must not define __signature__)",
+                        )
                 if (attr_name.startswith("test") or attr_name == "runTest") and callable(attr_val):
                     if (mod_rel, attr_name) not in self.collected_symbols:
                         self._record_violation(
@@ -1470,11 +1508,17 @@ class StrictWitnessRecorder:
             for stmt in mod_tree.body:
                 if isinstance(stmt, ast.FunctionDef) and stmt.name.startswith("test_"):
                     rt_fn = mod_vars.get(stmt.name)
-                    if not isinstance(rt_fn, types.FunctionType) or hasattr(rt_fn, "__wrapped__"):
+                    allowed_fn_attrs = {"pytestmark"} if stmt.decorator_list else set()
+                    if (
+                        not isinstance(rt_fn, types.FunctionType)
+                        or hasattr(rt_fn, "__wrapped__")
+                        or hasattr(rt_fn, "__signature__")
+                        or not (set(vars(rt_fn).keys()) <= allowed_fn_attrs)
+                    ):
                         self._record_violation(
                             "collect_failed",
                             self.collect_failed,
-                            f"{mod_rel}::{stmt.name} (declared test function was wrapped or replaced at runtime)",
+                            f"{mod_rel}::{stmt.name} (declared test function was wrapped, replaced, or given forbidden attributes/__signature__ at runtime)",
                         )
                         continue
                     code_obj = getattr(rt_fn, "__code__", None)
@@ -1510,55 +1554,32 @@ class StrictWitnessRecorder:
                             self.collect_failed,
                             f"{mod_rel}::{stmt.name} (runtime function bytecode/globals/closure does not match compiled AST body at line {stmt.lineno})",
                         )
-                    defaults_ok = True
-                    if not stmt.args.defaults:
-                        if rt_fn.__defaults__ is not None:
-                            defaults_ok = False
-                    else:
-                        if not isinstance(rt_fn.__defaults__, tuple) or len(rt_fn.__defaults__) != len(stmt.args.defaults):
-                            defaults_ok = False
-                        else:
-                            for ast_d, rt_d in zip(stmt.args.defaults, rt_fn.__defaults__):
-                                try:
-                                    lit_val = ast.literal_eval(ast_d)
-                                except Exception:
-                                    continue
-                                if self._fn_deep_freeze_value(rt_d) != self._fn_deep_freeze_value(lit_val):
-                                    defaults_ok = False
-                                    break
-                    kw_ast_map = {
-                        arg.arg: d
-                        for arg, d in zip(stmt.args.kwonlyargs, stmt.args.kw_defaults)
-                        if d is not None
-                    }
-                    if not kw_ast_map:
-                        if rt_fn.__kwdefaults__ is not None:
-                            defaults_ok = False
-                    else:
-                        if not isinstance(rt_fn.__kwdefaults__, dict) or set(rt_fn.__kwdefaults__.keys()) != set(kw_ast_map.keys()):
-                            defaults_ok = False
-                        else:
-                            for k_nm, ast_d in kw_ast_map.items():
-                                try:
-                                    lit_val = ast.literal_eval(ast_d)
-                                except Exception:
-                                    continue
-                                if self._fn_deep_freeze_value(rt_fn.__kwdefaults__[k_nm]) != self._fn_deep_freeze_value(lit_val):
-                                    defaults_ok = False
-                                    break
+                    defaults_ok = (
+                        not stmt.args.defaults
+                        and not any(d is not None for d in stmt.args.kw_defaults)
+                        and stmt.args.vararg is None
+                        and stmt.args.kwarg is None
+                        and rt_fn.__defaults__ is None
+                        and rt_fn.__kwdefaults__ is None
+                    )
                     if not defaults_ok:
                         self._record_violation(
                             "collect_failed",
                             self.collect_failed,
-                            f"{mod_rel}::{stmt.name} (runtime function __defaults__/__kwdefaults__ were mutated)",
+                            f"{mod_rel}::{stmt.name} (default arguments, *args/**kwargs, or mutated __defaults__/__kwdefaults__ are forbidden on def test_*)",
                         )
+                    exp_param_names = (
+                        frozenset(code_obj.co_varnames[: code_obj.co_argcount + code_obj.co_kwonlyargcount])
+                        if code_obj is not None
+                        else frozenset()
+                    )
                     if code_ok and defaults_ok and expected_fp is not None:
                         self._verified_test_fns[(mod_rel, stmt.name)] = (
                             rt_fn,
                             expected_fp,
                             mod_vars,
-                            self._fn_deep_freeze_value(rt_fn.__defaults__),
-                            self._fn_deep_freeze_value(rt_fn.__kwdefaults__),
+                            bool(stmt.decorator_list),
+                            exp_param_names,
                         )
                     sym_items = collected_items_by_sym.get((mod_rel, stmt.name), [])
                     for item in sym_items:
@@ -1567,6 +1588,14 @@ class StrictWitnessRecorder:
                                 "collect_failed",
                                 self.collect_failed,
                                 f"{mod_rel}::{stmt.name} (collected pytest item object does not match declared function)",
+                            )
+                            break
+                        item_fi = getattr(item, "_fixtureinfo", None)
+                        if item_fi is None or set(getattr(item_fi, "argnames", ())) != exp_param_names:
+                            self._record_violation(
+                                "collect_failed",
+                                self.collect_failed,
+                                f"{mod_rel}::{stmt.name} (collected pytest item argnames do not match declared test parameters)",
                             )
                             break
                         cs = getattr(item, "callspec", None)
@@ -3071,6 +3100,16 @@ def _check_audit_python_ast(py_path: Path, repo_root: Path) -> str | None:
                         return f"Forbidden async test function `{nm}` in {rel}:{node.lineno} (use synchronous `def test_*`)"
                     if node not in tree.body:
                         return f"Forbidden nested/non-top-level test function `{nm}` in {rel}:{node.lineno}"
+                    if (
+                        node.args.defaults
+                        or any(d is not None for d in node.args.kw_defaults)
+                        or node.args.vararg is not None
+                        or node.args.kwarg is not None
+                    ):
+                        return (
+                            f"Forbidden default argument or *args/**kwargs on test function `{nm}` in {rel}:{node.lineno} "
+                            "(use fixtures or @pytest.mark.parametrize instead)"
+                        )
                     for dec in node.decorator_list:
                         if not _is_allowed_test_decorator(dec):
                             return (
