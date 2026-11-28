@@ -784,9 +784,9 @@ def build() -> None:
     graveyard_data = json.loads(graves_src.read_text(encoding="utf-8"))
     join_txt = join_src.read_text(encoding="utf-8")
 
-    version = str(claims_data.get("version", "0.5.22"))
+    version = str(claims_data.get("version", "0.5.23"))
     release_tag = f"v{version}"
-    siphon_cutoff = str(claims_data.get("siphon_cutoff_utc", claims_data.get("updated_utc", "2026-11-27")))
+    siphon_cutoff = str(claims_data.get("siphon_cutoff_utc", claims_data.get("updated_utc", "2026-11-28")))
     repo_url = safe_https(claims_data["repo_url"])
     paper_url = safe_https(claims_data["source"]["url"])
     paper_pdf = safe_https(claims_data["source"]["pdf_url"])
@@ -948,7 +948,7 @@ def build() -> None:
 
   <div class="dispatch-bar">
     <div class="dispatch-inner">
-      <span><strong>Campaign 001</strong> ({esc(claims_data.get('updated_utc', '2026-11-27'))}) &middot; V. Chandrasekaran (<a href="{esc(paper_url)}" target="_blank" rel="noopener noreferrer">arXiv:{esc(claims_data['source']['arxiv_id'])}</a>, 83 pp.) &middot; {n_suites} CI suites &middot; {n_ext_siphons} external repos ({n_ext_accounts} accounts)</span>
+      <span><strong>Campaign 001</strong> ({esc(claims_data.get('updated_utc', '2026-11-28'))}) &middot; V. Chandrasekaran (<a href="{esc(paper_url)}" target="_blank" rel="noopener noreferrer">arXiv:{esc(claims_data['source']['arxiv_id'])}</a>, 83 pp.) &middot; {n_suites} CI suites &middot; {n_ext_siphons} external repos ({n_ext_accounts} accounts)</span>
       <a class="dispatch-link" href="{esc(paper_pdf)}" target="_blank" rel="noopener noreferrer">Read paper PDF &rarr;</a>
     </div>
   </div>
@@ -1300,7 +1300,7 @@ def build() -> None:
   <footer class="site-footer">
     <div class="footer-inner">
       <div>
-        <strong>solvequantumgravity.com</strong> &middot; {esc(release_tag)} ({esc(claims_data.get('updated_utc', '2026-11-27'))}) &middot; Maintained by Xavier Butler &middot; MIT License.<br>
+        <strong>solvequantumgravity.com</strong> &middot; {esc(release_tag)} ({esc(claims_data.get('updated_utc', '2026-11-28'))}) &middot; Maintained by Xavier Butler &middot; MIT License.<br>
         <strong>Attribution &amp; AI Disclosure:</strong> Coded collaboratively with <strong>Gemini 4 Neon</strong> and verified deterministically via Lean 4.36.0 (case-insensitive pre-build CST allowlist + isolated kernel + extension allowlist + unique authored public <code>.thmInfo</code> witness binding + official <code>leanchecker</code>), SymPy, mpmath, and isolated zero-skip pytest.
         {esc(spec_footer_note)}&mdash;author responses, corrections, and independent reviews are warmly welcomed via
         <a href="{esc(review_issue_url)}" target="_blank" rel="noopener noreferrer">GitHub Issues</a>.<br>

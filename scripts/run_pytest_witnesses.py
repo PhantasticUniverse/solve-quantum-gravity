@@ -5,7 +5,8 @@ Strict isolated Python pytest runner + Layer 1 witness execution gate for solveq
 Security & integrity invariants:
   1. Discovers every Python audit suite under `audits/*/` (requiring at least one `test_*.py`
      for every suite containing any `.py` file) and FORBIDS `conftest.py`, `pytest.ini`,
-     `tox.ini`, `setup.cfg`, or `pyproject.toml` anywhere under `audits/`.
+     `tox.ini`, `setup.cfg`, `pyproject.toml`, symlinks, bytecode/compiled files, and any `.py`
+     module or directory whose stem shadows Python stdlib/builtins or installed frameworks.
   2. Executes EACH suite in a fresh isolated Python subprocess (`-B -s`) with `--noconftest`,
      `--import-mode=append`, `-o addopts=`, `-c /dev/null`, `-p no:cacheprovider`,
      `PYTHONDONTWRITEBYTECODE=1`, `PYTHONNOUSERSITE=1`, and `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`,
@@ -15,7 +16,8 @@ Security & integrity invariants:
   3. Streams real-time append-only failure/skip/xfail/plugin events AND the final summary over an
      anonymous inherited pipe (`os.pipe()` + `pass_fds`) authenticated with a per-run HMAC-SHA256
      nonce popped from `os.environ` before importing `pytest`, while AST-gating all `audits/**/*.py`
-     files against `pytest_plugins` bindings and in-process tampering/introspection primitives.
+     files against `pytest_plugins` / `pytest_*` hook definitions and forbidden introspection
+     fixtures (`request`, `pytestconfig`, `monkeypatch`).
   4. Hooks `pytest_collectreport`, `pytest_deselected`, `pytest_collection_finish`, and
      `pytest_runtest_logreport` to FORBID collection-stage skips/errors (`allow_module_level`,
      `importorskip`), deselections, introspection fixtures (`request`, `pytestconfig`, `monkeypatch`),
@@ -23,6 +25,14 @@ Security & integrity invariants:
      aborts — verifying exact collected-vs-passed parity over full parametrized case IDs.
   5. Verifies that EVERY `"symbolic"` and `"numerical"` Layer 1 witness in
      `campaigns/*/claims.json` actually executed and passed.
+
+Threat-model note (see GOVERNANCE.md §3.4):
+  Unlike Lean 4 (which replays proof terms out-of-process in the standalone `leanchecker` kernel),
+  CPython executes contributor test code in-process with `pytest` and scientific libraries. This
+  runner therefore enforces structural completeness, anti-skip/anti-hook integrity, environment
+  isolation, and authenticated reporting — NOT an in-process CPython memory sandbox. Mandatory
+  human PR diff review before CI approval ("Require approval for all external contributors") and
+  merge is the adversarial code boundary for untrusted external Python contributions.
 """
 
 from __future__ import annotations
@@ -881,8 +891,8 @@ def _run_suite_worker(repo_root: Path, suite_dir: Path, report_dest: str, test_f
                 if full_d.is_symlink():
                     raise RuntimeError(f"Forbidden symlink directory inside suite: {full_d.relative_to(repo_resolved).as_posix()}")
                 d_lc = d.lower()
-                if d_lc in FORBIDDEN_PYTEST_DIRS:
-                    raise RuntimeError(f"Forbidden directory inside suite: {full_d.relative_to(repo_resolved).as_posix()}")
+                if d_lc in FORBIDDEN_PYTEST_DIRS or _is_shadowing_module_name(d):
+                    raise RuntimeError(f"Forbidden or stdlib-shadowing directory inside suite: {full_d.relative_to(repo_resolved).as_posix()}")
                 if d_lc == ".lake":
                     if d != ".lake" or not (dp / "lakefile.toml").is_file():
                         raise RuntimeError(f"Forbidden .lake directory outside Lean package: {full_d.relative_to(repo_resolved).as_posix()}")
@@ -899,7 +909,11 @@ def _run_suite_worker(repo_root: Path, suite_dir: Path, report_dest: str, test_f
                 if fn_lc in FORBIDDEN_PYTEST_FILES or fn_lc.endswith(FORBIDDEN_COMPILED_SUFFIXES):
                     raise RuntimeError(f"Forbidden pytest/config/bytecode/extension file inside suite: {full_f.relative_to(repo_resolved).as_posix()}")
                 if fn.endswith(".py"):
-                    ast_err = _check_audit_python_ast(full_f, repo_resolved, suite_phys)
+                    if _is_shadowing_module_name(full_f.stem):
+                        raise RuntimeError(
+                            f"Forbidden stdlib/framework-shadowing Python module inside suite: {full_f.relative_to(repo_resolved).as_posix()}"
+                        )
+                    ast_err = _check_audit_python_ast(full_f, repo_resolved)
                     if ast_err:
                         raise RuntimeError(ast_err)
         if not test_files:
@@ -911,7 +925,7 @@ def _run_suite_worker(repo_root: Path, suite_dir: Path, report_dest: str, test_f
                 raise RuntimeError(f"Refusing test file outside suite_dir or via in-repo symlink: {raw_tf}")
             if not (tf_phys.name.startswith("test_") and tf_phys.name.endswith(".py")):
                 raise RuntimeError(f"Refusing non-test_*.py file in --suite-worker: {raw_tf}")
-            ast_err = _check_audit_python_ast(tf_phys, repo_resolved, suite_phys)
+            ast_err = _check_audit_python_ast(tf_phys, repo_resolved)
             if ast_err:
                 raise RuntimeError(ast_err)
             validated_test_files.append(tf_phys)
@@ -1049,225 +1063,25 @@ def _run_suite_worker(repo_root: Path, suite_dir: Path, report_dest: str, test_f
                 pass
 
 
-ALLOWED_AUDIT_IMPORT_MODULES = frozenset(
+_RESERVED_MODULE_NAMES_LC = frozenset(
     {
-        "__future__",
-        "math",
-        "cmath",
-        "decimal",
-        "fractions",
-        "numbers",
-        "statistics",
-        "itertools",
-        "collections",
-        "dataclasses",
-        "typing",
-        "enum",
-        "sys",
+        *(n.lower() for n in getattr(sys, "stdlib_module_names", ())),
+        *(n.lower() for n in sys.builtin_module_names),
         "pytest",
+        "_pytest",
+        "pluggy",
         "numpy",
         "scipy",
         "sympy",
         "mpmath",
+        "run_pytest_witnesses",
     }
 )
 
-ALLOWED_SYS_ATTRS = frozenset({"float_info", "int_info", "maxsize", "version_info", "byteorder"})
-ALLOWED_PYTEST_ATTRS = frozenset(
-    {"raises", "approx", "mark", "param", "fail", "skip", "xfail", "exit", "importorskip"}
-)
 
-ALLOWED_AUDIT_DUNDERS = frozenset(
-    {
-        "__future__",
-        "__name__",
-        "__main__",
-        "__doc__",
-        "__all__",
-        "__init__",
-        "__repr__",
-        "__str__",
-        "__eq__",
-        "__ne__",
-        "__lt__",
-        "__le__",
-        "__gt__",
-        "__ge__",
-        "__hash__",
-        "__len__",
-        "__iter__",
-        "__next__",
-        "__getitem__",
-        "__contains__",
-        "__add__",
-        "__radd__",
-        "__sub__",
-        "__rsub__",
-        "__mul__",
-        "__rmul__",
-        "__truediv__",
-        "__rtruediv__",
-        "__floordiv__",
-        "__mod__",
-        "__pow__",
-        "__neg__",
-        "__pos__",
-        "__abs__",
-        "__float__",
-        "__int__",
-        "__bool__",
-        "__complex__",
-        "__round__",
-        "__matmul__",
-    }
-)
-
-FORBIDDEN_AUDIT_NAMES = frozenset(
-    {
-        "_exit",
-        "kill",
-        "killpg",
-        "abort",
-        "fork",
-        "fdopen",
-        "closerange",
-        "system",
-        "popen",
-        "execv",
-        "execve",
-        "execvp",
-        "execvpe",
-        "execl",
-        "execle",
-        "execlp",
-        "execlpe",
-        "spawnv",
-        "spawnve",
-        "spawnl",
-        "spawnle",
-        "environ",
-        "get_objects",
-        "get_referrers",
-        "get_referents",
-        "_getframe",
-        "_current_frames",
-        "settrace",
-        "setprofile",
-        "addaudithook",
-        "monitoring",
-        "modules",
-        "argv",
-        "orig_argv",
-        "executable",
-        "exc_info",
-        "last_traceback",
-        "excepthook",
-        "unraisablehook",
-        "displayhook",
-        "breakpointhook",
-        "meta_path",
-        "path_hooks",
-        "path_importer_cache",
-        "StrictWitnessRecorder",
-        "pluginmanager",
-        "PytestPluginManager",
-        "hookimpl",
-        "hookspec",
-        "register_assert_rewrite",
-        "console_main",
-        "allowed_plugin_roots",
-        "initial_plugin_ids",
-        "plugins_frozen",
-        "testsfailed",
-        "shouldstop",
-        "_emit_pipe_record",
-        "_emit_event",
-        "_record_violation",
-        "_SQG_REPORT_NONCE",
-        "eval",
-        "exec",
-        "compile",
-        "getattr",
-        "setattr",
-        "delattr",
-        "globals",
-        "locals",
-        "vars",
-        "dir",
-        "open",
-        "input",
-        "breakpoint",
-        "f_locals",
-        "f_globals",
-        "f_back",
-        "f_builtins",
-        "f_code",
-        "f_trace",
-        "tb_frame",
-        "tb_next",
-        "gi_frame",
-        "gi_code",
-        "gi_yieldfrom",
-        "cr_frame",
-        "cr_code",
-        "cr_await",
-        "ag_frame",
-        "ag_code",
-        "cell_contents",
-        "attrgetter",
-        "methodcaller",
-        "walk_stack",
-        "walk_tb",
-        "extract_stack",
-    }
-)
-
-FORBIDDEN_AUDIT_STRING_TOKENS = (
-    "_SQG_REPORT_NONCE",
-    "StrictWitnessRecorder",
-    "pytest_plugins",
-    "pytest_generate_tests",
-    "pluginmanager",
-    "allowed_plugin_roots",
-    "initial_plugin_ids",
-    "plugins_frozen",
-    "testsfailed",
-    "pytest_sessionfinish",
-    "pytest_runtest_logreport",
-    "pytest_collectreport",
-    "pytest_collection_finish",
-    "_emit_pipe_record",
-    "_emit_event",
-    "_record_violation",
-    "_getframe",
-    "_current_frames",
-    "get_objects",
-    "get_referrers",
-    "get_referents",
-    "os._exit",
-)
-
-
-def _is_disallowed_dunder(name: str) -> bool:
-    return len(name) >= 4 and name.startswith("__") and name.endswith("__") and name not in ALLOWED_AUDIT_DUNDERS
-
-
-def _suite_local_module_stems(suite_dir: Path) -> set[str]:
-    stems: set[str] = set()
-    if not suite_dir.is_dir():
-        return stems
-    for child in sorted(suite_dir.iterdir()):
-        if (
-            child.is_file()
-            and not child.is_symlink()
-            and child.name.endswith(".py")
-            and not child.name.startswith("test_")
-            and not child.stem.startswith("pytest_")
-            and child.stem not in FORBIDDEN_AUDIT_NAMES
-            and not _is_disallowed_dunder(child.stem)
-        ):
-            stems.add(child.stem)
-    return stems
+def _is_shadowing_module_name(stem: str) -> bool:
+    """Return True if a suite-local `.py` stem or directory shadows Python stdlib/builtins or core frameworks."""
+    return stem.lower() in _RESERVED_MODULE_NAMES_LC
 
 
 def _has_fixture_decorator(node: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
@@ -1280,126 +1094,53 @@ def _has_fixture_decorator(node: ast.FunctionDef | ast.AsyncFunctionDef) -> bool
     return False
 
 
-def _check_audit_python_ast(py_path: Path, repo_root: Path, suite_dir: Path | None = None) -> str | None:
+def _check_audit_python_ast(py_path: Path, repo_root: Path) -> str | None:
     """
-    Fail-closed AST tamper-evidence gate on audit Python files: enforces a strict import
-    allowlist (scientific/math stdlib & pinned packages + sibling non-test suite modules),
-    a strict dunder allowlist, `sys`/`pytest` attribute allowlists, bans on all `pytest_*`
-    hooks, and bans on frame/closure/reflection/process-bypass primitives.
+    Structural AST integrity gate on audit Python files: enforces valid syntax, bans
+    `pytest_plugins` and all `pytest_*` hook definitions/bindings (including pattern-matching
+    captures and global/nonlocal bindings), and bans pytest introspection fixtures (`request`,
+    `pytestconfig`, `monkeypatch`) on test/fixture functions.
     """
     rel = py_path.relative_to(repo_root).as_posix()
-    local_stems = _suite_local_module_stems(suite_dir or py_path.parent)
     try:
         tree = ast.parse(py_path.read_text(encoding="utf-8"), filename=rel)
     except SyntaxError as exc:
         return f"Python syntax error in {rel}: {exc}"
 
-    sys_aliases: set[str] = set()
-    pytest_aliases: set[str] = set()
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            for alias in node.names:
-                if alias.name == "sys":
-                    sys_aliases.add(alias.asname or "sys")
-                elif alias.name == "pytest":
-                    pytest_aliases.add(alias.asname or "pytest")
-
     for node in ast.walk(tree):
         if isinstance(node, ast.Name):
-            if node.id.startswith("pytest_"):
-                return f"Forbidden pytest hook identifier `{node.id}` in {rel}:{node.lineno}"
-            if _is_disallowed_dunder(node.id):
-                return f"Forbidden dunder identifier `{node.id}` in {rel}:{node.lineno}"
-            if node.id in FORBIDDEN_AUDIT_NAMES:
-                return f"Forbidden identifier `{node.id}` in {rel}:{node.lineno}"
-        elif isinstance(node, ast.Attribute):
-            if node.attr.startswith("pytest_"):
-                return f"Forbidden pytest hook attribute `.{node.attr}` in {rel}:{node.lineno}"
-            if _is_disallowed_dunder(node.attr):
-                return f"Forbidden dunder attribute `.{node.attr}` in {rel}:{node.lineno}"
-            if node.attr in FORBIDDEN_AUDIT_NAMES:
-                return f"Forbidden attribute `.{node.attr}` in {rel}:{node.lineno}"
-            if isinstance(node.value, ast.Name):
-                if node.value.id in sys_aliases and node.attr not in ALLOWED_SYS_ATTRS:
-                    return f"Disallowed `sys.{node.attr}` access in {rel}:{node.lineno} (allowed: {sorted(ALLOWED_SYS_ATTRS)})"
-                if node.value.id in pytest_aliases and node.attr not in ALLOWED_PYTEST_ATTRS:
-                    return f"Disallowed `pytest.{node.attr}` access in {rel}:{node.lineno} (allowed: {sorted(ALLOWED_PYTEST_ATTRS)})"
-        elif isinstance(node, ast.keyword):
-            if node.arg is not None and (_is_disallowed_dunder(node.arg) or node.arg in FORBIDDEN_AUDIT_NAMES):
-                return f"Forbidden keyword argument `{node.arg}` in {rel}:{node.lineno}"
+            if isinstance(node.ctx, ast.Store) and node.id.startswith("pytest_"):
+                return f"Forbidden pytest hook binding `{node.id}` in {rel}:{node.lineno}"
         elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.ExceptHandler)):
             nm = node.name or ""
             if nm.startswith("pytest_"):
                 return f"Forbidden pytest hook definition `{nm}` in {rel}:{node.lineno}"
-            if _is_disallowed_dunder(nm):
-                return f"Forbidden dunder definition `{nm}` in {rel}:{node.lineno}"
-            if nm in FORBIDDEN_AUDIT_NAMES:
-                return f"Forbidden definition `{nm}` in {rel}:{node.lineno}"
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                all_args = [
-                    *node.args.posonlyargs,
-                    *node.args.args,
-                    *node.args.kwonlyargs,
-                    *([node.args.vararg] if node.args.vararg else []),
-                    *([node.args.kwarg] if node.args.kwarg else []),
-                ]
                 is_test_or_fixture = nm.startswith("test_") or _has_fixture_decorator(node)
-                for arg in all_args:
-                    if _is_disallowed_dunder(arg.arg) or arg.arg in FORBIDDEN_AUDIT_NAMES or arg.arg.startswith("pytest_"):
-                        return f"Forbidden parameter `{arg.arg}` on `{nm}` in {rel}:{node.lineno}"
-                    if is_test_or_fixture and arg.arg in FORBIDDEN_PYTEST_FIXTURES:
-                        return f"Forbidden pytest introspection fixture `{arg.arg}` on `{nm}` in {rel}:{node.lineno}"
-        elif isinstance(node, ast.Import):
+                if is_test_or_fixture:
+                    all_args = [
+                        *node.args.posonlyargs,
+                        *node.args.args,
+                        *node.args.kwonlyargs,
+                    ]
+                    for arg in all_args:
+                        if arg.arg in FORBIDDEN_PYTEST_FIXTURES:
+                            return f"Forbidden pytest introspection fixture `{arg.arg}` on `{nm}` in {rel}:{node.lineno}"
+        elif isinstance(node, (ast.Import, ast.ImportFrom)):
             for alias in node.names:
-                root_mod = alias.name.split(".", 1)[0]
-                bound = alias.asname or root_mod
-                if root_mod not in ALLOWED_AUDIT_IMPORT_MODULES and root_mod not in local_stems:
-                    return f"Disallowed module import `{alias.name}` in {rel}:{node.lineno} (not in scientific/suite allowlist)"
-                if root_mod in {"sys", "pytest"} and "." in alias.name:
-                    return f"Disallowed submodule import `{alias.name}` in {rel}:{node.lineno}"
-                if bound.startswith("pytest_") or _is_disallowed_dunder(bound) or bound in FORBIDDEN_AUDIT_NAMES:
-                    return f"Forbidden import binding `{bound}` in {rel}:{node.lineno}"
-        elif isinstance(node, ast.ImportFrom):
-            if node.level > 1:
-                return f"Disallowed parent relative import in {rel}:{node.lineno}"
-            if node.level == 1:
-                if node.module is not None:
-                    rel_root = node.module.split(".", 1)[0]
-                    if rel_root not in local_stems:
-                        return f"Disallowed relative import from `.{node.module}` in {rel}:{node.lineno}"
-                else:
-                    for alias in node.names:
-                        if alias.name not in local_stems:
-                            return f"Disallowed relative import `{alias.name}` in {rel}:{node.lineno}"
-            else:
-                root_mod = (node.module or "").split(".", 1)[0]
-                if root_mod not in ALLOWED_AUDIT_IMPORT_MODULES and root_mod not in local_stems:
-                    return f"Disallowed module import from `{node.module}` in {rel}:{node.lineno} (not in scientific/suite allowlist)"
-                if root_mod == "sys" and node.module != "sys":
-                    return f"Disallowed submodule import from `{node.module}` in {rel}:{node.lineno}"
-                if root_mod == "pytest" and node.module != "pytest":
-                    return f"Disallowed submodule import from `{node.module}` in {rel}:{node.lineno}"
-            for alias in node.names:
-                if alias.name == "*":
-                    return f"Forbidden wildcard import from `{node.module}` in {rel}:{node.lineno}"
                 bound = alias.asname or alias.name.split(".", 1)[0]
-                if node.level == 0 and node.module == "sys" and alias.name not in ALLOWED_SYS_ATTRS:
-                    return f"Disallowed `from sys import {alias.name}` in {rel}:{node.lineno} (allowed: {sorted(ALLOWED_SYS_ATTRS)})"
-                if node.level == 0 and node.module == "pytest" and alias.name not in ALLOWED_PYTEST_ATTRS:
-                    return f"Disallowed `from pytest import {alias.name}` in {rel}:{node.lineno} (allowed: {sorted(ALLOWED_PYTEST_ATTRS)})"
-                if (
-                    alias.name.startswith("pytest_")
-                    or bound.startswith("pytest_")
-                    or _is_disallowed_dunder(alias.name)
-                    or _is_disallowed_dunder(bound)
-                    or alias.name in FORBIDDEN_AUDIT_NAMES
-                    or bound in FORBIDDEN_AUDIT_NAMES
-                ):
-                    return f"Forbidden imported symbol `{alias.name}` in {rel}:{node.lineno}"
-        elif isinstance(node, ast.Constant) and isinstance(node.value, str):
-            for bad_tok in FORBIDDEN_AUDIT_STRING_TOKENS:
-                if bad_tok in node.value:
-                    return f"Forbidden harness-internal token `{bad_tok}` in string literal at {rel}:{node.lineno}"
+                if bound.startswith("pytest_"):
+                    return f"Forbidden pytest hook import binding `{bound}` in {rel}:{node.lineno}"
+        elif isinstance(node, (ast.MatchAs, ast.MatchStar)):
+            if node.name and node.name.startswith("pytest_"):
+                return f"Forbidden pytest hook pattern binding `{node.name}` in {rel}:{node.lineno}"
+        elif isinstance(node, ast.MatchMapping):
+            if node.rest and node.rest.startswith("pytest_"):
+                return f"Forbidden pytest hook mapping binding `{node.rest}` in {rel}:{node.lineno}"
+        elif isinstance(node, (ast.Global, ast.Nonlocal)):
+            for gname in node.names:
+                if gname.startswith("pytest_"):
+                    return f"Forbidden pytest hook scope declaration `{gname}` in {rel}:{node.lineno}"
     return None
 
 
@@ -1464,9 +1205,9 @@ def discover_python_suites(repo_root: Path) -> tuple[list[tuple[Path, list[Path]
                 errors.append(f"Forbidden symlink directory under audits/: {full_d.relative_to(repo_root).as_posix()}")
                 continue
             d_lc = d.lower()
-            if d_lc in FORBIDDEN_PYTEST_DIRS:
+            if d_lc in FORBIDDEN_PYTEST_DIRS or (dp != audits_dir and _is_shadowing_module_name(d)):
                 rel_d = full_d.relative_to(repo_root).as_posix()
-                errors.append(f"Forbidden pytest/pluggy/venv/bytecode directory under audits/: {rel_d}")
+                errors.append(f"Forbidden pytest/pluggy/venv/bytecode or stdlib-shadowing directory under audits/: {rel_d}")
                 continue
             if d_lc == ".lake":
                 if d != ".lake" or not (dp / "lakefile.toml").is_file():
@@ -1515,7 +1256,11 @@ def discover_python_suites(repo_root: Path) -> tuple[list[tuple[Path, list[Path]
             for fn in sorted(filenames):
                 if fn.endswith(".py"):
                     fp = dp / fn
-                    perr = _check_audit_python_ast(fp, repo_root, sub)
+                    if _is_shadowing_module_name(fp.stem):
+                        errors.append(
+                            f"Forbidden stdlib/framework-shadowing Python module under audits/: {fp.relative_to(repo_root).as_posix()}"
+                        )
+                    perr = _check_audit_python_ast(fp, repo_root)
                     if perr:
                         errors.append(perr)
                     py_files.append(fp)
@@ -1549,16 +1294,23 @@ def main(argv: list[str] | None = None) -> int:
             )
             return 1
     args = sys.argv[1:] if argv is None else argv
-    if len(args) >= 5 and args[0] == "--suite-worker":
-        repo_root = Path(args[1]).resolve()
-        suite_dir = Path(args[2])
-        report_dest = args[3]
-        test_files = [Path(p) for p in args[4:]]
-        try:
-            return _run_suite_worker(repo_root, suite_dir, report_dest, test_files)
-        except RuntimeError as exc:
-            print(f"ERROR: {exc}", file=sys.stderr)
-            return 1
+    if args:
+        if len(args) >= 5 and args[0] == "--suite-worker":
+            repo_root = Path(args[1]).resolve()
+            suite_dir = Path(args[2])
+            report_dest = args[3]
+            test_files = [Path(p) for p in args[4:]]
+            try:
+                return _run_suite_worker(repo_root, suite_dir, report_dest, test_files)
+            except RuntimeError as exc:
+                print(f"ERROR: {exc}", file=sys.stderr)
+                return 1
+        print(
+            "ERROR: Invalid CLI arguments (expected no arguments or "
+            "`--suite-worker <repo_root> <suite_dir> <report_dest> <test_file...>`).",
+            file=sys.stderr,
+        )
+        return 1
 
     repo_root = Path(__file__).resolve().parent.parent
     try:

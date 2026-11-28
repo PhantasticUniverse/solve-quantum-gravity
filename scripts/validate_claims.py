@@ -78,6 +78,7 @@ SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
 ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+$")
 ID_RE = re.compile(r"^[A-Za-z0-9_-]+$")
+CAMPAIGN_ID_RE = re.compile(r"^[A-Za-z0-9._-]+$")
 
 
 def is_valid_iso_date(val: object) -> bool:
@@ -428,6 +429,12 @@ def validate_campaign(
     if errors:
         return errors, {}
 
+    camp_id = claims_data["campaign_id"]
+    if not isinstance(camp_id, str) or not CAMPAIGN_ID_RE.fullmatch(camp_id):
+        errors.append(f"Invalid campaign_id in claims.json: {camp_id!r} (must match ^[A-Za-z0-9._-]+$)")
+    if not isinstance(claims_data["title"], str) or not claims_data["title"].strip():
+        errors.append("claims.json field `title` must be a non-empty string")
+
     ver = claims_data["version"]
     if not isinstance(ver, str) or not SEMVER_RE.fullmatch(ver):
         errors.append(f"Invalid semantic version in claims.json: {ver!r} (expected X.Y.Z)")
@@ -532,6 +539,9 @@ def validate_campaign(
 
     by_id: dict[str, dict] = {}
     for claim in claims:
+        if not isinstance(claim, dict):
+            errors.append("Every claims.json `claims` entry must be an object")
+            continue
         for req in ("id", "title", "short_label", "location", "statement", "depends_on", "status", "evidence", "layer2_review"):
             if req not in claim:
                 errors.append(f"Claim {claim.get('id', '?')} missing required field {req}")
