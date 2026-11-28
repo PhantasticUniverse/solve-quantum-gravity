@@ -1,14 +1,17 @@
 name: Deploy solvequantumgravity.com to GitHub Pages (Manual Fallback)
 
-# Primary hosting is Cloudflare Pages (auto-deploys `site/` on push to `main` and enforces `site/_headers`).
+# Primary hosting is Cloudflare Pages (serving static `site/` from `main` ONLY, with Preview
+# Deployments disabled, empty build command, and GitHub branch protection requiring passing
+# `verify.yml` before any commit enters `main`; see GOVERNANCE.md §3.2). Cloudflare Pages enforces
+# `site/_headers` and serves `site/404.html` with HTTP 404.
 # Note: GitHub Pages ignores Cloudflare's `site/_headers` file, so using this manual fallback requires
 # an equivalent edge header layer (CSP `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`,
 # and sandboxed `text/plain` CSP on `/audits/*` and `/join.txt`).
 #
 # All actions below are direct Node 24 actions pinned to immutable 40-char commit SHAs (zero mutable
 # composite wrappers such as `upload-pages-artifact`'s transitive `@v4` call). Verification runs in
-# a least-privilege `build` job (`contents: read` only, `persist-credentials: false`) before passing
-# the verified tarball to a separate `deploy` job.
+# a least-privilege `build` job (`contents: read` only, `persist-credentials: false`, restricted to
+# `refs/heads/main`) before passing the zero-symlink tarball to a separate `deploy` job.
 on:
   workflow_dispatch:
 
@@ -21,6 +24,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     name: Verify & Build Static Artifact
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -38,7 +42,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install exact pinned Python dependencies (no unpinned transitives)
-        run: python -m pip install --no-cache-dir --no-deps -r requirements.txt
+        run: python -m pip install --no-cache-dir --no-deps --only-binary=:all: -r requirements.txt
 
       - name: Install verified pinned elan (v4.4.0) & Lean 4.36.0 toolchain
         run: |
@@ -47,31 +51,36 @@ jobs:
           ELAN_URL="https://github.com/leanprover/elan/releases/download/v4.4.0/elan-x86_64-unknown-linux-gnu.tar.gz"
           ELAN_SHA256="0e8250aa2be86c7af929ade68db617af9edc8b9ccf6eaf5ece228250d0d032e2"
           tmpdir="$(mktemp -d)"
-          trap 'rm -rf "$tmpdir"' EXIT
+          trap 'rm -rf "$tmpdir"' EXIT INT TERM
           curl --proto '=https' --tlsv1.2 --retry 3 -fsSL "$ELAN_URL" -o "$tmpdir/elan.tar.gz"
-          echo "${ELAN_SHA256}  ${tmpdir}/elan.tar.gz" | sha256sum -c -
+          printf '%s  %s\n' "${ELAN_SHA256}" "${tmpdir}/elan.tar.gz" | sha256sum -c -
           tar -xzf "$tmpdir/elan.tar.gz" -C "$tmpdir" elan-init
           "$tmpdir/elan-init" -y --default-toolchain "$PINNED_TOOLCHAIN"
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          printf '%s\n' "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
       - name: Run full Layer 1 verification & rebuild static site
         run: |
           export PYTHONDONTWRITEBYTECODE=1
           ./scripts/run_all_audits.sh
 
-      - name: Verify committed site/ matches build output (including untracked files)
+      - name: Verify committed site/ matches build output (including untracked & ignored files)
         run: |
-          if [ -n "$(git status --porcelain site/)" ]; then
+          if [ -n "$(git status --porcelain --untracked-files=all --ignored site/)" ]; then
             echo "ERROR: site/ is out of date with build output. Run ./scripts/run_all_audits.sh and commit site/." >&2
-            git status --short site/
+            git status --short --untracked-files=all --ignored site/
             git diff --stat site/
             exit 1
           fi
 
-      - name: Pack verified site/ tarball for GitHub Pages
+      - name: Pack verified zero-symlink site/ tarball for GitHub Pages
         run: |
+          set -euo pipefail
+          if [ -n "$(find site -type l)" ]; then
+            echo "ERROR: Symlinks are forbidden inside site/." >&2
+            find site -type l >&2
+            exit 1
+          fi
           tar \
-            --dereference --hard-dereference \
             --directory site \
             -cvf "$RUNNER_TEMP/artifact.tar" \
             --exclude=.git \
@@ -87,6 +96,7 @@ jobs:
           if-no-files-found: error
 
   deploy:
+    if: github.ref == 'refs/heads/main'
     name: Deploy Verified Artifact to GitHub Pages
     needs: build
     runs-on: ubuntu-latest

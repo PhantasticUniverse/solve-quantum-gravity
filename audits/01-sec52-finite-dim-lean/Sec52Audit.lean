@@ -2,8 +2,8 @@
 # Audit 01 (Lean 4): Section 5.2 Finite-Dimensionality Audit for arXiv:2611.34924v1
 
 Target claim: `C07` — V. Chandrasekaran, *An algebraic quantization of gravity from the null cone*,
-arXiv:2611.34924v1 (25 Nov 2026), Section 5.2 (pp. 38-44, Eqs. 5.30-5.38) and
-Appendix D.2 (pp. 71-72, Eqs. D.22-D.25).
+arXiv:2611.34924v1 (25 Nov 2026), Section 5.2 (pp. 38-45, Eqs. 5.30-5.38), Section 3.6 & Fig. 28
+(p. 42), Appendix D.2 (pp. 70-73, Eqs. D.22-D.25), and Appendix E Condition 1.
 
 ## Scope (Layer 1 vs. Layer 2)
 This standalone Lean 4.36.0 module (zero external dependencies, zero `sorry`, `-DwarningAsError=true`,
@@ -13,11 +13,12 @@ layers of results, with explicit types separating finite-list algebra from conti
 1. **Part I — Cleared Finite-List Algebraic Core of Eqs. (D.25), (5.32), and (5.38):**
    - `BasisState` stores finite natural-number weights (`weight : Nat`) and nonnegative second moments
      (`weightedSqDev : Nat`) bounded by `w * ds^2` inside the area band `I` and `W * sMax^2` outside `I`.
-   - `eq_D25_variance_bound`: exact integer-cleared finite-list inequality matching Eq. (D.25).
+   - `eq_D25_variance_bound`: integer-cleared finite-list variance inequality mirroring Eq. (D.25).
    - `eq_532_538_chained_nonpositive`: chains `eq_D25_variance_bound` taking the squared boost bound
-     (Eq. 5.32) and cycle-parameter inequality as explicit hypotheses to derive `2 * num - delta_eta * T <= 0`.
-   - `conditional_finite_dim_if_unconditional_convergence`: derives a contradiction if integer partial
-     sums `Z_k <= 0` must lie within `eps < Z_uncut` of `Z_uncut`.
+     (Eq. 5.32) and our cleared transcription of the cycle-parameter inequality as explicit hypotheses
+     to derive `2 * num - delta_eta * T <= 0`.
+   - `conditional_finite_dim_if_unconditional_convergence`: finite-step `omega` contradiction showing
+     integer partial sums `Z_k <= 0` cannot all lie within `eps < Z_uncut` of `Z_uncut`.
    - *Layer 2 boundary for Part I:* Translating real continuum spectral moments and Hilbert-space
      operators of App. D.2 into these cleared `Nat`-weighted records is an analytical Layer 2 step
      outside the Lean theorem statement.
@@ -26,28 +27,30 @@ layers of results, with explicit types separating finite-list algebra from conti
    - `one_line_finiteness_from_trace_bound`: for any finite list `L : List BasisState` whose entries
      satisfy `0 < c <= st.weight` and `traceWeight L <= M`, proves `L.length <= M / c` directly.
    - *Layer 2 boundary for Part II:* Under Eq. (5.30c) (`C_b^dagger C_b >= c * 1 > 0`), applying this
-     lemma to any orthonormal subset shows a finite closed trace `Tr(C_b^dagger C_b) <= M` already
-     forces `dim H_D <= M / c` without boosts, gravitons, or cycles.
+     lemma to any orthonormal subset shows that once a finite closed trace `Tr(C_b^dagger C_b) <= M`
+     (such as `Z[1] < infinity` from p. 42's cut-independence postulate + p. 43's finite uncut squared
+     norm) is granted, `dim H_D <= M / c` already follows in one line without boosts, gravitons, or cycles.
 
-3. **Part III — Headline Standalone Lean Result: Doubled-Space Operator Kernel Counterexample on `Bool × Nat`:**
+3. **Part III — Standalone Lean 4 Counterexample Model on `Bool × Nat`:**
    - Basis: `BasisIdx := Bool × Nat`, with area `s(false, n) = 0` and `s(true, n) = 1`.
    - Weights: choosing `s_b = 3/2, sigma_s = 1` in Eq. (5.25) gives `C_b^dagger C_b = e^{-s} f_b(s) = e^{-9/8} * 1`
      on `s in {0, 1}` with `m_{b,D} = f_b(0) = e^{-9/8}`, satisfying EVERY inequality of Eq. (5.30c):
      `e^{-s_*} m_{b,D} * 1 <= m_{b,D} * tilde_rho_D <= C_b^dagger C_b <= e^{-s} * 1 <= 1`
      (setting `s_* = 3/2` also satisfies `s_b <= s_*` while preserving all bounds).
      We factor out the common positive scalar `e^{-9/8} > 0`.
-   - Operator on doubled space `H ⊗ H*`: we explicitly define the matrix-element kernel
-     `obsKernel(x, y) := -swapKernel(x, y)` for `O = -(S ⊗ S*)` (`||O|| = 1`), boost eigenvalue
-     `boostSign(x) = (-1)^{s(x)}` for `U_eta = 1 ⊗ e^{i pi s*}` (`eta = 2 pi^2`), boosted kernel
-     `boostedObsKernel`, difference `deltaEtaKernel = boostedObsKernel - obsKernel`, and
-     `xKernel = deltaEtaKernel - 1` (`delta_eta = 2`).
+   - Integer kernel representing doubled-space matrix elements (by hand calculation — no Hilbert space
+     or operators are constructed inside Lean): `obsKernel(x, y) := -swapKernel(x, y)` represents the
+     matrix elements of `O = -(S ⊗ S*)` (`||O|| = 1`), `boostSign(x) = (-1)^{s(x)}` represents
+     `U_eta = 1 ⊗ e^{i pi s*}` (`eta = 2 pi^2`), `boostedObsKernel` is the boosted kernel,
+     `deltaEtaKernel = boostedObsKernel - obsKernel`, and `xKernel = deltaEtaKernel - 1` (`delta_eta = 2`
+     set explicitly).
    - We PROVE `deltaEtaKernel_eq_two_swap` and `cutAmplitude_eq_formula` showing that for EVERY
-     duplicate-free basis subset `F` (`F.Nodup`), the exact unnormalized doubled-space matrix
-     element `<Psi_tilde_F | X | Psi_tilde_F> := sum_{x in F} sum_{y in F} xKernel x y` equals
-     `4 * pairCount F - F.length` (using the unnormalized vector `|Psi_tilde_F> = sum_{x in F} |x> ⊗ |x*>`,
-     distinct from Chandrasekaran's normalized `|Psi_P>` in Eq. D.22).
-   - We prove `Nodup` and cofinality (`∀ x, ∃ N, x ∈ ...`) for **THREE** exhaustions of the same
-     infinite basis `Bool × Nat`:
+     duplicate-free basis subset `F` (`F.Nodup`), the double kernel sum
+     `cutAmplitude F := sum_{x in F} sum_{y in F} xKernel x y` equals `4 * pairCount F - F.length`
+     (representing `<Psi_tilde_F | X | Psi_tilde_F>` for the unnormalized vector
+     `|Psi_tilde_F> = sum_{x in F} |x> ⊗ |x*>`, distinct from Chandrasekaran's normalized `|Psi_P>` in Eq. D.22).
+   - We prove `Nodup`, nesting/monotonicity (`E N ⊆ E (N + 1)`), and cofinality (`∀ x, ∃ N, x ∈ E N`)
+     for **THREE** exhaustions of the same infinite basis `Bool × Nat`:
      1. `pairedExhaustion N`: `cutAmplitude = +2N -> +infinity`.
      2. `constPosExhaustion N`: `cutAmplitude = +2` (EXACT finite positive constant for all `N >= 1`).
      3. `cycleR m` for ANY `m >= 4` (cycle length `r = m + 1 >= 5`, including `r = 40` where
@@ -55,9 +58,14 @@ layers of results, with explicit types separating finite-list algebra from conti
         / `r >= 1227` where even Eq. D.25's looser upper bound drops below `1` for `s_* = 1` / `3/2`):
         for every duplicate-free `ks`, `cutAmplitude (ks.flatMap (cycleR m)) <= -((m - 3) * ks.length)`.
 
-   **Layer 2 boundary:** This refutes the abstract deduction on p. 43 from Eq. (4.29) + Eqs. (5.30c)-(5.38)
-   without a separate closed-trace convergence proof; it does NOT resolve whether the physical 4D
-   gravitational causal diamond has finite dimension via some other route.
+   **Layer 2 boundary:** On p. 42 (and Fig. 28 / App. E Condition 1), Chandrasekaran explicitly
+   postulates cut-independence via diffeomorphism invariance ("closing this internal cut with C_b
+   and both insertions fixed must reproduce the unnormalized amplitude on the uncut preparation
+   (Section 3.6)") and takes the uncut squared norm to be finite on p. 43. This `Bool × Nat` toy
+   has NO uncut amplitude `Z[X]` and does NOT test diffeomorphism invariance; it isolates that
+   p. 43's appeal to Eq. (4.29) together with Eqs. (5.30c)-(5.38) and strong convergence `P -> 1`
+   does not supply cut-independence, while Part II shows that postulating a finite closed trace is
+   already as strong as finite rank. Physical 4D dimension via other routes remains open (`T03`).
 -/
 
 namespace Sec52Audit
@@ -126,7 +134,7 @@ theorem totalWeightedSqDev_le_split {ds sMax W : Nat} :
       simp only [Bool.false_eq_true, ↓reduceIte, Nat.add_mul, Nat.one_mul]
       omega
 
-/-- **Theorem 1 (Eq. D.25, exact cleared-denominator form for discrete or continuous spectral-moment records, Nat-cleared):** -/
+/-- **Theorem 1 (Eq. D.25, cleared-denominator finite-list variance inequality for diagonal spectral-moment records):** -/
 theorem eq_D25_variance_bound
     {ds sMax c W r : Nat}
     (hc : 0 < c) (hr : 0 < r)
@@ -183,9 +191,10 @@ theorem nat_le_of_sq_le_sq {a b : Nat} (h : a * a ≤ b * b) : a ≤ b := by
     Let `T = traceWeight L = Tr(P C_b^dagger C_b)`,
     `V = totalWeightedSqDev L = Tr[P C_b^dagger C_b P (s - s_0)^2]`,
     `num = T * |<Delta_eta O>_P| = |Z_P[Delta_eta O]|`, and `C_eta = (|eta| / pi) * ||O||`.
-    Chains `eq_D25_variance_bound` with the exact squared Eq. (5.32) boost inequality
-    `num^2 <= C_eta^2 * T * V` and Chandrasekaran's cycle-parameter condition (App. D.2, p. 72:
-    `C_eta * sqrt(B / (r * c)) <= delta_eta / 2`, cleared as `4 * C_eta^2 * B <= r * c * delta_eta^2`)
+    Chains `eq_D25_variance_bound` with the squared Eq. (5.32) boost inequality
+    `num^2 <= C_eta^2 * T * V` and our cleared transcription of Chandrasekaran's cycle-parameter
+    condition (stated in prose in App. D.2, p. 72: `C_eta * sqrt(B / (r * c)) <= delta_eta / 2`,
+    cleared as `4 * C_eta^2 * B <= r * c * delta_eta^2`)
     to derive Eq. (5.38) (`2 * num - delta_eta * traceWeight L <= 0`). -/
 theorem eq_532_538_chained_nonpositive
     {ds sMax c W r C_eta delta_eta num : Nat}
@@ -253,9 +262,9 @@ theorem eq_532_538_chained_nonpositive
     simpa [Int.natCast_mul] using h1
   omega
 
-/-- **Theorem 3 (Conditional finiteness theorem of Sec. 5.2):**
-    A sequence of nonpositive cycle partial sums `Z_k <= 0` cannot converge within
-    tolerance `eps < Z_uncut` to an uncut amplitude `Z_uncut`. -/
+/-- **Theorem 3 (Finite-step contradiction from nonpositive integer partial sums):**
+    Elementary `omega` fact: a sequence of nonpositive integer sums `Z_k <= 0` cannot satisfy
+    `Z_uncut - Z_k <= eps` for `eps < Z_uncut`. -/
 theorem conditional_finite_dim_if_unconditional_convergence
     (Z : Nat → Int) (Z_uncut eps : Int)
     (hnonpos : ∀ k, Z k ≤ 0)
@@ -579,6 +588,10 @@ theorem paired_exhaustion_covers_all (x : BasisIdx) :
     ∃ N, x ∈ pairedExhaustion N :=
   ⟨x.2 + 1, mem_pairedExhaustion_of_lt (Nat.lt_succ_self x.2)⟩
 
+theorem pairedExhaustion_mono (N : Nat) (x : BasisIdx) (h : x ∈ pairedExhaustion N) :
+    x ∈ pairedExhaustion (N + 1) := by
+  simp [pairedExhaustion, h]
+
 theorem pairedExhaustion_length (N : Nat) : (pairedExhaustion N).length = 2 * N := by
   induction N with
   | zero => rfl
@@ -642,6 +655,13 @@ theorem constPosExhaustion_covers_all (x : BasisIdx) :
     unfold constPosExhaustion
     simp only [List.mem_append, List.mem_map, List.mem_range]
     right; exact ⟨m, by omega, rfl⟩
+
+theorem constPosExhaustion_mono (N : Nat) (x : BasisIdx) (h : x ∈ constPosExhaustion N) :
+    x ∈ constPosExhaustion (N + 1) := by
+  simp only [constPosExhaustion, List.mem_append, List.mem_map, List.mem_range] at h ⊢
+  rcases h with ⟨a, ha, rfl⟩ | ⟨a, ha, rfl⟩
+  · exact Or.inl ⟨a, by omega, rfl⟩
+  · exact Or.inr ⟨a, by omega, rfl⟩
 
 /-- **Theorem 6b (Exhaustion 2 — Exact Constant Finite Positive Limit `Z[X] = +2`):** -/
 theorem constPos_exhaustion_exact_two (N : Nat) (hN : 1 ≤ N) :
@@ -711,6 +731,13 @@ theorem cycleR_exhaustion_covers_all {m : Nat} (hm : 0 < m) (x : BasisIdx) :
   refine ⟨cycleOfR m x + 1, ?_⟩
   simp only [List.mem_flatMap, List.mem_range]
   exact ⟨cycleOfR m x, Nat.lt_succ_self _, cycleR_covers_all hm x⟩
+
+theorem cycleR_exhaustion_mono (m N : Nat) (x : BasisIdx)
+    (h : x ∈ (List.range N).flatMap (cycleR m)) :
+    x ∈ (List.range (N + 1)).flatMap (cycleR m) := by
+  simp only [List.mem_flatMap, List.mem_range] at h ⊢
+  rcases h with ⟨k, hk, hxk⟩
+  exact ⟨k, by omega, hxk⟩
 
 theorem cycleR_disjoint {m : Nat} (hm : 0 < m) {x : BasisIdx} {k : Nat} (hx : x ∈ cycleR m k) :
     k = cycleOfR m x := by

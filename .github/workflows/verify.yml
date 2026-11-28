@@ -29,7 +29,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install exact pinned Python dependencies (no unpinned transitives)
-        run: python -m pip install --no-cache-dir --no-deps -r requirements.txt
+        run: python -m pip install --no-cache-dir --no-deps --only-binary=:all: -r requirements.txt
 
       - name: Install verified pinned elan (v4.4.0) & Lean 4.36.0 toolchain
         run: |
@@ -38,23 +38,23 @@ jobs:
           ELAN_URL="https://github.com/leanprover/elan/releases/download/v4.4.0/elan-x86_64-unknown-linux-gnu.tar.gz"
           ELAN_SHA256="0e8250aa2be86c7af929ade68db617af9edc8b9ccf6eaf5ece228250d0d032e2"
           tmpdir="$(mktemp -d)"
-          trap 'rm -rf "$tmpdir"' EXIT
+          trap 'rm -rf "$tmpdir"' EXIT INT TERM
           curl --proto '=https' --tlsv1.2 --retry 3 -fsSL "$ELAN_URL" -o "$tmpdir/elan.tar.gz"
-          echo "${ELAN_SHA256}  ${tmpdir}/elan.tar.gz" | sha256sum -c -
+          printf '%s  %s\n' "${ELAN_SHA256}" "${tmpdir}/elan.tar.gz" | sha256sum -c -
           tar -xzf "$tmpdir/elan.tar.gz" -C "$tmpdir" elan-init
           "$tmpdir/elan-init" -y --default-toolchain "$PINNED_TOOLCHAIN"
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          printf '%s\n' "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
       - name: Run full Layer 1 verification suite
         run: |
           export PYTHONDONTWRITEBYTECODE=1
           ./scripts/run_all_audits.sh
 
-      - name: Verify committed site/ matches build output (including untracked files)
+      - name: Verify committed site/ matches build output (including untracked & ignored files)
         run: |
-          if [ -n "$(git status --porcelain site/)" ]; then
+          if [ -n "$(git status --porcelain --untracked-files=all --ignored site/)" ]; then
             echo "ERROR: site/ is out of date with build output. Run ./scripts/run_all_audits.sh and commit site/." >&2
-            git status --short site/
+            git status --short --untracked-files=all --ignored site/
             git diff --stat site/
             exit 1
           fi

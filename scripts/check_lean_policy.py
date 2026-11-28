@@ -218,6 +218,16 @@ BANNED_CST_KIND_SUBSTRS = [
     "bvtrace",
 ]
 
+# Benign Init CST node kinds whose names happen to contain a banned substring (`elab` / `notation`)
+ALLOWED_CST_EXACT_KINDS = [
+    "Lean.Elab.Tactic.Ext.ext",
+    "Lean.Elab.Tactic.Ext.tacticExt1___",
+    "Lean.Elab.Tactic.Ext.applyExtTheorem",
+    "coeNotation",
+    "coeFunNotation",
+    "coeSortNotation",
+]
+
 # Exact CST node kinds banned anywhere in the tree (avoids substring collisions like Term.instBinder)
 BANNED_CST_EXACT_KINDS = [
     "Lean.Parser.Command.in",
@@ -391,6 +401,12 @@ def strip_lean_comments(src: str) -> str:
     i = 0
     n = len(src)
     depth = 0
+    for bidx, bch in enumerate(src):
+        if bch in "\u061c\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069":
+            line_no = src[:bidx].count("\n") + 1
+            raise ValueError(
+                f"Unicode bidirectional control character U+{ord(bch):04X} forbidden in audit Lean files (line {line_no})"
+            )
     while i < n:
         ch = src[i]
         if depth == 0:
@@ -613,6 +629,7 @@ def build_prebuild_cst_gate_script(file_paths: list[Path], declared_mods: list[s
     attrs_lean = ", ".join(_lean_str(a) for a in sorted(ALLOWED_ATTR_NAMES))
     deriving_lean = ", ".join(_lean_str(d) for d in ALLOWED_DERIVING_CLASSES)
     banned_kinds_lean = ", ".join(_lean_str(s) for s in BANNED_CST_KIND_SUBSTRS)
+    allowed_exact_lean = ", ".join(_lean_str(s) for s in ALLOWED_CST_EXACT_KINDS)
     banned_exact_lean = ", ".join(_lean_str(s) for s in BANNED_CST_EXACT_KINDS)
     banned_idents_lean = ", ".join(_lean_str(s) for s in BANNED_CST_IDENTS)
 
@@ -630,6 +647,7 @@ run_cmd do
     let allowedAttrs : List String := [{attrs_lean}]
     let allowedDeriving : List String := [{deriving_lean}]
     let bannedKindSubstrs : List String := [{banned_kinds_lean}]
+    let allowedExactKinds : List String := [{allowed_exact_lean}]
     let bannedExactKinds : List String := [{banned_exact_lean}]
     let bannedIdents : List String := [{banned_idents_lean}]
 
@@ -659,9 +677,10 @@ run_cmd do
         let kl := ks.toLower
         if bannedExactKinds.contains ks then
           throw <| IO.userError s!"CST_BANNED_SYNTAX {{fname}} {{ks}}"
-        for bad in bannedKindSubstrs do
-          if hasSubstr kl bad then
-            throw <| IO.userError s!"CST_BANNED_SYNTAX {{fname}} {{ks}}"
+        if !allowedExactKinds.contains ks then
+          for bad in bannedKindSubstrs do
+            if hasSubstr kl bad then
+              throw <| IO.userError s!"CST_BANNED_SYNTAX {{fname}} {{ks}}"
         if ks == "Lean.Parser.Command.sectionHeader" && hasAtom "meta" stx then
           throw <| IO.userError s!"CST_BANNED_SYNTAX {{fname}} meta_section"
         if ks == "Lean.Parser.Tactic.decide" then
@@ -1017,12 +1036,19 @@ def validate_lakefile_and_toolchain(pkg_dir: Path) -> tuple[list[str], str | Non
                 f"{pkg_dir.name}/lakefile.toml [[lean_lib]] {name!r} must set exact "
                 'moreLeanArgs = ["-DwarningAsError=true"].'
             )
+        if name in lib_names:
+            return [], f"{pkg_dir.name}/lakefile.toml declares duplicate [[lean_lib]] name: {name!r}"
         lib_names.append(name)
 
     default_targets = cfg.get("defaultTargets")
-    if not isinstance(default_targets, list) or set(default_targets) != set(lib_names):
+    if (
+        not isinstance(default_targets, list)
+        or not all(isinstance(t, str) for t in default_targets)
+        or len(set(default_targets)) != len(default_targets)
+        or set(default_targets) != set(lib_names)
+    ):
         return [], (
-            f"{pkg_dir.name}/lakefile.toml defaultTargets must match declared lean_lib names {lib_names}, "
+            f"{pkg_dir.name}/lakefile.toml defaultTargets must be a duplicate-free list matching declared lean_lib names {lib_names}, "
             f"got {default_targets!r}."
         )
 

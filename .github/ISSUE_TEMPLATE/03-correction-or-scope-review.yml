@@ -8,6 +8,8 @@ body:
       value: |
         We warmly welcome responses from the primary paper's author, Siphon repository authors, and independent theoretical or mathematical physicists.
         Every reported discrepancy is checked directly against primary sources.
+
+        > **Security vulnerabilities:** Do **not** submit security or CI-gate vulnerabilities in public Issues. Report them privately via [GitHub Private Vulnerability Reporting](https://github.com/PhantasticUniverse/solve-quantum-gravity/security/advisories/new) (see `SECURITY.md`).
   - type: dropdown
     id: kind
     attributes:
@@ -17,7 +19,7 @@ body:
         - "Primary paper author response / erratum / v2 notice"
         - "Specialist physicist Layer 2 physical-scope review"
         - "Siphon attribution, license, provenance, or scope correction"
-        - "Security / CI gate / website bug report"
+        - "Website / accessibility / broken-link bug report (non-security)"
     validations:
       required: true
   - type: input

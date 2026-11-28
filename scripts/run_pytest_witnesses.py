@@ -182,13 +182,49 @@ class StrictWitnessRecorder:
             rel = Path(item.path).resolve().relative_to(self.repo_root).as_posix()
             self.nodeid_to_rel[item.nodeid] = rel
             counts[rel] = counts.get(rel, 0) + 1
-            for fx in getattr(item, "fixturenames", ()) or ():
-                if fx in FORBIDDEN_PYTEST_FIXTURES:
-                    self._record_violation(
-                        "collect_failed",
-                        self.collect_failed,
-                        f"{item.nodeid} (forbidden fixture {fx})",
-                    )
+            fi = getattr(item, "_fixtureinfo", None)
+            if fi is None:
+                for fx in getattr(item, "fixturenames", ()) or ():
+                    if fx in FORBIDDEN_PYTEST_FIXTURES:
+                        self._record_violation(
+                            "collect_failed",
+                            self.collect_failed,
+                            f"{item.nodeid} (forbidden fixture {fx})",
+                        )
+            else:
+                for fx in getattr(fi, "initialnames", ()) or ():
+                    if fx in FORBIDDEN_PYTEST_FIXTURES:
+                        self._record_violation(
+                            "collect_failed",
+                            self.collect_failed,
+                            f"{item.nodeid} (forbidden fixture {fx})",
+                        )
+                name2defs = getattr(fi, "name2fixturedefs", None) or {}
+                for fx_name in getattr(item, "fixturenames", ()) or ():
+                    for fdef in name2defs.get(fx_name, ()) or ():
+                        func = getattr(fdef, "func", None)
+                        origin_allowed = False
+                        if func is not None:
+                            src = None
+                            try:
+                                src = inspect.getsourcefile(func) or inspect.getfile(func)
+                            except (TypeError, OSError):
+                                code_obj = getattr(func, "__code__", None)
+                                src = getattr(code_obj, "co_filename", None) if code_obj is not None else None
+                            if src:
+                                try:
+                                    fp = Path(src).resolve()
+                                    origin_allowed = any(fp.is_relative_to(root) for root in self.allowed_plugin_roots)
+                                except OSError:
+                                    origin_allowed = False
+                        if not origin_allowed:
+                            for arg_fx in getattr(fdef, "argnames", ()) or ():
+                                if arg_fx in FORBIDDEN_PYTEST_FIXTURES:
+                                    self._record_violation(
+                                        "collect_failed",
+                                        self.collect_failed,
+                                        f"{item.nodeid} (user fixture {fx_name} requests forbidden fixture {arg_fx})",
+                                    )
         self.collected_files = counts
 
     def pytest_sessionfinish(self, session, exitstatus) -> None:
@@ -995,6 +1031,10 @@ def _run_suite_worker(repo_root: Path, suite_dir: Path, report_dest: str, test_f
                         "-c",
                         os.devnull,
                         "--strict-markers",
+                        "-W",
+                        "error::pytest.PytestCollectionWarning",
+                        "-W",
+                        "error::pytest.PytestReturnNotNoneWarning",
                         *[str(tf) for tf in validated_test_files],
                     ],
                     plugins=[recorder],
@@ -1094,23 +1134,84 @@ def _has_fixture_decorator(node: ast.FunctionDef | ast.AsyncFunctionDef) -> bool
     return False
 
 
+def _check_scope_duplicate_and_rebinding(
+    body: list[ast.stmt],
+    rel: str,
+    is_test_file: bool,
+    scope_label: str,
+) -> str | None:
+    """Reject duplicate `test_*`/`Test*` definitions, post-def rebinding/`del`, and `__test__` suppression."""
+    seen_defs: set[str] = set()
+    for stmt in body:
+        if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            if stmt.name.startswith("test_"):
+                if stmt.name in seen_defs:
+                    return f"Duplicate test definition `{stmt.name}` in {scope_label} of {rel}:{stmt.lineno}"
+                seen_defs.add(stmt.name)
+        elif isinstance(stmt, ast.ClassDef):
+            if stmt.name.startswith("Test"):
+                if stmt.name in seen_defs:
+                    return f"Duplicate test class definition `{stmt.name}` in {scope_label} of {rel}:{stmt.lineno}"
+                seen_defs.add(stmt.name)
+            cerr = _check_scope_duplicate_and_rebinding(stmt.body, rel, is_test_file, f"class {stmt.name}")
+            if cerr:
+                return cerr
+        elif is_test_file:
+            # Inspect direct bindings/deletions in this scope (without descending into nested defs/classes)
+            stack: list[ast.AST] = [stmt]
+            while stack:
+                cur = stack.pop()
+                if isinstance(cur, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                    continue
+                if isinstance(cur, ast.Name) and isinstance(cur.ctx, (ast.Store, ast.Del)):
+                    if cur.id == "__test__" or cur.id.startswith("test_") or cur.id.startswith("Test"):
+                        return (
+                            f"Forbidden test rebinding/deletion/suppression `{cur.id}` in "
+                            f"{scope_label} of {rel}:{getattr(cur, 'lineno', stmt.lineno)}"
+                        )
+                elif isinstance(cur, (ast.Import, ast.ImportFrom)):
+                    for alias in cur.names:
+                        bound = alias.asname or alias.name.split(".", 1)[0]
+                        if bound == "__test__" or bound.startswith("test_") or bound.startswith("Test"):
+                            return f"Forbidden test import binding `{bound}` in {scope_label} of {rel}:{cur.lineno}"
+                elif isinstance(cur, (ast.MatchAs, ast.MatchStar)):
+                    if cur.name and (cur.name == "__test__" or cur.name.startswith("test_") or cur.name.startswith("Test")):
+                        return f"Forbidden test pattern binding `{cur.name}` in {scope_label} of {rel}:{stmt.lineno}"
+                elif isinstance(cur, ast.MatchMapping):
+                    if cur.rest and (cur.rest == "__test__" or cur.rest.startswith("test_") or cur.rest.startswith("Test")):
+                        return f"Forbidden test mapping binding `{cur.rest}` in {scope_label} of {rel}:{stmt.lineno}"
+                stack.extend(ast.iter_child_nodes(cur))
+    return None
+
+
 def _check_audit_python_ast(py_path: Path, repo_root: Path) -> str | None:
     """
     Structural AST integrity gate on audit Python files: enforces valid syntax, bans
     `pytest_plugins` and all `pytest_*` hook definitions/bindings (including pattern-matching
-    captures and global/nonlocal bindings), and bans pytest introspection fixtures (`request`,
-    `pytestconfig`, `monkeypatch`) on test/fixture functions.
+    captures and global/nonlocal bindings), bans duplicate `test_*`/`Test*` definitions,
+    post-def `test_*` rebinding/`del`, and `__test__` suppression, and bans pytest introspection
+    fixtures (`request`, `pytestconfig`, `monkeypatch`) on test/fixture functions.
     """
     rel = py_path.relative_to(repo_root).as_posix()
+    is_test_file = py_path.name.startswith("test_")
     try:
         tree = ast.parse(py_path.read_text(encoding="utf-8"), filename=rel)
     except SyntaxError as exc:
         return f"Python syntax error in {rel}: {exc}"
 
+    scope_err = _check_scope_duplicate_and_rebinding(tree.body, rel, is_test_file, "module")
+    if scope_err:
+        return scope_err
+
     for node in ast.walk(tree):
         if isinstance(node, ast.Name):
-            if isinstance(node.ctx, ast.Store) and node.id.startswith("pytest_"):
-                return f"Forbidden pytest hook binding `{node.id}` in {rel}:{node.lineno}"
+            if isinstance(node.ctx, ast.Store) and (
+                node.id.startswith("pytest_") or (is_test_file and node.id == "__test__")
+            ):
+                return f"Forbidden pytest hook or __test__ binding `{node.id}` in {rel}:{node.lineno}"
+        elif isinstance(node, ast.Attribute):
+            if isinstance(node.ctx, (ast.Store, ast.Del)) and is_test_file and node.attr == "__test__":
+                return f"Forbidden `__test__` attribute modification in {rel}:{node.lineno}"
         elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.ExceptHandler)):
             nm = node.name or ""
             if nm.startswith("pytest_"):
@@ -1256,6 +1357,8 @@ def discover_python_suites(repo_root: Path) -> tuple[list[tuple[Path, list[Path]
             for fn in sorted(filenames):
                 if fn.endswith(".py"):
                     fp = dp / fn
+                    if fp.is_symlink():
+                        continue
                     if _is_shadowing_module_name(fp.stem):
                         errors.append(
                             f"Forbidden stdlib/framework-shadowing Python module under audits/: {fp.relative_to(repo_root).as_posix()}"
@@ -1296,7 +1399,14 @@ def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
     if args:
         if len(args) >= 5 and args[0] == "--suite-worker":
+            expected_root = Path(__file__).resolve().parent.parent.resolve()
             repo_root = Path(args[1]).resolve()
+            if repo_root != expected_root:
+                print(
+                    f"ERROR: --suite-worker repo_root {repo_root} does not match script repository root {expected_root}.",
+                    file=sys.stderr,
+                )
+                return 1
             suite_dir = Path(args[2])
             report_dest = args[3]
             test_files = [Path(p) for p in args[4:]]

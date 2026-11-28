@@ -10,14 +10,17 @@ Schur L^2 bound + Hardy's uncertainty principle + spectral-tail precompactness +
 critically-squeezed trial-state bound).
 
 Summary of verified scope:
-  By Appendix C.2 Eq. (C.13)-(C.14), taking Xi_* -> infinity at fixed L gives
+  By Appendix C.2 Eqs. (C.13)-(C.14) and the following sentence (p. 66), taking Xi_* -> infinity
+  at fixed L gives
       lim_{L -> inf} lim_{Xi_* -> inf} R(Xi_*, L) = ||(1 - P_M) |Omega>||^2,
   where R(Xi_*, L) = <Omega | U(Xi_*)/(L + U(Xi_*)) | Omega> = 1 - <Omega | L/(L + U(Xi_*)) | Omega>
   is the complementary resolvent expectation and M = closure(Dom(Q)).
 
-  This audit tests Footnote 18's heuristic method (classical Wigner integral Eqs. 5.9/C.15b,
-  cutoff-plus-tail bound Eqs. 5.16/C.16a-d, and all-orders hbar^n expansion Eq. C.15e) on three
-  canonical noncommuting 1-mode models ([q, p] = i, hbar = 1):
+  This audit tests Footnote 18's heuristic transfer (using the integrated classical focusing bound
+  Eq. C.16c in Eq. 5.16 to estimate the exact matrix element Eq. 5.7 for the noncommuting operators
+  of Eq. 4.26, plus the form-domain density claim closing App. C.2) alongside classical/perturbative
+  diagnostics (Eqs. 5.9/C.15b and C.15e, where p. 37 itself notes order-by-order derivatives do not
+  suffice at finite hbar) on three canonical noncommuting 1-mode models ([q, p] = i, hbar = 1):
     1. Hardy benchmark: U(Xi_*) = exp(min(2*a*q^2, Xi_*)) + exp(min(2*a*p^2, Xi_*))
        - a < 0.50 (subcrit): Dom(Q) dense, lmin saturates.
        - a = 0.50 (CRITICAL): Dom(Q) = {0}, lmin -> inf slowly, upper-bounded by
@@ -39,9 +42,10 @@ Summary of verified scope:
          lmin <= <psi_{rho_*}|U(Xi_*)|psi_{rho_*}> = Theta(sqrt(Xi_*)).
        - Strictly above threshold, Dom(Q) = {0} even when H_2 - H_1 > 0 strictly.
 
-  Layer 2 boundary: This refutes the classical-Wigner heuristic proof method of Eq. (5.16)/fn. 18
-  for noncommuting exponentiated quadratics; it does NOT yet settle whether the full multi-mode
-  nonlinear 4D gravitational clock Eq. (4.26) collapses (open task T01).
+  Layer 2 boundary: This provides a 1-mode counterexample to Footnote 18's classical-to-quantum
+  transfer heuristic and Appendix C.2's form-domain density claim for general noncommuting
+  exponentiated quadratics; it does NOT yet settle whether the full multi-mode nonlinear 4D
+  gravitational clock Eq. (4.26) collapses (open task T01).
 """
 
 from __future__ import annotations
@@ -660,13 +664,17 @@ def squeezed_svd_spectrum(
     N: int = 240,
 ) -> tuple[float, float, float]:
     """
-    Compute (lambda_min, R(Xi_*, L) = <0| U(Xi_*)/(L + U(Xi_*)) |0>, <0| U(Xi_*) |0>) for
-    H_1 = (w1/2)(e^{2r} q^2 + e^{-2r} p^2), H_2 = (w2/2)(e^{-2r} q^2 + e^{2r} p^2).
+    Compute (lambda_min, R(Xi_*, L) = <0| U_N(Xi_*)/(L + U_N(Xi_*)) |0>, <0| U_N(Xi_*) |0>) for the
+    N-dimensional Galerkin Fock truncation U_N(Xi_*) = exp(min(P_N H_1 P_N, Xi_*)) + exp(min(P_N H_2 P_N, Xi_*)),
+    where H_1 = (w1/2)(e^{2r} q^2 + e^{-2r} p^2), H_2 = (w2/2)(e^{-2r} q^2 + e^{2r} p^2).
     In the commuting case r == 0, H_1 and H_2 are simultaneously diagonal in the Fock basis and
     the exact log-space spectrum is evaluated directly without SVD conditioning loss. For r > 0,
-    uses thin SVD and certifies binary64 backward-error conditioning (plus the direct vacuum
-    variational upper bound lmin <= <0|U(Xi_*)|0>), raising ValueError whenever ill-conditioning
-    would corrupt lmin or R(Xi_*, L).
+    uses thin SVD and certifies binary64 backward-error conditioning of the N-dimensional Galerkin
+    matrix (plus the truncated-model variational upper bound lmin <= <0|U_N(Xi_*)|0>), raising
+    ValueError whenever SVD ill-conditioning would corrupt lmin or R(Xi_*, L). Note: this check
+    certifies SVD conditioning of the chosen N-dim Galerkin truncation, not continuum Galerkin
+    convergence in N (for truncation-free continuum vacuum expectations, use
+    `squeezed_gaussian_cutoff_expectation`, or compare across increasing N).
     """
     _require_finite(w1, w2, r, xi_star, L)
     N = _require_int(N, "N")
@@ -699,7 +707,7 @@ def squeezed_svd_spectrum(
     with np.errstate(over="ignore"):
         exp1 = np.minimum(w1 * e1, xi_star)
         exp2 = np.minimum(w2 * e2, xi_star)
-    # Direct exact vacuum expectation <0|U(Xi_*)|0> independent of SVD conditioning
+    # Direct N-dim Galerkin vacuum expectation <0|U_N(Xi_*)|0> independent of SVD conditioning
     vac_exp = (
         _log_space_weighted_exp_sum((v1.T @ omega) ** 2, exp1)
         + _log_space_weighted_exp_sum((v2.T @ omega) ** 2, exp2)

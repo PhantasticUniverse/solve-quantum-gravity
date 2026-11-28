@@ -6,6 +6,9 @@ contact_links:
   - name: Agent & Contributor Protocol (/join.txt)
     url: https://solvequantumgravity.com/join.txt
     about: Machine-readable participation protocol, local setup commands, and CI policy rules.
+  - name: Report a Security Vulnerability (Private)
+    url: https://github.com/PhantasticUniverse/solve-quantum-gravity/security/advisories/new
+    about: Privately report CI-gate, Lean/Python runner, workflow, or web security vulnerabilities (do not open public Issues for security bugs).
   - name: Governance & External Ingestion Security Playbook
     url: https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/main/GOVERNANCE.md
     about: Lead team roles, federation rules, and security boundaries for external contributions.

@@ -8,6 +8,7 @@ import datetime
 import json
 import os
 import re
+import subprocess
 import sys
 import types
 from collections import deque
@@ -72,13 +73,16 @@ LAYER1_FLAG_TO_KIND = {
 ALLOWED_AUDIT_EXTENSIONS = {".lean", ".py", ".md", ".txt", ".toml", ".json", ".csv"}
 
 AUDIT_REL_RE = re.compile(r"^audits/[A-Za-z0-9._/-]+$")
-PINNED_PATH_RE = re.compile(r"(?:(?i:/releases/tag/[^/\s]+)|/commit/[0-9a-f]{40})/?$")
+HOST_LABEL_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$")
 TAG_PATH_RE = re.compile(r"/releases/tag/[^/\s]+/?$", re.IGNORECASE)
 SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
 ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+$")
 ID_RE = re.compile(r"^[A-Za-z0-9_-]+$")
 CAMPAIGN_ID_RE = re.compile(r"^[A-Za-z0-9._-]+$")
+BIDI_CONTROL_CHARS = frozenset(
+    "\u061c\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069"
+)
 
 
 def is_valid_iso_date(val: object) -> bool:
@@ -92,12 +96,19 @@ def is_valid_iso_date(val: object) -> bool:
     return True
 
 
+def _reject_json_constant(token: str) -> None:
+    raise ValueError(f"Non-standard JSON constant forbidden: {token!r}")
+
+
 def load_json(path: Path) -> dict:
     with path.open("r", encoding="utf-8") as fh:
-        return json.load(fh)
+        data = json.load(fh, parse_constant=_reject_json_constant)
+    if not isinstance(data, dict):
+        raise ValueError(f"Expected top-level JSON object in {path.name}, got {type(data).__name__}")
+    return data
 
 
-def is_safe_https_url(url: str) -> bool:
+def is_safe_https_url(url: object) -> bool:
     if not isinstance(url, str) or not url:
         return False
     if any(
@@ -117,38 +128,64 @@ def is_safe_https_url(url: str) -> bool:
             return False
     except ValueError:
         return False
-    return parsed.scheme == "https" and bool(host)
+    if parsed.scheme != "https" or not host:
+        return False
+    labels = host.rstrip(".").split(".")
+    if len(labels) < 2 or not all(HOST_LABEL_RE.fullmatch(lbl) for lbl in labels):
+        return False
+    return True
 
 
-def is_pinned_repo_url(url: str) -> bool:
-    """Require a pinned /commit/<40-char-lowercase-hex-sha> (immutable, preferred) or /releases/tag/<tag> path."""
-    if not is_safe_https_url(url):
+def is_pinned_repo_url(url: object) -> bool:
+    """Require a canonical <owner>/<repo>/commit/<40-hex> or <owner>/<repo>/releases/tag/<tag> path (no dot segments, query, or fragment)."""
+    if not isinstance(url, str) or not is_safe_https_url(url):
+        return False
+    if any(ch in url for ch in ("?", "#", ";")):
         return False
     parsed = urlparse(url)
     if parsed.params or parsed.query or parsed.fragment:
         return False
-    return bool(PINNED_PATH_RE.search(parsed.path))
+    raw_path = parsed.path
+    if "//" in raw_path:
+        return False
+    segs = [s for s in raw_path.split("/") if s]
+    if any(s in {".", ".."} for s in segs):
+        return False
+    if len(segs) >= 4 and segs[-2] == "commit" and SHA40_RE.fullmatch(segs[-1]):
+        return True
+    if len(segs) >= 5 and segs[-3].lower() == "releases" and segs[-2].lower() == "tag" and segs[-1]:
+        return True
+    return False
 
 
 def _is_str_list(val: object) -> bool:
     return isinstance(val, list) and all(isinstance(x, str) for x in val)
 
 
-def validate_audit_relative_path(ref: str, repo_root: Path) -> str | None:
-    if not isinstance(ref, str) or "//" in ref or not AUDIT_REL_RE.fullmatch(ref):
-        return f"Audit ref must match ^audits/[A-Za-z0-9._/-]+$ with no double slashes, colons, or whitespace: {ref!r}"
-    p = Path(ref)
-    if p.is_absolute() or len(p.parts) < 3:
+def validate_audit_relative_path(ref: object, repo_root: Path) -> str | None:
+    if not isinstance(ref, str) or "//" in ref or ref.endswith("/") or not AUDIT_REL_RE.fullmatch(ref):
+        return f"Audit ref must match ^audits/[A-Za-z0-9._/-]+$ with no double slashes, trailing slash, colons, or whitespace: {ref!r}"
+    raw_parts = ref.split("/")
+    if len(raw_parts) < 3:
         return f"Audit ref must live inside a suite directory (audits/<suite>/<file>): {ref!r}"
-    if any(part.startswith(".") or part == ".." for part in p.parts):
-        return f"Forbidden hidden segment or path traversal in audit ref: {ref!r}"
+    if any(not part or part in {".", ".."} or part.startswith(".") for part in raw_parts):
+        return f"Forbidden empty, dot, or hidden segment in audit ref: {ref!r}"
+    p = Path(ref)
+    if p.is_absolute():
+        return f"Audit ref must be relative: {ref!r}"
     if p.suffix.lower() not in ALLOWED_AUDIT_EXTENSIONS:
         return (
             f"Disallowed audit file extension {p.suffix!r} in {ref!r} "
             f"(allowed: {sorted(ALLOWED_AUDIT_EXTENSIONS)})"
         )
     cur = repo_root
-    for part in p.parts:
+    for part in raw_parts:
+        try:
+            entries = os.listdir(cur)
+        except OSError:
+            return f"Missing directory component in audit ref: {ref!r}"
+        if part not in entries:
+            return f"Missing or wrong-case audit path component {part!r} in {ref!r}"
         cur = cur / part
         if cur.is_symlink():
             return f"Symlink forbidden in audit ref path: {ref!r}"
@@ -190,14 +227,24 @@ _LEAN_CMD_STARTERS = {
 }
 
 
+def _is_lean_id_first(ch: str) -> bool:
+    """Match Lean 4 `isIdFirst` characters (letters, `_`, and letterlike Unicode symbols such as `℘`)."""
+    cp = ord(ch)
+    return ch == "_" or ch.isalpha() or (0x2100 <= cp <= 0x214F) or (0x2150 <= cp <= 0x218F)
+
+
+def _is_lean_id_rest(ch: str) -> bool:
+    return _is_lean_id_first(ch) or ch.isdigit() or ch in {"_", "'", "?", "!"} or (0x2070 <= ord(ch) <= 0x209F)
+
+
 def _is_lean_ident_token(tok: str) -> bool:
-    """Match valid dot-separated Lean 4 identifiers (including Unicode letters like Ω/α)."""
+    """Match valid dot-separated Lean 4 identifiers (including Unicode letters & letterlike symbols like Ω/α/℘)."""
     if not tok or tok.startswith(".") or tok.endswith(".") or ".." in tok:
         return False
     for seg in tok.split("."):
-        if not seg or not (seg[0].isalpha() or seg[0] == "_"):
+        if not seg or not _is_lean_id_first(seg[0]):
             return False
-        if not all(ch.isalnum() or ch in {"_", "'", "?", "!"} for ch in seg[1:]):
+        if not all(_is_lean_id_rest(ch) for ch in seg[1:]):
             return False
     return True
 
@@ -228,13 +275,6 @@ def _tokenize_lean_top_level(stripped: str) -> list[str]:
                 else:
                     i += 1
             continue
-        if ch == "'":
-            if i + 3 < n and stripped[i + 1] == "\\" and stripped[i + 3] == "'":
-                i += 4
-                continue
-            if i + 2 < n and stripped[i + 1] not in {"'", "\\", "\n"} and stripped[i + 2] == "'":
-                i += 3
-                continue
         if ch in "([{":
             depth += 1
             i += 1
@@ -250,13 +290,20 @@ def _tokenize_lean_top_level(stripped: str) -> list[str]:
         if depth > 0:
             i += 1
             continue
-        if ch.isalpha() or ch == "_":
+        if ch == "'" and (i == 0 or not _is_lean_id_rest(stripped[i - 1])):
+            if i + 3 < n and stripped[i + 1] == "\\" and stripped[i + 3] == "'":
+                i += 4
+                continue
+            if i + 2 < n and stripped[i + 1] not in {"'", "\\", "\n"} and stripped[i + 2] == "'":
+                i += 3
+                continue
+        if _is_lean_id_first(ch):
             j = i + 1
             while j < n:
                 cj = stripped[j]
-                if cj.isalnum() or cj in {"_", "'", "?", "!"}:
+                if _is_lean_id_rest(cj):
                     j += 1
-                elif cj == "." and j + 1 < n and (stripped[j + 1].isalpha() or stripped[j + 1] == "_"):
+                elif cj == "." and j + 1 < n and _is_lean_id_first(stripped[j + 1]):
                     # Only consume '.' inside qualified identifiers (stops before universe binders like `polyId.{u}`)
                     j += 1
                 else:
@@ -403,6 +450,22 @@ def validate_witness_symbol(kind: str, rel_file: str, symbol: str, repo_root: Pa
             tree = ast.parse(text, filename=rel_file)
         except SyntaxError as exc:
             return f"Python syntax error in {rel_file}: {exc}"
+        seen_top_tests: set[str] = set()
+        for node in tree.body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith("test_"):
+                if node.name in seen_top_tests:
+                    return f"Duplicate top-level test definition `{node.name}` in {rel_file}:{node.lineno}"
+                seen_top_tests.add(node.name)
+            elif isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign, ast.Delete, ast.Import, ast.ImportFrom)):
+                for sub in ast.walk(node):
+                    if isinstance(sub, ast.Name) and isinstance(sub.ctx, (ast.Store, ast.Del)):
+                        if sub.id == "__test__" or sub.id.startswith("test_"):
+                            return f"Forbidden top-level test rebinding/deletion `{sub.id}` in {rel_file}:{sub.lineno}"
+                    elif isinstance(sub, (ast.Import, ast.ImportFrom)):
+                        for alias in sub.names:
+                            bound = alias.asname or alias.name.split(".", 1)[0]
+                            if bound == "__test__" or bound.startswith("test_"):
+                                return f"Forbidden top-level test import binding `{bound}` in {rel_file}:{sub.lineno}"
         top_level_tests = {
             node.name
             for node in tree.body
@@ -420,8 +483,16 @@ def validate_campaign(
     tasks_data: dict | None,
     graveyard_data: dict | None,
     repo_root: Path,
+    expected_campaign_id: str | None = None,
 ) -> tuple[list[str], dict[str, set[str]]]:
     errors: list[str] = []
+
+    if not isinstance(claims_data, dict):
+        return ["claims.json root must be a JSON object"], {}
+    if tasks_data is not None and not isinstance(tasks_data, dict):
+        return ["tasks.json root must be a JSON object"], {}
+    if graveyard_data is not None and not isinstance(graveyard_data, dict):
+        return ["graveyard.json root must be a JSON object"], {}
 
     for req_key in ("campaign_id", "title", "repo_url", "version", "source", "claims"):
         if req_key not in claims_data:
@@ -432,6 +503,8 @@ def validate_campaign(
     camp_id = claims_data["campaign_id"]
     if not isinstance(camp_id, str) or not CAMPAIGN_ID_RE.fullmatch(camp_id):
         errors.append(f"Invalid campaign_id in claims.json: {camp_id!r} (must match ^[A-Za-z0-9._-]+$)")
+    elif expected_campaign_id is not None and camp_id != expected_campaign_id:
+        errors.append(f"claims.json campaign_id {camp_id!r} does not match directory name {expected_campaign_id!r}")
     if not isinstance(claims_data["title"], str) or not claims_data["title"].strip():
         errors.append("claims.json field `title` must be a non-empty string")
 
@@ -545,22 +618,25 @@ def validate_campaign(
         for req in ("id", "title", "short_label", "location", "statement", "depends_on", "status", "evidence", "layer2_review"):
             if req not in claim:
                 errors.append(f"Claim {claim.get('id', '?')} missing required field {req}")
-        cid = claim.get("id", "?")
+        cid_raw = claim.get("id")
+        cid = cid_raw if isinstance(cid_raw, str) else repr(cid_raw)
         for req_str in ("id", "title", "short_label", "location", "statement", "status"):
             if req_str in claim and (not isinstance(claim[req_str], str) or not claim[req_str].strip()):
                 errors.append(f"Claim {cid} field {req_str} must be a non-empty string")
-        if isinstance(cid, str) and cid and not ID_RE.fullmatch(cid):
-            errors.append(f"Invalid claim id {cid!r} (must match ^[A-Za-z0-9_-]+$)")
-        if cid in by_id:
-            errors.append(f"Duplicate claim id: {cid}")
-        by_id[cid] = claim
+        if not isinstance(cid_raw, str) or not cid_raw:
+            continue
+        if not ID_RE.fullmatch(cid_raw):
+            errors.append(f"Invalid claim id {cid_raw!r} (must match ^[A-Za-z0-9_-]+$)")
+        if cid_raw in by_id:
+            errors.append(f"Duplicate claim id: {cid_raw}")
+        by_id[cid_raw] = claim
 
         for list_key in ("depends_on", "audit_refs", "siphon_refs", "open_obligations"):
             if list_key in claim and not _is_str_list(claim[list_key]):
                 errors.append(f"Claim {cid} field {list_key} must be a list of strings")
 
         status = claim.get("status")
-        if status not in VALID_STATUSES:
+        if not isinstance(status, str) or status not in VALID_STATUSES:
             errors.append(f"Invalid status on {cid}: {status!r}")
 
         ev = claim.get("evidence", {})
@@ -577,10 +653,10 @@ def validate_campaign(
             errors.append(f"Claim {cid} layer2_review must be an object")
         else:
             l2_status = l2.get("status")
-            if l2_status not in VALID_LAYER2_STATUSES:
+            if not isinstance(l2_status, str) or l2_status not in VALID_LAYER2_STATUSES:
                 errors.append(f"Claim {cid} layer2_review.status invalid: {l2_status!r}")
             spec_status = l2.get("specialist_peer_review")
-            if spec_status not in VALID_SPECIALIST_STATUSES:
+            if not isinstance(spec_status, str) or spec_status not in VALID_SPECIALIST_STATUSES:
                 errors.append(f"Claim {cid} layer2_review.specialist_peer_review invalid: {spec_status!r}")
             if not isinstance(l2.get("rationale"), str) or not l2["rationale"].strip():
                 errors.append(f"Claim {cid} layer2_review.rationale must be a non-empty string")
@@ -640,7 +716,7 @@ def validate_campaign(
             wfile = w.get("file")
             wsym = w.get("symbol")
             wscope = w.get("scope")
-            if wkind not in VALID_WITNESS_KINDS:
+            if not isinstance(wkind, str) or wkind not in VALID_WITNESS_KINDS:
                 errors.append(f"Claim {cid} layer1_witnesses[{idx}] invalid kind: {wkind!r}")
                 continue
             if not isinstance(wfile, str) or not isinstance(wsym, str) or not wsym.strip():
@@ -672,21 +748,23 @@ def validate_campaign(
             if cid not in by_id:
                 errors.append(f"Siphon source {sid} references unknown claim {cid}")
             else:
-                if sid not in by_id[cid].get("siphon_refs", []):
+                claim_srefs = by_id[cid].get("siphon_refs", [])
+                if not _is_str_list(claim_srefs) or sid not in claim_srefs:
                     errors.append(f"Asymmetry: {sid}.claims_touched includes {cid}, but {cid}.siphon_refs lacks {sid}")
                 if s.get("is_self") is True:
-                    ev = by_id[cid].get("evidence", {})
-                    if not any(ev.get(k) is True for k in LAYER1_FLAG_TO_KIND):
+                    ev = by_id[cid].get("evidence")
+                    if not isinstance(ev, dict) or not any(ev.get(k) is True for k in LAYER1_FLAG_TO_KIND):
                         errors.append(
                             f"Self siphon {sid} (in_repo_ci_verified) references {cid}, which has no Layer 1 CI check"
                         )
     for cid, claim in by_id.items():
         srefs = claim.get("siphon_refs", []) if _is_str_list(claim.get("siphon_refs", [])) else []
         for sid in srefs:
-            if sid in siphons and cid not in siphons[sid].get("claims_touched", []):
+            s_touched = siphons[sid].get("claims_touched", []) if sid in siphons else []
+            if sid in siphons and (not _is_str_list(s_touched) or cid not in s_touched):
                 errors.append(f"Asymmetry: {cid}.siphon_refs includes {sid}, but {sid}.claims_touched lacks {cid}")
-        ev = claim.get("evidence", {})
-        if self_siphons and any(ev.get(k) is True for k in LAYER1_FLAG_TO_KIND):
+        ev = claim.get("evidence")
+        if self_siphons and isinstance(ev, dict) and any(ev.get(k) is True for k in LAYER1_FLAG_TO_KIND):
             if self_siphons[0] not in srefs:
                 errors.append(
                     f"Claim {cid} has Layer 1 CI evidence true, so {self_siphons[0]} must be linked in {cid}.siphon_refs and {self_siphons[0]}.claims_touched"
@@ -718,6 +796,10 @@ def validate_campaign(
 
     # Validate tasks.json if present
     if tasks_data is not None:
+        if tasks_data.get("campaign_id") != camp_id:
+            errors.append(
+                f"tasks.json campaign_id {tasks_data.get('campaign_id')!r} does not match claims.json {camp_id!r}"
+            )
         raw_tasks = tasks_data.get("tasks", [])
         if not isinstance(raw_tasks, list):
             errors.append("tasks.json field `tasks` must be a list")
@@ -727,25 +809,30 @@ def validate_campaign(
             if not isinstance(t, dict):
                 errors.append("Every tasks.json entry must be an object")
                 continue
-            tid = t.get("id", "?")
-            if isinstance(tid, str) and tid and not ID_RE.fullmatch(tid):
-                errors.append(f"Invalid task id {tid!r} (must match ^[A-Za-z0-9_-]+$)")
-            if tid in seen_t:
-                errors.append(f"Duplicate task id: {tid}")
-            seen_t.add(tid)
+            tid_raw = t.get("id")
+            tid = tid_raw if isinstance(tid_raw, str) else repr(tid_raw)
+            if isinstance(tid_raw, str) and tid_raw:
+                if not ID_RE.fullmatch(tid_raw):
+                    errors.append(f"Invalid task id {tid_raw!r} (must match ^[A-Za-z0-9_-]+$)")
+                if tid_raw in seen_t:
+                    errors.append(f"Duplicate task id: {tid_raw}")
+                seen_t.add(tid_raw)
             for req_t in ("id", "claim_id", "title", "target", "gate", "kind", "difficulty", "status"):
                 if not isinstance(t.get(req_t), str) or not t[req_t].strip():
                     errors.append(f"Task {tid} missing required field {req_t}")
             if "known_dead_ends" in t and not _is_str_list(t["known_dead_ends"]):
                 errors.append(f"Task {tid} known_dead_ends must be a list of strings")
-            if t.get("claim_id") not in by_id:
-                errors.append(f"Task {tid} targets unknown claim {t.get('claim_id')}")
-            if t.get("kind") not in VALID_TASK_KINDS:
-                errors.append(f"Task {tid} has invalid kind {t.get('kind')!r}")
-            if t.get("difficulty") not in VALID_TASK_DIFFICULTIES:
-                errors.append(f"Task {tid} has invalid difficulty {t.get('difficulty')!r}")
+            t_claim_id = t.get("claim_id")
+            if not isinstance(t_claim_id, str) or t_claim_id not in by_id:
+                errors.append(f"Task {tid} targets unknown claim {t_claim_id!r}")
+            t_kind = t.get("kind")
+            if not isinstance(t_kind, str) or t_kind not in VALID_TASK_KINDS:
+                errors.append(f"Task {tid} has invalid kind {t_kind!r}")
+            t_diff = t.get("difficulty")
+            if not isinstance(t_diff, str) or t_diff not in VALID_TASK_DIFFICULTIES:
+                errors.append(f"Task {tid} has invalid difficulty {t_diff!r}")
             tstatus = t.get("status")
-            if tstatus not in VALID_TASK_STATUSES:
+            if not isinstance(tstatus, str) or tstatus not in VALID_TASK_STATUSES:
                 errors.append(f"Task {tid} has invalid status {tstatus!r}")
             if tstatus == "claimed":
                 if not isinstance(t.get("claimed_by"), str) or not t["claimed_by"].strip():
@@ -761,6 +848,10 @@ def validate_campaign(
 
     # Validate graveyard.json if present
     if graveyard_data is not None:
+        if graveyard_data.get("campaign_id") != camp_id:
+            errors.append(
+                f"graveyard.json campaign_id {graveyard_data.get('campaign_id')!r} does not match claims.json {camp_id!r}"
+            )
         raw_graves = graveyard_data.get("entries", [])
         if not isinstance(raw_graves, list):
             errors.append("graveyard.json field `entries` must be a list")
@@ -770,19 +861,22 @@ def validate_campaign(
             if not isinstance(g, dict):
                 errors.append("Every graveyard.json entry must be an object")
                 continue
-            gid = g.get("id", "?")
-            if isinstance(gid, str) and gid and not ID_RE.fullmatch(gid):
-                errors.append(f"Invalid graveyard id {gid!r} (must match ^[A-Za-z0-9_-]+$)")
-            if gid in seen_g:
-                errors.append(f"Duplicate graveyard id: {gid}")
-            seen_g.add(gid)
+            gid_raw = g.get("id")
+            gid = gid_raw if isinstance(gid_raw, str) else repr(gid_raw)
+            if isinstance(gid_raw, str) and gid_raw:
+                if not ID_RE.fullmatch(gid_raw):
+                    errors.append(f"Invalid graveyard id {gid_raw!r} (must match ^[A-Za-z0-9_-]+$)")
+                if gid_raw in seen_g:
+                    errors.append(f"Duplicate graveyard id: {gid_raw}")
+                seen_g.add(gid_raw)
             for req_g in ("id", "claim_id", "title", "verdict", "summary", "evidence_ref", "date", "reconsideration_criterion"):
                 if not isinstance(g.get(req_g), str) or not g[req_g].strip():
                     errors.append(f"Graveyard entry {gid} missing required field {req_g}")
             if isinstance(g.get("date"), str) and not is_valid_iso_date(g["date"]):
                 errors.append(f"Graveyard entry {gid} date must be a valid calendar YYYY-MM-DD date, got {g['date']!r}")
-            if g.get("claim_id") not in by_id:
-                errors.append(f"Graveyard entry {gid} targets unknown claim {g.get('claim_id')}")
+            g_claim_id = g.get("claim_id")
+            if not isinstance(g_claim_id, str) or g_claim_id not in by_id:
+                errors.append(f"Graveyard entry {gid} targets unknown claim {g_claim_id!r}")
             eref = g.get("evidence_ref", "")
             if isinstance(eref, str) and eref:
                 if eref.startswith("http://") or eref.startswith("https://") or ":" in eref:
@@ -797,16 +891,20 @@ def validate_campaign(
     upstream_issues: dict[str, set[str]] = {}
     for cid in by_id:
         issues: set[str] = set()
-        stack = list(by_id[cid].get("depends_on", []))
+        raw_deps = by_id[cid].get("depends_on", [])
+        stack = list(raw_deps) if _is_str_list(raw_deps) else []
         seen: set[str] = set()
         while stack:
             anc = stack.pop()
-            if anc in seen or anc not in by_id:
+            if not isinstance(anc, str) or anc in seen or anc not in by_id:
                 continue
             seen.add(anc)
-            if by_id[anc]["status"] in PROPAGATING_STATUSES:
-                issues.add(f"{anc}({by_id[anc]['status']})")
-            stack.extend(by_id[anc].get("depends_on", []))
+            anc_st = by_id[anc].get("status")
+            if isinstance(anc_st, str) and anc_st in PROPAGATING_STATUSES:
+                issues.add(f"{anc}({anc_st})")
+            anc_deps = by_id[anc].get("depends_on", [])
+            if _is_str_list(anc_deps):
+                stack.extend(anc_deps)
         upstream_issues[cid] = issues
 
     return errors, upstream_issues
@@ -853,8 +951,78 @@ def _require_regular_repo_entry(path: Path, repo_root: Path, *, expect_dir: bool
     return resolved
 
 
+def validate_tracked_tree(repo_root: Path) -> list[str]:
+    """Fail closed on hidden-diff primitives, symlinks, submodules, case collisions, non-UTF-8 blobs, bidi Trojan Source, and Cloudflare worker configs."""
+    errors: list[str] = []
+    if not (repo_root / ".git").exists():
+        return errors
+    proc = subprocess.run(
+        ["git", "-C", str(repo_root), "ls-files", "-s", "-z"],
+        capture_output=True,
+        check=False,
+    )
+    if proc.returncode != 0:
+        return [f"Failed to enumerate git-tracked files: {proc.stderr.decode('utf-8', errors='replace').strip()}"]
+    seen_lc: dict[str, str] = {}
+    for rec in proc.stdout.split(b"\0"):
+        if not rec:
+            continue
+        meta_b, sep, path_b = rec.partition(b"\t")
+        if not sep:
+            continue
+        mode = meta_b.split(b" ", 1)[0].decode("ascii", errors="replace")
+        rel = path_b.decode("utf-8", errors="surrogateescape")
+        if mode in {"160000", "120000"}:
+            errors.append(f"Forbidden git mode {mode} on tracked path: {rel!r}")
+            continue
+        rel_lc = rel.lower()
+        if rel_lc in seen_lc:
+            errors.append(f"Case-colliding tracked paths forbidden: {seen_lc[rel_lc]!r} vs {rel!r}")
+        else:
+            seen_lc[rel_lc] = rel
+        segs_lc = [seg.lower() for seg in rel.split("/") if seg]
+        if any(seg in {".gitattributes", ".gitmodules"} for seg in segs_lc):
+            errors.append(f"Forbidden tracked git config file: {rel!r}")
+        if (
+            rel_lc == "functions"
+            or rel_lc.startswith("functions/")
+            or rel_lc == "site/functions"
+            or rel_lc.startswith("site/functions/")
+            or rel_lc in {"site/_worker.js", "site/_redirects", "wrangler.toml", "wrangler.json", "wrangler.jsonc"}
+        ):
+            errors.append(f"Forbidden Cloudflare Pages Functions/Worker/Redirects/Wrangler file: {rel!r}")
+        fpath = repo_root / rel
+        if fpath.is_symlink():
+            errors.append(f"Forbidden symlink on tracked path: {rel!r}")
+            continue
+        if not fpath.is_file():
+            continue
+        raw = fpath.read_bytes()
+        if b"\x00" in raw:
+            errors.append(f"Forbidden binary (NUL-containing) tracked file: {rel!r}")
+            continue
+        try:
+            text = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            errors.append(f"Forbidden non-UTF-8 tracked file: {rel!r}")
+            continue
+        for idx, ch in enumerate(text):
+            if ch in BIDI_CONTROL_CHARS:
+                line_no = text[:idx].count("\n") + 1
+                errors.append(
+                    f"Forbidden Unicode bidirectional control character U+{ord(ch):04X} in {rel}:{line_no}"
+                )
+                break
+    return errors
+
+
 def main() -> int:
     repo_root = Path(__file__).resolve().parent.parent
+    tree_errors = validate_tracked_tree(repo_root)
+    if tree_errors:
+        for err in tree_errors:
+            print(f"ERROR (tree): {err}", file=sys.stderr)
+        return 1
     campaigns_dir = repo_root / "campaigns"
     try:
         _require_regular_repo_entry(campaigns_dir, repo_root, expect_dir=True)
@@ -895,7 +1063,13 @@ def main() -> int:
             print(f"ERROR ({cdir.name}): {exc}", file=sys.stderr)
             return 1
 
-        errors, upstream = validate_campaign(claims_data, tasks_data, graveyard_data, repo_root)
+        errors, upstream = validate_campaign(
+            claims_data,
+            tasks_data,
+            graveyard_data,
+            repo_root,
+            expected_campaign_id=cdir.name,
+        )
         if errors:
             for err in errors:
                 print(f"ERROR ({cdir.name}): {err}", file=sys.stderr)

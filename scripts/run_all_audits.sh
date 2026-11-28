@@ -1,27 +1,70 @@
 #!/usr/bin/env bash
 set -euo pipefail
+IFS=$' \t\n'
+unset GLOBIGNORE CDPATH || true
 
-unset CDPATH || true
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-ROOT_REAL="$(cd "$ROOT_DIR" && pwd -P)"
+ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT_REAL="$(cd -P -- "$ROOT_DIR" && pwd -P)"
+if [[ -L "$ROOT_REAL/.git" ]]; then
+  echo "ERROR: Symlinked .git is forbidden." >&2
+  exit 1
+fi
+
+unset BASH_ENV ENV __PYVENV_LAUNCHER__ ELAN LEAN LAKE || true
+for _env_prefix in PYTHON PYTEST LAKE_ LEAN_ ELAN_ GIT_ LD_ DYLD_; do
+  while IFS= read -r _env_var; do
+    [[ -n "$_env_var" ]] && unset "$_env_var" || true
+  done < <(compgen -v "$_env_prefix" || true)
+done
+unset _env_prefix _env_var || true
+
 export PYTHONDONTWRITEBYTECODE=1
 export PYTHONNOUSERSITE=1
-unset PYTHONPATH PYTHONSTARTUP PYTHONUSERBASE PYTHONHOME PYTHONPLATLIBDIR PYTHONINSPECT PYTHONSAFEPATH PYTHONPYCACHEPREFIX PYTHONOPTIMIZE PYTHONBREAKPOINT PYTHON_FROZEN_MODULES PYTHONPROFILEIMPORTTIME PYTHONEXECUTABLE __PYVENV_LAUNCHER__ PYTHONWARNINGS PYTHONINTMAXSTRDIGITS PYTHONCASEOK PYTHONHASHSEED BASH_ENV ENV PYTEST_ADDOPTS PYTEST_PLUGINS ELAN LEAN LAKE || true
-for _env_var in $(compgen -v LAKE_ || true) $(compgen -v LEAN_ || true) $(compgen -v ELAN_ || true) $(compgen -v GIT_ || true); do
-  unset "$_env_var" || true
-done
-unset _env_var || true
-
-# Ensure elan/lake is on PATH if installed in standard location
-if [[ -d "${HOME:-}/.elan/bin" ]]; then
-  export PATH="${HOME}/.elan/bin:${PATH}"
-fi
+export PYTHONSAFEPATH=1
 
 _ascii_lower() {
   printf '%s' "$1" | LC_ALL=C tr 'A-Z' 'a-z'
 }
 
 ROOT_LC="$(_ascii_lower "$ROOT_REAL")"
+
+# Sanitize PATH: strip empty segments (:: / leading / trailing :), relative paths, and any path inside the repository
+_clean_path=""
+_raw_path="${PATH:-}"
+while :; do
+  if [[ "$_raw_path" == *:* ]]; then
+    _pseg="${_raw_path%%:*}"
+    _raw_path="${_raw_path#*:}"
+    _more=1
+  else
+    _pseg="$_raw_path"
+    _raw_path=""
+    _more=0
+  fi
+  if [[ "$_pseg" == /* ]]; then
+    _pseg_phys="$_pseg"
+    if [[ -d "$_pseg" ]]; then
+      _pseg_phys="$(cd -P -- "$_pseg" 2>/dev/null && pwd -P || printf '%s' "$_pseg")"
+    fi
+    _pseg_lc="$(_ascii_lower "$_pseg_phys")"
+    if [[ "$_pseg_lc" != "$ROOT_LC" && "$_pseg_lc" != "$ROOT_LC/"* ]]; then
+      _clean_path="${_clean_path:+${_clean_path}:}${_pseg}"
+    fi
+  fi
+  [[ "$_more" -eq 0 ]] && break
+done
+export PATH="$_clean_path"
+unset _clean_path _raw_path _pseg _pseg_phys _pseg_lc _more || true
+
+# Ensure elan/lake is on PATH if installed in standard external location
+if [[ -d "${HOME:-}/.elan/bin" ]]; then
+  _elan_phys="$(cd -P -- "${HOME}/.elan/bin" 2>/dev/null && pwd -P || printf '%s' "${HOME}/.elan/bin")"
+  _elan_lc="$(_ascii_lower "$_elan_phys")"
+  if [[ "$_elan_lc" != "$ROOT_LC" && "$_elan_lc" != "$ROOT_LC/"* ]]; then
+    export PATH="${HOME}/.elan/bin:${PATH}"
+  fi
+  unset _elan_phys _elan_lc || true
+fi
 
 _has_tracked_prefix_icase() {
   local prefix_lc="$1"
@@ -38,19 +81,31 @@ _has_tracked_prefix_icase() {
 }
 
 # Fail closed if any virtual environment, bytecode cache, compiled extension, pyvenv.cfg,
-# .pth, or sitecustomize/usercustomize file is git-tracked at ANY depth or casing
-# (NUL-delimited ls-files -z eliminates Git C-quoting).
+# .pth, sitecustomize/usercustomize, .gitattributes/.gitmodules, gitlink/symlink, or Cloudflare
+# server-side function/worker/redirect file is git-tracked at ANY depth or casing.
 if [[ -e "$ROOT_REAL/.git" ]]; then
-  git -C "$ROOT_REAL" ls-files -z >/dev/null
+  git -C "$ROOT_REAL" ls-files -s -z >/dev/null
   tracked_bad=()
-  while IFS= read -r -d '' p; do
+  while IFS= read -r -d '' rec; do
+    mode="${rec%% *}"
+    p="${rec#*$'\t'}"
+    if [[ "$mode" == "160000" || "$mode" == "120000" ]]; then
+      tracked_bad+=("$p (mode $mode)")
+      continue
+    fi
     p_lc="$(_ascii_lower "$p")"
+    case "$p_lc" in
+      functions|functions/*|site/functions|site/functions/*|site/_worker.js|site/_redirects|wrangler.toml|wrangler.json|wrangler.jsonc)
+        tracked_bad+=("$p (disallowed Cloudflare server-side/routing file)")
+        continue
+        ;;
+    esac
     rem="$p_lc"
     bad=0
     while :; do
       seg="${rem%%/*}"
       case "$seg" in
-        .venv|__pycache__|pyvenv.cfg|sitecustomize|sitecustomize.py|usercustomize|usercustomize.py) bad=1 ;;
+        .venv|__pycache__|pyvenv.cfg|sitecustomize|sitecustomize.py|usercustomize|usercustomize.py|.gitattributes|.gitmodules) bad=1 ;;
       esac
       if [[ "$rem" != */* ]]; then
         case "$seg" in
@@ -63,12 +118,20 @@ if [[ -e "$ROOT_REAL/.git" ]]; then
     if [[ "$bad" -eq 1 ]]; then
       tracked_bad+=("$p")
     fi
-  done < <(git -C "$ROOT_REAL" ls-files -z)
+  done < <(git -C "$ROOT_REAL" ls-files -s -z)
   if [[ "${#tracked_bad[@]}" -gt 0 ]]; then
-    echo "ERROR: Git-tracked virtual environment, bytecode/extension, pyvenv.cfg, .pth, or sitecustomize/usercustomize files are forbidden:" >&2
+    echo "ERROR: Forbidden git-tracked files detected (venv/bytecode/extension/hook/.gitattributes/.gitmodules/symlink/submodule/Cloudflare worker):" >&2
     printf '%s\n' "${tracked_bad[@]}" >&2
     exit 1
   fi
+fi
+
+# Reject Cloudflare server-side Functions/Worker/Redirects/Wrangler configs even when untracked
+cf_bad="$(find "$ROOT_REAL" -maxdepth 2 \( -iname 'functions' -o -iname '_worker.js' -o -iname '_redirects' -o -iname 'wrangler.toml' -o -iname 'wrangler.json' -o -iname 'wrangler.jsonc' \))"
+if [[ -n "$cf_bad" ]]; then
+  echo "ERROR: Disallowed Cloudflare Pages Functions/Worker/Redirects/Wrangler config found:" >&2
+  printf '%s\n' "$cf_bad" >&2
+  exit 1
 fi
 
 IN_CI=0
@@ -114,6 +177,14 @@ _walk_posix_dir_stream() {
       continue
     fi
     if [[ "$seg" == ".." ]]; then
+      cur_lc="$(_ascii_lower "$cur_phys")"
+      if [[ "$check_ci_enter" -eq 1 && ( "$cur_lc" == "$ROOT_LC" || "$cur_lc" == "$ROOT_LC/"* ) ]]; then
+        WALK_TOUCHED_REPO=1
+        if [[ "$IN_CI" -eq 1 ]]; then
+          echo "ERROR: Refusing $label path traversing repository in CI: $raw_display (at $cur_phys/..)" >&2
+          exit 1
+        fi
+      fi
       if [[ ! -d "$cur_phys/.." ]]; then
         echo "ERROR: $label directory does not exist: $raw_display" >&2
         exit 1
@@ -266,7 +337,7 @@ _validate_in_repo_venv_dir() {
   fi
   if [[ -d "$dir_real/local" ]]; then
     local local_link local_base local_target
-    while IFS= read -r local_link; do
+    while IFS= read -r -d '' local_link; do
       [[ -z "$local_link" ]] && continue
       local_target="$(readlink "$local_link")"
       local_base="${local_link#"$dir_real/local/"}"
@@ -275,7 +346,7 @@ _validate_in_repo_venv_dir() {
       fi
       echo "ERROR: Refusing in-repo $label with untrusted local/ symlink: $local_link -> $local_target" >&2
       exit 1
-    done < <(find "$dir_real/local" -mindepth 1 -maxdepth 3 -type l)
+    done < <(find "$dir_real/local" -mindepth 1 -maxdepth 3 -type l -print0)
   fi
   rel_lc="${dir_lc#"$ROOT_LC/"}"
   if _has_tracked_prefix_icase "$rel_lc"; then
@@ -327,7 +398,7 @@ fi
 # Post-selection verification across ALL branches:
 # 1. Walk ALL ancestors of dirname("$PYTHON") to catch multi-segment/trailing-dot/.. in-repo symlinks & CI paths.
 # 2. Follow EVERY symlink hop of "$PYTHON" itself (pure-bash readlink loop, never executing $PYTHON first).
-py_bin_dir="$(dirname "$PYTHON")"
+py_bin_dir="$(dirname -- "$PYTHON")"
 _walk_and_check_dir "$py_bin_dir" "selected Python directory"
 py_bin_real="$WALK_DIR_REAL"
 py_bin_lc="$WALK_DIR_LC"
@@ -342,19 +413,19 @@ if [[ "$WALK_TOUCHED_REPO" -eq 1 || "$py_bin_lc" == "$ROOT_LC" || "$py_bin_lc" =
     echo "ERROR: Refusing Python path traversing through repository: $PYTHON" >&2
     exit 1
   fi
-  if [[ "$py_bin_lc" == "$ROOT_LC" || "$(basename "$py_bin_real")" != "bin" ]]; then
+  if [[ "$py_bin_lc" == "$ROOT_LC" || "$(basename -- "$py_bin_real")" != "bin" ]]; then
     echo "ERROR: Refusing in-repo Python outside a dedicated <venv>/bin/ directory: $PYTHON" >&2
     exit 1
   fi
-  _validate_in_repo_venv_dir "$(dirname "$py_bin_real")" "selected Python environment"
+  _validate_in_repo_venv_dir "$(dirname -- "$py_bin_real")" "selected Python environment"
   in_repo_venv_ok=1
 fi
 
 cur_py="$PYTHON"
 hop=0
 while [[ "$hop" -lt 40 ]]; do
-  cur_py_dir="$(dirname "$cur_py")"
-  cur_py_base="$(basename "$cur_py")"
+  cur_py_dir="$(dirname -- "$cur_py")"
+  cur_py_base="$(basename -- "$cur_py")"
   _walk_and_check_dir "$cur_py_dir" "selected Python executable target"
   cur_dir_real="$WALK_DIR_REAL"
   cur_dir_lc="$WALK_DIR_LC"
@@ -418,32 +489,48 @@ if [[ -n "$bytecode_bad" || -n "$root_bytecode_bad" ]]; then
   exit 1
 fi
 
+# Allowlist scripts/ entries strictly (prevents stdlib shadowing such as scripts/json.py)
+scripts_bad=()
+while IFS= read -r -d '' sp; do
+  sbase="${sp#"$ROOT_REAL/scripts/"}"
+  case "$sbase" in
+    run_all_audits.sh|validate_claims.py|check_lean_policy.py|run_pytest_witnesses.py|build_site.py) ;;
+    *) scripts_bad+=("scripts/$sbase") ;;
+  esac
+done < <(find "$ROOT_REAL/scripts" -mindepth 1 -print0)
+if [[ "${#scripts_bad[@]}" -gt 0 ]]; then
+  echo "ERROR: Unexpected file or subdirectory under scripts/ is forbidden:" >&2
+  printf '%s\n' "${scripts_bad[@]}" >&2
+  exit 1
+fi
+
 echo "========================================================================"
 echo "1. Validating Campaign Claims, Siphon, Tasks & Graveyard"
 echo "========================================================================"
-"$PYTHON" "$ROOT_DIR/scripts/validate_claims.py"
+PYTHONSAFEPATH=1 "$PYTHON" -P -B -s "$ROOT_REAL/scripts/validate_claims.py"
 
 echo ""
 echo "========================================================================"
 echo "2. Checking All Lean 4 Audits (Clean Build + Isolated Kernel Axiom Gate)"
 echo "========================================================================"
-"$PYTHON" "$ROOT_DIR/scripts/check_lean_policy.py"
+PYTHONSAFEPATH=1 "$PYTHON" -P -B -s "$ROOT_REAL/scripts/check_lean_policy.py"
 
 echo ""
 echo "========================================================================"
 echo "3. Discovering & Executing ALL Python Pytest Suites + Summary Audits"
 echo "========================================================================"
-"$PYTHON" "$ROOT_DIR/scripts/run_pytest_witnesses.py"
-PYTHONSAFEPATH=1 "$PYTHON" -B -s "$ROOT_DIR/audits/02-sec51-clock-bound-hardy/clock_domain_audit.py"
-PYTHONSAFEPATH=1 "$PYTHON" -B -s "$ROOT_DIR/audits/03-symbolic-checks/symbolic_checks.py"
+PYTHONSAFEPATH=1 "$PYTHON" -P -B -s "$ROOT_REAL/scripts/run_pytest_witnesses.py"
+PYTHONSAFEPATH=1 "$PYTHON" -P -B -s "$ROOT_REAL/audits/02-sec51-clock-bound-hardy/clock_domain_audit.py"
+PYTHONSAFEPATH=1 "$PYTHON" -P -B -s "$ROOT_REAL/audits/03-symbolic-checks/symbolic_checks.py"
 
 echo ""
 echo "========================================================================"
 echo "4. Rebuilding Clean Static Site (site/) & Checking Artifacts"
 echo "========================================================================"
-"$PYTHON" "$ROOT_DIR/scripts/build_site.py"
+PYTHONSAFEPATH=1 "$PYTHON" -P -B -s "$ROOT_REAL/scripts/build_site.py"
 for f in \
   site/index.html \
+  site/404.html \
   site/join.txt \
   site/robots.txt \
   site/CNAME \
@@ -461,7 +548,7 @@ for f in \
   site/audits/03-symbolic-checks/symbolic_checks.py \
   site/audits/03-symbolic-checks/test_symbolic_checks.py \
   site/audits/04-sec44-open-cut-lean/OpenCutAudit.lean; do
-  test -s "$ROOT_DIR/$f" || { echo "Missing or empty build output: $f" >&2; exit 1; }
+  test -s "$ROOT_REAL/$f" || { echo "Missing or empty build output: $f" >&2; exit 1; }
 done
 echo "All site artifacts and mirrored audits present and non-empty."
 

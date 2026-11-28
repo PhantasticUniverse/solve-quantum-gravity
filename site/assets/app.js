@@ -150,7 +150,7 @@
   if (!dataEl) return;
   const DATA = JSON.parse(dataEl.textContent || "{}");
   const REPO_URL = String(DATA.repo_url || "");
-  const RELEASE_TAG = `v${String(DATA.version || "0.5.23")}`;
+  const RELEASE_TAG = `v${String(DATA.version || "0.5.24")}`;
   const REVIEW_ISSUE_URL = REPO_URL
     ? `${REPO_URL}/issues/new?template=03-correction-or-scope-review.yml`
     : "#";
@@ -203,12 +203,12 @@
   const readoutEl = document.getElementById("obs-readout-text");
   const focusDescEl = document.getElementById("obs-focus-desc");
 
-  const TASK_KIND_LABELS = {
-    lean: "Lean 4",
-    symbolic: "Symbolic",
-    numerical: "Numerical",
-    analytical_or_numerical: "Analytical / Numerical",
-  };
+  const TASK_KIND_LABELS = new Map([
+    ["lean", "Lean 4"],
+    ["symbolic", "Symbolic"],
+    ["numerical", "Numerical"],
+    ["analytical_or_numerical", "Analytical / Numerical"],
+  ]);
 
   const flowNodes = [...document.querySelectorAll(".flow-node")];
   const flowEdges = [...document.querySelectorAll(".flow-edge")];
@@ -290,7 +290,7 @@
         for (const sid of c.siphon_refs || []) activeSiphons.add(sid);
         for (const gid of gravesByClaim.get(c.id) || []) activeGraves.add(gid);
       }
-      const kindLabel = TASK_KIND_LABELS[t.kind] || String(t.kind || "").replaceAll("_", " ");
+      const kindLabel = TASK_KIND_LABELS.get(t.kind) || String(t.kind || "").replaceAll("_", " ");
       summary = `${t.id} (${kindLabel} · targets ${t.claim_id}): ${t.title}. Click to jump to Task Desk.`;
     } else if (target.kind === "grave") {
       const g = gravesById.get(target.id);
@@ -646,6 +646,42 @@
   };
 
   let spaceKeyOwner = null;
+  let pointerPressed = false;
+  let pointerClearTimer = null;
+
+  const markPointerDown = () => {
+    if (pointerClearTimer) {
+      clearTimeout(pointerClearTimer);
+      pointerClearTimer = null;
+    }
+    pointerPressed = true;
+  };
+  const schedulePointerClear = () => {
+    if (pointerClearTimer) clearTimeout(pointerClearTimer);
+    pointerClearTimer = setTimeout(() => {
+      pointerPressed = false;
+      pointerClearTimer = null;
+    }, 50);
+  };
+  document.addEventListener("pointerdown", markPointerDown, true);
+  document.addEventListener("mousedown", markPointerDown, true);
+  document.addEventListener("touchstart", markPointerDown, { capture: true, passive: true });
+  document.addEventListener("pointerup", schedulePointerClear, true);
+  document.addEventListener("pointercancel", schedulePointerClear, true);
+  document.addEventListener("mouseup", schedulePointerClear, true);
+  document.addEventListener("touchend", schedulePointerClear, { capture: true, passive: true });
+  document.addEventListener("touchcancel", schedulePointerClear, { capture: true, passive: true });
+  document.addEventListener(
+    "keydown",
+    () => {
+      if (pointerClearTimer) {
+        clearTimeout(pointerClearTimer);
+        pointerClearTimer = null;
+      }
+      pointerPressed = false;
+    },
+    true
+  );
 
   flowNodes.forEach((node) => {
     const kind = node.getAttribute("data-flow-kind");
@@ -655,7 +691,7 @@
       setState({ flowHover: null, flowSource: uiState.flowFocus ? "focus" : null })
     );
     node.addEventListener("focus", () => {
-      ensureSvgNodeVisible(node);
+      if (!pointerPressed) ensureSvgNodeVisible(node);
       setState({ flowFocus: { kind, id }, flowSource: "focus" });
     });
     node.addEventListener("blur", () => {
@@ -688,7 +724,7 @@
       setState({ dagHover: null, dagSource: uiState.dagFocus ? "focus" : null })
     );
     node.addEventListener("focus", () => {
-      ensureSvgNodeVisible(node);
+      if (!pointerPressed) ensureSvgNodeVisible(node);
       setState({ dagFocus: cid, dagSource: "focus" });
     });
     node.addEventListener("blur", () => {
@@ -824,7 +860,7 @@
             )}</code> in ${fileHtml} &mdash; ${escapeHtml(w.scope || "")}</li>`;
           })
           .join("")}</ul>`
-      : `<p style="margin:0;color:var(--ink-muted)">No Layer 1 automated witness symbols recorded yet.</p>`;
+      : `<p class="dialog-muted">No Layer 1 automated witness symbols recorded yet.</p>`;
 
     const l2StatusLabel =
       l2.status === "maintainer_reviewed"
@@ -842,7 +878,7 @@
     const obligations = c.open_obligations || [];
     const obligationsHtml = obligations.length
       ? `<ul class="dialog-list">${obligations.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`
-      : `<p style="margin:0;color:var(--ink-muted)">No open obligations recorded.</p>`;
+      : `<p class="dialog-muted">No open obligations recorded.</p>`;
 
     const auditsHtml = (c.audit_refs || []).length
       ? `<ul class="dialog-list">${c.audit_refs
@@ -858,7 +894,7 @@
             return `<li><a href="${safeRel}" target="_blank" rel="noopener noreferrer"><code>${safeRel}</code></a>${ghLink}</li>`;
           })
           .join("")}</ul>`
-      : `<p style="margin:0;color:var(--ink-muted)">No in-repo machine check yet. See Open Task Desk below.</p>`;
+      : `<p class="dialog-muted">No in-repo machine check yet. See Open Task Desk below.</p>`;
 
     const siphonHtml = (c.siphon_refs || []).length
       ? `<ul class="dialog-list">${c.siphon_refs
@@ -872,22 +908,22 @@
             )}) &mdash; <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(linkLabel)}</a></li>`;
           })
           .join("")}</ul>`
-      : `<p style="margin:0;color:var(--ink-muted)">No ecosystem sources linked yet.</p>`;
+      : `<p class="dialog-muted">No ecosystem sources linked yet.</p>`;
 
     const arxivLabel = DATA.source?.arxiv_id ? `arXiv:${DATA.source.arxiv_id}` : "Primary Source";
 
     dialogBody.innerHTML = `
       <div>
         <p class="dialog-section-label">Primary Source Anchor (${escapeHtml(arxivLabel)})</p>
-        <p style="margin:0;font-family:var(--font-mono);font-size:0.83rem">${escapeHtml(c.location)}</p>
+        <p class="dialog-mono">${escapeHtml(c.location)}</p>
       </div>
       <div>
         <p class="dialog-section-label">Claim Statement</p>
-        <p style="margin:0">${escapeHtml(c.statement)}</p>
+        <p class="dialog-p">${escapeHtml(c.statement)}</p>
       </div>
       <div>
         <p class="dialog-section-label">Layer 1 &middot; Automated In-Repo CI Checks &amp; Verified Witnesses</p>
-        <div class="ev-dots" style="margin-block-end:0.55rem">
+        <div class="ev-dots dialog-ev-dots">
           <span class="ev-pill ${ev.lean_checked ? "on" : ""}">Lean 4: ${ev.lean_checked ? "YES" : "NO"}</span>
           <span class="ev-pill ${ev.symbolic_checked ? "on" : ""}">Symbolic: ${ev.symbolic_checked ? "YES" : "NO"}</span>
           <span class="ev-pill ${ev.numerical_tested ? "on" : ""}">Numerical: ${ev.numerical_tested ? "YES" : "NO"}</span>
@@ -897,16 +933,16 @@
       <div>
         <p class="dialog-section-label">Layer 2 &middot; Physical Scope &amp; Translation Review (Separate from CI)</p>
         <div class="dialog-layer2-box">
-          <p style="margin:0 0 0.35rem"><strong>Assessment:</strong> ${l2StatusLabel}</p>
-          <p style="margin:0 0 0.35rem"><strong>Independent specialist peer review:</strong> ${specLabel}</p>
-          <p style="margin:0"><strong>Rationale:</strong> ${escapeHtml(l2.rationale || "No rationale recorded.")}</p>
+          <p class="dialog-p-gap"><strong>Assessment:</strong> ${l2StatusLabel}</p>
+          <p class="dialog-p-gap"><strong>Independent specialist peer review:</strong> ${specLabel}</p>
+          <p class="dialog-p"><strong>Rationale:</strong> ${escapeHtml(l2.rationale || "No rationale recorded.")}</p>
         </div>
       </div>
       <div>
         <p class="dialog-section-label">Dependency Graph Position (click any ID to jump)</p>
-        <p style="margin:0 0 0.4rem;font-size:0.85rem">Depends on: ${renderClaimJumpChips(deps, "None (root)")}</p>
-        <p style="margin:0 0 0.4rem;font-size:0.85rem">Downstream dependents: ${renderClaimJumpChips(downstream, "None (leaf)")}</p>
-        <p style="margin:0;font-size:0.85rem">Upstream unresolved flags: ${renderClaimJumpChips(upstreamFlags, "None")}</p>
+        <p class="dialog-p-sm-gap">Depends on: ${renderClaimJumpChips(deps, "None (root)")}</p>
+        <p class="dialog-p-sm-gap">Downstream dependents: ${renderClaimJumpChips(downstream, "None (leaf)")}</p>
+        <p class="dialog-p-sm">Upstream unresolved flags: ${renderClaimJumpChips(upstreamFlags, "None")}</p>
       </div>
       <div>
         <p class="dialog-section-label">Open Obligations &amp; Audit Findings</p>

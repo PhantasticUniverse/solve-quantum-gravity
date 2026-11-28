@@ -16,7 +16,7 @@
       "gate": "Reproducible Python script + pytest suite for a fixed discretized model reporting cutoff/ordering error bars (acknowledging finite truncations cannot alone prove a continuum domain)",
       "target": "External Siphon repos S04 (ipitchford) and S15 (vixhal-baraiya) have already analyzed Weyl/normal/Wick and linearized frozen-spherical-corner UV obstructions in the round-cone Fock sector. Remaining open obligation: discretize a concrete nonlinear truncation of the gravitational focusing operator Ξ_y(v) in Eq. (4.22)/(4.26) using the radiative symplectic potential 1-form α = (1/4) ∫ v² (∂_v q̄)^{AB} δq̄_{AB} dv (Eq. 3.42c, whose variation δα enters Ω in Eq. 3.42b), compare operator orderings and cutoff errors across mode cutoffs M at fixed corner area s, and test whether nonlinear backreaction alters the UV divergence seen in 1-mode and linearized Fock models.",
       "known_dead_ends": [
-        "Classical Wigner Monte Carlo or quadrature alone (Eqs. 5.9/C.15b & 5.16/C.16a-d) cannot detect form-domain collapse; linearized Fock orderings fail (S04, S15); finite-cutoff grids alone cannot certify continuum form-domain density without an analytic bound; see Obstruction G02."
+        "Classical Wigner Monte Carlo or quadrature alone (Eqs. 5.9/C.15b & C.16c-d, fn. 18) cannot detect form-domain collapse; linearized Fock orderings fail (S04, S15); finite-cutoff grids alone cannot certify continuum form-domain density without an analytic bound; see Obstruction G02."
       ]
     },
     {
@@ -50,7 +50,7 @@
       "gate": "Executable symbolic/numerical check (finite-cutoff positivity evidence as a partial deliverable) or analytic/Lean proof of a uniform nonperturbative lower bound on Eq. (D.47)",
       "target": "Independent audit S02 noted that a uniform nonperturbative strictly positive lower bound on the cyclic-vs-separate ratio in Eq. (D.47) (for n > 1) would yield a trace bound bypassing the closed-cut exhaustion gap on p. 43, whereas Eq. (D.49) bounds only the regular one-loop contribution at n = 2. Test whether one-loop saddle positivity survives nonperturbative graviton focusing fluctuations (cleanly separating finite-cutoff partial evidence from a uniform nonperturbative proof).",
       "known_dead_ends": [
-        "Distinguish two distinct obstructions on C07: (1) p. 43's appeal to Eq. (4.29) is a missing implication (vector Cauchy-Schwarz does not yield trace-class convergence); (2) appealing to Appendix E.3 Eq. (E.17) / Condition 5 is strictly circular because Eq. (E.17) already imports dim H_D < ∞ from Eq. (5.39c). See Obstruction G01."
+        "Distinguish two distinct obstructions on C07: (1) p. 42 postulates cut-independence via diffeomorphism invariance (Sec. 3.6, Fig. 28, App. E Cond. 1) and p. 43 cites Eq. (4.29), whose Cauchy-Schwarz bound is Eq. (4.30) — Eq. (4.29)/(4.30) does not derive closed-cut trace convergence, and once finite closed trace is postulated it already implies finite rank in one line via Eq. (5.30c); (2) appealing to Appendix E.3 Eq. (E.17) / Condition 5 is strictly circular because Eq. (E.17) already imports dim H_D < ∞ from Eq. (5.39c). See Obstruction G01."
       ]
     },
     {
@@ -110,7 +110,7 @@
       "issue_url": null,
       "reviewer": "Xavier Butler (maintainer; specialist peer review open)",
       "gate": "Runnable SymPy/mpmath + pytest derivation computing the heat-kernel/determinant pieces from first principles (not merely asserting 257/90 - 1/2 = 106/45)",
-      "target": "Independently derive the Lorentzian replica opening-angle contribution to the 4D Schwarzschild graviton + ghost one-loop determinant (Sec. 5.3, Eqs. 5.67-5.69 & App. D.3), explicitly recording the ensemble held fixed (fixed mass with angular momenta summed, subtracting 1/2 from 257/90), ghost contribution, zero-mode subtractions, boundary conditions, and log-area vs. log-radius factors against q = 257/302 and Sen's 106/45 coefficient (arXiv:1205.0971v2 Eqs. 1.2-1.4).",
+      "target": "Independently derive the Lorentzian replica opening-angle contribution to the 4D Schwarzschild graviton + ghost one-loop determinant (Sec. 5.3, Eqs. 5.67-5.69 & App. D.3), explicitly recording the ensemble held fixed (fixed mass with angular momenta summed, subtracting 1/2 from q/(2(1-q)) = 257/90 at q = 257/302), ghost contribution, zero-mode subtractions, boundary conditions, and log-area vs. log-radius factors against q = 257/302 and Sen's 106/45 coefficient (arXiv:1205.0971v2 Eqs. 1.2-1.4 and following prose).",
       "known_dead_ends": [
         "A unit test that only asserts rational arithmetic (e.g., 257/90 - 1/2 = 106/45 or 53/45) certifies an arithmetic identity, not a heat-kernel determinant derivation."
       ]

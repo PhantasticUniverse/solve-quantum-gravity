@@ -11,6 +11,8 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 AUDIT_REL_RE = re.compile(r"^audits/[A-Za-z0-9._/-]+$")
+SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+$")
+HOST_LABEL_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$")
 ALLOWED_AUDIT_EXTENSIONS = {".lean", ".py", ".md", ".txt", ".toml", ".json", ".csv"}
 
 STATUS_COLORS_DARK = {
@@ -73,7 +75,7 @@ FAVICON_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
 
 META_CSP = (
     "default-src 'self'; script-src 'self'; "
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+    "style-src 'self' https://fonts.googleapis.com; "
     "font-src 'self' https://fonts.gstatic.com; "
     "img-src 'self' data:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"
 )
@@ -81,6 +83,17 @@ META_CSP = (
 
 def esc(val: str) -> str:
     return html.escape(str(val), quote=True)
+
+
+def _reject_json_constant(token: str) -> None:
+    raise ValueError(f"Non-standard JSON constant forbidden: {token!r}")
+
+
+def _load_strict_json(path: Path) -> dict:
+    data = json.loads(path.read_text(encoding="utf-8"), parse_constant=_reject_json_constant)
+    if not isinstance(data, dict):
+        raise ValueError(f"Expected JSON object in {path.name}, got {type(data).__name__}")
+    return data
 
 
 def safe_https(url: str) -> str:
@@ -101,6 +114,9 @@ def safe_https(url: str) -> str:
         raise ValueError(f"Malformed URL rejected during site build: {url!r}") from exc
     if p.scheme != "https" or not host or p.username is not None or p.password is not None or port == 0 or p.netloc.endswith(":"):
         raise ValueError(f"Unsafe or non-https URL rejected during site build: {url!r}")
+    labels = host.rstrip(".").split(".")
+    if len(labels) < 2 or not all(HOST_LABEL_RE.fullmatch(lbl) for lbl in labels):
+        raise ValueError(f"Unsafe or malformed hostname rejected during site build: {url!r}")
     return url
 
 
@@ -128,18 +144,19 @@ def _require_regular_repo_file(path: Path, repo_root: Path) -> Path:
 
 
 def safe_audit_rel(ref: str) -> str:
-    if not isinstance(ref, str) or "//" in ref or not AUDIT_REL_RE.fullmatch(ref):
+    if not isinstance(ref, str) or "//" in ref or ref.endswith("/") or not AUDIT_REL_RE.fullmatch(ref):
         raise ValueError(f"Unsafe audit relative path rejected during site build: {ref!r}")
+    raw_parts = ref.split("/")
+    if len(raw_parts) < 3 or any(not part or part in {".", ".."} or part.startswith(".") for part in raw_parts):
+        raise ValueError(f"Audit ref must be a clean canonical audits/<suite>/<file> path: {ref!r}")
     p = Path(ref)
-    if p.is_absolute() or len(p.parts) < 3 or any(part.startswith(".") or part == ".." for part in p.parts):
-        raise ValueError(f"Audit ref must be a clean audits/<suite>/<file> path: {ref!r}")
-    if p.suffix.lower() not in ALLOWED_AUDIT_EXTENSIONS:
+    if p.is_absolute() or p.suffix.lower() not in ALLOWED_AUDIT_EXTENSIONS:
         raise ValueError(f"Disallowed extension in mirrored audit ref: {ref!r}")
     return ref
 
 
 def safe_json_for_script(obj: dict) -> str:
-    raw = json.dumps(obj, ensure_ascii=False)
+    raw = json.dumps(obj, ensure_ascii=False, allow_nan=False)
     return (
         raw.replace("&", "\\u0026")
         .replace("<", "\\u003c")
@@ -779,18 +796,24 @@ def build() -> None:
     css_src = _require_regular_repo_file(repo_root / "site_src" / "styles.css", repo_root)
     js_src = _require_regular_repo_file(repo_root / "site_src" / "app.js", repo_root)
 
-    claims_data = json.loads(claims_src.read_text(encoding="utf-8"))
-    tasks_data = json.loads(tasks_src.read_text(encoding="utf-8"))
-    graveyard_data = json.loads(graves_src.read_text(encoding="utf-8"))
+    claims_data = _load_strict_json(claims_src)
+    tasks_data = _load_strict_json(tasks_src)
+    graveyard_data = _load_strict_json(graves_src)
     join_txt = join_src.read_text(encoding="utf-8")
 
-    version = str(claims_data.get("version", "0.5.23"))
+    camp_id = claims_data.get("campaign_id")
+    if tasks_data.get("campaign_id") != camp_id or graveyard_data.get("campaign_id") != camp_id:
+        raise ValueError("Mismatched campaign_id across claims.json, tasks.json, and graveyard.json")
+
+    version = str(claims_data.get("version", "0.5.24"))
+    if not SEMVER_RE.fullmatch(version):
+        raise ValueError(f"Invalid semantic version in claims.json: {version!r}")
     release_tag = f"v{version}"
     siphon_cutoff = str(claims_data.get("siphon_cutoff_utc", claims_data.get("updated_utc", "2026-11-28")))
     repo_url = safe_https(claims_data["repo_url"])
     paper_url = safe_https(claims_data["source"]["url"])
     paper_pdf = safe_https(claims_data["source"]["pdf_url"])
-    paper_p43_pdf = safe_https(f"{paper_pdf}#page=43")
+    paper_p42_pdf = safe_https(f"{paper_pdf}#page=42")
     issues_new_url = safe_https(f"{repo_url}/issues/new/choose")
     claim_issue_url = safe_https(f"{repo_url}/issues/new?template=01-claim-task.yml")
     propose_issue_url = safe_https(f"{repo_url}/issues/new?template=02-propose-direction.yml")
@@ -896,7 +919,7 @@ def build() -> None:
         closed_drawer_html = (
             f'<details class="closed-tasks-drawer">'
             f'<summary>Completed / Closed Tasks ({len(closed_tasks)})</summary>'
-            f'<div class="card-grid" style="margin-block-start:1rem">'
+            f'<div class="card-grid closed-tasks-grid">'
             f'{render_task_cards(closed_tasks, claim_issue_url, include_kind_attr=False)}'
             f"</div></details>"
         )
@@ -997,7 +1020,7 @@ def build() -> None:
       </p>
 
       <div class="hero-action-pill" role="group" aria-label="Connect an AI agent or browse source">
-        <span class="pill-live"><span class="live-dot" aria-hidden="true"></span><strong>{n_total_repos} repos</strong> &middot; {n_suites} CI suites</span>
+        <span class="pill-live"><span class="live-dot" aria-hidden="true"></span><strong>{n_total_repos} sources</strong> (incl. this repo) &middot; {n_suites} CI suites</span>
         <code class="pill-cmd">{esc(agent_prompt)}</code>
         <div class="pill-actions">
           <button type="button" class="btn btn-primary" data-copy="{esc(agent_prompt)}">Copy prompt</button>
@@ -1014,19 +1037,20 @@ def build() -> None:
 
       <div class="showcase-grid">
         <article class="showcase-card showcase-finding">
-          <div class="showcase-kicker">Lead Scientific Question &middot; Sec. 5.2 (p. 43) &middot; Lean 4 Verified</div>
-          <h2>If three cutoffs include every basis state, why do their amplitudes disagree?</h2>
+          <div class="showcase-kicker">Lead Scientific Question &middot; Sec. 5.2 (pp. 42&ndash;43) &middot; Counterexample Model (Lean 4)</div>
+          <h2>Does Eq. (4.29) enforce closed-cut convergence, or does Sec. 5.2 postulate it?</h2>
           <p>
-            On p. 43 of <em>An algebraic quantization of gravity from the null cone</em> (<a href="{esc(paper_url)}" target="_blank" rel="noopener noreferrer">arXiv:2611.34924v1</a>),
-            <strong>Venkatesa Chandrasekaran</strong> invokes single-cut vector convergence (Eq. 4.29) in the convergence appeal immediately after Eq. (5.38).
-            In Lean 4 (<code>Sec52Audit.lean</code>), three duplicate-free cofinal exhaustions of one infinite basis give
-            <code>+2N</code>, exact <code>+2</code>, and <code>&le; &minus;36N</code>&mdash;isolating the exact trace premise
-            needed while leaving physical 4D dimension open.
+            On p. 42 of <em>An algebraic quantization of gravity from the null cone</em> (<a href="{esc(paper_url)}" target="_blank" rel="noopener noreferrer">arXiv:2611.34924v1</a>),
+            <strong>Venkatesa Chandrasekaran</strong> postulates cut-independence by diffeomorphism invariance (Sec. 3.6, Fig. 28, App. E Cond. 1),
+            takes the uncut squared norm to be finite on p. 43, and invokes Eq. (4.29) after Eq. (5.38).
+            That cut-independence is not derived from Eq. (4.29), and once granted for a finite closed trace, Eq. (5.30c) already forces finite rank in one line (<code>Sec52Audit.lean</code> Part II).
+            In Lean 4 (Part III), a toy model without an uncut amplitude <code>Z[X]</code> gives three nested exhaustions of one basis yielding
+            <code>+2N</code>, exact <code>+2</code>, and <code>&le; &minus;36N</code>&mdash;leaving physical 4D dimension open.
           </p>
           <div class="showcase-actions">
             <button type="button" class="btn btn-primary" data-inspect-claim="C07">Inspect C07 &rarr;</button>
             <a class="btn" href="#task-T03" data-focus-task="T03">Investigate T03 &darr;</a>
-            <a class="btn" href="{esc(paper_p43_pdf)}" target="_blank" rel="noopener noreferrer">Read p. 43 PDF &nearr;</a>
+            <a class="btn" href="{esc(paper_p42_pdf)}" target="_blank" rel="noopener noreferrer">Read pp. 42&ndash;43 PDF &nearr;</a>
           </div>
         </article>
 
@@ -1108,11 +1132,11 @@ def build() -> None:
 
         <div class="map-toolbar">
           <div class="map-legend">
-            <span class="legend-item"><span class="legend-swatch" style="background:#63c795"></span>Verified / In-repo CI</span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#74b4f0"></span>Partial / Lean repo</span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#e6b355"></span>Open / Task / Py repo</span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#f27c72"></span>Gap / Obstruction</span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#c79be0"></span>Blocked upstream</span>
+            <span class="legend-item"><span class="legend-swatch swatch-verified"></span>Verified / In-repo CI</span>
+            <span class="legend-item"><span class="legend-swatch swatch-partial"></span>Partial / Lean repo</span>
+            <span class="legend-item"><span class="legend-swatch swatch-open"></span>Open / Task / Py repo</span>
+            <span class="legend-item"><span class="legend-swatch swatch-gap"></span>Gap / Obstruction</span>
+            <span class="legend-item"><span class="legend-swatch swatch-blocked"></span>Blocked upstream</span>
           </div>
           <span class="map-hint">Layer 1 CI: L=Lean 4 &middot; S=SymPy &middot; N=Numerical (Layer 2 manual review shown separately below)</span>
         </div>
@@ -1206,7 +1230,7 @@ def build() -> None:
             pinned commit SHAs, licenses, and replay status. Indexing credits authors without implying endorsement.
           </p>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:0.5rem">
+        <div class="section-actions">
           <a class="btn btn-primary" href="{esc(siphon_issue_url)}" target="_blank" rel="noopener noreferrer">Point us to a repo / federate &nearr;</a>
           <a class="btn" href="{esc(review_issue_url)}" target="_blank" rel="noopener noreferrer">Correct attribution &nearr;</a>
         </div>
@@ -1277,7 +1301,7 @@ def build() -> None:
             <a href="{esc(governance_url)}" target="_blank" rel="noopener noreferrer">Governance &amp; Triage Playbook</a>.
           </p>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:0.5rem">
+        <div class="section-actions">
           <button type="button" class="btn btn-primary" data-copy-target="#join-protocol-text">Copy full join.txt</button>
           <a class="btn" href="api/claims.json">claims.json</a>
           <a class="btn" href="api/tasks.json">tasks.json</a>
@@ -1301,7 +1325,7 @@ def build() -> None:
     <div class="footer-inner">
       <div>
         <strong>solvequantumgravity.com</strong> &middot; {esc(release_tag)} ({esc(claims_data.get('updated_utc', '2026-11-28'))}) &middot; Maintained by Xavier Butler &middot; MIT License.<br>
-        <strong>Attribution &amp; AI Disclosure:</strong> Coded collaboratively with <strong>Gemini 4 Neon</strong> and verified deterministically via Lean 4.36.0 (case-insensitive pre-build CST allowlist + isolated kernel + extension allowlist + unique authored public <code>.thmInfo</code> witness binding + official <code>leanchecker</code>), SymPy, mpmath, and isolated zero-skip pytest.
+        <strong>Attribution &amp; AI Disclosure:</strong> Coded collaboratively with <strong>Gemini 4 Neon</strong> and verified deterministically via Lean 4.36.0 (pre-build CST policy + isolated kernel + official <code>leanchecker</code>), SymPy, mpmath, and isolated zero-skip pytest.
         {esc(spec_footer_note)}&mdash;author responses, corrections, and independent reviews are warmly welcomed via
         <a href="{esc(review_issue_url)}" target="_blank" rel="noopener noreferrer">GitHub Issues</a>.<br>
         Directly inspired by <a href="https://pequalnp.com" target="_blank" rel="noopener noreferrer">pequalnp.com</a> (Amichai Mantinband &amp; Lior),
@@ -1345,9 +1369,42 @@ def build() -> None:
 </html>
 """
 
+    not_found_doc = f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="{esc(META_CSP)}">
+  <title>404 — Page Not Found | solvequantumgravity.com</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <main class="not-found-main">
+    <div class="not-found-card">
+      <p class="section-kicker">HTTP 404 &middot; solvequantumgravity.com</p>
+      <h1>Page or artifact not found.</h1>
+      <p>
+        The requested URL does not exist in the current static release (<code>{esc(release_tag)}</code>).
+        Machine clients should check <code>/api/claims.json</code> for canonical audit and witness paths.
+      </p>
+      <div class="not-found-actions">
+        <a class="btn btn-primary" href="/">Return to Observatory</a>
+        <a class="btn" href="/join.txt">/join.txt</a>
+        <a class="btn" href="/api/claims.json">/api/claims.json</a>
+        <a class="btn" href="{esc(repo_url)}" target="_blank" rel="noopener noreferrer">GitHub &nearr;</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
+"""
+
     html_bytes = html_doc.encode("utf-8")
     (site_dir / "index.html").write_bytes(html_bytes)
-    print(f"Built static site into {site_dir.relative_to(repo_root)}/ ({len(html_bytes):,} UTF-8 bytes, {n_suites} audit suites mirrored)")
+    (site_dir / "404.html").write_bytes(not_found_doc.encode("utf-8"))
+    print(f"Built static site into {site_dir.relative_to(repo_root)}/ ({len(html_bytes):,} UTF-8 bytes, 404.html, {n_suites} audit suites mirrored)")
 
 
 if __name__ == "__main__":
