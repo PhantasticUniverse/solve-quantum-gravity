@@ -820,7 +820,7 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
     if tasks_data.get("campaign_id") != camp_id or graveyard_data.get("campaign_id") != camp_id:
         raise ValueError("Mismatched campaign_id across claims.json, tasks.json, and graveyard.json")
 
-    version = str(claims_data.get("version", "0.5.26"))
+    version = str(claims_data.get("version", "0.5.27"))
     if not SEMVER_RE.fullmatch(version):
         raise ValueError(f"Invalid semantic version in claims.json: {version!r}")
     release_tag = f"v{version}"
@@ -1446,13 +1446,23 @@ def check_site() -> int:
             for p in expected_dir.rglob("*")
             if p.is_file()
         )
+        expected_dirs = sorted(
+            p.relative_to(expected_dir).as_posix()
+            for p in expected_dir.rglob("*")
+            if p.is_dir()
+        )
         actual_files: list[str] = []
+        actual_dirs: list[str] = []
         for p in sorted(site_dir.rglob("*")):
             if p.is_symlink():
                 print(f"ERROR: Forbidden symlink in site/: {p.relative_to(site_dir).as_posix()}", file=sys.stderr)
                 return 1
-            if p.is_file():
+            if p.is_dir():
+                actual_dirs.append(p.relative_to(site_dir).as_posix())
+            elif p.is_file():
                 actual_files.append(p.relative_to(site_dir).as_posix())
+        missing_dirs = sorted(set(expected_dirs) - set(actual_dirs))
+        extra_dirs = sorted(set(actual_dirs) - set(expected_dirs))
         missing = sorted(set(expected_files) - set(actual_files))
         extra = sorted(set(actual_files) - set(expected_files))
         drifted = [
@@ -1461,7 +1471,11 @@ def check_site() -> int:
             if rel in actual_files
             and (expected_dir / rel).read_bytes() != (site_dir / rel).read_bytes()
         ]
-        if missing or extra or drifted:
+        if missing_dirs or extra_dirs or missing or extra or drifted:
+            if missing_dirs:
+                print(f"ERROR: Missing site/ director(ies): {missing_dirs}", file=sys.stderr)
+            if extra_dirs:
+                print(f"ERROR: Unexpected extra site/ director(ies): {extra_dirs}", file=sys.stderr)
             if missing:
                 print(f"ERROR: Missing site/ file(s): {missing}", file=sys.stderr)
             if extra:

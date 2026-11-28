@@ -91,6 +91,7 @@ class StrictWitnessRecorder:
         self.rootpath = self.repo_root
         self.collected_nodeids: list[str] = []
         self.collected_files: dict[str, int] = {}
+        self.collected_symbols: set[tuple[str, str]] = set()
         self.nodeid_to_rel: dict[str, str] = {}
         self.setup_passed: set[str] = set()
         self.call_passed: set[str] = set()
@@ -182,6 +183,9 @@ class StrictWitnessRecorder:
             rel = Path(item.path).resolve().relative_to(self.repo_root).as_posix()
             self.nodeid_to_rel[item.nodeid] = rel
             counts[rel] = counts.get(rel, 0) + 1
+            _, _, func_part = item.nodeid.partition("::")
+            if func_part:
+                self.collected_symbols.add((rel, func_part.split("[", 1)[0]))
             fi = getattr(item, "_fixtureinfo", None)
             if fi is None:
                 for fx in getattr(item, "fixturenames", ()) or ():
@@ -1045,6 +1049,7 @@ def _run_suite_worker(repo_root: Path, suite_dir: Path, report_dest: str, test_f
                 "rc": rc,
                 "collected_nodeids": recorder.collected_nodeids,
                 "collected_files": recorder.collected_files,
+                "collected_symbols": sorted([list(k) for k in recorder.collected_symbols]),
                 "setup_passed": sorted(recorder.setup_passed),
                 "call_passed": sorted(recorder.call_passed),
                 "teardown_passed": sorted(recorder.teardown_passed),
@@ -1072,9 +1077,13 @@ def _run_suite_worker(repo_root: Path, suite_dir: Path, report_dest: str, test_f
             recorder.collected_files.get(tf.relative_to(repo_resolved).as_posix(), 0) < 1
             for tf in validated_test_files
         )
+        ast_parity_errors = _verify_ast_collection_parity(
+            validated_test_files, repo_resolved, recorder.collected_symbols
+        )
         if (
             not recorder.collected_nodeids
             or missing_file_cases
+            or ast_parity_errors
             or recorded_violations
             or len(recorder.passed_nodeids) != len(recorder.collected_nodeids)
             or len(collected_set) != len(recorder.collected_nodeids)
@@ -1235,17 +1244,81 @@ def _check_enclosing_nodes(
     return None
 
 
+_FORBIDDEN_TEST_DECORATORS = frozenset({"property", "cached_property", "abstractmethod"})
+
+
+def _has_forbidden_test_decorator(node: ast.FunctionDef | ast.AsyncFunctionDef) -> str | None:
+    for dec in node.decorator_list:
+        target = dec.func if isinstance(dec, ast.Call) else dec
+        if isinstance(target, ast.Name) and target.id in _FORBIDDEN_TEST_DECORATORS:
+            return target.id
+        if isinstance(target, ast.Attribute) and target.attr in _FORBIDDEN_TEST_DECORATORS:
+            return target.attr
+    return None
+
+
+def _extract_declared_pytest_targets(py_path: Path) -> tuple[list[str], list[str]]:
+    """Extract all declared `test_*` functions/methods and `Test*` classes from a `test_*.py` AST."""
+    tree = ast.parse(py_path.read_text(encoding="utf-8"), filename=str(py_path))
+    expected_tests: list[str] = []
+    expected_classes: list[str] = []
+
+    def _walk_body(stmts: list[ast.stmt], class_chain: list[str]) -> None:
+        for stmt in stmts:
+            if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                if stmt.name.startswith("test_"):
+                    sym = "::".join([*class_chain, stmt.name]) if class_chain else stmt.name
+                    expected_tests.append(sym)
+            elif isinstance(stmt, ast.ClassDef):
+                if stmt.name.startswith("Test"):
+                    next_chain = [*class_chain, stmt.name]
+                    expected_classes.append("::".join(next_chain))
+                    _walk_body(stmt.body, next_chain)
+
+    _walk_body(tree.body, [])
+    return expected_tests, expected_classes
+
+
+def _verify_ast_collection_parity(
+    test_files: list[Path],
+    repo_root: Path,
+    collected_symbols: set[tuple[str, str]],
+) -> list[str]:
+    """Fail closed if pytest silently drops any declared `test_*` function/method or `Test*` class."""
+    errors: list[str] = []
+    for tf in test_files:
+        rel_tf = tf.resolve().relative_to(repo_root).as_posix()
+        expected_tests, expected_classes = _extract_declared_pytest_targets(tf)
+        file_syms = {sym for r, sym in collected_symbols if r == rel_tf}
+        for exp_test in expected_tests:
+            if exp_test not in file_syms:
+                errors.append(
+                    f"Declared test `{rel_tf}::{exp_test}` was NOT collected by pytest "
+                    "(silent collection drop, e.g. abstract class or non-callable/descriptor decorator)"
+                )
+        for exp_cls in expected_classes:
+            prefix = exp_cls + "::"
+            if not any(sym.startswith(prefix) for sym in file_syms):
+                errors.append(
+                    f"Declared test class `{rel_tf}::{exp_cls}` collected zero pytest items"
+                )
+    return errors
+
+
 def _check_scope_duplicate_and_rebinding(
     body: list[ast.stmt],
     rel: str,
     is_test_file: bool,
     scope_label: str,
+    *,
+    is_class_scope: bool = False,
 ) -> str | None:
     """Reject duplicate/cross-kind/compound-block `test_*`/`Test*`/`__test__` defs and enclosing-scope rebinding."""
+    enforce_rules = is_test_file or is_class_scope
     seen_defs: set[str] = set()
     for stmt in body:
         if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            if is_test_file:
+            if enforce_rules:
                 if stmt.name == "__test__" or stmt.name.startswith("Test"):
                     return (
                         f"Forbidden cross-kind/suppression function definition `{stmt.name}` in "
@@ -1258,7 +1331,7 @@ def _check_scope_duplicate_and_rebinding(
                     return herr
             seen_defs.add(stmt.name)
         elif isinstance(stmt, ast.ClassDef):
-            if is_test_file:
+            if enforce_rules:
                 if stmt.name == "__test__" or stmt.name.startswith("test_"):
                     return (
                         f"Forbidden cross-kind/suppression class definition `{stmt.name}` in "
@@ -1270,10 +1343,12 @@ def _check_scope_duplicate_and_rebinding(
                 if herr:
                     return herr
             seen_defs.add(stmt.name)
-            cerr = _check_scope_duplicate_and_rebinding(stmt.body, rel, is_test_file, f"class {stmt.name}")
+            cerr = _check_scope_duplicate_and_rebinding(
+                stmt.body, rel, is_test_file, f"class {stmt.name}", is_class_scope=True
+            )
             if cerr:
                 return cerr
-        elif is_test_file:
+        elif enforce_rules:
             serr = _check_enclosing_nodes([stmt], rel, scope_label, stmt.lineno)
             if serr:
                 return serr
@@ -1285,10 +1360,11 @@ def _check_audit_python_ast(py_path: Path, repo_root: Path) -> str | None:
     Structural AST integrity gate on audit Python files: enforces valid syntax, bans
     `pytest_plugins` and all `pytest_*` hook definitions/bindings (including pattern-matching
     captures and global/nonlocal bindings), bans wildcard `import *`, bans duplicate,
-    cross-kind, or compound-block `test_*`/`Test*`/`__test__` definitions, enclosing-scope
-    `test_*` rebinding/`del` (including `:=` in def/class headers), and `__test__` suppression,
-    and bans pytest introspection fixtures (`request`, `pytestconfig`, `monkeypatch`) on
-    test/fixture functions.
+    cross-kind, or compound-block `test_*`/`Test*`/`__test__` definitions (including inside
+    nested/compound/helper classes), enclosing-scope `test_*` rebinding/`del` (including `:=`
+    in def/class headers), descriptor-masked `test_*` (`@property`/`@cached_property`/`@abstractmethod`),
+    and `__test__` suppression, and bans pytest introspection fixtures (`request`, `pytestconfig`,
+    `monkeypatch`) on test/fixture functions.
     """
     rel = py_path.relative_to(repo_root).as_posix()
     is_test_file = py_path.name.startswith("test_")
@@ -1302,6 +1378,12 @@ def _check_audit_python_ast(py_path: Path, repo_root: Path) -> str | None:
         return scope_err
 
     for node in ast.walk(tree):
+        if isinstance(node, ast.ClassDef):
+            cerr = _check_scope_duplicate_and_rebinding(
+                node.body, rel, is_test_file, f"class {node.name}", is_class_scope=True
+            )
+            if cerr:
+                return cerr
         if isinstance(node, ast.Name):
             if isinstance(node.ctx, ast.Store) and (
                 node.id.startswith("pytest_") or node.id == "__test__"
@@ -1315,6 +1397,10 @@ def _check_audit_python_ast(py_path: Path, repo_root: Path) -> str | None:
             if nm.startswith("pytest_") or nm == "__test__":
                 return f"Forbidden pytest hook or __test__ definition `{nm}` in {rel}:{node.lineno}"
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                if nm.startswith("test_"):
+                    bad_dec = _has_forbidden_test_decorator(node)
+                    if bad_dec:
+                        return f"Forbidden collection-masking decorator `@{bad_dec}` on `{nm}` in {rel}:{node.lineno}"
                 is_test_or_fixture = nm.startswith("test_") or _has_fixture_decorator(node)
                 if is_test_or_fixture:
                     all_args = [
@@ -1735,6 +1821,11 @@ def main(argv: list[str] | None = None) -> int:
         call_passed = set(rep.get("call_passed", []))
         teardown_passed = set(rep.get("teardown_passed", []))
         collected_files = rep.get("collected_files", {})
+        collected_symbols = {
+            (str(pair[0]), str(pair[1]))
+            for pair in rep.get("collected_symbols", [])
+            if isinstance(pair, (list, tuple)) and len(pair) == 2
+        }
         if not collected:
             print(f"ERROR: Suite {suite_dir.name} collected zero pytest items", file=sys.stderr)
             return 1
@@ -1746,6 +1837,11 @@ def main(argv: list[str] | None = None) -> int:
                     file=sys.stderr,
                 )
                 return 1
+        parity_errors = _verify_ast_collection_parity(test_files, repo_root, collected_symbols)
+        if parity_errors:
+            for perr in parity_errors:
+                print(f"ERROR: {perr}", file=sys.stderr)
+            return 1
         if (
             len(passed) != len(collected)
             or len(collected_set) != len(collected)

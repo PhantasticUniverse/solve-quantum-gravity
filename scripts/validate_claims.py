@@ -551,7 +551,12 @@ def validate_witness_symbol(kind: str, rel_file: str, symbol: str, repo_root: Pa
         scope_err = _check_scope(tree.body, "module")
         if scope_err:
             return scope_err
+        forbidden_test_decs = {"property", "cached_property", "abstractmethod"}
         for node in ast.walk(tree):
+            if isinstance(node, ast.ClassDef):
+                cerr = _check_scope(node.body, f"class {node.name}")
+                if cerr:
+                    return cerr
             if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store) and node.id == "__test__":
                 return f"Forbidden `__test__` binding in {rel_file}:{node.lineno}"
             if isinstance(node, ast.Attribute) and isinstance(node.ctx, (ast.Store, ast.Del)) and node.attr == "__test__":
@@ -559,6 +564,12 @@ def validate_witness_symbol(kind: str, rel_file: str, symbol: str, repo_root: Pa
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.ExceptHandler)):
                 if (node.name or "") == "__test__":
                     return f"Forbidden `__test__` definition in {rel_file}:{node.lineno}"
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith("test_"):
+                    for dec in node.decorator_list:
+                        tgt = dec.func if isinstance(dec, ast.Call) else dec
+                        dec_nm = tgt.id if isinstance(tgt, ast.Name) else (tgt.attr if isinstance(tgt, ast.Attribute) else "")
+                        if dec_nm in forbidden_test_decs:
+                            return f"Forbidden collection-masking decorator `@{dec_nm}` on `{node.name}` in {rel_file}:{node.lineno}"
             if isinstance(node, ast.ImportFrom):
                 if any(alias.name == "*" for alias in node.names):
                     return f"Forbidden wildcard import in {rel_file}:{node.lineno}"
@@ -1107,7 +1118,16 @@ def validate_tracked_tree(repo_root: Path) -> list[str]:
             or rel_lc.startswith("_worker.js/")
             or rel_lc == "site/_worker.js"
             or rel_lc.startswith("site/_worker.js/")
-            or rel_lc in {"_redirects", "site/_redirects", "wrangler.toml", "wrangler.json", "wrangler.jsonc"}
+            or rel_lc in {
+                "_redirects",
+                "site/_redirects",
+                "wrangler.toml",
+                "wrangler.json",
+                "wrangler.jsonc",
+                "site/wrangler.toml",
+                "site/wrangler.json",
+                "site/wrangler.jsonc",
+            }
         ):
             errors.append(f"Forbidden Cloudflare Pages Functions/Worker/Redirects/Wrangler file: {rel!r}")
         fpath = repo_root / rel

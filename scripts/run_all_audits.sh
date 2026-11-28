@@ -1,12 +1,9 @@
 #!/bin/bash -p
+if [[ $- != *p* ]]; then
+  /bin/bash -p -- "${BASH_SOURCE[0]}" "$@"
+else
 set -euo pipefail
 IFS=$' \t\n'
-if [[ $- != *p* ]]; then
-  while IFS= read -r _fn; do
-    [[ -n "$_fn" ]] && builtin unset -f "$_fn" || true
-  done < <(builtin compgen -A function || true)
-  builtin unset _fn || true
-fi
 unset GLOBIGNORE CDPATH || true
 
 _self_src="${BASH_SOURCE[0]}"
@@ -73,7 +70,7 @@ if [[ -d "${HOME:-}/.elan/bin" ]]; then
   _elan_phys="$(cd -P -- "${HOME}/.elan/bin" 2>/dev/null && pwd -P || printf '%s' "${HOME}/.elan/bin")"
   _elan_lc="$(_ascii_lower "$_elan_phys")"
   if [[ "$_elan_lc" != "$ROOT_LC" && "$_elan_lc" != "$ROOT_LC/"* ]]; then
-    export PATH="${HOME}/.elan/bin:${PATH}"
+    export PATH="${HOME}/.elan/bin${PATH:+:${PATH}}"
   fi
   unset _elan_phys _elan_lc || true
 fi
@@ -107,7 +104,7 @@ if [[ -e "$ROOT_REAL/.git" ]]; then
     fi
     p_lc="$(_ascii_lower "$p")"
     case "$p_lc" in
-      functions|functions/*|site/functions|site/functions/*|_worker.js|_worker.js/*|site/_worker.js|site/_worker.js/*|_redirects|site/_redirects|wrangler.toml|wrangler.json|wrangler.jsonc)
+      functions|functions/*|site/functions|site/functions/*|_worker.js|_worker.js/*|site/_worker.js|site/_worker.js/*|_redirects|site/_redirects|wrangler.toml|wrangler.json|wrangler.jsonc|site/wrangler.toml|site/wrangler.json|site/wrangler.jsonc)
         tracked_bad+=("$p (disallowed Cloudflare server-side/routing file)")
         continue
         ;;
@@ -568,3 +565,4 @@ echo ""
 echo "========================================================================"
 echo "ALL AUDITS & SITE BUILD PASSED."
 echo "========================================================================"
+fi
