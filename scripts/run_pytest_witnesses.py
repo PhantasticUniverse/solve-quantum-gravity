@@ -221,7 +221,7 @@ class StrictWitnessRecorder:
             if not self._is_repo_local_type(base):
                 continue
             for attr_name, attr_val in base.__dict__.items():
-                if attr_name.startswith("test_"):
+                if attr_name.startswith("test") or attr_name == "runTest":
                     if (cls_rel, f"{cls_chain}::{attr_name}") not in self.collected_symbols:
                         self._record_violation(
                             "collect_failed",
@@ -243,8 +243,11 @@ class StrictWitnessRecorder:
                     and issubclass(attr_val, unittest.TestCase)
                     and self._is_repo_local_type(attr_val)
                 ):
-                    sub_chain = f"{cls_chain}::{attr_name}"
-                    self._audit_test_class_mro(cls_rel, sub_chain, attr_val, visited, require_nonempty=False)
+                    self._record_violation(
+                        "collect_failed",
+                        self.collect_failed,
+                        f"{cls_rel}::{cls_chain}::{attr_name} (unittest.TestCase subclass must be named Test*)",
+                    )
 
     def pytest_collection_finish(self, session) -> None:
         self._audit_plugin_manager(session.config.pluginmanager)
@@ -301,10 +304,11 @@ class StrictWitnessRecorder:
                                         f"{item.nodeid} (user fixture {fx_name} requests forbidden fixture {arg_fx})",
                                     )
         self.collected_files = counts
-        # Runtime MRO parity: catch silent pytest collection drops on Test* classes,
-        # repo-local unittest.TestCase subclasses (even non-Test* names or 0-item drops), and inherited bases.
+        # Runtime MRO parity & container audit: catch silent pytest collection drops on Test* classes,
+        # non-Test* / nested unittest.TestCase subclasses, and decorator-masked/orphan test-bearing classes.
         visited_cls: set[tuple[str, str, int]] = set()
         seen_mod_rels: set[str] = set()
+        collected_mro_types: set[type] = set()
         for item in session.items:
             listchain_fn = getattr(item, "listchain", None)
             if not callable(listchain_fn):
@@ -325,6 +329,14 @@ class StrictWitnessRecorder:
                 except (OSError, ValueError):
                     continue
                 _, _, cls_chain = col_nid.partition("::")
+                for b in col_obj.__mro__:
+                    collected_mro_types.add(b)
+                if issubclass(col_obj, unittest.TestCase) and not cls_chain.rsplit("::", 1)[-1].startswith("Test"):
+                    self._record_violation(
+                        "collect_failed",
+                        self.collect_failed,
+                        f"{cls_rel}::{cls_chain} (unittest.TestCase subclass must be named Test*)",
+                    )
                 self._audit_test_class_mro(
                     cls_rel,
                     cls_chain,
@@ -332,12 +344,41 @@ class StrictWitnessRecorder:
                     visited_cls,
                     require_nonempty=cls_chain.rsplit("::", 1)[-1].startswith("Test"),
                 )
+
+        def _scan_nested_types(mod_rel: str, chain: str, cls_obj: type, in_non_test: bool, seen_ids: set[tuple[str, int]]) -> None:
+            key = (chain, id(cls_obj))
+            if key in seen_ids:
+                return
+            seen_ids.add(key)
+            for base in cls_obj.__mro__:
+                if not self._is_repo_local_type(base):
+                    continue
+                for k, v in base.__dict__.items():
+                    if not isinstance(v, type) or not self._is_repo_local_type(v):
+                        continue
+                    sub_chain = f"{chain}::{k}"
+                    is_tc = issubclass(v, unittest.TestCase)
+                    if is_tc and (in_non_test or not k.startswith("Test")):
+                        self._record_violation(
+                            "collect_failed",
+                            self.collect_failed,
+                            f"{mod_rel}::{sub_chain} (forbidden non-Test* or non-Test-nested unittest.TestCase subclass)",
+                        )
+                    elif in_non_test and k.startswith("Test"):
+                        self._record_violation(
+                            "collect_failed",
+                            self.collect_failed,
+                            f"{mod_rel}::{sub_chain} (forbidden nested Test* class inside non-Test container)",
+                        )
+                    _scan_nested_types(mod_rel, sub_chain, v, in_non_test or not k.startswith("Test"), seen_ids)
+
         for mod_col in self._module_collectors:
             mod_path = getattr(mod_col, "path", None)
             if mod_path is None:
                 continue
             try:
-                mod_rel = Path(mod_path).resolve().relative_to(self.repo_root).as_posix()
+                mod_resolved = Path(mod_path).resolve()
+                mod_rel = mod_resolved.relative_to(self.repo_root).as_posix()
             except (OSError, ValueError):
                 continue
             if mod_rel in seen_mod_rels:
@@ -349,19 +390,55 @@ class StrictWitnessRecorder:
                 continue
             if mod_obj is None:
                 continue
-            for attr_name, attr_val in vars(mod_obj).items():
+            mod_vars = vars(mod_obj)
+            seen_nested_ids: set[tuple[str, int]] = set()
+            for attr_name, attr_val in mod_vars.items():
                 if not isinstance(attr_val, type) or not self._is_repo_local_type(attr_val):
                     continue
                 is_test_name = attr_name.startswith("Test")
                 is_tc = issubclass(attr_val, unittest.TestCase)
-                if is_test_name or is_tc:
+                if is_tc and not is_test_name:
+                    self._record_violation(
+                        "collect_failed",
+                        self.collect_failed,
+                        f"{mod_rel}::{attr_name} (unittest.TestCase subclass must be named Test*)",
+                    )
+                if is_test_name:
                     self._audit_test_class_mro(
                         mod_rel,
                         attr_name,
                         attr_val,
                         visited_cls,
-                        require_nonempty=is_test_name,
+                        require_nonempty=True,
                     )
+                _scan_nested_types(mod_rel, attr_name, attr_val, not is_test_name, seen_nested_ids)
+            # Verify every top-level test-bearing ClassDef in this test module was neither decorator-masked nor left orphaned
+            try:
+                mod_tree = ast.parse(mod_resolved.read_text(encoding="utf-8"), filename=mod_rel)
+            except (OSError, SyntaxError):
+                continue
+            for stmt in mod_tree.body:
+                if isinstance(stmt, ast.ClassDef) and _class_is_test_bearing(stmt):
+                    rt_obj = mod_vars.get(stmt.name)
+                    if not isinstance(rt_obj, type) or not self._is_repo_local_type(rt_obj):
+                        self._record_violation(
+                            "collect_failed",
+                            self.collect_failed,
+                            f"{mod_rel}::{stmt.name} (declared test-bearing class was masked or replaced at runtime)",
+                        )
+                    elif not stmt.name.startswith("Test"):
+                        if issubclass(rt_obj, unittest.TestCase):
+                            self._record_violation(
+                                "collect_failed",
+                                self.collect_failed,
+                                f"{mod_rel}::{stmt.name} (unittest.TestCase subclass must be named Test*)",
+                            )
+                        elif rt_obj not in collected_mro_types:
+                            self._record_violation(
+                                "collect_failed",
+                                self.collect_failed,
+                                f"{mod_rel}::{stmt.name} (non-Test* class defining tests was never inherited by a collected Test* class)",
+                            )
 
     def pytest_sessionfinish(self, session, exitstatus) -> None:
         self._audit_plugin_manager(session.config.pluginmanager)
@@ -1082,6 +1159,11 @@ def _run_suite_worker(repo_root: Path, suite_dir: Path, report_dest: str, test_f
                 fn_lc = fn.lower()
                 if fn_lc.endswith(".py") and not fn.endswith(".py"):
                     raise RuntimeError(f"Forbidden non-lowercase .py extension inside suite: {full_f.relative_to(repo_resolved).as_posix()}")
+                if fn_lc.endswith("_test.py"):
+                    raise RuntimeError(
+                        f"Forbidden *_test.py naming inside suite (use canonical test_*.py naming): "
+                        f"{full_f.relative_to(repo_resolved).as_posix()}"
+                    )
                 if fn_lc in FORBIDDEN_PYTEST_FILES or fn_lc.endswith(FORBIDDEN_COMPILED_SUFFIXES):
                     raise RuntimeError(f"Forbidden pytest/config/bytecode/extension file inside suite: {full_f.relative_to(repo_resolved).as_posix()}")
                 if fn.endswith(".py"):
@@ -1168,6 +1250,12 @@ def _run_suite_worker(repo_root: Path, suite_dir: Path, report_dest: str, test_f
                         str(repo_resolved),
                         "-o",
                         "addopts=",
+                        "-o",
+                        "python_files=test_*.py",
+                        "-o",
+                        "python_classes=Test*",
+                        "-o",
+                        "python_functions=test_*",
                         "-c",
                         os.devnull,
                         "--strict-markers",
@@ -1301,7 +1389,36 @@ def _loads_strict_json(raw: str) -> object:
 
 
 def _is_test_symbol_name(name: str) -> bool:
-    return name == "__test__" or name.startswith("test_") or name.startswith("Test")
+    return name == "__test__" or name.startswith("test_") or name.startswith("Test") or name == "runTest"
+
+
+def _is_noncanonical_test_fn_name(name: str) -> bool:
+    return (name.startswith("test") and not name.startswith("test_")) or name == "runTest"
+
+
+_UNITTEST_BASE_NAMES = frozenset({"TestCase", "IsolatedAsyncioTestCase"})
+
+
+def _base_mentions_testcase(expr: ast.expr) -> bool:
+    for sub in ast.walk(expr):
+        if isinstance(sub, ast.Name) and sub.id in _UNITTEST_BASE_NAMES:
+            return True
+        if isinstance(sub, ast.Attribute) and sub.attr in _UNITTEST_BASE_NAMES:
+            return True
+    return False
+
+
+def _class_is_test_bearing(node: ast.ClassDef) -> bool:
+    """Return True if a ClassDef is named Test*, references TestCase in bases, or defines any test*/runTest method."""
+    if node.name.startswith("Test"):
+        return True
+    if any(_base_mentions_testcase(b) for b in node.bases):
+        return True
+    for sub in ast.walk(node):
+        if isinstance(sub, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            if sub.name.startswith("test") or sub.name == "runTest":
+                return True
+    return False
 
 
 def _enclosing_header_nodes(
@@ -1338,27 +1455,39 @@ def _check_enclosing_nodes(
     rel: str,
     scope_label: str,
     fallback_lineno: int,
+    extra_protected: frozenset[str] = frozenset(),
 ) -> str | None:
     """Walk enclosing-scope expressions/statements without descending into nested def/class bodies."""
+    def _is_protected(nm: str) -> bool:
+        return _is_test_symbol_name(nm) or nm in extra_protected
+
     stack: list[ast.AST] = list(roots)
     while stack:
         cur = stack.pop()
-        if isinstance(cur, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-            if _is_test_symbol_name(cur.name):
+        if isinstance(cur, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            if _is_protected(cur.name) or _is_noncanonical_test_fn_name(cur.name):
                 return (
                     f"Forbidden conditional/compound-block test definition `{cur.name}` in "
                     f"{scope_label} of {rel}:{cur.lineno}"
                 )
             stack.extend(_enclosing_header_nodes(cur))
             continue
+        if isinstance(cur, ast.ClassDef):
+            if _is_protected(cur.name) or _class_is_test_bearing(cur):
+                return (
+                    f"Forbidden conditional/compound-block test class definition `{cur.name}` in "
+                    f"{scope_label} of {rel}:{cur.lineno}"
+                )
+            stack.extend(_enclosing_header_nodes(cur))
+            continue
         if isinstance(cur, ast.ExceptHandler):
-            if cur.name and _is_test_symbol_name(cur.name):
+            if cur.name and _is_protected(cur.name):
                 return (
                     f"Forbidden test exception binding `{cur.name}` in "
                     f"{scope_label} of {rel}:{cur.lineno}"
                 )
         elif isinstance(cur, ast.Name) and isinstance(cur.ctx, (ast.Store, ast.Del)):
-            if _is_test_symbol_name(cur.id):
+            if _is_protected(cur.id):
                 return (
                     f"Forbidden test rebinding/deletion/suppression `{cur.id}` in "
                     f"{scope_label} of {rel}:{getattr(cur, 'lineno', fallback_lineno)}"
@@ -1368,13 +1497,13 @@ def _check_enclosing_nodes(
                 if alias.name == "*":
                     return f"Forbidden wildcard import in {scope_label} of {rel}:{cur.lineno}"
                 bound = alias.asname or alias.name.split(".", 1)[0]
-                if _is_test_symbol_name(bound):
+                if _is_protected(bound):
                     return f"Forbidden test import binding `{bound}` in {scope_label} of {rel}:{cur.lineno}"
         elif isinstance(cur, (ast.MatchAs, ast.MatchStar)):
-            if cur.name and _is_test_symbol_name(cur.name):
+            if cur.name and _is_protected(cur.name):
                 return f"Forbidden test pattern binding `{cur.name}` in {scope_label} of {rel}:{fallback_lineno}"
         elif isinstance(cur, ast.MatchMapping):
-            if cur.rest and _is_test_symbol_name(cur.rest):
+            if cur.rest and _is_protected(cur.rest):
                 return f"Forbidden test mapping binding `{cur.rest}` in {scope_label} of {rel}:{fallback_lineno}"
         stack.extend(ast.iter_child_nodes(cur))
     return None
@@ -1449,33 +1578,46 @@ def _check_scope_duplicate_and_rebinding(
     *,
     is_class_scope: bool = False,
 ) -> str | None:
-    """Reject duplicate/cross-kind/compound-block `test_*`/`Test*`/`__test__` defs and enclosing-scope rebinding."""
+    """Reject duplicate/cross-kind/compound-block `test_*`/`Test*`/`__test__` & test-bearing class defs and rebinding."""
     enforce_rules = is_test_file or is_class_scope
+    protected_classes = frozenset(
+        stmt.name for stmt in body if isinstance(stmt, ast.ClassDef) and _class_is_test_bearing(stmt)
+    )
     seen_defs: set[str] = set()
     for stmt in body:
         if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
             if enforce_rules:
-                if stmt.name == "__test__" or stmt.name.startswith("Test"):
+                if stmt.name == "__test__" or stmt.name.startswith("Test") or stmt.name in protected_classes:
                     return (
                         f"Forbidden cross-kind/suppression function definition `{stmt.name}` in "
                         f"{scope_label} of {rel}:{stmt.lineno}"
                     )
                 if _is_test_symbol_name(stmt.name) and stmt.name in seen_defs:
                     return f"Duplicate test definition `{stmt.name}` in {scope_label} of {rel}:{stmt.lineno}"
-                herr = _check_enclosing_nodes(_enclosing_header_nodes(stmt), rel, scope_label, stmt.lineno)
+                herr = _check_enclosing_nodes(
+                    _enclosing_header_nodes(stmt), rel, scope_label, stmt.lineno, protected_classes
+                )
                 if herr:
                     return herr
             seen_defs.add(stmt.name)
         elif isinstance(stmt, ast.ClassDef):
-            if enforce_rules:
-                if stmt.name == "__test__" or stmt.name.startswith("test_"):
+            test_bearing = _class_is_test_bearing(stmt)
+            if not stmt.name.startswith("Test") and any(_base_mentions_testcase(b) for b in stmt.bases):
+                return (
+                    f"Forbidden non-Test* unittest.TestCase subclass `{stmt.name}` "
+                    f"(must be named `Test*`) in {scope_label} of {rel}:{stmt.lineno}"
+                )
+            if enforce_rules or test_bearing:
+                if stmt.name == "__test__" or stmt.name.startswith("test"):
                     return (
                         f"Forbidden cross-kind/suppression class definition `{stmt.name}` in "
                         f"{scope_label} of {rel}:{stmt.lineno}"
                     )
-                if _is_test_symbol_name(stmt.name) and stmt.name in seen_defs:
-                    return f"Duplicate test class definition `{stmt.name}` in {scope_label} of {rel}:{stmt.lineno}"
-                herr = _check_enclosing_nodes(_enclosing_header_nodes(stmt), rel, scope_label, stmt.lineno)
+                if (is_test_file or is_class_scope or test_bearing) and stmt.name in seen_defs:
+                    return f"Duplicate class definition `{stmt.name}` in {scope_label} of {rel}:{stmt.lineno}"
+                herr = _check_enclosing_nodes(
+                    _enclosing_header_nodes(stmt), rel, scope_label, stmt.lineno, protected_classes
+                )
                 if herr:
                     return herr
             seen_defs.add(stmt.name)
@@ -1484,8 +1626,8 @@ def _check_scope_duplicate_and_rebinding(
             )
             if cerr:
                 return cerr
-        elif enforce_rules:
-            serr = _check_enclosing_nodes([stmt], rel, scope_label, stmt.lineno)
+        elif enforce_rules or protected_classes:
+            serr = _check_enclosing_nodes([stmt], rel, scope_label, stmt.lineno, protected_classes)
             if serr:
                 return serr
     return None
@@ -1493,14 +1635,15 @@ def _check_scope_duplicate_and_rebinding(
 
 def _check_audit_python_ast(py_path: Path, repo_root: Path) -> str | None:
     """
-    Structural AST integrity gate on audit Python files: enforces valid syntax, bans
-    `pytest_plugins` and all `pytest_*` hook definitions/bindings (including pattern-matching
-    captures and global/nonlocal bindings), bans wildcard `import *`, bans duplicate,
-    cross-kind, or compound-block `test_*`/`Test*`/`__test__` definitions (including inside
-    nested/compound/helper classes), enclosing-scope `test_*` rebinding/`del` (including `:=`
-    in def/class headers), descriptor-masked `test_*` (`@property`/`@cached_property`/`@abstractmethod`),
-    and `__test__` suppression, and bans pytest introspection fixtures (`request`, `pytestconfig`,
-    `monkeypatch`) on test/fixture functions.
+    Structural AST integrity gate on audit Python files: enforces valid syntax, canonical
+    `test_*` naming (forbidding non-`test_*` `def test*` and `runTest`), bans `pytest_plugins`
+    and all `pytest_*` hook definitions/bindings, bans wildcard `import *`, bans duplicate,
+    cross-kind, or compound-block `test_*`/`Test*`/`__test__` and test-bearing class definitions
+    (including non-`Test*` `unittest.TestCase` subclasses and nested test classes inside non-Test
+    containers), enclosing-scope rebinding/`del` (including `:=` in def/class headers and static
+    attribute Store/Del), descriptor-masked `test_*` (`@property`/`@cached_property`/`@abstractmethod`/
+    `@fixture`), `__test__` suppression, and pytest introspection fixtures (`request`, `pytestconfig`,
+    `monkeypatch`).
     """
     rel = py_path.relative_to(repo_root).as_posix()
     is_test_file = py_path.name.startswith("test_")
@@ -1516,10 +1659,15 @@ def _check_audit_python_ast(py_path: Path, repo_root: Path) -> str | None:
     for node in ast.walk(tree):
         if isinstance(node, ast.ClassDef):
             if not node.name.startswith("Test"):
+                if any(_base_mentions_testcase(b) for b in node.bases):
+                    return (
+                        f"Forbidden non-Test* unittest.TestCase subclass `{node.name}` "
+                        f"(must be named `Test*`) in {rel}:{node.lineno}"
+                    )
                 for sub_node in ast.walk(node):
-                    if sub_node is not node and isinstance(sub_node, ast.ClassDef) and sub_node.name.startswith("Test"):
+                    if sub_node is not node and isinstance(sub_node, ast.ClassDef) and _class_is_test_bearing(sub_node):
                         return (
-                            f"Forbidden nested test class `{sub_node.name}` inside non-Test class `{node.name}` "
+                            f"Forbidden nested test-bearing class `{sub_node.name}` inside non-Test class `{node.name}` "
                             f"in {rel}:{sub_node.lineno}"
                         )
             cerr = _check_scope_duplicate_and_rebinding(
@@ -1542,6 +1690,11 @@ def _check_audit_python_ast(py_path: Path, repo_root: Path) -> str | None:
             if nm.startswith("pytest_") or nm == "__test__":
                 return f"Forbidden pytest hook or __test__ definition `{nm}` in {rel}:{node.lineno}"
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                if _is_noncanonical_test_fn_name(nm):
+                    return (
+                        f"Forbidden non-canonical test function/method `{nm}` "
+                        f"(must use `test_*` naming; `runTest` is forbidden) in {rel}:{node.lineno}"
+                    )
                 if nm.startswith("test_"):
                     bad_dec = _has_forbidden_test_decorator(node)
                     if bad_dec:
@@ -1671,6 +1824,9 @@ def discover_python_suites(repo_root: Path) -> tuple[list[tuple[Path, list[Path]
             if fn_lc.endswith(".py") and not fn.endswith(".py"):
                 rel = full_f.relative_to(repo_root).as_posix()
                 errors.append(f"Forbidden non-lowercase .py extension under audits/ (must end with lowercase .py): {rel}")
+            if fn_lc.endswith("_test.py"):
+                rel = full_f.relative_to(repo_root).as_posix()
+                errors.append(f"Forbidden *_test.py naming under audits/ (use canonical test_*.py naming): {rel}")
             if fn_lc in FORBIDDEN_PYTEST_FILES or fn_lc.endswith(FORBIDDEN_COMPILED_SUFFIXES):
                 rel = full_f.relative_to(repo_root).as_posix()
                 errors.append(f"Forbidden pytest hook/config/shadowing/bytecode/extension file under audits/: {rel}")
