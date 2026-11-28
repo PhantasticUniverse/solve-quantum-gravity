@@ -90,6 +90,62 @@ _TMPFACTORY_PUBLIC_ATTRS = frozenset({"getbasetemp", "mktemp"})
 _FORBIDDEN_FIXTURE_ATTRS = frozenset({"request", "config", "session", "node", "item", "ihook", "pluginmanager", "from_config"})
 
 
+class _SafeContextManagerProxy:
+    """Read-only context-manager proxy hiding generator frames / internal fixture refs (e.g. subtests.test, caplog.at_level, capsys.disabled)."""
+
+    __slots__ = ("_cm",)
+
+    def __init__(self, cm: object) -> None:
+        object.__setattr__(self, "_cm", cm)
+
+    def __enter__(self) -> object:
+        cm = object.__getattribute__(self, "_cm")
+        res = cm.__enter__()
+        if res is cm:
+            return self
+        return res
+
+    def __exit__(self, exc_type, exc_val, exc_tb) -> object:
+        return object.__getattribute__(self, "_cm").__exit__(exc_type, exc_val, exc_tb)
+
+    def __getattr__(self, name: str) -> object:
+        raise AttributeError(f"Access to internal context-manager attribute `{name}` is forbidden")
+
+    def __setattr__(self, name: str, value: object) -> None:
+        raise AttributeError("Mutating context-manager proxy attributes is forbidden")
+
+    def __delattr__(self, name: str) -> None:
+        raise AttributeError("Deleting context-manager proxy attributes is forbidden")
+
+
+class _SafeMethodProxy:
+    """Callable proxy hiding bound-method __self__/__func__ and function __closure__/__globals__."""
+
+    __slots__ = ("_fn",)
+
+    def __init__(self, fn: Callable) -> None:
+        object.__setattr__(self, "_fn", fn)
+
+    def __call__(self, *args: object, **kwargs: object) -> object:
+        res = object.__getattribute__(self, "_fn")(*args, **kwargs)
+        if (
+            hasattr(res, "__enter__")
+            and hasattr(res, "__exit__")
+            and not isinstance(res, (Path, _SafeFixtureProxy, _SafeContextManagerProxy))
+        ):
+            return _SafeContextManagerProxy(res)
+        return res
+
+    def __getattr__(self, name: str) -> object:
+        raise AttributeError(f"Access to internal fixture method attribute `{name}` is forbidden")
+
+    def __setattr__(self, name: str, value: object) -> None:
+        raise AttributeError("Mutating fixture method proxy attributes is forbidden")
+
+    def __delattr__(self, name: str) -> None:
+        raise AttributeError("Deleting fixture method proxy attributes is forbidden")
+
+
 class _SafeFixtureProxy:
     """Read-only public-API proxy preventing built-in pytest fixtures from leaking Item/FixtureRequest/Session/Config."""
 
@@ -103,7 +159,10 @@ class _SafeFixtureProxy:
         allowed = object.__getattribute__(self, "_allowed")
         if name.startswith("_") or name in _FORBIDDEN_FIXTURE_ATTRS or (allowed is not None and name not in allowed):
             raise AttributeError(f"Access to internal/restricted pytest fixture attribute `{name}` is forbidden")
-        return getattr(object.__getattribute__(self, "_inner"), name)
+        val = getattr(object.__getattribute__(self, "_inner"), name)
+        if callable(val):
+            return _SafeMethodProxy(val)
+        return val
 
     def __setattr__(self, name: str, value: object) -> None:
         raise AttributeError("Mutating built-in pytest fixture attributes is forbidden")
@@ -228,10 +287,12 @@ def _code_fingerprint(co: types.CodeType) -> tuple:
 
 
 def _deep_freeze_value(val: object, _seen: set[int] | None = None) -> object:
-    if val is None or isinstance(val, (bool, int, str, bytes, complex)):
+    if val is None or isinstance(val, (bool, int, str, bytes)):
         return (type(val).__qualname__, val)
     if isinstance(val, float):
         return ("float", repr(val))
+    if isinstance(val, complex):
+        return ("complex", repr(val.real), repr(val.imag))
     if _seen is None:
         _seen = set()
     oid = id(val)
@@ -256,20 +317,36 @@ def _deep_freeze_value(val: object, _seen: set[int] | None = None) -> object:
                 return (type(val).__qualname__, getattr(val, "shape", None), str(getattr(val, "dtype", "")), _deep_freeze_value(tolist(), _seen))
             except Exception:
                 pass
-        if (
-            not isinstance(val, (type, types.ModuleType, types.FunctionType, types.BuiltinFunctionType))
-            and hasattr(val, "__dict__")
-        ):
+        if not isinstance(val, (type, types.ModuleType, types.FunctionType, types.BuiltinFunctionType)):
+            attr_entries: list[tuple[str, object]] = []
+            has_state = False
             try:
                 vdict = object.__getattribute__(val, "__dict__")
                 if isinstance(vdict, dict):
-                    return (
-                        type(val).__qualname__,
-                        oid,
-                        tuple(sorted(((k, _deep_freeze_value(v, _seen)) for k, v in vdict.items()), key=lambda kv: kv[0])),
-                    )
-            except Exception:
+                    has_state = True
+                    for k, v in vdict.items():
+                        attr_entries.append((f"d:{k}", _deep_freeze_value(v, _seen)))
+            except AttributeError:
                 pass
+            seen_slots: set[str] = set()
+            for base_cls in type(val).__mro__:
+                raw_slots = base_cls.__dict__.get("__slots__")
+                if not raw_slots:
+                    continue
+                slot_iter = (raw_slots,) if isinstance(raw_slots, str) else raw_slots
+                for slot_nm in slot_iter:
+                    if not isinstance(slot_nm, str) or slot_nm in {"__dict__", "__weakref__"} or slot_nm in seen_slots:
+                        continue
+                    seen_slots.add(slot_nm)
+                    has_state = True
+                    try:
+                        sval = object.__getattribute__(val, slot_nm)
+                        attr_entries.append((f"s:{slot_nm}", _deep_freeze_value(sval, _seen)))
+                    except AttributeError:
+                        attr_entries.append((f"s:{slot_nm}", ("<unset>",)))
+            if has_state:
+                attr_entries.sort(key=lambda kv: kv[0])
+                return (type(val).__qualname__, oid, tuple(attr_entries))
         return (type(val).__qualname__, oid, repr(val))
     finally:
         _seen.discard(oid)
@@ -309,6 +386,14 @@ class StrictWitnessRecorder:
         self._hot_framework_class_snaps: list[tuple[str, type, dict[str, int], tuple[type, ...]]] = []
         self._orig_rewrite_asserts = None
         self._session_config = None
+        self._session = None
+        self._collected_items_snapshot: tuple[object, ...] | None = None
+        self._wrapped_user_fdef_ids: set[int] = set()
+        self._fn_code_fingerprint = _code_fingerprint
+        self._fn_deep_freeze_value = _deep_freeze_value
+        self._fn_expected_parametrize_cases = _expected_parametrize_cases
+        self._fn_ast_parse = ast.parse
+        self._fn_compile = compile
         self._guards_active: bool = False
         self.collect_skipped: list[str] = []
         self.collect_failed: list[str] = []
@@ -339,7 +424,7 @@ class StrictWitnessRecorder:
         return any(fp.is_relative_to(root) for root in object.__getattribute__(self, "allowed_plugin_roots"))
 
     def __getattribute__(self, name: str):
-        if object.__getattribute__(self, "_guards_active") and not name.startswith("pytest_"):
+        if object.__getattribute__(self, "_guards_active"):
             if not object.__getattribute__(self, "_caller_is_internal_or_framework")(sys._getframe(1)):
                 raise AttributeError(f"External access to StrictWitnessRecorder.{name} is forbidden")
         return object.__getattribute__(self, name)
@@ -415,6 +500,7 @@ class StrictWitnessRecorder:
         self.initial_plugin_ids = {id(p) for p in session.config.pluginmanager.get_plugins()}
         self.plugins_frozen = True
         self._session_config = session.config
+        self._session = session
         self._recorded_marks: dict[int, list[tuple[object, tuple[Path, str, int] | None, tuple[Path, str, int] | None]]] = {}
         self._mark_creation_sites: dict[int, tuple[Path, str, int]] = {}
         self._mark_snapshots = {}
@@ -522,6 +608,8 @@ class StrictWitnessRecorder:
                     fp = Path(raw_fn).resolve()
                 except OSError:
                     return False
+                if fp == recorder_self._self_file_resolved:
+                    return True
                 return any(fp.is_relative_to(root) for root in recorder_self.allowed_plugin_roots)
 
             class _GuardedInternalModule(types.ModuleType, metaclass=_FrozenClassMeta):
@@ -811,11 +899,18 @@ class StrictWitnessRecorder:
                 "PluginManager",
                 "FixtureRequest",
                 "FixtureDef",
+                "StrictWitnessRecorder",
+                "_SafeFixtureProxy",
+                "_SafeSequenceFixtureProxy",
+                "_SafeMethodProxy",
+                "_SafeContextManagerProxy",
             }
+            self_mod_names = {"__main__", __name__}
             for mname, mod_obj in list(sys.modules.items()):
                 if not isinstance(mod_obj, types.ModuleType):
                     continue
-                is_fw = mname in {"pytest", "pluggy"} or mname.startswith(("_pytest.", "pluggy."))
+                is_self_mod = mname in self_mod_names
+                is_fw = is_self_mod or mname in {"pytest", "pluggy"} or mname.startswith(("_pytest.", "pluggy."))
                 if not is_fw:
                     continue
                 raw_d = object.__getattribute__(mod_obj, "__dict__")
@@ -831,7 +926,9 @@ class StrictWitnessRecorder:
                         self._framework_class_snaps.append(entry)
                         if attr_v.__name__ in hot_cls_names:
                             self._hot_framework_class_snaps.append(entry)
-                if type(mod_obj) is types.ModuleType and (mname == "pluggy" or mname.startswith(("_pytest.", "pluggy."))):
+                if type(mod_obj) is types.ModuleType and (
+                    is_self_mod or mname == "pluggy" or mname.startswith(("_pytest.", "pluggy."))
+                ):
                     snap = {
                         k: id(v)
                         for k, v in raw_d.items()
@@ -874,9 +971,20 @@ class StrictWitnessRecorder:
             return _SafeSequenceFixtureProxy(arg_val, _RECWARN_PUBLIC_ATTRS)
         if arg_name in {"tmp_path_factory", "tmpdir_factory"}:
             return _SafeFixtureProxy(arg_val, _TMPFACTORY_PUBLIC_ATTRS)
+        # Proxy framework-origin callable fixtures (e.g. record_property, record_xml_attribute, record_testsuite_property)
+        if callable(arg_val) and not isinstance(arg_val, (type, _SafeMethodProxy, _SafeFixtureProxy)):
+            fn_obj = getattr(arg_val, "__func__", arg_val)
+            co = getattr(fn_obj, "__code__", None)
+            fn_src = getattr(co, "co_filename", None) if co is not None else None
+            if isinstance(fn_src, str) and fn_src and not fn_src.startswith("<"):
+                try:
+                    if any(Path(fn_src).resolve().is_relative_to(root) for root in self.allowed_plugin_roots):
+                        return _SafeMethodProxy(arg_val)
+                except OSError:
+                    pass
         # Defense-in-depth: proxy any other framework-defined fixture object (excluding plain Path / primitives)
         val_cls = type(arg_val)
-        if val_cls not in {Path, str, bytes, int, float, bool, type(None), list, tuple, dict, set}:
+        if val_cls not in {Path, str, bytes, int, float, bool, type(None), list, tuple, dict, set, _SafeFixtureProxy, _SafeSequenceFixtureProxy, _SafeMethodProxy, _SafeContextManagerProxy}:
             try:
                 src = inspect.getsourcefile(val_cls) or inspect.getfile(val_cls)
             except (TypeError, OSError):
@@ -892,8 +1000,22 @@ class StrictWitnessRecorder:
 
     def pytest_pyfunc_call(self, pyfuncitem) -> object | None:
         # Enforce verified AST bytecode identity, frozen parametrize args, safe fixture proxies,
-        # framework class integrity, and non-None return rejection directly.
+        # framework class integrity, session.items immutability, and non-None return rejection directly.
+        if not self._caller_is_internal_or_framework(sys._getframe(1)):
+            self._record_violation("failed", self.failed, "Unauthorized direct call to pytest_pyfunc_call")
+            raise RuntimeError("Unauthorized direct call to pytest_pyfunc_call")
         self._audit_framework_classes(hot_only=True)
+        if (
+            self._session is not None
+            and self._collected_items_snapshot is not None
+            and tuple(getattr(self._session, "items", ())) != self._collected_items_snapshot
+        ):
+            self._record_violation(
+                "failed",
+                self.failed,
+                f"{pyfuncitem.nodeid} (session.items was mutated during test execution)",
+            )
+            raise AssertionError("session.items was mutated during test execution")
         testfunction = pyfuncitem.obj
         rel = self.nodeid_to_rel.get(pyfuncitem.nodeid)
         if not rel:
@@ -915,9 +1037,9 @@ class StrictWitnessRecorder:
             or hasattr(testfunction, "__wrapped__")
             or testfunction.__closure__ is not None
             or testfunction.__globals__ is not exp_globals
-            or _code_fingerprint(testfunction.__code__) != exp_fp
-            or _deep_freeze_value(testfunction.__defaults__) != exp_defaults_snap
-            or _deep_freeze_value(testfunction.__kwdefaults__) != exp_kwdefaults_snap
+            or self._fn_code_fingerprint(testfunction.__code__) != exp_fp
+            or self._fn_deep_freeze_value(testfunction.__defaults__) != exp_defaults_snap
+            or self._fn_deep_freeze_value(testfunction.__kwdefaults__) != exp_kwdefaults_snap
         ):
             self._record_violation(
                 "failed",
@@ -929,14 +1051,14 @@ class StrictWitnessRecorder:
         expected_params = self._item_param_snapshots.get(pyfuncitem.nodeid, {})
         cs = getattr(pyfuncitem, "callspec", None)
         for pname, psnap in expected_params.items():
-            if pname not in funcargs or _deep_freeze_value(funcargs[pname]) != psnap:
+            if pname not in funcargs or self._fn_deep_freeze_value(funcargs[pname]) != psnap:
                 self._record_violation(
                     "failed",
                     self.failed,
                     f"{pyfuncitem.nodeid} (parametrized argument `{pname}` was mutated before execution)",
                 )
                 raise AssertionError(f"Mutated parametrize argument `{pname}` for {pyfuncitem.nodeid}")
-            if cs is not None and (pname not in cs.params or _deep_freeze_value(cs.params[pname]) != psnap):
+            if cs is not None and (pname not in cs.params or self._fn_deep_freeze_value(cs.params[pname]) != psnap):
                 self._record_violation(
                     "failed",
                     self.failed,
@@ -1170,7 +1292,11 @@ class StrictWitnessRecorder:
                         )
 
     def pytest_collection_finish(self, session) -> None:
+        if not self._caller_is_internal_or_framework(sys._getframe(1)):
+            self._record_violation("collect_failed", self.collect_failed, "Unauthorized direct call to pytest_collection_finish")
+            raise RuntimeError("Unauthorized direct call to pytest_collection_finish")
         self._audit_plugin_manager(session.config.pluginmanager)
+        self._collected_items_snapshot = tuple(session.items)
         self.collected_nodeids = [item.nodeid for item in session.items]
         counts: dict[str, int] = {}
         for item in session.items:
@@ -1223,6 +1349,20 @@ class StrictWitnessRecorder:
                                         self.collect_failed,
                                         f"{item.nodeid} (user fixture {fx_name} requests forbidden fixture {arg_fx})",
                                     )
+                            if func is not None and id(fdef) not in self._wrapped_user_fdef_ids:
+                                self._wrapped_user_fdef_ids.add(id(fdef))
+                                orig_user_fx = func
+                                wrap_arg = self._wrap_fixture_arg
+                                if inspect.isgeneratorfunction(orig_user_fx):
+                                    def _proxied_gen_fixture(*_args, _orig=orig_user_fx, _wrap=wrap_arg, **_kw):
+                                        wrapped_kw = {k: _wrap(k, v) for k, v in _kw.items()}
+                                        return (yield from _orig(*_args, **wrapped_kw))
+                                    fdef.func = _proxied_gen_fixture
+                                else:
+                                    def _proxied_user_fixture(*_args, _orig=orig_user_fx, _wrap=wrap_arg, **_kw):
+                                        wrapped_kw = {k: _wrap(k, v) for k, v in _kw.items()}
+                                        return _orig(*_args, **wrapped_kw)
+                                    fdef.func = _proxied_user_fixture
         self._audit_pytest_mark_integrity()
         self.collected_files = counts
         # Flat-function runtime parity audit:
@@ -1305,19 +1445,19 @@ class StrictWitnessRecorder:
                         )
             try:
                 mod_bytes = mod_resolved.read_bytes()
-                mod_tree = ast.parse(mod_bytes, filename=str(mod_resolved))
+                mod_tree = self._fn_ast_parse(mod_bytes, filename=str(mod_resolved))
             except (OSError, SyntaxError):
                 continue
             compiled_test_cos: dict[tuple[str, int], types.CodeType] = {}
             try:
-                rw_tree = ast.parse(mod_bytes, filename=str(mod_resolved))
+                rw_tree = self._fn_ast_parse(mod_bytes, filename=str(mod_resolved))
                 if (
                     self._orig_rewrite_asserts is not None
                     and self._session_config is not None
                     and getattr(self._session_config, "getoption", lambda *_a, **_kw: "rewrite")("assertmode", "rewrite") == "rewrite"
                 ):
                     self._orig_rewrite_asserts(rw_tree, mod_bytes, str(mod_resolved), self._session_config)
-                compiled_mod = compile(rw_tree, str(mod_resolved), "exec", flags=0, dont_inherit=True, optimize=0)
+                compiled_mod = self._fn_compile(rw_tree, str(mod_resolved), "exec", flags=0, dont_inherit=True, optimize=0)
                 for co_item in compiled_mod.co_consts:
                     if isinstance(co_item, types.CodeType) and co_item.co_name == co_item.co_qualname:
                         compiled_test_cos[(co_item.co_name, co_item.co_firstlineno)] = co_item
@@ -1360,8 +1500,8 @@ class StrictWitnessRecorder:
                     ):
                         try:
                             if Path(code_obj.co_filename).resolve() == mod_resolved:
-                                expected_fp = _code_fingerprint(expected_co)
-                                code_ok = _code_fingerprint(code_obj) == expected_fp
+                                expected_fp = self._fn_code_fingerprint(expected_co)
+                                code_ok = self._fn_code_fingerprint(code_obj) == expected_fp
                         except OSError:
                             code_ok = False
                     if not code_ok:
@@ -1383,7 +1523,7 @@ class StrictWitnessRecorder:
                                     lit_val = ast.literal_eval(ast_d)
                                 except Exception:
                                     continue
-                                if _deep_freeze_value(rt_d) != _deep_freeze_value(lit_val):
+                                if self._fn_deep_freeze_value(rt_d) != self._fn_deep_freeze_value(lit_val):
                                     defaults_ok = False
                                     break
                     kw_ast_map = {
@@ -1403,7 +1543,7 @@ class StrictWitnessRecorder:
                                     lit_val = ast.literal_eval(ast_d)
                                 except Exception:
                                     continue
-                                if _deep_freeze_value(rt_fn.__kwdefaults__[k_nm]) != _deep_freeze_value(lit_val):
+                                if self._fn_deep_freeze_value(rt_fn.__kwdefaults__[k_nm]) != self._fn_deep_freeze_value(lit_val):
                                     defaults_ok = False
                                     break
                     if not defaults_ok:
@@ -1417,8 +1557,8 @@ class StrictWitnessRecorder:
                             rt_fn,
                             expected_fp,
                             mod_vars,
-                            _deep_freeze_value(rt_fn.__defaults__),
-                            _deep_freeze_value(rt_fn.__kwdefaults__),
+                            self._fn_deep_freeze_value(rt_fn.__defaults__),
+                            self._fn_deep_freeze_value(rt_fn.__kwdefaults__),
                         )
                     sym_items = collected_items_by_sym.get((mod_rel, stmt.name), [])
                     for item in sym_items:
@@ -1432,7 +1572,7 @@ class StrictWitnessRecorder:
                         cs = getattr(item, "callspec", None)
                         if cs is not None and isinstance(getattr(cs, "params", None), dict):
                             self._item_param_snapshots[item.nodeid] = {
-                                pk: _deep_freeze_value(pv) for pk, pv in cs.params.items()
+                                pk: self._fn_deep_freeze_value(pv) for pk, pv in cs.params.items()
                             }
                     actual_marks = list(getattr(rt_fn, "pytestmark", ()))
                     recorded_marks = list(self._recorded_marks.get(id(rt_fn), ()))
@@ -1462,7 +1602,7 @@ class StrictWitnessRecorder:
                                 dec_start = ast_dec.lineno
                                 dec_end = getattr(ast_dec, "end_lineno", None) or dec_start
                                 saved_snap = self._mark_snapshots.get(id(rec_mark))
-                                cur_snap = _deep_freeze_value((getattr(a, "args", ()), getattr(a, "kwargs", {})))
+                                cur_snap = self._fn_deep_freeze_value((getattr(a, "args", ()), getattr(a, "kwargs", {})))
                                 if (
                                     a is not rec_mark
                                     or (
@@ -1490,7 +1630,7 @@ class StrictWitnessRecorder:
                                 f"{mod_rel}::{stmt.name} (runtime pytestmark objects do not match genuine @pytest.mark.parametrize decorators)",
                             )
                         else:
-                            expected_cases, has_indirect, p_err = _expected_parametrize_cases(actual_marks)
+                            expected_cases, has_indirect, p_err = self._fn_expected_parametrize_cases(actual_marks)
                             if p_err or expected_cases is None:
                                 self._record_violation(
                                     "collect_failed",
@@ -1506,7 +1646,8 @@ class StrictWitnessRecorder:
                             elif not has_indirect:
                                 expected_keys = sorted(expected_cases[0].keys())
                                 exp_multiset = sorted(
-                                    tuple((k, c[k]) for k in expected_keys) for c in expected_cases
+                                    (tuple((k, c[k]) for k in expected_keys) for c in expected_cases),
+                                    key=repr,
                                 )
                                 actual_multiset = []
                                 for item in sym_items:
@@ -1514,7 +1655,7 @@ class StrictWitnessRecorder:
                                     actual_multiset.append(
                                         tuple((k, item_snaps.get(k)) for k in expected_keys)
                                     )
-                                actual_multiset.sort()
+                                actual_multiset.sort(key=repr)
                                 if actual_multiset != exp_multiset:
                                     self._record_violation(
                                         "collect_failed",
@@ -1525,6 +1666,14 @@ class StrictWitnessRecorder:
         self._scan_loaded_audit_modules()
 
     def pytest_sessionfinish(self, session, exitstatus) -> None:
+        if not self._caller_is_internal_or_framework(sys._getframe(1)):
+            self._record_violation("failed", self.failed, "Unauthorized direct call to pytest_sessionfinish")
+            raise RuntimeError("Unauthorized direct call to pytest_sessionfinish")
+        if (
+            self._collected_items_snapshot is not None
+            and tuple(getattr(session, "items", ())) != self._collected_items_snapshot
+        ):
+            self._record_violation("failed", self.failed, "session.items was mutated before pytest_sessionfinish")
         self._audit_plugin_manager(session.config.pluginmanager)
         self._audit_pytest_mark_integrity()
         self._scan_loaded_audit_modules()
@@ -1540,6 +1689,9 @@ class StrictWitnessRecorder:
         self.session_shouldstop = bool(getattr(session, "shouldstop", False))
 
     def pytest_runtest_logreport(self, report) -> None:
+        if not self._caller_is_internal_or_framework(sys._getframe(1)):
+            self._record_violation("failed", self.failed, "Unauthorized direct call to pytest_runtest_logreport")
+            raise RuntimeError("Unauthorized direct call to pytest_runtest_logreport")
         # Handle xfail/xpass (pytest marks xfail as skipped+wasxfail and xpass as passed+wasxfail)
         if getattr(report, "wasxfail", None) is not None:
             self._record_violation("xfailed", self.xfailed, report.nodeid)
