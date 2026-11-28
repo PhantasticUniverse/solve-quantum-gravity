@@ -1157,13 +1157,31 @@ def _check_scope_duplicate_and_rebinding(
             if cerr:
                 return cerr
         elif is_test_file:
-            # Inspect direct bindings/deletions in this scope (without descending into nested defs/classes)
+            # Inspect direct bindings/deletions in this scope and reject conditional/compound-block test defs
             stack: list[ast.AST] = [stmt]
             while stack:
                 cur = stack.pop()
-                if isinstance(cur, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                if isinstance(cur, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    if cur.name.startswith("test_"):
+                        return (
+                            f"Forbidden conditional/compound-block test definition `{cur.name}` in "
+                            f"{scope_label} of {rel}:{cur.lineno}"
+                        )
                     continue
-                if isinstance(cur, ast.Name) and isinstance(cur.ctx, (ast.Store, ast.Del)):
+                if isinstance(cur, ast.ClassDef):
+                    if cur.name.startswith("Test"):
+                        return (
+                            f"Forbidden conditional/compound-block test class definition `{cur.name}` in "
+                            f"{scope_label} of {rel}:{cur.lineno}"
+                        )
+                    continue
+                if isinstance(cur, ast.ExceptHandler):
+                    if cur.name and (cur.name == "__test__" or cur.name.startswith("test_") or cur.name.startswith("Test")):
+                        return (
+                            f"Forbidden test exception binding `{cur.name}` in "
+                            f"{scope_label} of {rel}:{cur.lineno}"
+                        )
+                elif isinstance(cur, ast.Name) and isinstance(cur.ctx, (ast.Store, ast.Del)):
                     if cur.id == "__test__" or cur.id.startswith("test_") or cur.id.startswith("Test"):
                         return (
                             f"Forbidden test rebinding/deletion/suppression `{cur.id}` in "
@@ -1240,8 +1258,11 @@ def _check_audit_python_ast(py_path: Path, repo_root: Path) -> str | None:
                 return f"Forbidden pytest hook mapping binding `{node.rest}` in {rel}:{node.lineno}"
         elif isinstance(node, (ast.Global, ast.Nonlocal)):
             for gname in node.names:
-                if gname.startswith("pytest_"):
-                    return f"Forbidden pytest hook scope declaration `{gname}` in {rel}:{node.lineno}"
+                if gname.startswith("pytest_") or (
+                    is_test_file
+                    and (gname == "__test__" or gname.startswith("test_") or gname.startswith("Test"))
+                ):
+                    return f"Forbidden pytest/test scope declaration `{gname}` in {rel}:{node.lineno}"
     return None
 
 
@@ -1343,7 +1364,7 @@ def discover_python_suites(repo_root: Path) -> tuple[list[tuple[Path, list[Path]
                 errors.append(f"Forbidden pytest hook/config/shadowing/bytecode/extension file under audits/: {rel}")
 
     for sub in sorted(audits_dir.iterdir()):
-        if not sub.is_dir():
+        if sub.is_symlink() or not sub.is_dir():
             continue
         py_files: list[Path] = []
         test_files: list[Path] = []
@@ -1446,6 +1467,7 @@ def main(argv: list[str] | None = None) -> int:
             env.pop(bad_env, None)
         env["PYTHONDONTWRITEBYTECODE"] = "1"
         env["PYTHONNOUSERSITE"] = "1"
+        env["PYTHONSAFEPATH"] = "1"
         env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
 
         r_fd, w_fd = os.pipe()
@@ -1460,6 +1482,7 @@ def main(argv: list[str] | None = None) -> int:
                 proc = subprocess.Popen(
                     [
                         sys.executable,
+                        "-P",
                         "-B",
                         "-s",
                         script_self,

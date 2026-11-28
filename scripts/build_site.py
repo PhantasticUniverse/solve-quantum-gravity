@@ -805,7 +805,7 @@ def build() -> None:
     if tasks_data.get("campaign_id") != camp_id or graveyard_data.get("campaign_id") != camp_id:
         raise ValueError("Mismatched campaign_id across claims.json, tasks.json, and graveyard.json")
 
-    version = str(claims_data.get("version", "0.5.24"))
+    version = str(claims_data.get("version", "0.5.25"))
     if not SEMVER_RE.fullmatch(version):
         raise ValueError(f"Invalid semantic version in claims.json: {version!r}")
     release_tag = f"v{version}"
@@ -820,6 +820,7 @@ def build() -> None:
     review_issue_url = safe_https(f"{repo_url}/issues/new?template=03-correction-or-scope-review.yml")
     siphon_issue_url = safe_https(f"{repo_url}/issues/new?template=04-siphon-or-federate.yml")
     governance_url = safe_https(f"{repo_url}/blob/{release_tag}/GOVERNANCE.md")
+    security_url = safe_https(f"{repo_url}/blob/{release_tag}/SECURITY.md")
 
     shutil.copyfile(claims_src, api_dir / "claims.json")
     shutil.copyfile(tasks_src, api_dir / "tasks.json")
@@ -1336,6 +1337,7 @@ def build() -> None:
       <div class="footer-links">
         <a href="{esc(repo_url)}" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="{esc(governance_url)}" target="_blank" rel="noopener noreferrer">Governance</a>
+        <a href="{esc(security_url)}" target="_blank" rel="noopener noreferrer">Security</a>
         <a href="{esc(review_issue_url)}" target="_blank" rel="noopener noreferrer">Author Responses &amp; Errata</a>
         <a href="{esc(siphon_issue_url)}" target="_blank" rel="noopener noreferrer">Federate / Submit Repo</a>
         <a href="join.txt">/join.txt</a>

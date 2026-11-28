@@ -3,8 +3,14 @@ set -euo pipefail
 IFS=$' \t\n'
 unset GLOBIGNORE CDPATH || true
 
-ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+_self_src="${BASH_SOURCE[0]}"
+_self_dir="${_self_src%/*}"
+if [[ "$_self_dir" == "$_self_src" ]]; then
+  _self_dir="."
+fi
+ROOT_DIR="$(cd -- "$_self_dir/.." && pwd)"
 ROOT_REAL="$(cd -P -- "$ROOT_DIR" && pwd -P)"
+unset _self_src _self_dir || true
 if [[ -L "$ROOT_REAL/.git" ]]; then
   echo "ERROR: Symlinked .git is forbidden." >&2
   exit 1
@@ -23,7 +29,7 @@ export PYTHONNOUSERSITE=1
 export PYTHONSAFEPATH=1
 
 _ascii_lower() {
-  printf '%s' "$1" | LC_ALL=C tr 'A-Z' 'a-z'
+  printf '%s' "$1" | LC_ALL=C command -p tr 'A-Z' 'a-z'
 }
 
 ROOT_LC="$(_ascii_lower "$ROOT_REAL")"
@@ -95,7 +101,7 @@ if [[ -e "$ROOT_REAL/.git" ]]; then
     fi
     p_lc="$(_ascii_lower "$p")"
     case "$p_lc" in
-      functions|functions/*|site/functions|site/functions/*|site/_worker.js|site/_redirects|wrangler.toml|wrangler.json|wrangler.jsonc)
+      functions|functions/*|site/functions|site/functions/*|_worker.js|_worker.js/*|site/_worker.js|site/_worker.js/*|_redirects|site/_redirects|wrangler.toml|wrangler.json|wrangler.jsonc)
         tracked_bad+=("$p (disallowed Cloudflare server-side/routing file)")
         continue
         ;;

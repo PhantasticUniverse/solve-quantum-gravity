@@ -663,7 +663,7 @@ theorem constPosExhaustion_mono (N : Nat) (x : BasisIdx) (h : x ∈ constPosExha
   · exact Or.inl ⟨a, by omega, rfl⟩
   · exact Or.inr ⟨a, by omega, rfl⟩
 
-/-- **Theorem 6b (Exhaustion 2 — Exact Constant Finite Positive Limit `Z[X] = +2`):** -/
+/-- **Theorem 6b (Exhaustion 2 — Exact Constant Finite Positive Limit `cutAmplitude = +2`):** -/
 theorem constPos_exhaustion_exact_two (N : Nat) (hN : 1 ≤ N) :
     (constPosExhaustion N).Nodup ∧ cutAmplitude (constPosExhaustion N) = 2 := by
   have hnd := constPosExhaustion_nodup N

@@ -451,21 +451,56 @@ def validate_witness_symbol(kind: str, rel_file: str, symbol: str, repo_root: Pa
         except SyntaxError as exc:
             return f"Python syntax error in {rel_file}: {exc}"
         seen_top_tests: set[str] = set()
-        for node in tree.body:
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith("test_"):
-                if node.name in seen_top_tests:
-                    return f"Duplicate top-level test definition `{node.name}` in {rel_file}:{node.lineno}"
-                seen_top_tests.add(node.name)
-            elif isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign, ast.Delete, ast.Import, ast.ImportFrom)):
-                for sub in ast.walk(node):
-                    if isinstance(sub, ast.Name) and isinstance(sub.ctx, (ast.Store, ast.Del)):
-                        if sub.id == "__test__" or sub.id.startswith("test_"):
-                            return f"Forbidden top-level test rebinding/deletion `{sub.id}` in {rel_file}:{sub.lineno}"
-                    elif isinstance(sub, (ast.Import, ast.ImportFrom)):
-                        for alias in sub.names:
+        for stmt in tree.body:
+            if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                if stmt.name.startswith("test_"):
+                    if stmt.name in seen_top_tests:
+                        return f"Duplicate top-level test definition `{stmt.name}` in {rel_file}:{stmt.lineno}"
+                    seen_top_tests.add(stmt.name)
+            elif isinstance(stmt, ast.ClassDef):
+                if stmt.name.startswith("Test"):
+                    if stmt.name in seen_top_tests:
+                        return f"Duplicate top-level test class definition `{stmt.name}` in {rel_file}:{stmt.lineno}"
+                    seen_top_tests.add(stmt.name)
+            else:
+                stack: list[ast.AST] = [stmt]
+                while stack:
+                    cur = stack.pop()
+                    if isinstance(cur, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                        if cur.name.startswith("test_"):
+                            return f"Forbidden conditional/compound-block test definition `{cur.name}` in {rel_file}:{cur.lineno}"
+                        continue
+                    if isinstance(cur, ast.ClassDef):
+                        if cur.name.startswith("Test"):
+                            return f"Forbidden conditional/compound-block test class definition `{cur.name}` in {rel_file}:{cur.lineno}"
+                        continue
+                    if isinstance(cur, ast.ExceptHandler):
+                        if cur.name and (cur.name == "__test__" or cur.name.startswith("test_") or cur.name.startswith("Test")):
+                            return f"Forbidden top-level test exception binding `{cur.name}` in {rel_file}:{cur.lineno}"
+                    elif isinstance(cur, ast.Name) and isinstance(cur.ctx, (ast.Store, ast.Del)):
+                        if cur.id == "__test__" or cur.id.startswith("test_") or cur.id.startswith("Test"):
+                            return f"Forbidden top-level test rebinding/deletion `{cur.id}` in {rel_file}:{getattr(cur, 'lineno', stmt.lineno)}"
+                    elif isinstance(cur, (ast.Import, ast.ImportFrom)):
+                        for alias in cur.names:
                             bound = alias.asname or alias.name.split(".", 1)[0]
-                            if bound == "__test__" or bound.startswith("test_"):
-                                return f"Forbidden top-level test import binding `{bound}` in {rel_file}:{sub.lineno}"
+                            if bound == "__test__" or bound.startswith("test_") or bound.startswith("Test"):
+                                return f"Forbidden top-level test import binding `{bound}` in {rel_file}:{cur.lineno}"
+                    elif isinstance(cur, (ast.MatchAs, ast.MatchStar)):
+                        if cur.name and (cur.name == "__test__" or cur.name.startswith("test_") or cur.name.startswith("Test")):
+                            return f"Forbidden top-level test pattern binding `{cur.name}` in {rel_file}:{stmt.lineno}"
+                    elif isinstance(cur, ast.MatchMapping):
+                        if cur.rest and (cur.rest == "__test__" or cur.rest.startswith("test_") or cur.rest.startswith("Test")):
+                            return f"Forbidden top-level test mapping binding `{cur.rest}` in {rel_file}:{stmt.lineno}"
+                    stack.extend(ast.iter_child_nodes(cur))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store) and node.id == "__test__":
+                return f"Forbidden `__test__` binding in {rel_file}:{node.lineno}"
+            if isinstance(node, ast.Attribute) and isinstance(node.ctx, (ast.Store, ast.Del)) and node.attr == "__test__":
+                return f"Forbidden `__test__` attribute modification in {rel_file}:{node.lineno}"
+            if isinstance(node, (ast.Global, ast.Nonlocal)):
+                for gname in node.names:
+                    if gname == "__test__" or gname.startswith("test_") or gname.startswith("Test"):
+                        return f"Forbidden test scope declaration `{gname}` in {rel_file}:{node.lineno}"
         top_level_tests = {
             node.name
             for node in tree.body
@@ -956,10 +991,12 @@ def validate_tracked_tree(repo_root: Path) -> list[str]:
     errors: list[str] = []
     if not (repo_root / ".git").exists():
         return errors
+    git_env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     proc = subprocess.run(
         ["git", "-C", str(repo_root), "ls-files", "-s", "-z"],
         capture_output=True,
         check=False,
+        env=git_env,
     )
     if proc.returncode != 0:
         return [f"Failed to enumerate git-tracked files: {proc.stderr.decode('utf-8', errors='replace').strip()}"]
@@ -988,7 +1025,11 @@ def validate_tracked_tree(repo_root: Path) -> list[str]:
             or rel_lc.startswith("functions/")
             or rel_lc == "site/functions"
             or rel_lc.startswith("site/functions/")
-            or rel_lc in {"site/_worker.js", "site/_redirects", "wrangler.toml", "wrangler.json", "wrangler.jsonc"}
+            or rel_lc == "_worker.js"
+            or rel_lc.startswith("_worker.js/")
+            or rel_lc == "site/_worker.js"
+            or rel_lc.startswith("site/_worker.js/")
+            or rel_lc in {"_redirects", "site/_redirects", "wrangler.toml", "wrangler.json", "wrangler.jsonc"}
         ):
             errors.append(f"Forbidden Cloudflare Pages Functions/Worker/Redirects/Wrangler file: {rel!r}")
         fpath = repo_root / rel
