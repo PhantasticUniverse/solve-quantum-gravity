@@ -2,7 +2,7 @@
   "campaign_id": "001-chandrasekaran-2611.34924",
   "title": "Campaign 001: Audit of Chandrasekaran (arXiv:2611.34924v1)",
   "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity",
-  "version": "0.5.28",
+  "version": "0.5.29",
   "updated_utc": "2026-11-28",
   "siphon_cutoff_utc": "2026-11-27T05:30Z",
   "source": {
@@ -20,7 +20,7 @@
       "id": "S01",
       "is_self": true,
       "name": "PhantasticUniverse/solve-quantum-gravity (this repo)",
-      "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity/tree/v0.5.28",
+      "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity/tree/v0.5.29",
       "license": "MIT",
       "date": "2026-11-28",
       "replay_status": "in_repo_ci_verified",

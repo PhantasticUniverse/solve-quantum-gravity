@@ -50,6 +50,7 @@ import site
 import subprocess
 import sys
 import sysconfig
+import unittest
 from pathlib import Path
 from typing import Callable
 
@@ -92,6 +93,7 @@ class StrictWitnessRecorder:
         self.collected_nodeids: list[str] = []
         self.collected_files: dict[str, int] = {}
         self.collected_symbols: set[tuple[str, str]] = set()
+        self._module_collectors: list[object] = []
         self.nodeid_to_rel: dict[str, str] = {}
         self.setup_passed: set[str] = set()
         self.call_passed: set[str] = set()
@@ -165,6 +167,10 @@ class StrictWitnessRecorder:
         self.initial_plugin_ids = {id(p) for p in session.config.pluginmanager.get_plugins()}
         self.plugins_frozen = True
 
+    def pytest_collectstart(self, collector) -> None:
+        if type(collector).__name__ == "Module":
+            self._module_collectors.append(collector)
+
     def pytest_collectreport(self, report) -> None:
         if report.skipped:
             self._record_violation("collect_skipped", self.collect_skipped, report.nodeid)
@@ -174,6 +180,71 @@ class StrictWitnessRecorder:
     def pytest_deselected(self, items) -> None:
         for item in items:
             self._record_violation("deselected", self.deselected, item.nodeid)
+
+    def _is_repo_local_type(self, cls_obj: type) -> bool:
+        if cls_obj is object:
+            return False
+        base_src = None
+        try:
+            base_src = inspect.getsourcefile(cls_obj) or inspect.getfile(cls_obj)
+        except (TypeError, OSError):
+            mod = sys.modules.get(getattr(cls_obj, "__module__", ""))
+            base_src = getattr(mod, "__file__", None) if mod is not None else None
+        if not base_src:
+            return False
+        try:
+            return Path(base_src).resolve().is_relative_to(self.repo_root)
+        except OSError:
+            return False
+
+    def _audit_test_class_mro(
+        self,
+        cls_rel: str,
+        cls_chain: str,
+        cls_obj: type,
+        visited: set[tuple[str, str, int]],
+        *,
+        require_nonempty: bool,
+    ) -> None:
+        visit_key = (cls_rel, cls_chain, id(cls_obj))
+        if visit_key in visited:
+            return
+        visited.add(visit_key)
+        cls_prefix = f"{cls_chain}::"
+        if require_nonempty and not any(r == cls_rel and s.startswith(cls_prefix) for r, s in self.collected_symbols):
+            self._record_violation(
+                "collect_failed",
+                self.collect_failed,
+                f"{cls_rel}::{cls_chain} (test class collected zero items)",
+            )
+        for base in cls_obj.__mro__:
+            if not self._is_repo_local_type(base):
+                continue
+            for attr_name, attr_val in base.__dict__.items():
+                if attr_name.startswith("test_"):
+                    if (cls_rel, f"{cls_chain}::{attr_name}") not in self.collected_symbols:
+                        self._record_violation(
+                            "collect_failed",
+                            self.collect_failed,
+                            f"{cls_rel}::{cls_chain}::{attr_name} (silent collection drop from class MRO {base.__qualname__})",
+                        )
+                elif attr_name.startswith("Test"):
+                    sub_chain = f"{cls_chain}::{attr_name}"
+                    if not any(r == cls_rel and s.startswith(sub_chain + "::") for r, s in self.collected_symbols):
+                        self._record_violation(
+                            "collect_failed",
+                            self.collect_failed,
+                            f"{cls_rel}::{sub_chain} (nested test class in MRO {base.__qualname__} collected zero items)",
+                        )
+                    if isinstance(attr_val, type) and self._is_repo_local_type(attr_val):
+                        self._audit_test_class_mro(cls_rel, sub_chain, attr_val, visited, require_nonempty=True)
+                elif (
+                    isinstance(attr_val, type)
+                    and issubclass(attr_val, unittest.TestCase)
+                    and self._is_repo_local_type(attr_val)
+                ):
+                    sub_chain = f"{cls_chain}::{attr_name}"
+                    self._audit_test_class_mro(cls_rel, sub_chain, attr_val, visited, require_nonempty=False)
 
     def pytest_collection_finish(self, session) -> None:
         self._audit_plugin_manager(session.config.pluginmanager)
@@ -230,18 +301,22 @@ class StrictWitnessRecorder:
                                         f"{item.nodeid} (user fixture {fx_name} requests forbidden fixture {arg_fx})",
                                     )
         self.collected_files = counts
-        # Runtime MRO parity: catch silent pytest collection drops on inherited repo-local base classes
-        seen_cls_nodeids: set[str] = set()
+        # Runtime MRO parity: catch silent pytest collection drops on Test* classes,
+        # repo-local unittest.TestCase subclasses (even non-Test* names or 0-item drops), and inherited bases.
+        visited_cls: set[tuple[str, str, int]] = set()
+        seen_mod_rels: set[str] = set()
         for item in session.items:
             listchain_fn = getattr(item, "listchain", None)
             if not callable(listchain_fn):
                 continue
             for col in listchain_fn():
+                if type(col).__name__ == "Module":
+                    self._module_collectors.append(col)
+                    continue
                 col_obj = getattr(col, "obj", None)
                 col_nid = getattr(col, "nodeid", "")
-                if not isinstance(col_obj, type) or "::" not in col_nid or col_nid in seen_cls_nodeids:
+                if not isinstance(col_obj, type) or "::" not in col_nid:
                     continue
-                seen_cls_nodeids.add(col_nid)
                 col_path = getattr(col, "path", None)
                 if col_path is None:
                     continue
@@ -250,38 +325,43 @@ class StrictWitnessRecorder:
                 except (OSError, ValueError):
                     continue
                 _, _, cls_chain = col_nid.partition("::")
-                for base in col_obj.__mro__:
-                    if base is object:
-                        continue
-                    base_src = None
-                    try:
-                        base_src = inspect.getsourcefile(base) or inspect.getfile(base)
-                    except (TypeError, OSError):
-                        mod = sys.modules.get(getattr(base, "__module__", ""))
-                        base_src = getattr(mod, "__file__", None) if mod is not None else None
-                    if not base_src:
-                        continue
-                    try:
-                        if not Path(base_src).resolve().is_relative_to(self.repo_root):
-                            continue
-                    except OSError:
-                        continue
-                    for attr_name in base.__dict__:
-                        if attr_name.startswith("test_"):
-                            if (cls_rel, f"{cls_chain}::{attr_name}") not in self.collected_symbols:
-                                self._record_violation(
-                                    "collect_failed",
-                                    self.collect_failed,
-                                    f"{col_nid}::{attr_name} (silent collection drop from class MRO {base.__qualname__})",
-                                )
-                        elif attr_name.startswith("Test"):
-                            prefix = f"{cls_chain}::{attr_name}::"
-                            if not any(r == cls_rel and s.startswith(prefix) for r, s in self.collected_symbols):
-                                self._record_violation(
-                                    "collect_failed",
-                                    self.collect_failed,
-                                    f"{col_nid}::{attr_name} (nested test class in MRO {base.__qualname__} collected zero items)",
-                                )
+                self._audit_test_class_mro(
+                    cls_rel,
+                    cls_chain,
+                    col_obj,
+                    visited_cls,
+                    require_nonempty=cls_chain.rsplit("::", 1)[-1].startswith("Test"),
+                )
+        for mod_col in self._module_collectors:
+            mod_path = getattr(mod_col, "path", None)
+            if mod_path is None:
+                continue
+            try:
+                mod_rel = Path(mod_path).resolve().relative_to(self.repo_root).as_posix()
+            except (OSError, ValueError):
+                continue
+            if mod_rel in seen_mod_rels:
+                continue
+            seen_mod_rels.add(mod_rel)
+            try:
+                mod_obj = getattr(mod_col, "obj", None)
+            except Exception:
+                continue
+            if mod_obj is None:
+                continue
+            for attr_name, attr_val in vars(mod_obj).items():
+                if not isinstance(attr_val, type) or not self._is_repo_local_type(attr_val):
+                    continue
+                is_test_name = attr_name.startswith("Test")
+                is_tc = issubclass(attr_val, unittest.TestCase)
+                if is_test_name or is_tc:
+                    self._audit_test_class_mro(
+                        mod_rel,
+                        attr_name,
+                        attr_val,
+                        visited_cls,
+                        require_nonempty=is_test_name,
+                    )
 
     def pytest_sessionfinish(self, session, exitstatus) -> None:
         self._audit_plugin_manager(session.config.pluginmanager)
@@ -294,28 +374,32 @@ class StrictWitnessRecorder:
         if getattr(report, "wasxfail", None) is not None:
             self._record_violation("xfailed", self.xfailed, report.nodeid)
             return
+        is_subtest = getattr(report, "context", None) is not None
         if report.when == "call":
             if report.passed:
-                self.call_passed.add(report.nodeid)
-                self.passed_nodeids.append(report.nodeid)
-                fspath, _, func_part = report.nodeid.partition("::")
-                rel = self.nodeid_to_rel.get(report.nodeid) or self._rel_from_fspath(fspath)
-                base_func = func_part.split("[", 1)[0]
-                self.passed_witnesses.add((rel, base_func))
+                if not is_subtest:
+                    self.call_passed.add(report.nodeid)
+                    self.passed_nodeids.append(report.nodeid)
+                    fspath, _, func_part = report.nodeid.partition("::")
+                    rel = self.nodeid_to_rel.get(report.nodeid) or self._rel_from_fspath(fspath)
+                    base_func = func_part.split("[", 1)[0]
+                    self.passed_witnesses.add((rel, base_func))
             elif report.skipped:
                 self._record_violation("skipped", self.skipped, report.nodeid)
             elif report.failed:
                 self._record_violation("failed", self.failed, report.nodeid)
         elif report.when == "setup":
             if report.passed:
-                self.setup_passed.add(report.nodeid)
+                if not is_subtest:
+                    self.setup_passed.add(report.nodeid)
             elif report.skipped:
                 self._record_violation("skipped", self.skipped, report.nodeid)
             elif report.failed:
                 self._record_violation("failed", self.failed, report.nodeid)
         elif report.when == "teardown":
             if report.passed:
-                self.teardown_passed.add(report.nodeid)
+                if not is_subtest:
+                    self.teardown_passed.add(report.nodeid)
             elif report.skipped:
                 self._record_violation("skipped", self.skipped, report.nodeid)
             elif report.failed:
@@ -1431,7 +1515,7 @@ def _check_audit_python_ast(py_path: Path, repo_root: Path) -> str | None:
 
     for node in ast.walk(tree):
         if isinstance(node, ast.ClassDef):
-            if is_test_file and not node.name.startswith("Test"):
+            if not node.name.startswith("Test"):
                 for sub_node in ast.walk(node):
                     if sub_node is not node and isinstance(sub_node, ast.ClassDef) and sub_node.name.startswith("Test"):
                         return (
