@@ -230,6 +230,58 @@ class StrictWitnessRecorder:
                                         f"{item.nodeid} (user fixture {fx_name} requests forbidden fixture {arg_fx})",
                                     )
         self.collected_files = counts
+        # Runtime MRO parity: catch silent pytest collection drops on inherited repo-local base classes
+        seen_cls_nodeids: set[str] = set()
+        for item in session.items:
+            listchain_fn = getattr(item, "listchain", None)
+            if not callable(listchain_fn):
+                continue
+            for col in listchain_fn():
+                col_obj = getattr(col, "obj", None)
+                col_nid = getattr(col, "nodeid", "")
+                if not isinstance(col_obj, type) or "::" not in col_nid or col_nid in seen_cls_nodeids:
+                    continue
+                seen_cls_nodeids.add(col_nid)
+                col_path = getattr(col, "path", None)
+                if col_path is None:
+                    continue
+                try:
+                    cls_rel = Path(col_path).resolve().relative_to(self.repo_root).as_posix()
+                except (OSError, ValueError):
+                    continue
+                _, _, cls_chain = col_nid.partition("::")
+                for base in col_obj.__mro__:
+                    if base is object:
+                        continue
+                    base_src = None
+                    try:
+                        base_src = inspect.getsourcefile(base) or inspect.getfile(base)
+                    except (TypeError, OSError):
+                        mod = sys.modules.get(getattr(base, "__module__", ""))
+                        base_src = getattr(mod, "__file__", None) if mod is not None else None
+                    if not base_src:
+                        continue
+                    try:
+                        if not Path(base_src).resolve().is_relative_to(self.repo_root):
+                            continue
+                    except OSError:
+                        continue
+                    for attr_name in base.__dict__:
+                        if attr_name.startswith("test_"):
+                            if (cls_rel, f"{cls_chain}::{attr_name}") not in self.collected_symbols:
+                                self._record_violation(
+                                    "collect_failed",
+                                    self.collect_failed,
+                                    f"{col_nid}::{attr_name} (silent collection drop from class MRO {base.__qualname__})",
+                                )
+                        elif attr_name.startswith("Test"):
+                            prefix = f"{cls_chain}::{attr_name}::"
+                            if not any(r == cls_rel and s.startswith(prefix) for r, s in self.collected_symbols):
+                                self._record_violation(
+                                    "collect_failed",
+                                    self.collect_failed,
+                                    f"{col_nid}::{attr_name} (nested test class in MRO {base.__qualname__} collected zero items)",
+                                )
 
     def pytest_sessionfinish(self, session, exitstatus) -> None:
         self._audit_plugin_manager(session.config.pluginmanager)
@@ -1244,7 +1296,7 @@ def _check_enclosing_nodes(
     return None
 
 
-_FORBIDDEN_TEST_DECORATORS = frozenset({"property", "cached_property", "abstractmethod"})
+_FORBIDDEN_TEST_DECORATORS = frozenset({"property", "cached_property", "abstractmethod", "fixture"})
 
 
 def _has_forbidden_test_decorator(node: ast.FunctionDef | ast.AsyncFunctionDef) -> str | None:
@@ -1379,6 +1431,13 @@ def _check_audit_python_ast(py_path: Path, repo_root: Path) -> str | None:
 
     for node in ast.walk(tree):
         if isinstance(node, ast.ClassDef):
+            if is_test_file and not node.name.startswith("Test"):
+                for sub_node in ast.walk(node):
+                    if sub_node is not node and isinstance(sub_node, ast.ClassDef) and sub_node.name.startswith("Test"):
+                        return (
+                            f"Forbidden nested test class `{sub_node.name}` inside non-Test class `{node.name}` "
+                            f"in {rel}:{sub_node.lineno}"
+                        )
             cerr = _check_scope_duplicate_and_rebinding(
                 node.body, rel, is_test_file, f"class {node.name}", is_class_scope=True
             )
@@ -1390,8 +1449,10 @@ def _check_audit_python_ast(py_path: Path, repo_root: Path) -> str | None:
             ):
                 return f"Forbidden pytest hook or __test__ binding `{node.id}` in {rel}:{node.lineno}"
         elif isinstance(node, ast.Attribute):
-            if isinstance(node.ctx, (ast.Store, ast.Del)) and node.attr == "__test__":
-                return f"Forbidden `__test__` attribute modification in {rel}:{node.lineno}"
+            if isinstance(node.ctx, (ast.Store, ast.Del)) and (
+                node.attr.startswith("pytest_") or _is_test_symbol_name(node.attr)
+            ):
+                return f"Forbidden pytest/test attribute modification `.{node.attr}` in {rel}:{node.lineno}"
         elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.ExceptHandler)):
             nm = node.name or ""
             if nm.startswith("pytest_") or nm == "__test__":

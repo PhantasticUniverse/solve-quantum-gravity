@@ -551,16 +551,20 @@ def validate_witness_symbol(kind: str, rel_file: str, symbol: str, repo_root: Pa
         scope_err = _check_scope(tree.body, "module")
         if scope_err:
             return scope_err
-        forbidden_test_decs = {"property", "cached_property", "abstractmethod"}
+        forbidden_test_decs = {"property", "cached_property", "abstractmethod", "fixture"}
         for node in ast.walk(tree):
             if isinstance(node, ast.ClassDef):
+                if not node.name.startswith("Test"):
+                    for sub_node in ast.walk(node):
+                        if sub_node is not node and isinstance(sub_node, ast.ClassDef) and sub_node.name.startswith("Test"):
+                            return f"Forbidden nested test class `{sub_node.name}` inside non-Test class `{node.name}` in {rel_file}:{sub_node.lineno}"
                 cerr = _check_scope(node.body, f"class {node.name}")
                 if cerr:
                     return cerr
             if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store) and node.id == "__test__":
                 return f"Forbidden `__test__` binding in {rel_file}:{node.lineno}"
-            if isinstance(node, ast.Attribute) and isinstance(node.ctx, (ast.Store, ast.Del)) and node.attr == "__test__":
-                return f"Forbidden `__test__` attribute modification in {rel_file}:{node.lineno}"
+            if isinstance(node, ast.Attribute) and isinstance(node.ctx, (ast.Store, ast.Del)) and _is_test_sym(node.attr):
+                return f"Forbidden test/`__test__` attribute modification `.{node.attr}` in {rel_file}:{node.lineno}"
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.ExceptHandler)):
                 if (node.name or "") == "__test__":
                     return f"Forbidden `__test__` definition in {rel_file}:{node.lineno}"

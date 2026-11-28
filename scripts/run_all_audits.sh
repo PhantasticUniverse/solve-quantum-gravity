@@ -62,6 +62,13 @@ while :; do
   fi
   [[ "$_more" -eq 0 ]] && break
 done
+if [[ -z "$_clean_path" ]]; then
+  _clean_path="$(command -p getconf PATH 2>/dev/null || printf '%s' '/usr/bin:/bin')"
+fi
+if [[ -z "$_clean_path" || "$_clean_path" != /* ]]; then
+  echo "ERROR: Sanitized PATH is empty or non-absolute." >&2
+  exit 1
+fi
 export PATH="$_clean_path"
 unset _clean_path _raw_path _pseg _pseg_phys _pseg_lc _more || true
 
