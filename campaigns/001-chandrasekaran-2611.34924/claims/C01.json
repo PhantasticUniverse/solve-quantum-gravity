@@ -1,0 +1,26 @@
+{
+  "id": "C01",
+  "title": "Classical null-cone symplectic reduction & edge-mode corner charges",
+  "short_label": "Classical null-cone\nsymplectic reduction",
+  "location": "Sec. 3 (pp. 11-24), App. A-B (pp. 54-64); Eqs. (3.34)-(3.42), (3.66); conformal metric Eq. (4.21)-(4.22) in Sec. 4.3 (p. 30)",
+  "statement": "Solving the first-order gravitational constraints on intersecting null cones yields a reduced phase space at finite G_N whose symplectic form couples corner boost charge K(y) = ρ_S(y)²/(8π G_N) to radiative shear modes α = (1/4) ∫ v² (∂_v q̄)^{AB} δq̄_{AB} dv, with internal boundary terms canceling upon gluing.",
+  "depends_on": [],
+  "status": "open_or_blocked",
+  "substatus": "partial_audit",
+  "epistemic_note": "Local vacuum finite-cap & tilted-cut checks passed (Audit 05); general dynamical-cap Eq. (3.66) & infinite-dim Dirac invertibility remain open.",
+  "conditional_assumptions": [
+    "Caustic-free finite cap v = eps > 0",
+    "Differentiated normal-data matching across internal cuts (Eq. 3.62)"
+  ],
+  "open_obligations": [
+    "Checked subclaim vs. open parent: Audit 03 (S01) symbolically checks ONLY the classical 2×2 conformal metric parametrization Eq. (4.21a)-(4.21c), inverse-metric derivative sign, and classical 1/4 shear integrand of Eq. (4.22) (Sec. 4.3, p. 30). The ordered, radially weighted operator in Eq. (4.22) and full Sec. 3 / App. A-B constraint reduction remain open.",
+    "Finite-cap symplectic form readings for Task T04: S06 reports verifying all 39 affine Ricci monomials (checks/bulk_identity.py) while flagging a finite-cap two-form rim discrepancy in Eq. (A.14) (1/256 at cap fraction 1/2 in checks/03-3.py), S16 (sandbox-replayed code/01_verify_identities.py) separately checks 28 classical identities without settling finite-cap rim propagation, and S05 (F15, SymPy-replayed AI derivation — not Lean) separately derives an extra cap-edge mixed term (eps^3/4) dK ∧ g(z', dz) at fixed cap position v = eps reporting explicit nonclosure of Eq. (A.14) without it; transporting these finite-cap corrections to Eq. (3.66) gluing cancellation remains open in Task T04. S11 separately proves a sharp classical focusing bound on conformal 2-metric excursion in the hyperbolic plane (strictly satisfied by all smooth generators; approached only in a singular limit with infinite endpoint focusing).",
+    "Audit 05 (Team Astra, T04) resolved fixed-fraction vs. fixed-area cap ambiguity (+1/256 S06 & S05 F15 rim terms) and checked local curved-wave cut cancellation; general dynamical spacelike cap (Eq. A.18), arbitrary angular embeddings, and infinite-dim Dirac-bracket invertibility (Freidel-Geiller-Pranzetti III arXiv:2007.12635, Ciambelli-Freidel-Leigh arXiv:2608.14449, Chandrasekaran-Speranza arXiv:2009.10739, Wieland arXiv:2401.17491) remain open."
+  ],
+  "maintainer_note": {
+    "status": "maintainer_reviewed",
+    "reviewer": "Xavier Butler (maintainer)",
+    "date": "2026-11-29T10:15Z",
+    "rationale": "Audit 05 (Team Astra, T04) reconciled S06's 1/256 fixed-ratio rim discrepancy and S05 F15's two-polarization rim term (showing exact cancellation at fixed physical cap area Ab^2), identified the closed transverse-frame Noether endpoint charge in Eq. (3.34), and verified pointwise charge cancellation on a tilted curved-wave cut. General dynamical spacelike-cap reduction (Eq. 3.66 / A.18) and infinite-dim Dirac invertibility remain open."
+  }
+}

@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  merge_group:
 
 concurrency:
   group: verify-${{ github.ref }}
@@ -22,11 +23,94 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Set up Python 3.12
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+
+      - name: PR Surface Classification (read-only)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 - <<'EOF'
+          import os
+          import re
+          import subprocess
+          from pathlib import Path
+
+          base_sha = os.environ.get("BASE_SHA", "").strip()
+          if not re.fullmatch(r"[0-9a-f]{40}", base_sha):
+              raise SystemExit(f"ERROR: Invalid BASE_SHA: {base_sha!r}")
+
+          proc = subprocess.run(
+              ["git", "diff", "--name-status", f"{base_sha}...HEAD"],
+              capture_output=True,
+              text=True,
+              check=True,
+          )
+          entries: list[tuple[str, str]] = []
+          for line in proc.stdout.splitlines():
+              if not line.strip():
+                  continue
+              parts = line.split("\t")
+              status_code = parts[0].strip()
+              if status_code.startswith(("R", "C")) and len(parts) >= 3:
+                  entries.append((status_code, parts[1].strip()))
+                  entries.append((status_code, parts[2].strip()))
+              elif len(parts) >= 2:
+                  entries.append((status_code, parts[1].strip()))
+
+          files = sorted({p for _, p in entries})
+          statuses_by_file: dict[str, set[str]] = {}
+          for st, p in entries:
+              statuses_by_file.setdefault(p, set()).add(st)
+
+          infra_prefixes = (".github/", "scripts/", "site_src/", "site/")
+          infra_exact = {"requirements.txt", "GOVERNANCE.md", "SECURITY.md", ".gitignore"}
+          infra_hits = [f for f in files if f.startswith(infra_prefixes) or f in infra_exact]
+          audit_re = re.compile(r"^audits/([A-Za-z0-9_-]+)/.+$")
+          siphon_re = re.compile(r"^campaigns/[A-Za-z0-9._-]+/siphon/S[A-Za-z0-9_-]+\.json$")
+
+          audit_suites = {m.group(1) for f in files if (m := audit_re.fullmatch(f))}
+          all_added = bool(files) and all(statuses_by_file.get(f) == {"A"} for f in files)
+          if infra_hits:
+              surface = "INFRA-SENSITIVE"
+          elif files and len(audit_suites) == 1 and all(audit_re.fullmatch(f) for f in files):
+              surface = "Route A clean" if all_added else "MODIFIES EXISTING AUDIT/SHARD — REVIEW REQUIRED"
+          elif len(files) == 1 and siphon_re.fullmatch(files[0]):
+              surface = "Route B clean" if all_added else "MODIFIES EXISTING AUDIT/SHARD — REVIEW REQUIRED"
+          else:
+              surface = "MIXED / CAMPAIGN-OR-DOCS"
+
+          summary_lines = [
+              f"### PR Surface Classification: `{surface}`",
+              "",
+              f"- Changed files ({len(files)}):",
+              *[f"  - `{','.join(sorted(statuses_by_file.get(f, {'?'})))}` `{f}`" for f in files[:60]],
+          ]
+          if len(files) > 60:
+              summary_lines.append(f"  - ... ({len(files) - 60} more)")
+          if infra_hits:
+              summary_lines.append("")
+              summary_lines.append(f"**INFRA-SENSITIVE paths touched:** {', '.join(f'`{f}`' for f in infra_hits)}")
+          summary_text = "\n".join(summary_lines) + "\n"
+          print(summary_text)
+          step_summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          if step_summary:
+              with Path(step_summary).open("a", encoding="utf-8") as fh:
+                  fh.write(summary_text)
+          EOF
+
+      - name: Verify site/ is not tracked in git
+        run: |
+          if [ -n "$(git ls-files site/)" ]; then
+            echo "ERROR: Built site/ files must not be tracked on main (site/ is built and published to site-dist)." >&2
+            git ls-files site/ >&2
+            exit 1
+          fi
 
       - name: Install exact pinned Python dependencies (no unpinned transitives)
         run: |
@@ -46,16 +130,7 @@ jobs:
           "$tmpdir/elan-init" -y --default-toolchain "$PINNED_TOOLCHAIN"
           printf '%s\n' "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
-      - name: Run full Layer 1 verification suite
+      - name: Run full Layer 1 verification suite & deterministic site parity check
         run: |
           export PYTHONDONTWRITEBYTECODE=1
           ./scripts/run_all_audits.sh
-
-      - name: Verify committed site/ matches build output (including untracked & ignored files)
-        run: |
-          if [ -n "$(git status --porcelain --untracked-files=all --ignored site/)" ]; then
-            echo "ERROR: site/ is out of date with build output. Run ./scripts/run_all_audits.sh and commit site/." >&2
-            git status --short --untracked-files=all --ignored site/
-            git diff --stat site/
-            exit 1
-          fi

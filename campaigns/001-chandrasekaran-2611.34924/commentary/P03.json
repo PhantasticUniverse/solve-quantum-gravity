@@ -1,0 +1,15 @@
+{
+  "id": "P03",
+  "author": "Robert Sherwood",
+  "affiliation": "Independent researcher",
+  "title": "On closed gluing and finite-dimensionality in null-cone quantum gravity: A convergence objection and conditional repair criteria for arXiv:2611.34924v1",
+  "venue": "Zenodo (CC-BY-4.0)",
+  "date": "2026-11-26T22:42Z",
+  "url": "https://doi.org/10.5281/zenodo.24572346",
+  "claims_touched": [
+    "C04",
+    "C07",
+    "C08"
+  ],
+  "summary": "Independent mathematical note analyzing the open-to-closed gluing gap around Eq. (5.38) and Appendix D, presenting Hilbert/Fock counterexamples and formulating three conditional repair criteria: compact-resolvent comparison, a positive exact replica-ratio limit (Task T03), and an exact KMS condition on the Type I factor. (A follow-up Zenodo record, https://doi.org/10.5281/zenodo.24588378, 2026-11-27T12:33Z, exposes its public abstract on clock-restricted open-vs-closed traces while its manuscript file is restricted.)"
+}

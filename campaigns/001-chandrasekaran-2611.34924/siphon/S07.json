@@ -1,0 +1,16 @@
+{
+  "id": "S07",
+  "is_self": false,
+  "name": "lluiseriksson/null-cone-gravity-sharp-resummation-tauberian",
+  "repo_url": "https://github.com/lluiseriksson/null-cone-gravity-sharp-resummation-tauberian/commit/55357416435090338b5b3b874c58da268c58597d",
+  "license": "MIT (code/proofs) / CC-BY-4.0 (manuscript/figures)",
+  "date": "2026-11-26T18:33Z",
+  "replay_status": "readme_inspected (not re-executed locally)",
+  "stack": "Lean 4.35.0 (v1.0.0: 19 Lean theorems at pin [18 reported in README], author-reported 0 Classical.choice), zero-float rational verifier (16 certificates, 66 pytest tests)",
+  "model_provenance": "Lluis Eriksson + Google Antigravity (same author/tooling as S03; distinguishes handwritten Fourier/Tauberian steps from checked algebra; no signed external specialist review documented)",
+  "claims_touched": [
+    "C05",
+    "C09"
+  ],
+  "summary": "Second Lean 4 + exact-rational repository by the author of S03, studying Eqs. (4.33)-(4.34), (5.56)-(5.69), (5.76)-(5.77b), fn. 23, and App. D.3. Proves exact higher-loop collapse of Re A(s) for the chosen scalar pair amplitude (identically zero at O(G_N^5)+ for s >= 1/pi) with Planckian cusps at s_m = 1/(pi*m); generalizes fn. 23 to an all-moments Beta(alpha, 1) clock law (assuming finite positive trace and limiting mean in (0, 1)) with variance ceiling phi^-5; in Theorem 3 separately proves (a) an optimal one-loop focusing-entropy prefactor upgrading Eqs. (D.45)-(D.46), (b) a strictly sharpened symplectic-area focusing bound upgrading Eq. (D.52b), and (c) exponential UV-cutoff convergence bounds for the two-sided shear and Raychaudhuri area-fluctuation correlators in Eqs. (5.76)-(5.77b) (p. 51, Fig. 34); and derives a 4D matter-content sign barrier under the fixed-mass matching relation alpha = 2 c_mass + 1 (excluding q in (0, 1) when c_mass <= -1/2)."
+}

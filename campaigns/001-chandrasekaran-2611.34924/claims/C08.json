@@ -1,0 +1,26 @@
+{
+  "id": "C08",
+  "title": "Finite AdS thermal partition function Z_β < ∞ & discrete boundary spectrum",
+  "short_label": "Finite AdS thermal\npartition function",
+  "location": "Sec. 5.2 (pp. 44-45); Eqs. (5.41)-(5.49)",
+  "statement": "Assuming unconditional closed-cut sum convergence to zero on the infinite AdS basis together with Eq. (5.41) (distinct area eigenvalues connected by a local insertion, supplying an area band with 0 < p < 1 and an out-of-band state |a_0⟩ with v_{a_0} > 0) and a finite-dimensional causal diamond H_D (C07), p. 44 argues that appending |i⟩ ⊗ |a_0⟩ terms shifts Eq. (5.44) by -p v_{a_0} ∑_{i∈J} w_i, forcing Z_β = Tr(C† C) = ∑_i w_i < ∞ (Eq. 5.45) and finite rank of bounded-energy spectral projections (Eq. 5.46).",
+  "depends_on": [
+    "C07"
+  ],
+  "status": "open_or_blocked",
+  "substatus": "blocked_upstream",
+  "epistemic_note": "Blocked by upstream C07 (note CDMW arXiv:2310.02189v3 §3.5, Eq. 3.56, p. 29 yields Type I_infinity discrete spectrum allowing tr(1) = +∞ without finite total dimension).",
+  "conditional_assumptions": [
+    "Depends on C06 and C07"
+  ],
+  "open_obligations": [
+    "Requires BOTH dim H_D < ∞ (C07) AND Eq. (5.41) (distinct area eigenvalues connected by an insertion, supplying an area band with 0 < p < 1 and out-of-band weight v_{a_0} > 0; finite dimension alone could have a single area eigenvalue) for p. 44's one-sided shift -p v_{a_0} ∑ w_i on Eq. (5.44) to force Z_β = ∑ w_i < ∞ in Eq. (5.45) (S02 separately reformulates this via the equivalent absolute sum 2p(1-p) Z_β; S03 proves the natural-number arithmetic cancellation step `ads_energy_band_multiplicity_bound` for Eq. 5.46; S13 NC-04 proves a rational scalar scaling lemma `unconditional_sum_trace_finiteness` without formalizing thermal weights or convergence).",
+    "Even assuming dim H_D < ∞ and Eq. (5.41), Eqs. (5.44)-(5.45) independently require unconditional closed-cut sum convergence on the infinite AdS basis |i⟩: S12 (`ClosedTraceFinitenessBoundary.disjoint_joint_cut_summable_iff`) formally proves in Lean 4 + Mathlib that under the stated probability hypotheses the joint-cut sum is unconditionally summable if and only if `Summable w` already holds, and S06 (`audit/E.md:39`) exhibits an explicit H=0 ell^2 counterexample showing finite dim H_D alone does not force Z_β < ∞."
+  ],
+  "maintainer_note": {
+    "status": "maintainer_reviewed",
+    "reviewer": "Xavier Butler (maintainer)",
+    "date": "2026-11-29T10:15Z",
+    "rationale": "Verified Sec. 5.2 pp. 44-45 (Eqs. 5.41-5.49). Requires three distinct inputs: dim H_D < ∞ (C07), Eq. (5.41) distinct area eigenvalues (0 < p < 1 and v_{a_0} > 0), AND unconditional closed-cut convergence on the infinite AdS basis (where S06 audit/E.md:39 constructs an explicit H=0 ell^2 counterexample)."
+  }
+}

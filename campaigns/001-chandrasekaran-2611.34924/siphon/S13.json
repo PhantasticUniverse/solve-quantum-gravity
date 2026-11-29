@@ -1,0 +1,19 @@
+{
+  "id": "S13",
+  "is_self": false,
+  "name": "GravitonR/graviton-cert",
+  "repo_url": "https://github.com/GravitonR/graviton-cert/commit/7802b6a667f0ec08c38e6ffe8bebb636cbab3f12",
+  "license": "MIT",
+  "date": "2026-11-26T21:42Z",
+  "replay_status": "lean_source_and_audit_doc_inspected (not re-executed locally)",
+  "stack": "Lean 4.36.0 (GravitonCert/Studies/NullConeGravity.lean: 533 lines, zero external dependencies, author-reported 0 sorry and std axioms; pinned v0.5.0 commit 7802b6a6), earlier whole-repo Zenodo software archive v0.4.1 titled '...Warped 5D Relational Gravity...' (concept DOI 10.5281/zenodo.24570905 / v0.4.1: 10.5281/zenodo.24570906)",
+  "model_provenance": "Graviton Research Foundation / Inam Haq (gravitonresearch.org; earlier whole-repo Zenodo v0.4.1 software archive alongside later v0.5.0 Git commit 7802b6a6; unrefereed open audit ledger)",
+  "claims_touched": [
+    "C03",
+    "C05",
+    "C06",
+    "C07",
+    "C08"
+  ],
+  "summary": "Standalone Lean 4.36.0 kernel study (NullConeGravity.lean) and epistemic-boundary audit (AUDITS/arXiv-2611.34924.md) checking algebraic cores NC-01 through NC-05 (Eqs. 5.21a-d area ceiling, Eq. 5.29 boost ratio, Eqs. 5.30c-5.38 cycle variance, NC-04 rational scalar scaling lemma unconditional_sum_trace_finiteness showing unbounded S makes -(p*v0*S) arbitrarily negative [without formalizing thermal weights or convergence], Eqs. 4.33-4.34 radial sum + (L+1)^2 angular degeneracy) alongside four explicit open epistemic gates (NC-GATE-01 unconditional cut-gluing, NC-GATE-02 pure Gaussian extension uniqueness, NC-GATE-03 1D radial vs. 4D 2-loop UV finiteness, NC-GATE-04 caustic-free truncation v = ε > 0 & unbounded operator domains in Secs. 5.1-5.3)."
+}

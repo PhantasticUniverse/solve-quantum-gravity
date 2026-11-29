@@ -1,0 +1,16 @@
+{
+  "id": "T02",
+  "claim_id": "C06",
+  "title": "Formalize Mehler-Hardy domain-collapse theorem in Lean 4 (pinned Mathlib Route B recommended)",
+  "kind": "lean",
+  "difficulty": "hard",
+  "status": "open",
+  "route": "route_b_mathlib_recommended",
+  "reviewer": "Xavier Butler (maintainer; specialist peer review open)",
+  "acceptance_gate": "Milestone 1 (strict supercritical 4AB > 1 via Phragmen-Lindelof) in a pinned-Mathlib Route B Lean 4 repo or dependency-free in-repo Lean 4 module (0 sorry, std axioms)",
+  "resolution_gate": "Milestone 2 adding exact equality 4AB = 1 via Schur's L^2 bound + Cowling-Price (1983/1984) Hardy equality theorem, certifying Dom(e^{H_1/2}) cap Dom(e^{H_2/2}) = {0}",
+  "target": "Formalize the analytical derivation in audits/02-sec51-clock-bound-hardy/PROOF.md under the unitary Fourier convention (ℏ=1) and limit order Ξ_* → ∞ before L → ∞: for the exact squeezed pair H₁ = (w₁/2)(e^{2r}q² + e^{-2r}p²), H₂ = (w₂/2)(e^{-2r}q² + e^{2r}p²) with r > 0 and e^{4r} tanh(w₁/2) tanh(w₂/2) ≥ 1, prove Dom(e^{H₁/2}) ∩ Dom(e^{H₂/2}) = {0} (including equality via Schur's L² bound + Hardy's equality theorem), forcing P_M = 0 in Eq. (C.13). Because our in-repo Lean gate forbids external [[require]] dependencies, a reviewed pinned-Mathlib external repository linked via Route B (External Research Index) is the practical route for this analysis-heavy formalization. Note: Audit 02's PROOF.md is currently an unreviewed analytic proof; splitting Milestone 1 (4AB > 1) and Milestone 2 (4AB = 1, Cowling-Price 1984 SIAM J. Math. Anal. 15) keeps formalization tractable.",
+  "known_dead_ends": [
+    "Finite-dimensional Fock truncations have bounded operators and cannot prove infinite-dimensional domain emptiness without an analytic lower bound (e.g., Mehler + Schur + Hardy)."
+  ]
+}

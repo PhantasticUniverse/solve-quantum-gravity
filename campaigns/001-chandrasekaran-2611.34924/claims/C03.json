@@ -1,0 +1,26 @@
+{
+  "id": "C03",
+  "title": "GNS Hilbert space H_ω and Type I factor via pure extension ω",
+  "short_label": "GNS Hilbert space H_ω\n& Type I factor",
+  "location": "Sec. 4.2 (pp. 26-29); Eqs. (4.7)-(4.19), fn. 20 (p. 38)",
+  "statement": "Extending the incoming fixed-area Gaussian state on the incoming C*-subalgebra (generating M_A = B(K_A)) to a pure state ω on A produces an irreducible GNS representation H_ω with π_ω(A)'' = B(H_ω) (a Type I factor); separately, cap-deformation conditions yield the algebra unitary U_M (before Eq. 4.18), which acts unitarily on H_ω.",
+  "depends_on": [
+    "C02"
+  ],
+  "status": "open_or_blocked",
+  "substatus": "open_obligation",
+  "epistemic_note": "Author-flagged uniqueness obligation (fn. 20, p. 38); non-abelian relative commutants admit inequivalent pure extensions (Task T06).",
+  "conditional_assumptions": [
+    "Kadison-Singer (1959) guarantees existence of a pure extension, not unitary equivalence when relative commutant M_A' cap A is nontrivial (cf. Marcus-Spielman-Srivastava arXiv:1306.3969 for abelian MASAs only)"
+  ],
+  "open_obligations": [
+    "Conditional Type I conclusion vs. uniqueness: assuming the incoming subalgebra embeds isometrically into A with the required Gaussian state, Hahn-Banach/Krein-Milman gives a pure extension ω and standard GNS irreducibility yields π_ω(A)'' = B(H_ω). Purity alone does not fix physical uniqueness.",
+    "Footnote 20 (p. 38) explicitly leaves open whether distinct choices of pure extension ω of the SAME fixed incoming Gaussian state yield unitarily equivalent representations over a shared range of clock readings (Task T06; discussed in S06; S08 discusses state-dependence of GNS representations generally). Related comparator models analyze distinct comparisons: S12 (PureGNSExtensionSectors.lean) compares two product reference states on a qubit algebra, and S13 (NC-GATE-02) considers changing the countable basis or Gaussian variances Δq_k."
+  ],
+  "maintainer_note": {
+    "status": "maintainer_reviewed",
+    "reviewer": "Xavier Butler (maintainer)",
+    "date": "2026-11-29T10:15Z",
+    "rationale": "Verified Eqs. (4.7)-(4.19) and fn. 20 (p. 38). Conditional irreducibility (Type I factor) follows standard GNS theory once the incoming subalgebra embeds with the required Gaussian state, while unitary equivalence across distinct pure extensions over the same clock range is explicitly deferred in fn. 20."
+  }
+}

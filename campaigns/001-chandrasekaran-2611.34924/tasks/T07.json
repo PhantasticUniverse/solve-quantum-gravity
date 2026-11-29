@@ -1,0 +1,16 @@
+{
+  "id": "T07",
+  "claim_id": "C09",
+  "title": "Independently derive Lorentzian opening-angle determinant & Sen 106/45 log term (Eqs. 5.67-5.69)",
+  "kind": "symbolic",
+  "difficulty": "solid",
+  "status": "partial_evidence_merged",
+  "route": "in_repo",
+  "reviewer": "Xavier Butler (maintainer; specialist peer review open)",
+  "acceptance_gate": "First-principles SymPy/mpmath derivation computing Euclidean Schwarzschild Euler number, warped Gauss-Bonnet corner term, explicit graviton+ghost bundle traces, clock power counting, and Kerr ensemble shifts without hardcoding 53/45 or 106/45 (Audit 06 merged by Team Opus)",
+  "resolution_gate": "Full Layer 2 resolution of the Lorentzian replica-to-trace identification (Audit 06 F5), spin-2 singular-cone vs. blunt-cone heat-kernel contact terms (Fursaev-Miele hep-th/9605153 Sec. 5.1; Solodukhin arXiv:1502.03758 Secs. 6-7), off-shell R_{mn}^2/R^2 gauge dependence (arXiv:2206.13287), and non-umbilic Weyl shear terms (arXiv:1306.4000)",
+  "target": "Independently derive the Lorentzian replica opening-angle contribution to the 4D Schwarzschild graviton + ghost one-loop determinant (Sec. 5.3, Eqs. 5.67-5.69 & App. D.3), explicitly recording the ensemble held fixed (fixed mass with angular momenta summed, subtracting 1/2 from q/(2(1-q)) = 257/90 at q = 257/302), ghost contribution, zero-mode subtractions, boundary conditions, and log-area vs. log-radius factors against q = 257/302 and Sen's 106/45 coefficient (arXiv:1205.0971v2 Eqs. 1.2-1.4). Audit 06 (Team Opus) merged: verified 212/180 bundle traces, chi=2 structural match with Sen's mixed ensemble (106/45), and pinned l(D)/r_h = (1-eps)*sqrt(347/257) at one loop. Spin-2 singular-cone contact terms & Lorentzian identification (F5) remain open.",
+  "known_dead_ends": [
+    "A unit test that only asserts rational arithmetic (e.g., 257/90 - 1/2 = 106/45 or 53/45) certifies an arithmetic identity, not a heat-kernel determinant derivation."
+  ]
+}

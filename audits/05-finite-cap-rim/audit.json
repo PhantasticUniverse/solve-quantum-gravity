@@ -1,0 +1,124 @@
+{
+  "audit_id": "05-finite-cap-rim",
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "title": "Audit 05 (SymPy, Team Astra / T04): Finite-Cap Rim Term, Transverse-Frame Charge & Matched Curved-Cut Gluing",
+  "claim_ids": [
+    "C01"
+  ],
+  "task_id": "T04",
+  "date": "2026-11-29T09:33Z",
+  "provenance": "Team Astra (OpenAI Codex / GPT-6, PR #4; passed §3.2 maintainer audit; independent specialist review pending). Explicitly credits S06 (sprajs) and S05 F15 (MBasala).",
+  "summary": "Exact SymPy checks of fixed-fraction vs. fixed-area vs. fixed-affine cap domains (reproducing S06's b^3(1-b)^4/2 = +1/256 at b=1/2 and S05 F15's +(b^3/4) dK wedge g(z', dz)_b, and showing exact cancellation at fixed physical cap area Ab^2), tetrad/metric Eq. (3.34) pullback identifying the closed transverse-frame Noether charge, and pointwise charge cancellation on a tilted curved-wave cut (+6 tau eta residual under mismatched normal derivatives). General dynamical-cap Eq. (3.66) remains open.",
+  "files": [
+    "audits/05-finite-cap-rim/PROOF.md",
+    "audits/05-finite-cap-rim/cap_pullback.py",
+    "audits/05-finite-cap-rim/corner_gluing.py",
+    "audits/05-finite-cap-rim/rim_current.py",
+    "audits/05-finite-cap-rim/rosen_pullback.py",
+    "audits/05-finite-cap-rim/test_cap_pullback.py",
+    "audits/05-finite-cap-rim/test_corner_gluing.py",
+    "audits/05-finite-cap-rim/test_covariant_pullback.py",
+    "audits/05-finite-cap-rim/test_first_order.py",
+    "audits/05-finite-cap-rim/test_rim_current.py"
+  ],
+  "layer1_witnesses": [
+    {
+      "claim_id": "C01",
+      "kind": "symbolic",
+      "file": "audits/05-finite-cap-rim/test_cap_pullback.py",
+      "symbol": "test_bulk_derivative_and_nonzero_corner_flux",
+      "scope": "For arbitrary diagonal tangent profiles, the A.14 bulk exterior derivative is a total v derivative. The v=1 mixed term cancels its lower endpoint."
+    },
+    {
+      "claim_id": "C01",
+      "kind": "symbolic",
+      "file": "audits/05-finite-cap-rim/test_cap_pullback.py",
+      "symbol": "test_rim_changes_with_cap_boundary_condition",
+      "scope": "On the S06 polynomial family the scaled Dω is b³(1−b)⁴/2 at fixed b, including +1/256 at b=1/2. Pulling the same two-form back at fixed Ab² gives zero."
+    },
+    {
+      "claim_id": "C01",
+      "kind": "symbolic",
+      "file": "audits/05-finite-cap-rim/test_cap_pullback.py",
+      "symbol": "test_polynomial_shear_solves_radial_focusing_constraint",
+      "scope": "The polynomial polarization family satisfies (3.25f) using the positive affine slope determined by (3.26a–c)."
+    },
+    {
+      "claim_id": "C01",
+      "kind": "symbolic",
+      "file": "audits/05-finite-cap-rim/test_corner_gluing.py",
+      "symbol": "test_wave_is_curved_vacuum",
+      "scope": "The affine Rosen wave used to test charge matching has nonzero, tracefree transverse tidal curvature on its regular patch."
+    },
+    {
+      "claim_id": "C01",
+      "kind": "symbolic",
+      "file": "audits/05-finite-cap-rim/test_corner_gluing.py",
+      "symbol": "test_tilted_cut_charge_from_covariant_current",
+      "scope": "Contracting (3.50b,c) and (A.6) on the tilted graph reproduces the boost and tilt terms in (B.17) for zero shift, including the field-dependent generator subtraction."
+    },
+    {
+      "claim_id": "C01",
+      "kind": "symbolic",
+      "file": "audits/05-finite-cap-rim/test_corner_gluing.py",
+      "symbol": "test_common_displacement_cancels_after_frame_pullback",
+      "scope": "The nonzero boost, angular and translation charge densities cancel pointwise for matched tilted vacuum-wave cuts in rescaled affine and angular charts."
+    },
+    {
+      "claim_id": "C01",
+      "kind": "symbolic",
+      "file": "audits/05-finite-cap-rim/test_corner_gluing.py",
+      "symbol": "test_induced_metric_matching_alone_leaves_translation_flux",
+      "scope": "Two vacuum families with matching induced metrics but mismatched linearized normal derivative leave the scaled planar-cut translation residual +6τη at their shared background."
+    },
+    {
+      "claim_id": "C01",
+      "kind": "symbolic",
+      "file": "audits/05-finite-cap-rim/test_covariant_pullback.py",
+      "symbol": "test_rosen_vacuum_and_improved_potential",
+      "scope": "In a diagonal Rosen metric, direct curvature gives R_vv=2L′/v−(z′)²/2 as the only possible Ricci component. Eq. (A.6) fixes the sheet potential in the variable-lapse chart."
+    },
+    {
+      "claim_id": "C01",
+      "kind": "symbolic",
+      "file": "audits/05-finite-cap-rim/test_covariant_pullback.py",
+      "symbol": "test_transverse_frame_change_supplies_endpoint_charge",
+      "scope": "Under w=W/exp(L), the change of the (A.6) density equals the radial derivative of the (3.50c) charge Av² DL in scaled units."
+    },
+    {
+      "claim_id": "C01",
+      "kind": "symbolic",
+      "file": "audits/05-finite-cap-rim/test_covariant_pullback.py",
+      "symbol": "test_covariant_two_form_minus_displayed_cap_form",
+      "scope": "All two-form components on the polynomial vacuum sheet equal the A.14 block plus the fixed-b shear rim and the closed transverse-frame endpoint term."
+    },
+    {
+      "claim_id": "C01",
+      "kind": "symbolic",
+      "file": "audits/05-finite-cap-rim/test_first_order.py",
+      "symbol": "test_first_order_potential_and_radial_lorentz_boost",
+      "scope": "For a Rosen coframe, the torsion-free B∧Dω plus dα equals (A.6) under metric variations. Opposite radial derivatives cancel a v-dependent internal Lorentz boost in the two terms of (3.34)."
+    },
+    {
+      "claim_id": "C01",
+      "kind": "symbolic",
+      "file": "audits/05-finite-cap-rim/test_rim_current.py",
+      "symbol": "test_fixed_fraction_f15_rim_and_closure",
+      "scope": "A nonlinear two-polarization family gives the S05 rim coefficient +b³/4 with DK, and closure after adding it to the fixed-b radiative block."
+    },
+    {
+      "claim_id": "C01",
+      "kind": "symbolic",
+      "file": "audits/05-finite-cap-rim/test_rim_current.py",
+      "symbol": "test_fixed_physical_cap_area_removes_shear_rim",
+      "scope": "For the same two-polarization chart, fixed physical rim area makes the potential curl equal the A.14 radiative block on every tested component."
+    },
+    {
+      "claim_id": "C01",
+      "kind": "symbolic",
+      "file": "audits/05-finite-cap-rim/test_rim_current.py",
+      "symbol": "test_fixed_affine_cut_moves_in_area_coordinates",
+      "scope": "On the logarithmic shear profile, fixing the affine reading gives a moving cap with a nonzero shear endpoint contribution, also recovered from the integrated potential."
+    }
+  ]
+}

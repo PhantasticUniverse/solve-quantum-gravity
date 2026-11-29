@@ -1,0 +1,38 @@
+{
+  "audit_id": "04-sec44-open-cut-lean",
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "title": "Audit 04 (Lean 4): Finite-List Int/Nat Cauchy-Schwarz Algebra for Eq. (4.30)",
+  "claim_ids": [
+    "C04"
+  ],
+  "task_id": null,
+  "date": "2026-11-29T10:15Z",
+  "provenance": "Xavier Butler with Gemini 4 Neon (narrow finite-list algebra only; continuum Hilbert-space proofs live in external unreplayed repos S02/S05)",
+  "summary": "Dependency-free Lean 4.36.0 finite-list Int and Nat Cauchy-Schwarz inequalities taking Bessel/norm bounds as explicit hypotheses. Does NOT formalize infinite-dimensional complex Hilbert-space convergence.",
+  "files": [
+    "audits/04-sec44-open-cut-lean/OpenCutAudit.lean"
+  ],
+  "layer1_witnesses": [
+    {
+      "claim_id": "C04",
+      "kind": "lean",
+      "file": "audits/04-sec44-open-cut-lean/OpenCutAudit.lean",
+      "symbol": "cauchy_schwarz_int_list",
+      "scope": "Arbitrary-length finite-list integer Cauchy-Schwarz (sum a_i b_i)^2 <= (sum a_i^2)(sum b_i^2) in Lean 4."
+    },
+    {
+      "claim_id": "C04",
+      "kind": "lean",
+      "file": "audits/04-sec44-open-cut-lean/OpenCutAudit.lean",
+      "symbol": "cauchy_schwarz_nat_list",
+      "scope": "Arbitrary-length finite-list nonnegative-integer Cauchy-Schwarz over List (Nat × Nat) in Lean 4."
+    },
+    {
+      "claim_id": "C04",
+      "kind": "lean",
+      "file": "audits/04-sec44-open-cut-lean/OpenCutAudit.lean",
+      "symbol": "open_cut_partial_sum_bounded",
+      "scope": "Cleared-denominator signed-integer partial-sum bound independent of cut list length (nonnegative moduli for Eq. 4.30 absolute convergence are covered by cauchy_schwarz_nat_list; full infinite-dimensional Hilbert-space formalizations are in S05 CutSums.lean and S02 Trace.lean)."
+    }
+  ]
+}

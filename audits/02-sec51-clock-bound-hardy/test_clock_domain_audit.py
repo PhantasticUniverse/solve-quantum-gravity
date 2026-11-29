@@ -185,7 +185,8 @@ def test_asymmetric_criticality_squeezed_vs_ordinary_vacuum():
     assert math.isclose(sq_400 / math.sqrt(400.0), coeff, rel_tol=0.05)
     assert math.isclose(sq_400 / sq_100, 2.0, rel_tol=0.08)
 
-    # Lowest eigenvalue stays below the critically squeezed expectation at Xi* = 20
+    # Finite-truncation consistency check at Xi* = 20 (note: squeezed_svd_spectrum exponentiates
+    # truncated H_N = P H P rather than compressing P f(H) P, so this is NOT a Rayleigh-Ritz bound)
     lmin_20, _, _ = squeezed_svd_spectrum(w1, w2, r, 20.0, 100.0, N=200)
     sq_20 = squeezed_gaussian_cutoff_expectation(w1, w2, r, rho_star, 20.0)
     assert lmin_20 <= sq_20 * (1.0 + 1e-6)

@@ -1,0 +1,28 @@
+{
+  "id": "C09",
+  "title": "Bekenstein-Hawking entropy and Sen's one-loop logarithmic correction",
+  "short_label": "BH entropy &\nSen 1-loop log",
+  "location": "Sec. 5.3 (pp. 45-49); Eqs. (5.50)-(5.69)",
+  "statement": "For 4D Schwarzschild causal diamonds, the clock-weighted one-loop graviton+ghost opening-angle calculation (Eqs. 5.65-5.69, with Eqs. 5.61 & 5.63 pinning l(D)/r_h = (1-eps)*sqrt(347/257) at one loop rather than leaving it free) yields q = 257/302 and matches Sen's mixed-ensemble (106/45) log A coefficient (arXiv:1205.0971v2 Eq. 1.4).",
+  "depends_on": [
+    "C07"
+  ],
+  "status": "open_or_blocked",
+  "substatus": "blocked_upstream",
+  "epistemic_note": "One-loop heat-kernel & Sen mixed-ensemble match verified structurally (Audit 06, Team Opus; l(D)/r_h pinned at one loop via Eqs. 5.61/5.63); blocked upstream on C07 & spin-2 singular-cone contact-term Layer 2 obligation.",
+  "conditional_assumptions": [
+    "Depends on C07; requires Layer 2 justification for Lorentzian-to-Euclidean identification (F5) and spin-2 singular-cone vs. blunt-cone contact terms (Fursaev-Miele hep-th/9605153, Solodukhin 1502.03758)"
+  ],
+  "open_obligations": [
+    "Depends on finite-dimensionality and trace-class density matrix ρ_D (C07) in Eq. (5.50), plus the large equilibrium Schwarzschild scaling family, marginally trapped cut, and limiting mean clock fraction q < 1 for Eq. (5.65). Per Audit 06 Finding F3, Eqs. (5.61) and (5.63) pin ℓ(D)/r_h = (1 - ε)√(347/257) ≈ 1.162(1 - ε) at one loop rather than leaving ℓ(D)/r_h free; identifying the Lorentzian replica variation with log Tr(C_b† C_b) (F5) and resolving spin-2 singular-cone vs. blunt-cone contact terms remain open.",
+    "Ensemble precision: Eq. (5.68) gives q = 257/302, i.e., q/(2(1-q)) = 257/90 in Eq. (5.65); subtracting 1/2 for fixing mass while summing over angular momenta gives Sen's 106/45 in Eq. (5.69) (Sen, arXiv:1205.0971v2 Eqs. 1.2-1.4).",
+    "Component checks indexed across external repos (none yet independently deriving the full Lorentzian heat kernel from scratch in-repo): S05 verifies Eq. (5.66) area-resolved trace identities (while S02 derives the mean-window-cost consequence 1/2 from Eq. 5.66), S03 checks rational coefficient arithmetic (fixed_mass_sen_recovery), S05 compares Sen's three ensembles, S06 checks the local 53/45 spin-2+ghost coefficient, S07 derives a conditional Beta(alpha, 1) clock law, fixed-mass sign barrier (alpha = 2 c_mass + 1), and Theorem 3(a–c) bounds (App. D.3 focusing-entropy/symplectic-area bounds and Eqs. 5.76–5.77b shear/area correlators), S04 analyzes cap-cost counting, S09 formalizes conditional entropy bounds, S14 (runs/2026-11-26T1529Z/T0/entropy_b.lean) certifies the algebraic entropy coefficient arithmetic from the imported 53/45 heat-kernel input onward (without deriving the determinant), S16 contrasts Type II_inf crossed-product and 2D JT clock-state counts, and S19 analyzes matter/vector-field α > -1/2 UV breakdown across Schwarzschild, Kerr, and RN. Independent Lorentzian heat-kernel derivation remains open (Task T07).",
+    "Audit 06 F1-F5 + primary literature: ℓ(D)/r_h is pinned to (1-ε)√(347/257) at one loop by Eqs. (5.61)/(5.63); identifying the Lorentzian replica variation with log Tr(C_b† C_b) (F5) and auditing spin-2 singular-cone vs. blunt-cone contact terms (Fursaev-Miele hep-th/9605153 Sec. 5.1; Solodukhin arXiv:1502.03758 Secs. 6-7; Bastianelli-Bonezzi-Melis arXiv:2206.13287 off-shell R_{mn}^2/R^2 gauge dependence; non-umbilic Weyl shear in arXiv:1306.4000) remain open."
+  ],
+  "maintainer_note": {
+    "status": "maintainer_reviewed",
+    "reviewer": "Xavier Butler (maintainer)",
+    "date": "2026-11-29T11:05Z",
+    "rationale": "Audit 06 (Team Opus, T07) independently recomputed the Schwarzschild Euler number, warped Gauss-Bonnet corner term, graviton+ghost 212/180 bundle traces, clock power-counting chain (correcting pre-v0.7.0 ledger wording: Eqs. 5.61 & 5.63 pin ℓ(D)/r_h = (1-ε)√(347/257) at one loop), and Kerr ensemble shifts matching Sen's mixed ensemble (106/45). The agreement is structural (shared local coefficient + χ=2); C09 remains open_or_blocked (blocked upstream on C07 — Sec. 5.3 never invokes AdS/C08) plus Layer 2 Lorentzian replica-to-trace (F5) and spin-2 singular-cone contact-term obligations (Fursaev-Miele hep-th/9605153, Solodukhin 1502.03758)."
+  }
+}

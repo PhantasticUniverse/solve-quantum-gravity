@@ -1,0 +1,116 @@
+{
+  "audit_id": "07-app-d3-replica-ratio",
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "title": "Audit 07 (SymPy / mpmath, Team Astra / T03): App. D.3 Replica Ratio, Transfer Bound & Nonperturbative Focusing Models",
+  "claim_ids": [
+    "C07"
+  ],
+  "task_id": "T03",
+  "date": "2026-11-29T09:59Z",
+  "provenance": "Team Astra (OpenAI Codex / GPT-6, PR #9, integrated in v0.7.0; passed §3.2 maintainer audit; independent specialist review pending). Explicitly credits S02 (SHIN09-git), S06, S16, Sherwood (10.5281/zenodo.24572346), and Konard (S18).",
+  "summary": "Derives the exact replica-ratio trace bound (liminf R_V(n) >= r > 0 => dim H_D <= r^{-1/(n-1)}/c), isolates the missing regular-sector weight fraction f_V via R_V(n) >= f_V^n Tr(sigma_V^n), exhibits two operators with identical regular blocks & adjacent coherence whose full purities tend to 1/3 vs. 0, checks the 5,787-state regular radiative saddle against Eq. (D.49) at 60-digit precision, and demonstrates finite-cutoff plateaus (saturating quantum clock M R_2 -> 10/9; harmonic squeezed-pair tail R_2 > 0.999996 at 10^6 modes yet -> 0). Full gravitational counterexample or uniform f_V proof remains open.",
+  "files": [
+    "audits/07-app-d3-replica-ratio/PROOF.md",
+    "audits/07-app-d3-replica-ratio/focusing_fluctuations.py",
+    "audits/07-app-d3-replica-ratio/regular_saddle.py",
+    "audits/07-app-d3-replica-ratio/squeezed_pairs.py",
+    "audits/07-app-d3-replica-ratio/test_classical_clock.py",
+    "audits/07-app-d3-replica-ratio/test_focusing_fluctuations.py",
+    "audits/07-app-d3-replica-ratio/test_regular_saddle.py",
+    "audits/07-app-d3-replica-ratio/test_replica_transfer.py",
+    "audits/07-app-d3-replica-ratio/test_squeezed_pairs.py"
+  ],
+  "layer1_witnesses": [
+    {
+      "claim_id": "C07",
+      "kind": "symbolic",
+      "file": "audits/07-app-d3-replica-ratio/test_replica_transfer.py",
+      "symbol": "test_identical_regular_block_requires_one_copy_weight_control",
+      "scope": "Exact matrix comparison: two infinite operators sharing identical 3D regular block (purity 329/729) and adjacent coherence have full purities tending to 1/3 vs. 0, showing regular-sector weight fraction f_V control is essential."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "symbolic",
+      "file": "audits/07-app-d3-replica-ratio/test_classical_clock.py",
+      "symbol": "test_exact_generator_clock_bounds_shear_beyond_quadratic_order",
+      "scope": "Exact rational Taylor enclosures on one generator (Eqs. 3.26c, 3.27) bracketing critical |q| in (0.89538, 0.89539) for unit clock cut, where quadratic approximation underestimates."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "symbolic",
+      "file": "audits/07-app-d3-replica-ratio/test_focusing_fluctuations.py",
+      "symbol": "test_nonlinear_clock_spectrum_from_factorization",
+      "scope": "Exact factorization H = D^dag D + k^2 for saturating clock -d^2/dx^2 + 2k^2 tanh^2(kx) establishing one bound state plus continuum scattering band."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "symbolic",
+      "file": "audits/07-app-d3-replica-ratio/test_focusing_fluctuations.py",
+      "symbol": "test_quadratic_control_has_one_state_at_both_clock_thresholds",
+      "scope": "Matched local quadratic oscillator control admits only one state at both cost cuts 3k^2/2 and 3k^2, contrasting with the saturating scattering band."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "symbolic",
+      "file": "audits/07-app-d3-replica-ratio/test_focusing_fluctuations.py",
+      "symbol": "test_physical_band_compression_and_fixed_area_floor",
+      "scope": "Exact Toeplitz Fourier compression on the accepted scattering band with Eq. (5.25)/(5.30c) positive area-weight floor."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "numerical",
+      "file": "audits/07-app-d3-replica-ratio/test_focusing_fluctuations.py",
+      "symbol": "test_two_area_purity_convergence_and_leakage",
+      "scope": "Certified O(log M) Parseval leakage bound for two-area Fourier cuts showing M*R_2 -> 10/9 and exact purity R_2 -> 0 despite positive area-weight floor."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "symbolic",
+      "file": "audits/07-app-d3-replica-ratio/test_regular_saddle.py",
+      "symbol": "test_angular_constraint_pairing_and_focusing_spectrum",
+      "scope": "Exact radial profile pairing (Eq. D.39-D.42b) and positive energy Gram matrices H + t_j^2 W for two endpoint-vanishing profiles at eps=1/2."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "symbolic",
+      "file": "audits/07-app-d3-replica-ratio/test_regular_saddle.py",
+      "symbol": "test_microcanonical_count_including_equal_mode_pairs",
+      "scope": "Exact microcanonical Bose state count (1 + 442 + 5344 = 5,787 states across shells j=2..14) below area budget s <= 5/2."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "numerical",
+      "file": "audits/07-app-d3-replica-ratio/test_regular_saddle.py",
+      "symbol": "test_regular_replica_ratio_and_disk_with_midpoint_enclosures",
+      "scope": "60-digit composite midpoint enclosures verifying regular model R_2 = 0.0001084103930 > D.49 bound 0.0000749671760 (interval width < 4.5e-10)."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "numerical",
+      "file": "audits/07-app-d3-replica-ratio/test_regular_saddle.py",
+      "symbol": "test_gaussian_area_preparation_in_regular_replica_ratio",
+      "scope": "60-digit analytic vs. Gauss-Legendre quadrature check of Eq. (5.25) Gaussian preparation giving R_2 = 0.0006075865987 > D.49 bound."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "numerical",
+      "file": "audits/07-app-d3-replica-ratio/test_squeezed_pairs.py",
+      "symbol": "test_partial_trace_of_finite_pair_state",
+      "scope": "60-digit matrix partial-trace validation of finite two-mode boson-pair replica ratios (with off-diagonal rotation) for n = 3/2, 2, 3."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "numerical",
+      "file": "audits/07-app-d3-replica-ratio/test_squeezed_pairs.py",
+      "symbol": "test_uniform_occupation_cutoff_bound",
+      "scope": "Certified uniform log-error upper bound on occupation cutoff K across all finite mode counts M for p in {1, 2}."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "numerical",
+      "file": "audits/07-app-d3-replica-ratio/test_squeezed_pairs.py",
+      "symbol": "test_harmonic_loss_and_inverse_square_return",
+      "scope": "80-digit comparison of harmonic tail (p=1: R_2 > 0.999996 at 10^6 modes yet tends to 0) vs. inverse-square tail (p=2: strictly positive Euler-product limit); both lack area-weight floor."
+    }
+  ]
+}

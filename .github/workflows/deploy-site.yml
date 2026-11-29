@@ -1,0 +1,169 @@
+name: Deploy Verified Static Site to site-dist
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-site
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    name: Verify & Build Static Artifact (Read-Only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout main (credentials disabled during verification)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install exact pinned Python dependencies (no unpinned transitives)
+        run: |
+          python -m pip install --no-cache-dir --no-deps --only-binary=:all: -r requirements.txt
+
+      - name: Install verified pinned elan (v4.4.0) & Lean 4.36.0 toolchain
+        run: |
+          set -euo pipefail
+          PINNED_TOOLCHAIN="leanprover/lean4:v4.36.0"
+          ELAN_URL="https://github.com/leanprover/elan/releases/download/v4.4.0/elan-x86_64-unknown-linux-gnu.tar.gz"
+          ELAN_SHA256="0e8250aa2be86c7af929ade68db617af9edc8b9ccf6eaf5ece228250d0d032e2"
+          tmpdir="$(mktemp -d)"
+          trap 'rm -rf "$tmpdir"' EXIT INT TERM
+          curl --proto '=https' --tlsv1.2 --retry 3 -fsSL "$ELAN_URL" -o "$tmpdir/elan.tar.gz"
+          printf '%s  %s\n' "${ELAN_SHA256}" "${tmpdir}/elan.tar.gz" | sha256sum -c -
+          tar -xzf "$tmpdir/elan.tar.gz" -C "$tmpdir" elan-init
+          "$tmpdir/elan-init" -y --default-toolchain "$PINNED_TOOLCHAIN"
+          printf '%s\n' "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Run full Layer 1 verification suite & build site/
+        run: |
+          export PYTHONDONTWRITEBYTECODE=1
+          ./scripts/run_all_audits.sh
+
+      - name: Verify zero symlinks in site/ & pack deterministic tarball
+        run: |
+          set -euo pipefail
+          if [ ! -d site ] || [ -L site ]; then
+            echo "ERROR: Built site/ directory missing or symlinked." >&2
+            exit 1
+          fi
+          if [ -n "$(find site -type l)" ]; then
+            echo "ERROR: Symlinks are forbidden inside site/." >&2
+            find site -type l >&2
+            exit 1
+          fi
+          tar \
+            --directory site \
+            -cf "$RUNNER_TEMP/site-dist.tar" \
+            --exclude=.git \
+            --exclude=.github \
+            .
+
+      - name: Upload verified site-dist artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-dist
+          path: ${{ runner.temp }}/site-dist.tar
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    if: github.ref == 'refs/heads/main'
+    name: Publish Verified Artifact to site-dist (No Repo Checkout)
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download verified site-dist artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site-dist
+          path: ${{ runner.temp }}/artifact
+
+      - name: Compare SHA-256 manifest & push linear update to site-dist if changed
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          stage="$(mktemp -d)"
+          trap 'rm -rf "$stage"' EXIT INT TERM
+
+          mkdir -p "$stage/new-site" "$stage/repo"
+          tar --no-same-owner --no-same-permissions -xf "$RUNNER_TEMP/artifact/site-dist.tar" -C "$stage/new-site"
+          if [ -n "$(find "$stage/new-site" -type l)" ]; then
+            echo "ERROR: Symlinks are forbidden inside unpacked site-dist artifact." >&2
+            find "$stage/new-site" -type l >&2
+            exit 1
+          fi
+
+          AUTH_B64="$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 | tr -d '\n')"
+          REMOTE_URL="https://github.com/${GITHUB_REPOSITORY}.git"
+          EXTRA_HDR="AUTHORIZATION: basic ${AUTH_B64}"
+
+          /usr/bin/git -C "$stage/repo" init -b site-dist
+          /usr/bin/git -C "$stage/repo" config user.name "github-actions[bot]"
+          /usr/bin/git -C "$stage/repo" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          has_remote=0
+          if /usr/bin/git -C "$stage/repo" -c "http.https://github.com/.extraheader=${EXTRA_HDR}" \
+              fetch --depth 1 "$REMOTE_URL" refs/heads/site-dist:refs/remotes/origin/site-dist 2>/dev/null; then
+            /usr/bin/git -C "$stage/repo" checkout -B site-dist refs/remotes/origin/site-dist
+            has_remote=1
+          fi
+
+          if [ "$has_remote" -eq 1 ] && [ -d "$stage/repo/site" ]; then
+            same="$(PYTHONDONTWRITEBYTECODE=1 python3 - "$stage/new-site" "$stage/repo/site" <<'EOF'
+          import hashlib
+          import sys
+          from pathlib import Path
+
+          def tree_manifest(root: Path) -> dict[str, str]:
+              out: dict[str, str] = {}
+              for p in sorted(root.rglob("*")):
+                  if p.is_symlink():
+                      raise SystemExit(f"ERROR: Forbidden symlink in {root}: {p}")
+                  if p.is_file():
+                      rel = p.relative_to(root).as_posix()
+                      out[rel] = hashlib.sha256(p.read_bytes()).hexdigest()
+              return out
+
+          new_m = tree_manifest(Path(sys.argv[1]))
+          old_m = tree_manifest(Path(sys.argv[2]))
+          print("SAME" if new_m == old_m else "DIFF")
+          EOF
+          )"
+            if [ "$same" = "SAME" ]; then
+              echo "site-dist is already byte-identical to built site/ (SHA-256 manifest match); skipping commit and push."
+              exit 0
+            fi
+          fi
+
+          rm -rf "$stage/repo/site"
+          cp -R "$stage/new-site" "$stage/repo/site"
+          /usr/bin/git -C "$stage/repo" add -A site
+          if /usr/bin/git -C "$stage/repo" diff --cached --quiet; then
+            echo "No staged diff for site-dist; skipping commit and push."
+            exit 0
+          fi
+          /usr/bin/git -C "$stage/repo" commit -m "Deploy verified static site from ${SOURCE_SHA}"
+          /usr/bin/git -C "$stage/repo" \
+            -c "http.https://github.com/.extraheader=${EXTRA_HDR}" \
+            push "$REMOTE_URL" HEAD:refs/heads/site-dist

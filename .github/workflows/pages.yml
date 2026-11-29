@@ -1,17 +1,14 @@
 name: Deploy solvequantumgravity.com to GitHub Pages (Manual Fallback)
 
-# Primary hosting is Cloudflare Pages (serving static `site/` from `main` ONLY, with Preview
-# Deployments disabled, empty build command, and GitHub branch protection requiring passing
-# `verify.yml` before any commit enters `main`; see GOVERNANCE.md §3.2). Cloudflare Pages enforces
+# Primary hosting is Cloudflare Pages serving static `site/` from branch `site-dist` (published
+# automatically by `deploy-site.yml` on verified pushes to `main`, with Preview Deployments
+# disabled and empty Build command; see GOVERNANCE.md §3.2). Cloudflare Pages enforces
 # `site/_headers` and serves `site/404.html` with HTTP 404.
-# Note: GitHub Pages ignores Cloudflare's `site/_headers` file, so using this manual fallback requires
-# an equivalent edge header layer (CSP `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`,
-# and sandboxed `text/plain` CSP on `/audits/*` and `/join.txt`).
+# Note: GitHub Pages ignores Cloudflare's `site/_headers` file, so using this manual fallback
+# requires an equivalent edge header layer (CSP `frame-ancestors 'none'`, `X-Content-Type-Options:
+# nosniff`, and sandboxed `text/plain` CSP on `/audits/*` and `/join.txt`).
 #
-# All actions below are direct Node 24 actions pinned to immutable 40-char commit SHAs (zero mutable
-# composite wrappers such as `upload-pages-artifact`'s transitive `@v4` call). Verification runs in
-# a least-privilege `build` job (`contents: read` only, `persist-credentials: false`, restricted to
-# `refs/heads/main`) before passing the zero-symlink tarball to a separate `deploy` job.
+# All actions below are direct Node 24 actions pinned to immutable 40-char commit SHAs.
 on:
   workflow_dispatch:
 
@@ -63,15 +60,6 @@ jobs:
         run: |
           export PYTHONDONTWRITEBYTECODE=1
           ./scripts/run_all_audits.sh
-
-      - name: Verify committed site/ matches build output (including untracked & ignored files)
-        run: |
-          if [ -n "$(git status --porcelain --untracked-files=all --ignored site/)" ]; then
-            echo "ERROR: site/ is out of date with build output. Run ./scripts/run_all_audits.sh and commit site/." >&2
-            git status --short --untracked-files=all --ignored site/
-            git diff --stat site/
-            exit 1
-          fi
 
       - name: Pack verified zero-symlink site/ tarball for GitHub Pages
         run: |

@@ -1,0 +1,26 @@
+{
+  "id": "C04",
+  "title": "Absolute convergence of open-cut vector transition amplitudes",
+  "short_label": "Open-cut vector\namplitude convergence",
+  "location": "Sec. 4.4 (pp. 31-33); Eqs. (4.29)-(4.31)",
+  "statement": "For fixed normalizable external states |φ⟩, |ψ⟩ ∈ H_ω, inserting an orthonormal basis on an intermediate cut yields an absolutely convergent sum bounded by ‖φ‖ ‖ψ‖ via Cauchy-Schwarz.",
+  "depends_on": [
+    "C03"
+  ],
+  "status": "checked_narrow_algebra",
+  "substatus": "narrow_algebra_only",
+  "epistemic_note": "Finite-list Int/Nat Cauchy-Schwarz checked in-repo in Lean (Audit 04, importing Bessel/norm bounds); infinite-dimensional bounded-operator Hilbert-space proofs are independently sandbox-replayed in S05 (CutSums.lean) and S02 (identity-sewing form), and remain conditional on C03.",
+  "conditional_assumptions": [
+    "Depends on C03 (open_or_blocked) and Eq. (4.18) Bessel/norm bounds imported as hypotheses in OpenCutAudit.lean:185-188"
+  ],
+  "open_obligations": [
+    "Exact Lean vs. analytical scope: Audit 04 (in-repo Lean 4) checks arbitrary-length finite-list integer and natural-number Cauchy-Schwarz plus cleared-denominator partial-sum boundedness (`cauchy_schwarz_int_list`, `cauchy_schwarz_nat_list`, `open_cut_partial_sum_bounded`). In independently sandbox-replayed external Lean 4 + Mathlib repos (Team Grok Route C, 29 Nov 2026): S05 (`QuantGrav/OperatorAlgebra/CutSums.lean:75-95`: `summable_norm_inner_cut`, `tsum_norm_inner_cut_le`, `tsum_norm_inner_cut_le_of_norm_le_one`, noting the norm <= 1 hypothesis in `FIDELITY.md:561`) provides the genuine infinite-dimensional bounded-operator arbitrary-Hilbert-basis Cauchy-Schwarz formalization of Eqs. (4.29)–(4.30), while S02 (`phase3/NullCone/Trace.lean:139`: `open_matrix_elements`) formalizes the identity-sewing (Parseval/Bessel–CS) form (operator form by substitution); S14 (`sewing.lean`, unreplayed) also checks normalizable states (with `pair_state_norm_diverges` showing the unweighted all-harmonic pair state lies outside Eq. 4.30's reach), S18 formalizes Eq. (4.31) finite-insertion errors, and S03 proves 2-component integer `cauchy_schwarz_two`.",
+    "Scope boundary: applies strictly to single-cut inner products between fixed normalizable external vectors |φ⟩, |ψ⟩ (and independently truncated projections in Eq. 4.31). Does NOT establish convergence of closed-cut traces (C07) or joint absolute summability of fully expanded multi-cut path weights (S02's infinite two-cut Walsh and uncentered-source counterexamples are paper arguments in `report/` paired with finite Python checks — exact Fraction Walsh dims 4–64 and Laplace test — not Lean; 4-block matrix replay dims 4–256 in Audit 03)."
+  ],
+  "maintainer_note": {
+    "status": "maintainer_reviewed",
+    "reviewer": "Xavier Butler (maintainer)",
+    "date": "2026-11-29T11:05Z",
+    "rationale": "Narrow in-repo finite-list algebra check only: Audit 04 proves Int/Nat Cauchy-Schwarz taking Bessel/norm bounds as hypotheses (OpenCutAudit.lean:185-188), and Audit 03 checks S02's 4-block Walsh counterexample in exact rational arithmetic. Infinite-dimensional bounded-operator Hilbert-space formalizations are independently sandbox-replayed in external repos S05 (CutSums.lean, full operator form) and S02 (open_matrix_elements, identity-sewing form), while the physical claim remains conditional on C03."
+  }
+}

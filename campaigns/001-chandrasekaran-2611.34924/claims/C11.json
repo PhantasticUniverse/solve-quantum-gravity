@@ -1,0 +1,27 @@
+{
+  "id": "C11",
+  "title": "Axiomatic Lorentzian-Euclidean reconstruction (E.1-E.14, independently open) & gravitational realization (E.17, blocked)",
+  "short_label": "Axiomatic Lorentzian\nQG (Cond. 1-5)",
+  "location": "App. E (pp. 76-80); Eqs. (E.1)-(E.18)",
+  "statement": "Two distinct parts: (1) Abstractly (Eqs. E.1-E.14, independently investigable in Task T08), Lorentzian Conditions 1-5 (where Condition 5 requires a lower spectral bound and finite contractions after smooth energy filtering, while App. E.2 separately requires finite cylinder trace to remove the filter in the Euclidean correspondence) yield an isometric Euclidean reconstruction with integer weights; (2) Gravitationally (App. E.2–E.3, Eq. E.17, blocked by upstream C07/C08), Chandrasekaran proposes that null-cone gravity realizes Condition 5 using dim H_D < ∞ (C07) and AdS trace finiteness (C08).",
+  "depends_on": [
+    "C07",
+    "C08"
+  ],
+  "status": "open_or_blocked",
+  "substatus": "mixed_open_and_blocked",
+  "epistemic_note": "Abstract E.1-E.2 reconstruction independently open (Task T08; requires 4-boundary RP & multi-boundary factorization per CDMW 2310.02189 Sec. 5.4); gravitational E.17 realization blocked on C07/C08.",
+  "conditional_assumptions": [
+    "Abstract theorem requires Condition 5 energy filtering, finite cylinder-trace hypothesis to remove filter, and 4-boundary RP/factorization; gravitational realization imports dim H_D < infinity from C07"
+  ],
+  "open_obligations": [
+    "Abstract theorem vs. gravitational realization: Eqs. (E.1)-(E.14) formulate an abstract operator-algebra equivalence where Condition 5 assumes a lower spectral bound and finite contractions after smooth energy filtering (while App. E.2 separately requires a finite cylinder trace to remove the filter in the unrestricted Euclidean correspondence; formalization is open Task T08).",
+    "Circularity of the gravitational realization (noted in our Layer 2 scope review and across sandbox-replayed S02, sandbox-replayed S05 QuantGrav/Diamond/AxiomFive.lean — where the equivalence requires the explicit hypothesis `S.AreaBoundAt ℓ` — and S06 audit/E.md, which also gives an explicit H=0 ell^2 counterexample): App. E.2 (the text following Eq. E.9) and App. E.3 (Eq. E.17 and the paragraph before Eq. E.18) explicitly invoke d_D = dim H_D < ∞ (Eq. 5.39c, C07) and AdS trace finiteness (Eqs. 5.45-5.46, C08) to verify Condition 5, so Condition 5 cannot be invoked retroactively to close the trace-convergence gap in C07."
+  ],
+  "maintainer_note": {
+    "status": "maintainer_reviewed",
+    "reviewer": "Xavier Butler (maintainer)",
+    "date": "2026-11-29T10:15Z",
+    "rationale": "Verified App. E (pp. 76-80). Separates the abstract reconstruction theorem (Eqs. E.1-E.14, requiring energy filtering in Condition 5 and finite cylinder trace in App. E.2 for the unfiltered Euclidean correspondence; open in T08) from the gravitational realization in App. E.2 (the text following Eq. E.9) and App. E.3 (Eq. E.17 and the paragraph before Eq. E.18), which explicitly import C07 (Eq. 5.39c) and C08 (Eqs. 5.45-5.46) and therefore cannot independently close C07."
+  }
+}

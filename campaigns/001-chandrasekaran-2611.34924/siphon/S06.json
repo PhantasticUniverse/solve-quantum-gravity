@@ -1,0 +1,23 @@
+{
+  "id": "S06",
+  "is_self": false,
+  "name": "sprajs/quantum-gravity",
+  "repo_url": "https://github.com/sprajs/quantum-gravity/commit/f4eb95a809c69cafe021d926aa999c16a8001c0d",
+  "license": "No explicit license declared",
+  "date": "2026-11-26T18:20Z",
+  "replay_status": "readme_audits_and_checks_inspected (not re-executed locally)",
+  "stack": "Python 3, SymPy 1.14, LaTeX handbook & executable checks (checks/)",
+  "model_provenance": "sprajs repository; README discloses AI-assisted assessment (GPT-6 Astra, Fable, Neon; no human specialist peer review)",
+  "claims_touched": [
+    "C01",
+    "C03",
+    "C05",
+    "C06",
+    "C07",
+    "C08",
+    "C09",
+    "C10",
+    "C11"
+  ],
+  "summary": "Section-by-section audit across all 83 pages and Appendices A-E. Reports verifying all 39 monomials of the general affine Ricci density (bulk_identity.py), Eq. (4.33) pair sum, and 53/45 local graviton+ghost coefficient (determinant.py); flags a finite-cap two-form rim discrepancy in Eq. (A.14) (1/256 at cap fraction 1/2 in checks/03-3.py); audit/05-1.md analyzes regulated clock bounds and the unregulated quantum-domain gap while audit/05-2.md and checks/05-2.py analyze Sec. 5.2 closed-cut exhaustion and evaluate three finite-cut boost contrasts (with audit/context.md crediting S02 for an earlier two-area example); and in audit/E.md analyzes Eq. (E.17)'s dependence on Eq. (5.39c)/(5.45) with an explicit H=0 ell^2 counterexample."
+}
