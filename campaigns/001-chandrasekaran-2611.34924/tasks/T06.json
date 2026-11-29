@@ -1,0 +1,14 @@
+{
+  "id": "T06",
+  "claim_id": "C03",
+  "title": "Construct inequivalent pure extensions ω of incoming C*-subalgebra A_in at fixed clock range (fn. 20)",
+  "kind": "lean",
+  "difficulty": "hard",
+  "status": "open",
+  "route": "route_b_mathlib_recommended",
+  "reviewer": "Xavier Butler (maintainer; specialist peer review open)",
+  "acceptance_gate": "In-repo or Route B Lean 4 toy C*-algebra exhibiting unitarily inequivalent pure extensions of a Type I subfactor with nontrivial relative commutant",
+  "resolution_gate": "Exact characterization of when pure extensions of the fixed-area Gaussian state on A_in yield unique vs. inequivalent GNS representations at fixed clock range (noting Marcus-Spielman-Srivastava arXiv:1306.3969 settles uniqueness only for abelian atomic MASAs, not non-abelian subfactors B(K_A) subset A)",
+  "target": "Address footnote 20 (p. 38): characterize explicit algebraic conditions under which two pure extensions ω₁, ω₂ of the fixed-area Gaussian state on the incoming C*-subalgebra A_in (generating M_A = B(K_A)) yield unitarily equivalent vs. inequivalent GNS representations over the same clock range. A toy C*-algebra model can show why purity alone does not fix unitary equivalence while keeping the paper's specific algebra and clock range as explicit Layer 2 obligations; pinned-Mathlib Route B is recommended for C*-algebraic machinery.",
+  "known_dead_ends": []
+}

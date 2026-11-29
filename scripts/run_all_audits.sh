@@ -509,7 +509,7 @@ scripts_bad=()
 while IFS= read -r -d '' sp; do
   sbase="${sp#"$ROOT_REAL/scripts/"}"
   case "$sbase" in
-    run_all_audits.sh|validate_claims.py|check_lean_policy.py|run_pytest_witnesses.py|build_site.py) ;;
+    run_all_audits.sh|load_campaign.py|validate_claims.py|check_lean_policy.py|run_pytest_witnesses.py|build_site.py|triage_pr.py) ;;
     *) scripts_bad+=("scripts/$sbase") ;;
   esac
 done < <(command find "$ROOT_REAL/scripts" -mindepth 1 -print0)
@@ -556,16 +556,31 @@ for f in \
   site/api/claims.json \
   site/api/tasks.json \
   site/api/graveyard.json \
-  site/audits/01-sec52-finite-dim-lean/Sec52Audit.lean \
-  site/audits/02-sec51-clock-bound-hardy/clock_domain_audit.py \
-  site/audits/02-sec51-clock-bound-hardy/test_clock_domain_audit.py \
-  site/audits/02-sec51-clock-bound-hardy/PROOF.md \
-  site/audits/03-symbolic-checks/symbolic_checks.py \
-  site/audits/03-symbolic-checks/test_symbolic_checks.py \
-  site/audits/04-sec44-open-cut-lean/OpenCutAudit.lean; do
-  [[ -s "$ROOT_REAL/$f" ]] || { echo "Missing or empty build output: $f" >&2; exit 1; }
+  site/api/obstructions.json \
+  site/api/reservations.json; do
+  [[ -s "$ROOT_REAL/$f" && ! -L "$ROOT_REAL/$f" ]] || { echo "Missing, empty, or symlinked build output: $f" >&2; exit 1; }
 done
-echo "All site artifacts and mirrored audits present and non-empty."
+PYTHONSAFEPATH=1 "$PYTHON" -P -B -s - "$ROOT_REAL" <<'EOF'
+import json
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1]).resolve()
+manifests = sorted((root / "audits").glob("*/audit.json"))
+if not manifests:
+    raise SystemExit("ERROR: Zero audits/*/audit.json manifests discovered")
+checked = 0
+for mp in manifests:
+    data = json.loads(mp.read_text(encoding="utf-8"))
+    for rf in data.get("files", []):
+        out_p = root / "site" / rf
+        if out_p.is_symlink() or not out_p.is_file() or out_p.stat().st_size == 0:
+            raise SystemExit(f"ERROR: Missing, empty, or symlinked mirrored audit file: site/{rf}")
+        checked += 1
+print(f"Verified {len(manifests)} audit manifests ({checked} mirrored audit files) present and non-empty under site/audits/.")
+EOF
+PYTHONSAFEPATH=1 "$PYTHON" -P -B -s "$ROOT_REAL/scripts/build_site.py" --check
+echo "All site artifacts, mirrored audits, and deterministic parity check passed."
 
 echo ""
 echo "========================================================================"

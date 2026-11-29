@@ -51,6 +51,7 @@ import shutil
 import subprocess
 import sys
 import tomllib
+import types
 from pathlib import Path
 
 PINNED_TOOLCHAIN = "leanprover/lean4:v4.36.0"
@@ -1511,56 +1512,42 @@ def check_package(pkg_dir: Path, repo_root: Path) -> tuple[int, dict[str, set[st
     return 0, authored_compiled_thms
 
 
-def _discover_regular_claims_files(repo_root: Path) -> tuple[list[Path], list[str]]:
-    """Return all regular in-repo campaigns/*/claims.json files, rejecting symlinks and empty campaigns/."""
-    repo_real = repo_root.resolve()
-    campaigns_dir = repo_real / "campaigns"
-    if campaigns_dir.is_symlink() or not campaigns_dir.is_dir():
-        return [], ["Missing or symlinked campaigns/ directory"]
-    files: list[Path] = []
-    errors: list[str] = []
-    for entry in sorted(campaigns_dir.iterdir()):
-        if entry.is_symlink():
-            errors.append(f"Forbidden symlink in campaigns/: {entry.name}")
-            continue
-        if not entry.is_dir():
-            continue
-        cp = entry / "claims.json"
-        if cp.is_symlink():
-            errors.append(f"Forbidden symlink in campaign path: campaigns/{entry.name}/claims.json")
-            continue
-        if cp.exists():
-            cp_real = cp.resolve()
-            if not cp_real.is_file() or not cp_real.is_relative_to(repo_real):
-                errors.append(f"Invalid campaign claims file: campaigns/{entry.name}/claims.json")
-                continue
-            files.append(cp_real)
-    if not files and not errors:
-        errors.append("No campaign claims.json files found under campaigns/")
-    return files, errors
+def _load_campaign_module() -> types.ModuleType:
+    """Load sibling `load_campaign.py` directly from source text (never .pyc, safe under PYTHONSAFEPATH=1)."""
+    scripts_dir = Path(__file__).resolve().parent
+    src_path = scripts_dir / "load_campaign.py"
+    if not src_path.is_file() or src_path.is_symlink():
+        raise RuntimeError(f"Missing or symlinked load_campaign.py: {src_path}")
+    mod = types.ModuleType("load_campaign")
+    mod.__file__ = str(src_path)
+    exec(compile(src_path.read_text(encoding="utf-8"), str(src_path), "exec"), mod.__dict__)
+    return mod
 
 
 def verify_lean_witnesses_against_oleans(
     repo_root: Path, compiled_thms: dict[str, set[str]]
 ) -> tuple[list[str], list[tuple[str, str, str]]]:
     """
-    Verify every `kind == 'lean'` Layer 1 witness resolves to EXACTLY ONE compiled public
-    non-auxiliary `.thmInfo` constant in its module.
+    Verify every `kind == 'lean'` Layer 1 witness compiled from sharded campaign manifests
+    and `audits/*/audit.json` resolves to EXACTLY ONE compiled public non-auxiliary
+    `.thmInfo` constant in its module.
     """
-    claims_files, disc_errors = _discover_regular_claims_files(repo_root)
-    if disc_errors:
-        return disc_errors, []
+    try:
+        lc = _load_campaign_module()
+        campaign_dirs = lc.discover_campaign_dirs(repo_root)
+    except (RuntimeError, ValueError) as exc:
+        return [str(exc)], []
+    if not campaign_dirs:
+        return ["No campaign campaign.json files found under campaigns/"], []
     errors: list[str] = []
     resolved: list[tuple[str, str, str]] = []
-    for claims_path in claims_files:
+    for cdir in campaign_dirs:
         try:
-            data = _loads_strict_json(claims_path.read_text(encoding="utf-8"))
+            compiled = lc.compile_campaign(cdir, repo_root)
         except (json.JSONDecodeError, ValueError) as exc:
-            errors.append(f"Invalid JSON in {claims_path.relative_to(repo_root.resolve()).as_posix()}: {exc}")
+            errors.append(f"Invalid sharded campaign {cdir.name}: {exc}")
             continue
-        if not isinstance(data, dict):
-            errors.append(f"Expected JSON object in {claims_path.relative_to(repo_root.resolve()).as_posix()}")
-            continue
+        data = compiled["claims_data"]
         for claim in data.get("claims", []):
             cid = claim.get("id", "?")
             for idx, w in enumerate(claim.get("layer1_witnesses", [])):
@@ -1589,7 +1576,7 @@ def verify_lean_witnesses_against_oleans(
                 else:
                     resolved.append((cid, rel, matches[0]))
     if not resolved and not errors:
-        errors.append("Zero Lean Layer 1 witnesses discovered across campaigns/*/claims.json")
+        errors.append("Zero Lean Layer 1 witnesses discovered across compiled campaigns")
     return errors, resolved
 
 

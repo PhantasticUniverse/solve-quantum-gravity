@@ -1,0 +1,82 @@
+name: Deploy Verified Static Site to site-dist
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-site
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish-site-dist:
+    if: github.ref == 'refs/heads/main'
+    name: Verify & Publish site/ to site-dist
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout main (credentials disabled during verification)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install exact pinned Python dependencies (no unpinned transitives)
+        run: |
+          python -m pip install --no-cache-dir --no-deps --only-binary=:all: -r requirements.txt
+
+      - name: Install verified pinned elan (v4.4.0) & Lean 4.36.0 toolchain
+        run: |
+          set -euo pipefail
+          PINNED_TOOLCHAIN="leanprover/lean4:v4.36.0"
+          ELAN_URL="https://github.com/leanprover/elan/releases/download/v4.4.0/elan-x86_64-unknown-linux-gnu.tar.gz"
+          ELAN_SHA256="0e8250aa2be86c7af929ade68db617af9edc8b9ccf6eaf5ece228250d0d032e2"
+          tmpdir="$(mktemp -d)"
+          trap 'rm -rf "$tmpdir"' EXIT INT TERM
+          curl --proto '=https' --tlsv1.2 --retry 3 -fsSL "$ELAN_URL" -o "$tmpdir/elan.tar.gz"
+          printf '%s  %s\n' "${ELAN_SHA256}" "${tmpdir}/elan.tar.gz" | sha256sum -c -
+          tar -xzf "$tmpdir/elan.tar.gz" -C "$tmpdir" elan-init
+          "$tmpdir/elan-init" -y --default-toolchain "$PINNED_TOOLCHAIN"
+          printf '%s\n' "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Run full Layer 1 verification suite & build site/
+        run: |
+          export PYTHONDONTWRITEBYTECODE=1
+          ./scripts/run_all_audits.sh
+
+      - name: Verify zero symlinks in site/ & publish single-tip site-dist branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ ! -d site ] || [ -L site ]; then
+            echo "ERROR: Built site/ directory missing or symlinked." >&2
+            exit 1
+          fi
+          if [ -n "$(find site -type l)" ]; then
+            echo "ERROR: Symlinks are forbidden inside site/." >&2
+            find site -type l >&2
+            exit 1
+          fi
+          stage="$(mktemp -d)"
+          trap 'rm -rf "$stage"' EXIT INT TERM
+          cp -R site "$stage/site"
+          git -C "$stage" init -b site-dist
+          git -C "$stage" config user.name "github-actions[bot]"
+          git -C "$stage" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$stage" add -A site
+          git -C "$stage" commit -m "Deploy verified static site from ${GITHUB_SHA}"
+          AUTH_B64="$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 | tr -d '\n')"
+          git -C "$stage" \
+            -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${AUTH_B64}" \
+            push --force "https://github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/site-dist

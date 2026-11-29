@@ -1,0 +1,18 @@
+{
+  "id": "S14",
+  "is_self": false,
+  "name": "12alexanderbell-graham/formalization",
+  "repo_url": "https://github.com/12alexanderbell-graham/formalization/commit/d109d7fb3c8cad846224f046a48bb1efaccea2bf",
+  "license": "No explicit license declared",
+  "date": "2026-11-27T04:41Z",
+  "replay_status": "lean_source_and_readme_inspected (not re-executed locally)",
+  "stack": "Lean 4.35.0 + Mathlib (runs/2026-11-26T1828Z/T0/angular_sum.lean; root lean-toolchain 4.35.0); Lean 4.34.1 + Mathlib d13f23b (closure_a–d.lean per validation/EXTERNAL_T0.md:15; toolchain for closure_e_nophase.lean, sewing.lean, entropy_b.lean, semiclassical_c.lean not stated at pin)",
+  "model_provenance": "Alexander (GitHub 12alexanderbell-graham) + scheduled Claude sessions (disclosed in README; unrefereed)",
+  "claims_touched": [
+    "C04",
+    "C05",
+    "C09",
+    "C10"
+  ],
+  "summary": "Lean 4 + Mathlib study of arXiv:2611.34924v1 across two runs: (1) runs/2026-11-26T1828Z/T0/angular_sum.lean (Lean 4.35.0) proves harmonic_sum_diverges and pair_state_norm_diverges when identical per-mode normalization (Delta q_k)^2 = 1/(2sk) is summed across all radiative tensor harmonics j >= 2 (which S14 reads as showing the summed pair state leaves Hilbert space so Eq. 4.30 does not reach it), and proves weighted_sum_iff showing a harmonic-dependent width w_I/(2sk) converges iff Summable (w_I^2); (2) runs/2026-11-26T1529Z/T0/ certifies Hilbert-space sewing (sewing.lean), single-harmonic Eqs. (4.33)-(4.34) (closure_a–d.lean, Lean 4.34.1 per EXTERNAL_T0.md:15, plus closure_e_nophase.lean), algebraic entropy coefficients from the imported 53/45 heat-kernel input onward (entropy_b.lean; determinant not derived), and the finite-index one-loop algebraic contraction from the second-variation identity (semiclassical_c.lean; omitting solution-map regularity, Bianchi conservation, and O(hbar^2) remainders)."
+}

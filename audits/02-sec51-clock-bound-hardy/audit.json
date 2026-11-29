@@ -1,0 +1,54 @@
+{
+  "audit_id": "02-sec51-clock-bound-hardy",
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "title": "Audit 02 (Analytic Proof + Numerical Regressions): Sec. 5.1 / fn. 18 Noncommuting Clock Domain Collapse",
+  "claim_ids": [
+    "C06"
+  ],
+  "task_id": null,
+  "date": "2026-11-29T10:15Z",
+  "provenance": "Xavier Butler with Gemini 4 Neon (PROOF.md is an unreviewed analytic proof, not machine-checked in Lean; pytest runs finite-grid numerical regressions only)",
+  "summary": "Pairs an unreviewed analytic Mehler-Hardy-Schur domain-collapse proof (PROOF.md, noting a rough App. D.3 trans-Planckian reachability caveat and fn. 14 stakes) with finite-grid numerical SVD/quadrature regressions (clarifying that squeezed_svd_spectrum exponentiates truncated f(PHP), not P f(H) P).",
+  "files": [
+    "audits/02-sec51-clock-bound-hardy/PROOF.md",
+    "audits/02-sec51-clock-bound-hardy/clock_domain_audit.py",
+    "audits/02-sec51-clock-bound-hardy/test_clock_domain_audit.py"
+  ],
+  "layer1_witnesses": [
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/02-sec51-clock-bound-hardy/test_clock_domain_audit.py",
+      "symbol": "test_hardy_supercritical_diverges_against_deterministic_wigner",
+      "scope": "256-point FFT SVD at a=1.50, L=1000: measures R(Xi*=24) > 0.99, R(24) > R(8) + 0.80, and lmin(24) > 100*lmin(8) while Wigner quadrature < 0.10 (continuum 1-mode collapse is proved analytically in PROOF.md)."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/02-sec51-clock-bound-hardy/test_clock_domain_audit.py",
+      "symbol": "test_slepian_operator_lower_bound",
+      "scope": "Single finite-grid (M=256) floating-point SVD check of the discrete projection inequality at a=1.50, Xi*=24 (using heuristic 32*M*eps SVD margin; distinct from the continuum Fuchs-Slepian asymptotic proved analytically in PROOF.md)."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/02-sec51-clock-bound-hardy/test_clock_domain_audit.py",
+      "symbol": "test_squeezed_three_regimes_subcrit_critical_supercrit",
+      "scope": "180-dim Galerkin Fock matrices at r=0.5, L=100: measures subcritical saturation (w=0.5, rel diff < 1e-3), critical slow growth (w=w_crit, 1.05x < lmin(30)/lmin(10) < 10x), and supercritical growth (w=2.0, lmin(30) > 500*lmin(10), R(30) > 0.999 vs Wigner < 0.25); continuum phase boundary is proved analytically in PROOF.md."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/02-sec51-clock-bound-hardy/test_clock_domain_audit.py",
+      "symbol": "test_asymmetric_criticality_squeezed_vs_ordinary_vacuum",
+      "scope": "Exact photon-series evaluation at r=ln(2)/2, w1=ln(9/5), w2=ln 15 (H_1 < H_2, 4AB=1): checks ordinary vacuum grows ~157 -> 3.99e4 -> 1.40e7 at Xi*=10,20,30 while critically squeezed |psi_{rho_*}> matches asymptotic coeff within 5% at Xi*=400 and upper-bounds 200-dim Galerkin lmin at Xi*=20 (asymptotic Theta(sqrt(Xi*)) trial-state expectation and O(sqrt(Xi*)) upper bound on lmin are proved analytically in PROOF.md)."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/02-sec51-clock-bound-hardy/test_clock_domain_audit.py",
+      "symbol": "test_asymmetric_strictly_monotone_collapse",
+      "scope": "200-dim Galerkin Fock matrices at r=0.2, w1=2.0, w2=5.0 (lmin(H_2 - H_1) > 0.5): measures lmin(30) > 50*lmin(10) and R(30) > 0.99 > R(10) + 0.40 (continuum Dom(Q) = {0} under strict ordering H_1 < H_2 is proved analytically in PROOF.md)."
+    }
+  ]
+}

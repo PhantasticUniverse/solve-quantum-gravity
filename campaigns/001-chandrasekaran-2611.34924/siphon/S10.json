@@ -1,0 +1,15 @@
+{
+  "id": "S10",
+  "is_self": false,
+  "name": "mik-tf/null-cone-clock-ordering",
+  "repo_url": "https://github.com/mik-tf/null-cone-clock-ordering/commit/5539ce1faeef2cadfcbae75f1ec14d1fb6b0bc40",
+  "license": "MIT (code) / CC-BY-4.0 (paper & logs)",
+  "date": "2026-11-28T23:51Z",
+  "replay_status": "paper_and_readme_inspected (v1.1.0 correction inspected; not re-executed locally)",
+  "stack": "Python 3 (NumPy, SciPy, mpmath, ball-arithmetic certification in code/p3trunc_certify.py), Zenodo concept DOI 10.5281/zenodo.24575468 (v1.1.0: 10.5281/zenodo.24638854; earlier v1.0.1 pin 3dede7197e00)",
+  "model_provenance": "Michaël Perreault (ORCID 0009-0003-0017-7658; paper.md discloses Claude (Anthropic) assistance under the author's direction; companion to S11; unrefereed Zenodo deposit)",
+  "claims_touched": [
+    "C06"
+  ],
+  "summary": "One-mode free N-pair quantization of the clock-vs-conformal-excursion focusing bound in Chandrasekaran's Weyl-ordered scheme (Eqs. 4.22, 4.26, A.36). In v1.1.0 (28 Nov 2026, Zenodo 24638854), Perreault withdrew Conjectures 1 & 2 from v1.0.1 and disproved the full operator inequality tau_hat >= F_eps(l_hat): at N=1 the kink of l_hat = sqrt(s)(|Q|+|P|) gives <0|l_hat^6|0> = +inf => <0|F_eps(l_hat)|0> = +inf while <0|tau_hat|0> < inf (domain counterexample), and code/p3trunc_certify.py certifies in ball arithmetic that the Fock-truncated vacuum entry turns negative at K=300 (<= -6.45) and K=400 (<= -3.9e4) for eps=0.1, kappa=1 (showing v1.0's small-cutoff positivity was a plateau). Theorem 1 (all-state expectation bound), the tangent operator-family bound, and the spectral-window operator inequality survive, alongside order-hbar sensitivity: removing the full zero-point constant (lambda = 1, Prop. 6) breaks vacuum expectation and operator bounds for small coupling 0 < kappa < kappa_0(N, eps), whereas removing any partial fraction 0 <= lambda < 1 (Prop. 6a) preserves the vacuum expectation bound at sufficiently small coupling for each fixed eps, N, and lambda < 1."
+}

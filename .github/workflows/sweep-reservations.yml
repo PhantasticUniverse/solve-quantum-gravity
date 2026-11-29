@@ -1,0 +1,189 @@
+name: Sweep Task Reservations
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: sweep-reservations
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  sweep:
+    name: Enforce Reservation Precedence & 72h Expiry
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Sweep open task-reservation Issues via GitHub REST API
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 - <<'EOF'
+          import datetime
+          import json
+          import os
+          import re
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+          from pathlib import Path
+
+          token = os.environ["GITHUB_TOKEN"]
+          repo = os.environ["GITHUB_REPOSITORY"]
+          api_base = f"https://api.github.com/repos/{repo}"
+          headers = {
+              "Accept": "application/vnd.github+json",
+              "Authorization": f"Bearer {token}",
+              "X-GitHub-Api-Version": "2022-11-28",
+              "User-Agent": "sqg-reservation-sweeper",
+          }
+
+          def gh_request(method: str, path: str, payload: dict | None = None):
+              url = path if path.startswith("https://") else f"{api_base}{path}"
+              data = json.dumps(payload).encode("utf-8") if payload is not None else None
+              req_headers = dict(headers)
+              if data is not None:
+                  req_headers["Content-Type"] = "application/json"
+              req = urllib.request.Request(url, data=data, headers=req_headers, method=method)
+              with urllib.request.urlopen(req, timeout=20) as resp:
+                  body = resp.read().decode("utf-8")
+                  return json.loads(body) if body else None
+
+          def gh_paginate(path: str) -> list[dict]:
+              out: list[dict] = []
+              sep = "&" if "?" in path else "?"
+              for page in range(1, 11):
+                  batch = gh_request("GET", f"{path}{sep}per_page=100&page={page}")
+                  if not isinstance(batch, list) or not batch:
+                      break
+                  out.extend(batch)
+                  if len(batch) < 100:
+                      break
+              return out
+
+          def parse_iso_utc(s: str) -> datetime.datetime:
+              return datetime.datetime.fromisoformat(s.replace("Z", "+00:00"))
+
+          def extract_task_id(title: str, body: str) -> str | None:
+              m = re.search(r"\b(T\d{2})\b", title or "")
+              if m:
+                  return m.group(1)
+              m2 = re.search(r"\b(T\d{2})\b", (body or "")[:1500])
+              return m2.group(1) if m2 else None
+
+          issues = [
+              i for i in gh_paginate("/issues?state=open&labels=task-reservation&sort=created&direction=asc")
+              if "pull_request" not in i
+          ]
+          open_prs = gh_paginate("/pulls?state=open")
+
+          pr_text_index: list[tuple[int, str, str]] = []
+          for pr in open_prs:
+              pr_num = int(pr["number"])
+              pr_user = (pr.get("user") or {}).get("login", "").lower()
+              pr_blob = f"{pr.get('title') or ''}\n{pr.get('body') or ''}"
+              pr_text_index.append((pr_num, pr_user, pr_blob))
+
+          def has_linked_open_pr(issue_num: int, author_login: str, task_id: str | None) -> int | None:
+              ref_pat = re.compile(rf"(?<!\d)#{issue_num}\b")
+              for pr_num, pr_user, pr_blob in pr_text_index:
+                  if ref_pat.search(pr_blob):
+                      return pr_num
+                  if task_id and author_login and pr_user == author_login.lower():
+                      if re.search(rf"\b{re.escape(task_id)}\b", pr_blob):
+                          return pr_num
+              return None
+
+          now = datetime.datetime.now(datetime.timezone.utc)
+          expiry_delta = datetime.timedelta(hours=72)
+          authoritative_by_task: dict[str, int] = {}
+          summary_rows: list[str] = []
+
+          for issue in sorted(issues, key=lambda x: (x.get("created_at", ""), int(x["number"]))):
+              num = int(issue["number"])
+              created = parse_iso_utc(issue["created_at"])
+              age_hours = (now - created).total_seconds() / 3600.0
+              author = (issue.get("user") or {}).get("login", "unknown")
+              label_names = {lbl.get("name", "") for lbl in issue.get("labels", []) if isinstance(lbl, dict)}
+              has_waiver = "reservation:waiver" in label_names
+              task_id = extract_task_id(issue.get("title") or "", issue.get("body") or "")
+              linked_pr = has_linked_open_pr(num, author, task_id)
+
+              if has_waiver:
+                  summary_rows.append(f"- `#{num}` (`{task_id or '?'}`): waiver active ({age_hours:.1f}h)")
+                  continue
+
+              # 1. Enforce 72h expiry when no linked open PR exists
+              if (now - created) > expiry_delta and linked_pr is None:
+                  if "reservation:expired" not in label_names:
+                      gh_request("POST", f"/issues/{num}/labels", {"labels": ["reservation:expired"]})
+                  gh_request(
+                      "POST",
+                      f"/issues/{num}/comments",
+                      {
+                          "body": (
+                              "Automated reservation sweep (GOVERNANCE.md §1): this task reservation has exceeded "
+                              "the 72-hour window without a linked open Pull Request and is being closed as expired "
+                              "so other contributors can claim the task. Feel free to reopen or file a fresh "
+                              "`01-claim-task.yml` Issue when ready to submit."
+                          )
+                      },
+                  )
+                  gh_request("PATCH", f"/issues/{num}", {"state": "closed", "state_reason": "not_planned"})
+                  summary_rows.append(f"- `#{num}` (`{task_id or '?'}`): **expired & closed** ({age_hours:.1f}h, no PR)")
+                  continue
+
+              # 2. Enforce earliest-valid-Issue precedence per Task ID
+              if task_id:
+                  if task_id not in authoritative_by_task:
+                      authoritative_by_task[task_id] = num
+                      pr_note = f", linked PR #{linked_pr}" if linked_pr else ""
+                      summary_rows.append(f"- `#{num}` (`{task_id}`): **authoritative** ({age_hours:.1f}h{pr_note})")
+                  else:
+                      winner = authoritative_by_task[task_id]
+                      if "reservation:duplicate-yield" not in label_names:
+                          gh_request("POST", f"/issues/{num}/labels", {"labels": ["reservation:duplicate-yield"]})
+                          gh_request(
+                              "POST",
+                              f"/issues/{num}/comments",
+                              {
+                                  "body": (
+                                      f"Automated reservation sweep (GOVERNANCE.md §1): Task `{task_id}` already has "
+                                      f"an earlier active reservation in #{winner}. Under earliest-valid-Issue "
+                                      "precedence, this Issue has been labeled `reservation:duplicate-yield`. "
+                                      "Please coordinate on the earlier Issue or request a maintainer multi-team waiver."
+                                  )
+                              },
+                          )
+                      summary_rows.append(f"- `#{num}` (`{task_id}`): duplicate of `#{winner}` (`reservation:duplicate-yield`)")
+              else:
+                  summary_rows.append(f"- `#{num}` (unparsed task ID): open ({age_hours:.1f}h)")
+
+          summary_md = (
+              f"### Task Reservation Sweep (`{now.strftime('%Y-%m-%dT%H:%MZ')}`)\n\n"
+              f"Inspected {len(issues)} open `task-reservation` Issue(s) against {len(open_prs)} open PR(s).\n\n"
+              + ("\n".join(summary_rows) if summary_rows else "- No open `task-reservation` Issues.")
+              + "\n"
+          )
+          print(summary_md)
+          step_summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          if step_summary:
+              with Path(step_summary).open("a", encoding="utf-8") as fh:
+                  fh.write(summary_md)
+          EOF

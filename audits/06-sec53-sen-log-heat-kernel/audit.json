@@ -1,0 +1,89 @@
+{
+  "audit_id": "06-sec53-sen-log-heat-kernel",
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "title": "Audit 06 (SymPy / mpmath, Team Opus / T07): First-Principles One-Loop Logarithm & Sen 106/45 Heat-Kernel Audit",
+  "claim_ids": [
+    "C09"
+  ],
+  "task_id": "T07",
+  "date": "2026-11-29T09:53Z",
+  "provenance": "Team Opus (Claude Opus 5.5 / Claude Code, PR #6; passed §3.2 maintainer audit; independent specialist review pending).",
+  "summary": "First-principles SymPy/mpmath derivation computing Euclidean Schwarzschild Euler number, exact warped Gauss-Bonnet corner term 8 pi(1-n) int_S R[q], Eq. (5.67b) identically in r, explicit graviton+ghost 212/180 bundle traces on Schwarzschild & 5 random exact Weyl tensors, S^4 Hurwitz-zeta validation, clock power-counting chain (proving l(D)/r_h is pinned at one loop via Eqs. 5.61/5.63), and Kerr ensemble shifts matching Sen's mixed ensemble (106/45). Notes agreement is structural (chi=2) and flags F5 / spin-2 singular-cone vs. blunt-cone contact terms (Fursaev-Miele hep-th/9605153, Solodukhin 1502.03758) as open Layer 2 obligations.",
+  "files": [
+    "audits/06-sec53-sen-log-heat-kernel/PROOF.md",
+    "audits/06-sec53-sen-log-heat-kernel/sen_log_heat_kernel.py",
+    "audits/06-sec53-sen-log-heat-kernel/test_sen_log_heat_kernel.py"
+  ],
+  "layer1_witnesses": [
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/06-sec53-sen-log-heat-kernel/test_sen_log_heat_kernel.py",
+      "symbol": "test_euclidean_schwarzschild_euler_number",
+      "scope": "SymPy curvature of the Euclidean Schwarzschild metric: Ricci-flat, Kretschmann 48M^2/r^6, smooth period 8 pi M, and (1/32 pi^2) int sqrt(g) E4 = 2n for thermal period n * 8 pi M (chi = 2 at n = 1)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/06-sec53-sen-log-heat-kernel/test_sen_log_heat_kernel.py",
+      "symbol": "test_opening_angle_corner_term_gauss_bonnet",
+      "scope": "For ds^2 = drho^2 + F^2 dtau^2 + R^2 gamma_k with arbitrary F, R (k = 1, 0, -1), sqrt(g) E4 is exactly d/drho of W = -8 F'(k - R'^2), so the opening-angle corner term equals 8 pi (1 - n) int_S R[q] dA (Gauss-Bonnet mechanism of Eqs. 5.67a-c; the squashed-cone formula of ref. [73] is matched only at first order in 1 - n)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/06-sec53-sen-log-heat-kernel/test_sen_log_heat_kernel.py",
+      "symbol": "test_gauss_identity_567b_on_schwarzschild_cuts",
+      "scope": "Eq. (5.67b) 2K(l).K(n) - 2R(l,n,l,n) = R[q] + 2 Theta(l)Theta(n) holds identically in r on spherical Schwarzschild cuts (ingoing EF, extrinsic curvatures from Christoffel symbols); Theta(l) = 0 exactly at r = 2M; int_S R[q] dA = 8 pi."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/06-sec53-sen-log-heat-kernel/test_sen_log_heat_kernel.py",
+      "symbol": "test_heat_kernel_b4_formula_matches_exact_s4_spectra",
+      "scope": "Imported Gilkey/Vassilevich b4 formula (R E, E^2, Omega^2 terms) validated against exact Hurwitz-zeta zeta(0) of the scalar (29/90 incl. zero mode) and Hodge 1-form (-2/45) Laplacians on the unit S^4."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/06-sec53-sen-log-heat-kernel/test_sen_log_heat_kernel.py",
+      "symbol": "test_graviton_ghost_b4_on_schwarzschild_and_sen_controls",
+      "scope": "Exact bundle traces on the computed Schwarzschild Riemann tensor: de Donder symmetric-tensor operator 190, vector -11, graviton minus 2 ghosts 212 (units Riem^2/180); same code reproduces Sen Eq. (1.2) controls scalar 2, Maxwell -26, Dirac 7, graviton 424 (units 1/90). Operators are the standard gauge-fixed ones, not re-derived."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/06-sec53-sen-log-heat-kernel/test_sen_log_heat_kernel.py",
+      "symbol": "test_graviton_ghost_b4_on_random_exact_weyl_tensors",
+      "scope": "The graviton+ghost 212/180, Maxwell -13/180, scalar 1/180 and Dirac 7/360 b4 coefficients hold on five random exact rational algebraic Weyl tensors (pointwise algebraic on any Ricci-flat background)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/06-sec53-sen-log-heat-kernel/test_sen_log_heat_kernel.py",
+      "symbol": "test_eq_567c_assembled_and_equal_to_half_smooth_bulk_c_local",
+      "scope": "Eq. (5.67c) coefficient 106/45 of log s assembled only from computed pieces (212/180 trace, int_S R[q] = 8 pi, log s^{1/2}) and shown equal to half the smooth Euclidean bulk C_local = 212/45 (Sen Eq. 2.22); agreement is structural (chi(M_E) = chi(S^2) = 2), not an independent check of the Lorentzian construction."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/06-sec53-sen-log-heat-kernel/test_sen_log_heat_kernel.py",
+      "symbol": "test_clock_power_counting_eqs_558_to_569_symbolic",
+      "scope": "Symbolic in the exponent a of Tr(C_b^dag C_b) ~ s^a with the Eq. (5.66) measure and s_* ~ l^2: q = (2a+1)/(2a+2) from (5.57b), consistent with (5.58), (5.63) and (5.61); the Eq. (5.69) -1/2 is exactly the (5.66) measure read as dM, so the fixed-mass coefficient equals a."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/06-sec53-sen-log-heat-kernel/test_sen_log_heat_kernel.py",
+      "symbol": "test_clock_power_counting_at_computed_exponent_and_ratio_pinning",
+      "scope": "At the computed a = 106/45: q = 257/302, Eq. (5.65) coefficient 257/90, fixed-mass 106/45, and <s>/s_* = 257/347; the paper's own (5.61)/(5.63) then pin (1-eps) r_h / l(D) = (257/347)^{1/2}, and a generic ratio such as l(D)/r_h = 2(1-eps) violates bound (5.54b)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "numerical",
+      "file": "audits/06-sec53-sen-log-heat-kernel/test_sen_log_heat_kernel.py",
+      "symbol": "test_ensemble_shifts_from_kerr_entropy_vs_sen",
+      "scope": "mpmath sums of exp S_BH(M, J3) (classical Kerr entropy, M = 16..128): summing J3 shifts the fixed-J3 log coefficient by +1 ln a and the singlet count by -2 ln a, matching differences of Sen Eqs. (1.1)/(1.4)/(1.5); Sen's mixed-ensemble (1/2) C_local = 106/45 equals Eq. (5.69). Sen's absolute zero-mode result is transcribed, not derived."
+    }
+  ]
+}

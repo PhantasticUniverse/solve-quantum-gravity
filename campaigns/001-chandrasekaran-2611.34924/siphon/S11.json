@@ -1,0 +1,16 @@
+{
+  "id": "S11",
+  "is_self": false,
+  "name": "mik-tf/null-cone-affine-length",
+  "repo_url": "https://github.com/mik-tf/null-cone-affine-length/commit/4ad16183acb7465f86d9e937beb3f626fc034e27",
+  "license": "MIT (code/) / CC-BY-4.0 (paper, logs & Zenodo archive; lean/ not expressly covered in LICENSE)",
+  "date": "2026-11-27T17:35Z",
+  "replay_status": "paper_and_readme_inspected (not re-executed locally)",
+  "stack": "Lean 4.36.0 + Mathlib (lean/NullCone/Core.lean), Python 3 (mpmath, NumPy, SciPy), Zenodo concept DOI 10.5281/zenodo.24572220 (v1.1.2: 10.5281/zenodo.24598332)",
+  "model_provenance": "Michaël Perreault (ORCID 0009-0003-0017-7658; paper.md discloses Claude (Anthropic) assistance under the authors' direction; companion to S10; unrefereed Zenodo deposit)",
+  "claims_touched": [
+    "C01",
+    "C06"
+  ],
+  "summary": "Classical companion to S10 proving a sharp focusing inequality bounding conformal 2-metric excursion in the hyperbolic plane by normalized affine length, with whole-cut/patch bounds, needle-limit asymptotics, and discussion of a one-loop check gap. Crucially, in Theorem 1 (paper.md:72-82), for every nontrivial clock reading tau > 1 - eps every smooth generator satisfies the strict inequality l < D_max(tau, eps); the sharp constant is a supremum over smooth data, never attained by smooth data and approached only along sequences converging to a unique singular limiting profile (a = c/lambda, Xi(1) = inf, inadmissible). Explicitly scopes lean/NullCone/Core.lean (author-reported 0 sorry) to the core inequality of Theorem 1 only."
+}

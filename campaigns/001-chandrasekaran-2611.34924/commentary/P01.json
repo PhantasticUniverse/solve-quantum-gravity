@@ -1,0 +1,17 @@
+{
+  "id": "P01",
+  "author": "Jonathan Oppenheim",
+  "affiliation": "University College London",
+  "title": "Has AI come for quantum gravity?",
+  "venue": "Post Quantum (Substack)",
+  "date": "2026-11-26T12:56Z",
+  "url": "https://superposer.substack.com/p/has-ai-come-for-quantum-gravity",
+  "claims_touched": [
+    "C01",
+    "C02",
+    "C07",
+    "C09",
+    "C10"
+  ],
+  "summary": "Published physicist critique (explicitly separate from Layer 2 signed ledger reviews; no endorsement implied). Describes the classical null-cone reduced-phase-space constraint integration as looking sound, then argues the paper falls far short of establishing a quantum theory of gravity—highlighting circular finite-trace reasoning behind finite-dimensionality, imposing diffeomorphism invariance as an unverified axiom without consistency/existence proofs, analytic continuation rather than microstate counting, and claiming a semiclassical limit via an unconstructed Hamiltonian."
+}

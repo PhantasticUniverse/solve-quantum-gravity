@@ -149,11 +149,20 @@
   const dataEl = document.getElementById("campaign-data");
   if (!dataEl) return;
   const DATA = JSON.parse(dataEl.textContent || "{}");
-  const REPO_URL = String(DATA.repo_url || "");
-  const RELEASE_TAG = `v${String(DATA.version || "0.6.0")}`;
+  const REPO_URL = String(DATA.repo_url || "").replace(/\/+$/, "");
+  const RELEASE_TAG = `v${String(DATA.version || "0.7.0")}`;
   const REVIEW_ISSUE_URL = REPO_URL
     ? `${REPO_URL}/issues/new?template=03-correction-or-scope-review.yml`
     : "#";
+
+  const STATUS_LABELS = new Map([
+    ["checked_narrow_algebra", "Narrow algebra check"],
+    ["acknowledged_obligation", "Acknowledged obligation"],
+    ["candidate_derivation_gap", "Candidate derivation gap"],
+    ["open_or_blocked", "Open / Blocked"],
+  ]);
+
+  const formatStatusLabel = (st) => STATUS_LABELS.get(st) || String(st || "").replaceAll("_", " ");
 
   const claimsById = new Map((DATA.claims || []).map((c) => [c.id, c]));
   const siphonsById = new Map((DATA.siphon_sources || []).map((s) => [s.id, s]));
@@ -217,10 +226,13 @@
   const dagEdges = [...document.querySelectorAll(".dag-edge")];
   const dagPulses = [...document.querySelectorAll(".dag-pulse")];
 
-  const defaultFlowReadout = readoutEl ? readoutEl.textContent || "" : "";
   const defaultDagReadout =
     (readoutBox && readoutBox.getAttribute("data-dag-readout")) ||
+    (readoutEl ? readoutEl.textContent || "" : "") ||
     `${(DATA.claims || []).length} claims linked by ${dagEdges.length} directed dependency edges. Hover or focus any claim to trace; click to inspect.`;
+  const defaultFlowReadout =
+    (readoutBox && readoutBox.getAttribute("data-flow-readout")) ||
+    `${(DATA.siphon_sources || []).length} indexed repos linked across ${(DATA.claims || []).length} claims. Hover or focus any node to trace; click to inspect.`;
 
   const claimFilterBtns = [...document.querySelectorAll("[data-claim-filter]")];
   const claimRows = [...document.querySelectorAll(".claims-table tbody tr[data-status]")];
@@ -231,7 +243,7 @@
   const reducedMotionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   const uiState = {
-    obsView: "flow",
+    obsView: "dag",
     reducedMotion: reducedMotionMq.matches,
     motionOverride: null, // null = follow OS preference; true = paused; false = explicitly running
     flowHover: null,
@@ -267,8 +279,8 @@
         for (const gid of gravesByClaim.get(cid) || []) activeGraves.add(gid);
       }
       summary = `${s.id} (${s.name}) → links ${plural(activeClaims.size, "claim")} [${[...activeClaims].join(", ")}]` +
-        (activeTasks.size ? `, touching ${plural(activeTasks.size, "open task")} [${[...activeTasks].sort().join(", ")}]` : "") +
-        ". Click to jump to its Siphon record.";
+        (activeTasks.size ? `, touching ${plural(activeTasks.size, "active task")} [${[...activeTasks].sort().join(", ")}]` : "") +
+        ". Click to jump to its External Research Index record.";
     } else if (target.kind === "claim") {
       const c = claimsById.get(target.id);
       if (!c) return null;
@@ -276,8 +288,8 @@
       for (const sid of c.siphon_refs || []) activeSiphons.add(sid);
       for (const tid of tasksByClaim.get(c.id) || []) activeTasks.add(tid);
       for (const gid of gravesByClaim.get(c.id) || []) activeGraves.add(gid);
-      summary = `${c.id} (${c.status.replaceAll("_", " ")}): ${plural(activeSiphons.size, "source")} feeding in` +
-        (activeTasks.size ? ` · ${plural(activeTasks.size, "open task")}: ${[...activeTasks].sort().join(", ")}` : "") +
+      summary = `${c.id} (${formatStatusLabel(c.status)}): ${plural(activeSiphons.size, "source")} feeding in` +
+        (activeTasks.size ? ` · ${plural(activeTasks.size, "active task")}: ${[...activeTasks].sort().join(", ")}` : "") +
         (activeGraves.size ? ` · ${plural(activeGraves.size, "obstruction")}: ${[...activeGraves].sort().join(", ")}` : "") +
         ". Click to open Claim Inspector.";
     } else if (target.kind === "task") {
@@ -314,7 +326,7 @@
     if (!c) return defaultDagReadout;
     const ancestors = walk(cid, parentsMap);
     const descendants = walk(cid, childrenMap);
-    return `${c.id} (${c.status.replaceAll("_", " ")}): ${plural(ancestors.size, "upstream dependency", "upstream dependencies")}, ${plural(descendants.size, "downstream dependent")}. Click to inspect.`;
+    return `${c.id} (${formatStatusLabel(c.status)}): ${plural(ancestors.size, "upstream dependency", "upstream dependencies")}, ${plural(descendants.size, "downstream dependent")}. Click to inspect.`;
   };
 
   const renderState = () => {
@@ -403,7 +415,7 @@
       const descendants = walk(activeDagCid, childrenMap);
       const c = claimsById.get(activeDagCid);
       if (c) {
-        dagSummary = `${c.id} (${c.status.replaceAll("_", " ")}): ${plural(ancestors.size, "upstream dependency", "upstream dependencies")}, ${plural(descendants.size, "downstream dependent")}. Click to inspect.`;
+        dagSummary = `${c.id} (${formatStatusLabel(c.status)}): ${plural(ancestors.size, "upstream dependency", "upstream dependencies")}, ${plural(descendants.size, "downstream dependent")}. Click to inspect.`;
       }
       dagNodes.forEach((n) => {
         const nid = n.getAttribute("data-claim-id");
@@ -489,12 +501,7 @@
     claimRows.forEach((row) => {
       const st = row.getAttribute("data-status");
       const g = uiState.claimFilter;
-      const show =
-        g === "all" ||
-        (g === "gaps" && (st === "gap_identified" || st === "refuted")) ||
-        (g === "blocked" && st === "blocked_by_upstream") ||
-        (g === "open" && (st === "open_obligation" || st === "unverified_assumption" || st === "unverified")) ||
-        (g === "checked" && (st === "verified_within_scope" || st === "partially_checked"));
+      const show = g === "all" || st === g;
       row.hidden = !show;
     });
 
@@ -518,7 +525,7 @@
 
   // Observatory tab interactions (selection follows focus + arrow/Home/End keyboard navigation)
   const switchObsView = (view) => {
-    const next = view || "flow";
+    const next = view || "dag";
     setState({
       obsView: next,
       flowHover: null,
@@ -528,6 +535,14 @@
       flowSource: next === "flow" && uiState.flowFocus ? "focus" : null,
       dagSource: next === "dag" && uiState.dagFocus ? "focus" : null,
     });
+    const activeTab = obsTabs.find((t) => t.getAttribute("data-obs-view") === next);
+    if (activeTab && typeof activeTab.scrollIntoView === "function") {
+      try {
+        activeTab.scrollIntoView({ block: "nearest", inline: "nearest", container: "nearest" });
+      } catch (_) {
+        activeTab.scrollIntoView({ block: "nearest", inline: "nearest" });
+      }
+    }
   };
 
   obsTabs.forEach((tab, idx) => {
@@ -835,15 +850,16 @@
 
     dialogIdBadge.textContent = c.id;
     dialogStatusBadge.className = `badge badge-${c.status}`;
-    dialogStatusBadge.textContent = c.status.replaceAll("_", " ");
+    dialogStatusBadge.textContent = formatStatusLabel(c.status);
     dialogTitle.textContent = c.title;
 
     const ev = c.evidence || {};
     const l2 = c.layer2_review || {};
+    const specReviews = c.specialist_reviews || [];
     const witnesses = c.layer1_witnesses || [];
     const deps = [...(c.depends_on || [])];
     const downstream = [...walk(cid, childrenMap)].sort();
-    const propagating = new Set(["gap_identified", "refuted", "unverified_assumption", "open_obligation", "unverified"]);
+    const propagating = new Set(["acknowledged_obligation", "candidate_derivation_gap", "open_or_blocked"]);
     const upstreamFlags = [...walk(cid, parentsMap)]
       .filter((aid) => propagating.has(claimsById.get(aid)?.status))
       .sort();
@@ -864,16 +880,36 @@
 
     const l2StatusLabel =
       l2.status === "maintainer_reviewed"
-        ? `Maintainer reviewed (${escapeHtml(l2.reviewer || "maintainer")}, ${escapeHtml(l2.date || "")})`
+        ? `Maintainer note (${escapeHtml(l2.reviewer || "maintainer")}, ${escapeHtml(l2.date || "")} — self-audit, not independent peer review)`
         : "Pending maintainer assessment";
-    const hasVerifiedSpecialist =
-      l2.specialist_peer_review === "reviewed" &&
-      Boolean(l2.specialist_reviewer && l2.specialist_date && l2.specialist_scope && l2.specialist_review_url);
-    const specLabel = hasVerifiedSpecialist
-      ? `${escapeHtml(l2.specialist_reviewer)} (${escapeHtml(l2.specialist_date)}) — ${escapeHtml(
-          l2.specialist_scope
-        )} (<a href="${escapeHtml(safeHttpsUrl(l2.specialist_review_url))}" target="_blank" rel="noopener noreferrer">review record</a>)`
-      : `Pending (physicists: <a href="${escapeHtml(safeHttpsUrl(REVIEW_ISSUE_URL))}" target="_blank" rel="noopener noreferrer">submit review via GitHub Issues</a>)`;
+
+    const specReviewsHtml = specReviews.length
+      ? `<ul class="dialog-list">${specReviews
+          .map(
+            (r) =>
+              `<li><span class="badge badge-neutral">${escapeHtml(String(r.verdict || "").replaceAll("_", " "))}</span> <strong>${escapeHtml(
+                r.reviewer || ""
+              )}</strong> (${escapeHtml(r.affiliation || "")}, ${escapeHtml(r.date || "")}) &mdash; ${escapeHtml(
+                r.scope || ""
+              )} (<a href="${escapeHtml(safeHttpsUrl(r.url))}" target="_blank" rel="noopener noreferrer">review record</a>): ${escapeHtml(
+                r.rationale || ""
+              )}</li>`
+          )
+          .join("")}</ul>`
+      : `<p class="dialog-p"><strong>Independent specialist peer review:</strong> None yet (<a href="${escapeHtml(
+          safeHttpsUrl(REVIEW_ISSUE_URL)
+        )}" target="_blank" rel="noopener noreferrer">submit review via GitHub Issues &nearr;</a>)</p>`;
+
+    const epistemicHtml = c.epistemic_note
+      ? `<div><p class="dialog-section-label">Epistemic Scope Boundary</p><p class="dialog-p">${escapeHtml(c.epistemic_note)}</p></div>`
+      : "";
+
+    const condAssumptions = c.conditional_assumptions || [];
+    const condHtml = condAssumptions.length
+      ? `<div><p class="dialog-section-label">Conditional Assumptions &amp; Caveats</p><ul class="dialog-list">${condAssumptions
+          .map((item) => `<li>${escapeHtml(item)}</li>`)
+          .join("")}</ul></div>`
+      : "";
 
     const obligations = c.open_obligations || [];
     const obligationsHtml = obligations.length
@@ -888,8 +924,8 @@
             const safeRel = escapeHtml(validRel);
             const ghLink = REPO_URL
               ? ` &middot; <a href="${escapeHtml(
-                  safeHttpsUrl(`${REPO_URL}/blob/${RELEASE_TAG}/${validRel}`)
-                )}" target="_blank" rel="noopener noreferrer">GitHub (${escapeHtml(RELEASE_TAG)})</a>`
+                  safeHttpsUrl(`${REPO_URL}/blob/main/${validRel}`)
+                )}" target="_blank" rel="noopener noreferrer">GitHub (main)</a>`
               : "";
             return `<li><a href="${safeRel}" target="_blank" rel="noopener noreferrer"><code>${safeRel}</code></a>${ghLink}</li>`;
           })
@@ -925,6 +961,8 @@
         <p class="dialog-section-label">Claim Statement</p>
         <p class="dialog-p">${escapeHtml(c.statement)}</p>
       </div>
+      ${epistemicHtml}
+      ${condHtml}
       <div>
         <p class="dialog-section-label">Layer 1 &middot; Automated In-Repo CI Checks &amp; Verified Witnesses</p>
         <div class="ev-dots dialog-ev-dots">
@@ -935,11 +973,11 @@
         ${witnessesHtml}
       </div>
       <div>
-        <p class="dialog-section-label">Layer 2 &middot; Physical Scope &amp; Translation Review (Separate from CI)</p>
+        <p class="dialog-section-label">Layer 2 &middot; Maintainer Note vs. Independent Specialist Review</p>
         <div class="dialog-layer2-box">
-          <p class="dialog-p-gap"><strong>Assessment:</strong> ${l2StatusLabel}</p>
-          <p class="dialog-p-gap"><strong>Independent specialist peer review:</strong> ${specLabel}</p>
-          <p class="dialog-p"><strong>Rationale:</strong> ${escapeHtml(l2.rationale || "No rationale recorded.")}</p>
+          <p class="dialog-p-gap"><strong>Maintainer note:</strong> ${l2StatusLabel}</p>
+          <p class="dialog-p-gap"><strong>Rationale:</strong> ${escapeHtml(l2.rationale || "No rationale recorded.")}</p>
+          ${specReviewsHtml}
         </div>
       </div>
       <div>
@@ -953,11 +991,11 @@
         ${obligationsHtml}
       </div>
       <div>
-        <p class="dialog-section-label">In-Repo Machine Audits (Mirrored &amp; GitHub)</p>
+        <p class="dialog-section-label">In-Repo Machine Audits (Mirrored &amp; GitHub main)</p>
         ${auditsHtml}
       </div>
       <div>
-        <p class="dialog-section-label">Linked Verification Sources (Siphon)</p>
+        <p class="dialog-section-label">Linked Sources (External Research Index)</p>
         ${siphonHtml}
       </div>
     `;
