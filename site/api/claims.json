@@ -179,6 +179,22 @@
         "audits/09-app-e-lorentzian-euclidean-lean/PROOF.md"
       ],
       "witness_count": 24
+    },
+    {
+      "audit_id": "10-sec42-pure-extension-inequivalence-lean",
+      "title": "Audit 10 (Lean 4): Pure Extensions of an Incoming Type I Subfactor, Central-Support Inequivalence and Contrasts (fn. 20)",
+      "claim_ids": [
+        "C03"
+      ],
+      "task_id": "T06",
+      "date": "2026-11-29T11:38Z",
+      "provenance": "Team Opus (Claude Opus 5.5 / Claude Code, Draft PR; reservation Issue #15); independent specialist peer review pending",
+      "summary": "Dependency-free Lean 4.36.0 (core Init, exact integers): finite-dimensional decoupling shows extensions of a pure incoming vector state on M_n tensor M_m are exactly the states of the relative commutant; an abstract central-support theorem kills all (and all clock-compressed) intertwiners; an explicit M_2 + M_2 model gives two irreducible, mutually inequivalent pure extensions agreeing on the whole incoming algebra and clock; contrasts for abelian, simple and diagonal-MASA cases. Does not identify the paper's null-cone algebra, relative commutant or clock range (fn. 20 remains open there).",
+      "files": [
+        "audits/10-sec42-pure-extension-inequivalence-lean/PROOF.md",
+        "audits/10-sec42-pure-extension-inequivalence-lean/PureExtensionAudit.lean"
+      ],
+      "witness_count": 16
     }
   ],
   "siphon_sources": [
@@ -195,6 +211,7 @@
       "summary": "In-repo CI suite (8 audits, 68 Layer 1 witnesses): Audit 01 (Lean 4) finite-list algebra & Bool x Nat Sec. 5.2 illustration; Audit 02 unreviewed analytic Mehler-Hardy proof + finite-grid numerical regressions; Audit 03 (SymPy/rational) Eq. (4.21)-(4.22), 4-block Walsh check, chosen-phase Eq. (4.33)-(4.34); Audit 04 (Lean 4) finite-list Int/Nat Cauchy-Schwarz; Audit 05 (Team Astra, SymPy) Eq. (A.14) finite-cap rim, Eq. (3.34) transverse-frame charge & curved-cut gluing; Audit 06 (Team Opus, SymPy/mpmath) first-principles Sec. 5.3 heat-kernel & Sen 106/45 audit; Audit 07 (Team Astra, SymPy/mpmath) App. D.3 replica ratio, regular-sector weight-fraction transfer bound f_V & focusing models; Audit 08 (Team Opus, NumPy/SymPy) finite-cutoff SL(2,R)/SO(2) nonlinear-target clock truncation, curved-factor UV/window tests, and O(1) dropped nonlinear cross-bracket diagnostic.",
       "claims_touched": [
         "C01",
+        "C03",
         "C04",
         "C05",
         "C06",
@@ -796,13 +813,129 @@
         "Kadison-Singer (1959) guarantees existence of a pure extension, not unitary equivalence when relative commutant M_A' cap A is nontrivial (cf. Marcus-Spielman-Srivastava arXiv:1306.3969 for abelian MASAs only)"
       ],
       "evidence": {
-        "lean_checked": false,
+        "lean_checked": true,
         "symbolic_checked": false,
         "numerical_tested": false,
         "maintainer_scope_reviewed": true
       },
-      "audit_refs": [],
-      "layer1_witnesses": [],
+      "audit_refs": [
+        "audits/10-sec42-pure-extension-inequivalence-lean/PROOF.md",
+        "audits/10-sec42-pure-extension-inequivalence-lean/PureExtensionAudit.lean"
+      ],
+      "layer1_witnesses": [
+        {
+          "kind": "lean",
+          "file": "audits/10-sec42-pure-extension-inequivalence-lean/PureExtensionAudit.lean",
+          "symbol": "density_zero_diag_forces_zero_row",
+          "scope": "Hermitian positive semidefinite R + iS with Gaussian-integer entries (positivity on all Gaussian-integer test vectors): a zero diagonal entry forces a zero row, real and imaginary parts.",
+          "audit_id": "10-sec42-pure-extension-inequivalence-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/10-sec42-pure-extension-inequivalence-lean/PureExtensionAudit.lean",
+          "symbol": "pure_incoming_restriction_forces_block_support",
+          "scope": "Decoupling on M_n tensor M_m: a positive rho whose restriction to M_n tensor 1 is N times the vector state of a basis vector e_x0 vanishes outside the x0-block (rho = e_x0 e_x0^* tensor sigma).",
+          "audit_id": "10-sec42-pure-extension-inequivalence-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/10-sec42-pure-extension-inequivalence-lean/PureExtensionAudit.lean",
+          "symbol": "pure_incoming_restriction_factorizes",
+          "scope": "Under the same hypotheses Tr(rho (a tensor b)) = a_(x0,x0) * Tr(sigma b) for all complex a, b (real and imaginary parts).",
+          "audit_id": "10-sec42-pure-extension-inequivalence-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/10-sec42-pure-extension-inequivalence-lean/PureExtensionAudit.lean",
+          "symbol": "incoming_vector_state_extensions_iff_relative_commutant_states",
+          "scope": "Exact parametrization in finite dimensions: positive extensions of the incoming pure vector state to M_n tensor M_m are in bijection with positive functionals of trace N on the relative commutant 1 tensor M_m.",
+          "audit_id": "10-sec42-pure-extension-inequivalence-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/10-sec42-pure-extension-inequivalence-lean/PureExtensionAudit.lean",
+          "symbol": "abelian_commutant_extensions_are_point_mixtures",
+          "scope": "Abelian relative commutant C^m: every extension is a mixture sum_alpha lambda_alpha (omega_0 tensor ev_alpha) with lambda_alpha >= 0 summing to N.",
+          "audit_id": "10-sec42-pure-extension-inequivalence-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/10-sec42-pure-extension-inequivalence-lean/PureExtensionAudit.lean",
+          "symbol": "central_support_separation_kills_intertwiners",
+          "scope": "Abstract algebraically cyclic representations (GNS pre-Hilbert spaces): a central self-adjoint idempotent z with omega_1(z) = omega_1(1), omega_2(z) = 0 forces every map intertwining pi_1, pi_2 at z to vanish.",
+          "audit_id": "10-sec42-pure-extension-inequivalence-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/10-sec42-pure-extension-inequivalence-lean/PureExtensionAudit.lean",
+          "symbol": "central_support_separation_no_injective_intertwiner",
+          "scope": "Same setting: no injective intertwiner (hence no unitary equivalence) exists when omega_1(1) is nonzero.",
+          "audit_id": "10-sec42-pure-extension-inequivalence-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/10-sec42-pure-extension-inequivalence-lean/PureExtensionAudit.lean",
+          "symbol": "central_support_separation_kills_compressed_intertwiners",
+          "scope": "Clock-compressed version: for any element P (e.g. an incoming clock projection) every map intertwining P z P vanishes on the range of pi_1(P).",
+          "audit_id": "10-sec42-pure-extension-inequivalence-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/10-sec42-pure-extension-inequivalence-lean/PureExtensionAudit.lean",
+          "symbol": "twoBlock_relative_commutant_is_center",
+          "scope": "Real integer model M_2 + M_2 = M_2 tensor (C + C): the relative commutant of the diagonal incoming algebra M_2 tensor 1 is the non-simple center C + C.",
+          "audit_id": "10-sec42-pure-extension-inequivalence-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/10-sec42-pure-extension-inequivalence-lean/PureExtensionAudit.lean",
+          "symbol": "twoBlock_rep1_commutant_scalar",
+          "scope": "Real integer model: the GNS representation of omega_1 = omega_0 tensor ev_1 has scalar commutant on integer matrices (irreducible).",
+          "audit_id": "10-sec42-pure-extension-inequivalence-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/10-sec42-pure-extension-inequivalence-lean/PureExtensionAudit.lean",
+          "symbol": "twoBlock_rep2_commutant_scalar",
+          "scope": "Real integer model: the GNS representation of omega_2 = omega_0 tensor ev_2 has scalar commutant on integer matrices (irreducible).",
+          "audit_id": "10-sec42-pure-extension-inequivalence-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/10-sec42-pure-extension-inequivalence-lean/PureExtensionAudit.lean",
+          "symbol": "twoBlock_pure_extensions_inequivalent",
+          "scope": "Explicit pair of pure extensions of one incoming pure state agreeing on all of M_2 tensor 1 (incl. an incoming clock and its spectral projection): every intertwiner of their GNS representations is zero, none is injective, and compressed intertwiners vanish on the nonzero allowed-clock subspace.",
+          "audit_id": "10-sec42-pure-extension-inequivalence-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/10-sec42-pure-extension-inequivalence-lean/PureExtensionAudit.lean",
+          "symbol": "full_matrix_center_is_scalar",
+          "scope": "Simple relative commutant contrast: an element of a full matrix algebra M_L (e.g. M_n tensor M_m) commuting with every matrix unit is scalar.",
+          "audit_id": "10-sec42-pure-extension-inequivalence-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/10-sec42-pure-extension-inequivalence-lean/PureExtensionAudit.lean",
+          "symbol": "full_matrix_central_idempotent_trivial",
+          "scope": "Simple relative commutant contrast: central idempotents of a full matrix algebra are 0 or 1, so the central-support separation mechanism is unavailable.",
+          "audit_id": "10-sec42-pure-extension-inequivalence-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/10-sec42-pure-extension-inequivalence-lean/PureExtensionAudit.lean",
+          "symbol": "simple_commutant_basis_extensions_distinct_but_conjugate",
+          "scope": "Simple relative commutant: omega_0 tensor e_alpha and omega_0 tensor e_beta (alpha != beta) are distinct extensions of the same incoming state related by Ad(1 tensor U_swap), U_swap an orthogonal permutation matrix.",
+          "audit_id": "10-sec42-pure-extension-inequivalence-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/10-sec42-pure-extension-inequivalence-lean/PureExtensionAudit.lean",
+          "symbol": "diagonal_point_state_extends_uniquely",
+          "scope": "Finite-dimensional shadow of the Kadison-Singer setting (not the infinite-dimensional theorem): a point-evaluation pure state of the diagonal MASA of M_L has a unique positive extension to M_L.",
+          "audit_id": "10-sec42-pure-extension-inequivalence-lean"
+        }
+      ],
       "layer2_review": {
         "status": "maintainer_reviewed",
         "reviewer": "Xavier Butler (maintainer)",
@@ -812,6 +945,7 @@
       },
       "specialist_reviews": [],
       "siphon_refs": [
+        "S01",
         "S06",
         "S08",
         "S12",
