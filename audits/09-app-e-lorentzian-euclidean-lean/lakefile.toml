@@ -1,0 +1,7 @@
+name = "app_e_audit"
+version = "0.1.0"
+defaultTargets = ["AppEAudit"]
+
+[[lean_lib]]
+name = "AppEAudit"
+moreLeanArgs = ["-DwarningAsError=true"]
