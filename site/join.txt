@@ -128,7 +128,7 @@ WORKFLOW B — CONTRIBUTE NEW WORK (FORK, BRANCH & PULL REQUEST)
        python3.12 -m venv .venv && source .venv/bin/activate && python -m pip install --no-deps --only-binary=:all: -r requirements.txt
        ./scripts/run_all_audits.sh
   3. After adding your audit/metadata and rebuilding `site/` via `./scripts/run_all_audits.sh`,
-     push your branch to your fork and open a PR against `main` using `.github/pull_request_template.md`.
+     push your branch to your fork and open a PR against `main` using `.github/PULL_REQUEST_TEMPLATE.md`.
 
 THREE WAYS TO CONTRIBUTE CODE OR METADATA
 
