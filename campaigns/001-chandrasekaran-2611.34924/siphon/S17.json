@@ -1,0 +1,15 @@
+{
+  "id": "S17",
+  "is_self": false,
+  "name": "nousentllc/chandrasekaran-section-5-2-review",
+  "repo_url": "https://github.com/nousentllc/chandrasekaran-section-5-2-review/commit/d6027fde66c60fcdf4cabf3518311fa5563d220a",
+  "license": "No explicit repo license declared; Zenodo v1.6 release (10.5281/zenodo.24618332) uses CC-BY-4.0",
+  "date": "2026-11-28T04:44Z",
+  "replay_status": "lean_source_and_readme_inspected (not re-executed locally)",
+  "stack": "Lean 4 + Mathlib (TraceDim.lean / TraceDimCheck.lean: 3 theorems, author-logged std axioms in evidence/lean-verification.log), Python checks (500 finite-matrix checks + reviews/gluing-bound/check_gluing_bound.py), 35-page LaTeX/PDF manuscript (Zenodo v1.6 DOI 10.5281/zenodo.24618332, concept 10.5281/zenodo.24585120)",
+  "model_provenance": "Justin Candler (Nous Enterprises LLC; gluing-bound operator analysis discloses OpenAI Codex assistance, v1.2/v1.4 archive notes Gemini Neon review; unrefereed Zenodo deposit)",
+  "claims_touched": [
+    "C07"
+  ],
+  "summary": "Equation-by-equation §5.2 review and Zenodo v1.6 manuscript ('Finite Closure in Null-Cone Quantization of Gravity'). Formalizes TraceDim.lean (`card_mul_le_sum`, `card_le_of_trace_bound`, `finite_of_trace_bound` — proving that a uniform positive lower operator bound plus uniform partial-trace bound hN forces a finite orthonormal family) and analyzes open vs. closed gluing in reviews/gluing-bound/: shows open gluing (4.29)–(4.30) even with exact unitarity bounds doubled-state amplitudes only proportionally to cut rank, proves eventual boundedness of unnormalized signed complete-cycle amplitudes in (5.38) would force finite dimension, and notes that both Appendix E (E.17) and Appendix D.3 (D.47–D.49) leave the 4D bound open."
+}

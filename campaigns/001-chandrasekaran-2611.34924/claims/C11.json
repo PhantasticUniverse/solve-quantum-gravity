@@ -16,7 +16,7 @@
   ],
   "open_obligations": [
     "Abstract theorem vs. gravitational realization: Eqs. (E.1)-(E.14) formulate an abstract operator-algebra equivalence where Condition 5 assumes a lower spectral bound and finite contractions after smooth energy filtering (while App. E.2 separately requires a finite cylinder trace to remove the filter in the unrestricted Euclidean correspondence; formalization is open Task T08).",
-    "Circularity of the gravitational realization (noted in our Layer 2 scope review and across S02, S05 QuantGrav/Diamond/AxiomFive.lean, and S06 audit/E.md, which also gives an explicit H=0 ell^2 counterexample): App. E.2 (the text following Eq. E.9) and App. E.3 (Eq. E.17 and the paragraph before Eq. E.18) explicitly invoke d_D = dim H_D < ∞ (Eq. 5.39c, C07) and AdS trace finiteness (Eqs. 5.45-5.46, C08) to verify Condition 5, so Condition 5 cannot be invoked retroactively to close the trace-convergence gap in C07."
+    "Circularity of the gravitational realization (noted in our Layer 2 scope review and across sandbox-replayed S02, sandbox-replayed S05 QuantGrav/Diamond/AxiomFive.lean — where the equivalence requires the explicit hypothesis `S.AreaBoundAt ℓ` — and S06 audit/E.md, which also gives an explicit H=0 ell^2 counterexample): App. E.2 (the text following Eq. E.9) and App. E.3 (Eq. E.17 and the paragraph before Eq. E.18) explicitly invoke d_D = dim H_D < ∞ (Eq. 5.39c, C07) and AdS trace finiteness (Eqs. 5.45-5.46, C08) to verify Condition 5, so Condition 5 cannot be invoked retroactively to close the trace-convergence gap in C07."
   ],
   "maintainer_note": {
     "status": "maintainer_reviewed",

@@ -2,18 +2,11 @@
   "id": "S01",
   "is_self": true,
   "name": "PhantasticUniverse/solve-quantum-gravity (this repo)",
-  "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity/tree/v0.7.0",
+  "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity/tree/v0.7.1",
   "license": "MIT",
-  "date": "2026-11-29T10:15Z",
+  "date": "2026-11-29T11:05Z",
   "replay_status": "in_repo_ci_verified",
-  "stack": "Lean 4.36.0 (leanchecker, std axioms only), SymPy, mpmath, NumPy, isolated zero-skip pytest (7 suites; full CI spec in GOVERNANCE.md)",
-  "model_provenance": "Audits 01-04: Xavier Butler with Gemini 4 Neon. Audits 05 & 07: Team Astra (OpenAI Codex / GPT-6). Audit 06: Team Opus (Claude Opus 5.5 / Claude Code). Independent external specialist peer review: none yet.",
-  "claims_touched": [
-    "C01",
-    "C04",
-    "C05",
-    "C06",
-    "C07"
-  ],
-  "summary": "In-repo CI suite (7 audits): Audit 01 (Lean 4) finite-list algebra & Bool x Nat Sec. 5.2 illustration; Audit 02 unreviewed analytic Mehler-Hardy proof + finite-grid numerical regressions; Audit 03 (SymPy/rational) Eq. (4.21)-(4.22), 4-block Walsh check, chosen-phase Eq. (4.33)-(4.34); Audit 04 (Lean 4) finite-list Int/Nat Cauchy-Schwarz; Audit 05 (Team Astra, SymPy) Eq. (A.14) finite-cap rim, Eq. (3.34) transverse-frame charge & curved-cut gluing; Audit 06 (Team Opus, SymPy/mpmath) first-principles Sec. 5.3 heat-kernel & Sen 106/45 audit; Audit 07 (Team Astra, SymPy/mpmath) App. D.3 replica ratio, regular-sector weight-fraction transfer bound f_V & focusing models."
+  "stack": "Lean 4.36.0 (leanchecker, std axioms only), SymPy, mpmath, NumPy, PyYAML, isolated zero-skip pytest (8 suites / 68 witnesses; full CI spec in GOVERNANCE.md)",
+  "model_provenance": "Audits 01-04: Xavier Butler with Gemini 4 Neon. Audits 05 & 07: Team Astra (OpenAI Codex / GPT-6). Audits 06 & 08: Team Opus (Claude Opus 5.5 / Claude Code). Independent external specialist peer review: none yet.",
+  "summary": "In-repo CI suite (8 audits, 68 Layer 1 witnesses): Audit 01 (Lean 4) finite-list algebra & Bool x Nat Sec. 5.2 illustration; Audit 02 unreviewed analytic Mehler-Hardy proof + finite-grid numerical regressions; Audit 03 (SymPy/rational) Eq. (4.21)-(4.22), 4-block Walsh check, chosen-phase Eq. (4.33)-(4.34); Audit 04 (Lean 4) finite-list Int/Nat Cauchy-Schwarz; Audit 05 (Team Astra, SymPy) Eq. (A.14) finite-cap rim, Eq. (3.34) transverse-frame charge & curved-cut gluing; Audit 06 (Team Opus, SymPy/mpmath) first-principles Sec. 5.3 heat-kernel & Sen 106/45 audit; Audit 07 (Team Astra, SymPy/mpmath) App. D.3 replica ratio, regular-sector weight-fraction transfer bound f_V & focusing models; Audit 08 (Team Opus, NumPy/SymPy) finite-cutoff SL(2,R)/SO(2) nonlinear-target clock truncation, curved-factor UV/window tests, and O(1) dropped nonlinear cross-bracket diagnostic."
 }

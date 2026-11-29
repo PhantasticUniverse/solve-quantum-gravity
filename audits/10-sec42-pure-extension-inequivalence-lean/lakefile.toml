@@ -1,0 +1,7 @@
+name = "pure_extension_audit"
+version = "0.1.0"
+defaultTargets = ["PureExtensionAudit"]
+
+[[lean_lib]]
+name = "PureExtensionAudit"
+moreLeanArgs = ["-DwarningAsError=true"]

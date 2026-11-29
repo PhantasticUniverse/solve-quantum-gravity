@@ -7,7 +7,7 @@ Audit 03 (Symbolic + High-Precision + C04 Scope Checks):
      (1/4) shear integrand in Eq. (4.22).
   2. Claim C04 (Sec. 4.4 pp. 32-33, Eqs. 4.29-4.31):
      Exact rational verification of the 4-block Walsh-Hadamard unitaries, 2-cut amplitudes, and unit
-     per-block joint absolute path sums (reproducing independent Siphon source S02: SHIN09-git), plus
+     per-block joint absolute path sums (reproducing External Research Index source S02: SHIN09-git), plus
      floating-point one-cut Cauchy-Schwarz Eq. (4.30) sanity checks on symmetric and non-collinear states
      (with arbitrary-length Cauchy-Schwarz formally proved in Audit 04 Lean 4).
   3. Claim C05 (Sec. 4.4 pp. 33-34, Eqs. 4.33-4.34):
