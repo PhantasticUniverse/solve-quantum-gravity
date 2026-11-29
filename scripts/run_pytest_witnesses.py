@@ -28,11 +28,15 @@ Security & integrity invariants:
 
 Threat-model note (see GOVERNANCE.md §3.4):
   Unlike Lean 4 (which replays proof terms out-of-process in the standalone `leanchecker` kernel),
-  CPython executes contributor test code in-process with `pytest` and scientific libraries. This
-  runner therefore enforces structural completeness, anti-skip/anti-hook integrity, environment
-  isolation, and authenticated reporting — NOT an in-process CPython memory sandbox. Mandatory
-  human PR diff review before CI approval ("Require approval for all external contributors") and
-  merge is the adversarial code boundary for untrusted external Python contributions.
+  CPython executes contributor test code in-process with `pytest` and scientific libraries and
+  provides no in-process memory or object-graph sandbox (including frame/traceback introspection
+  such as `sys._getframe`/`tb_frame`, `gc`/`ctypes`, raw `type.__getattribute__`/`super`, and
+  transient single-test mutation-and-restoration of top-level heap metaclasses). This runner
+  therefore enforces structural completeness, ordinary-API fixture/guard isolation, anti-skip/
+  anti-hook integrity, environment isolation, and authenticated reporting — NOT an adversarial
+  in-process CPython sandbox. Mandatory human PR diff review before CI approval ("Require approval
+  for all external contributors") and merge is the adversarial code boundary for untrusted
+  external Python contributions.
 """
 
 from __future__ import annotations
@@ -91,6 +95,33 @@ _TMPFACTORY_PUBLIC_ATTRS = frozenset({"getbasetemp", "mktemp"})
 _FORBIDDEN_FIXTURE_ATTRS = frozenset({"request", "config", "session", "node", "item", "ihook", "pluginmanager", "from_config"})
 
 
+_BLOCKED_CLASS_META_ATTRS = frozenset(
+    {
+        "__dict__",
+        "__getattribute__",
+        "__getattr__",
+        "__setattr__",
+        "__delattr__",
+        "__init__",
+        "__new__",
+        "__del__",
+        "__call__",
+        "__enter__",
+        "__exit__",
+        "__len__",
+        "__iter__",
+        "__getitem__",
+        "__repr__",
+        "__dir__",
+        "__base__",
+        "__bases__",
+        "__mro__",
+        "__subclasses__",
+        "mro",
+    }
+)
+
+
 def _build_safe_fixture_proxies():
     """
     Build zero-slot, closure-private, __getattribute__-mediated read-only proxies for built-in
@@ -108,30 +139,7 @@ def _build_safe_fixture_proxies():
     cm_store: dict[int, object] = {}
     fn_store: dict[int, Callable] = {}
     fx_store: dict[int, tuple[object, frozenset[str] | None]] = {}
-    blocked_cls_attrs = frozenset(
-        {
-            "__dict__",
-            "__getattribute__",
-            "__getattr__",
-            "__setattr__",
-            "__delattr__",
-            "__init__",
-            "__new__",
-            "__del__",
-            "__call__",
-            "__enter__",
-            "__exit__",
-            "__len__",
-            "__iter__",
-            "__getitem__",
-            "__repr__",
-            "__dir__",
-            "__bases__",
-            "__mro__",
-            "__subclasses__",
-            "mro",
-        }
-    )
+    blocked_cls_attrs = _BLOCKED_CLASS_META_ATTRS
 
     def _caller_path(frame) -> Path | None:
         if frame is None:
@@ -163,7 +171,7 @@ class _SealedMeta(type):
             "__dict__", "__getattribute__", "__getattr__", "__setattr__", "__delattr__",
             "__init__", "__new__", "__del__", "__call__", "__enter__", "__exit__",
             "__len__", "__iter__", "__getitem__", "__repr__", "__dir__",
-            "__bases__", "__mro__", "__subclasses__", "mro",
+            "__base__", "__bases__", "__mro__", "__subclasses__", "mro",
         }:
             raise AttributeError(f"Access to internal proxy metaclass attribute `{name}` is forbidden")
         return type.__getattribute__(cls, name)
@@ -342,18 +350,14 @@ class _SealedMeta(type):
     def _fx_getattribute(self, name: str) -> object:
         if name == "__class__":
             return object.__getattribute__(self, "__class__")
+        if not isinstance(name, str) or name.startswith("_") or name in _FORBIDDEN_FIXTURE_ATTRS:
+            raise AttributeError(f"Access to internal/restricted pytest fixture attribute `{name}` is forbidden")
         entry = fx_store.get(id(self))
         if entry is None:
             raise AttributeError("Detached pytest fixture proxy")
-        inner, allowed = entry
-        if (
-            not isinstance(name, str)
-            or name.startswith("_")
-            or name in _FORBIDDEN_FIXTURE_ATTRS
-            or (allowed is not None and name not in allowed)
-        ):
+        if entry[1] is not None and name not in entry[1]:
             raise AttributeError(f"Access to internal/restricted pytest fixture attribute `{name}` is forbidden")
-        val = getattr(inner, name)
+        val = getattr(entry[0], name)
         if callable(val):
             return _SafeMethodProxy(val)
         return val
@@ -834,27 +838,6 @@ class StrictWitnessRecorder:
                     cpath = Path(co.co_filename)
                 return (cpath, co.co_name, int(frame.f_lineno))
 
-            class _FrozenClassMeta(type):
-                def __setattr__(cls, name, value):
-                    if recorder_self._guards_active:
-                        recorder_self._record_violation(
-                            "collect_failed",
-                            recorder_self.collect_failed,
-                            f"Live class mutation of {cls.__name__}.{name} is forbidden",
-                        )
-                        raise AttributeError(f"Live class mutation of {cls.__name__}.{name} is forbidden")
-                    return super().__setattr__(name, value)
-
-                def __delattr__(cls, name):
-                    if recorder_self._guards_active:
-                        recorder_self._record_violation(
-                            "collect_failed",
-                            recorder_self.collect_failed,
-                            f"Live class deletion of {cls.__name__}.{name} is forbidden",
-                        )
-                        raise AttributeError(f"Live class deletion of {cls.__name__}.{name} is forbidden")
-                    return super().__delattr__(name)
-
             def _caller_is_trusted_framework(frame) -> bool:
                 if frame is None:
                     return False
@@ -868,6 +851,42 @@ class StrictWitnessRecorder:
                 if fp == recorder_self._self_file_resolved:
                     return True
                 return any(fp.is_relative_to(root) for root in recorder_self.allowed_plugin_roots)
+
+            class _FrozenClassMeta(type):
+                def __getattribute__(cls, name):
+                    if recorder_self._guards_active and name in _BLOCKED_CLASS_META_ATTRS:
+                        if _caller_is_trusted_framework(sys._getframe(1)):
+                            return type.__getattribute__(cls, name)
+                        cls_name = type.__getattribute__(cls, "__name__")
+                        recorder_self._record_violation(
+                            "collect_failed",
+                            recorder_self.collect_failed,
+                            f"Direct class attribute access {cls_name}.{name} is forbidden",
+                        )
+                        raise AttributeError(f"Direct class attribute access {cls_name}.{name} is forbidden")
+                    return type.__getattribute__(cls, name)
+
+                def __setattr__(cls, name, value):
+                    if recorder_self._guards_active:
+                        cls_name = type.__getattribute__(cls, "__name__")
+                        recorder_self._record_violation(
+                            "collect_failed",
+                            recorder_self.collect_failed,
+                            f"Live class mutation of {cls_name}.{name} is forbidden",
+                        )
+                        raise AttributeError(f"Live class mutation of {cls_name}.{name} is forbidden")
+                    return super().__setattr__(name, value)
+
+                def __delattr__(cls, name):
+                    if recorder_self._guards_active:
+                        cls_name = type.__getattribute__(cls, "__name__")
+                        recorder_self._record_violation(
+                            "collect_failed",
+                            recorder_self.collect_failed,
+                            f"Live class deletion of {cls_name}.{name} is forbidden",
+                        )
+                        raise AttributeError(f"Live class deletion of {cls_name}.{name} is forbidden")
+                    return super().__delattr__(name)
 
             _stdlib_dir = Path(sysconfig.get_paths().get("stdlib", "")).resolve() if sysconfig.get_paths().get("stdlib") else None
             _stdlib_tb_files = (
@@ -1219,17 +1238,28 @@ class StrictWitnessRecorder:
                         if not (mname == "_pytest.assertion.util" and k in _ASSERTION_UTIL_DYNAMIC_ATTRS)
                     }
                     self._guarded_internal_mods.append((mname, mod_obj, types.ModuleType, snap))
-            _sealed_meta_cls = type(type(_SafeFixtureProxy))
-            if id(_sealed_meta_cls) not in seen_fw_cls_ids:
-                seen_fw_cls_ids.add(id(_sealed_meta_cls))
-                _sm_snap = {
-                    ck: id(cv)
-                    for ck, cv in _sealed_meta_cls.__dict__.items()
-                    if ck not in _BENIGN_FRAMEWORK_CLS_ATTRS
-                }
-                _sm_entry = ("__main__._SealedMeta", _sealed_meta_cls, _sm_snap, _sealed_meta_cls.__bases__)
-                self._framework_class_snaps.append(_sm_entry)
-                self._hot_framework_class_snaps.append(_sm_entry)
+            for _extra_label, _extra_cls in (
+                ("__main__._OpaqueProxyMeta", type(_SafeFixtureProxy)),
+                ("__main__._SealedMeta", type(type(_SafeFixtureProxy))),
+                ("__main__._FrozenClassMeta", _FrozenClassMeta),
+                ("__main__._GuardedPytestModule", _GuardedPytestModule),
+                ("__main__._GuardedInternalModule", _GuardedInternalModule),
+                ("__main__._GuardedMarkGenerator", _GuardedMarkGenerator),
+                ("__main__._GuardedMarkDecorator", _GuardedMarkDecorator),
+                ("__main__._GuardedMark", _GuardedMark),
+            ):
+                if id(_extra_cls) not in seen_fw_cls_ids:
+                    seen_fw_cls_ids.add(id(_extra_cls))
+                    _ex_dict = type.__getattribute__(_extra_cls, "__dict__")
+                    _ex_bases = type.__getattribute__(_extra_cls, "__bases__")
+                    _ex_snap = {
+                        ck: id(cv)
+                        for ck, cv in _ex_dict.items()
+                        if ck not in _BENIGN_FRAMEWORK_CLS_ATTRS
+                    }
+                    _ex_entry = (_extra_label, _extra_cls, _ex_snap, _ex_bases)
+                    self._framework_class_snaps.append(_ex_entry)
+                    self._hot_framework_class_snaps.append(_ex_entry)
             self._guards_active = True
             object.__setattr__(self._pytest_mod, "__class__", _GuardedPytestModule)
             object.__setattr__(self._orig_pytest_mark, "__class__", _GuardedMarkGenerator)
@@ -1239,12 +1269,14 @@ class StrictWitnessRecorder:
     def _audit_framework_classes(self, *, hot_only: bool = False) -> None:
         entries = self._hot_framework_class_snaps if hot_only else self._framework_class_snaps
         for label, cls_obj, snap, bases in entries:
+            cls_dict = type.__getattribute__(cls_obj, "__dict__")
+            cls_bases = type.__getattribute__(cls_obj, "__bases__")
             cur = {
                 ck: id(cv)
-                for ck, cv in cls_obj.__dict__.items()
+                for ck, cv in cls_dict.items()
                 if ck not in _BENIGN_FRAMEWORK_CLS_ATTRS
             }
-            if cur != snap or cls_obj.__bases__ != bases:
+            if cur != snap or cls_bases != bases:
                 changed = sorted(
                     (set(cur.keys()) ^ set(snap.keys()))
                     | {k for k in cur if k in snap and cur[k] != snap[k]}
