@@ -162,7 +162,34 @@
     ["open_or_blocked", "Open / Blocked"],
   ]);
 
+  const SUBSTATUS_LABELS = new Map([
+    ["partial_audit", "Open · partial audit"],
+    ["open_obligation", "Open obligation"],
+    ["blocked_upstream", "Blocked upstream"],
+    ["mixed_open_and_blocked", "Mixed open & blocked"],
+    ["narrow_algebra_only", "Narrow algebra only"],
+    ["author_flagged_heuristic", "Author-flagged heuristic"],
+    ["unestablished_premise", "Unestablished premise"],
+  ]);
+
+  const ACTIVE_TASK_STATUSES = new Set([
+    "open",
+    "claimed",
+    "submitted_for_review",
+    "partial_evidence_merged",
+  ]);
+
+  const TASK_STATUS_LABELS = new Map([
+    ["open", "open"],
+    ["claimed", "claimed"],
+    ["submitted_for_review", "submitted for review"],
+    ["partial_evidence_merged", "partial evidence merged"],
+    ["verified", "verified"],
+    ["closed", "closed"],
+  ]);
+
   const formatStatusLabel = (st) => STATUS_LABELS.get(st) || String(st || "").replaceAll("_", " ");
+  const formatSubstatusLabel = (sub) => SUBSTATUS_LABELS.get(sub) || "";
 
   const claimsById = new Map((DATA.claims || []).map((c) => [c.id, c]));
   const siphonsById = new Map((DATA.siphon_sources || []).map((s) => [s.id, s]));
@@ -184,7 +211,9 @@
     }
   }
   for (const t of DATA.tasks_meta || []) {
-    if (tasksByClaim.has(t.claim_id)) tasksByClaim.get(t.claim_id).add(t.id);
+    if (ACTIVE_TASK_STATUSES.has(t.status) && tasksByClaim.has(t.claim_id)) {
+      tasksByClaim.get(t.claim_id).add(t.id);
+    }
   }
   for (const g of DATA.graveyard_meta || []) {
     if (gravesByClaim.has(g.claim_id)) gravesByClaim.get(g.claim_id).add(g.id);
@@ -261,6 +290,25 @@
 
   const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
+  const formatTaskBreakdown = (taskIdSet) => {
+    const ids = [...taskIdSet].sort();
+    if (!ids.length) return "";
+    let nOpen = 0;
+    let nPartial = 0;
+    for (const tid of ids) {
+      const st = tasksById.get(tid)?.status;
+      if (st === "open") nOpen += 1;
+      else if (st === "partial_evidence_merged") nPartial += 1;
+    }
+    const parts = [];
+    if (nOpen) parts.push(`${nOpen} open`);
+    if (nPartial) parts.push(`${nPartial} partial`);
+    const other = ids.length - nOpen - nPartial;
+    if (other > 0) parts.push(`${other} active`);
+    const detail = parts.length ? ` (${parts.join(", ")})` : "";
+    return `${plural(ids.length, "active task")}${detail} [${ids.join(", ")}]`;
+  };
+
   const computeFlowHighlight = (target) => {
     if (!target) return null;
     const activeSiphons = new Set();
@@ -279,7 +327,7 @@
         for (const gid of gravesByClaim.get(cid) || []) activeGraves.add(gid);
       }
       summary = `${s.id} (${s.name}) → links ${plural(activeClaims.size, "claim")} [${[...activeClaims].join(", ")}]` +
-        (activeTasks.size ? `, touching ${plural(activeTasks.size, "active task")} [${[...activeTasks].sort().join(", ")}]` : "") +
+        (activeTasks.size ? `, touching ${formatTaskBreakdown(activeTasks)}` : "") +
         ". Click to jump to its External Research Index record.";
     } else if (target.kind === "claim") {
       const c = claimsById.get(target.id);
@@ -289,7 +337,7 @@
       for (const tid of tasksByClaim.get(c.id) || []) activeTasks.add(tid);
       for (const gid of gravesByClaim.get(c.id) || []) activeGraves.add(gid);
       summary = `${c.id} (${formatStatusLabel(c.status)}): ${plural(activeSiphons.size, "source")} feeding in` +
-        (activeTasks.size ? ` · ${plural(activeTasks.size, "active task")}: ${[...activeTasks].sort().join(", ")}` : "") +
+        (activeTasks.size ? ` · ${formatTaskBreakdown(activeTasks)}` : "") +
         (activeGraves.size ? ` · ${plural(activeGraves.size, "obstruction")}: ${[...activeGraves].sort().join(", ")}` : "") +
         ". Click to open Claim Inspector.";
     } else if (target.kind === "task") {
@@ -303,7 +351,8 @@
         for (const gid of gravesByClaim.get(c.id) || []) activeGraves.add(gid);
       }
       const kindLabel = TASK_KIND_LABELS.get(t.kind) || String(t.kind || "").replaceAll("_", " ");
-      summary = `${t.id} (${kindLabel} · targets ${t.claim_id}): ${t.title}. Click to jump to Task Desk.`;
+      const stLabel = TASK_STATUS_LABELS.get(t.status) || String(t.status || "").replaceAll("_", " ");
+      summary = `${t.id} (${kindLabel} · ${stLabel} · targets ${t.claim_id}): ${t.title}. Click to jump to Task Desk.`;
     } else if (target.kind === "grave") {
       const g = gravesById.get(target.id);
       if (!g) return null;
@@ -769,6 +818,7 @@
   const dialog = document.getElementById("claim-dialog");
   const dialogIdBadge = document.getElementById("dialog-claim-id");
   const dialogStatusBadge = document.getElementById("dialog-claim-status");
+  const dialogSubstatusBadge = document.getElementById("dialog-claim-substatus");
   const dialogTitle = document.getElementById("claim-dialog-title");
   const dialogBody = document.getElementById("dialog-claim-body");
 
@@ -802,6 +852,9 @@
 
   const formatReplayStatus = (val) => {
     const s = String(val || "indexed").trim();
+    if (s === "sandbox_replayed") return "Independently sandbox-replayed (Lean + Python, Team Grok Route C)";
+    if (s === "numerics_replayed") return "Independently sandbox-replayed (numerics/tests, Team Grok Route C)";
+    if (s === "in_repo_ci_verified") return "In-repo CI verified";
     let formatted = s.replace(/^[A-Za-z0-9_]+/, (m) => m.replaceAll("_", " "));
     if (formatted.startsWith("in repo ci ")) {
       formatted = `in-repo CI ${formatted.slice("in repo ci ".length)}`;
@@ -851,11 +904,18 @@
     dialogIdBadge.textContent = c.id;
     dialogStatusBadge.className = `badge badge-${c.status}`;
     dialogStatusBadge.textContent = formatStatusLabel(c.status);
+    if (dialogSubstatusBadge) {
+      const subText = formatSubstatusLabel(c.substatus);
+      dialogSubstatusBadge.textContent = subText;
+      dialogSubstatusBadge.hidden = !subText;
+    }
     dialogTitle.textContent = c.title;
 
     const ev = c.evidence || {};
     const l2 = c.layer2_review || {};
-    const specReviews = c.specialist_reviews || [];
+    const specReviews = [...(c.specialist_reviews || [])].sort((a, b) =>
+      String(b.date || "").localeCompare(String(a.date || "")) || String(b.id || "").localeCompare(String(a.id || ""))
+    );
     const witnesses = c.layer1_witnesses || [];
     const deps = [...(c.depends_on || [])];
     const downstream = [...walk(cid, childrenMap)].sort();

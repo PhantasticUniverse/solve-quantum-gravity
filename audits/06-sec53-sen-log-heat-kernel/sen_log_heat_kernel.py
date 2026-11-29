@@ -699,23 +699,23 @@ def ensemble_log_slopes(masses=(16, 32, 64, 128), dps=40) -> dict:
     Size parameter a is proportional to M, so these slopes are the shifts in units of ln a between
     Sen's fixed-J3 ensemble and (i) the J3-summed ('mixed') ensemble, (ii) the singlet ensemble.
     """
-    mpmath.mp.dps = dps
-    logs_mixed, logs_singlet = [], []
-    for m in masses:
-        m = mpmath.mpf(m)
-        s0 = kerr_entropy(m, 0)
-        jmax = int(m**2)
-        tot = mpmath.mpf(1)
-        for j in range(1, jmax + 1):
-            term = mpmath.e ** (kerr_entropy(m, j) - s0)
-            tot += 2 * term
-            if term < mpmath.mpf(10) ** (-dps):
-                break
-        logs_mixed.append(mpmath.log(tot))
-        logs_singlet.append(mpmath.log(1 - mpmath.e ** (kerr_entropy(m, 1) - s0)))
-    lm = [mpmath.log(mpmath.mpf(x)) for x in masses]
-    slope = lambda ys: [float((ys[i + 1] - ys[i]) / (lm[i + 1] - lm[i])) for i in range(len(ys) - 1)]
-    return {"mixed_minus_fixed_J3": slope(logs_mixed), "singlet_minus_fixed_J3": slope(logs_singlet)}
+    with mpmath.workdps(dps):
+        logs_mixed, logs_singlet = [], []
+        for m in masses:
+            m = mpmath.mpf(m)
+            s0 = kerr_entropy(m, 0)
+            jmax = int(m**2)
+            tot = mpmath.mpf(1)
+            for j in range(1, jmax + 1):
+                term = mpmath.e ** (kerr_entropy(m, j) - s0)
+                tot += 2 * term
+                if term < mpmath.mpf(10) ** (-dps):
+                    break
+            logs_mixed.append(mpmath.log(tot))
+            logs_singlet.append(mpmath.log(1 - mpmath.e ** (kerr_entropy(m, 1) - s0)))
+        lm = [mpmath.log(mpmath.mpf(x)) for x in masses]
+        slope = lambda ys: [float((ys[i + 1] - ys[i]) / (lm[i + 1] - lm[i])) for i in range(len(ys) - 1)]
+        return {"mixed_minus_fixed_J3": slope(logs_mixed), "singlet_minus_fixed_J3": slope(logs_singlet)}
 
 
 def sen_ensemble_coefficients(c_local: sp.Rational, dim: int = 4, n_vectors: int = 0) -> dict:

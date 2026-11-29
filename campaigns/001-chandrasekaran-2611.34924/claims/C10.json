@@ -11,18 +11,18 @@
   ],
   "status": "open_or_blocked",
   "substatus": "blocked_upstream",
-  "epistemic_note": "Blocked by upstream C01/C03/C06; semiclassical Einstein equation check remains unverified in-repo.",
+  "epistemic_note": "Blocked upstream on C01/C03/C04; semiclassical Einstein equation check and Sec. 6.1 H_c quantization scope (cf. P01) remain unverified in-repo.",
   "conditional_assumptions": [
-    "Depends on C01, C03, C06 and unconstructed semiclassical Hamiltonian"
+    "Depends on C01, C03, C04; external commentary (P01) also flags Sec. 6.1's reliance on an unconstructed reduced Hamiltonian H_c"
   ],
   "open_obligations": [
     "Dependency inputs: Eq. (6.3) uses field-shift invariance Eq. (4.2d) (inherited via C02 -> C03) directly, while Section 6's Schwinger-Keldysh effective action is evaluated between normalizable incoming coherent states using open-cut vector transition amplitudes (C04).",
-    "Verify the contact term in Eq. (D.9) required by Eq. (4.28) and the reduced measure variation (Eq. D.10) against the constrained GR one-loop generating functional (S06 checks a finite two-source Hessian vs. contact separation in checks/determinant.py; S14 runs/2026-11-26T1529Z/T0/semiclassical_c.lean proves only the finite-index algebraic contraction from the second-variation identity, omitting solution-map regularity, Bianchi conservation, and O(ℏ²) remainders; full in-repo audit remains open)."
+    "Verify the contact term in Eq. (D.9) required by Eq. (4.28) and the reduced measure variation (Eq. D.10) against the constrained GR one-loop generating functional, and audit the quantization scope of the reduced Hamiltonian H_c in Sec. 6.1 (flagged in published commentary P01; S06 checks a finite two-source Hessian vs. contact separation in checks/determinant.py; S14 runs/2026-11-26T1529Z/T0/semiclassical_c.lean proves only the finite-index algebraic contraction from the second-variation identity, omitting solution-map regularity, Bianchi conservation, and O(ℏ²) remainders; full in-repo audit remains open)."
   ],
   "maintainer_note": {
     "status": "pending",
     "reviewer": null,
     "date": null,
-    "rationale": "Primary anchors (pp. 51-54, 68-70) located; coherent-state expansion, the contact term (iℏ/2) Tr_C(K_j⁻¹ δ'δK_j) required by Eq. (4.28) (Eq. D.9), and reduced measure variation (Eq. D.10) remain unverified in-repo and await specialist review."
+    "rationale": "Primary anchors (pp. 51-54, 68-70) located; coherent-state expansion, the contact term (iℏ/2) Tr_C(K_j⁻¹ δ'δK_j) required by Eq. (4.28) (Eq. D.9), reduced measure variation (Eq. D.10), and Sec. 6.1 H_c quantization scope (cf. P01) remain unverified in-repo and await specialist review."
   }
 }

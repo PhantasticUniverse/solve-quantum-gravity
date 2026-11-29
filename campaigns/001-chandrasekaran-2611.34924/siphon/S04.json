@@ -5,13 +5,13 @@
   "repo_url": "https://github.com/ipitchford/null-cone-clock-uv-obstructions/commit/50156ae5cb22d053a3d5119d920ac95425691a88",
   "license": "CC0-1.0 (text) / MIT (code)",
   "date": "2026-11-26T14:42Z",
-  "replay_status": "readme_and_tex_inspected (not re-executed locally)",
-  "stack": "Python 3.13 (NumPy, SciPy, Matplotlib), Zenodo concept DOI 10.5281/zenodo.24563184 (v0.1.0-candidate: 10.5281/zenodo.24563185)",
-  "model_provenance": "Anonymous (Evidence Press v0.1.0-candidate; substantial AI assistance disclosed, review record names Claude & Astra; unrefereed)",
+  "replay_status": "numerics_replayed",
+  "stack": "Python 3.13 (NumPy, SciPy, Matplotlib; independently replayed in network-off bubblewrap sandbox by Team Grok: MANIFEST.sha256 65/65 OK, run_all.sh --full exit 0 in 1,265s, 18/18 test_all.py + 15/15 check_revision.py PASS, 10/14 logs byte-identical, 11/12 JSONs exact), Zenodo concept DOI 10.5281/zenodo.24563184 (v0.1.0-candidate: 10.5281/zenodo.24563185)",
+  "model_provenance": "Anonymous (Evidence Press v0.1.0-candidate; substantial AI assistance disclosed, review record names Claude & Astra; independent Route C sandbox numerics replay by Team Grok / Grokbot on 2026-11-29; unrefereed)",
   "claims_touched": [
     "C06",
     "C07",
     "C09"
   ],
-  "summary": "Tests the gravitational clock and cap-cost constructions in the linearized radiative sector about a round cone (chiral boson on an interval). Proves that for every Gaussian state obeying the linearized commutator the classical focusing integral is infinite almost surely on every subinterval (Theorem A, independent of Fock realization), the regulator-free Weyl-ordered focusing form is infinite on every state with smeared second moments (Theorem B; see also Proposition 5.1, p. 16), the normal-ordered ground value is unbounded below (Theorem C), and the Wick-ordered clock is a non-closable positive form whose largest closable lower bound is zero (Theorem D); also derives cap-cost Weyl asymptotics and non-implementability of the diagonalizing Bogoliubov map at sufficiently large fixed radial cutoff K (noting the all-radial-mode case, nonlinear construction, and non-Fock realizations remain open)."
+  "summary": "Tests the gravitational clock and cap-cost constructions in the linearized radiative sector about a round cone (chiral boson on an interval). Theorems A–G are pen-and-paper proofs (only the numerical suite was sandbox-replayed): classical focusing diverges almost surely on every subinterval for Gaussian states obeying the linearized commutator (Theorem A, independent of Fock realization), regulator-free Weyl-ordered focusing diverges on states with smeared second moments (Theorem B; Prop. 5.1, p. 16), normal-ordered ground value is unbounded below (Theorem C), and the Wick-ordered clock is a non-closable positive form with largest closable lower bound zero (Theorem D; finite-K numerics approach 0 logarithmically ~ 1/ln K and are illustrative). Replay fidelity note: one diagnostic column in weyl_normal.json (subinterval [0.4, 0.7] -2 Tr(B A^-1 B_bar)) is BLAS-sensitive up to ~21% on Linux x86_64/OpenBLAS because A is numerically singular there, while all physical quantities (E0, E0W, Z, Takagi bound) reproduce identically. Also derives cap-cost Weyl asymptotics and Bogoliubov non-implementability at large fixed radial cutoff K (all-radial-mode, nonlinear, and non-Fock realizations remain open)."
 }

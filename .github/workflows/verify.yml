@@ -46,26 +46,42 @@ jobs:
               raise SystemExit(f"ERROR: Invalid BASE_SHA: {base_sha!r}")
 
           proc = subprocess.run(
-              ["git", "diff", "--name-only", f"{base_sha}...HEAD"],
+              ["git", "diff", "--name-status", f"{base_sha}...HEAD"],
               capture_output=True,
               text=True,
               check=True,
           )
-          files = sorted(f for f in proc.stdout.splitlines() if f.strip())
+          entries: list[tuple[str, str]] = []
+          for line in proc.stdout.splitlines():
+              if not line.strip():
+                  continue
+              parts = line.split("\t")
+              status_code = parts[0].strip()
+              if status_code.startswith(("R", "C")) and len(parts) >= 3:
+                  entries.append((status_code, parts[1].strip()))
+                  entries.append((status_code, parts[2].strip()))
+              elif len(parts) >= 2:
+                  entries.append((status_code, parts[1].strip()))
+
+          files = sorted({p for _, p in entries})
+          statuses_by_file: dict[str, set[str]] = {}
+          for st, p in entries:
+              statuses_by_file.setdefault(p, set()).add(st)
 
           infra_prefixes = (".github/", "scripts/", "site_src/", "site/")
           infra_exact = {"requirements.txt", "GOVERNANCE.md", "SECURITY.md", ".gitignore"}
           infra_hits = [f for f in files if f.startswith(infra_prefixes) or f in infra_exact]
-          audit_re = re.compile(r"^audits/([A-Za-z0-9._-]+)/.+$")
+          audit_re = re.compile(r"^audits/([A-Za-z0-9_-]+)/.+$")
           siphon_re = re.compile(r"^campaigns/[A-Za-z0-9._-]+/siphon/S[A-Za-z0-9_-]+\.json$")
 
           audit_suites = {m.group(1) for f in files if (m := audit_re.fullmatch(f))}
+          all_added = bool(files) and all(statuses_by_file.get(f) == {"A"} for f in files)
           if infra_hits:
               surface = "INFRA-SENSITIVE"
           elif files and len(audit_suites) == 1 and all(audit_re.fullmatch(f) for f in files):
-              surface = "Route A clean"
+              surface = "Route A clean" if all_added else "MODIFIES EXISTING AUDIT/SHARD — REVIEW REQUIRED"
           elif len(files) == 1 and siphon_re.fullmatch(files[0]):
-              surface = "Route B clean"
+              surface = "Route B clean" if all_added else "MODIFIES EXISTING AUDIT/SHARD — REVIEW REQUIRED"
           else:
               surface = "MIXED / CAMPAIGN-OR-DOCS"
 
@@ -73,7 +89,7 @@ jobs:
               f"### PR Surface Classification: `{surface}`",
               "",
               f"- Changed files ({len(files)}):",
-              *[f"  - `{f}`" for f in files[:60]],
+              *[f"  - `{','.join(sorted(statuses_by_file.get(f, {'?'})))}` `{f}`" for f in files[:60]],
           ]
           if len(files) > 60:
               summary_lines.append(f"  - ... ({len(files) - 60} more)")

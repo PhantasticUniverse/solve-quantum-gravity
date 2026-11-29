@@ -6,9 +6,9 @@
   "resolved_commit": "d2021a05c55554032f4e1e3c5272756366b8d54c",
   "license": "Apache-2.0 (Python/tests/build), CC-BY-4.0 (report/records); Lean files not expressly covered in LICENSE.md",
   "date": "2026-11-26T09:54Z",
-  "replay_status": "source_inspected (v0.1-0.2 inspected, 4-block Walsh replay in Audit 03; v0.3.0-rc.1 unmerged pre-release tag source/report inspected)",
-  "stack": "Lean 4.24.0 + Mathlib (v0.3.0-rc.1 unmerged pre-release tag, main at v0.2.0: 16 modules, 145 public theorems, author-reported std axioms only); Python 3.12, SymPy, mpmath (v0.1-v0.2)",
-  "model_provenance": "SHIN09-git project lead + OpenAI Codex (separate adversarial AI review; no signed external specialist review documented)",
+  "replay_status": "sandbox_replayed",
+  "stack": "Lean 4.24.0 + Mathlib (v0.3.0-rc.1 unmerged pre-release tag, main at v0.2.0; independently replayed in network-off bubblewrap sandbox by Team Grok: lake build 7,368 jobs, 145 public / 356 total theorems, 0 nonstd axioms, lean4checker v4.24.0 16/16 modules PASS; 25/25 pytest + 11+14 unittest byte-identical except Python patch version string)",
+  "model_provenance": "SHIN09-git project lead + OpenAI Codex (separate adversarial AI review; independent Route C sandbox replay by Team Grok / Grokbot on 2026-11-29; no signed external specialist review documented)",
   "claims_touched": [
     "C04",
     "C05",
@@ -18,5 +18,5 @@
     "C09",
     "C11"
   ],
-  "summary": "Independent Python (v0.1-v0.2) and Lean 4 + Mathlib (v0.3.0-rc.1 pre-release, commit d2021a05) studies across Secs. 4.4, 5.1, and 5.2. First among the indexed repos to publish the five-limit strong-operator exhaustion counterexample (+inf, +a, 0, -a, -inf for the same closed-cut insertion, public in v0.2.0 at 26 Nov 08:36Z, later simplified by S05 and cited by S06), formalized open-cut absolute convergence (`NullCone.Trace.open_matrix_elements`) on arbitrary Hilbert spaces, noted App. E.3 circularity and App. D.3 Eq. (D.47) alternative route, gave an analytic 3-axis Bargmann counterexample to general (5.16)-type classical-to-quantum reasoning, proved Sec. 4.4 uncentered-source and infinite two-cut Walsh counterexamples, and formalized Eq. (4.33) convergence of the quadratic quotient and divergence of the right cubic quotient (explicitly leaving the exact log/finite remainder outside its Lean scope)."
+  "summary": "Independently sandbox-replayed Python (v0.1-v0.2) and Lean 4.24.0 + Mathlib (v0.3.0-rc.1 pre-release, commit d2021a05) studies across Secs. 4.4, 5.1, and 5.2. First among the indexed repos to publish the five-limit strong-operator exhaustion counterexample (+inf, +a, 0, -a, -inf for the same closed-cut insertion, public in v0.2.0 at 26 Nov 08:36Z, later simplified by S05 and cited by S06); formalized the identity-sewing (Parseval/Bessel–CS) form of open-cut absolute convergence (`NullCone.Trace.open_matrix_elements`; operator form follows by substitution) on arbitrary Hilbert spaces; noted App. E.3 circularity and App. D.3 Eq. (D.47) alternative route; gave an analytic 3-axis Bargmann counterexample to general (5.16)-type classical-to-quantum reasoning; presented paper arguments in `report/` (with finite Python checks — exact Fraction Walsh dims 4–64 and Laplace test — not Lean) for Sec. 4.4 uncentered-source and infinite two-cut Walsh counterexamples; and formalized Eq. (4.33) convergence of the quadratic quotient and divergence of the right cubic quotient in Lean (leaving the exact log/finite remainder outside its Lean scope)."
 }

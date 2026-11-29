@@ -11,4 +11,4 @@ contact_links:
     about: Privately report CI-gate, Lean/Python runner, workflow, or web security vulnerabilities (do not open public Issues for security bugs).
   - name: Governance & External Ingestion Security Playbook
     url: https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/main/GOVERNANCE.md
-    about: Lead team roles, federation rules, and security boundaries for external contributions.
+    about: Governance, verification rules, coordination, and security boundaries for external contributions.
