@@ -209,8 +209,8 @@ def test_eq_428_second_source_derivative_requires_contact_insertion():
 
 def test_measure_jacobian_cancellation_d7_d8_and_reparametrisation():
     """(D.8): eliminating eta gives the Schur-complement Hessian and the factor (det K_eta_eta)^{-1/2}; the
-    full (phi, eta) Wick series of <phi> equals the reduced one with a(phi)^{-1/2} through hbar^2 and differs
-    by -9i/32 at hbar^1 without it.  Chart change phi = F(psi): mu (det K)^{-1/2} is invariant on shell only,
+    full (phi, eta) Wick series of <phi> equals the reduced one with a(phi)^{-1/2} through hbar^2; without that
+    factor (naive - full) = 9i/32 at hbar^1.  Chart change phi = F(psi): mu (det K)^{-1/2} is invariant on shell only,
     and <O> agrees between charts through hbar^2 only when the Jacobian is kept in mu."""
     s = schur_elimination_model()
     phi, eta = s["phi"], s["eta"]
