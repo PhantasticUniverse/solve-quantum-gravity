@@ -61,7 +61,7 @@
       "kind": "lean",
       "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
       "symbol": "JTAlgebraAudit.Weyl.shift_modulation_commutator_mass",
-      "scope": "The squared rational norm of [Z,X]v is four times that of v; its concrete operator norm is therefore two after scalar extension."
+      "scope": "The squared rational norm of [Z,X]v is four times that of v for every rational column v."
     },
     {
       "claim_id": "C02",
