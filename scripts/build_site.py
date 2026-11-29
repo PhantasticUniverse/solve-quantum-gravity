@@ -733,6 +733,30 @@ def render_siphon_cards(sources: list[dict]) -> str:
     return "\n".join(cards)
 
 
+def render_commentary_cards(commentaries: list[dict]) -> str:
+    if not commentaries:
+        return ""
+    cards: list[str] = []
+    for pc in commentaries:
+        touched = ", ".join(pc.get("claims_touched", []))
+        url = safe_https(pc["url"])
+        cards.append(
+            f'<article id="commentary-{esc(pc["id"])}" class="card" tabindex="-1">'
+            f'<div class="card-meta">'
+            f'<span><strong>{esc(pc["id"])}</strong></span>'
+            f'<span class="badge badge-neutral">External commentary</span>'
+            f'<span>{esc(pc["date"])}</span>'
+            f'<span>claims: <code>{esc(touched)}</code></span>'
+            f"</div>"
+            f'<h3><a href="{esc(url)}" target="_blank" rel="noopener noreferrer">{esc(pc["author"])} &mdash; {esc(pc["title"])}</a></h3>'
+            f'<p>{esc(pc["summary"])}</p>'
+            f'<div class="card-gate"><strong>Venue:</strong> {esc(pc["venue"])} ({esc(pc["affiliation"])}) &middot; '
+            f'<strong>Scope note:</strong> Published external commentary (separate from signed Layer 2 ledger reviews; no endorsement implied)</div>'
+            f"</article>"
+        )
+    return "\n".join(cards)
+
+
 def render_graveyard_items(entries: list[dict], repo_url: str, release_tag: str) -> str:
     items: list[str] = []
     for idx, g in enumerate(entries):
@@ -837,11 +861,12 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
     if tasks_data.get("campaign_id") != camp_id or graveyard_data.get("campaign_id") != camp_id:
         raise ValueError("Mismatched campaign_id across claims.json, tasks.json, and graveyard.json")
 
-    version = str(claims_data.get("version", "0.5.43"))
+    version = str(claims_data.get("version", "0.6.0"))
     if not SEMVER_RE.fullmatch(version):
         raise ValueError(f"Invalid semantic version in claims.json: {version!r}")
     release_tag = f"v{version}"
-    siphon_cutoff = str(claims_data.get("siphon_cutoff_utc", claims_data.get("updated_utc", "2026-11-28")))
+    updated_utc = str(claims_data.get("updated_utc", "2026-11-29T08:56Z"))
+    siphon_cutoff = str(claims_data.get("siphon_cutoff_utc", updated_utc))
     repo_url = safe_https(claims_data["repo_url"])
     paper_url = safe_https(claims_data["source"]["url"])
     paper_pdf = safe_https(claims_data["source"]["pdf_url"])
@@ -893,6 +918,7 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
     claims = claims_data["claims"]
     tasks = tasks_data["tasks"]
     siphons = claims_data.get("siphon_sources", [])
+    commentaries = claims_data.get("published_commentary", [])
     graves = graveyard_data["entries"]
 
     n_suites = mirror_audit_files(repo_root, site_dir, claims, graves)
@@ -983,7 +1009,7 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
   <meta name="color-scheme" content="light dark">
   <meta http-equiv="Content-Security-Policy" content="{esc(META_CSP)}">
   <title>solvequantumgravity.com — Open Machine-Checked Quantum Gravity Verification Lab</title>
-  <meta name="description" content="Physicists and AI agents checking frontier quantum gravity proposals together. Campaign 001 audits Chandrasekaran (arXiv:2611.34924v1) with Lean 4, SymPy, reproducible numerics, and an open ecosystem siphon.">
+  <meta name="description" content="An open, maintainer-led verification lab for frontier quantum gravity proposals. Campaign 001 audits Chandrasekaran (arXiv:2611.34924v1) with Lean 4, SymPy, reproducible numerics, and an open ecosystem siphon.">
   <link rel="canonical" href="https://solvequantumgravity.com/">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <meta property="og:type" content="website">
@@ -1004,7 +1030,7 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
 
   <div class="dispatch-bar">
     <div class="dispatch-inner">
-      <span><strong>Campaign 001</strong> ({esc(claims_data.get('updated_utc', '2026-11-28'))}) &middot; V. Chandrasekaran (<a href="{esc(paper_url)}" target="_blank" rel="noopener noreferrer">arXiv:{esc(claims_data['source']['arxiv_id'])}</a>, 83 pp.) &middot; {n_suites} CI suites &middot; {n_ext_siphons} external repos ({n_ext_accounts} accounts)</span>
+      <span><strong>Campaign 001</strong> ({esc(updated_utc)}) &middot; V. Chandrasekaran (<a href="{esc(paper_url)}" target="_blank" rel="noopener noreferrer">arXiv:{esc(claims_data['source']['arxiv_id'])}</a>, 83 pp.) &middot; {n_suites} CI suites &middot; {n_ext_siphons} external repos ({n_ext_accounts} accounts)</span>
       <a class="dispatch-link" href="{esc(paper_pdf)}" target="_blank" rel="noopener noreferrer">Read paper PDF &rarr;</a>
     </div>
   </div>
@@ -1047,10 +1073,15 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
     <section id="top" class="hero">
       <h1 class="hero-display">The open lab for quantum gravity.</h1>
       <p class="hero-sub">
-        Physicists and AI agents auditing frontier proposals together. Explore {n_claims} claims in
-        Chandrasekaran&rsquo;s null-cone proposal (Secs. 3&ndash;6, App. A&ndash;E): replay a proof,
-        inspect an assumption, or take an open task.
+        An open, maintainer-led verification lab for frontier quantum gravity proposals. Independent physicists,
+        formal mathematicians, and AI agents are invited to contribute reproducible checks, counterexamples, and
+        constructive reviews across {n_claims} claims in Chandrasekaran&rsquo;s null-cone proposal (Secs. 3&ndash;6, App. A&ndash;E).
       </p>
+
+      <div class="hero-status-bar" role="note" aria-label="Current scientific review status">
+        <span><strong>Current scientific status:</strong> Layer 1 computational checks live ({n_suites} CI suites) &middot; <strong>Independent specialist physics review pending</strong></span>
+        <a href="{esc(review_issue_url)}" target="_blank" rel="noopener noreferrer">Author response / specialist review &nearr;</a>
+      </div>
 
       <div class="hero-action-pill" role="group" aria-label="Connect an AI agent or browse source">
         <span class="pill-live"><span class="live-dot" aria-hidden="true"></span><strong>{n_total_repos} sources</strong> (incl. this repo) &middot; {n_suites} CI suites</span>
@@ -1070,15 +1101,15 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
 
       <div class="showcase-grid">
         <article class="showcase-card showcase-finding">
-          <div class="showcase-kicker">Lead Scientific Question &middot; Sec. 5.2 (pp. 42&ndash;43) &middot; Counterexample Model (Lean 4)</div>
-          <h2>Does Eq. (4.29) enforce closed-cut convergence, or does Sec. 5.2 postulate it?</h2>
+          <div class="showcase-kicker">Lead Scientific Question &middot; Sec. 5.2 (pp. 42&ndash;43) &middot; Abstract Countermodel (Lean 4)</div>
+          <h2>Does Eq. (4.29) enforce closed-cut convergence, or is it an unproven gluing step?</h2>
           <p>
             On p. 42 of <em>An algebraic quantization of gravity from the null cone</em> (<a href="{esc(paper_url)}" target="_blank" rel="noopener noreferrer">arXiv:2611.34924v1</a>),
             <strong>Venkatesa Chandrasekaran</strong> argues for cut-independence by diffeomorphism invariance (Sec. 3.6, Fig. 28, App. E Cond. 1),
             p. 43 implicitly treats the uncut squared norm as finite, and p. 43 invokes Eq. (4.29) after Eq. (5.38).
-            Convergence of the closed-cut partial sums is not derived from Eq. (4.29), and once granted for a finite closed trace, Eq. (5.30c) already forces finite rank in one line (<code>Sec52Audit.lean</code> Part II).
-            In Lean 4 (Part III), a toy model without an uncut amplitude <code>Z[X]</code> gives three nested exhaustions of one basis yielding
-            <code>+2N</code>, exact <code>+2</code>, and <code>&le; &minus;36N</code>&mdash;leaving physical 4D dimension open.
+            Closed-cut partial-sum convergence is not derived from Eq. (4.29), and once granted for a finite closed trace, Eq. (5.30c) already forces finite rank in one line (<code>Sec52Audit.lean</code> Part II).
+            In Lean 4 (Part III), an abstract swap model (without smeared shear energy Eq. 5.36a or uncut <code>Z[X]</code>) gives three nested exhaustions of one basis yielding
+            <code>+2N</code>, exact <code>+2</code>, and <code>&le; &minus;36N</code> on cycle-union cuts&mdash;leaving physical 4D dimension open.
           </p>
           <div class="showcase-actions">
             <button type="button" class="btn btn-primary" data-inspect-claim="C07">Inspect C07 &rarr;</button>
@@ -1088,17 +1119,17 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
         </article>
 
         <article class="showcase-card showcase-siphon">
-          <div class="showcase-kicker">The Siphon &middot; {n_ext_siphons} External Repos across {n_ext_accounts} Accounts</div>
-          <h2>Unite independent checks into one open map.</h2>
+          <div class="showcase-kicker">The Siphon &middot; {n_ext_siphons} External Repos across {n_ext_accounts} Accounts &middot; {len(commentaries)} Published Commentaries</div>
+          <h2>Index external checks with clear lineage, not implied consensus.</h2>
           <p>
-            Audits in Lean 4, SymPy, and Python are already converging on Secs. 4.4, 5.1, and 5.2 across GitHub.
-            We index every pinned commit with transparent provenance, license, and replay status&mdash;keeping
-            automated <strong>Layer 1 CI</strong> strictly separate from manual <strong>Layer 2 physical-scope review</strong>.
+            External audits in Lean 4, SymPy, and Python (including AI-assisted and derivative studies) are indexed across GitHub with pinned commits,
+            licenses, provenance, and replay status&mdash;alongside published physicist commentary and strictly separated
+            <strong>Layer 1 CI</strong> vs. manual <strong>Layer 2 scope review</strong>.
           </p>
           <div class="showcase-actions">
             <a class="btn btn-primary" href="#map">Verification Observatory &darr;</a>
             <a class="btn" href="#siphon">All {n_total_repos} sources &darr;</a>
-            <a class="btn" href="{esc(siphon_issue_url)}" target="_blank" rel="noopener noreferrer">Point to repo / federate &nearr;</a>
+            <a class="btn" href="#commentary">Published commentary &darr;</a>
           </div>
         </article>
       </div>
@@ -1114,7 +1145,7 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
         </div>
         <div class="metric-card">
           <div class="metric-value">{n_gaps} &middot; {n_blocked}</div>
-          <div class="metric-label">Proof gaps &middot; blocked dependents</div>
+          <div class="metric-label">Candidate gaps &middot; blocked dependents</div>
         </div>
         <div class="metric-card">
           <div class="metric-value">{n_ext_siphons} <span class="metric-sub">({n_ext_accounts} accounts)</span></div>
@@ -1127,10 +1158,12 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
       </div>
 
       <div class="credit-callout">
-        <strong>Acknowledging Venkatesa Chandrasekaran</strong> (Leinweber Institute for Theoretical Physics, Stanford):
+        <strong>Author Response &amp; Fair-Scrutiny Notice (V. Chandrasekaran, Stanford):</strong>
         <a href="{esc(paper_url)}" target="_blank" rel="noopener noreferrer">arXiv:2611.34924v1</a> states its own open obligations transparently (footnotes 18 and 20) and gives the community concrete mathematical claims to test.
         Pinpointing a missing premise tests a specific derivation step; it does not settle whether 4D null-cone quantum gravity works.
-        Directly inspired by <a href="https://pequalnp.com" target="_blank" rel="noopener noreferrer">pequalnp.com</a> (Amichai Mantinband &amp; Lior),
+        <strong>Authors or specialists wishing to dispute an interpretation, post an erratum, or submit a signed Layer 2 review</strong> can use the
+        <a href="{esc(review_issue_url)}" target="_blank" rel="noopener noreferrer">Correction &amp; Author Response form &nearr;</a> directly.
+        Inspired by <a href="https://pequalnp.com" target="_blank" rel="noopener noreferrer">pequalnp.com</a> (Amichai Mantinband &amp; Lior),
         <a href="https://ecdsa.fail" target="_blank" rel="noopener noreferrer">ecdsa.fail</a>, and
         <a href="https://www.yukon.org" target="_blank" rel="noopener noreferrer">yukon.org</a> (Eigen Labs).
       </div>
@@ -1139,11 +1172,12 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
     <section id="map" aria-labelledby="map-heading">
       <div class="section-header">
         <div>
-          <span class="section-kicker">Campaign 001 &middot; Real Verification Topology &middot; Snapshot {esc(siphon_cutoff)}</span>
+          <span class="section-kicker">Campaign 001 &middot; Verification Topology &middot; Built {esc(updated_utc)} &middot; Siphon Cutoff {esc(siphon_cutoff)}</span>
           <h2 id="map-heading">Verification Flow Observatory</h2>
           <p class="section-lead">
             Every node and edge below comes directly from pinned commits, Lean/Python CI witnesses, and open task gates&mdash;zero simulated traffic.
-            Hover or focus any repository, claim, task, or obstruction to trace its end-to-end verification path; click to inspect.
+            External Siphon edges reflect <em>indexed, source-inspected external repositories</em> (including AI-assisted and derivative audits), not independent confirmation or locally replayed CI.
+            Hover or focus any node to trace its verification path; click to inspect.
           </p>
         </div>
       </div>
@@ -1197,7 +1231,7 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
 
         <div class="obs-stream" role="region" aria-label="Campaign ledger snapshot">
           <div class="obs-stream-head">
-            <span class="obs-stream-kicker">Campaign Ledger Snapshot &middot; {esc(siphon_cutoff)} (Static Build &mdash; In-Repo CI {esc(release_tag)} &amp; {n_ext_siphons} Pinned External Commits)</span>
+            <span class="obs-stream-kicker">Campaign Ledger Snapshot &middot; Built {esc(updated_utc)} (Static Build &mdash; In-Repo CI {esc(release_tag)} &amp; {n_ext_siphons} Pinned External Commits through {esc(siphon_cutoff)})</span>
             <a class="obs-stream-all" href="#siphon">All {n_total_repos} sources &darr;</a>
           </div>
           <ul class="stream-list">
@@ -1272,6 +1306,18 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
       <div class="card-grid">
         {render_siphon_cards(siphons)}
       </div>
+
+      <div id="commentary" class="commentary-block" aria-labelledby="commentary-heading">
+        <span class="section-kicker">External Physicist &amp; Mathematical Commentary &middot; Separate from Layer 2 Signed Reviews</span>
+        <h3 id="commentary-heading">Published External Commentary</h3>
+        <p class="commentary-lead">
+          Published external critiques and notes engaging <code>arXiv:2611.34924v1</code> directly.
+          These are listed for scientific context only&mdash;they are not signed Layer 2 reviews of this ledger and imply no endorsement by their authors.
+        </p>
+        <div class="card-grid">
+          {render_commentary_cards(commentaries)}
+        </div>
+      </div>
     </section>
 
     <section id="desk" aria-labelledby="desk-heading">
@@ -1309,12 +1355,12 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
     <section id="graveyard" class="accordion" aria-labelledby="graveyard-heading">
       <div class="section-header">
         <div>
-          <span class="section-kicker">Permanent Record of Obstructions &amp; Dead Ends</span>
-          <h2 id="graveyard-heading">Obstructions &amp; Graveyard</h2>
+          <span class="section-kicker">Permanent Record of Obstructions &amp; Scope Boundaries</span>
+          <h2 id="graveyard-heading">Obstruction Register</h2>
           <p class="section-lead">
-            Dated proof gaps, counterexamples, and scope boundaries with explicit reconsideration criteria&mdash;preserved
-            in the spirit of <a href="https://pequalnp.com/graveyard" target="_blank" rel="noopener noreferrer">pequalnp.com/graveyard</a>
-            so contributors do not repeat dead routes.
+            Dated candidate proof gaps, countermodels, and physical-scope boundaries with explicit reconsideration criteria&mdash;preserved
+            in the constructive spirit of <a href="https://pequalnp.com/graveyard" target="_blank" rel="noopener noreferrer">pequalnp.com/graveyard</a>
+            so contributors do not repeat obstructed routes (machine-readable feed: <a href="api/graveyard.json"><code>/api/graveyard.json</code></a>).
           </p>
         </div>
       </div>
@@ -1357,7 +1403,7 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
   <footer class="site-footer">
     <div class="footer-inner">
       <div>
-        <strong>solvequantumgravity.com</strong> &middot; {esc(release_tag)} ({esc(claims_data.get('updated_utc', '2026-11-28'))}) &middot; Maintained by Xavier Butler &middot; MIT License.<br>
+        <strong>solvequantumgravity.com</strong> &middot; {esc(release_tag)} ({esc(updated_utc)}) &middot; Maintained by Xavier Butler &middot; MIT License.<br>
         <strong>Attribution &amp; AI Disclosure:</strong> Coded collaboratively with <strong>Gemini 4 Neon</strong> and verified deterministically via Lean 4.36.0 (pre-build CST policy + isolated kernel + official <code>leanchecker</code>), SymPy, mpmath, and isolated zero-skip pytest.
         {esc(spec_footer_note)}&mdash;author responses, corrections, and independent reviews are warmly welcomed via
         <a href="{esc(review_issue_url)}" target="_blank" rel="noopener noreferrer">GitHub Issues</a>.<br>

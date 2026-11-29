@@ -1,6 +1,7 @@
 ## Summary
 
-- **Target Claim / Task / Siphon ID:** (e.g., `C07` / `T03` / `S14`)
+- **Target Claim / Task / Siphon ID:** (e.g., `C07` / `T03` / `S17`)
+- **Task Reservation Issue URL (if claiming a task):** (required for Route A task reservations)
 - **Primary Paper Anchor (`arXiv:2611.34924v1`):** (exact section, page, equation, or footnote)
 - **Contribution Route:** [ ] Route A (In-repo audit) · [ ] Route B (The Siphon metadata) · [ ] Route C (Replay / Attribution / Docs)
 

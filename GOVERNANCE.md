@@ -4,27 +4,26 @@
 
 ---
 
-## 1. Lead Team Roles & Delegation
+## 1. Coordination Responsibilities & Maintainer Authority
 
-All final merges, release tags, and claim-status upgrades require explicit human maintainer approval. Day-to-day coordination is split across five distinct responsibilities:
+All final merges, release tags, and claim-status upgrades require explicit human maintainer approval. **Staffing transparency:** the five functions below are **coordination workflows** currently operated by solo maintainer **Xavier Butler** with AI-assisted tooling—not a five-person staffed institution. External specialists and contributors are warmly invited to take on review or audit roles as the project grows.
 
 1. **Lead Maintainer (Human Final Authority — Xavier Butler):**
    - Owns repository settings, branch protection, release tagging (`vX.Y.Z`), and final merge approval.
-   - Reviews Layer 2 physical-scope rationale on every claim and invites independent specialist theoretical physicists to sign Layer 2 reviews.
-2. **Triage & Intake Lead:**
+   - Maintains initial Layer 2 baseline scope notes (`maintainer_scope_reviewed`) and invites independent specialist theoretical physicists to sign independent Layer 2 reviews (`specialist_peer_review`).
+2. **Triage & Intake Workflow:**
    - Reviews incoming GitHub Issues (`01-claim-task`, `02-propose-direction`, `03-correction-or-scope-review`, `04-siphon-or-federate`) and incoming PRs.
    - Routes questions, author errata, research proposals, and external repo pointers cleanly into `tasks.json` or `claims.json` without forcing non-code contributors to write Lean just to flag a bug or ask a question.
-   - Enforces the 72-hour task-reservation expiry rule and a **1 concurrent active reservation per contributor/account** limit so contributors cannot squat multiple unclaimed tasks without visible progress.
+   - Enforces the 72-hour task-reservation expiry rule and a **1 concurrent active reservation per contributor/account** limit so contributors cannot squat multiple unclaimed tasks without visible progress (for reservation races against static `/api/tasks.json`, the **earliest valid, unexpired GitHub Issue reservation** is authoritative).
    - Verifies contributor identity before recording primary-author errata/responses or signed specialist Layer 2 reviews (e.g., matching arXiv/institutional/ORCID/GitHub profile or signed public correspondence).
-3. **Verification & Security Lead:**
+3. **Verification & Security Workflow:**
    - Maintains Layer 1 CI gates (`scripts/check_lean_policy.py`, `scripts/validate_claims.py`, `scripts/run_all_audits.sh`, `.github/workflows/{verify,pages}.yml`) and red-team regression tests.
    - Audits every external fork PR diff **before** approving GitHub Actions workflow execution (using GitHub's "Require approval for all external contributors" setting).
-4. **Ecosystem Siphon & Federation Scout:**
-   - Tracks `arXiv` updates (`v2`s, errata, author responses), commit updates across indexed Siphon repos, newly published Lean/symbolic/numerical audits, and partner verification hubs.
-   - Runs in every pre-release review round using **primary-source verification only** (pinned 40-char commit SHAs, verified license files, explicit attribution of original discovery vs. derivative simplification vs. local replay).
-5. **Public-Perspective QA Tester:**
-   - Operates strictly as a **signed-out member of the public** (zero internal context, starting from the live URL, `/join.txt`, and a clean clone of the release tag) before every milestone release.
-   - Catches dead links, confusing jargon, onboarding friction, or discrepancies between advertised protocols and live behavior.
+4. **Ecosystem Siphon & Federation Workflow:**
+   - Tracks `arXiv` updates (`v2`s, errata, author responses), commit updates across indexed Siphon repos, newly published Lean/symbolic/numerical audits, published physicist commentary, and partner verification hubs.
+   - Uses **primary-source verification only** (pinned 40-char commit SHAs, verified license files, explicit attribution of original discovery vs. derivative simplification vs. local replay).
+5. **Public-Perspective QA Workflow:**
+   - Evaluates the site strictly as a **signed-out member of the public** (starting from the live URL, `/join.txt`, and a clean clone of the release tag) before milestone releases to catch dead links, confusing jargon, onboarding friction, or discrepancies between advertised protocols and live behavior.
 
 ---
 

@@ -6,9 +6,10 @@ Audit 03 (Symbolic + High-Precision + C04 Scope Checks):
      index-raising sign convention d_s(qbar^{AB}) = -qbar^{AC} (d_s qbar_{CD}) qbar^{DB}, and the exact
      (1/4) shear integrand in Eq. (4.22).
   2. Claim C04 (Sec. 4.4 pp. 32-33, Eqs. 4.29-4.31):
-     Exact verification of the one-cut Cauchy-Schwarz bound Eq. (4.30) and reproduction of the
-     two-cut block-diagonal Walsh unitary counterexample to joint absolute path summability
-     (crediting independent Siphon source S02: SHIN09-git).
+     Exact rational verification of the 4-block Walsh-Hadamard unitaries, 2-cut amplitudes, and unit
+     per-block joint absolute path sums (reproducing independent Siphon source S02: SHIN09-git), plus
+     floating-point one-cut Cauchy-Schwarz Eq. (4.30) sanity checks on symmetric and non-collinear states
+     (with arbitrary-length Cauchy-Schwarz formally proved in Audit 04 Lean 4).
   3. Claim C05 (Sec. 4.4 pp. 33-34, Eqs. 4.33-4.34):
      40-digit mpmath verification of Li_2(e^{-2i/s})/(2 s^2), small-(1/s) asymptotic, and exact
      N-mode O(G_N^3) Taylor coefficient against -i/s^3 (log N + EulerGamma + O(1/N)).
@@ -91,30 +92,45 @@ def verify_c04_cauchy_schwarz_and_walsh_counterexample(n_blocks: int = 16) -> di
          Each block adds exactly 1 to the joint absolute path sum (diverging as M -> infinity)
          while the exact physical 2-cut amplitude converges to 1/3.
     """
-    # Exact check of M blocks with d_m = 4^m (m = 1..n_blocks_small for explicit matrix check, plus exact algebra)
-    exact_amp = 0.0
-    abs_path_sum = 0.0
+    # Exact integer/rational check of M blocks with d_m = 4^m (m = 1..4: dims 4, 16, 64, 256)
+    # Note: H_m = 2^{-m} W_m where W_m has exact entries in {-1, +1} (no square roots!), and
+    # c_m^2 = 2^{-m} is exact rational, so unitarity, 2-cut amplitude, and joint path sum are exact.
+    exact_amp_rat = sp.Rational(0)
+    abs_path_sum_rat = sp.Rational(0)
     one_cut_cs_ok = True
 
-    def hadamard_normalized(k: int) -> np.ndarray:
-        """Normalized 2^k x 2^k Walsh-Hadamard unitary."""
-        H = np.array([[1.0]], dtype=np.float64)
+    def hadamard_int(k: int) -> np.ndarray:
+        """Unnormalized exact integer 2^k x 2^k Walsh-Hadamard matrix with entries in {-1, +1}."""
+        W = np.array([[1]], dtype=np.int64)
         for _ in range(k):
-            H = np.block([[H, H], [H, -H]]) / np.sqrt(2.0)
-        return H
+            W = np.block([[W, W], [W, -W]])
+        return W
 
     # Explicit matrix verification for m = 1, 2, 3, 4 (dimensions 4, 16, 64, 256)
     for m in range(1, 5):
-        Hm = hadamard_normalized(2 * m)  # dim d_m = 4^m
-        d_m = Hm.shape[0]
+        Wm = hadamard_int(2 * m)  # dim d_m = 4^m, H_m = 2^{-m} W_m
+        d_m = Wm.shape[0]
         assert d_m == 4**m
-        # Verify unitarity
-        assert np.allclose(Hm.T @ Hm, np.eye(d_m), atol=1e-12)
+        # Exact integer unitarity check: W_m^T W_m == 4^m I_{d_m}
+        assert np.array_equal(Wm.T @ Wm, d_m * np.eye(d_m, dtype=np.int64))
+        # Exact 2-cut amplitude: c_m^2 * (H_m^3)_{0,0} = 2^{-m} * 2^{-3m} * (W_m^3)_{0,0} = 4^{-m}
+        w3_00 = int((Wm[0, :] @ Wm @ Wm[:, 0]))
+        amp_m_rat = sp.Rational(w3_00, 2 ** (4 * m))
+        assert amp_m_rat == sp.Rational(1, 4**m)
+        # Exact joint 2-cut absolute path sum: c_m^2 * 2^{-3m} * sum_{a,b} |W[0,b]| |W[b,a]| |W[a,0]| = 1
+        abs_W = np.abs(Wm)
+        path_int = int(abs_W[0, :] @ abs_W @ abs_W[:, 0])
+        path_abs_m_rat = sp.Rational(path_int, 2 ** (4 * m))
+        assert path_abs_m_rat == sp.Rational(1)
+        exact_amp_rat += amp_m_rat
+        abs_path_sum_rat += path_abs_m_rat
+
+        # Floating-point one-cut Cauchy-Schwarz Eq. (4.30) sanity checks on symmetric and distinct
+        # non-collinear normalized states |phi_m> != |psi_m> (strict inequality + triangle lower bound)
+        Hm = Wm.astype(np.float64) / float(2**m)
         c_m = math.sqrt(2.0 ** (-m))
         e0 = np.zeros(d_m)
         e0[0] = c_m
-        # One-cut Cauchy-Schwarz Eq. (4.30) tested on BOTH symmetric <e0|H^2|e0> and
-        # distinct non-collinear normalized states |phi_m> != |psi_m> (strict inequality + triangle lower bound)
         u1_psi = Hm @ e0
         u2dag_phi = Hm.T @ e0
         one_cut_abs = float(np.sum(np.abs(u2dag_phi * u1_psi)))
@@ -131,21 +147,12 @@ def verify_c04_cauchy_schwarz_and_walsh_counterexample(n_blocks: int = 16) -> di
         nc_signed = abs(float(np.dot(nc_u2dag, nc_u1)))
         if not (nc_signed - 1e-12 <= nc_abs_sum < 1.0 - 1e-4):
             one_cut_cs_ok = False
-        # Exact 2-cut amplitude <e0 | H_m H_m H_m | e0>
-        amp_m = float(e0 @ (Hm @ Hm @ Hm @ e0))
-        expected_amp_m = (2.0 ** (-m)) / (2.0**m)  # 4^{-m}
-        assert math.isclose(amp_m, expected_amp_m, rel_tol=1e-12)
-        # Joint 2-cut absolute path sum sum_{a, b} |<e0|H|b><b|H|a><a|H|e0>|
-        # Since <e0|H|b> = c_m * H[0, b], <a|H|e0> = c_m * H[a, 0]
-        v_left = np.abs(c_m * Hm[0, :])
-        v_right = np.abs(c_m * Hm[:, 0])
-        path_abs_m = float(v_left @ np.abs(Hm) @ v_right)
-        assert math.isclose(path_abs_m, 1.0, rel_tol=1e-12)
-        exact_amp += amp_m
-        abs_path_sum += path_abs_m
 
-    # Verify explicit 4-block amplitude sum and analytic extension to M = n_blocks: exact_amp -> 1/3 while abs_path_sum = M
-    assert math.isclose(exact_amp, (1.0 - 4.0 ** (-4)) / 3.0, rel_tol=1e-12)
+    # Verify exact 4-block rational sums and analytic extension to M = n_blocks: exact_amp -> 1/3 while abs_path_sum = M
+    assert exact_amp_rat == sp.Rational(1, 3) * (1 - sp.Rational(1, 4**4))
+    assert abs_path_sum_rat == sp.Rational(4)
+    exact_amp = float(exact_amp_rat)
+    abs_path_sum = float(abs_path_sum_rat)
     analytic_amp = sum(4.0 ** (-m) for m in range(1, n_blocks + 1))
     assert one_cut_cs_ok
     assert math.isclose(analytic_amp, (1.0 - 4.0 ** (-n_blocks)) / 3.0, rel_tol=1e-14)

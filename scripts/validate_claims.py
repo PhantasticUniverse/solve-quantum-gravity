@@ -64,7 +64,41 @@ VALID_TASK_DIFFICULTIES = {"warmup", "solid", "hard", "open_research"}
 VALID_WITNESS_KINDS = {"lean", "symbolic", "numerical"}
 VALID_LAYER2_STATUSES = {"maintainer_reviewed", "pending"}
 VALID_SPECIALIST_STATUSES = {"pending", "reviewed"}
-EVIDENCE_KEYS = ("lean_checked", "symbolic_checked", "numerical_tested", "physical_scope_reviewed")
+EVIDENCE_KEYS = ("lean_checked", "symbolic_checked", "numerical_tested", "maintainer_scope_reviewed")
+ALLOWED_CLAIMS_TOP_KEYS = {
+    "campaign_id",
+    "title",
+    "repo_url",
+    "version",
+    "updated_utc",
+    "siphon_cutoff_utc",
+    "source",
+    "schema_version",
+    "siphon_sources",
+    "published_commentary",
+    "claims",
+}
+ALLOWED_TASKS_TOP_KEYS = {"campaign_id", "version", "updated_utc", "schema_version", "tasks"}
+ALLOWED_GRAVEYARD_TOP_KEYS = {"campaign_id", "version", "updated_utc", "schema_version", "entries"}
+ALLOWED_COMMENTARY_KEYS = {
+    "id",
+    "author",
+    "affiliation",
+    "title",
+    "venue",
+    "date",
+    "url",
+    "summary",
+    "claims_touched",
+}
+CLOUDFLARE_FORBIDDEN_NAMES = {
+    "functions",
+    "_worker.js",
+    "_redirects",
+    "wrangler.toml",
+    "wrangler.json",
+    "wrangler.jsonc",
+}
 LAYER1_FLAG_TO_KIND = {
     "lean_checked": "lean",
     "symbolic_checked": "symbolic",
@@ -77,6 +111,7 @@ HOST_LABEL_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$")
 TAG_PATH_RE = re.compile(r"/releases/tag/[^/\s]+/?$", re.IGNORECASE)
 SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
 ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+ISO_UTC_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2}))?Z)?$")
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+$")
 ID_RE = re.compile(r"^[A-Za-z0-9_-]+$")
 CAMPAIGN_ID_RE = re.compile(r"^[A-Za-z0-9._-]+$")
@@ -85,12 +120,22 @@ BIDI_CONTROL_CHARS = frozenset(
 )
 
 
-def is_valid_iso_date(val: object) -> bool:
-    """Validate a real calendar YYYY-MM-DD date (rejects impossible dates like 2026-02-31)."""
-    if not isinstance(val, str) or not ISO_DATE_RE.fullmatch(val):
+def is_valid_iso_date(val: object, *, require_time: bool = False) -> bool:
+    """Validate a real calendar ISO-8601 date (`YYYY-MM-DD`) or UTC timestamp (`YYYY-MM-DDTHH:MM[ :SS ]Z`)."""
+    if not isinstance(val, str):
+        return False
+    m = ISO_UTC_RE.fullmatch(val)
+    if not m:
+        return False
+    date_part, hh, mm, ss = m.groups()
+    if require_time and hh is None:
         return False
     try:
-        datetime.date.fromisoformat(val)
+        datetime.date.fromisoformat(date_part)
+        if hh is not None:
+            h_i, m_i, s_i = int(hh), int(mm), int(ss or "0")
+            if not (0 <= h_i <= 23 and 0 <= m_i <= 59 and 0 <= s_i <= 59):
+                return False
     except ValueError:
         return False
     return True
@@ -803,6 +848,9 @@ def validate_campaign(
     if graveyard_data is not None and not isinstance(graveyard_data, dict):
         return ["graveyard.json root must be a JSON object"], {}
 
+    extra_claims_keys = set(claims_data.keys()) - ALLOWED_CLAIMS_TOP_KEYS
+    if extra_claims_keys:
+        errors.append(f"Disallowed top-level key(s) in claims.json: {sorted(extra_claims_keys)}")
     for req_key in ("campaign_id", "title", "repo_url", "version", "source", "claims"):
         if req_key not in claims_data:
             errors.append(f"Missing top-level key in claims.json: {req_key}")
@@ -822,7 +870,9 @@ def validate_campaign(
         errors.append(f"Invalid semantic version in claims.json: {ver!r} (expected X.Y.Z)")
 
     if "updated_utc" in claims_data and not is_valid_iso_date(claims_data["updated_utc"]):
-        errors.append(f"Invalid calendar YYYY-MM-DD updated_utc: {claims_data['updated_utc']!r}")
+        errors.append(f"Invalid ISO-8601 date/UTC timestamp in claims.json updated_utc: {claims_data['updated_utc']!r}")
+    if "siphon_cutoff_utc" in claims_data and not is_valid_iso_date(claims_data["siphon_cutoff_utc"], require_time=True):
+        errors.append(f"Invalid ISO-8601 UTC timestamp in claims.json siphon_cutoff_utc: {claims_data['siphon_cutoff_utc']!r}")
 
     repo_url = claims_data["repo_url"]
     if not is_safe_https_url(repo_url):
@@ -991,9 +1041,9 @@ def validate_campaign(
                     if l2.get(skey) is not None:
                         errors.append(f"Claim {cid} pending specialist_peer_review must not set stale {skey}")
             expected_bool = l2_status == "maintainer_reviewed"
-            if isinstance(ev.get("physical_scope_reviewed"), bool) and ev["physical_scope_reviewed"] != expected_bool:
+            if isinstance(ev.get("maintainer_scope_reviewed"), bool) and ev["maintainer_scope_reviewed"] != expected_bool:
                 errors.append(
-                    f"Claim {cid} evidence.physical_scope_reviewed ({ev['physical_scope_reviewed']}) "
+                    f"Claim {cid} evidence.maintainer_scope_reviewed ({ev['maintainer_scope_reviewed']}) "
                     f"disagrees with layer2_review.status ({l2_status!r})"
                 )
 
@@ -1103,12 +1153,54 @@ def validate_campaign(
     if visited != len(by_id):
         errors.append("Dependency graph contains a cycle!")
 
+    # Validate published_commentary if present (explicitly separate from Layer 2 signed peer reviews)
+    raw_commentary = claims_data.get("published_commentary", [])
+    if not isinstance(raw_commentary, list):
+        errors.append("claims.json field `published_commentary` must be a list")
+        raw_commentary = []
+    seen_pc: set[str] = set()
+    for pc in raw_commentary:
+        if not isinstance(pc, dict):
+            errors.append("Every published_commentary entry must be an object")
+            continue
+        extra_pc = set(pc.keys()) - ALLOWED_COMMENTARY_KEYS
+        if extra_pc:
+            errors.append(f"published_commentary {pc.get('id', '?')} contains disallowed key(s): {sorted(extra_pc)}")
+        pcid = pc.get("id")
+        if not isinstance(pcid, str) or not ID_RE.fullmatch(pcid):
+            errors.append(f"Invalid published_commentary id: {pcid!r}")
+        elif pcid in seen_pc:
+            errors.append(f"Duplicate published_commentary id: {pcid}")
+        else:
+            seen_pc.add(pcid)
+        for req_pc in ("id", "author", "affiliation", "title", "venue", "date", "url", "summary"):
+            if not isinstance(pc.get(req_pc), str) or not pc[req_pc].strip():
+                errors.append(f"published_commentary {pcid!r} missing required field {req_pc}")
+        if isinstance(pc.get("date"), str) and not is_valid_iso_date(pc["date"]):
+            errors.append(f"published_commentary {pcid!r} invalid calendar date: {pc['date']!r}")
+        if not is_safe_https_url(pc.get("url", "")):
+            errors.append(f"published_commentary {pcid!r} non-https url: {pc.get('url')!r}")
+        pc_claims = pc.get("claims_touched", [])
+        if not _is_str_list(pc_claims):
+            errors.append(f"published_commentary {pcid!r} claims_touched must be a list of strings")
+        else:
+            for cid in pc_claims:
+                if cid not in by_id:
+                    errors.append(f"published_commentary {pcid!r} references unknown claim {cid!r}")
+
     # Validate tasks.json if present
     if tasks_data is not None:
+        extra_t_keys = set(tasks_data.keys()) - ALLOWED_TASKS_TOP_KEYS
+        if extra_t_keys:
+            errors.append(f"Disallowed top-level key(s) in tasks.json: {sorted(extra_t_keys)}")
         if tasks_data.get("campaign_id") != camp_id:
             errors.append(
                 f"tasks.json campaign_id {tasks_data.get('campaign_id')!r} does not match claims.json {camp_id!r}"
             )
+        if "version" in tasks_data and tasks_data["version"] != ver:
+            errors.append(f"tasks.json version {tasks_data['version']!r} does not match claims.json {ver!r}")
+        if "updated_utc" in tasks_data and not is_valid_iso_date(tasks_data["updated_utc"]):
+            errors.append(f"Invalid calendar YYYY-MM-DD updated_utc in tasks.json: {tasks_data['updated_utc']!r}")
         raw_tasks = tasks_data.get("tasks", [])
         if not isinstance(raw_tasks, list):
             errors.append("tasks.json field `tasks` must be a list")
@@ -1157,10 +1249,17 @@ def validate_campaign(
 
     # Validate graveyard.json if present
     if graveyard_data is not None:
+        extra_g_keys = set(graveyard_data.keys()) - ALLOWED_GRAVEYARD_TOP_KEYS
+        if extra_g_keys:
+            errors.append(f"Disallowed top-level key(s) in graveyard.json: {sorted(extra_g_keys)}")
         if graveyard_data.get("campaign_id") != camp_id:
             errors.append(
                 f"graveyard.json campaign_id {graveyard_data.get('campaign_id')!r} does not match claims.json {camp_id!r}"
             )
+        if "version" in graveyard_data and graveyard_data["version"] != ver:
+            errors.append(f"graveyard.json version {graveyard_data['version']!r} does not match claims.json {ver!r}")
+        if "updated_utc" in graveyard_data and not is_valid_iso_date(graveyard_data["updated_utc"]):
+            errors.append(f"Invalid calendar YYYY-MM-DD updated_utc in graveyard.json: {graveyard_data['updated_utc']!r}")
         raw_graves = graveyard_data.get("entries", [])
         if not isinstance(raw_graves, list):
             errors.append("graveyard.json field `entries` must be a list")
@@ -1261,8 +1360,25 @@ def _require_regular_repo_entry(path: Path, repo_root: Path, *, expect_dir: bool
 
 
 def validate_tracked_tree(repo_root: Path) -> list[str]:
-    """Fail closed on hidden-diff primitives, symlinks, submodules, case collisions, non-UTF-8 blobs, bidi Trojan Source, and Cloudflare worker configs."""
+    """Fail closed on hidden-diff primitives, symlinks, submodules, case collisions, non-UTF-8 blobs, bidi Trojan Source, and tracked/untracked Cloudflare worker configs."""
     errors: list[str] = []
+    # Scan repository entries unconditionally (even without .git) for forbidden Cloudflare server-side markers
+    for dirpath, dirnames, filenames in os.walk(repo_root, followlinks=False):
+        dp = Path(dirpath)
+        keep_dirs: list[str] = []
+        for d in sorted(dirnames):
+            if d in {".git", ".venv", ".lake"}:
+                continue
+            rel_d = (dp / d).relative_to(repo_root).as_posix()
+            if d.lower() in CLOUDFLARE_FORBIDDEN_NAMES:
+                errors.append(f"Forbidden Cloudflare Pages Functions/Worker/Redirects/Wrangler directory: {rel_d!r}")
+                continue
+            keep_dirs.append(d)
+        dirnames[:] = keep_dirs
+        for fn in sorted(filenames):
+            if fn.lower() in CLOUDFLARE_FORBIDDEN_NAMES:
+                rel_f = (dp / fn).relative_to(repo_root).as_posix()
+                errors.append(f"Forbidden Cloudflare Pages Functions/Worker/Redirects/Wrangler file: {rel_f!r}")
     if not (repo_root / ".git").exists():
         return errors
     git_env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
@@ -1307,10 +1423,7 @@ def validate_tracked_tree(repo_root: Path) -> list[str]:
         segs_lc = [seg.lower() for seg in rel.split("/") if seg]
         if any(seg in {".gitattributes", ".gitmodules"} for seg in segs_lc):
             errors.append(f"Forbidden tracked git config file: {rel!r}")
-        if any(
-            seg in {"functions", "_worker.js", "_redirects", "wrangler.toml", "wrangler.json", "wrangler.jsonc"}
-            for seg in segs_lc
-        ):
+        if any(seg in CLOUDFLARE_FORBIDDEN_NAMES for seg in segs_lc):
             errors.append(f"Forbidden Cloudflare Pages Functions/Worker/Redirects/Wrangler file: {rel!r}")
         fpath = repo_root / rel
         if fpath.is_symlink():
@@ -1337,11 +1450,28 @@ def validate_tracked_tree(repo_root: Path) -> list[str]:
     return errors
 
 
+def _walk_yaml_uses(obj: object, wf_name: str, pinned_re: re.Pattern[str], errors: list[str]) -> None:
+    """Recursively inspect parsed YAML objects for every `uses` key at any nesting depth."""
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if isinstance(k, str) and k == "uses":
+                if not isinstance(v, str) or not pinned_re.fullmatch(v.strip()):
+                    errors.append(
+                        f"Unpinned GitHub Action in .github/workflows/{wf_name}: {v!r} "
+                        "(must pin to a 40-char lowercase hex commit SHA)"
+                    )
+            else:
+                _walk_yaml_uses(v, wf_name, pinned_re, errors)
+    elif isinstance(obj, list):
+        for item in obj:
+            _walk_yaml_uses(item, wf_name, pinned_re, errors)
+
+
 def validate_workflow_supply_chain(repo_root: Path) -> list[str]:
     """
-    Verify supply-chain pinning & YAML hygiene inside `.github/workflows/*.yml`
-    (plus YAML syntax when PyYAML is present across `.github/**/*.yml`):
-      - Every `uses:` action reference MUST be pinned to a 40-char lowercase hex commit SHA.
+    Verify supply-chain pinning & YAML hygiene across ALL `.github/workflows/*.yml` and `*.yaml` files:
+      - Every `uses` action reference (block style, flow mapping `{uses: ...}`, or quoted `"uses": ...`)
+        MUST be pinned to a 40-char lowercase hex commit SHA.
       - Single-line unquoted `run:` scalars MUST NOT contain `:` followed by whitespace
         (which is a YAML mapping-value syntax error in GitHub Actions, e.g. `--only-binary=:all: -r`).
       - `verify.yml` MUST verify the pinned `elan v4.4.0` archive against its SHA-256 digest.
@@ -1354,28 +1484,46 @@ def validate_workflow_supply_chain(repo_root: Path) -> list[str]:
         import yaml  # type: ignore[import-untyped]
     except Exception:
         yaml = None
-    uses_re = re.compile(r"^\s*-?\s*uses:\s*([^\s#]+)")
+    # Zero-dependency regex matching block-style, flow-style ({name: x, uses: ...}), and quoted ("uses": / 'uses':) keys
+    uses_token_re = re.compile(
+        r"""(?:^|[\s{,\[-])(?:["']uses["']|uses)\s*:\s*(?:"([^"\r\n]+)"|'([^'\r\n]+)'|([^\s#,}\]]+))"""
+    )
     pinned_re = re.compile(r"^[^@\s]+@[0-9a-f]{40}$")
-    single_run_re = re.compile(r"^\s*-?\s*run:\s*(.+?)\s*$")
-    for wf in sorted(wf_dir.glob("*.yml")):
+    single_run_re = re.compile(r"^\s*-?\s*(?:[\"']run[\"']|run)\s*:\s*(.+?)\s*$")
+    for wf in sorted(wf_dir.iterdir()):
         if wf.is_symlink():
             errors.append(f"Forbidden symlink in workflows: {wf.name}")
+            continue
+        if not wf.is_file():
+            continue
+        if wf.suffix.lower() not in {".yml", ".yaml"}:
+            errors.append(f"Unexpected non-YAML file in .github/workflows/: {wf.name}")
             continue
         text = wf.read_text(encoding="utf-8")
         if yaml is not None:
             try:
-                yaml.safe_load(text)
+                parsed = yaml.safe_load(text)
             except Exception as exc:
                 errors.append(f"Invalid YAML in .github/workflows/{wf.name}: {exc}")
+            else:
+                _walk_yaml_uses(parsed, wf.name, pinned_re, errors)
         for line_no, line in enumerate(text.splitlines(), start=1):
-            m = uses_re.match(line)
-            if m:
-                ref = m.group(1).strip("'\"")
+            stripped_line = line.lstrip()
+            if stripped_line.startswith("#"):
+                continue
+            for m in uses_token_re.finditer(line):
+                # Skip matches occurring after an unquoted `#` comment marker on the same line
+                prefix = line[: m.start()]
+                if "#" in prefix and not (prefix.count('"') % 2 == 1 or prefix.count("'") % 2 == 1):
+                    continue
+                ref = (m.group(1) or m.group(2) or m.group(3) or "").strip()
                 if not pinned_re.fullmatch(ref):
-                    errors.append(
+                    msg = (
                         f"Unpinned GitHub Action in .github/workflows/{wf.name}:{line_no}: {ref!r} "
                         "(must pin to a 40-char lowercase hex commit SHA)"
                     )
+                    if msg not in errors:
+                        errors.append(msg)
             rm = single_run_re.match(line)
             if rm:
                 val = rm.group(1)

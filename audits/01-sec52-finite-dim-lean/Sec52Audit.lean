@@ -26,24 +26,25 @@ layers of results, with explicit types separating finite-list algebra from conti
 2. **Part II — Finite-List Rank Bound Under Positive Lower Weight:**
    - `one_line_finiteness_from_trace_bound`: for any finite list `L : List BasisState` whose entries
      satisfy `0 < c <= st.weight` and `traceWeight L <= M`, proves `L.length <= M / c` directly.
-   - *Layer 2 boundary for Part II:* Under Eq. (5.30c) (`C_b^dagger C_b >= c * 1 > 0`), applying this
-     lemma to any orthonormal subset shows that once a finite closed trace `Tr(C_b^dagger C_b) <= M`
-     (such as `Z[1] < infinity` from p. 42's cut-independence postulate + p. 43's finite uncut squared
-     norm) is granted, `dim H_D <= M / c` already follows in one line without boosts, gravitons, or cycles.
+     - *Layer 2 boundary for Part II:* Under Eq. (5.30c) (`C_b^dagger C_b >= c * 1 > 0`), applying this
+       lemma to any orthonormal subset shows that once a finite closed trace `Tr(C_b^dagger C_b) <= M`
+       (such as `Z[1] < infinity` from p. 42's diffeomorphism-invariance gluing argument + p. 43's finite
+       uncut squared norm) is granted, `dim H_D <= M / c` already follows in one line without boosts,
+       gravitons, or cycles.
 
 3. **Part III — Standalone Lean 4 Counterexample Model on `Bool × Nat`:**
    - Basis: `BasisIdx := Bool × Nat`, with area `s(false, n) = 0` and `s(true, n) = 1`.
    - Weights: choosing `s_b = 3/2, sigma_s = 1` in Eq. (5.25) gives `C_b^dagger C_b = e^{-s} f_b(s) = e^{-9/8} * 1`
-     on `s in {0, 1}` with `m_{b,D} = f_b(0) = e^{-9/8}`, satisfying EVERY inequality of Eq. (5.30c):
+     on `s in {0, 1}` with `m_{b,D} = f_b(0) = e^{-9/8}`, satisfying the weight inequalities of Eq. (5.30c):
      `e^{-s_*} m_{b,D} * 1 <= m_{b,D} * tilde_rho_D <= C_b^dagger C_b <= e^{-s} * 1 <= 1`
      (setting `s_* = 3/2` also satisfies `s_b <= s_*` while preserving all bounds).
      We factor out the common positive scalar `e^{-9/8} > 0`.
-   - Integer kernel representing doubled-space matrix elements (by hand calculation — no Hilbert space
-     or operators are constructed inside Lean): `obsKernel(x, y) := -swapKernel(x, y)` represents the
-     matrix elements of `O = -(S ⊗ S*)` (`||O|| = 1`), `boostSign(x) = (-1)^{s(x)}` represents
+   - Integer kernel representing doubled-space matrix elements (by hand calculation — no Hilbert space,
+     gravitational shear field, or operators are constructed inside Lean): `obsKernel(x, y) := -swapKernel(x, y)`
+     represents the matrix elements of `O = -(S ⊗ S*)` (`||O|| = 1`), `boostSign(x) = (-1)^{s(x)}` represents
      `U_eta = 1 ⊗ e^{i pi s*}` (`eta = 2 pi^2`), `boostedObsKernel` is the boosted kernel,
      `deltaEtaKernel = boostedObsKernel - obsKernel`, and `xKernel = deltaEtaKernel - 1` (`delta_eta = 2`
-     set explicitly).
+     stipulated explicitly; the toy supplies no smeared shear energy to evaluate Eq. 5.36a).
    - We PROVE `deltaEtaKernel_eq_two_swap` and `cutAmplitude_eq_formula` showing that for EVERY
      duplicate-free basis subset `F` (`F.Nodup`), the double kernel sum
      `cutAmplitude F := sum_{x in F} sum_{y in F} xKernel x y` equals `4 * pairCount F - F.length`
@@ -62,12 +63,15 @@ layers of results, with explicit types separating finite-list algebra from conti
    cut-independence via diffeomorphism invariance ("closing this internal cut with C_b and both
    insertions fixed must reproduce the unnormalized amplitude on the uncut preparation
    (Section 3.6)") and p. 43 implicitly treats the uncut squared norm as finite. This `Bool × Nat`
-   toy satisfies the finite-cut inequalities Eqs. (5.30c)–(5.37) and `Z_P[X] <= 0` of Eq. (5.38),
-   has NO uncut amplitude `Z[X]` (omitting `0 < Z[X]` in Eq. 5.38), and does NOT test
-   diffeomorphism invariance; it isolates that p. 43's appeal to Eq. (4.29) together with those
-   finite-cut inequalities and strong convergence `P -> 1` does not supply convergence of the
-   closed-cut partial sums, while Part II shows that granting a finite closed trace is already as
-   strong as finite rank. Physical 4D dimension via other routes remains open (`T03`).
+   toy realizes selected algebraic counterparts of the finite-cut weight (`Eq. 5.30c`), stipulated
+   boost-response (`delta_eta = 2`), and cycle-sign statements—yielding `Z_P[X] <= 0` specifically
+   on the constructed cycle-union cuts (while the other two exhaustions give positive amplitudes
+   `+2N` and `+2`). It supplies NO smeared shear energy (`Eq. 5.36a`), NO gravitational dynamics,
+   NO diffeomorphism-invariance conditions, and NO positive finite uncut amplitude `Z[X]` (omitting
+   `0 < Z[X]` in Eq. 5.38). It isolates that p. 43's appeal to Eq. (4.29) together with strong
+   convergence `P -> 1` and those abstracted finite-cut inequalities does not supply convergence of
+   the closed-cut partial sums, while Part II shows that granting a finite closed trace is already
+   as strong as finite rank. Physical 4D dimension via other routes remains open (`T03`).
 -/
 
 namespace Sec52Audit

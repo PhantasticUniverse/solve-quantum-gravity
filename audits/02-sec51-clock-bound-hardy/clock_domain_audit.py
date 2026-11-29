@@ -337,14 +337,19 @@ def _slepian_conservative_mask(coords: np.ndarray, alpha: float, xi_star: float,
 
 def slepian_log_lower_bound(alpha: float, xi_star: float, M: int = 384) -> float:
     """
-    Logarithm of the rigorous conservative discrete time-bandlimiting operator lower bound:
+    Logarithm of the discrete time-bandlimiting operator lower bound:
         log(e^{Xi_*} (1 - ||P_R Q_R||)) = Xi_* + log(1 - ||P_R Q_R||),
-    where R = sqrt(Xi_* / (2 * alpha)). Uses high-precision boundary verification for the cutoff
-    mask (always retaining q = 0 / p = 0 since Xi_* > 0 and never omitting near-boundary unsaturated
-    modes), returns `-inf` whenever Grassmann's dimension bound rank(P_R) + rank(Q_R) > M forces a
-    nontrivial subspace intersection (||P_R Q_R|| = 1), applies a conservative floating-point
-    backward-error margin on ||P_R Q_R||, and rounds the final log bound downward in binary64 so
-    rounding noise can never inflate the bound above the true spectrum.
+    where R = sqrt(Xi_* / (2 * alpha)).
+
+    Exactness vs. numerical precision:
+      - The discrete operator projection inequality itself and the zero branch (when Grassmann's
+        dimension bound rank(P_R) + rank(Q_R) > M forces a nontrivial subspace intersection so
+        ||P_R Q_R|| = 1 and log_bound = -inf) are exact.
+      - On the positive branch (k_q + k_p <= M), ||P_R Q_R|| is computed via floating-point SVD
+        of the discrete Fourier submatrix with a heuristic safety margin (+32 * M * eps) and
+        downward binary64 rounding of the final log sum. This provides a numerical lower-bound
+        estimate rather than a rigorous LAPACK rounding-error enclosure; the continuum domain-
+        collapse proof in PROOF.md is analytical and independent of this floating-point check.
     """
     _require_finite(alpha, xi_star)
     if alpha <= 0 or xi_star <= 0:
@@ -362,7 +367,7 @@ def slepian_log_lower_bound(alpha: float, xi_star: float, M: int = 384) -> float
         return -math.inf
     sub = F[np.ix_(mask_p, mask_q)]
     sigma_max = float(np.linalg.svd(sub, compute_uv=False)[0])
-    # Conservative backward-error upper bound on ||P_R Q_R|| (covers unitary DFT construction + SVD)
+    # Heuristic safety margin above floating-point SVD singular value (not a rigorous LAPACK enclosure)
     sigma_upper = min(1.0, sigma_max + 32.0 * M * _FLOAT64_EPS)
     gap = max(0.0, 1.0 - sigma_upper)
     if gap == 0.0:

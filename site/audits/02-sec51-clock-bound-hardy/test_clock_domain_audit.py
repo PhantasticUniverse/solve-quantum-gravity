@@ -69,7 +69,7 @@ def test_hardy_grid_stability_including_extreme_supercritical():
 
 
 def test_slepian_operator_lower_bound():
-    """Verify exact operator inequality lmin(U(Xi_*)) >= e^{Xi_*} (1 - ||P_R Q_R||)."""
+    """Verify discrete finite-grid projection inequality lmin(U(Xi_*)) >= e^{Xi_*} (1 - ||P_R Q_R||) at (a=1.50, Xi*=24, M=256)."""
     lmin, _ = hardy_svd_spectrum(alpha=1.50, xi_star=24.0, L=100.0, M=256)
     lb = slepian_lower_bound(alpha=1.50, xi_star=24.0, M=256)
     assert lb > 100.0
