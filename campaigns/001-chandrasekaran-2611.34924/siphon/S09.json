@@ -3,13 +3,14 @@
   "is_self": false,
   "name": "anshdadhich/four-theorems-4d-quantum-gravity",
   "repo_url": "https://github.com/anshdadhich/four-theorems-4d-quantum-gravity/commit/c09f501725d1679cfa78f18adac59a6e1683eb96",
+  "resolved_commit": "c09f501725d1679cfa78f18adac59a6e1683eb96",
   "license": "No explicit reuse license (source header has framework attribution only)",
   "date": "2026-11-26T14:59Z",
-  "replay_status": "header_and_readme_inspected (not re-executed locally)",
-  "stack": "Lean 4 (NullConeGravity.lean; unversioned toolchain, 0 sorry per README)",
-  "model_provenance": "anshdadhich (public repository; author/model tooling not further specified in README)",
+  "replay_status": "sandbox_replayed",
+  "stack": "Lean 4 core-only single file (`NullConeGravity.lean`, no imports, unversioned toolchain; cross-version replayed in network-off bubblewrap sandbox by Team Grok on both Lean 4.35.0 and Lean 4.36.0: `lean -o` exit 0 with 0 warnings, 29 source / 132 walker theorems, axioms subset {propext}, leanchecker & leanchecker-paranoid PASS on both)",
+  "model_provenance": "anshdadhich (public repository; author/model tooling not further specified in README; independent cross-version Route C sandbox replay by Team Grok / Grokbot on 2026-11-29)",
   "claims_touched": [
     "C09"
   ],
-  "summary": "Conditional Lean 4 formalization of two-sector entropy bounds (S_vN_le_one assuming weighted-surprisal bounds, plus pure_state_zero_entropy) and a model Sec. 5.4 null-state zero-norm remainder (section5_4_null_state_zero_norm) where cobordisms are defined by two product coordinates from the outset (not a proof that physical cobordisms are spanned by disconnected ones) (matching Zenodo CC-BY-4.0 deposit: https://doi.org/10.5281/zenodo.24563446)."
+  "summary": "Cross-version sandbox-replayed (no toolchain pin; core-only file compiled cleanly on Lean 4.35.0 & 4.36.0) conditional formalization of two-sector entropy bounds (`S_vN_le_one`, `pure_state_zero_entropy`) and a model Sec. 5.4 null-state zero-norm remainder (`section5_4_null_state_zero_norm`) where cobordisms are defined by two product coordinates from the outset (matching Zenodo CC-BY-4.0 deposit: https://doi.org/10.5281/zenodo.24563446). Replay fidelity note: all physics enters as `OrderedScalar` / model structure fields, and a Team Grok probe shows `OrderedScalar` and `all_models_nonvacuous` are satisfied already by the one-point type `Unit` (0 = 1), certifying interface consistency rather than real-number content."
 }

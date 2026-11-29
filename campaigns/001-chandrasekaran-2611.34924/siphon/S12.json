@@ -3,10 +3,11 @@
   "is_self": false,
   "name": "the-omega-institute/trureturing",
   "repo_url": "https://github.com/the-omega-institute/trureturing/commit/53e59ac7a21916cea8fa810b5f5458fd98d23c46",
+  "resolved_commit": "53e59ac7a21916cea8fa810b5f5458fd98d23c46",
   "license": "Apache-2.0 (Lean), CC-BY-4.0 (text), CC0-1.0 (data) per README:334-337 (root LICENSE is Apache-2.0)",
   "date": "2026-11-27T21:02Z",
-  "replay_status": "lean_source_and_readme_inspected (not re-executed locally)",
-  "stack": "Lean 4.35.0 + Mathlib (D5/S3/Quantum/Analysis/NullConeGravity/: expanded to 49 modules, 1.18 MB at commit 53e59ac7; 3 directly anchored to arXiv:2611.34924v1 per chandrasekaran2026nullcone.md)",
+  "replay_status": "sandbox_replayed",
+  "stack": "Lean 4.35.0 + Mathlib 56a00585 (scoped replay of 4 modules + 3-module import closure = 7 modules, 105 source / 254 walker theorems, 0 nonstd, 14/14 leanchecker + leanchecker-paranoid pass; other 45 NullConeGravity/ siblings not built; 3 modules anchored in chandrasekaran2026nullcone.md)",
   "model_provenance": "The Omega Institute (AI-assisted Lean 4 library per README; no signed external specialist review documented)",
   "claims_touched": [
     "C03",
@@ -15,5 +16,5 @@
     "C07",
     "C08"
   ],
-  "summary": "Forty-nine Lean 4 + Mathlib modules (1.18 MB) under D5/S3/Quantum/Analysis/NullConeGravity/ at commit 53e59ac7 (with Library/HilbertOperators/chandrasekaran2026nullcone.md explicitly anchoring three core modules to arXiv:2611.34924v1: ClosedTraceFinitenessBoundary, NonperturbativePhaseResummation, and NullConeClockAreaBound; plus 46 sibling modules covering CCR Gaussian extensions/folia/squeezed Fock disjointness, 4D/5D null-diamond Hilbert-Schmidt kernels and shear obstructions, Bondi memory superselection, null modular KMS uniqueness, ANEC/QFC, and PhaseResummationLogGerm). Notably, ClosedTraceFinitenessBoundary.disjoint_joint_cut_summable_iff proves for Eqs. (5.44)-(5.45) that under the stated probability hypotheses, unconditional joint-cut summability holds iff Summable w already holds."
+  "summary": "Independently sandbox-replayed (Team Grok Route C Batch 4, 29 Nov 2026, Lean 4.35.0 + Mathlib 56a00585, scoped to 4 modules + 3-module closure: ClosedTraceFinitenessBoundary, NonperturbativePhaseResummation, NullConeClockAreaBound, PhaseResummationLogGerm, TraceClass.Basic, OmegaMath.Calculus.ClausenLocalGerms, OmegaBuild.Commands; 105 source / 254 walker theorems, 0 nonstd axioms, 14/14 leanchecker/leanchecker-paranoid pass; other 45 siblings incl. C03/C06 modules not built). Only 3 modules are explicitly anchored to arXiv:2611.34924v1 in chandrasekaran2026nullcone.md (PhaseResummationLogGerm carries no arXiv citation). Fidelity & non-tautology probes: ClosedTraceFinitenessBoundary.disjoint_joint_cut_summable_iff is genuine and generic (Summable (w_i c_a) <-> Summable w survives dropping all probability hypotheses per Team Grok probe), showing Eqs. (5.44)-(5.45) are circular on Sigma w_i < inf; its sign-flip model is a combinatorial kernel on Nat (not ell^2 operators) and finite-dim takes IsTraceClass W and W >= c as hypotheses; PhaseResummationLogGerm proves |Im F(g) - g^3(log(2|g|)-1)| <= |g|^5/15 (|g| <= 1, i.e. <= 1/(15 s^5) for s >= 1) and F in C^2 with no 3rd derivative at 0."
 }

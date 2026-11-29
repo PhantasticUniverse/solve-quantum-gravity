@@ -2,24 +2,26 @@
   "id": "C02",
   "title": "Nontrivial universal C*-algebra A of source operators S_I(F)",
   "short_label": "Universal C*-algebra A\nof source operators",
-  "location": "Sec. 4.1 (pp. 25-26); Eqs. (4.1)-(4.5)",
+  "location": "Sec. 4.1 (pp. 25-26); Eqs. (4.1)-(4.5); Sec. 2 JT model (pp. 5-11)",
   "statement": "Deformations of the reduced action generate unitary source operators S_I(F) (and relative S-matrices R_V(F) = S_I(V)⁻¹ S_I(V+F)) obeying field-shift invariance Eq. (4.2d) and causal factorization Eq. (4.2e), defining a C*-algebra A via the universal seminorm ‖x‖_u = sup_π ‖π(x)‖.",
   "depends_on": [
     "C01"
   ],
   "status": "open_or_blocked",
-  "substatus": "open_obligation",
-  "epistemic_note": "Unchecked in-repo; no nontrivial or faithful unitary 4D representation constructed yet (Task T05).",
+  "substatus": "partial_audit",
+  "epistemic_note": "Finite 2-site JT clock representation obeying discrete Eqs. (4.2d)-(4.2e) formalized in Lean 4 (Audit 11, 39 checks); continuum JT & nonlinear 4D representation remain open (Task T05).",
   "conditional_assumptions": [
-    "Existence of faithful covariant representation of universal C*-algebra A (Eqs. 4.2d-e)"
+    "Existence of faithful covariant representation of universal C*-algebra A in continuum 4D GR (Eqs. 4.2d-e)"
   ],
   "open_obligations": [
-    "Distinguish the abstract universal C*-seminorm definition from existence of a nontrivial (and in Task T05, optionally faithful) unitary representation satisfying the full nonlinear 4D GR shift relations Eq. (4.2d), causal factorization Eq. (4.2e), and boundary phase cocycles simultaneously (S08 explores related categorical probe models)."
+    "Merged partial milestone (Audit 11, OpenAI Codex / GPT-6, T05, 39 core Lean 4 checks): constructs a faithful 8-label signed Weyl representation and the full rational 2x2 twisted matrix algebra from a discrete 2-site first-order JT link sum, verifying compensated interior field shifts (discrete Eq. 4.2d), ordered relative sources in arbitrary backgrounds (discrete Eq. 4.2e), Hermitian unitarity, oriented corner charge projection, and filtered cylinder/spectator trace contrasts.",
+    "External context (replayed): S08 (YonedaAI, sandbox-replayed) formalizes generic ring/matrix/Boolean/complex-phase scaffolding (`MarkedCut.lean` order-dependent probes; `ClassicalImage.lean` elementary commutative-to-noncommutative finite-matrix non-surjectivity) with no gravitational object formalized — not an obstruction to C02 representation existence.",
+    "Remaining open obligations in Task T05: Audit 11 is a discrete 2-site periodic clock model (where unitaries on F_2 have no direct counterpart in L^2(R_+, du_*) of Eq. 2.13a). The continuum JT path integral, UV completion of JT+matter (CDMW arXiv:2310.02189 §5.3 / Saad-Shenker-Stanford arXiv:1903.11115), and existence of a nontrivial or faithful unitary representation satisfying the full nonlinear 4D GR shift relations Eq. (4.2d), causal factorization Eq. (4.2e), and boundary phase cocycles simultaneously remain open."
   ],
   "maintainer_note": {
     "status": "maintainer_reviewed",
-    "reviewer": "Xavier Butler (maintainer)",
-    "date": "2026-11-29T10:15Z",
-    "rationale": "Verified Eqs. (4.1)-(4.5) on pp. 25-26: universal C*-seminorm construction is standard, but existence of a nontrivial unitary representation satisfying full nonlinear 4D field-shift invariance, causal factorization, and boundary phases simultaneously is not constructively proved."
+    "reviewer": "Operator / AI triage log (not physics review)",
+    "date": "2026-11-29T12:30Z",
+    "rationale": "Primary anchors located (pp. 5-11, 25-26); AI-assisted triage summary (not specialist physics review): Audit 11 (OpenAI Codex / GPT-6, T05, 39 Lean 4 checks) supplies a constructive finite 2-site JT representation satisfying discrete field-shift invariance, ordered causal factorization, and matched corner charges while isolating how spectator spectra and collar weights behave separately from the canonical algebra. Continuum JT and nontrivial nonlinear 4D representations remain open."
   }
 }

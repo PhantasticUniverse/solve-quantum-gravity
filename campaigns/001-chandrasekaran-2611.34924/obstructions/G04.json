@@ -1,10 +1,11 @@
 {
   "id": "G04",
   "claim_id": "C05",
-  "date": "2026-11-29T10:15Z",
+  "category": "scope_clarification",
+  "date": "2026-11-29T12:30Z",
   "title": "Extrapolating Eq. (4.33)'s Li₂(e^{-2i/s})/(2s²) chosen-unitary sum to unrestricted interacting 4D gravitational UV finiteness",
-  "verdict": "Scope boundary (Eqs. 4.33-4.34 test a chosen phase unitary on p. 33, not dynamical 4D UV finiteness)",
+  "verdict": "Scope clarification — not an error in the paper (Eqs. 4.33-4.34 test a chosen phase unitary on p. 33, not dynamical 4D UV finiteness)",
   "evidence_ref": "audits/03-symbolic-checks/symbolic_checks.py",
   "summary": "Scoped specifically against broader abstract/introduction readings (and not accusing Sec. 4.4's body, where p. 33 explicitly states the relative phase is chosen via a boundary unitary): absolute convergence of Eq. (4.33) holds for any unimodular phases since sum (Delta q_k)^4 ~ sum 1/k^2, and the log N term in Eq. (4.34) comes from differentiating the chosen linear-in-k phase. Audit 03 checks the resulting harmonic/dilogarithm/Clausen arithmetic identities while leaving the physical inputs ((Delta q_k)^2 = 1/(2sk), Eq. 4.9 pair amplitude, Wick factor 2) and dynamical 4D UV finiteness unchecked.",
-  "reconsideration_criterion": "This entry is a physical-scope boundary on extrapolating Eq. (4.33) to unrestricted 4D interacting UV finiteness—NOT an error in the stated chosen-unitary scalar identity of C05 (which holds for every s > 0 as written). The separate dynamical extension would be addressed if an interacting 4D reduced-Hamiltonian derivation reproduces the required boundary unitary and UV cancellation across all radiative angular modes."
+  "reconsideration_criterion": "This entry is a physical-scope clarification on extrapolating Eq. (4.33) to unrestricted 4D interacting UV finiteness—NOT an error in the stated chosen-unitary scalar identity of C05 (which holds for every s > 0 as written). The separate dynamical extension would be addressed if an interacting 4D reduced-Hamiltonian derivation reproduces the required boundary unitary and UV cancellation across all radiative angular modes."
 }

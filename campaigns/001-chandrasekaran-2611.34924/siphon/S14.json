@@ -3,10 +3,11 @@
   "is_self": false,
   "name": "12alexanderbell-graham/formalization",
   "repo_url": "https://github.com/12alexanderbell-graham/formalization/commit/d109d7fb3c8cad846224f046a48bb1efaccea2bf",
+  "resolved_commit": "d109d7fb3c8cad846224f046a48bb1efaccea2bf",
   "license": "No explicit license declared",
   "date": "2026-11-27T04:41Z",
-  "replay_status": "lean_source_and_readme_inspected (not re-executed locally)",
-  "stack": "Lean 4.35.0 + Mathlib (runs/2026-11-26T1828Z/T0/angular_sum.lean; root lean-toolchain 4.35.0); Lean 4.34.1 + Mathlib d13f23b (closure_a–d.lean per validation/EXTERNAL_T0.md:15; toolchain for closure_e_nophase.lean, sewing.lean, entropy_b.lean, semiclassical_c.lean not stated at pin)",
+  "replay_status": "sandbox_replayed",
+  "stack": "Lean 4.35.0 + Mathlib 56a00585 (exact-pin replay of 1828Z angular_sum.lean: 21 source / 40 walker, 2/2 leanchecker/-paranoid, byte-identical #print axioms); all 9 1529Z T0 files (run env S/env/lean-toolchain = 4.34.1, Mathlib d13f23b) also compile cross-version on 4.35.0 / 56a00585 (39 source / 98 walker, 5/5 structural Expr== stub match, 18/18 leanchecker/-paranoid pass)",
   "model_provenance": "Alexander (GitHub 12alexanderbell-graham) + scheduled Claude sessions (disclosed in README; unrefereed)",
   "claims_touched": [
     "C04",
@@ -14,5 +15,5 @@
     "C09",
     "C10"
   ],
-  "summary": "Lean 4 + Mathlib study of arXiv:2611.34924v1 across two runs: (1) runs/2026-11-26T1828Z/T0/angular_sum.lean (Lean 4.35.0) proves harmonic_sum_diverges and pair_state_norm_diverges when identical per-mode normalization (Delta q_k)^2 = 1/(2sk) is summed across all radiative tensor harmonics j >= 2 (which S14 reads as showing the summed pair state leaves Hilbert space so Eq. 4.30 does not reach it), and proves weighted_sum_iff showing a harmonic-dependent width w_I/(2sk) converges iff Summable (w_I^2); (2) runs/2026-11-26T1529Z/T0/ certifies Hilbert-space sewing (sewing.lean), single-harmonic Eqs. (4.33)-(4.34) (closure_a–d.lean, Lean 4.34.1 per EXTERNAL_T0.md:15, plus closure_e_nophase.lean), algebraic entropy coefficients from the imported 53/45 heat-kernel input onward (entropy_b.lean; determinant not derived), and the finite-index one-loop algebraic contraction from the second-variation identity (semiclassical_c.lean; omitting solution-map regularity, Bianchi conservation, and O(hbar^2) remainders)."
+  "summary": "Independently sandbox-replayed (Team Grok Route C Batch 4, 29 Nov 2026): (1) 1828Z angular_sum.lean passes exact-pin Lean 4.35.0 (0 warnings, byte-identical #print axioms, 2/2 leanchecker/-paranoid), proving harmonic_sum_diverges, pair_state_norm_diverges, and weighted_sum_iff — non-tautology probe W2 confirms identical harmonic-independent widths (Delta q_k)^2 = 1/(2sk) are built into the definition harmonicCorr (disclosed by author as 'weakest unchecked step', not stated by the paper), and widths supported on j=2 give a constant finite limit 10 * Li_2(e^{-2i/s})/(2s^2) for all L >= 2; (2) all nine 1529Z T0 files (closure_a–e, sewing, entropy_b, semiclassical_c + reading.lean stubs) compile cross-version on Lean 4.35.0 / Mathlib 56a00585 with 5/5 structural Expr== stub match and 18/18 leanchecker/-paranoid pass (only the 5 by-design reading.lean stubs use sorryAx; single_mode uses a 6-level Fin 6 truncated Fock space; sewing assumes isometries; entropy_b/semiclassical_c are conditional algebra from imported 53/45 and hvar hypotheses)."
 }

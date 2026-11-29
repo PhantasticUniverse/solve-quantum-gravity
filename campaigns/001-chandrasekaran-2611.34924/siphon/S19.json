@@ -3,11 +3,12 @@
   "is_self": false,
   "name": "rajaga/quantum-gravity",
   "repo_url": "https://github.com/rajaga/quantum-gravity/commit/3cf6dafd4aaae0671b778e7d5167eeaa0efde4df",
+  "resolved_commit": "3cf6dafd4aaae0671b778e7d5167eeaa0efde4df",
   "license": "No explicit license declared",
   "date": "2026-11-29T10:25Z",
-  "replay_status": "notes_and_readme_inspected (not re-executed locally)",
-  "stack": "10 Markdown/PDF technical audit notes (NCG-000, NCG-004 through NCG-012) + 5 Python scripts (scripts/run_all_audits.py, check_qei_squeezed_state.py, reproducible_clock_trace_simulation_script.py, simulate_beyond_schwarzschild.py, simulate_f_lambda_spectrum.py)",
-  "model_provenance": "rajaga (README explicitly discloses AI-assisted amateur audit workflow; separates proved/checked algebra, conditional statements, and open bottlenecks; unrefereed)",
+  "replay_status": "numerics_replayed",
+  "stack": "Stdlib Python 3.13 harness + 10 Markdown/PDF notes (NCG-000, NCG-004 through NCG-012; independently replayed in network-off bubblewrap sandbox by Team Grok: `scripts/run_all_audits.py` exit 0, 4/4 suites PASS, 23/23 checks across NCG-007 7/7, NCG-008 5/5, NCG-009 5/5, NCG-010 6/6; spot-checked values match notes)",
+  "model_provenance": "rajaga (README explicitly discloses AI-assisted amateur audit workflow; independent Route C sandbox script replay by Team Grok / Grokbot on 2026-11-29; unrefereed)",
   "claims_touched": [
     "C04",
     "C06",
@@ -15,5 +16,5 @@
     "C09",
     "C10"
   ],
-  "summary": "Series of 10 self-contained Markdown/PDF audit notes (`NCG-000`, `NCG-004`–`NCG-012`) and stdlib/numerical Python scripts across Secs. 4–6. Proves an unconditional α > -1/2 positivity floor for the clock-projected trace Z(l) and UV breakdown for n_V >= 20 massless vectors and pure N >= 4 supergravities (NCG-005/007), extends to Kerr/RN/extremal Schwarzian (NCG-009), audits RPSQ vs. Dirac & QRF clock switching (NCG-006), quantized null Raychaudhuri & Hadamard one-loop EFT salvage (NCG-008), non-commuting causal-diamond projections P_A ∧ P_B = 0 & KLMN closure of F_λ (NCG-010), and in NCG-012 axiomatizes the bosonic Buchholz–Fredenhagen dynamical C*-algebra A_BF[L] to isolate renormalizability blindness and the GNS state-selection bottleneck."
+  "summary": "Independently harness-replayed (4/4 numerical suites, 23/23 checks) series of 10 Markdown/PDF audit notes (`NCG-000`, `NCG-004`–`NCG-012`; NCG-001–003 absent at pin). Code-backed numerics check finite-window fits and rational alpha tables of imported formulas (NCG-007/009: n_V >= 20 / N >= 4 SUGRA thresholds, Kerr/RN/Schwarzian q_* = 0.562825), QEI slopes (NCG-008), and numerical slope illustrations (NCG-010: Slepian 0.101390, Weyl -0.520076, heat-trace 0.423142). Prose-only (not code-checked): NCG-000, NCG-004 (mostly; 167/90 and 71/30 not in code), NCG-005's alpha > -1/2 positivity floor proof, NCG-006, NCG-010's meet-collapse/KLMN proofs, NCG-011, and NCG-012's Buchholz-Fredenhagen/GNS analysis (planned `scripts/check_bf_gns_litmus.py` is absent from repo), so C04, C07, and C10 citations rest on prose."
 }

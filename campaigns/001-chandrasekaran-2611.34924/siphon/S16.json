@@ -3,6 +3,7 @@
   "is_self": false,
   "name": "shankch/null-cone-gravity-finiteness",
   "repo_url": "https://github.com/shankch/null-cone-gravity-finiteness/commit/162cd57abb7e53d94b74db96c8f9699277074760",
+  "resolved_commit": "162cd57abb7e53d94b74db96c8f9699277074760",
   "license": "MIT (code/formal/run_all.sh) / CC-BY-4.0 (manuscript/figures)",
   "date": "2026-11-28T08:47Z",
   "replay_status": "sandbox_replayed",

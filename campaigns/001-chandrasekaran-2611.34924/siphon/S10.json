@@ -3,6 +3,7 @@
   "is_self": false,
   "name": "mik-tf/null-cone-clock-ordering",
   "repo_url": "https://github.com/mik-tf/null-cone-clock-ordering/commit/5539ce1faeef2cadfcbae75f1ec14d1fb6b0bc40",
+  "resolved_commit": "5539ce1faeef2cadfcbae75f1ec14d1fb6b0bc40",
   "license": "MIT (code) / CC-BY-4.0 (paper & logs)",
   "date": "2026-11-28T23:51Z",
   "replay_status": "numerics_replayed",

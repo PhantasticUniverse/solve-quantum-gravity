@@ -4,7 +4,10 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
+
+COMMIT_SHA_URL_RE = re.compile(r"/commit/([0-9a-f]{40})/?$")
 
 BIDI_CONTROL_CHARS = frozenset(
     "\u061c\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069"
@@ -103,6 +106,7 @@ ALLOWED_TASK_KEYS = {
 ALLOWED_OBSTRUCTION_KEYS = {
     "id",
     "claim_id",
+    "category",
     "title",
     "verdict",
     "summary",
@@ -447,6 +451,10 @@ def compile_campaign(cdir: Path, repo_root: Path) -> dict:
             if "claims_touched" in s:
                 raw_self_claims_touched = s.get("claims_touched")
             s_copy["claims_touched"] = list(in_repo_claims_touched)
+        elif not s_copy.get("resolved_commit") and isinstance(s_copy.get("repo_url"), str):
+            m_sha = COMMIT_SHA_URL_RE.search(s_copy["repo_url"])
+            if m_sha:
+                s_copy["resolved_commit"] = m_sha.group(1)
         compiled_siphons.append(s_copy)
         for cid in s_copy.get("claims_touched", []) if isinstance(s_copy.get("claims_touched"), list) else []:
             bucket = siphon_refs_by_claim.setdefault(cid, [])
@@ -535,6 +543,7 @@ def compile_campaign(cdir: Path, repo_root: Path) -> dict:
         "campaign_id": camp_id,
         "title": meta["title"],
         "repo_url": meta["repo_url"],
+        "license": "MIT",
         "version": meta["version"],
         "updated_utc": meta["updated_utc"],
         "siphon_cutoff_utc": meta["siphon_cutoff_utc"],
@@ -552,6 +561,7 @@ def compile_campaign(cdir: Path, repo_root: Path) -> dict:
 
     tasks_data = {
         "campaign_id": camp_id,
+        "license": "MIT",
         "version": meta["version"],
         "updated_utc": meta["updated_utc"],
         "schema_version": meta["schema_version"],
@@ -561,6 +571,7 @@ def compile_campaign(cdir: Path, repo_root: Path) -> dict:
     }
     graveyard_data = {
         "campaign_id": camp_id,
+        "license": "MIT",
         "version": meta["version"],
         "updated_utc": meta["updated_utc"],
         "schema_version": meta["schema_version"],

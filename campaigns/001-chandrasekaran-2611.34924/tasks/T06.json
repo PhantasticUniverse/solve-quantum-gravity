@@ -4,11 +4,14 @@
   "title": "Construct inequivalent pure extensions ω of incoming C*-subalgebra A_in at fixed clock range (fn. 20)",
   "kind": "lean",
   "difficulty": "hard",
-  "status": "open",
+  "status": "partial_evidence_merged",
   "route": "route_b_mathlib_recommended",
-  "reviewer": "Xavier Butler (maintainer; specialist peer review open)",
-  "acceptance_gate": "In-repo or Route B Lean 4 toy C*-algebra exhibiting unitarily inequivalent pure extensions of a Type I subfactor with nontrivial relative commutant",
-  "resolution_gate": "Exact characterization of when pure extensions of the fixed-area Gaussian state on A_in yield unique vs. inequivalent GNS representations at fixed clock range (noting Marcus-Spielman-Srivastava arXiv:1306.3969 settles uniqueness only for abelian atomic MASAs, not non-abelian subfactors B(K_A) subset A)",
-  "target": "Address footnote 20 (p. 38): characterize explicit algebraic conditions under which two pure extensions ω₁, ω₂ of the fixed-area Gaussian state on the incoming C*-subalgebra A_in (generating M_A = B(K_A)) yield unitarily equivalent vs. inequivalent GNS representations over the same clock range. A toy C*-algebra model can show why purity alone does not fix unitary equivalence while keeping the paper's specific algebra and clock range as explicit Layer 2 obligations; pinned-Mathlib Route B is recommended for C*-algebraic machinery.",
+  "merged_audits": [
+    "10-sec42-pure-extension-inequivalence-lean"
+  ],
+  "reviewer": "Operator / AI triage only (independent specialist physics review open)",
+  "acceptance_gate": "Partial milestone merged via Audit 10 (Claude Opus 5.5, 16 Lean 4 checks): finite-dimensional decoupling onto relative commutant states, abstract central-support theorem killing intertwiners and clock-compressed intertwiners, explicit M_2 ⊕ M_2 inequivalent pure extensions agreeing on incoming algebra and clock, plus simple-commutant and diagonal-MASA contrasts.",
+  "resolution_gate": "Exact characterization of when pure extensions of the fixed-area Gaussian state on Chandrasekaran's continuum incoming subalgebra A_in yield unique vs. inequivalent GNS representations over a fixed clock range (identifying the relative commutant M_A' ∩ A and continuum GNS/weak-closure completions; noting Marcus-Spielman-Srivastava arXiv:1306.3969 settles uniqueness only for abelian atomic MASAs)",
+  "target": "Address footnote 20 (p. 38) for Chandrasekaran's actual continuum algebra A: identify the relative commutant of the incoming C*-subalgebra A_in (generating M_A = B(K_A)) inside A and characterize whether distinct pure extensions ω₁, ω₂ of the fixed-area Gaussian state yield unitarily equivalent or inequivalent GNS representations over the same clock range. Audit 10 (Claude Opus 5.5, merged, 16 Lean 4 checks) formalized the finite-dimensional mechanism showing purity alone does not fix unitary equivalence whenever the relative commutant carries a nontrivial central projection (even after compressing to an incoming clock projection); the continuum null-cone algebra A, weak closure, and Glimm-type infinite-dimensional simple-commutant cases remain open (pinned-Mathlib Route B recommended).",
   "known_dead_ends": []
 }

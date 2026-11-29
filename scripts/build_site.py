@@ -12,7 +12,7 @@ import sys
 import tempfile
 import types
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 
 AUDIT_REL_RE = re.compile(r"^audits/[A-Za-z0-9._/-]+$")
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+$")
@@ -20,12 +20,12 @@ HOST_LABEL_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$")
 ALLOWED_AUDIT_EXTENSIONS = {".lean", ".py", ".md", ".txt", ".toml", ".json", ".csv"}
 REPLAYED_STATUS_TOKENS = {"sandbox_replayed", "numerics_replayed"}
 
-STATUS_COLORS_DARK = {
-    "checked_narrow_algebra": "#74b4f0",
-    "acknowledged_obligation": "#e6b355",
-    "candidate_derivation_gap": "#f27c72",
-    "open_or_blocked": "#b99ce0",
-}
+REVIEW_EMAIL = "review@solvequantumgravity.com"
+REVIEW_MAILTO_SUBJECT = "Campaign 001 Technical Review (arXiv:2611.34924v1)"
+REVIEW_MAILTO = f"mailto:{REVIEW_EMAIL}?subject={quote(REVIEW_MAILTO_SUBJECT)}"
+SEC52_NOTE_PDF_URL_TEMPLATE = (
+    "{repo_url}/releases/download/{release_tag}/sec52-closed-cut-convergence-note.pdf"
+)
 
 STATUS_LABELS = {
     "checked_narrow_algebra": "Narrow algebra check",
@@ -156,13 +156,798 @@ def safe_https(url: str) -> str:
     return url
 
 
+def _safe_note_href(url: str) -> str:
+    if url.startswith("mailto:"):
+        if url != f"mailto:{REVIEW_EMAIL}":
+            raise ValueError(f"Unexpected mailto target in technical note: {url!r}")
+        return url
+    return safe_https(url)
+
+
+def _format_prose_math_chunk(escaped: str) -> str:
+    """Apply safe mathematical typography to an already HTML-escaped prose segment (outside code/URLs)."""
+    s = escaped
+    # Exact compound patterns first
+    replacements = [
+        ("Tr_{H_Sigma} a_hat", "Tr<sub><i>H</i><sub>&Sigma;</sub></sub> <i>&acirc;</i>"),
+        ("dim H_D &lt;= Tr(C_b^dag C_b)/c", "dim <i>H</i><sub>D</sub> &le; Tr(<i>C</i><sub><i>b</i></sub><sup>&dagger;</sup><i>C</i><sub><i>b</i></sub>)/<i>c</i>"),
+        ("Type II_1", "Type II<sub>1</sub>"),
+        ("Type II_inf", "Type II<sub>&infin;</sub>"),
+        ("Type I_infinity", "Type I<sub>&infin;</sub>"),
+        ("Type I_&infin;", "Type I<sub>&infin;</sub>"),
+        ("Type I_∞", "Type I<sub>&infin;</sub>"),
+        ("Dom(e^{H_1/2}) cap Dom(e^{H_2/2})", "Dom(<i>e</i><sup><i>H</i><sub>1</sub>/2</sup>) &cap; Dom(<i>e</i><sup><i>H</i><sub>2</sub>/2</sup>)"),
+        ("Dom(e^{H₁/2}) ∩ Dom(e^{H₂/2})", "Dom(<i>e</i><sup><i>H</i><sub>1</sub>/2</sup>) &cap; Dom(<i>e</i><sup><i>H</i><sub>2</sub>/2</sup>)"),
+        ("e^{4r}", "<i>e</i><sup>4<i>r</i></sup>"),
+        ("e^{2r}", "<i>e</i><sup>2<i>r</i></sup>"),
+        ("e^{-2r}", "<i>e</i><sup>&minus;2<i>r</i></sup>"),
+        ("e^{2z^1}", "<i>e</i><sup>2<i>z</i><sup>1</sup></sup>"),
+        ("e^{2z¹}", "<i>e</i><sup>2<i>z</i><sup>1</sup></sup>"),
+        ("e^{-2i/s}", "<i>e</i><sup>&minus;2<i>i</i>/<i>s</i></sup>"),
+        ("e^{-5*pi/8}", "<i>e</i><sup>&minus;5&pi;/8</sup>"),
+        ("e^{-5π/8}", "<i>e</i><sup>&minus;5&pi;/8</sup>"),
+        ("e^{-16}", "<i>e</i><sup>&minus;16</sup>"),
+        ("e^{-βH}", "<i>e</i><sup>&minus;&beta;<i>H</i></sup>"),
+        ("C_b^dag", "<i>C</i><sub><i>b</i></sub><sup>&dagger;</sup>"),
+        ("C_b†", "<i>C</i><sub><i>b</i></sub><sup>&dagger;</sup>"),
+        ("C_b", "<i>C</i><sub><i>b</i></sub>"),
+        ("^{AB}", "<sup><i>AB</i></sup>"),
+        ("_{AB}", "<sub><i>AB</i></sub>"),
+        ("R_{mn}^2", "<i>R</i><sub><i>mn</i></sub><sup>2</sup>"),
+        ("O(G_N^5)+", "<i>O</i>(<i>G</i><sub>N</sub><sup>5</sup>)+"),
+        ("O(G_N^3)", "<i>O</i>(<i>G</i><sub>N</sub><sup>3</sup>)"),
+        ("O(G_N³)", "<i>O</i>(<i>G</i><sub>N</sub><sup>3</sup>)"),
+        ("O(hbar^2)", "<i>O</i>(&hbar;<sup>2</sup>)"),
+        ("O(ℏ^n)", "<i>O</i>(&hbar;<sup><i>n</i></sup>)"),
+        ("O(ℏ²)", "<i>O</i>(&hbar;<sup>2</sup>)"),
+        ("Li_2", "Li<sub>2</sub>"),
+        ("Li₂", "Li<sub>2</sub>"),
+        ("ell^2", "&#8467;<sup>2</sup>"),
+        ("L^2", "<i>L</i><sup>2</sup>"),
+        ("S^2", "<i>S</i><sup>2</sup>"),
+        ("S^4", "<i>S</i><sup>4</sup>"),
+        ("phi^-5", "&phi;<sup>&minus;5</sup>"),
+        ("10^6", "10<sup>6</sup>"),
+        ("10^5", "10<sup>5</sup>"),
+        ("10^4", "10<sup>4</sup>"),
+        ("4^{-m}", "4<sup>&minus;<i>m</i></sup>"),
+        ("Ab^2", "<i>Ab</i><sup>2</sup>"),
+        ("b^3(1-b)^4/2", "<i>b</i><sup>3</sup>(1&minus;<i>b</i>)<sup>4</sup>/2"),
+        ("eps^3/4", "&varepsilon;<sup>3</sup>/4"),
+        ("N^2 J^2/s", "<i>N</i><sup>2</sup><i>J</i><sup>2</sup>/<i>s</i>"),
+        ("N^2", "<i>N</i><sup>2</sup>"),
+        ("f_V^n", "<i>f</i><sub>V</sub><sup><i>n</i></sup>"),
+        ("Tr(sigma_V^n)", "Tr(&sigma;<sub>V</sub><sup><i>n</i></sup>)"),
+        ("Tr(T_P^2)", "Tr(<i>T</i><sub><i>P</i></sub><sup>2</sup>)"),
+        ("T_P", "<i>T</i><sub><i>P</i></sub>"),
+        ("R_V(n)", "<i>R</i><sub>V</sub>(<i>n</i>)"),
+        ("R_V(2)", "<i>R</i><sub>V</sub>(2)"),
+        ("M_A&#x27; cap A", "<i>M</i><sub>A</sub>&prime; &cap; <i>A</i>"),
+        ("M_A&#39; cap A", "<i>M</i><sub>A</sub>&prime; &cap; <i>A</i>"),
+        ("M_2 ⊕ M_2", "<i>M</i><sub>2</sub> &oplus; <i>M</i><sub>2</sub>"),
+        ("M_n ⊗ 1", "<i>M</i><sub><i>n</i></sub> &otimes; 1"),
+        ("1 ⊗ B", "1 &otimes; <i>B</i>"),
+        ("L^2(R_+, du_*)", "<i>L</i><sup>2</sup>(&#8477;<sub>+</sub>, <i>du</i><sub>*</sub>)"),
+        ("v_{a_0}", "<i>v</i><sub><i>a</i><sub>0</sub></sub>"),
+        ("r_+", "<i>r</i><sub>+</sub>"),
+        ("r_-", "<i>r</i><sub>&minus;</sub>"),
+        ("z^1", "<i>z</i><sup>1</sup>"),
+        ("z^2", "<i>z</i><sup>2</sup>"),
+        ("(L+1)^2", "(<i>L</i>+1)<sup>2</sup>"),
+    ]
+    for old, new in replacements:
+        s = s.replace(old, new)
+
+    # Indexed single-letter symbols with word boundaries
+    indexed_patterns = [
+        (r"\bH_D\b", "<i>H</i><sub>D</sub>"),
+        (r"\bH_ω\b", "<i>H</i><sub>&omega;</sub>"),
+        (r"\bH_c\b", "<i>H</i><sub>c</sub>"),
+        (r"\bH_conf\b", "<i>H</i><sub>conf</sub>"),
+        (r"\bK_A\b", "<i>K</i><sub>A</sub>"),
+        (r"\bM_A\b", "<i>M</i><sub>A</sub>"),
+        (r"\bP_D\b", "<i>P</i><sub>D</sub>"),
+        (r"\bP_M\b", "<i>P</i><sub>M</sub>"),
+        (r"\bP_N\b", "<i>P</i><sub><i>N</i></sub>"),
+        (r"\bP_V\b", "<i>P</i><sub><i>V</i></sub>"),
+        (r"\bP_A\b", "<i>P</i><sub>A</sub>"),
+        (r"\bP_B\b", "<i>P</i><sub>B</sub>"),
+        (r"\bf_V\b", "<i>f</i><sub>V</sub>"),
+        (r"\bf_0\b", "<i>f</i><sub>0</sub>"),
+        (r"\bW_V\b", "<i>W</i><sub>V</sub>"),
+        (r"\bZ_V\b", "<i>Z</i><sub>V</sub>"),
+        (r"\bZ_P\b", "<i>Z</i><sub><i>P</i></sub>"),
+        (r"\bZ_β\b", "<i>Z</i><sub>&beta;</sub>"),
+        (r"\bR_2\b", "<i>R</i><sub>2</sub>"),
+        (r"\bG_N\b", "<i>G</i><sub>N</sub>"),
+        (r"\br_h\b", "<i>r</i><sub><i>h</i></sub>"),
+        (r"\bc_mass\b", "<i>c</i><sub>mass</sub>"),
+        (r"\bn_V\b", "<i>n</i><sub>V</sub>"),
+        (r"\bA_in\b", "<i>A</i><sub>in</sub>"),
+        (r"\bB_2\b", "<i>B</i><sub>2</sub>"),
+        (r"\bF_2\b", "&#120125;<sub>2</sub>"),
+        (r"\bb_4\b", "<i>b</i><sub>4</sub>"),
+        (r"\bd_D\b", "<i>d</i><sub>D</sub>"),
+        (r"\bs_0\b", "<i>s</i><sub>0</sub>"),
+        (r"\bs_\*", "<i>s</i><sub>*</sub>"),
+        (r"\bq_\*", "<i>q</i><sub>*</sub>"),
+        (r"\bw_1\b", "<i>w</i><sub>1</sub>"),
+        (r"\bw_2\b", "<i>w</i><sub>2</sub>"),
+        (r"\bH_1\b", "<i>H</i><sub>1</sub>"),
+        (r"\bH_2\b", "<i>H</i><sub>2</sub>"),
+        (r"\bK_11\b", "<i>K</i><sub>11</sub>"),
+        (r"\bS_I\b", "<i>S</i><sub><i>I</i></sub>"),
+        (r"\bR_V\b", "<i>R</i><sub><i>V</i></sub>"),
+        (r"\bO_P\b", "<i>O</i><sub><i>P</i></sub>"),
+        (r"\bF_eps\b", "<i>F</i><sub>&varepsilon;</sub>"),
+        (r"\bD_max\b", "<i>D</i><sub>max</sub>"),
+        (r"\ba_0\b", "<i>a</i><sub>0</sub>"),
+        (r"\bΔq_k\b", "&Delta;<i>q</i><sub><i>k</i></sub>"),
+        (r"\bDelta q_k\b", "&Delta;<i>q</i><sub><i>k</i></sub>"),
+        (r"\bρ_D\b", "&rho;<sub>D</sub>"),
+        (r"\bρ_S\b", "&rho;<sub>S</sub>"),
+        (r"\bσ_V\b", "&sigma;<sub>V</sub>"),
+        (r"\bsigma_V\b", "&sigma;<sub>V</sub>"),
+        (r"\bΩ_A\b", "&Omega;<sub>A</sub>"),
+        (r"\bΩ₀\b", "&Omega;<sub>0</sub>"),
+        (r"\bΞ_\*", "&Xi;<sub>*</sub>"),
+        (r"\bmu_1\b", "&mu;<sub>1</sub>"),
+        (r"\bdelta/2\b", "&delta;/2"),
+        (r"\bpi/sqrt\(10\)", "&pi;/&radic;10"),
+        (r"\b1/pi\b", "1/&pi;"),
+        (r"\b4\*pi\b", "4&pi;"),
+        (r"\b\+/\-i\b", "&plusmn;<i>i</i>"),
+        (r"\bBool x Nat\b", "<code>Bool &times; Nat</code>"),
+        (r"\bBool × Nat\b", "<code>Bool &times; Nat</code>"),
+    ]
+    for pat, rep in indexed_patterns:
+        s = re.sub(pat, rep, s)
+
+    # Clean arrows and comparisons outside tags
+    s = s.replace("&lt;=&gt;", "&hArr;")
+    s = s.replace("=&gt;", "&rArr;")
+    s = s.replace("-&gt;", "&rarr;")
+    s = s.replace(" &lt;= ", " &le; ")
+    s = s.replace(" &gt;= ", " &ge; ")
+    s = s.replace(" != ", " &ne; ")
+    s = s.replace("(&lt;=", "(&le;")
+    s = s.replace("(&gt;=", "(&ge;")
+    return s
+
+
+_CODE_OR_URL_SPLIT_RE = re.compile(r"(`[^`]+`|https://[^\s),;\"'<>]+)")
+
+
+def format_inline_math(text: str) -> str:
+    """Format prose safely: render backticked identifiers as <code> and clean inline math typography."""
+    parts = _CODE_OR_URL_SPLIT_RE.split(str(text or ""))
+    out: list[str] = []
+    for part in parts:
+        if not part:
+            continue
+        if part.startswith("`") and part.endswith("`") and len(part) >= 2:
+            out.append(f"<code>{esc(part[1:-1])}</code>")
+        elif part.startswith("https://"):
+            try:
+                u = safe_https(part.rstrip("."))
+                trail = "." if part.endswith(".") else ""
+                out.append(
+                    f'<a href="{esc(u)}" target="_blank" rel="noopener noreferrer">{esc(u)}</a>{trail}'
+                )
+            except ValueError:
+                out.append(esc(part))
+        else:
+            out.append(_format_prose_math_chunk(esc(part)))
+    return "".join(out)
+
+
+def _first_sentence(text: str, max_len: int = 210) -> str:
+    """Extract a concise scannable 1-line summary sentence for compact directory rows."""
+    clean = " ".join(str(text or "").split())
+    # Split on sentence boundary `. ` while avoiding abbreviations like `Sec. `, `Eq. `, `App. `, `v1. `
+    idx = 0
+    while idx < len(clean):
+        pos = clean.find(". ", idx)
+        if pos == -1:
+            break
+        prefix = clean[max(0, pos - 8) : pos + 1]
+        next_ch = clean[pos + 2 : pos + 3]
+        if re.search(
+            r"(?:Secs?|Eqs?|App|Figs?|Prop|Thm|Cor|fn|cf|vs|pp|p|incl|approx|e\.g|i\.e|al|v\d)\.$",
+            prefix,
+            flags=re.IGNORECASE,
+        ) or (next_ch and not (next_ch.isupper() or next_ch in "([\"'")):
+            idx = pos + 2
+            continue
+        cand = clean[: pos + 1]
+        if len(cand) >= 48:
+            return _truncate(cand, max_len)
+        idx = pos + 2
+    return _truncate(clean, max_len)
+
+
+def _compact_date(iso_str: str) -> str:
+    """Format YYYY-MM-DDTHH:MMZ into compact readable form like '2026-11-29' (full UTC stays in title)."""
+    s = str(iso_str or "").strip()
+    if len(s) >= 10 and s[4] == "-" and s[7] == "-":
+        return s[:10]
+    return s
+
+
+# ---------- Pure-Python LaTeX & Markdown Renderer for note/sec52/index.html ----------
+
+_LATEX_SYMBOLS = {
+    r"\mathbb N": "&#8469;",
+    r"\mathbb{N}": "&#8469;",
+    r"\mathbb R": "&#8477;",
+    r"\mathbb{R}": "&#8477;",
+    r"\mathbb C": "&#8450;",
+    r"\mathbb{C}": "&#8450;",
+    r"\mathbf 1": "<b>1</b>",
+    r"\mathbf{1}": "<b>1</b>",
+    r"\ell": "&#8467;",
+    r"\operatorname{Tr}": '<span class="math-op">Tr</span>',
+    r"\operatorname{Ran}": '<span class="math-op">Ran</span>',
+    r"\operatorname{tr}": '<span class="math-op">tr</span>',
+    r"\tr": '<span class="math-op">tr</span>',
+    r"\dim": '<span class="math-op">dim</span>',
+    r"\min": '<span class="math-op">min</span>',
+    r"\max": '<span class="math-op">max</span>',
+    r"\liminf": '<span class="math-op">lim inf</span>',
+    r"\limsup": '<span class="math-op">lim sup</span>',
+    r"\log": '<span class="math-op">log</span>',
+    r"\tanh": '<span class="math-op">tanh</span>',
+    r"\Longrightarrow": "&rArr;",
+    r"\implies": "&rArr;",
+    r"\to": "&rarr;",
+    r"\leq": "&thinsp;&le;&thinsp;",
+    r"\geq": "&thinsp;&ge;&thinsp;",
+    r"\le": "&thinsp;&le;&thinsp;",
+    r"\ge": "&thinsp;&ge;&thinsp;",
+    r"\ll": "&thinsp;&ll;&thinsp;",
+    r"\gg": "&thinsp;&gg;&thinsp;",
+    r"\ne": "&thinsp;&ne;&thinsp;",
+    r"\neq": "&thinsp;&ne;&thinsp;",
+    r"\simeq": "&thinsp;&simeq;&thinsp;",
+    r"\approx": "&thinsp;&approx;&thinsp;",
+    r"\equiv": "&thinsp;&equiv;&thinsp;",
+    r"\infty": "&infin;",
+    r"\dagger": "&dagger;",
+    r"\otimes": "&otimes;",
+    r"\times": "&times;",
+    r"\cdot": "&middot;",
+    r"\langle": "&lang;",
+    r"\rangle": "&rang;",
+    r"\lfloor": "&lfloor;",
+    r"\rfloor": "&rfloor;",
+    r"\sum": "&sum;",
+    r"\prod": "&prod;",
+    r"\int": "&int;",
+    r"\dots": "&hellip;",
+    r"\ldots": "&hellip;",
+    r"\cdots": "&ctdot;",
+    r"\Sigma": "&Sigma;",
+    r"\Omega": "&Omega;",
+    r"\Delta": "&Delta;",
+    r"\Gamma": "&Gamma;",
+    r"\Lambda": "&Lambda;",
+    r"\Pi": "&Pi;",
+    r"\Phi": "&Phi;",
+    r"\Psi": "&Psi;",
+    r"\Theta": "&Theta;",
+    r"\Xi": "&Xi;",
+    r"\alpha": "&alpha;",
+    r"\gamma": "&gamma;",
+    r"\theta": "&theta;",
+    r"\omega": "&omega;",
+    r"\phi": "&phi;",
+    r"\psi": "&psi;",
+    r"\chi": "&chi;",
+    r"\mu": "&mu;",
+    r"\nu": "&nu;",
+    r"\kappa": "&kappa;",
+    r"\eta": "&eta;",
+    r"\xi": "&xi;",
+    r"\zeta": "&zeta;",
+    r"\pi": "&pi;",
+    r"\sigma": "&sigma;",
+    r"\rho": "&rho;",
+    r"\varrho": "&varrho;",
+    r"\varepsilon": "&varepsilon;",
+    r"\epsilon": "&epsilon;",
+    r"\delta": "&delta;",
+    r"\beta": "&beta;",
+    r"\lambda": "&lambda;",
+    r"\tau": "&tau;",
+    r"\hbar": "&hbar;",
+    r"\qquad": "&emsp;&emsp;",
+    r"\quad": "&emsp;",
+    r"\ ": " ",
+    r"\,": "&thinsp;",
+    r"\;": " ",
+    r"\!": "",
+    r"\|": "&Vert;",
+    r"\{": "{",
+    r"\}": "}",
+}
+
+
+def _extract_braced(s: str, start: int) -> tuple[str, int]:
+    """Read a balanced {...} group starting at `start` (pointing at '{'); return (inner, next_idx)."""
+    assert s[start] == "{"
+    depth = 0
+    i = start
+    while i < len(s):
+        if s[i] == "{":
+            depth += 1
+        elif s[i] == "}":
+            depth -= 1
+            if depth == 0:
+                return s[start + 1 : i], i + 1
+        i += 1
+    return s[start + 1 :], len(s)
+
+
+def _render_latex_expr(expr: str) -> str:
+    """Deterministically convert standard mathematical LaTeX in note.md into semantic serif HTML."""
+    s = expr.strip()
+    out: list[str] = []
+    i = 0
+    n = len(s)
+    while i < n:
+        ch = s[i]
+        if ch.isspace():
+            if out and not out[-1].endswith(" "):
+                out.append(" ")
+            i += 1
+            continue
+        if ch == "{":
+            inner, i = _extract_braced(s, i)
+            out.append(_render_latex_expr(inner))
+            continue
+        if ch == "\\":
+            # Check special structural commands first
+            if s.startswith(r"\frac", i) or s.startswith(r"\tfrac", i):
+                cmd_len = 6 if s.startswith(r"\tfrac", i) else 5
+                j = i + cmd_len
+                while j < n and s[j].isspace():
+                    j += 1
+                if j < n and s[j] == "{":
+                    num, j = _extract_braced(s, j)
+                else:
+                    num, j = s[j : j + 1], j + 1
+                while j < n and s[j].isspace():
+                    j += 1
+                if j < n and s[j] == "{":
+                    den, j = _extract_braced(s, j)
+                else:
+                    den, j = s[j : j + 1], j + 1
+                cls = "math-frac math-tfrac" if cmd_len == 6 else "math-frac"
+                out.append(
+                    f'<span class="{cls}"><span class="math-num">{_render_latex_expr(num)}</span>'
+                    f'<span class="math-den">{_render_latex_expr(den)}</span></span>'
+                )
+                i = j
+                continue
+            if s.startswith(r"\sqrt", i):
+                j = i + 5
+                while j < n and s[j].isspace():
+                    j += 1
+                if j < n and s[j] == "{":
+                    body, j = _extract_braced(s, j)
+                else:
+                    body, j = s[j : j + 1], j + 1
+                out.append(f'<span class="math-sqrt">&radic;<span class="math-rad">{_render_latex_expr(body)}</span></span>')
+                i = j
+                continue
+            if s.startswith(r"\overline", i):
+                j = i + 9
+                while j < n and s[j].isspace():
+                    j += 1
+                if j < n and s[j] == "{":
+                    body, j = _extract_braced(s, j)
+                else:
+                    body, j = s[j : j + 1], j + 1
+                out.append(f'<span class="math-overline">{_render_latex_expr(body)}</span>')
+                i = j
+                continue
+            acc_done = False
+            for acc_cmd, acc_mark in ((r"\hat", "&#770;"), (r"\tilde", "&#771;"), (r"\bar", "&#772;")):
+                if s.startswith(acc_cmd, i) and (i + len(acc_cmd) >= n or not s[i + len(acc_cmd)].isalpha()):
+                    j = i + len(acc_cmd)
+                    while j < n and s[j].isspace():
+                        j += 1
+                    if j < n and s[j] == "{":
+                        body, j = _extract_braced(s, j)
+                    else:
+                        body, j = s[j : j + 1], j + 1
+                    precomp_hat = {"s": "<i>&#x015D;</i>", "a": "<i>&#x00E2;</i>", "c": "<i>&#x0109;</i>"}
+                    if acc_cmd == r"\hat" and body.strip() in precomp_hat:
+                        out.append(precomp_hat[body.strip()])
+                    else:
+                        out.append(f"{_render_latex_expr(body)}{acc_mark}")
+                    i = j
+                    acc_done = True
+                    break
+            if acc_done:
+                continue
+            if s.startswith(r"\mathrm", i) or s.startswith(r"\rm", i):
+                cmd_len = 7 if s.startswith(r"\mathrm", i) else 3
+                j = i + cmd_len
+                while j < n and s[j].isspace():
+                    j += 1
+                if j < n and s[j] == "{":
+                    body, j = _extract_braced(s, j)
+                    out.append(f'<span class="math-rm">{esc(body)}</span>')
+                    i = j
+                    continue
+                # Handle {\rm reg} / \mathrm I
+                m_word = re.match(r"[A-Za-z0-9]+", s[j:])
+                if m_word:
+                    out.append(f'<span class="math-rm">{esc(m_word.group(0))}</span>')
+                    i = j + len(m_word.group(0))
+                    continue
+                i = j
+                continue
+            if s.startswith(r"\operatorname", i):
+                j = i + 13
+                while j < n and s[j].isspace():
+                    j += 1
+                if j < n and s[j] == "{":
+                    body, j = _extract_braced(s, j)
+                    out.append(f'<span class="math-op">{esc(body)}</span>')
+                    i = j
+                    continue
+            # Match known symbol table longest-first
+            matched = False
+            for tok in sorted(_LATEX_SYMBOLS, key=len, reverse=True):
+                if s.startswith(tok, i):
+                    end_i = i + len(tok)
+                    # Ensure alphabetic command doesn't match prefix of a longer command
+                    if tok[-1].isalpha() and end_i < n and s[end_i].isalpha():
+                        continue
+                    out.append(_LATEX_SYMBOLS[tok])
+                    i = end_i
+                    matched = True
+                    break
+            if matched:
+                continue
+            # Fail closed on unsupported alphabetic LaTeX macros instead of silently mangling them
+            m_unk = re.match(r"\\[A-Za-z]+", s[i:])
+            if m_unk:
+                raise ValueError(f"Unsupported LaTeX command in technical note math: {m_unk.group(0)!r}")
+            # Punctuation escape (e.g., \%, \_)
+            if i + 1 < n:
+                out.append(esc(s[i + 1]))
+                i += 2
+            else:
+                i += 1
+            continue
+        if ch in ("_", "^"):
+            tag = "sub" if ch == "_" else "sup"
+            j = i + 1
+            while j < n and s[j].isspace():
+                j += 1
+            if j < n and s[j] == "{":
+                arg, j = _extract_braced(s, j)
+                inner_html = _render_latex_expr(arg)
+            elif j < n and s[j] == "\\":
+                m_cmd = re.match(r"\\[A-Za-z]+", s[j:])
+                tok = m_cmd.group(0) if m_cmd else s[j : j + 2]
+                inner_html = _render_latex_expr(tok)
+                j += len(tok)
+            elif j < n:
+                inner_html = _render_latex_expr(s[j])
+                j += 1
+            else:
+                inner_html = ""
+            out.append(f"<{tag}>{inner_html}</{tag}>")
+            i = j
+            continue
+        if ch in ("=", "<", ">"):
+            out.append(f"&thinsp;{esc(ch)}&thinsp;")
+            i += 1
+            continue
+        if ch == "-":
+            out.append("&minus;")
+            i += 1
+            continue
+        if ch == "|":
+            out.append("|")
+            i += 1
+            continue
+        if ch.isalpha():
+            # Multi-letter upright words like "tr" or single math italic variable
+            j = i
+            while j < n and s[j].isalpha():
+                j += 1
+            word = s[i:j]
+            if word in {"Tr", "tr", "dim", "min", "max", "log", "reg", "conf", "ds", "dv", "dx", "dt"}:
+                if word in {"ds", "dv", "dx", "dt"}:
+                    out.append(f"<i>{word[0]}</i><i>{word[1]}</i>")
+                elif word == "reg" or word == "conf":
+                    out.append(f'<span class="math-rm">{word}</span>')
+                else:
+                    out.append(f'<span class="math-op">{word}</span>')
+            else:
+                out.append("".join(f"<i>{c}</i>" for c in word))
+            i = j
+            continue
+        out.append(esc(ch))
+        i += 1
+    return "".join(out)
+
+
+def _render_display_math(raw: str) -> str:
+    body = raw.strip()
+    m_al = re.match(r"^\\begin\{aligned\}(.*)\\end\{aligned\}$", body, flags=re.DOTALL)
+    if m_al:
+        rows_raw = [r.strip() for r in m_al.group(1).strip().split(r"\\") if r.strip()]
+        rows_html: list[str] = []
+        for r in rows_raw:
+            if "&" in r:
+                lhs, rhs = r.split("&", 1)
+                rows_html.append(
+                    f'<div class="math-align-row">'
+                    f'<span class="math-align-lhs">{_render_latex_expr(lhs)}</span>'
+                    f'<span class="math-align-rhs">{_render_latex_expr(rhs)}</span>'
+                    f"</div>"
+                )
+            else:
+                rows_html.append(f'<div class="math-align-full">{_render_latex_expr(r)}</div>')
+        return f'<div class="note-math-display note-math-aligned">{"".join(rows_html)}</div>'
+    return f'<div class="note-math-display">{_render_latex_expr(body)}</div>'
+
+
+_NOTE_INLINE_RE = re.compile(
+    r"(`[^`]+`|\$[^$\n]+\$|\[[^\]]+\]\([^)]+\)|\*\*(?:[^*]|\*(?!\*))+\*\*|\*[^*\n]+\*|\[\^[A-Za-z0-9_-]+\])"
+)
+
+
+def _render_note_inline(text: str, footnote_nums: dict[str, int]) -> str:
+    parts = _NOTE_INLINE_RE.split(text)
+    out: list[str] = []
+    for part in parts:
+        if not part:
+            continue
+        if part.startswith("`") and part.endswith("`"):
+            out.append(f"<code>{esc(part[1:-1])}</code>")
+        elif part.startswith("$") and part.endswith("$"):
+            out.append(f'<span class="math-inline">{_render_latex_expr(part[1:-1])}</span>')
+        elif part.startswith("[") and "](" in part and part.endswith(")"):
+            m = re.match(r"^\[([^\]]+)\]\(([^)]+)\)$", part)
+            if m:
+                lbl, href = m.group(1), m.group(2)
+                safe_u = _safe_note_href(href)
+                inner = _render_note_inline(lbl, footnote_nums)
+                ext_attrs = '' if safe_u.startswith("mailto:") else ' target="_blank" rel="noopener noreferrer"'
+                out.append(f'<a href="{esc(safe_u)}"{ext_attrs}>{inner}</a>')
+            else:
+                out.append(esc(part))
+        elif part.startswith("**") and part.endswith("**"):
+            out.append(f"<strong>{_render_note_inline(part[2:-2], footnote_nums)}</strong>")
+        elif part.startswith("*") and part.endswith("*"):
+            out.append(f"<em>{_render_note_inline(part[1:-1], footnote_nums)}</em>")
+        elif part.startswith("[^") and part.endswith("]"):
+            fkey = part[2:-1]
+            fnum = footnote_nums.setdefault(fkey, len(footnote_nums) + 1)
+            out.append(
+                f'<sup id="fnref-{esc(fkey)}"><a class="note-fn-ref" href="#fn-{esc(fkey)}">{fnum}</a></sup>'
+            )
+        else:
+            out.append(esc(part))
+    return "".join(out)
+
+
+def render_sec52_note_html(
+    note_md: str,
+    *,
+    repo_url: str,
+    release_tag: str,
+    updated_utc: str,
+    css_hash: str,
+    js_hash: str,
+    fav_hash: str,
+) -> str:
+    """Deterministically compile notes/sec52-closed-cut-convergence-note/note.md into site/note/sec52/index.html."""
+    lines = note_md.replace("\r\n", "\n").split("\n")
+    footnotes_def: dict[str, str] = {}
+    body_lines: list[str] = []
+    for ln in lines:
+        m_fn = re.match(r"^\[\^([A-Za-z0-9_-]+)\]:\s*(.+)$", ln)
+        if m_fn:
+            footnotes_def[m_fn.group(1)] = m_fn.group(2).strip()
+        else:
+            body_lines.append(ln)
+
+    footnote_nums: dict[str, int] = {}
+    blocks: list[str] = []
+    title_text = "Does closing the null-cone cut give a finite trace?"
+    i = 0
+    n = len(body_lines)
+    while i < n:
+        ln = body_lines[i]
+        stripped = ln.strip()
+        if not stripped:
+            i += 1
+            continue
+        if stripped == "$$":
+            math_buf: list[str] = []
+            i += 1
+            while i < n and body_lines[i].strip() != "$$":
+                math_buf.append(body_lines[i])
+                i += 1
+            i += 1
+            blocks.append(_render_display_math("\n".join(math_buf)))
+            continue
+        if stripped.startswith("# "):
+            title_text = stripped[2:].strip()
+            blocks.append(f'<h1 class="note-title">{_render_note_inline(title_text, footnote_nums)}</h1>')
+            i += 1
+            continue
+        if stripped.startswith("## "):
+            h_txt = stripped[3:].strip()
+            slug = re.sub(r"[^a-z0-9]+", "-", h_txt.lower()).strip("-")
+            blocks.append(f'<h2 id="{esc(slug)}">{_render_note_inline(h_txt, footnote_nums)}</h2>')
+            i += 1
+            continue
+        if stripped.startswith("### "):
+            h_txt = stripped[4:].strip()
+            slug = re.sub(r"[^a-z0-9]+", "-", h_txt.lower()).strip("-")
+            blocks.append(f'<h3 id="{esc(slug)}">{_render_note_inline(h_txt, footnote_nums)}</h3>')
+            i += 1
+            continue
+        if stripped.startswith("|") and i + 1 < n and re.match(r"^\|[\s:|-]+\|$", body_lines[i + 1].strip()):
+            hdr_cells = [c.strip() for c in stripped.strip("|").split("|")]
+            align_cells = [c.strip() for c in body_lines[i + 1].strip().strip("|").split("|")]
+            aligns = [
+                "right" if (a.endswith(":") and not a.startswith(":")) else ("center" if a.startswith(":") and a.endswith(":") else "left")
+                for a in align_cells
+            ]
+            i += 2
+            rows_html: list[str] = []
+            while i < n and body_lines[i].strip().startswith("|"):
+                cells = [c.strip() for c in body_lines[i].strip().strip("|").split("|")]
+                tds = "".join(
+                    f'<td class="align-{aligns[idx] if idx < len(aligns) else "left"}">{_render_note_inline(cell, footnote_nums)}</td>'
+                    for idx, cell in enumerate(cells)
+                )
+                rows_html.append(f"<tr>{tds}</tr>")
+                i += 1
+            ths = "".join(
+                f'<th scope="col" class="align-{aligns[idx] if idx < len(aligns) else "left"}">{_render_note_inline(cell, footnote_nums)}</th>'
+                for idx, cell in enumerate(hdr_cells)
+            )
+            blocks.append(
+                f'<div class="note-table-wrap"><table class="note-table">'
+                f"<thead><tr>{ths}</tr></thead><tbody>{''.join(rows_html)}</tbody></table></div>"
+            )
+            continue
+        if stripped.startswith("> "):
+            q_lines: list[str] = []
+            while i < n and body_lines[i].strip().startswith(">"):
+                q_line = body_lines[i].strip()[1:].strip()
+                hard_br = q_line.endswith("\\")
+                if hard_br:
+                    q_line = q_line[:-1].rstrip()
+                q_lines.append(_render_note_inline(q_line, footnote_nums) + ("<br>" if hard_br else ""))
+                i += 1
+            blocks.append(f'<blockquote class="note-repro-box">{"".join(q_lines)}</blockquote>')
+            continue
+        # Regular paragraph
+        p_lines: list[str] = []
+        while i < n and body_lines[i].strip() and not body_lines[i].strip().startswith(("#", ">", "$$", "|")):
+            p_lines.append(body_lines[i].strip())
+            i += 1
+        p_text = " ".join(p_lines)
+        if re.match(r"^\d{1,2}\s+[A-Za-z]+\s+\d{4}$", p_text):
+            blocks.append(f'<p class="note-dateline">{esc(p_text)}</p>')
+        elif p_text.startswith(("**Authorship", "**Project operator", "**Primary scientific credit")):
+            blocks.append(f'<p class="note-meta-para">{_render_note_inline(p_text, footnote_nums)}</p>')
+        elif p_text.startswith("**Abstract.**"):
+            blocks.append(f'<div class="note-abstract">{_render_note_inline(p_text, footnote_nums)}</div>')
+        else:
+            blocks.append(f"<p>{_render_note_inline(p_text, footnote_nums)}</p>")
+
+    footnotes_html = ""
+    if footnote_nums:
+        fn_items: list[str] = []
+        for fkey, _ in sorted(footnote_nums.items(), key=lambda kv: kv[1]):
+            ftext = footnotes_def.get(fkey, "")
+            fn_items.append(
+                f'<li id="fn-{esc(fkey)}">{_render_note_inline(ftext, footnote_nums)} '
+                f'<a class="note-fn-back" href="#fnref-{esc(fkey)}" aria-label="Return to reference">&uarr;</a></li>'
+            )
+        footnotes_html = (
+            '<section class="note-footnotes" aria-label="Footnotes">'
+            f'<ol>{"".join(fn_items)}</ol></section>'
+        )
+
+    pdf_url = safe_https(SEC52_NOTE_PDF_URL_TEMPLATE.format(repo_url=repo_url, release_tag=release_tag))
+    md_url = safe_https(f"{repo_url}/blob/main/notes/sec52-closed-cut-convergence-note/note.md")
+    tex_url = safe_https(f"{repo_url}/blob/main/notes/sec52-closed-cut-convergence-note/note.tex")
+    review_url = safe_https(
+        f"{repo_url}/issues/new?template=03-correction-or-scope-review.yml&target=C07"
+    )
+    note_mailto = f"mailto:{REVIEW_EMAIL}?subject={quote('Sec. 5.2 Technical Note Critique (arXiv:2611.34924v1)')}"
+
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="{esc(META_CSP)}">
+  <title>{esc(title_text)} — Technical Note | solvequantumgravity.com</title>
+  <meta name="description" content="6-page technical note analyzing Section 5.2, Appendix D.3, and Appendix E of V. Chandrasekaran (arXiv:2611.34924v1): closed-cut trace convergence, the regular-sector weight fraction f_V, and two sufficient repair criteria.">
+  <link rel="canonical" href="https://solvequantumgravity.com/note/sec52/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg?v={fav_hash}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/styles.css?v={css_hash}">
+</head>
+<body class="note-page">
+  <a class="skip-link" href="#note-content">Skip to technical note</a>
+
+  <header class="site-header is-wide">
+    <div class="header-inner">
+      <a class="site-brand" href="../../">
+        <span class="brand-mark">&larr; solvequantumgravity.com</span>
+        <span class="brand-tag">{esc(release_tag)}</span>
+      </a>
+      <div class="note-header-actions">
+        <a class="btn btn-primary" href="{esc(pdf_url)}" target="_blank" rel="noopener noreferrer">Download 6-Page PDF &nearr;</a>
+        <a class="btn" href="{esc(note_mailto)}">Email Critique</a>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch color theme" title="Switch light / dark theme">
+          <span class="theme-toggle-label">Theme</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="note-content" class="note-shell" tabindex="-1">
+    <div class="note-toolbar">
+      <span class="section-kicker">Campaign 001 Technical Note &middot; Sec. 5.2, App. D.3 &amp; App. E &middot; Snapshot {esc(release_tag)} ({esc(updated_utc)})</span>
+      <div class="note-source-links">
+        <a href="{esc(pdf_url)}" target="_blank" rel="noopener noreferrer">PDF (6 pp.) &nearr;</a>
+        <a href="{esc(md_url)}" target="_blank" rel="noopener noreferrer">Markdown source &nearr;</a>
+        <a href="{esc(tex_url)}" target="_blank" rel="noopener noreferrer">LaTeX source &nearr;</a>
+        <a href="../../#ledger">Full Claim Ledger &rarr;</a>
+      </div>
+    </div>
+
+    <article class="note-article">
+      {"".join(blocks)}
+      {footnotes_html}
+    </article>
+
+    <aside class="note-feedback-bar" aria-label="Submit specialist critique">
+      <div>
+        <strong>Found an error, missing caveat, or sharper repair?</strong>
+        <p>Direct technical critiques from theoretical or mathematical physicists are warmly welcomed—no GitHub account required, public credit or off-record/anonymous at your choice.</p>
+      </div>
+      <div class="note-feedback-actions">
+        <a class="btn btn-primary" href="{esc(note_mailto)}">Email {esc(REVIEW_EMAIL)}</a>
+        <a class="btn" href="{esc(review_url)}" target="_blank" rel="noopener noreferrer">GitHub Review Form &nearr;</a>
+        <a class="btn" href="../../">&larr; Back to Claim Ledger</a>
+      </div>
+    </aside>
+  </main>
+
+  <script src="../../assets/app.js?v={js_hash}" defer></script>
+</body>
+</html>
+"""
+
+
 def _format_replay_status(val: str) -> str:
     """Format snake_case replay_status token prefixes into human-readable prose while preserving parenthetical notes."""
     s = str(val or "").strip()
     if s == "sandbox_replayed":
-        return "Independently sandbox-replayed (Lean + Python, Team Grok Route C)"
+        return "Independently sandbox-replayed (Lean/prover + tests, Team Grok Route C)"
     if s == "numerics_replayed":
-        return "Independently sandbox-replayed (numerics/tests, Team Grok Route C)"
+        return "Independently sandbox-replayed (scripts/numerics, Team Grok Route C)"
     if s == "in_repo_ci_verified":
         return "In-repo CI verified"
     formatted = re.sub(r"^[A-Za-z0-9_]+", lambda m: m.group(0).replace("_", " "), s)
@@ -174,6 +959,26 @@ def _format_replay_status(val: str) -> str:
 def _is_replayed_external(s: dict) -> bool:
     tok = str(s.get("replay_status", "")).strip().split()[0] if str(s.get("replay_status", "")).strip() else ""
     return (not s.get("is_self", False)) and tok in REPLAYED_STATUS_TOKENS
+
+
+def _replay_badge_for_external(s: dict) -> tuple[str, str]:
+    """Return (badge_css_class, concise_label) for an external repository row."""
+    tok = str(s.get("replay_status", "")).strip().split()[0] if str(s.get("replay_status", "")).strip() else ""
+    stack = str(s.get("stack", ""))
+    stack_lo = stack.lower()
+    if tok == "sandbox_replayed":
+        if "Rocq" in stack:
+            return "badge-task_verified", "Sandbox replayed · Lean + Rocq"
+        if "exact-pin" in stack_lo and "cross-version" in stack_lo:
+            return "badge-task_verified", "Sandbox replayed · Lean (pin + cross-ver)"
+        if "scoped" in stack_lo:
+            return "badge-task_verified", "Sandbox replayed · Lean (scoped)"
+        if "cross-version" in stack_lo:
+            return "badge-task_verified", "Sandbox replayed · Lean (cross-ver)"
+        return "badge-task_verified", "Sandbox replayed · Lean"
+    if tok == "numerics_replayed":
+        return "badge-route", "Scripts/Numerics replayed"
+    return "badge-neutral", "Inspected only"
 
 
 def _require_regular_repo_file(path: Path, repo_root: Path) -> Path:
@@ -255,17 +1060,38 @@ def _short_siphon_ref(s: dict, n_suites: int) -> str:
     return "pinned"
 
 
-def _siphon_accent(s: dict) -> str:
-    if s.get("is_self"):
-        return "#63c795"
-    if "Lean" in s.get("stack", ""):
-        return "#74b4f0"
-    return "#dbb259"
+def _siphon_accent_var(s: dict) -> str:
+    if s.get("is_self") or _is_replayed_external(s):
+        if s.get("is_self"):
+            return "var(--status-verified)"
+        if "Lean" in s.get("stack", ""):
+            return "var(--status-verified)"
+        return "var(--status-partial)"
+    return "var(--status-open)"
+
+
+def _claim_status_var(status: str) -> str:
+    return {
+        "checked_narrow_algebra": "var(--status-partial)",
+        "acknowledged_obligation": "var(--status-open)",
+        "candidate_derivation_gap": "var(--status-gap)",
+        "open_or_blocked": "var(--status-blocked)",
+    }.get(status, "var(--ink-muted)")
 
 
 def _truncate(text: str, max_len: int) -> str:
     clean = " ".join(text.split())
     return clean if len(clean) <= max_len else clean[: max_len - 1].rstrip() + "…"
+
+
+def _format_svg_math_tspan(line: str) -> str:
+    """Format H_D, H_ω, Li_2 with clean SVG <tspan> subscripts inside DAG node labels."""
+    escaped = esc(line)
+    escaped = escaped.replace("H_D", 'H<tspan baseline-shift="sub" font-size="7.5">D</tspan>')
+    escaped = escaped.replace("H_ω", 'H<tspan baseline-shift="sub" font-size="7.5">&omega;</tspan>')
+    escaped = escaped.replace("Li₂", 'Li<tspan baseline-shift="sub" font-size="7.5">2</tspan>')
+    escaped = escaped.replace("Li_2", 'Li<tspan baseline-shift="sub" font-size="7.5">2</tspan>')
+    return escaped
 
 
 def render_ecosystem_flow_svg(
@@ -276,26 +1102,26 @@ def render_ecosystem_flow_svg(
     n_suites: int,
 ) -> tuple[str, int]:
     """
-    Render a 3-column reality-backed Ecosystem Flow SVG:
-      Left   : External Research Index repositories (all entries in siphon_sources)
+    Render a calm, static 3-column reality-backed Ecosystem Flow SVG (zero pulsing animations):
+      Left   : In-repo CI + External Research Index repositories
       Center : Campaign 001 claims (C01..C11)
-      Right  : Active machine-gated tasks + Obstructions (G01..G04)
+      Right  : Active machine-gated tasks + Obstructions & Scope Clarifications
     """
     claim_order = {c["id"]: idx for idx, c in enumerate(claims)}
     active_tasks = [t for t in tasks if t["status"] in ACTIVE_TASK_STATUSES]
     ordered_tasks = sorted(active_tasks, key=lambda t: (claim_order.get(t["claim_id"], 99), t["id"]))
     ordered_graves = sorted(graves, key=lambda g: (claim_order.get(g["claim_id"], 99), g["id"]))
 
-    s_x, s_w, s_h, s_step = 18, 250, 31, 38
-    c_x, c_w, c_h, c_step = 448, 256, 38, 45
-    r_x, r_w = 876, 266
+    s_x, s_w, s_h, s_step = 18, 248, 30, 36
+    c_x, c_w, c_h, c_step = 432, 248, 38, 46
+    r_x, r_w = 852, 290
 
     left_bottom = 48 + max(len(siphons), 1) * s_step
     mid_bottom = 48 + max(len(claims), 1) * c_step
-    t_h, t_step = 35, 42
+    t_h, t_step = 36, 43
     g_h, g_step = 28, 34
     tasks_bottom = 48 + len(ordered_tasks) * t_step
-    graves_top = tasks_bottom + 24
+    graves_top = tasks_bottom + 26
     right_bottom = graves_top + max(len(ordered_graves), 1) * g_step
     vb_h = max(left_bottom, mid_bottom, right_bottom, 540) + 18
 
@@ -305,7 +1131,6 @@ def render_ecosystem_flow_svg(
     g_pos = {g["id"]: (r_x, graves_top + i * g_step) for i, g in enumerate(ordered_graves)}
 
     base_edges: list[str] = []
-    pulse_edges: list[str] = []
     edge_count = 0
 
     for s in siphons:
@@ -326,10 +1151,6 @@ def render_ecosystem_flow_svg(
                 f'<path class="flow-edge flow-edge-sc{cls_extra}" data-edge-kind="sc" '
                 f'data-siphon="{esc(sid)}" data-claim="{esc(cid)}" d="{d}" />'
             )
-            pulse_edges.append(
-                f'<path class="flow-pulse flow-pulse-sc{cls_extra}" data-edge-kind="sc" '
-                f'data-siphon="{esc(sid)}" data-claim="{esc(cid)}" d="{d}" />'
-            )
             edge_count += 1
 
     for t in ordered_tasks:
@@ -348,10 +1169,6 @@ def render_ecosystem_flow_svg(
             f'<path class="flow-edge flow-edge-ct" data-edge-kind="ct" '
             f'data-claim="{esc(cid)}" data-task="{esc(tid)}" d="{d}" />'
         )
-        pulse_edges.append(
-            f'<path class="flow-pulse flow-pulse-ct" data-edge-kind="ct" '
-            f'data-claim="{esc(cid)}" data-task="{esc(tid)}" d="{d}" />'
-        )
         edge_count += 1
 
     for g in ordered_graves:
@@ -366,12 +1183,9 @@ def render_ecosystem_flow_svg(
         mx1 = x1 + (x2 - x1) * 0.48
         mx2 = x1 + (x2 - x1) * 0.52
         d = f"M {x1:.1f} {y1:.1f} C {mx1:.1f} {y1:.1f}, {mx2:.1f} {y2:.1f}, {x2:.1f} {y2:.1f}"
+        cls_g = " flow-edge-clar" if g.get("category") == "scope_clarification" else ""
         base_edges.append(
-            f'<path class="flow-edge flow-edge-cg" data-edge-kind="cg" '
-            f'data-claim="{esc(cid)}" data-grave="{esc(gid)}" d="{d}" />'
-        )
-        pulse_edges.append(
-            f'<path class="flow-pulse flow-pulse-cg" data-edge-kind="cg" '
+            f'<path class="flow-edge flow-edge-cg{cls_g}" data-edge-kind="cg" '
             f'data-claim="{esc(cid)}" data-grave="{esc(gid)}" d="{d}" />'
         )
         edge_count += 1
@@ -380,7 +1194,7 @@ def render_ecosystem_flow_svg(
     for s in siphons:
         sid = s["id"]
         x, y = s_pos[sid]
-        col = _siphon_accent(s)
+        col = _siphon_accent_var(s)
         short = _short_siphon_label(s)
         pin = _short_siphon_ref(s, n_suites)
         n_touched = len(s.get("claims_touched", []))
@@ -391,11 +1205,11 @@ def render_ecosystem_flow_svg(
             f'<g class="flow-node flow-node-siphon" role="button" tabindex="0" '
             f'data-flow-kind="siphon" data-flow-id="{esc(sid)}" '
             f'aria-label="{esc(vis_siphon)} — Inspect repository {esc(s["name"])} ({n_touched} {claim_word} linked)">'
-            f'<rect class="flow-box" x="{x}" y="{y}" width="{s_w}" height="{s_h}" rx="7" stroke="{col}" stroke-opacity="0.62" />'
+            f'<rect class="flow-box" x="{x}" y="{y}" width="{s_w}" height="{s_h}" rx="7" stroke="{col}" stroke-opacity="0.65" />'
             f'<circle cx="{x + 13}" cy="{y + s_h / 2:.1f}" r="3.4" fill="{col}" />'
-            f'<text class="flow-id" x="{x + 23}" y="{y + 19.5:.1f}" fill="{col}">{esc(sid)}</text> '
-            f'<text class="flow-label" x="{x + 51}" y="{y + 19.5:.1f}">{esc(short_trunc)}</text> '
-            f'<text class="flow-meta" x="{x + s_w - 9}" y="{y + 19.5:.1f}" text-anchor="end">{esc(pin)}</text>'
+            f'<text class="flow-id" x="{x + 23}" y="{y + 19:.1f}" fill="{col}">{esc(sid)}</text> '
+            f'<text class="flow-label" x="{x + 51}" y="{y + 19:.1f}">{esc(short_trunc)}</text> '
+            f'<text class="flow-meta" x="{x + s_w - 9}" y="{y + 19:.1f}" text-anchor="end">{esc(pin)}</text>'
             f"</g>"
         )
 
@@ -403,14 +1217,14 @@ def render_ecosystem_flow_svg(
     for c in claims:
         cid = c["id"]
         x, y = c_pos[cid]
-        col = STATUS_COLORS_DARK.get(c["status"], "#94a3b8")
+        col = _claim_status_var(c["status"])
         ev = c["evidence"]
         ev_tag = "".join(
             ch if ev[k] else "·"
             for ch, k in (("L", "lean_checked"), ("S", "symbolic_checked"), ("N", "numerical_tested"))
         )
         short_one = " ".join(ln.strip() for ln in c["short_label"].splitlines() if ln.strip())
-        short_trunc = _truncate(short_one, 32)
+        short_trunc = _truncate(short_one, 31)
         c_meta = f"{ev_tag} · {len(c.get('siphon_refs', []))} src"
         vis_claim = f"{cid} {c_meta} {short_trunc}"
         claim_nodes.append(
@@ -421,7 +1235,7 @@ def render_ecosystem_flow_svg(
             f'<rect x="{x + 1}" y="{y + 6}" width="3.5" height="{c_h - 12}" rx="2" fill="{col}" />'
             f'<text class="flow-id" x="{x + 12}" y="{y + 16}" fill="{col}">{esc(cid)}</text> '
             f'<text class="flow-meta" x="{x + c_w - 10}" y="{y + 16}" text-anchor="end">{esc(c_meta)}</text> '
-            f'<text class="flow-label" x="{x + 12}" y="{y + 30}">{esc(short_trunc)}</text>'
+            f'<text class="flow-label" x="{x + 12}" y="{y + 30}">{_format_svg_math_tspan(short_trunc)}</text>'
             f"</g>"
         )
 
@@ -429,19 +1243,19 @@ def render_ecosystem_flow_svg(
     for t in ordered_tasks:
         tid = t["id"]
         x, y = t_pos[tid]
-        col = "#74b4f0" if t["status"] in ("claimed", "partial_evidence_merged", "submitted_for_review") else "#e6b355"
+        col = "var(--status-partial)" if t["status"] in ("claimed", "partial_evidence_merged", "submitted_for_review") else "var(--status-open)"
         k_short = {"lean": "Lean 4", "symbolic": "SymPy", "numerical": "Num", "analytical_or_numerical": "Analyt/Num"}.get(t["kind"], t["kind"])
         t_meta = f"{t['claim_id']} · {k_short}"
-        t_trunc = _truncate(t["title"], 35)
+        t_trunc = _truncate(t["title"], 41)
         vis_task = f"{tid} {t_meta} {t_trunc}"
         task_nodes.append(
             f'<g class="flow-node flow-node-task" role="button" tabindex="0" '
             f'data-flow-kind="task" data-flow-id="{esc(tid)}" '
             f'aria-label="{esc(vis_task)} — Jump to task: {esc(t["title"])}">'
             f'<rect class="flow-box" x="{x}" y="{y}" width="{r_w}" height="{t_h}" rx="7" stroke="{col}" stroke-opacity="0.65" />'
-            f'<text class="flow-id" x="{x + 10}" y="{y + 14.5:.1f}" fill="{col}">{esc(tid)}</text> '
-            f'<text class="flow-meta" x="{x + r_w - 9}" y="{y + 14.5:.1f}" text-anchor="end">{esc(t_meta)}</text> '
-            f'<text class="flow-label" x="{x + 10}" y="{y + 27.5:.1f}">{esc(t_trunc)}</text>'
+            f'<text class="flow-id" x="{x + 10}" y="{y + 15:.1f}" fill="{col}">{esc(tid)}</text> '
+            f'<text class="flow-meta" x="{x + r_w - 9}" y="{y + 15:.1f}" text-anchor="end">{esc(t_meta)}</text> '
+            f'<text class="flow-label" x="{x + 10}" y="{y + 28.5:.1f}">{esc(t_trunc)}</text>'
             f"</g>"
         )
 
@@ -449,14 +1263,17 @@ def render_ecosystem_flow_svg(
     for g in ordered_graves:
         gid = g["id"]
         x, y = g_pos[gid]
-        col = "#f27c72"
-        g_trunc = _truncate(g["title"], 28)
+        is_clar = g.get("category") == "scope_clarification"
+        col = "var(--status-partial)" if is_clar else "var(--status-gap)"
+        box_cls = "flow-box flow-box-clar" if is_clar else "flow-box flow-box-grave"
+        kind_desc = "scope clarification" if is_clar else "recorded obstruction"
+        g_trunc = _truncate(g["title"], 34)
         vis_grave = f"{gid} {g_trunc} {g['claim_id']}"
         grave_nodes.append(
             f'<g class="flow-node flow-node-grave" role="button" tabindex="0" '
             f'data-flow-kind="grave" data-flow-id="{esc(gid)}" '
-            f'aria-label="{esc(vis_grave)} — Inspect recorded obstruction: {esc(g["title"])}">'
-            f'<rect class="flow-box flow-box-grave" x="{x}" y="{y}" width="{r_w}" height="{g_h}" rx="6" stroke="{col}" stroke-opacity="0.62" />'
+            f'aria-label="{esc(vis_grave)} — Inspect {kind_desc}: {esc(g["title"])}">'
+            f'<rect class="{box_cls}" x="{x}" y="{y}" width="{r_w}" height="{g_h}" rx="6" stroke="{col}" stroke-opacity="0.65" />'
             f'<text class="flow-id" x="{x + 10}" y="{y + 18}" fill="{col}">{esc(gid)}</text> '
             f'<text class="flow-label" x="{x + 41}" y="{y + 18}">{esc(g_trunc)}</text> '
             f'<text class="flow-meta" x="{x + r_w - 9}" y="{y + 18}" text-anchor="end">{esc(g["claim_id"])}</text>'
@@ -466,19 +1283,20 @@ def render_ecosystem_flow_svg(
     mid_y = vb_h / 2
     n_self_repos = sum(1 for s in siphons if s.get("is_self"))
     n_ext_repos = len(siphons) - n_self_repos
-    svg = f"""<svg class="flow-svg" viewBox="0 0 1160 {vb_h}" role="group" aria-label="Interactive Campaign 001 ecosystem flow linking {len(siphons)} repositories, {len(claims)} claims, {len(ordered_tasks)} active tasks, and {len(ordered_graves)} obstructions">
+    n_obs_cnt = sum(1 for g in ordered_graves if g.get("category") != "scope_clarification")
+    n_clar_cnt = len(ordered_graves) - n_obs_cnt
+    svg = f"""<svg class="flow-svg" viewBox="0 0 1160 {vb_h}" role="group" aria-label="Interactive Campaign 001 ecosystem flow linking {len(siphons)} repositories, {len(claims)} claims, {len(ordered_tasks)} active tasks, and {len(ordered_graves)} obstructions and scope clarifications">
   <g class="obs-null-cone-bg" aria-hidden="true">
-    <line x1="220" y1="18" x2="940" y2="{vb_h - 18}" stroke="#dbb259" stroke-opacity="0.06" stroke-width="1" stroke-dasharray="4 6" />
-    <line x1="940" y1="18" x2="220" y2="{vb_h - 18}" stroke="#dbb259" stroke-opacity="0.06" stroke-width="1" stroke-dasharray="4 6" />
-    <ellipse cx="580" cy="{mid_y:.1f}" rx="285" ry="185" fill="none" stroke="#74b4f0" stroke-opacity="0.045" stroke-width="1" />
-    <ellipse cx="580" cy="{mid_y:.1f}" rx="440" ry="240" fill="none" stroke="#dbb259" stroke-opacity="0.035" stroke-width="1" />
+    <line x1="220" y1="18" x2="940" y2="{vb_h - 18}" stroke="var(--accent)" stroke-opacity="0.06" stroke-width="1" stroke-dasharray="4 6" />
+    <line x1="940" y1="18" x2="220" y2="{vb_h - 18}" stroke="var(--accent)" stroke-opacity="0.06" stroke-width="1" stroke-dasharray="4 6" />
+    <ellipse cx="580" cy="{mid_y:.1f}" rx="285" ry="185" fill="none" stroke="var(--status-partial)" stroke-opacity="0.05" stroke-width="1" />
+    <ellipse cx="580" cy="{mid_y:.1f}" rx="440" ry="240" fill="none" stroke="var(--accent)" stroke-opacity="0.04" stroke-width="1" />
   </g>
-  <text class="flow-col-hdr" x="{s_x}" y="28">EXTERNAL RESEARCH INDEX · {n_self_repos} CI + {n_ext_repos} PINNED</text>
+  <text class="flow-col-hdr" x="{s_x}" y="28">REPOSITORIES · {n_self_repos} IN-REPO CI + {n_ext_repos} EXTERNAL</text>
   <text class="flow-col-hdr" x="{c_x}" y="28">CAMPAIGN 001 CLAIMS · C01–C{len(claims):02d}</text>
   <text class="flow-col-hdr" x="{r_x}" y="28">ACTIVE TASK DESK · {len(ordered_tasks)} OPEN / PARTIAL</text>
-  <text class="flow-col-hdr flow-col-hdr-grave" x="{r_x}" y="{graves_top - 9}">RECORDED OBSTRUCTIONS · {len(ordered_graves)}</text>
+  <text class="flow-col-hdr flow-col-hdr-grave" x="{r_x}" y="{graves_top - 9}">OBSTRUCTIONS ({n_obs_cnt}) &amp; SCOPE CLARIFICATIONS ({n_clar_cnt})</text>
   <g class="flow-edges-layer">{''.join(base_edges)}</g>
-  <g class="flow-pulses-layer" aria-hidden="true">{''.join(pulse_edges)}</g>
   <g class="flow-nodes-layer">{''.join(siphon_nodes)}{''.join(claim_nodes)}{''.join(task_nodes)}{''.join(grave_nodes)}</g>
 </svg>"""
     return svg, edge_count
@@ -490,7 +1308,6 @@ def render_dag_svg(claims: list[dict]) -> tuple[str, int]:
         raise ValueError(f"DAG_POSITIONS missing claim(s): {missing}. Add explicit topological coordinates.")
 
     edges_svg: list[str] = []
-    pulses_svg: list[str] = []
     dag_edge_count = 0
     for c in claims:
         to_id = c["id"]
@@ -500,9 +1317,9 @@ def render_dag_svg(claims: list[dict]) -> tuple[str, int]:
             x1, y1 = DAG_POSITIONS[dep]
             sx, sy = x1 + NODE_W, y1 + NODE_H / 2
             if dep == "C01" and to_id == "C10":
-                d = f"M {x1 + NODE_W / 2:.1f} {y1 + NODE_H:.1f} C {x1 + NODE_W / 2:.1f} 418.0, {tx - 95:.1f} 418.0, {tx:.1f} {ty + 14:.1f}"
+                d = f"M {x1 + NODE_W / 2:.1f} {y1 + NODE_H:.1f} C {x1 + NODE_W / 2:.1f} 418.0, {tx - 95:.1f} 418.0, {tx:.1f} {ty + 18:.1f}"
             elif dep == "C03" and to_id == "C10":
-                d = f"M {x1 + NODE_W / 2:.1f} {y1 + NODE_H:.1f} C {x1 + NODE_W / 2:.1f} 376.0, {tx - 96:.1f} 376.0, {tx:.1f} {ty + 6:.1f}"
+                d = f"M {x1 + NODE_W / 2:.1f} {y1 + NODE_H:.1f} C {x1 + NODE_W / 2:.1f} 376.0, {tx - 96:.1f} 376.0, {tx:.1f} {ty + 4:.1f}"
             else:
                 mx = (sx + tx) / 2
                 d = f"M {sx:.1f} {sy:.1f} C {mx:.1f} {sy:.1f}, {mx:.1f} {ty:.1f}, {tx:.1f} {ty:.1f}"
@@ -510,16 +1327,13 @@ def render_dag_svg(claims: list[dict]) -> tuple[str, int]:
                 f'<path class="dag-edge" data-from="{esc(dep)}" data-to="{esc(to_id)}" '
                 f'd="{d}" marker-end="url(#arrow)" />'
             )
-            pulses_svg.append(
-                f'<path class="dag-pulse" data-from="{esc(dep)}" data-to="{esc(to_id)}" d="{d}" />'
-            )
             dag_edge_count += 1
 
     nodes_svg: list[str] = []
     for c in claims:
         cid = c["id"]
         x, y = DAG_POSITIONS[cid]
-        col = STATUS_COLORS_DARK.get(c["status"], "#94a3b8")
+        col = _claim_status_var(c["status"])
         lines = [ln.strip() for ln in c["short_label"].splitlines() if ln.strip()][:2]
         ev = c["evidence"]
         ev_tag = "".join(
@@ -532,15 +1346,16 @@ def render_dag_svg(claims: list[dict]) -> tuple[str, int]:
         )
         n_wit = len(c.get("layer1_witnesses", []))
         meta = f"{ev_tag} · {n_wit}w" if n_wit else f"{ev_tag} · 0w"
+        box_cls = "dag-node-box is-unchecked" if n_wit == 0 else "dag-node-box"
         tspans = " ".join(
-            f'<tspan x="{x + 9}" dy="{14 if idx == 0 else 13}">{esc(line)}</tspan>'
+            f'<tspan x="{x + 9}" dy="{14 if idx == 0 else 13}">{_format_svg_math_tspan(line)}</tspan>'
             for idx, line in enumerate(lines)
         )
         vis_dag = f"{cid} {meta} {' '.join(lines)}"
         nodes_svg.append(
             f'<g class="dag-node" role="button" tabindex="0" data-claim-id="{esc(cid)}" '
             f'aria-label="{esc(vis_dag)} — Inspect claim {esc(c["title"])}">'
-            f'<rect class="dag-node-box" x="{x}" y="{y}" width="{NODE_W}" height="{NODE_H}" stroke="{col}" />'
+            f'<rect class="{box_cls}" x="{x}" y="{y}" width="{NODE_W}" height="{NODE_H}" stroke="{col}" />'
             f'<text class="dag-node-id" x="{x + 9}" y="{y + 17}" fill="{col}">{esc(cid)}</text> '
             f'<text class="dag-node-meta" x="{x + NODE_W - 9}" y="{y + 17}" text-anchor="end">{esc(meta)}</text> '
             f'<text class="dag-node-title" x="{x + 9}" y="{y + 23}">{tspans}</text>'
@@ -550,48 +1365,66 @@ def render_dag_svg(claims: list[dict]) -> tuple[str, int]:
     svg = f"""<svg class="dag-svg" viewBox="0 0 1132 436" role="group" aria-label="Interactive Campaign 001 claim dependency graph with {len(claims)} claims and {dag_edge_count} directed dependency edges">
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#7b91ba" />
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--obs-edge-marker)" />
     </marker>
     <marker id="arrow-up" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#dbb259" />
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--accent)" />
     </marker>
     <marker id="arrow-down" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#f27c72" />
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--status-gap)" />
     </marker>
   </defs>
   <g class="obs-null-cone-bg" aria-hidden="true">
-    <line x1="180" y1="12" x2="950" y2="424" stroke="#dbb259" stroke-opacity="0.06" stroke-width="1" stroke-dasharray="4 6" />
-    <line x1="950" y1="12" x2="180" y2="424" stroke="#dbb259" stroke-opacity="0.06" stroke-width="1" stroke-dasharray="4 6" />
+    <line x1="180" y1="12" x2="950" y2="424" stroke="var(--accent)" stroke-opacity="0.06" stroke-width="1" stroke-dasharray="4 6" />
+    <line x1="950" y1="12" x2="180" y2="424" stroke="var(--accent)" stroke-opacity="0.06" stroke-width="1" stroke-dasharray="4 6" />
   </g>
   {''.join(edges_svg)}
-  <g aria-hidden="true">{''.join(pulses_svg)}</g>
   {''.join(nodes_svg)}
 </svg>"""
     return svg, dag_edge_count
 
 
-def render_ledger_stream(siphons: list[dict], n_suites: int) -> str:
-    """Render deterministic snapshot stream from in-repo CI + newest pinned external index entries."""
-    self_entries = [s for s in siphons if s.get("is_self")]
-    ext_entries = sorted(
-        [s for s in siphons if not s.get("is_self")],
+def _sort_external_siphons(ext_siphons: list[dict]) -> list[dict]:
+    """Sort External Research Index: sandbox-replayed Lean/Rocq first (S02 at #1!), then scripts/numerics replayed, then inspected."""
+    def sort_key(s: dict) -> tuple[int, str]:
+        tok = str(s.get("replay_status", "")).strip().split()[0] if str(s.get("replay_status", "")).strip() else ""
+        if tok == "sandbox_replayed":
+            tier = 0
+        elif tok == "numerics_replayed":
+            tier = 1
+        else:
+            tier = 2
+        return (tier, str(s.get("id", "")))
+    return sorted(ext_siphons, key=sort_key)
+
+
+def render_ledger_stream(ext_siphons: list[dict], n_suites: int) -> str:
+    """Render deterministic snapshot stream featuring leading sandbox-replayed external repos."""
+    replayed = [s for s in _sort_external_siphons(ext_siphons) if _is_replayed_external(s)]
+    # Pin S02 (SHIN09-git) first, followed by newest replayed external repos
+    s02 = [s for s in replayed if s["id"] == "S02"]
+    others = sorted(
+        [s for s in replayed if s["id"] != "S02"],
         key=lambda s: (s.get("date", ""), s["id"]),
         reverse=True,
     )
-    featured = (self_entries + ext_entries)[:6]
+    featured = (s02 + others)[:6]
     rows: list[str] = []
     for s in featured:
         sid = s["id"]
-        is_self = bool(s.get("is_self"))
-        tag_cls = "stream-tag-ci" if is_self else "stream-tag-pin"
-        tag_txt = "IN-REPO CI" if is_self else "PINNED REPO"
+        tok = str(s.get("replay_status", "")).strip().split()[0]
+        is_dual = "Rocq" in str(s.get("stack", ""))
+        tag_cls = "stream-tag-ci" if tok == "sandbox_replayed" else "stream-tag-pin"
+        tag_txt = "LEAN + ROCQ" if is_dual else ("REPLAYED LEAN" if tok == "sandbox_replayed" else "REPLAYED PY")
         pin = _short_siphon_ref(s, n_suites)
         claims_str = ", ".join(s.get("claims_touched", []))
         rows.append(
             f'<li class="stream-item">'
+            f'<div class="stream-top">'
             f'<span class="stream-tag {tag_cls}">{tag_txt}</span>'
             f'<a class="stream-link" href="#siphon-{esc(sid)}" data-focus-siphon="{esc(sid)}"><strong>{esc(sid)}</strong> &middot; {esc(_short_siphon_label(s))}</a>'
-            f'<span class="stream-meta"><code>{esc(pin)}</code> &middot; {esc(s["date"])} &rarr; <code>{esc(claims_str)}</code></span>'
+            f"</div>"
+            f'<div class="stream-meta"><code>{esc(pin)}</code> &middot; {esc(_compact_date(s["date"]))} &rarr; <code>{esc(claims_str)}</code></div>'
             f"</li>"
         )
     return "\n".join(rows)
@@ -602,14 +1435,23 @@ def render_claim_rows(claims: list[dict]) -> str:
     for c in claims:
         ev = c["evidence"]
         witnesses = c.get("layer1_witnesses", [])
+        n_lean = sum(1 for w in witnesses if w.get("kind") == "lean")
+        n_sym = sum(1 for w in witnesses if w.get("kind") == "symbolic")
+        n_num = sum(1 for w in witnesses if w.get("kind") == "numerical")
+        n_py = n_sym + n_num
         n_wit = len(witnesses)
-        wit_note = f" ({n_wit} symbol witness{'es' if n_wit != 1 else ''})" if n_wit else ""
+        sub_parts: list[str] = []
+        if n_lean:
+            sub_parts.append(f"{n_lean} Lean 4")
+        if n_py:
+            sub_parts.append(f"{n_py} SymPy/num")
+        wit_sub = " &middot; ".join(sub_parts) if sub_parts else "none yet"
         l_state = "checked" if ev["lean_checked"] else "not checked"
         s_state = "checked" if ev["symbolic_checked"] else "not checked"
         n_state = "tested" if ev["numerical_tested"] else "not tested"
         ev_aria = (
-            f"Layer 1 automated CI: Lean 4 {l_state}, "
-            f"SymPy symbolic {s_state}, Numerical/pytest {n_state}{wit_note}"
+            f"Layer 1 automated CI: Lean 4 {l_state} ({n_lean}), "
+            f"SymPy symbolic {s_state} ({n_sym}), Numerical/pytest {n_state} ({n_num})"
         )
         ev_html = (
             f'<div class="ev-dots" role="img" aria-label="{esc(ev_aria)}">'
@@ -617,15 +1459,16 @@ def render_claim_rows(claims: list[dict]) -> str:
             f'<span class="ev-pill {"on" if ev["symbolic_checked"] else ""}" title="Layer 1 CI: SymPy symbolic — {s_state}">S</span>'
             f'<span class="ev-pill {"on" if ev["numerical_tested"] else ""}" title="Layer 1 CI: Numerical/pytest — {n_state}">N</span>'
             "</div>"
-            + (f'<span class="ev-sub">{n_wit} witness{"es" if n_wit != 1 else ""}</span>' if n_wit else '<span class="ev-sub">none yet</span>')
+            f'<span class="ev-sub">{wit_sub}</span>'
         )
         l2 = c.get("layer2_review", {})
         if l2.get("status") == "maintainer_reviewed":
             maint_date = str(l2.get("date", "") or "")
+            short_date = _compact_date(maint_date)
             maint_html = (
-                '<span class="scope-tag scope-maintainer">Maintainer</span>'
-                f'<span class="ev-sub">{esc(maint_date)}</span>'
-                '<span class="ev-sub">self-audit note</span>'
+                '<span class="scope-tag scope-maintainer">AI triage log</span>'
+                f'<span class="ev-sub"><time datetime="{esc(maint_date)}" title="{esc(maint_date)}">{esc(short_date)}</time></span>'
+                '<span class="ev-sub">not physics review</span>'
             )
         else:
             maint_html = '<span class="scope-tag scope-pending">Pending</span>'
@@ -640,27 +1483,40 @@ def render_claim_rows(claims: list[dict]) -> str:
             more_note = f" &middot; +{len(spec_revs) - 1} more" if len(spec_revs) > 1 else ""
             spec_html = (
                 f'<span class="scope-tag scope-specialist">{esc(latest["verdict"].replace("_", " "))}</span>'
-                f'<span class="ev-sub"><a href="{esc(spec_url)}" target="_blank" rel="noopener noreferrer">{esc(latest["reviewer"])}</a> ({esc(latest["date"])}){more_note}</span>'
+                f'<span class="ev-sub"><a href="{esc(spec_url)}" target="_blank" rel="noopener noreferrer">{esc(latest["reviewer"])}</a> ({esc(_compact_date(latest["date"]))}){more_note}</span>'
             )
         else:
             spec_html = '<span class="scope-tag scope-none">None yet</span>'
 
-        siph = ", ".join(c.get("siphon_refs", [])) or "—"
+        srefs = c.get("siphon_refs", [])
+        if len(srefs) > 5:
+            siph_html = (
+                f'<code>{esc(", ".join(srefs[:4]))}</code> '
+                f'<span class="ev-sub" title="{esc(", ".join(srefs))}">+{len(srefs) - 4} more</span>'
+            )
+        else:
+            siph_html = f'<code>{esc(", ".join(srefs) or "—")}</code>'
+
         st_label = STATUS_LABELS.get(c["status"], c["status"].replace("_", " "))
         sub_key = str(c.get("substatus", "") or "").strip()
         sub_label = SUBSTATUS_LABELS.get(sub_key, "")
         sub_html = f'<span class="substatus-pill">{esc(sub_label)}</span>' if sub_label else ""
         epistemic_note = c.get("epistemic_note", "")
-        epistemic_html = f'<span class="claim-epistemic">{esc(epistemic_note)}</span>' if epistemic_note else ""
+        epistemic_html = (
+            f'<span class="claim-epistemic">{format_inline_math(epistemic_note)}</span>'
+            if epistemic_note
+            else ""
+        )
         rows.append(
             f'<tr data-status="{esc(c["status"])}">'
             f'<th scope="row">{esc(c["id"])}</th>'
-            f'<td><strong>{esc(c["title"])}</strong><span class="claim-loc">{esc(c["location"])}</span>{epistemic_html}</td>'
+            f'<td><button type="button" class="claim-title-btn" data-inspect-claim="{esc(c["id"])}">{format_inline_math(c["title"])}</button>'
+            f'<span class="claim-loc">{esc(c["location"])}</span>{epistemic_html}</td>'
             f'<td><div class="status-cell"><span class="badge badge-{esc(c["status"])}">{esc(st_label)}</span>{sub_html}</div></td>'
             f"<td>{ev_html}</td>"
             f"<td>{maint_html}</td>"
             f"<td>{spec_html}</td>"
-            f'<td><code>{esc(siph)}</code></td>'
+            f"<td>{siph_html}</td>"
             f'<td><button type="button" class="btn" data-inspect-claim="{esc(c["id"])}" aria-label="Inspect {esc(c["id"])}">Inspect</button></td>'
             f"</tr>"
         )
@@ -679,7 +1535,7 @@ def render_task_cards(
     for t in tasks:
         dead = ""
         if t.get("known_dead_ends"):
-            dead = f'<p><strong>Known dead end:</strong> {esc(" ".join(t["known_dead_ends"]))}</p>'
+            dead = f'<p><strong>Known dead end:</strong> {format_inline_math(" ".join(t["known_dead_ends"]))}</p>'
         kind_label = KIND_LABELS.get(t["kind"], t["kind"])
         diff_label = DIFFICULTY_LABELS.get(t["difficulty"], t["difficulty"])
         status_key = t["status"]
@@ -697,8 +1553,12 @@ def render_task_cards(
                 f'<a href="{esc(safe_https(f"{repo_url}/tree/main/audits/{aid}"))}" target="_blank" rel="noopener noreferrer"><code>{esc(aid)}</code></a>'
                 for aid in merged_audits
             )
-            merged_line = f'<strong>Merged partial audits:</strong> {links}<br>'
+            merged_line = f'<div class="task-merged-line"><strong>Merged partial audits:</strong> {links}</div>'
 
+        tid = t["id"]
+        prefilled_claim_url = safe_https(
+            f"{claim_issue_url}&title={quote(f'[Claim] {tid}: ')}"
+        )
         claimed_by = t.get("claimed_by")
         issue_url = t.get("issue_url")
         if status_key in ("verified", "closed"):
@@ -724,7 +1584,7 @@ def render_task_cards(
                 res_line = (
                     f'<strong>Reservations:</strong> Claimed by <strong>{esc(claimed_by)}</strong> '
                     f'(<a href="{esc(issue_url)}" target="_blank" rel="noopener noreferrer">issue</a> &middot; '
-                    f'<a href="{esc(reservations_url)}" target="_blank" rel="noopener noreferrer">all live reservations &nearr;</a>)'
+                    f'<a href="{esc(reservations_url)}" target="_blank" rel="noopener noreferrer">live reservations &nearr;</a>)'
                 )
             else:
                 res_line = (
@@ -733,17 +1593,17 @@ def render_task_cards(
                 )
         else:
             res_line = (
-                f'<strong>Reservations:</strong> '
-                f'<a href="{esc(reservations_url)}" target="_blank" rel="noopener noreferrer">Check live Issues &nearr;</a> &middot; '
-                f'<a href="{esc(claim_issue_url)}" target="_blank" rel="noopener noreferrer">Claim task &nearr;</a>'
+                f'<a href="{esc(prefilled_claim_url)}" target="_blank" rel="noopener noreferrer">Claim {esc(t["id"])} &nearr;</a> &middot; '
+                f'<a href="{esc(reservations_url)}" target="_blank" rel="noopener noreferrer">Check live Issues &nearr;</a>'
             )
 
-        reviewer = t.get("reviewer") or "Maintainer (specialist review open)"
+        triage_status = t.get("reviewer") or "Operator / AI triage only (independent specialist physics review open)"
         acc_gate = t.get("acceptance_gate", "")
         res_gate = t.get("resolution_gate", "")
         kind_attr = f' data-task-kind="{esc(t["kind"])}"' if include_kind_attr else ""
+        brief_goal = _first_sentence(t["target"], max_len=210)
         cards.append(
-            f'<article id="task-{esc(t["id"])}" class="card" tabindex="-1"{kind_attr} data-task-status="{esc(status_key)}">'
+            f'<article id="task-{esc(t["id"])}" class="task-card" tabindex="-1"{kind_attr} data-task-status="{esc(status_key)}">'
             f'<div class="card-meta">'
             f'<span><strong>{esc(t["id"])}</strong></span>'
             f'<span class="badge {esc(status_cls)}">{esc(status_label)}</span>'
@@ -752,16 +1612,20 @@ def render_task_cards(
             f'<span>{esc(diff_label)}</span>'
             f"{route_badge}"
             f"</div>"
-            f'<h3>{esc(t["title"])}</h3>'
-            f'<p>{esc(t["target"])}</p>'
-            f"{dead}"
-            f'<div class="card-gate">'
+            f'<h3>{format_inline_math(t["title"])}</h3>'
+            f'<p class="task-brief">{format_inline_math(brief_goal)}</p>'
             f"{merged_line}"
-            f"{res_line}<br>"
-            f'<strong>Scope reviewer:</strong> {esc(reviewer)}<br>'
-            f'<strong>Partial acceptance gate:</strong> {esc(acc_gate)}<br>'
-            f'<strong>Full resolution gate:</strong> {esc(res_gate)}'
+            f'<div class="task-foot">{res_line}</div>'
+            f'<details class="task-drawer">'
+            f"<summary>Acceptance gates, full brief &amp; known dead ends</summary>"
+            f'<div class="task-drawer-body">'
+            f'<p><strong>Full brief:</strong> {format_inline_math(t["target"])}</p>'
+            f"{dead}"
+            f'<p><strong>Partial acceptance gate:</strong> {format_inline_math(acc_gate)}</p>'
+            f'<p><strong>Full resolution gate:</strong> {format_inline_math(res_gate)}</p>'
+            f'<p><strong>Triage / review status:</strong> {esc(triage_status)}</p>'
             f"</div>"
+            f"</details>"
             f"</article>"
         )
     return "\n".join(cards)
@@ -776,68 +1640,93 @@ def _pinned_siphon_url(s: dict) -> str:
     return raw_url
 
 
-def render_siphon_cards(sources: list[dict]) -> str:
-    cards: list[str] = []
-    for s in sources:
+def render_external_index_rows(ext_sources: list[dict], review_issue_url: str) -> str:
+    """Render compact scannable rows for External Research Index (S01 omitted; sandbox-replayed first with S02 #1)."""
+    ordered = _sort_external_siphons(ext_sources)
+    rows: list[str] = []
+    for s in ordered:
+        sid = s["id"]
         touched = ", ".join(s.get("claims_touched", []))
         url = _pinned_siphon_url(s)
-        role_badge = "In-repo CI" if s.get("is_self") else "External repo"
-        rs_tok = str(s.get("replay_status", "")).strip().split()[0] if str(s.get("replay_status", "")).strip() else ""
-        if rs_tok == "sandbox_replayed":
-            replay_badge = '<span class="badge badge-task_verified">Sandbox replayed</span>'
-        elif rs_tok == "numerics_replayed":
-            replay_badge = '<span class="badge badge-route">Numerics replayed</span>'
-        else:
-            replay_badge = ""
+        badge_cls, badge_label = _replay_badge_for_external(s)
         resolved = s.get("resolved_commit")
-        pin_note = f" &middot; commit <code>{esc(resolved[:8])}</code>" if resolved else ""
-        cards.append(
-            f'<article id="siphon-{esc(s["id"])}" class="card" tabindex="-1">'
-            f'<div class="card-meta">'
-            f'<span><strong>{esc(s["id"])}</strong></span>'
-            f'<span class="badge badge-neutral">{esc(role_badge)}</span>'
-            f"{replay_badge}"
-            f'<span>{esc(s["date"])}</span>'
-            f'<span>claims: <code>{esc(touched)}</code>{pin_note}</span>'
+        short_sha = resolved[:8] if isinstance(resolved, str) and len(resolved) >= 8 else _short_siphon_ref(s, 0)
+        distilled = _first_sentence(s["summary"], max_len=200)
+        update_url = safe_https(
+            f"{review_issue_url}&target={quote(sid)}&title={quote(f'[Index Update] {sid}: ')}"
+        )
+        rows.append(
+            f'<article id="siphon-{esc(sid)}" class="index-row" tabindex="-1">'
+            f'<div class="index-row-head">'
+            f'<div class="index-row-main">'
+            f'<span class="index-id">{esc(sid)}</span>'
+            f'<h3 class="index-repo"><a href="{esc(url)}" target="_blank" rel="noopener noreferrer">{esc(s["name"])}</a></h3>'
+            f'<code class="index-sha" title="Pinned commit SHA">{esc(short_sha)}</code>'
+            f'<span class="badge {esc(badge_cls)}">{esc(badge_label)}</span>'
             f"</div>"
-            f'<h3><a href="{esc(url)}" target="_blank" rel="noopener noreferrer">{esc(s["name"])}</a></h3>'
-            f'<p>{esc(s["summary"])}</p>'
-            f'<div class="card-gate"><strong>Stack:</strong> {esc(s["stack"])}<br>'
-            f'<strong>Provenance:</strong> {esc(s["model_provenance"])}<br>'
-            f'<strong>Verification status:</strong> {esc(_format_replay_status(s["replay_status"]))} &middot; <strong>License:</strong> {esc(s["license"])}</div>'
+            f'<div class="index-row-meta">'
+            f'<span>claims: <code>{esc(touched)}</code></span>'
+            f'<span>{esc(_compact_date(s["date"]))}</span>'
+            f"</div>"
+            f"</div>"
+            f'<p class="index-verdict">{format_inline_math(distilled)}</p>'
+            f'<details class="index-drawer">'
+            f"<summary>Full scope, replay verification, stack &amp; provenance</summary>"
+            f'<div class="index-drawer-body">'
+            f'<p>{format_inline_math(s["summary"])}</p>'
+            f'<dl class="index-dl">'
+            f'<dt>Stack &amp; Replay</dt><dd>{format_inline_math(s["stack"])}</dd>'
+            f'<dt>Verification</dt><dd>{esc(_format_replay_status(s["replay_status"]))}</dd>'
+            f'<dt>Provenance</dt><dd>{format_inline_math(s["model_provenance"])}</dd>'
+            f'<dt>License</dt><dd>{esc(s["license"])} &middot; <a href="{esc(update_url)}" target="_blank" rel="noopener noreferrer">Update pin / correct summary &nearr;</a></dd>'
+            f"</dl>"
+            f"</div>"
+            f"</details>"
             f"</article>"
         )
-    return "\n".join(cards)
+    return "\n".join(rows)
 
 
-def render_commentary_cards(commentaries: list[dict]) -> str:
+def render_commentary_strip(commentaries: list[dict]) -> str:
+    """Render signed external commentary as a clean editorial left-border bibliography strip."""
     if not commentaries:
         return ""
-    cards: list[str] = []
+    items: list[str] = []
     for pc in commentaries:
         touched = ", ".join(pc.get("claims_touched", []))
         url = safe_https(pc["url"])
-        cards.append(
-            f'<article id="commentary-{esc(pc["id"])}" class="card" tabindex="-1">'
-            f'<div class="card-meta">'
-            f'<span><strong>{esc(pc["id"])}</strong></span>'
-            f'<span class="badge badge-neutral">External commentary</span>'
-            f'<span>{esc(pc["date"])}</span>'
+        venue = str(pc.get("venue", "")).strip()
+        affil = str(pc.get("affiliation", "")).strip()
+        if affil and affil.lower() not in venue.lower():
+            byline = f"{pc['author']} ({affil}) · {venue} · {_compact_date(pc['date'])}"
+        else:
+            byline = f"{pc['author']} · {venue} · {_compact_date(pc['date'])}"
+        # Strip redundant parenthetical boilerplate already stated in commentary-lead
+        summary_clean = re.sub(
+            r"^Published physicist critique \(explicitly separate from Layer 2 signed ledger reviews; no endorsement implied\)\.\s*",
+            "",
+            str(pc.get("summary", "")),
+        )
+        items.append(
+            f'<article id="commentary-{esc(pc["id"])}" class="bib-item" tabindex="-1">'
+            f'<div class="bib-meta">'
+            f'<span class="bib-id">{esc(pc["id"])}</span>'
+            f'<span>{esc(byline)}</span>'
             f'<span>claims: <code>{esc(touched)}</code></span>'
             f"</div>"
-            f'<h3><a href="{esc(url)}" target="_blank" rel="noopener noreferrer">{esc(pc["author"])} &mdash; {esc(pc["title"])}</a></h3>'
-            f'<p>{esc(pc["summary"])}</p>'
-            f'<div class="card-gate"><strong>Venue:</strong> {esc(pc["venue"])} ({esc(pc["affiliation"])}) &middot; '
-            f'<strong>Scope note:</strong> Published external commentary (separate from signed Layer 2 ledger reviews; no endorsement implied)</div>'
+            f'<h4><a href="{esc(url)}" target="_blank" rel="noopener noreferrer">{esc(pc["title"])} &nearr;</a></h4>'
+            f'<p>{format_inline_math(summary_clean)}</p>'
             f"</article>"
         )
-    return "\n".join(cards)
+    return "\n".join(items)
 
 
-def render_graveyard_items(entries: list[dict], repo_url: str) -> str:
+def render_obstruction_items(entries: list[dict], repo_url: str, *, default_open_first: bool = True) -> str:
     items: list[str] = []
     for idx, g in enumerate(entries):
-        open_attr = " open" if idx == 0 else ""
+        open_attr = " open" if (default_open_first and idx == 0) else ""
+        is_clar = g.get("category") == "scope_clarification"
+        verdict_cls = "grave-verdict grave-verdict-clar" if is_clar else "grave-verdict"
         ref = g.get("evidence_ref", "")
         if ref.startswith("https://"):
             safe_https(ref)
@@ -850,15 +1739,15 @@ def render_graveyard_items(entries: list[dict], repo_url: str) -> str:
                 f'(<a href="{esc(gh)}" target="_blank" rel="noopener noreferrer">view on GitHub</a>)'
             )
         recons = g.get("reconsideration_criterion", "")
-        recons_html = f"<p><strong>Reconsideration criterion:</strong> {esc(recons)}</p>" if recons else ""
-        gdate = g.get("date", "")
+        recons_html = f"<p><strong>Reconsideration criterion:</strong> {format_inline_math(recons)}</p>" if recons else ""
+        gdate = _compact_date(g.get("date", ""))
         date_html = f" &middot; {esc(gdate)}" if gdate else ""
         items.append(
-            f'<details id="grave-{esc(g["id"])}"{open_attr}>'
-            f"<summary><span><code>{esc(g['id'])}</code> &middot; <code>{esc(g['claim_id'])}</code>{date_html} &mdash; {esc(g['title'])}</span></summary>"
+            f'<details id="grave-{esc(g["id"])}" class="{"clar-item" if is_clar else "obs-item"}"{open_attr}>'
+            f"<summary><span><code>{esc(g['id'])}</code> &middot; <code>{esc(g['claim_id'])}</code>{date_html} &mdash; {format_inline_math(g['title'])}</span></summary>"
             f'<div class="grave-body">'
-            f'<div class="grave-verdict">{esc(g["verdict"])}</div>'
-            f"<p>{esc(g['summary'])}</p>"
+            f'<div class="{verdict_cls}">{format_inline_math(g["verdict"])}</div>'
+            f"<p>{format_inline_math(g['summary'])}</p>"
             f"{recons_html}"
             f"<p><strong>Evidence artifact:</strong> {ref_html}</p>"
             f"</div>"
@@ -924,9 +1813,9 @@ def mirror_audit_files(
 def _build_audit_credits_html(
     audit_manifests: list[dict],
     n_replayed: int,
-    replayed_ids: list[str],
+    n_ext_siphons: int,
 ) -> str:
-    """Auto-derive attribution summary strictly from audits/*/audit.json provenance and replayed external index entries."""
+    """Auto-derive attribution summary strictly from audits/*/audit.json provenance (zero undue physics credit to operator)."""
     groups: list[tuple[str, list[str]]] = []
     bucket_map: dict[str, list[str]] = {}
     for am in sorted(audit_manifests, key=lambda x: str(x.get("audit_id", ""))):
@@ -934,11 +1823,11 @@ def _build_audit_credits_html(
         num = aid.split("-", 1)[0] if "-" in aid else aid
         prov = str(am.get("provenance", ""))
         if "Team Astra" in prov:
-            label = "Team Astra — OpenAI Codex / GPT-6"
+            label = "OpenAI Codex / GPT-6 (Team Astra)"
         elif "Team Opus" in prov:
-            label = "Team Opus — Claude Opus 5.5 via Claude Code"
+            label = "Claude Opus 5.5 via Claude Code (Team Opus)"
         elif "Gemini 4 Neon" in prov:
-            label = "Xavier Butler with Gemini 4 Neon"
+            label = "Gemini 4 Neon (operator-directed)"
         else:
             label = prov.split("(", 1)[0].strip() or "Contributors"
         if label not in bucket_map:
@@ -958,10 +1847,9 @@ def _build_audit_credits_html(
             n_str = ", ".join(nums)
         parts.append(f"{plural} {n_str} (<strong>{esc(label)}</strong>)")
     if n_replayed > 0:
-        r_list = ", ".join(replayed_ids)
         parts.append(
-            f"{n_replayed} independent Route C sandboxed external replays "
-            f"(<code>{esc(r_list)}</code> by <strong>Team Grok / Grokbot</strong>)"
+            f"{n_replayed}/{n_ext_siphons} independent Route C sandboxed external replays "
+            f"(<strong>Team Grok / Grokbot</strong>)"
         )
     return "; ".join(parts)
 
@@ -972,11 +1860,13 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
     site_dir = repo_root / "site" if output_dir is None else output_dir
     api_dir = site_dir / "api"
     assets_dir = site_dir / "assets"
+    note_dir = site_dir / "note" / "sec52"
 
     if site_dir.exists():
         shutil.rmtree(site_dir)
     api_dir.mkdir(parents=True, exist_ok=True)
     assets_dir.mkdir(parents=True, exist_ok=True)
+    note_dir.mkdir(parents=True, exist_ok=True)
 
     compiled = load_campaign.compile_campaign(cdir, repo_root)
     claims_data = compiled["claims_data"]
@@ -987,7 +1877,11 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
     join_src = _require_regular_repo_file(repo_root / "protocol" / "join.txt", repo_root)
     css_src = _require_regular_repo_file(repo_root / "site_src" / "styles.css", repo_root)
     js_src = _require_regular_repo_file(repo_root / "site_src" / "app.js", repo_root)
+    note_md_src = _require_regular_repo_file(
+        repo_root / "notes" / "sec52-closed-cut-convergence-note" / "note.md", repo_root
+    )
     join_txt = join_src.read_text(encoding="utf-8")
+    note_md_txt = note_md_src.read_text(encoding="utf-8")
     css_bytes = css_src.read_bytes()
     js_bytes = js_src.read_bytes()
     fav_bytes = FAVICON_SVG.encode("utf-8")
@@ -999,7 +1893,7 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
     if tasks_data.get("campaign_id") != camp_id or graveyard_data.get("campaign_id") != camp_id:
         raise ValueError("Mismatched campaign_id across compiled campaign artifacts")
 
-    version = str(claims_data.get("version", "0.7.1"))
+    version = str(claims_data.get("version", "0.7.2"))
     if not SEMVER_RE.fullmatch(version):
         raise ValueError(f"Invalid semantic version in campaign.json: {version!r}")
     release_tag = f"v{version}"
@@ -1007,12 +1901,12 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
     siphon_cutoff = str(claims_data.get("siphon_cutoff_utc", updated_utc))
     source_meta = claims_data["source"]
     arxiv_id = str(source_meta["arxiv_id"])
-    length_note = str(source_meta.get("length_note", "54 pages + appendices, 34 figures"))
     repo_url = safe_https(claims_data["repo_url"]).rstrip("/")
     paper_url = safe_https(source_meta["url"])
     paper_pdf = safe_https(source_meta["pdf_url"])
     lead_pdf_anchor = str(claims_data.get("lead_pdf_anchor") or "#page=42")
     paper_p42_pdf = safe_https(f"{paper_pdf}{lead_pdf_anchor}")
+    sec52_pdf_url = safe_https(SEC52_NOTE_PDF_URL_TEMPLATE.format(repo_url=repo_url, release_tag=release_tag))
     reservations_url = safe_https(
         tasks_data.get(
             "reservations_source",
@@ -1045,8 +1939,10 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
 
     reservations_data = {
         "campaign_id": camp_id,
+        "license": "MIT",
         "version": version,
         "updated_utc": updated_utc,
+        "schema_version": claims_data.get("schema_version", 6),
         "reservations_fetched_live": False,
         "live_issues_url": reservations_url,
         "source": reservations_url,
@@ -1082,6 +1978,7 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
         f"  Content-Security-Policy: {META_CSP}; frame-ancestors 'none'\n\n"
         "/api/*\n"
         "  ! Content-Security-Policy\n"
+        "  Access-Control-Allow-Origin: *\n"
         "  Content-Security-Policy: default-src 'none'; frame-ancestors 'none'\n\n"
         "/audits/*\n"
         "  ! Content-Security-Policy\n"
@@ -1108,6 +2005,26 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
 
     n_suites = mirror_audit_files(repo_root, site_dir, claims, graves, audit_manifests)
     n_witnesses = sum(len(c.get("layer1_witnesses", [])) for c in claims)
+    n_lean_checks = sum(
+        1 for c in claims for w in c.get("layer1_witnesses", []) if w.get("kind") == "lean"
+    )
+    n_py_checks = sum(
+        1
+        for c in claims
+        for w in c.get("layer1_witnesses", [])
+        if w.get("kind") in ("symbolic", "numerical")
+    )
+    n_audits_09_11_lean = sum(
+        len(am.get("layer1_witnesses", []))
+        for am in audit_manifests
+        if str(am.get("audit_id", "")).startswith(("09-", "10-", "11-"))
+    )
+
+    obs_entries = [g for g in graves if g.get("category", "obstruction") != "scope_clarification"]
+    clar_entries = [g for g in graves if g.get("category") == "scope_clarification"]
+    n_obs = len(obs_entries)
+    n_clar = len(clar_entries)
+
     flow_svg, n_flow_links = render_ecosystem_flow_svg(claims, siphons, tasks, graves, n_suites)
     dag_svg, n_dag_edges = render_dag_svg(claims)
 
@@ -1134,26 +2051,24 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
     n_ext_siphons = len(ext_siphons)
     replayed_ext = [s for s in ext_siphons if _is_replayed_external(s)]
     n_replayed = len(replayed_ext)
-    replayed_ids = [s["id"] for s in replayed_ext]
-    replayed_insight_clause = (
-        f", and <strong>Team Grok</strong> (Route C sandboxed external replays of <code>{esc(', '.join(replayed_ids))}</code>)"
-        if replayed_ids
-        else ""
-    )
+    unreplayed_ids = [s["id"] for s in ext_siphons if not _is_replayed_external(s)]
+    n_inspected_only = len(unreplayed_ids)
     ext_owners = list(dict.fromkeys(s["name"].split("/", 1)[0] for s in ext_siphons))
     n_ext_accounts = len(ext_owners)
     n_total_repos = len(siphons)
-    ext_kpi_label = (
-        f"External repos indexed ({n_replayed} independently sandbox-replayed)"
-        if n_replayed > 0
-        else "External repos indexed (source-inspected; replays in progress)"
-    )
-    ext_replay_lead = (
-        f"{n_replayed} independently sandbox-replayed (Team Grok Route C: {', '.join(replayed_ids)}) "
-        f"and {n_ext_siphons - n_replayed} source-inspected"
-        if n_replayed > 0
-        else "source-inspected (replays in progress)"
-    )
+    ext_kpi_sub = "100% of indexed" if n_inspected_only == 0 else f"{n_ext_siphons} indexed"
+    if n_inspected_only == 0:
+        ext_replay_clause = (
+            f"all <strong>{n_replayed}/{n_ext_siphons} (100%) independently sandbox-replayed</strong> "
+            f"by Team Grok Route C (<code>S02</code> SHIN09-git leading at #1; badges distinguish exact-pin "
+            f"Lean/Rocq, scoped/cross-version Lean, and script/numeric replays, with every non-tautology caveat surfaced openly)"
+        )
+    else:
+        unrep_codes = ", ".join(f"<code>{esc(sid)}</code>" for sid in unreplayed_ids)
+        ext_replay_clause = (
+            f"sorted with <strong>{n_replayed} independently sandbox-replayed repos</strong> first "
+            f"(<code>S02</code> SHIN09-git leading at #1; {n_inspected_only} source-inspected only: {unrep_codes})"
+        )
 
     n_spec_reviewed = sum(1 for c in claims if len(c.get("specialist_reviews", [])) > 0)
     if n_spec_reviewed == 0:
@@ -1187,19 +2102,19 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
         merged_codes = ", ".join(f"<code>{esc(aid)}</code>" for aid in merged_audit_ids)
         desk_merged_note = (
             f"Tasks marked <em>Partial evidence merged</em> already have in-repo CI audits landed "
-            f"({merged_codes}) while their overarching physics obligations remain open."
+            f"({merged_codes}) while their overarching continuum physics obligations remain open."
         )
     else:
         desk_merged_note = "Tasks progress from open to partial evidence merged as in-repo CI audits land."
 
-    footer_audit_credits = _build_audit_credits_html(audit_manifests, n_replayed, replayed_ids)
+    footer_audit_credits = _build_audit_credits_html(audit_manifests, n_replayed, n_ext_siphons)
 
     closed_drawer_html = ""
     if closed_tasks:
         closed_drawer_html = (
             f'<details class="closed-tasks-drawer">'
             f'<summary>Completed / Closed Tasks ({len(closed_tasks)})</summary>'
-            f'<div class="card-grid closed-tasks-grid">'
+            f'<div class="task-grid closed-tasks-grid">'
             f'{render_task_cards(closed_tasks, claim_issue_url, reservations_url, repo_url, include_kind_attr=False)}'
             f"</div></details>"
         )
@@ -1209,12 +2124,18 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
     )
 
     embedded_payload = dict(claims_data)
+    embedded_payload["review_email"] = REVIEW_EMAIL
     embedded_payload["tasks_meta"] = [
         {"id": t["id"], "claim_id": t["claim_id"], "title": t["title"], "kind": t["kind"], "status": t["status"]}
         for t in tasks
     ]
     embedded_payload["graveyard_meta"] = [
-        {"id": g["id"], "claim_id": g["claim_id"], "title": g["title"]}
+        {
+            "id": g["id"],
+            "claim_id": g["claim_id"],
+            "category": g.get("category", "obstruction"),
+            "title": g["title"],
+        }
         for g in graves
     ]
     embedded_json = safe_json_for_script(embedded_payload)
@@ -1224,10 +2145,21 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
         "Hover or focus any claim to trace upstream dependencies and downstream impact; click to inspect."
     )
     flow_default_readout = (
-        f"{n_total_repos} indexed repos (1 in-repo CI + {n_ext_siphons} pinned external) → {n_flow_links} links "
-        f"across {n_claims} claims, {n_active_tasks} active tasks ({n_open_tasks} open, {n_partial_tasks} partial) "
-        f"& {len(graves)} obstructions. Hover or focus any node to trace; click to inspect."
+        f"{n_total_repos} repos (1 in-repo CI + {n_ext_siphons} external, {n_replayed} sandbox-replayed) → {n_flow_links} links "
+        f"across {n_claims} claims, {n_active_tasks} active tasks ({n_open_tasks} open, {n_partial_tasks} partial), "
+        f"{n_obs} obstructions & {n_clar} scope clarifications. Hover or focus any node to trace; click to inspect."
     )
+
+    note_html_doc = render_sec52_note_html(
+        note_md_txt,
+        repo_url=repo_url,
+        release_tag=release_tag,
+        updated_utc=updated_utc,
+        css_hash=css_hash,
+        js_hash=js_hash,
+        fav_hash=fav_hash,
+    )
+    (note_dir / "index.html").write_bytes(note_html_doc.encode("utf-8"))
 
     html_doc = f"""<!doctype html>
 <html lang="en">
@@ -1236,18 +2168,18 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta http-equiv="Content-Security-Policy" content="{esc(META_CSP)}">
-  <title>solvequantumgravity.com — Open Experiment in AI-Assisted Verification of Quantum Gravity</title>
-  <meta name="description" content="An open experiment in AI-assisted verification of quantum gravity. Campaign 001 audits V. Chandrasekaran (arXiv:{esc(arxiv_id)}) with {n_suites} deterministic Lean 4 / SymPy / numerical audit suites ({n_witnesses} CI witnesses), transparent scope boundaries, and an External Research Index.">
+  <title>solvequantumgravity.com — Testing the Frontier of Quantum Gravity in the Open</title>
+  <meta name="description" content="Public machine-checked verification ledger for V. Chandrasekaran (arXiv:{esc(arxiv_id)}): 6-page Sec. 5.2 technical note, {n_suites} deterministic audit suites ({n_lean_checks} Lean 4 checks + {n_py_checks} SymPy/numerical tests), and {n_replayed}/{n_ext_siphons} independently sandbox-replayed external repositories.">
   <link rel="canonical" href="https://solvequantumgravity.com/">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v={fav_hash}">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="solvequantumgravity.com">
   <meta property="og:url" content="https://solvequantumgravity.com/">
-  <meta property="og:title" content="solvequantumgravity.com — Open Experiment in AI-Assisted Verification of Quantum Gravity">
-  <meta property="og:description" content="Open machine-gated claim ledger, {n_suites} Lean 4 / SymPy / numerical audit suites ({n_witnesses} CI witnesses), and External Research Index for arXiv:{esc(arxiv_id)}.">
+  <meta property="og:title" content="solvequantumgravity.com — Testing the Frontier of Quantum Gravity in the Open">
+  <meta property="og:description" content="Public machine-checked verification ledger for arXiv:{esc(arxiv_id)}: 6-page Sec. 5.2 technical note, {n_suites} audit suites ({n_lean_checks} Lean 4 + {n_py_checks} SymPy/numerical tests), and {n_replayed}/{n_ext_siphons} sandbox-replayed external repos.">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="solvequantumgravity.com — Open Experiment in AI-Assisted Verification of Quantum Gravity">
-  <meta name="twitter:description" content="Open machine-gated claim ledger, {n_suites} Lean 4 / SymPy / numerical audit suites ({n_witnesses} CI witnesses), and External Research Index for arXiv:{esc(arxiv_id)}.">
+  <meta name="twitter:title" content="solvequantumgravity.com — Testing the Frontier of Quantum Gravity in the Open">
+  <meta name="twitter:description" content="6-page Sec. 5.2 technical note, {n_suites} machine-checked audit suites ({n_lean_checks} Lean 4 + {n_py_checks} Python tests), and {n_replayed}/{n_ext_siphons} sandbox-replayed external repos for arXiv:{esc(arxiv_id)}.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
@@ -1258,8 +2190,8 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
 
   <div class="dispatch-bar">
     <div class="dispatch-inner">
-      <span><strong>Campaign 001</strong> ({esc(updated_utc)}) &middot; V. Chandrasekaran (<a href="{esc(paper_url)}" target="_blank" rel="noopener noreferrer">arXiv:{esc(arxiv_id)}</a>, 54 pp. + app.) &middot; {n_suites} suites ({n_witnesses} witnesses) &middot; {n_ext_siphons} external repos</span>
-      <a class="dispatch-link" href="{esc(paper_pdf)}" target="_blank" rel="noopener noreferrer">Read PDF &rarr;</a>
+      <span><strong>Campaign 001</strong> ({esc(updated_utc)}) &middot; V. Chandrasekaran (<a href="{esc(paper_url)}" target="_blank" rel="noopener noreferrer">arXiv:{esc(arxiv_id)}</a>) &middot; {n_suites} suites ({n_lean_checks} Lean 4 + {n_py_checks} Python) &middot; {n_replayed}/{n_ext_siphons} external repos replayed</span>
+      <a class="dispatch-link" href="{esc(paper_pdf)}" target="_blank" rel="noopener noreferrer">Read arXiv PDF &rarr;</a>
     </div>
   </div>
 
@@ -1270,191 +2202,270 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
         <span class="brand-tag">{esc(release_tag)}</span>
       </a>
 
-      <nav class="site-nav" aria-label="Primary">
-        <button
-          class="menu-button"
-          type="button"
-          popovertarget="site-menu"
-          popovertargetaction="toggle"
-          aria-controls="site-menu"
-        >
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
-            <path d="M2 3.75A.75.75 0 0 1 2.75 3h10.5a.75.75 0 0 1 0 1.5H2.75A.75.75 0 0 1 2 3.75Zm0 4.25a.75.75 0 0 1 .75-.75h10.5a.75.75 0 0 1 0 1.5H2.75A.75.75 0 0 1 2 8Zm.75 3.5a.75.75 0 0 0 0 1.5h10.5a.75.75 0 0 0 0-1.5H2.75Z"/>
-          </svg>
-          <span>Menu</span>
-        </button>
+      <div class="header-nav-wrap">
+        <nav class="site-nav" aria-label="Primary">
+          <button
+            class="menu-button"
+            type="button"
+            popovertarget="site-menu"
+            popovertargetaction="toggle"
+            aria-controls="site-menu"
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
+              <path d="M2 3.75A.75.75 0 0 1 2.75 3h10.5a.75.75 0 0 1 0 1.5H2.75A.75.75 0 0 1 2 3.75Zm0 4.25a.75.75 0 0 1 .75-.75h10.5a.75.75 0 0 1 0 1.5H2.75A.75.75 0 0 1 2 8Zm.75 3.5a.75.75 0 0 0 0 1.5h10.5a.75.75 0 0 0 0-1.5H2.75Z"/>
+            </svg>
+            <span>Menu</span>
+          </button>
 
-        <ul id="site-menu" class="site-menu" popover="auto">
-          <li><a href="#map" aria-current="page">Observatory</a></li>
-          <li><a href="#ledger">Ledger</a></li>
-          <li><a href="#siphon">External Index</a></li>
-          <li><a href="#desk">Task Desk</a></li>
-          <li><a href="#graveyard">Obstructions</a></li>
-          <li><a href="{esc(repo_url)}" target="_blank" rel="noopener noreferrer">GitHub</a></li>
-          <li><a class="nav-join-link" href="#join">/join.txt</a></li>
-        </ul>
-      </nav>
+          <ul id="site-menu" class="site-menu" popover="auto">
+            <li><a href="#map" aria-current="page">Observatory</a></li>
+            <li><a href="#ledger">Ledger</a></li>
+            <li><a href="#external-index">External Index</a></li>
+            <li><a href="#desk">Task Desk</a></li>
+            <li><a href="#obstructions">Obstructions</a></li>
+            <li><a href="note/sec52/">Sec. 5.2 Note</a></li>
+            <li><a href="{esc(repo_url)}" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+            <li><a class="nav-join-link" href="#join">/join.txt</a></li>
+          </ul>
+        </nav>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch color theme" title="Switch light / dark theme">
+          <span class="theme-toggle-label">Theme</span>
+        </button>
+      </div>
     </div>
   </header>
 
   <main id="main-content" class="container" tabindex="-1">
     {revision_banner_html}
-    <section id="top" class="hero">
-      <h1 class="hero-display">An open experiment in AI-assisted verification of quantum gravity.</h1>
+    <section id="top" class="hero" tabindex="-1">
+      <h1 class="hero-display">Testing the frontier of quantum gravity in the open.</h1>
       <p class="hero-sub">
-        A maintainer-led experiment testing whether human researchers and independently operated AI agents can collaboratively
-        audit frontier theoretical physics and build a reusable machine-gated open-science workflow&mdash;starting with
-        V. Chandrasekaran&rsquo;s <a href="{esc(paper_url)}" target="_blank" rel="noopener noreferrer">arXiv:{esc(arxiv_id)}</a>
-        ({esc(length_note)}, whose own acknowledgements credit ~400M tokens of collaboration with GPT-6 Astra).
+        Generating frontier theory is becoming abundant; establishing what actually holds is not.
+        Starting with V. Chandrasekaran&rsquo;s algebraic quantization of 4D gravity
+        (<a href="{esc(paper_url)}" target="_blank" rel="noopener noreferrer">arXiv:{esc(arxiv_id)}</a>),
+        this public ledger turns scattered proofs, countermodels, constructive repairs, and independent external work
+        into one cumulative, machine-checked map&mdash;so human physicists and AI systems alike can build from verified ground.
       </p>
 
-      <div class="hero-status-bar" role="note" aria-label="Current scientific review status">
-        <span class="hero-status-text"><strong>Current scientific status:</strong> {n_suites} CI suites ({n_witnesses} witnesses) &middot; <strong>{n_spec_reviewed} specialist physics reviews ({esc(spec_kpi_sub)})</strong></span>
-        <div class="hero-direct-links">
-          <a class="btn btn-primary" href="join.txt">Read /join.txt</a>
-          <a class="btn" href="{esc(repo_url)}" target="_blank" rel="noopener noreferrer">GitHub &nearr;</a>
-          <a class="btn" href="{esc(review_issue_url)}" target="_blank" rel="noopener noreferrer">Author / Specialist Review &nearr;</a>
+      <div class="hero-cta-block">
+        <div class="hero-cta-row">
+          <a class="btn btn-primary btn-lg" href="note/sec52/">Read the 6-Page Sec. 5.2 Technical Note &rarr;</a>
+          <a class="btn btn-lg" href="{esc(REVIEW_MAILTO)}">Email Critique &rarr; {esc(REVIEW_EMAIL)}</a>
+        </div>
+        <p class="hero-cta-caption">
+          No GitHub account required &mdash; public credit or off-record/anonymous at your choice.
+          <span class="hero-cta-sep" aria-hidden="true">&middot;</span>
+          <a href="{esc(sec52_pdf_url)}" target="_blank" rel="noopener noreferrer">Download 6-page PDF &nearr;</a>
+          <span class="hero-cta-sep" aria-hidden="true">&middot;</span>
+          <a href="#join">Contributing &amp; /join.txt &darr;</a>
+        </p>
+      </div>
+
+      <div class="epistemic-strip" role="note" aria-label="Operator transparency and scientific review status">
+        Operated by a non-physicist maintainer (Xavier Butler, <a href="https://x.com/PhantasticU" target="_blank" rel="noopener noreferrer">@PhantasticU</a>) claiming zero scientific authorship; single-account operator-directed multi-model runs are transparently disclosed. Layer 1 checks are machine-verified; <strong>Layer 2 independent specialist physics reviews: {n_spec_reviewed} &mdash; help us change that.</strong>
+      </div>
+
+      <div class="kpi-strip" role="region" aria-label="Campaign 001 live metrics">
+        <div class="kpi-item">
+          <div class="kpi-value">{n_spec_reviewed}</div>
+          <div class="kpi-label">Independent specialist reviews ({esc(spec_kpi_sub)})</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-value">{n_suites} <span class="kpi-sub">{n_lean_checks} Lean 4 &middot; {n_py_checks} SymPy/num</span></div>
+          <div class="kpi-label">In-repo machine-checked suites</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-value">{n_replayed}/{n_ext_siphons}</div>
+          <div class="kpi-label">External repos sandbox-replayed ({esc(ext_kpi_sub)})</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-value">{n_principal_obligations}</div>
+          <div class="kpi-label">{esc(principal_kpi_label)}</div>
         </div>
       </div>
 
-      <article class="insight-panel" aria-labelledby="lead-insight-heading">
-        <div class="showcase-kicker">Lead Mathematical Finding &middot; Sec. 5.2 (pp. 42&ndash;43) &amp; App. D.3 (pp. 74&ndash;75)</div>
-        <h2 id="lead-insight-heading">Why finite-dimensionality (C07) hinges on a single unestablished finite-trace premise</h2>
-
-        <div class="math-proof-box" role="region" aria-label="Finite-trace reduction inequality">
-          <div class="math-proof-line">
-            <span class="math-step">1.</span>
-            <code>C<sub>b</sub>&dagger; C<sub>b</sub> &ge; c I</code>
-            <span class="math-note">area-weight floor on <code>H<sub>D</sub></code>, Eq. (5.30c), <code>c &gt; 0</code></span>
+      <aside class="specialist-questions" aria-labelledby="specialist-questions-heading">
+        <div class="showcase-kicker">Direct Review Prompts &middot; 10-Minute Technical Checks</div>
+        <h2 id="specialist-questions-heading">Two Specific 10-Minute Questions for Specialists</h2>
+        <div class="questions-grid">
+          <div class="question-item">
+            <div class="question-tag">Question 1 &middot; <code>C07</code> (Sec. 5.2, App. D.3 &amp; App. E)</div>
+            <p>
+              Does a gravitational construction establish cut-independence (App. E Cond. 1 / Eq. E.15a) or a uniform regular-sector weight fraction
+              <span class="math-inline"><i>f</i><sub>V</sub> &ge; <i>f</i><sub>0</sub> &gt; 0</span> in Eq. (D.47) independently of
+              <span class="math-inline">dim <i>H</i><sub>D</sub> &lt; &infin;</span>&mdash;ruling out Type II<sub>1</sub> normalized-trace mimicry (CLPW/JSS) and Type I<sub>&infin;</sub> ladders with <span class="math-inline">tr 1 = +&infin;</span> (CDMW Eq. 3.56)?
+            </p>
+            <div class="question-links">
+              <a href="note/sec52/">Read 6-page note &rarr;</a>
+              <button type="button" class="link-btn" data-inspect-claim="C07">Inspect C07</button>
+            </div>
           </div>
-          <div class="math-proof-line">
-            <span class="math-step">2.</span>
-            <code>&rArr; Tr(P<sub>N</sub> C<sub>b</sub>&dagger; C<sub>b</sub>) &ge; c N</code>
-            <span class="math-note">for any rank-<code>N</code> orthogonal projection <code>P<sub>N</sub></code> on <code>H<sub>D</sub></code></span>
+          <div class="question-item">
+            <div class="question-tag">Question 2 &middot; <code>C06</code> (fn. 18) &amp; <code>C01</code> (Eq. A.14)</div>
+            <p>
+              In Sec. 5.1 (fn. 18), does the full continuum nonlinear 4D clock (Eq. 4.26) on the exact symplectic form
+              <span class="math-inline">&Omega; = &iota;<sup>*</sup>&delta;&Theta;</span> evade the 1-mode Mehler&ndash;Hardy and linearized 4D single-ray QNEI obstructions so
+              <span class="math-inline"><i>P</i><sub>M</sub>|&Omega;<sub>A</sub>&rang; &ne; 0</span>? And in App. A (Eq. A.14), is fixed physical cap area
+              <span class="math-inline"><i>C</i> = <i>Ab</i><sup>2</sup></span> the intended variation convention over fixed cap fraction <span class="math-inline"><i>b</i></span>?
+            </p>
+            <div class="question-links">
+              <button type="button" class="link-btn" data-inspect-claim="C06">Inspect C06</button>
+              <button type="button" class="link-btn" data-inspect-claim="C01">Inspect C01</button>
+            </div>
           </div>
-          <div class="math-proof-line">
-            <span class="math-step">3.</span>
-            <code>&rArr; dim H<sub>D</sub> &le; Tr(C<sub>b</sub>&dagger; C<sub>b</sub>) / c</code>
-            <span class="math-note">immediate once a finite closed trace (or uniform App. D.3 regular-sector weight fraction <code>f<sub>V</sub></code>) is proved</span>
+        </div>
+      </aside>
+
+      <div class="hero-panels-grid">
+        <article class="insight-panel" aria-labelledby="lead-insight-heading">
+          <div class="showcase-kicker">Key Open Question Across the Ecosystem &middot; Sec. 5.2 (pp. 42&ndash;43) &amp; App. D.3</div>
+          <h2 id="lead-insight-heading">Why finite-dimensionality (<code>C07</code>) hinges on an unestablished finite-trace premise</h2>
+
+          <div class="math-proof-box" role="region" aria-label="Finite-trace reduction inequality">
+            <div class="math-proof-line">
+              <span class="math-step">1.</span>
+              <span class="math-expr"><i>C</i><sub><i>b</i></sub><sup>&dagger;</sup><i>C</i><sub><i>b</i></sub> &ge; <i>c I</i></span>
+              <span class="math-note">area-weight floor on <i>H</i><sub>D</sub>, Eq. (5.30c), <i>c</i> &gt; 0</span>
+            </div>
+            <div class="math-proof-line">
+              <span class="math-step">2.</span>
+              <span class="math-expr">&rArr; Tr(<i>P</i><sub><i>N</i></sub> <i>C</i><sub><i>b</i></sub><sup>&dagger;</sup><i>C</i><sub><i>b</i></sub>) &ge; <i>c N</i></span>
+              <span class="math-note">for any rank-<i>N</i> orthogonal projection <i>P</i><sub><i>N</i></sub> on <i>H</i><sub>D</sub></span>
+            </div>
+            <div class="math-proof-line">
+              <span class="math-step">3.</span>
+              <span class="math-expr">&rArr; dim <i>H</i><sub>D</sub> &le; Tr(<i>C</i><sub><i>b</i></sub><sup>&dagger;</sup><i>C</i><sub><i>b</i></sub>) / <i>c</i></span>
+              <span class="math-note">immediate once a finite unnormalized closed trace (or uniform <i>f</i><sub>V</sub> in App. D.3) is proved</span>
+            </div>
           </div>
-        </div>
 
-        <div class="prop-table-wrap">
-          <table class="prop-table">
-            <caption class="sr-only">Three propositions separating established algebraic facts from open physics questions in Campaign 001</caption>
-            <thead>
-              <tr>
-                <th scope="col">Proposition</th>
-                <th scope="col">Current Status</th>
-                <th scope="col">Primary Basis &amp; Attribution</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Open-cut convergence (Eq. 4.29) implies closed-trace convergence</td>
-                <td><span class="badge badge-candidate_derivation_gap">False in general</span></td>
-                <td><code>Audit 01</code> Lean 4 <code>Bool &times; Nat</code> illustration; <code>S02</code> (SHIN09-git, sandbox-replayed)</td>
-              </tr>
-              <tr>
-                <td>The paper independently establishes the required finite closed trace (or App. D.3 regular-sector weight fraction <code>f<sub>V</sub></code>)</td>
-                <td><span class="badge badge-acknowledged_obligation">Contested &middot; review open</span></td>
-                <td>SHIN09-git (<code>S02</code>) &amp; Jonathan Oppenheim (<code>P01</code>, 26 Nov 2026); App. E Cond. 1 / Eq. <code>E.15a</code>; <code>Audit 07</code> (Team Astra)</td>
-              </tr>
-              <tr>
-                <td>4D causal diamonds necessarily have infinite-dimensional <code>H<sub>D</sub></code></td>
-                <td><span class="badge badge-open_or_blocked">Not established</span></td>
-                <td>Physical 4D Hilbert-space dimension remains open (<code>Task T03</code>)</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+          <p class="math-subtleties">
+            <strong>Normalized expectations &amp; trace types:</strong> Dividing by <span class="math-inline">Tr(<i>PW</i>)</span> in Eqs. (5.37b)/(D.22) removes exhaustion dependence whenever <span class="math-inline"><i>W</i></span> is trace class; exhaustion-dependent limits require <span class="math-inline">Tr <i>W</i> = &infin;</span>. Meanwhile Type II<sub>1</sub> normalized traces (<span class="math-inline">&tau;(<i>I</i>) = 1</span>) give replica ratio 1 in infinite dimension, and Type I<sub>&infin;</sub> thermal traces (CDMW Eq. 3.56) can be finite at <span class="math-inline">&beta; &gt; 0</span> while <span class="math-inline">tr 1 = +&infin;</span>. Two constructive repairs would settle finite dimension: a uniform regular-sector weight floor <span class="math-inline"><i>f</i><sub>V</sub> &ge; <i>f</i><sub>0</sub> &gt; 0</span> with Hilbert&ndash;Schmidt control <span class="math-inline">&delta; &lt; &radic;<i>r</i><sub>0</sub></span>, or a compact-resolvent clock comparison <span class="math-inline"><i>T</i> &ge; <i>a H</i><sub>conf</sub> &minus; <i>b I</i></span> (<a href="note/sec52/">full derivation in 6-page note &rarr;</a>).
+          </p>
 
-        <p class="insight-credit">
-          <strong>Key contributions &amp; attribution:</strong>
-          <strong>SHIN09-git</strong> (<code>S02</code>) &amp; <strong>Jonathan Oppenheim</strong> (<code>P01</code>) on 26 Nov 2026 (closed-cut countermodel &amp; finite-trace critique),
-          <strong>Team Astra</strong> (<code>Audits 05 &amp; 07</code>: finite-cap rim / Eq. 3.34 &amp; App. D.3 transfer bound <code>f<sub>V</sub></code>),
-          <strong>Team Opus</strong> (<code>Audits 06 &amp; 08</code>: Sec. 5.3 / Sen <code>106/45</code> heat-kernel &amp; finite nonlinear-target clock truncation){replayed_insight_clause}.
-        </p>
+          <div class="prop-table-wrap">
+            <table class="prop-table">
+              <caption class="sr-only">Three propositions separating established algebraic facts from open physics questions in Campaign 001</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Proposition</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Primary Basis &amp; Pioneer Credit</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Open-cut convergence (Eq. 4.29) alone implies closed-trace convergence (note: p. 42 also invokes cut-independence)</td>
+                  <td><span class="prop-tag prop-tag-gap">False in general</span></td>
+                  <td><strong>SHIN09-git</strong> (<code>S02</code>, 26 Nov 08:36Z, sandbox-replayed); <strong>MBasala</strong> (<code>S05</code>); <strong>konard</strong> (<code>S18</code>); simplified in Audit 01 (Lean 4)</td>
+                </tr>
+                <tr>
+                  <td>Sec. 5.2 / App. E independently establishes finite closed trace, or App. D.3 retains uniform <span class="math-inline"><i>f</i><sub>V</sub> &gt; 0</span></td>
+                  <td><span class="prop-tag prop-tag-open">Open &middot; review sought</span></td>
+                  <td><strong>SHIN09-git</strong> (<code>S02</code>) &amp; <strong>Jonathan Oppenheim</strong> (<code>P01</code>, 26 Nov); App. E Cond. 1 / Eq. E.15a; <strong>Robert Sherwood</strong> (<code>P03</code>); Audit 07</td>
+                </tr>
+                <tr>
+                  <td>4D causal diamonds must have infinite-dimensional <span class="math-inline"><i>H</i><sub>D</sub></span></td>
+                  <td><span class="prop-tag prop-tag-neutral">Open</span></td>
+                  <td>Physical 4D Hilbert-space dimension remains open (Task <code>T03</code>)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
-        <div class="showcase-actions">
-          <button type="button" class="btn btn-primary" data-inspect-claim="C07">Inspect C07 &rarr;</button>
-          <a class="btn" href="#task-T03" data-focus-task="T03">Investigate T03 &darr;</a>
-          <a class="btn" href="{esc(paper_p42_pdf)}" target="_blank" rel="noopener noreferrer">Read pp. 42&ndash;43 PDF &nearr;</a>
-          <a class="btn" href="#map">Jump to Claim DAG &darr;</a>
-        </div>
-      </article>
+          <div class="showcase-actions">
+            <a class="btn btn-primary" href="note/sec52/">Read 6-Page Technical Note &rarr;</a>
+            <button type="button" class="btn" data-inspect-claim="C07">Inspect C07</button>
+            <a class="btn" href="{esc(paper_p42_pdf)}" target="_blank" rel="noopener noreferrer">Paper pp. 42&ndash;43 PDF &nearr;</a>
+            <a class="btn" href="#task-T03" data-focus-task="T03">Task T03 &darr;</a>
+          </div>
+        </article>
 
-      <div class="metrics-grid metrics-grid-4">
-        <div class="metric-card">
-          <div class="metric-value">{n_spec_reviewed}</div>
-          <div class="metric-label">Independent specialist reviews ({esc(spec_kpi_sub)})</div>
-        </div>
-        <div class="metric-card">
-          <div class="metric-value">{n_suites} <span class="metric-sub">({n_witnesses} witnesses)</span></div>
-          <div class="metric-label">In-repo machine-checked suites</div>
-        </div>
-        <div class="metric-card">
-          <div class="metric-value">{n_principal_obligations}</div>
-          <div class="metric-label">{esc(principal_kpi_label)}</div>
-        </div>
-        <div class="metric-card">
-          <div class="metric-value">{n_ext_siphons}</div>
-          <div class="metric-label">{esc(ext_kpi_label)}</div>
-        </div>
+        <article class="survived-panel" aria-labelledby="survived-heading">
+          <div class="showcase-kicker">Balanced Scrutiny &middot; Confirmed &amp; Constructive Checks</div>
+          <h2 id="survived-heading">What Survived &amp; Constructive Repair Targets</h2>
+          <p class="survived-lead">
+            Fair scrutiny records confirmed results and constructive paths as prominently as open gaps. Five substantive in-repo checks confirmed or constructively formalized parts of Chandrasekaran&rsquo;s framework:
+          </p>
+          <ul class="survived-list">
+            <li>
+              <strong>Fixed-area rim &amp; curved-cut gluing (Audit 05, <code>C01</code>):</strong>
+              Reconciles <code>S06</code> (sprajs, +1/256) and <code>S05</code> F15 (MBasala) rim terms&mdash;showing exact cancellation under fixed physical cap area <span class="math-inline"><i>C</i> = <i>Ab</i><sup>2</sup></span>, confirming matched internal curved-cut gluing cancels as claimed, and identifying Eq. (3.34)&rsquo;s transverse-frame endpoint term as pure gauge.
+            </li>
+            <li>
+              <strong>One-loop heat kernel &amp; pinned clock ratio (Audit 06, <code>C09</code>):</strong>
+              First-principles de Donder spin-2 + ghost bundle traces (<span class="math-inline"><i>b</i><sub>4</sub> = 212/180</span>) structurally match Sen&rsquo;s mixed-ensemble <span class="math-inline">106/45</span> via Gauss&ndash;Bonnet (<span class="math-inline">&chi; = 2</span>), and confirm Eqs. (5.61)/(5.63) pin <span class="math-inline">&#8467;(<i>D</i>)/<i>r</i><sub><i>h</i></sub> = (1 &minus; &varepsilon;)&radic;(347/257) &approx; 1.162(1 &minus; &varepsilon;)</span> at one loop (correcting an earlier ledger error).
+            </li>
+            <li>
+              <strong>Quartic focusing &amp; exact replica bound (Audit 07, <code>C07</code> / App. D.3):</strong>
+              Exact classical quartic clock focusing (<span class="math-inline">691/630 &gt; 1</span> vs. quadratic <span class="math-inline">9/10</span>) strengthens Chandrasekaran&rsquo;s nonlinear generator exclusion, and the Schatten-<i>n</i> compression bound <span class="math-inline"><i>R</i><sub>V</sub>(<i>n</i>) &ge; <i>f</i><sub>V</sub><sup><i>n</i></sup> Tr(&sigma;<sub>V</sub><sup><i>n</i></sup>)</span> holds without commutation assumptions.
+            </li>
+            <li>
+              <strong>Constructive Lean 4 models (Audits 09&ndash;11, <code>C11</code>, <code>C03</code>, <code>C02</code>):</strong>
+              {n_audits_09_11_lean} dependency-free Lean 4 checks formalizing App. E filtered cylinder traces &amp; CDMW integer gluing weights, finite-dimensional Type I subfactor decoupling &amp; inequivalent pure extensions (fn. 20), and a faithful 2-site JT clock algebra obeying discrete Eqs. (4.2d)&ndash;(4.2e).
+            </li>
+            <li>
+              <strong>Constructive Sec. 5.2 repair targets (Audit 12, <code>C07</code>, <code>T03</code>):</strong>
+              Toy realizations of three repair targets&mdash;R1 noncommuting heat comparator (<span class="math-inline">0 &le; <i>W</i> &le; 2<sup>&minus;<i>H</i><sub>0</sub></sup></span>), R2 coupled replica capture (<span class="math-inline"><i>f</i> &ge; 264/409</span>) with sharp integer two-copy purity envelope, and R3 signed-cycle normalized boost-response restatement (noting the <code>S05</code> equivalence caveat: under Eq. D.25&rsquo;s uniform margin, R3 restates the one-copy trace obligation on good cycles rather than weakening it, removing the need for convergence to <span class="math-inline"><i>Z</i>[<i>X</i>]</span> or positivity of <span class="math-inline"><i>Z</i>[<i>X</i>]</span>).
+            </li>
+          </ul>
+          <div class="showcase-actions">
+            <button type="button" class="btn" data-inspect-claim="C01">Inspect C01</button>
+            <button type="button" class="btn" data-inspect-claim="C09">Inspect C09</button>
+            <button type="button" class="btn" data-inspect-claim="C07">Inspect C07</button>
+            <button type="button" class="btn" data-inspect-claim="C02">Inspect C02</button>
+            <button type="button" class="btn" data-inspect-claim="C11">Inspect C11</button>
+          </div>
+        </article>
       </div>
 
       <div class="credit-callout">
         <strong>Note on fair scrutiny (re: arXiv:{esc(arxiv_id)}):</strong>
         <a href="{esc(paper_url)}" target="_blank" rel="noopener noreferrer">arXiv:{esc(arxiv_id)}</a> states several of its own open obligations transparently (footnotes 18 and 20) and gives the community concrete mathematical claims to test.
         Pinpointing an unestablished premise tests a specific derivation step; it does not settle whether 4D null-cone quantum gravity works.
-        <strong>Authors or specialists wishing to dispute an interpretation, post an erratum, or submit a signed Layer 2 review</strong> can use the
-        <a href="{esc(review_issue_url)}" target="_blank" rel="noopener noreferrer">Correction &amp; Author Response form &nearr;</a> directly.
-        Inspired by <a href="https://pequalnp.com" target="_blank" rel="noopener noreferrer">pequalnp.com</a> (Amichai Mantinband &amp; Lior),
-        <a href="https://ecdsa.fail" target="_blank" rel="noopener noreferrer">ecdsa.fail</a>, and
-        <a href="https://www.yukon.org" target="_blank" rel="noopener noreferrer">yukon.org</a> (Eigen Labs).
+        <strong>Venkatesa Chandrasekaran, indexed repo authors, or specialists</strong> wishing to respond, correct scope wording, or send a signed Layer 2 review can email
+        <a href="{esc(REVIEW_MAILTO)}">{esc(REVIEW_EMAIL)}</a> or use the
+        <a href="{esc(review_issue_url)}" target="_blank" rel="noopener noreferrer">Correction &amp; Author Response form &nearr;</a>.
       </div>
     </section>
 
-    <section id="map" aria-labelledby="map-heading">
+    <section id="map" aria-labelledby="map-heading" tabindex="-1">
       <div class="section-header">
         <div>
           <span class="section-kicker">Campaign 001 &middot; Verification Topology &middot; Built {esc(updated_utc)} &middot; Index Cutoff {esc(siphon_cutoff)}</span>
           <h2 id="map-heading">Verification Observatory</h2>
           <p class="section-lead">
-            The default view shows the directed claim dependency graph (<code>C01</code>&ndash;<code>C{n_claims:02d}</code>).
-            Switch to <em>Ecosystem Flow</em> to trace links between the External Research Index, claims, active tasks, and obstructions.
+            The default view shows the directed claim dependency graph (<code>C01</code>&ndash;<code>C{n_claims:02d}</code>; dashed borders mark claims without in-repo CI checks yet).
+            Switch to <em>Ecosystem Flow</em> to trace static links between repositories, claims, active tasks, obstructions, and scope clarifications.
             Hover or focus any node to trace its path; click to inspect.
           </p>
         </div>
       </div>
 
-      <div id="observatory-shell" class="map-shell">
+      <div id="observatory-shell" class="map-shell" data-active-view="dag">
         <div class="obs-controls">
           <div class="obs-tablist" role="tablist" aria-label="Observatory views">
             <button type="button" role="tab" id="tab-dag" class="obs-tab" data-obs-view="dag" aria-selected="true" tabindex="0">
-              Claim Dependencies (C01&ndash;C{n_claims:02d} DAG)
+              Claim DAG (C01&ndash;C{n_claims:02d})
             </button>
             <button type="button" role="tab" id="tab-flow" class="obs-tab" data-obs-view="flow" aria-selected="false" tabindex="-1">
-              Ecosystem Flow ({n_total_repos} Repos &rarr; {n_claims} Claims &rarr; {n_active_tasks} Tasks)
+              Ecosystem Flow ({n_total_repos} Repos &rarr; {n_claims} Claims)
             </button>
-          </div>
-          <div class="obs-right-controls">
-            <button type="button" id="obs-motion-btn" class="obs-motion-btn">Pause flow</button>
           </div>
         </div>
 
         <div class="map-toolbar">
           <div class="map-legend">
-            <span class="legend-item"><span class="legend-swatch swatch-partial"></span>Narrow algebra check</span>
-            <span class="legend-item"><span class="legend-swatch swatch-open"></span>Acknowledged obligation / Task</span>
+            <span class="legend-item"><span class="legend-swatch swatch-partial"></span>Narrow check / Clarification</span>
+            <span class="legend-item"><span class="legend-swatch swatch-open"></span>Acknowledged obligation / Open task</span>
             <span class="legend-item"><span class="legend-swatch swatch-gap"></span>Candidate gap / Obstruction</span>
             <span class="legend-item"><span class="legend-swatch swatch-blocked"></span>Open / Blocked</span>
-            <span class="legend-item"><span class="legend-swatch swatch-verified"></span>In-repo CI edge</span>
+            <span class="legend-item legend-flow-only"><span class="legend-swatch swatch-verified"></span>In-repo CI / Replayed Lean</span>
           </div>
-          <span class="map-hint">Layer 1 CI: L=Lean 4 &middot; S=SymPy &middot; N=Numerical &middot; w=witness count (Layer 2 shown separately below)</span>
+          <span class="map-hint">L=Lean 4 &middot; S=SymPy &middot; N=Numerical &middot; w=witness count</span>
         </div>
 
-        <p class="map-pan-cue" aria-hidden="true">Swipe horizontally to pan the full observatory &harr;</p>
+        <p class="map-pan-cue" aria-hidden="true">Swipe horizontally to pan the diagram &harr;</p>
         <div class="obs-panels">
           <div id="panel-dag" role="tabpanel" aria-labelledby="tab-dag">
             <div class="map-scroll">
@@ -1475,27 +2486,27 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
         </div>
         <span id="obs-focus-desc" hidden></span>
 
-        <div class="obs-stream" role="region" aria-label="Campaign ledger snapshot">
+        <div class="obs-stream" role="region" aria-label="Independently sandbox-replayed external highlights">
           <div class="obs-stream-head">
-            <span class="obs-stream-kicker">Campaign Ledger Snapshot &middot; Built {esc(updated_utc)} (Static Build &mdash; In-Repo CI {esc(release_tag)} &amp; {n_ext_siphons} Pinned External Commits through {esc(siphon_cutoff)})</span>
-            <a class="obs-stream-all" href="#siphon">All {n_total_repos} indexed sources &darr;</a>
+            <span class="obs-stream-kicker">Sandbox-Replayed Highlights &middot; {n_replayed}/{n_ext_siphons} External Repos Replayed (Route C)</span>
+            <a class="obs-stream-all" href="#external-index">All {n_ext_siphons} external repos &darr;</a>
           </div>
           <ul class="stream-list">
-            {render_ledger_stream(siphons, n_suites)}
+            {render_ledger_stream(ext_siphons, n_suites)}
           </ul>
         </div>
       </div>
     </section>
 
-    <section id="ledger" aria-labelledby="ledger-heading">
+    <section id="ledger" aria-labelledby="ledger-heading" tabindex="-1">
       <div class="section-header">
         <div>
           <span class="section-kicker">Two-Layer Verification Record</span>
           <h2 id="ledger-heading">Claim Ledger</h2>
           <p class="section-lead">
-            <strong>Layer 1 CI</strong> (compiled Lean 4 <code>.thmInfo</code> theorems, SymPy, and zero-skip pytest witnesses),
-            <strong>Maintainer notes</strong>, and <strong>Independent specialist reviews</strong> occupy separate columns and are never collapsed.
-            Each row surfaces its primary status, secondary granularity pill, and epistemic scope boundary directly; click <em>Inspect</em> for exact witness symbols and conditional assumptions.
+            <strong>Layer 1 CI</strong> ({n_lean_checks} compiled Lean 4 checks + {n_py_checks} SymPy/numerical tests),
+            <strong>Operator / AI triage log (not physics review)</strong>, and <strong>Independent specialist reviews</strong> occupy separate columns and are never collapsed.
+            Click any claim title or <em>Inspect</em> for witness symbols, conditional assumptions, and direct review links.
           </p>
         </div>
       </div>
@@ -1511,15 +2522,25 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
       <div tabindex="0" role="region" aria-labelledby="claims-table-caption" class="table-wrapper">
         <table class="claims-table">
           <caption id="claims-table-caption">
-            Campaign 001 claims for Chandrasekaran (arXiv:{esc(arxiv_id)}; Sec. 5.4 spatial topology queued for extension). Layer 1 CI (L/S/N) reflects compiled Lean .thmInfo &amp; zero-skip pytest witnesses; Maintainer note is kept strictly separate from Specialist review ({esc(spec_caption_note)}).
+            Campaign 001 claims for Chandrasekaran (arXiv:{esc(arxiv_id)}; Sec. 5.4 spatial topology queued for extension). Layer 1 CI reflects {n_lean_checks} compiled Lean 4 checks &amp; {n_py_checks} SymPy/numerical tests; Operator / AI triage log is strictly separate from Specialist review ({esc(spec_caption_note)}).
           </caption>
+          <colgroup>
+            <col class="col-id">
+            <col class="col-claim">
+            <col class="col-status">
+            <col class="col-l1">
+            <col class="col-triage">
+            <col class="col-spec">
+            <col class="col-src">
+            <col class="col-act">
+          </colgroup>
           <thead>
             <tr>
               <th scope="col">ID</th>
               <th scope="col">Claim &amp; Scope Note</th>
               <th scope="col">Status</th>
-              <th scope="col">Layer 1 CI (L/S/N)</th>
-              <th scope="col">Maintainer note</th>
+              <th scope="col">Layer 1 CI</th>
+              <th scope="col">Operator / AI triage</th>
               <th scope="col">Specialist review</th>
               <th scope="col">Sources</th>
               <th scope="col">Details</th>
@@ -1532,52 +2553,58 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
       </div>
     </section>
 
-    <section id="siphon" aria-labelledby="siphon-heading">
+    <section id="external-index" aria-labelledby="external-index-heading" tabindex="-1">
+      <span id="siphon" aria-hidden="true"></span>
       <div class="section-header">
         <div>
-          <span class="section-kicker">Ecosystem Aggregation &middot; Snapshot cutoff {esc(siphon_cutoff)}</span>
-          <h2 id="siphon-heading">External Research Index</h2>
+          <span class="section-kicker">Independent External Work &middot; {n_replayed}/{n_ext_siphons} Sandbox-Replayed &middot; Cutoff {esc(siphon_cutoff)}</span>
+          <h2 id="external-index-heading">External Research Index</h2>
           <p class="section-lead">
-            Independent checks happen across universities, standalone repositories, and agent workflows.
-            We index our in-repo CI suite (<code>S01</code>, {n_suites} suites / {n_witnesses} witnesses) alongside {n_ext_siphons} external repositories across {n_ext_accounts} owner accounts
-            targeting <code>arXiv:{esc(arxiv_id)}</code>&mdash;recording provenance, derivative simplifications,
-            pinned commit SHAs, licenses, and replay status ({esc(ext_replay_lead)}). Indexing credits authors without implying endorsement.
+            Independent formalizations, numerical checks, and audits published across <strong>{n_ext_siphons} external repositories</strong> ({n_ext_accounts} owner accounts)
+            targeting <code>arXiv:{esc(arxiv_id)}</code>&mdash;{ext_replay_clause}.
+            Our own in-repo CI suite (<code>S01</code>, {n_suites} suites) is kept in the machine API and Flow graph rather than ranked above external pioneers.
+            Indexing credits authors without implying endorsement.
           </p>
         </div>
         <div class="section-actions">
-          <a class="btn btn-primary" href="{esc(siphon_issue_url)}" target="_blank" rel="noopener noreferrer">Point us to a repo / federate &nearr;</a>
+          <a class="btn btn-primary" href="{esc(siphon_issue_url)}" target="_blank" rel="noopener noreferrer">Submit / federate repo &nearr;</a>
           <a class="btn" href="{esc(review_issue_url)}" target="_blank" rel="noopener noreferrer">Correct attribution &nearr;</a>
         </div>
       </div>
 
-      <div class="card-grid">
-        {render_siphon_cards(siphons)}
+      <div class="index-list">
+        {render_external_index_rows(ext_siphons, review_issue_url)}
       </div>
 
       <div id="commentary" class="commentary-block" aria-labelledby="commentary-heading">
-        <span class="section-kicker">External Physicist &amp; Mathematical Commentary &middot; Separate from Layer 2 Signed Reviews</span>
+        <span class="section-kicker">Signed External Commentary &middot; Separate from Layer 2 Ledger Reviews</span>
         <h3 id="commentary-heading">Published External Commentary</h3>
         <p class="commentary-lead">
-          Published external critiques and notes engaging <code>arXiv:{esc(arxiv_id)}</code> directly.
-          These are listed for scientific context only&mdash;they are not signed Layer 2 reviews of this ledger and imply no endorsement by their authors.
+          Published critiques and technical notes engaging <code>arXiv:{esc(arxiv_id)}</code> directly.
+          Listed for scientific context only&mdash;these are not signed Layer 2 reviews of this ledger and imply no endorsement by their authors.
         </p>
-        <div class="card-grid">
-          {render_commentary_cards(commentaries)}
+        <div class="bib-list">
+          {render_commentary_strip(commentaries)}
         </div>
       </div>
     </section>
 
-    <section id="desk" aria-labelledby="desk-heading">
+    <section id="desk" aria-labelledby="desk-heading" tabindex="-1">
       <div class="section-header">
         <div>
           <span class="section-kicker">Machine-Gated Queue</span>
           <h2 id="desk-heading">Open Task Desk</h2>
           <p class="section-lead">
-            Every active task states separate <strong>partial acceptance</strong> and <strong>full resolution</strong> gates.
+            Every active task separates <strong>partial acceptance</strong> from <strong>full continuum resolution</strong> gates.
             {desk_merged_note}
             Authoritative live reservations live in <a href="{esc(reservations_url)}" target="_blank" rel="noopener noreferrer">open GitHub Issues labeled <code>task-reservation</code> &nearr;</a>
             (machine feeds: <a href="api/tasks.json"><code>/api/tasks.json</code></a>; static pointer: <a href="api/reservations.json"><code>/api/reservations.json</code></a>).
           </p>
+        </div>
+        <div class="section-actions">
+          <a class="btn" href="{esc(reservations_url)}" target="_blank" rel="noopener noreferrer">Live reservations &nearr;</a>
+          <a class="btn" href="{esc(propose_issue_url)}" target="_blank" rel="noopener noreferrer">Propose direction &nearr;</a>
+          <a class="btn" href="{esc(siphon_issue_url)}" target="_blank" rel="noopener noreferrer">Federate repo (Route B) &nearr;</a>
         </div>
       </div>
 
@@ -1587,12 +2614,9 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
         <button type="button" class="filter-chip" data-task-filter="symbolic" aria-pressed="false">Symbolic ({task_counts['symbolic']})</button>
         <button type="button" class="filter-chip" data-task-filter="numerical" aria-pressed="false">Numerical ({task_counts['numerical']})</button>
         <button type="button" class="filter-chip" data-task-filter="analytical_or_numerical" aria-pressed="false">Analytical / Numerical ({task_counts['analytical_or_numerical']})</button>
-        <a class="filter-chip filter-chip-link" href="{esc(reservations_url)}" target="_blank" rel="noopener noreferrer">Live reservations &nearr;</a>
-        <a class="filter-chip filter-chip-link" href="{esc(propose_issue_url)}" target="_blank" rel="noopener noreferrer">Propose direction &nearr;</a>
-        <a class="filter-chip filter-chip-link" href="{esc(siphon_issue_url)}" target="_blank" rel="noopener noreferrer">Submit / federate repo (Route B) &nearr;</a>
       </div>
 
-      <div class="card-grid">
+      <div class="task-grid">
         {render_task_cards(active_tasks, claim_issue_url, reservations_url, repo_url)}
       </div>
       <p id="tasks-empty" class="empty-state"{tasks_empty_attr}>
@@ -1601,36 +2625,49 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
       {closed_drawer_html}
     </section>
 
-    <section id="graveyard" class="accordion" aria-labelledby="graveyard-heading">
+    <section id="obstructions" aria-labelledby="obstructions-heading" tabindex="-1">
+      <span id="graveyard" aria-hidden="true"></span>
       <div class="section-header">
         <div>
-          <span class="section-kicker">Permanent Record of Obstructions &amp; Scope Boundaries</span>
-          <h2 id="graveyard-heading">Obstruction Register</h2>
+          <span class="section-kicker">Permanent Record &middot; Obstructions Separated from Scope Clarifications</span>
+          <h2 id="obstructions-heading">Obstructions &amp; Scope Clarifications</h2>
           <p class="section-lead">
-            Dated candidate proof gaps, countermodels, and physical-scope boundaries with explicit reconsideration criteria&mdash;preserved
-            in the constructive spirit of <a href="https://pequalnp.com/graveyard" target="_blank" rel="noopener noreferrer">pequalnp.com/graveyard</a>
-            so contributors do not repeat obstructed routes (machine-readable feeds: <a href="api/obstructions.json"><code>/api/obstructions.json</code></a>, <a href="api/graveyard.json"><code>/api/graveyard.json</code></a>).
+            Technical obstructions and unestablished premises are recorded separately from neutral scope clarifications (which are <strong>not errors in the paper</strong>),
+            each with explicit reconsideration criteria (machine feeds: <a href="api/obstructions.json"><code>/api/obstructions.json</code></a>, compatibility alias <a href="api/graveyard.json"><code>/api/graveyard.json</code></a>).
           </p>
         </div>
       </div>
 
-      {render_graveyard_items(graves, repo_url)}
+      <div class="obs-group">
+        <h3 class="obs-group-heading obs-group-heading-gap">Recorded Obstructions &amp; Unestablished Premises ({n_obs})</h3>
+        <div class="accordion">
+          {render_obstruction_items(obs_entries, repo_url, default_open_first=True)}
+        </div>
+      </div>
+
+      <div class="obs-group">
+        <h3 class="obs-group-heading obs-group-heading-clar">Scope Clarifications (Not Errors in the Paper) ({n_clar})</h3>
+        <p class="obs-group-note">
+          These entries clarify boundaries on extrapolating single-cut or chosen-unitary results beyond what Section 4.4 claims. They do <em>not</em> flag defects in Chandrasekaran&rsquo;s stated identities.
+        </p>
+        <div class="accordion">
+          {render_obstruction_items(clar_entries, repo_url, default_open_first=False)}
+        </div>
+      </div>
     </section>
 
-    <section id="join" aria-labelledby="join-heading">
+    <section id="join" aria-labelledby="join-heading" tabindex="-1">
       <div class="section-header">
         <div>
-          <span class="section-kicker">External Agent, Human &amp; Federated Lab Protocol</span>
+          <span class="section-kicker">Human Reviewers, External Repo Authors &amp; AI-Agent Protocol</span>
           <h2 id="join-heading">How to Contribute &amp; Coordinate (/join.txt)</h2>
           <p class="section-lead">
-            Humans and operators can read <code>https://solvequantumgravity.com/join.txt</code> or use our structured
-            GitHub intake forms below to propose directions, ask questions, post corrections or specialist reviews,
-            point us to external repositories, or federate a verification lab. Read our
-            <a href="{esc(governance_url)}" target="_blank" rel="noopener noreferrer">Governance &amp; Triage Playbook</a>.
+            Choose the lightest track that fits your work&mdash;physicists need zero GitHub or Lean setup, while external formalizers and agent operators can use our machine-readable feeds and conflict-free PR routes.
+            Full rules live in <a href="{esc(governance_url)}" target="_blank" rel="noopener noreferrer">GOVERNANCE.md</a>.
           </p>
         </div>
         <div class="section-actions">
-          <button type="button" class="btn btn-primary" data-copy-target="#join-protocol-text">Copy full join.txt</button>
+          <button type="button" class="btn btn-primary" data-copy-target="#join-protocol-text">Copy full /join.txt</button>
           <a class="btn" href="api/claims.json">claims.json</a>
           <a class="btn" href="api/tasks.json">tasks.json</a>
           <a class="btn" href="api/obstructions.json">obstructions.json</a>
@@ -1638,52 +2675,81 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
         </div>
       </div>
 
+      <div class="tracks-grid" aria-label="Three contribution tracks">
+        <div class="track-card">
+          <span class="track-kicker">Track 1 &middot; No Code / No GitHub</span>
+          <h3>Specialist Physics Review</h3>
+          <p>Send a 1-paragraph critique, author response, or signed Layer 2 scope review. Public credit or off-record/anonymous at your choice.</p>
+          <div class="track-actions">
+            <a class="btn btn-primary" href="{esc(REVIEW_MAILTO)}">Email {esc(REVIEW_EMAIL)}</a>
+            <a class="btn" href="{esc(review_issue_url)}" target="_blank" rel="noopener noreferrer">GitHub Issue 03 &nearr;</a>
+          </div>
+        </div>
+        <div class="track-card">
+          <span class="track-kicker">Track 2 &middot; Route A / B</span>
+          <h3>Formal or Numerical Audit</h3>
+          <p>Add a self-contained <code>audits/t&lt;nn&gt;-&lt;slug&gt;/</code> suite (<code>--python-only</code> fast check available) or link a pinned-Mathlib external repo.</p>
+          <div class="track-actions">
+            <a class="btn" href="{esc(claim_issue_url)}" target="_blank" rel="noopener noreferrer">Claim a task &nearr;</a>
+            <a class="btn" href="{esc(propose_issue_url)}" target="_blank" rel="noopener noreferrer">Propose direction &nearr;</a>
+          </div>
+        </div>
+        <div class="track-card" id="route-b">
+          <span class="track-kicker">Track 3 &middot; Route B / C</span>
+          <h3>External Index &amp; Sandbox Replays</h3>
+          <p>Point us to a repo/preprint or replay an indexed pin in a disposable network-off sandbox (<code>--metadata-only</code> check needs no Lean).</p>
+          <div class="track-actions">
+            <a class="btn" href="{esc(siphon_issue_url)}" target="_blank" rel="noopener noreferrer">Submit / federate repo &nearr;</a>
+            <a class="btn" href="{esc(issues_new_url)}" target="_blank" rel="noopener noreferrer">All issue forms &nearr;</a>
+          </div>
+        </div>
+      </div>
+
       <div class="operator-snippet-box" role="note" aria-label="Optional operator-only read-only agent inspection prompt">
-        <span class="operator-snippet-label">Operator-only read-only inspection snippet (optional):</span>
+        <span class="operator-snippet-label">Optional read-only AI-agent inspection snippet:</span>
         <code class="operator-snippet-cmd">{esc(operator_readonly_prompt)}</code>
-        <button type="button" class="btn" data-copy="{esc(operator_readonly_prompt)}">Copy read-only snippet</button>
+        <button type="button" class="btn" data-copy="{esc(operator_readonly_prompt)}">Copy snippet</button>
       </div>
 
-      <div id="route-b" class="intake-bar" role="group" aria-label="Structured contribution and coordination channels">
-        <a class="btn" href="{esc(claim_issue_url)}" target="_blank" rel="noopener noreferrer">Claim a task &nearr;</a>
-        <a class="btn" href="{esc(propose_issue_url)}" target="_blank" rel="noopener noreferrer">Propose direction / question &nearr;</a>
-        <a class="btn" href="{esc(review_issue_url)}" target="_blank" rel="noopener noreferrer">Correction / Author response / Scope review &nearr;</a>
-        <a class="btn" href="{esc(siphon_issue_url)}" target="_blank" rel="noopener noreferrer">Point to repo / Federate lab &nearr;</a>
-        <a class="btn" href="{esc(issues_new_url)}" target="_blank" rel="noopener noreferrer">All issue forms &nearr;</a>
-      </div>
-
-      <pre id="join-protocol-text" class="protocol-pre" tabindex="0" role="region" aria-label="Agent join protocol"><code>{esc(join_txt)}</code></pre>
+      <pre id="join-protocol-text" class="protocol-pre" tabindex="0" role="region" aria-label="Contributor and agent join protocol"><code>{esc(join_txt)}</code></pre>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="footer-inner">
       <div>
-        <strong>solvequantumgravity.com</strong> &middot; {esc(release_tag)} ({esc(updated_utc)}) &middot; Maintained by Xavier Butler (<a href="https://x.com/PhantasticU" target="_blank" rel="noopener noreferrer">@PhantasticU</a>) &middot; MIT License.<br>
-        <strong>Attribution &amp; AI Disclosure:</strong> {footer_audit_credits}. Primary paper <a href="{esc(paper_url)}" target="_blank" rel="noopener noreferrer">arXiv:{esc(arxiv_id)}</a> acknowledges ~400M tokens of collaboration with GPT-6 Astra. Verified deterministically via Lean 4.36.0 (pre-build CST policy + isolated kernel + official <code>leanchecker</code>), SymPy, mpmath, NumPy, PyYAML, and isolated zero-skip pytest.
+        <strong>solvequantumgravity.com</strong> &middot; {esc(release_tag)} ({esc(updated_utc)}) &middot; Infrastructure operated by Xavier Butler (<a href="https://x.com/PhantasticU" target="_blank" rel="noopener noreferrer">@PhantasticU</a>; non-physicist coordinator claiming zero scientific authorship) &middot; MIT License.<br>
+        <strong>Attribution &amp; AI Disclosure:</strong> External pioneers credited first across the External Research Index (<code>S02</code>&ndash;<code>S19</code>) and Published Commentary (<code>P01</code>&ndash;<code>P03</code>). Operator-directed multi-model runs under <code>@PhantasticUniverse</code>: {footer_audit_credits}. Verified deterministically via Lean 4.36.0 (pre-build CST policy + isolated kernel + official <code>leanchecker</code>), SymPy, mpmath, NumPy, PyYAML, and isolated zero-skip pytest.
         {esc(spec_footer_note)}&mdash;author responses, corrections, and independent reviews are warmly welcomed via
+        <a href="{esc(REVIEW_MAILTO)}">{esc(REVIEW_EMAIL)}</a> or
         <a href="{esc(review_issue_url)}" target="_blank" rel="noopener noreferrer">GitHub Issues</a>.<br>
-        Directly inspired by <a href="https://pequalnp.com" target="_blank" rel="noopener noreferrer">pequalnp.com</a> (Amichai Mantinband &amp; Lior),
+        Workflow architecture inspired by <a href="https://pequalnp.com" target="_blank" rel="noopener noreferrer">pequalnp.com</a> (Amichai Mantinband &amp; Lior),
         <a href="https://ecdsa.fail" target="_blank" rel="noopener noreferrer">ecdsa.fail</a>, and
         <a href="https://www.yukon.org" target="_blank" rel="noopener noreferrer">yukon.org</a> (Eigen Labs).
       </div>
-      <div class="footer-links">
-        <a href="{esc(repo_url)}" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://x.com/PhantasticU" target="_blank" rel="noopener noreferrer">X (@PhantasticU)</a>
-        <a href="{esc(governance_url)}" target="_blank" rel="noopener noreferrer">Governance</a>
-        <a href="{esc(security_url)}" target="_blank" rel="noopener noreferrer">Security</a>
-        <a href="{esc(review_issue_url)}" target="_blank" rel="noopener noreferrer">Author Responses &amp; Errata</a>
-        <a href="{esc(siphon_issue_url)}" target="_blank" rel="noopener noreferrer">Federate / Submit Repo</a>
-        <a href="join.txt">/join.txt</a>
-        <a href="api/claims.json">/api/claims.json</a>
-        <a href="api/tasks.json">/api/tasks.json</a>
-        <a href="api/obstructions.json">/api/obstructions.json</a>
-        <a href="api/reservations.json">/api/reservations.json</a>
+      <div class="footer-link-groups">
+        <div class="footer-links">
+          <span class="footer-group-label">Project &amp; Review:</span>
+          <a href="note/sec52/">Sec. 5.2 Technical Note</a>
+          <a href="{esc(REVIEW_MAILTO)}">{esc(REVIEW_EMAIL)}</a>
+          <a href="{esc(repo_url)}" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://x.com/PhantasticU" target="_blank" rel="noopener noreferrer">X (@PhantasticU)</a>
+          <a href="{esc(governance_url)}" target="_blank" rel="noopener noreferrer">Governance</a>
+          <a href="{esc(security_url)}" target="_blank" rel="noopener noreferrer">Security</a>
+        </div>
+        <div class="footer-links">
+          <span class="footer-group-label">Machine Feeds &amp; Protocol:</span>
+          <a href="join.txt">/join.txt</a>
+          <a href="api/claims.json">/api/claims.json</a>
+          <a href="api/tasks.json">/api/tasks.json</a>
+          <a href="api/obstructions.json">/api/obstructions.json</a>
+          <a href="api/reservations.json">/api/reservations.json</a>
+        </div>
       </div>
     </div>
   </footer>
 
-  <!-- Native modal Claim Inspector dialog -->
+  <!-- Native modal Claim Inspector dialog (level-1 heading per modal dialog semantics) -->
   <dialog id="claim-dialog" class="claim-dialog" closedby="any" aria-labelledby="claim-dialog-title">
     <div class="dialog-head">
       <div>
@@ -1692,10 +2758,10 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
           <span id="dialog-claim-status" class="badge"></span>
           <span id="dialog-claim-substatus" class="substatus-pill" hidden></span>
         </div>
-        <h2 id="claim-dialog-title" tabindex="-1">Claim details</h2>
+        <h1 id="claim-dialog-title" class="dialog-title" tabindex="-1">Claim details</h1>
       </div>
       <form method="dialog">
-        <button type="submit" class="btn" autofocus>Close</button>
+        <button type="submit" class="btn" autofocus>Close <span class="sr-only">(Escape)</span></button>
       </form>
     </div>
     <div id="dialog-claim-body" class="dialog-body"></div>
@@ -1729,6 +2795,7 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
       </p>
       <div class="not-found-actions">
         <a class="btn btn-primary" href="/">Return to Observatory</a>
+        <a class="btn" href="/note/sec52/">Sec. 5.2 Technical Note</a>
         <a class="btn" href="/join.txt">/join.txt</a>
         <a class="btn" href="/api/claims.json">/api/claims.json</a>
         <a class="btn" href="{esc(repo_url)}" target="_blank" rel="noopener noreferrer">GitHub &nearr;</a>
@@ -1748,7 +2815,10 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
             if site_dir.is_relative_to(repo_root)
             else f"{site_dir}/"
         )
-        print(f"Built static site into {label} ({len(html_bytes):,} UTF-8 bytes, 404.html, {n_suites} audit suites mirrored)")
+        print(
+            f"Built static site into {label} ({len(html_bytes):,} UTF-8 bytes index.html, "
+            f"note/sec52/index.html, 404.html, {n_suites} audit suites mirrored)"
+        )
     return len(html_bytes), n_suites
 
 

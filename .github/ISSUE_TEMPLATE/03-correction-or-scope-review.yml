@@ -1,5 +1,5 @@
 name: "Correction, Author Response, Attribution Fix, or Specialist Scope Review"
-description: "Report a math/code/citation error, submit an author response/erratum, fix External Research Index credit, or provide a specialist Layer 2 review."
+description: "Report a math/code/citation error, submit an author response/erratum, update a pinned commit SHA, or provide a specialist Layer 2 review."
 title: "[Review / Correction] "
 labels: ["review-or-correction"]
 body:
@@ -7,18 +7,21 @@ body:
     attributes:
       value: |
         We warmly welcome responses from the primary paper's author, External Research Index repository authors, and independent theoretical or mathematical physicists.
-        Every reported discrepancy is checked directly against primary sources.
+        Every reported discrepancy is checked directly against primary sources. The site is coordinated by a non-physicist operator who claims zero scientific authorship.
 
+        > **Prefer email / no GitHub account?** Send technical critiques or reviews directly to [`review@solvequantumgravity.com`](mailto:review@solvequantumgravity.com?subject=Campaign%20001%20Technical%20Review%20%28arXiv%3A2611.34924v1%29) — public credit or off-record/anonymous at your choice.
+        >
         > **Security vulnerabilities:** Do **not** submit security or CI-gate vulnerabilities in public Issues. Report them privately via [GitHub Private Vulnerability Reporting](https://github.com/PhantasticUniverse/solve-quantum-gravity/security/advisories/new) (see `SECURITY.md`).
   - type: dropdown
     id: kind
     attributes:
       label: Submission Type
       options:
-        - "Mathematical / technical error in an in-repo audit"
-        - "Primary paper author response / erratum / v2 notice"
         - "Specialist physicist Layer 2 physical-scope review"
+        - "Primary paper author response / erratum / v2 notice"
+        - "Mathematical / technical error in an in-repo audit or technical note"
         - "External Research Index attribution, license, provenance, or scope correction"
+        - "Update pinned commit SHA / release tag for an indexed repo"
         - "Website / accessibility / broken-link bug report (non-security)"
     validations:
       required: true
@@ -26,7 +29,7 @@ body:
     id: target
     attributes:
       label: Affected Claim, Audit, Task, External Index ID, or Website Section
-      placeholder: "e.g., C07, Audit 02 (PROOF.md:51), S05, or homepage #panel-flow"
+      placeholder: "e.g., C07, Audit 12 (PROOF.md), S14, Sec. 5.2 Note, or homepage"
     validations:
       required: true
   - type: dropdown
@@ -35,7 +38,7 @@ body:
       label: Specialist Layer 2 Verdict (optional — for signed specialist reviews)
       description: Select a ledger verdict if submitting a signed Layer 2 specialist physical-scope review (published under `reviews/R<nnn>.json`).
       options:
-        - "Not applicable (correction / erratum / attribution / bug)"
+        - "Not applicable (correction / erratum / pin update / attribution / bug)"
         - "confirmed_faithful"
         - "scope_narrowed"
         - "flagged_mismatched"
