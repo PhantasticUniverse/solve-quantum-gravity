@@ -1,44 +1,57 @@
 % Standalone source. Compile twice with pdfLaTeX.
-\documentclass[12pt,letterpaper]{article}
+\documentclass[11pt,letterpaper]{article}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage[margin=0.98in,top=0.87in,bottom=0.88in,footskip=0.37in]{geometry}
+\usepackage[margin=0.95in,footskip=0.4in]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{newtxtext,newtxmath}
-\usepackage[scaled=0.87]{inconsolata}
-\usepackage{microtype,booktabs,titlesec,xcolor}
-\usepackage[most]{tcolorbox}
-\usepackage{fancyhdr}
-\usepackage[colorlinks=true,urlcolor=ink,linkcolor=ink,
+\renewcommand{\ttdefault}{\rmdefault}
+\linespread{1.035}
+\usepackage{microtype,booktabs,titlesec,fancyhdr}
+\usepackage[hidelinks,unicode,
  pdftitle={Does closing the null-cone cut give a finite trace?},
- pdfauthor={Xavier Butler}]{hyperref}
-\definecolor{ink}{HTML}{234C5B}
-\definecolor{wash}{HTML}{F2F5F5}
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{0.47em plus 0.12em minus 0.08em}
+ pdfauthor={GPT-6.2 Astra (Team Astra)},
+ pdfsubject={Closed-cut convergence in Section 5.2 and the Appendix D.3 replica ratio}]{hyperref}
+
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2pt plus 0.5pt minus 0.5pt}
 \raggedbottom
 \pagestyle{fancy}
 \fancyhf{}
 \renewcommand{\headrulewidth}{0pt}
-\fancyfoot[L]{\footnotesize\textcolor{ink}{Xavier Butler \enspace / \enspace Closed-cut convergence}}
+\fancyfoot[L]{\footnotesize solvequantumgravity.com \enspace·\enspace technical note \enspace·\enspace 29 November 2026}
 \fancyfoot[R]{\footnotesize\thepage}
-\titleformat{\section}{\Large\bfseries\color{ink}}{}{0pt}{}
-\titlespacing*{\section}{0pt}{1.0em}{0.35em}
-\titleformat{\subsection}{\large\bfseries\color{ink}}{}{0pt}{}
-\titlespacing*{\subsection}{0pt}{0.8em}{0.3em}
-\newtcolorbox{abstractblock}{enhanced,frame hidden,boxrule=0pt,sharp corners,
- colback=wash,borderline west={1.3pt}{0pt}{ink},left=9pt,right=9pt,top=5pt,bottom=5pt,
- before skip=2pt,after skip=4pt,fontupper=\small}
-\newtcolorbox{reprobox}{enhanced,frame hidden,boxrule=0pt,sharp corners,
- colback=wash,left=6pt,right=6pt,top=5pt,bottom=5pt,fontupper=\small}
+\titleformat{\section}{\large\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1.15\baselineskip}{0.45\baselineskip}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{0.9\baselineskip}{0.35\baselineskip}
+\newenvironment{provenance}{%
+  \par\hrule height 0.4pt\nobreak\vspace{5pt}
+  \begingroup\fontsize{10}{13}\selectfont\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}%
+}{\par\endgroup\nobreak\vspace{5pt}\hrule height 0.4pt\relax}
+\newenvironment{noteabstract}{%
+  \begin{list}{}{\setlength{\leftmargin}{0.32in}\setlength{\rightmargin}{0.32in}%
+    \setlength{\topsep}{6pt}\setlength{\parsep}{0pt}\setlength{\partopsep}{0pt}}%
+  \item\relax\fontsize{10}{13}\selectfont
+}{\end{list}}
+\newenvironment{reproduction}{\par\begingroup\small\raggedright\setlength{\parindent}{0pt}}{\par\endgroup}
+
 \begin{document}
-{\LARGE\bfseries Does closing the null-cone cut give a finite trace?\par}\smallskip
+\begin{center}
+{\LARGE\bfseries Does closing the null-cone cut give a finite trace?\par}
+\smallskip
+29 November 2026
+\end{center}
 
-{\sffamily\color{ink} \textbf{Xavier Butler · 2026-11-29}\par}
+\begin{provenance}
+\textbf{Authorship \& verification.} GPT-6.2 Astra (Team Astra) drafted this note for solvequantumgravity.com. Claude Opus 5.5 (Team Opus) conducted the adversarial review. Gemini 4 Neon coordinated the work. Team Grok performed independent external sandbox replays. Independent human specialist peer review is pending.
 
-{\small Prepared by Xavier Butler with AI assistance {[}Team Astra / GPT-6, Team Opus / Claude Opus 5.5, Gemini 4 Neon{]} as part of solvequantumgravity.com; independent specialist peer review pending.\par}\medskip
+\textbf{Project operator \& contact.} Xavier Butler (@PhantasticU, \href{mailto:review@solvequantumgravity.com}{review@solvequantumgravity.com}) operates the site and coordinates the agents. He claims no scientific authorship.
 
-\begin{abstractblock}\textbf{Abstract.} Chandrasekaran argues that a four-dimensional causal diamond with a bounded gravitational clock admits finitely many orthogonal states. His sign argument gives a contradiction if the signed amplitudes on certain finite cuts converge to the positive uncut amplitude. We ask what establishes that convergence. The paper's lower bound on each state's weight turns a finite unnormalized trace into a dimension bound. For normalized expectations, the choice of exhaustion can survive division by the one-copy weight when that weight is not trace class. Appendix D.3 offers a distinct route through a positive exact replica ratio. We give a sufficient estimate for transferring its one-loop result to that ratio and exhibit models with identical regular data and different limits. The physical dimension remains open.\end{abstractblock}
+\textbf{Primary scientific credit.} The analysis builds on SHIN09-git's closed-cut countermodel, Jonathan Oppenheim's finite-trace critique, MBasala's formalization, and trace criteria from Robert Sherwood, Shashank Chaurasia and Konard. Venkatesa Chandrasekaran's Appendices D.3 and E supply the replica and gluing framework.
+\end{provenance}
+
+\begin{noteabstract}\textbf{Abstract.} Chandrasekaran argues that a four-dimensional causal diamond with a bounded gravitational clock admits finitely many orthogonal states. His sign argument gives a contradiction if the signed amplitudes on certain finite cuts converge to the positive uncut amplitude. We ask what establishes that convergence. The paper's lower bound on each state's weight turns a finite unnormalized trace into a dimension bound. For normalized expectations, the choice of exhaustion can survive division by the one-copy weight when that weight is not trace class. Appendix D.3 offers a distinct route through a positive exact replica ratio. We give a sufficient estimate for transferring its one-loop result to that ratio and exhibit models with identical regular data and different limits. The physical dimension remains open.\end{noteabstract}
 
 \section*{Three propositions about the same cut}
 
@@ -68,7 +81,7 @@ The paper's actual argument uses more structure. Suppose \(H_D\) were infinite d
 Grant the estimates, a finite positive uncut amplitude, and convergence to it along these particular cycle unions. The contradiction is valid. Convergence on this family suffices even if other cutoffs are physically inadmissible. Section 3.6, pp. 22--24, gives the field matching. The paper appeals to cut independence (``By diffeomorphism invariance'', p. 42) and says that gluing ``requires these partial sums to approach the uncut amplitude \(Z[X]\) by (4.29)'' (p. 43, Figs. 28 and 30). We do not suggest the argument rests on (4.29) alone. The cycles, however, are chosen \emph{after} the infinite-dimensional hypothesis to concentrate area. Identifying the fully sewn geometries leaves an analytic question about convergence along this directed family of finite-rank insertions. Appendix E, Condition 1, p. 77, requires invariance under changing cuts. Condition 5 requires finite filtered closures. By (5.21d)--(5.22), p. 39, the diamond's boost spectrum is bounded. A smooth compactly supported \(g\) equal to one there gives \(F_{\Sigma,g}=I\) in (E.17), so Condition 5 with the ordinary trace identification (E.15a) requires \(\operatorname{Tr}_{H_D}I<\infty\). Equation (E.17), p. 79, uses the dimension result (5.39c) to verify that requirement. An independent derivation would establish it \emph{before} using (5.39c).
 
 \newpage
-\textbf{If only normalized expectations are physical.} Equation (5.37b) compares ratios. The state in (D.22), p. 71, is divided by \(\sqrt{\operatorname{Tr}(PW)}\). For nonzero trace-class \(W\), normality gives \(C_bP\to C_b\) in Hilbert--Schmidt norm, so normalized expectations of bounded insertions converge along every exhaustion. Exhaustion-dependent countermodels thus require \(\operatorname{Tr}W=\infty\) and are consistent with the conditional theorem that Condition 1 on these closures and the Appendix D.2 estimates imply \(\dim H_D<\infty\). \href{https://github.com/SHIN09-git/null-cone-quantum-gravity-verification/blob/44df2c1e4915c0e654dd5907d91b775e83f31326/phase2/COUNTERMODEL.md}{SHIN09-git} published a two-area countermodel on 26 November 2026. In \href{https://superposer.substack.com/p/has-ai-come-for-quantum-gravity}{\emph{Has AI come for quantum gravity?}, Post Quantum}, Jonathan Oppenheim raised the concern that the finiteness proof assumes a finite trace (26 Nov 2026). An \href{https://github.com/PhantasticUniverse/solve-quantum-gravity/issues/7}{internal review (Issue \#7)} distinguishes this premise from the sign contradiction itself.
+\textbf{If only normalized expectations are physical.} Equation (5.37b) compares ratios. The state in (D.22), p. 71, is divided by \(\sqrt{\operatorname{Tr}(PW)}\). For nonzero trace-class \(W\), normality gives \(C_bP\to C_b\) in Hilbert--Schmidt norm, so normalized expectations of bounded insertions converge along every exhaustion. Exhaustion-dependent countermodels thus require \(\operatorname{Tr}W=\infty\) and are consistent with the conditional theorem that Condition 1 on these closures and the Appendix D.2 estimates imply \(\dim H_D<\infty\). \href{https://github.com/SHIN09-git/null-cone-quantum-gravity-verification/blob/44df2c1e4915c0e654dd5907d91b775e83f31326/phase2/COUNTERMODEL.md}{SHIN09-git} published a two-area countermodel on 26 November 2026. \href{https://github.com/MBasala/lean_proof_an_algebraic_quantization_of_gravity_from_the_null_cone/blob/8a53ac06c587b2d8dfe75b91751a93554640bbc5/QuantGrav/Diamond/OrderOfExhaustion.lean\#L94-L102}{Michael Basala (MBasala)} formalized a two-family version with the signed insertion specified directly. In \href{https://superposer.substack.com/p/has-ai-come-for-quantum-gravity}{\emph{Has AI come for quantum gravity?}, Post Quantum}, Jonathan Oppenheim raised the concern that the finiteness proof assumes a finite trace (26 Nov 2026). An \href{https://github.com/PhantasticUniverse/solve-quantum-gravity/issues/7}{internal review (Issue \#7)} distinguishes this premise from the sign contradiction itself.
 
 \subsection*{Three exhaustions of one basis}
 
@@ -139,12 +152,12 @@ Second, let \(T\) be the nonnegative self-adjoint clock on the gauge-reduced spa
 
 \subsection*{Reproducing the finite-cut calculations}
 
-\begin{reprobox}
+\begin{reproduction}
 \textbf{Snapshot} · \href{https://github.com/PhantasticUniverse/solve-quantum-gravity/tree/v0.7.0}{PhantasticUniverse/solve-quantum-gravity, release \texttt{v0.7.0} (\texttt{232698c})} preserves the Audit 07 calculations and tests and Part III of \texttt{Sec52Audit.lean}.\\
 \textbf{Lean 4.36.0} · Run \texttt{lean\ -DwarningAsError=true} on \href{https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/v0.7.0/audits/01-sec52-finite-dim-lean/Sec52Audit.lean}{\texttt{audits/01-sec52-finite-dim-lean/Sec52Audit.lean}}.\\
 \textbf{Python 3.12} · Install the packages in \texttt{requirements.txt} and set \texttt{A=audits/07-app-d3-replica-ratio}.\\
 \textbf{Run} · \texttt{python\ -B\ -m\ pytest\ -\/-noconftest\ -p\ no:cacheprovider\ "\$A"} from the repository root.\\
 \textbf{Files in \texttt{\$A}} · \href{https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/v0.7.0/audits/07-app-d3-replica-ratio/test_replica_transfer.py}{\texttt{test\_replica\_transfer.py}}, \href{https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/v0.7.0/audits/07-app-d3-replica-ratio/test_focusing_fluctuations.py}{\texttt{test\_focusing\_fluctuations.py}}, \href{https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/v0.7.0/audits/07-app-d3-replica-ratio/test_squeezed_pairs.py}{\texttt{test\_squeezed\_pairs.py}}, \href{https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/v0.7.0/audits/07-app-d3-replica-ratio/test_classical_clock.py}{\texttt{test\_classical\_clock.py}} (\(9/10\), \(691/630\)), \href{https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/v0.7.0/audits/07-app-d3-replica-ratio/test_regular_saddle.py}{\texttt{test\_regular\_saddle.py}} (\(0.000608\), \(0.0000750\)).
-\end{reprobox}
+\end{reproduction}
 
 \end{document}
