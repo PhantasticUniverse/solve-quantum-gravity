@@ -176,6 +176,7 @@
       "replay_status": "in_repo_ci_verified",
       "stack": "Lean 4.36.0 (leanchecker, std axioms only), SymPy, mpmath, NumPy, PyYAML, isolated zero-skip pytest (8 suites / 68 witnesses; full CI spec in GOVERNANCE.md)",
       "model_provenance": "Audits 01-04: Xavier Butler with Gemini 4 Neon. Audits 05 & 07: Team Astra (OpenAI Codex / GPT-6). Audits 06 & 08: Team Opus (Claude Opus 5.5 / Claude Code). Independent external specialist peer review: none yet.",
+      "summary": "In-repo CI suite (8 audits, 68 Layer 1 witnesses): Audit 01 (Lean 4) finite-list algebra & Bool x Nat Sec. 5.2 illustration; Audit 02 unreviewed analytic Mehler-Hardy proof + finite-grid numerical regressions; Audit 03 (SymPy/rational) Eq. (4.21)-(4.22), 4-block Walsh check, chosen-phase Eq. (4.33)-(4.34); Audit 04 (Lean 4) finite-list Int/Nat Cauchy-Schwarz; Audit 05 (Team Astra, SymPy) Eq. (A.14) finite-cap rim, Eq. (3.34) transverse-frame charge & curved-cut gluing; Audit 06 (Team Opus, SymPy/mpmath) first-principles Sec. 5.3 heat-kernel & Sen 106/45 audit; Audit 07 (Team Astra, SymPy/mpmath) App. D.3 replica ratio, regular-sector weight-fraction transfer bound f_V & focusing models; Audit 08 (Team Opus, NumPy/SymPy) finite-cutoff SL(2,R)/SO(2) nonlinear-target clock truncation, curved-factor UV/window tests, and O(1) dropped nonlinear cross-bracket diagnostic.",
       "claims_touched": [
         "C01",
         "C04",
@@ -183,8 +184,7 @@
         "C06",
         "C07",
         "C09"
-      ],
-      "summary": "In-repo CI suite (8 audits, 68 Layer 1 witnesses): Audit 01 (Lean 4) finite-list algebra & Bool x Nat Sec. 5.2 illustration; Audit 02 unreviewed analytic Mehler-Hardy proof + finite-grid numerical regressions; Audit 03 (SymPy/rational) Eq. (4.21)-(4.22), 4-block Walsh check, chosen-phase Eq. (4.33)-(4.34); Audit 04 (Lean 4) finite-list Int/Nat Cauchy-Schwarz; Audit 05 (Team Astra, SymPy) Eq. (A.14) finite-cap rim, Eq. (3.34) transverse-frame charge & curved-cut gluing; Audit 06 (Team Opus, SymPy/mpmath) first-principles Sec. 5.3 heat-kernel & Sen 106/45 audit; Audit 07 (Team Astra, SymPy/mpmath) App. D.3 replica ratio, regular-sector weight-fraction transfer bound f_V & focusing models; Audit 08 (Team Opus, NumPy/SymPy) finite-cutoff SL(2,R)/SO(2) nonlinear-target clock truncation, curved-factor UV/window tests, and O(1) dropped nonlinear cross-bracket diagnostic."
+      ]
     },
     {
       "id": "S02",
