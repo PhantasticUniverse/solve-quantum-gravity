@@ -148,6 +148,8 @@ ALLOWED_ENV_EXTENSIONS = [
     "Lean.Meta.Ext.extExtension",
     "Lean.Meta.Rfl.reflExt",
     "Lean.Meta.Symm.symmExt",
+    # Lean 4.36.0 auto-emits congrKindsExt when simp/congr elaborates local defs with [DecidableEq]
+    "Lean.Meta.congrKindsExt",
     "_private.Lean.Meta.MethodSpecs.0.Lean.methodSpecsAttr",
 ]
 
