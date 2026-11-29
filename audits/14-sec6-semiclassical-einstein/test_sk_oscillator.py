@@ -2,8 +2,8 @@
 
 arXiv:2611.34924v1, Eqs. (6.1)-(6.3) p. 52, (6.6), (6.9)-(6.13) p. 53, (6.16) p. 54 and (D.3) p. 69.
 Exact quantum dynamics (sinc DVR, exact eigen-decomposition) is compared with the paper's one-loop
-construction built from the classical solution map.  The remainder exponents are fitted on the
-hbar ladder 1/20, 1/40, 1/80, 1/160 at t = 0.75, 1.5, 2.25 and 3.0.
+construction built from the classical solution map.  The remainder exponents are four-point least-squares
+log-log fits on the hbar ladder 1/20, 1/40, 1/80, 1/160 at t = 0.75, 1.5, 2.25 and 3.0.
 """
 
 from __future__ import annotations
@@ -73,9 +73,10 @@ def test_ehrenfest_shift_identity_and_classical_trajectory_at_leading_order():
 
 
 def test_one_loop_mean_eq_6_9a_and_retarded_solution_eq_6_16():
-    """(6.9a) and (6.16): q1 = (1/2) Sigma^{IJ} d_I d_J q from second variations equals the retarded solution
-    -G_R <E2[h,h]>_G of E1 (to 1e-11, Delta g0 = 0); the exact quantum mean obeys <q> - q0 - hbar q1 = O(hbar^2)
-    (fitted exponent in [1.9, 2.1] at each t); the RK4 flow is converged to < 1e-10 under dt halving."""
+    """(6.9a) and (6.16): hbar q1 = (1/2) Sigma^{IJ} d_I d_J q from second variations, and q1 equals the retarded
+    solution -G_R <E2[h,h]>_G / hbar of E1 (source per unit hbar; to 1e-11, Delta g0 = 0); the exact quantum mean
+    obeys <q> - q0 - hbar q1 = O(hbar^2) (four-point log-log fit exponent in [1.9, 2.1] at each t); the RK4 flow is
+    converged to < 1e-10 under dt halving."""
     ts, ys = classical_flow()
     _, ys_fine = classical_flow(dt=5e-4)
     assert np.abs(ys[-1] - ys_fine[-1]).max() < 1e-10
@@ -92,8 +93,8 @@ def test_one_loop_mean_eq_6_9a_and_retarded_solution_eq_6_16():
 
 def test_connected_wightman_function_eq_6_10():
     """(6.10): the exact connected <q(t) q(t')>_c equals d_I q(t) (Sigma^{IJ} + (i hbar/2) J^{IJ}) d_J q(t') + O(hbar^2)
-    for three ordered and anti-ordered time pairs (residual exponent in [1.9, 2.1]); the commutator term is
-    required (dropping it leaves an O(hbar) error)."""
+    for three ordered and anti-ordered time pairs (four-point log-log fit exponent in [1.9, 2.1]); the commutator
+    term is required (dropping it leaves an O(hbar) error)."""
     ts, ys = classical_flow()
     Jsym = np.array([[0.0, 1.0], [-1.0, 0.0]])
     pairs = [(750, 1500), (1500, 2250), (2250, 750)]
@@ -114,9 +115,11 @@ def test_connected_wightman_function_eq_6_10():
 
 
 def test_backreaction_eq_6_13_remainder_is_O_hbar2_and_quadratic_source_is_needed():
-    """0+1D analogue of (6.13): E[qbar] + <E2[h,h]>_G with exact quantum qbar and G linearised about q0 is O(hbar^2)
-    (exponent in [1.9, 2.1] at each t); without <E2[h,h]>_G the residual is O(hbar) with coefficient
-    -V'''(q0) G / (2 hbar) (agreement within hbar); a 1.3x larger DVR grid changes R by < 1e-10."""
+    """0+1D analogue of (6.13): E[qbar] + <E2[h,h]>_G = qbar'' + V'(qbar) + V'''(q0) G / 2, with exact quantum qbar
+    and both E2 and G taken about the classical background q0 (convention 6.11), is O(hbar^2) (four-point log-log
+    fit exponent in [1.9, 2.1] at each t); without <E2[h,h]>_G the residual is O(hbar) with coefficient
+    -V'''(q0) G / (2 hbar) (agreement within 2 hbar); at hbar = 1/160 and t = 1.5, 3 a 1.3x larger DVR grid changes
+    R by < 1e-10."""
     rows = backreaction_scan()
     for k in SAMPLE_STEPS:
         R = [rows[(hb, k)]["R"] for hb in HBAR_LADDER]
@@ -133,15 +136,16 @@ def test_backreaction_eq_6_13_remainder_is_O_hbar2_and_quadratic_source_is_neede
     for k in (1500, 3000):
         a = quantum_moments(S1, ts[k])
         b = quantum_moments(S2, ts[k])
-        Ra = backreaction_residual(a["qbar"], a["qdd"], hb * G[k])
-        Rb = backreaction_residual(b["qbar"], b["qdd"], hb * G[k])
+        Ra = backreaction_residual(ys[k, 0], a["qbar"], a["qdd"], hb * G[k])
+        Rb = backreaction_residual(ys[k, 0], b["qbar"], b["qdd"], hb * G[k])
         assert abs(Ra - Rb) < 1e-10
 
 
 def test_O_hbar2_remainder_matches_moyal_cumulant_closure():
-    """The O(hbar^2) remainder of the (6.13) analogue is predicted by the exact Moyal moment hierarchy closed at third
-    cumulants: exact minus closure is O(hbar^3) (exponent > 2.8); dropping the hbar^2 Moyal term (the O(hbar^2)
-    correction of (6.1a)) leaves a mismatch a hbar^2 + b hbar^3 (two-term fit within 1% at all four hbar, |a| > 1e-3)."""
+    """The O(hbar^2) remainder of the (6.13) analogue (E2 about q0) is predicted by the exact Moyal moment hierarchy
+    closed at third cumulants: exact minus closure is O(hbar^3) (four-point log-log fit exponent > 2.8); dropping the
+    hbar^2 Moyal term (the O(hbar^2) correction of (6.1a)) leaves a mismatch a hbar^2 + b hbar^3 (two-term fit within
+    1% at all four hbar, |a| > 1e-3)."""
     rows = backreaction_scan()
     for k in SAMPLE_STEPS:
         diff = [rows[(hb, k)]["R"] - rows[(hb, k)]["R_closure"] for hb in HBAR_LADDER]

@@ -3,10 +3,10 @@
 Conventions follow App. D.1 of the paper (pp. 68-70):
 
 * Z = int dphi mu(phi) exp(i I(phi)/hbar), W = -i hbar log Z (Eq. D.3);
-* one loop, W = I + (i hbar/2) Tr log K - i hbar log mu (Eq. D.2), with K the Hessian of I;
-* the propagator is <Delta phi^I Delta phi^J> = i hbar (K^{-1})^{IJ} (Eq. D.11).
+* one loop, W = I + (i hbar/2) Tr log K - i hbar log mu + O(hbar^2) (Eq. D.2), with K the Hessian of I;
+* the interacting covariance is <Delta phi^I Delta phi^J> = i hbar (K^{-1})^{IJ} + O(hbar^2) (as used in Eq. D.11).
 
-Three independent routes are used for every coefficient that is checked:
+Three independent routes are available:
 
 1. ``formal_series``: the exact asymptotic expansion in hbar, built from Isserlis/Wick moments of
    the complex Gaussian exp(i y.K.y/2) with exact SymPy rationals (no trace formula is used);
@@ -14,6 +14,11 @@ Three independent routes are used for every coefficient that is checked:
    oscillatory integral on the contour x = exp(i pi/8) y (Cauchy rotation inside the sector where
    the quartic term decays), using mpmath tanh-sinh quadrature or a spectrally accurate trapezoid;
 3. the closed formulas printed in the paper, (D.9)-(D.12), coded literally.
+
+All three are applied only to the hbar^1 coefficients of (D.10)/(D.11) (1D and 2D models) and to the
+one-loop total of W''(0) in (D.9) for K_j = I''(phi_j).  Other witnesses use the subset of routes stated in
+their docstrings.  In the field-shift witness, stationarity of the action at x = 0 is an input to the saddle
+expansion; quadrature tests the Schwinger-Dyson identity independently.
 
 The paper's dynamical setting is a Schwinger-Keldysh contour; here the contour is a single
 finite-dimensional oscillatory integral, so expectation values are complex (in-out type).  The
@@ -432,6 +437,8 @@ def d9_background_prediction_1d(model, keep_contact=True):
         "classical": sp.nsimplify(dphi),
         "one_loop": sp.nsimplify(sp.expand(total)),
         "contact": sp.nsimplify(sp.expand(contact)),
+        "bubble": sp.nsimplify(sp.expand(bubble)),
+        "measure": sp.nsimplify(sp.expand(meas)),
     }
 
 

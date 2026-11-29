@@ -98,8 +98,9 @@ def one_loop_from_flow(ys):
 
 
 def retarded_duhamel_q1(ts, ys):
-    """Eq. (6.16) in 0+1D: q1 = -int_0^t G_R(t, s) <E2[h,h]>_G(s) ds with G_R(t,s) = [Phi(t) Phi(s)^{-1}]_{qp},
-    the retarded Green function of E1, and Delta g0 = 0 because q(0), p(0) are linear in phi."""
+    """Eq. (6.16) in 0+1D, per unit hbar: q1 = -int_0^t G_R(t, s) <E2[h,h]>_G(s) / hbar ds, with source
+    V'''(q0) G / (2 hbar), G_R(t,s) = [Phi(t) Phi(s)^{-1}]_{qp} the retarded Green function of E1, and
+    Delta g0 = 0 because q(0), p(0) are linear in phi."""
     phi = np.stack([np.stack([ys[:, 2], ys[:, 3]], -1), np.stack([ys[:, 4], ys[:, 5]], -1)], -2)
     _, G = one_loop_from_flow(ys)
     source = 0.5 * d3V(ys[:, 0]) * G
@@ -295,16 +296,18 @@ def closure_trajectory(hbar, T=3.0, dt=1e-3, include_moyal=True):
     return out
 
 
-def backreaction_residual(qbar, qdd, G):
-    """0+1D analogue of Eq. (6.13): E[qbar] + <E2[h,h]>_G = qbar'' + V'(qbar) + V'''(qbar) G / 2."""
-    return qdd + dV(qbar) + 0.5 * d3V(qbar) * G
+def backreaction_residual(q0, qbar, qdd, G):
+    """0+1D analogue of Eq. (6.13): E[qbar] + <E2[h,h]>_G = qbar'' + V'(qbar) + V'''(q0) G / 2, with E2 taken
+    about the classical background q0(t) as in the convention (6.11)."""
+    return qdd + dV(qbar) + 0.5 * d3V(q0) * G
 
 
-def closure_residual(state, G):
-    """Same residual for a closure state, using qbar'' = -<V'(q)> = -(V' + V''' M20/2 + V'''' M30/6)."""
+def closure_residual(state, q0, G):
+    """Same residual for a closure state, using qbar'' = -<V'(q)> = -(V' + V''' M20/2 + V'''' M30/6) at the
+    closure mean qbar (the closure's own Ehrenfest equation) and E2 about q0."""
     qb, m20, m30 = state[0], state[2], state[5]
     qdd = -(dV(qb) + 0.5 * d3V(qb) * m20 + D4V * m30 / 6)
-    return backreaction_residual(qb, qdd, G)
+    return backreaction_residual(q0, qb, qdd, G)
 
 
 def loglog_slope(hbars, values):
@@ -334,10 +337,10 @@ def backreaction_scan():
                 "edge_weight": m["edge_weight"],
                 "mean_remainder": m["qbar"] - ys[k, 0] - hb * q1[k],
                 "mean_shift": m["qbar"] - ys[k, 0],
-                "R": backreaction_residual(m["qbar"], m["qdd"], Gt),
+                "R": backreaction_residual(ys[k, 0], m["qbar"], m["qdd"], Gt),
                 "R_bare": m["qdd"] + dV(m["qbar"]),
-                "R_closure": closure_residual(cl[k], Gt),
-                "R_closure_no_moyal": closure_residual(cln[k], Gt),
+                "R_closure": closure_residual(cl[k], ys[k, 0], Gt),
+                "R_closure_no_moyal": closure_residual(cln[k], ys[k, 0], Gt),
                 "source_coefficient": -0.5 * d3V(ys[k, 0]) * G[k],
                 "q1": q1[k],
             }

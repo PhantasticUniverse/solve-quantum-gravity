@@ -7,8 +7,8 @@
   ],
   "task_id": null,
   "date": "2026-11-29T15:07Z",
-  "provenance": "Team Opus (Claude Opus 5.5 via Claude Code), clean-room Route A run; independent specialist review pending. Credits Chandrasekaran (arXiv:2611.34924v1), P01 (Jonathan Oppenheim, Sec. 6.1 unconstructed H_c), S06 (sprajs, finite Hessian vs contact separation; no code reused), S14 (12alexanderbell-graham, semiclassical_c.lean hvar contraction) and S19 (rajaga, NCG-012 prose).",
-  "summary": "Mechanism-level checks of Sec. 6 and App. D.1 in exact finite models and exact GR solution families. (1) Finite Lorentzian saddle models: (4.2d) -> Schwinger-Dyson -> (6.3); (D.10)-(D.12) with two-loop remainders, checked by Wick series, contour quadrature and closed formulas; the (D.9) contact term and (4.28), whose omission gives exact nonzero errors; the (D.7)/(D.8) Jacobian cancellation, on shell only, with O(hbar) countermodels from dropped measure factors; (6.1a) Weyl vs standard ordering. (2) Real-time 0+1D Schwinger-Keldysh oscillator: Z[j,j] = 1, (6.9a), (6.10) and (6.16); the (6.13) remainder is O(hbar^2), its coefficient predicted by a Moyal cumulant closure. (3) Exact second-order Einstein tensor: (6.12) on the Kottler family (symbolic M, Lambda), (6.13) cancellation at sigma^2, (6.15) for on-shell modes, broken in proportion to omega^2 - k^2 by off-shell modes. Not shown: construction or quantization of H_c (P01), the 4D reduced measure, UV renormalisation of <E2>_G, and upstream C01/C03/C04 (C10 stays blocked).",
+  "provenance": "Team Opus (Claude Opus 5.5 via Claude Code), clean-room Route A run, revised after Team Astra's (GPT-6.2 Astra) read-only cross-model Sec. 3.2 audit of 512af5b; independent specialist review pending. Credits Chandrasekaran (arXiv:2611.34924v1), P01 (Jonathan Oppenheim, Sec. 6.1 unconstructed H_c), S06 (sprajs, finite Hessian vs contact separation; no code reused), S14 (12alexanderbell-graham, semiclassical_c.lean hvar contraction) and S19 (rajaga, NCG-012 prose).",
+  "summary": "Mechanism-level checks of Sec. 6 and App. D.1 in exact finite models and exact GR solution families. (1) Finite Lorentzian saddle models: (4.2d) -> Schwinger-Dyson -> (6.3); (D.10)-(D.12) with two-loop remainders, checked by Wick series, contour quadrature and closed formulas; the (D.9) contact term and (4.28), whose omission gives exact nonzero errors; the (D.7)/(D.8) Jacobian cancellation, guaranteed on shell by stationarity and broken off shell by a nonlinear chart, with O(hbar) countermodels from dropped measure factors; (6.1a) Weyl vs standard ordering. (2) Real-time 0+1D Schwinger-Keldysh oscillator: Z[j,j] = 1, (6.9a), (6.10) and (6.16); with E2 about the classical background q0 (Eq. 6.11), the (6.13) remainder is O(hbar^2), its coefficient predicted by a Moyal cumulant closure. (3) Exact second-order Einstein tensor: (6.12) on the Kottler family (symbolic M, Lambda), (6.13) cancellation at sigma^2 and (6.15) on Kottler; (6.15) for a TT plane-wave pair and any finite covariance over it; the tested off-shell TT mode breaks (6.15) in proportion to omega^2 - k^2, while an off-shell Brinkmann mode has E2 = 0. Not shown: construction or quantization of H_c (P01), the 4D reduced measure, UV renormalisation of <E2>_G, and upstream C01/C03/C04 (C10 stays blocked).",
   "files": [
     "audits/14-sec6-semiclassical-einstein/PROOF.md",
     "audits/14-sec6-semiclassical-einstein/saddle_models.py",
@@ -24,7 +24,7 @@
       "kind": "numerical",
       "file": "audits/14-sec6-semiclassical-einstein/test_saddle_models.py",
       "symbol": "test_field_shift_invariance_gives_schwinger_dyson_and_classical_stationarity",
-      "scope": "Finite 1D Lorentzian model of Eqs. (4.2c,d), (6.2), (6.3), on the contour exp(i pi/8) y (decay margin < -0.2), mpmath at 30 digits. Flat measure: |<I'>| < 1e-20. Nonflat mu: |<I'> - i hbar <(log mu)'>| < 1e-24 and |<I'>|/hbar > 0.05. ||<e^{if}> - 1|/hbar - |5/12 - i/8|| < hbar and ||<x>|/hbar - 1/6| < hbar, both at hbar = 1/20 and 1/80."
+      "scope": "Finite 1D Lorentzian model of Eqs. (4.2c,d), (6.2), (6.3), on the contour exp(i pi/8) y (decay margin < -0.2), mpmath at 30 digits. Flat measure: |<I'>| < 1e-20. Nonflat mu: |<I'> - i hbar <(log mu)'>| < 1e-24 and |<I'>|/hbar > 0.05. ||<e^{if}> - 1|/hbar - |5/12 - i/8|| < hbar and ||<x>|/hbar - 1/6| < hbar, both at hbar = 1/20 and 1/80. Stationarity I'(0) = 0 is an input to the saddle expansion (asserted on the model); quadrature tests the Schwinger-Dyson identity independently."
     },
     {
       "claim_id": "C10",
@@ -45,14 +45,14 @@
       "kind": "symbolic",
       "file": "audits/14-sec6-semiclassical-einstein/test_saddle_models.py",
       "symbol": "test_d9_contact_term_multimode_exact_and_omission_discrepancy",
-      "scope": "Exact SymPy check of Eq. (D.9) on a 3-mode Gaussian whose K(j) is quadratic in two sources. d_a d_b W from log det K(j) equals the Wick decomposition <O_ab> + (i/hbar)<O_a O_b>_c, which equals the two (D.9) traces. The contact traces are 26i hbar/17, 2i hbar/17 and 48i hbar/17, so W'' differs from the bubble alone. For linearised K(j) the contact traces vanish and W'' equals the bubble."
+      "scope": "Exact SymPy check of Eq. (D.9) on a 3-mode Gaussian whose K(j) is quadratic in two sources. d_a d_b W from log det K(j) equals the Wick decomposition <O_ab> + (i/hbar)<O_a O_b>_c, which equals the two (D.9) traces. The contact traces are 26i hbar/17, 2i hbar/17 and 48i hbar/17, so W'' differs from the bubble alone. For K affine in the sources (linearised K(j)) the contact traces vanish and W'' equals the bubble. K(j) = diag(1 + j^2, 1 - j^2) has K'' != 0 at j = 0 but contracted contact trace Tr(K^{-1} K'') = 0, and W'' equals the bubble."
     },
     {
       "claim_id": "C10",
       "kind": "numerical",
       "file": "audits/14-sec6-semiclassical-einstein/test_saddle_models.py",
       "symbol": "test_d9_contact_term_for_field_dependent_kinetic_operator_vs_quadrature",
-      "scope": "Eq. (D.9) for K_j = I''(phi_j) in the 1D model with a linear source. Classical W''(0) is -1; the one-loop coefficient is 2i/45, with contact trace i/2; both match the Wick series. Quadrature at hbar = 1/20..1/160 gives |W'' - (-1 + 2i hbar/45)|/hbar^2 < 2 and an O(hbar) error of modulus 1/2 (within 2 hbar) when the contact trace is omitted."
+      "scope": "Eq. (D.9) for K_j = I''(phi_j) in the 1D model with a linear source. Classical W''(0) is -1; the (D.9) one-loop coefficient is 2i/45, split as contact trace i/2, bubble -i/2 and measure term 2i/45. The Wick series reproduces the classical and total one-loop coefficients (not the split). Quadrature at hbar = 1/20..1/160 gives |W'' - (-1 + 2i hbar/45)|/hbar^2 < 2 and an O(hbar) error of modulus 1/2 (within 2 hbar) when the contact trace is omitted."
     },
     {
       "claim_id": "C10",
@@ -66,14 +66,14 @@
       "kind": "symbolic",
       "file": "audits/14-sec6-semiclassical-einstein/test_saddle_models.py",
       "symbol": "test_measure_jacobian_cancellation_d7_d8_and_reparametrisation",
-      "scope": "Exact SymPy check of Eq. (D.8). Eliminating eta gives V_eff'' = Schur complement and det K = K_eta_eta * Schur. The full (phi, eta) Wick series of <phi> equals the reduced series with a(phi)^{-1/2} through hbar^2; without that factor, naive - full = 9i/32 at hbar^1. Chart change with J(psi*) = 61/54: [mu (det K)^{-1/2}] ratio^2 is 1 on shell and != 1 off shell. <O> agrees between charts through hbar^2 with the Jacobian in mu and differs at hbar^1 without it."
+      "scope": "Exact SymPy check of Eq. (D.8). Eliminating eta gives V_eff'' = Schur complement and det K = K_eta_eta * Schur. The full (phi, eta) Wick series of <phi> equals the reduced series with density a(phi)^{-1/2} through hbar^2; omitting that factor (density 1) changes log mu by the field-dependent (1/2) log a(phi) (d log a/d phi != 0 at 0), and naive - full = 9i/32 at hbar^1. Nonlinear chart change with J(psi*) = 61/54: [mu (det K)^{-1/2}] ratio^2 is 1 at the stationary point and != 1 off shell. <O> agrees between charts through hbar^2 with the Jacobian in mu and differs at hbar^1 without it."
     },
     {
       "claim_id": "C10",
       "kind": "symbolic",
       "file": "audits/14-sec6-semiclassical-einstein/test_saddle_models.py",
       "symbol": "test_constrained_measure_senjanovic_faddeev_popov_and_countermodels",
-      "scope": "Finite-dimensional Eq. (D.7). Second-class constraints on T*(ellipse A=2, B=1): delta(chi) sqrt|det{chi,chi}| d^4z = dtheta dP (density 1, pullback 1); without sqrt|det| the density is 2/(3 sin^2 theta + 1), shifting <theta> by -6i hbar/5 at theta0 = pi/4. First-class L = x p_y - y p_x: {G, L} = d_theta G and the Liouville Jacobian is 1 for three gauges. Without the FP factor, d_r log mu at r = 1 differs between the y = 0 and y = x^2/3 slices by > 0.1, and the y = 0 mean shifts by -i hbar."
+      "scope": "Finite-dimensional Eq. (D.7). Second-class constraints on T*(ellipse A=2, B=1): delta(chi) sqrt|det{chi,chi}| d^4z = dtheta dP (density 1, pullback 1); without sqrt|det| the density is 2/(3 sin^2 theta + 1), shifting <theta> by -6i hbar/5 at theta0 = pi/4. First-class L = x p_y - y p_x: {G, L} = d_theta G and the Liouville Jacobian is 1 for three gauges (per regular local gauge branch; y = 0 meets each orbit of radius r > 0 twice). Without the FP factor, d_r log mu at r = 1 differs between the y = 0 and y = x^2/3 slices by > 0.1, and the y = 0 mean shifts by -i hbar."
     },
     {
       "claim_id": "C10",
@@ -101,28 +101,28 @@
       "kind": "numerical",
       "file": "audits/14-sec6-semiclassical-einstein/test_sk_oscillator.py",
       "symbol": "test_one_loop_mean_eq_6_9a_and_retarded_solution_eq_6_16",
-      "scope": "Eqs. (6.9a) and (6.16) in 0+1D. The RK4 flow changes by < 1e-10 under dt halving. q1 = (1/2) Sigma^{IJ} d_I d_J q equals the Duhamel retarded solution -G_R <E2[h,h]>_G to < 1e-11 (|q1| > 0.1). The exact quantum <q> - q0 - hbar q1 has fitted exponent in (1.9, 2.1) at t = 0.75, 1.5, 2.25, 3."
+      "scope": "Eqs. (6.9a) and (6.16) in 0+1D. The RK4 flow changes by < 1e-10 under dt halving. With hbar q1 = (1/2) Sigma^{IJ} d_I d_J q, q1 equals the Duhamel retarded solution -G_R <E2[h,h]>_G / hbar (source per unit hbar) to < 1e-11 (|q1| > 0.1). The exact quantum <q> - q0 - hbar q1 has four-point log-log fit exponent (hbar = 1/20..1/160) in (1.9, 2.1) at t = 0.75, 1.5, 2.25, 3."
     },
     {
       "claim_id": "C10",
       "kind": "numerical",
       "file": "audits/14-sec6-semiclassical-einstein/test_sk_oscillator.py",
       "symbol": "test_connected_wightman_function_eq_6_10",
-      "scope": "Eq. (6.10) for three time pairs. The exact connected <q(t) q(t')>_c minus d q(t) (Sigma + (i hbar/2) J) d q(t') has fitted exponent in (1.9, 2.1) over hbar = 1/20..1/160. Without the (i hbar/2) J term the exponent lies in (0.95, 1.05)."
+      "scope": "Eq. (6.10) for three time pairs. The exact connected <q(t) q(t')>_c minus d q(t) (Sigma + (i hbar/2) J) d q(t') has four-point log-log fit exponent in (1.9, 2.1) over hbar = 1/20..1/160. Without the (i hbar/2) J term the exponent lies in (0.95, 1.05)."
     },
     {
       "claim_id": "C10",
       "kind": "numerical",
       "file": "audits/14-sec6-semiclassical-einstein/test_sk_oscillator.py",
       "symbol": "test_backreaction_eq_6_13_remainder_is_O_hbar2_and_quadratic_source_is_needed",
-      "scope": "0+1D analogue of Eq. (6.13). With the exact quantum mean, qbar'' + V'(qbar) + V'''(qbar) G/2 (G linearised about q0) has fitted exponent in (1.9, 2.1) at four times. Without the G term, residual/hbar matches -V'''(q0) G/(2 hbar) within 2 hbar (|coefficient| > 0.2). A 1.3x larger DVR grid changes the residual by < 1e-10."
+      "scope": "0+1D analogue of Eq. (6.13). With the exact quantum mean, qbar'' + V'(qbar) + V'''(q0) G/2 (E2 and G about the classical background q0, Eq. 6.11) has four-point log-log fit exponent (hbar = 1/20..1/160) in (1.9, 2.1) at t = 0.75, 1.5, 2.25, 3. Without the G term, residual/hbar matches -V'''(q0) G/(2 hbar) within 2 hbar (|coefficient| > 0.2). At hbar = 1/160 and t = 1.5, 3, a 1.3x larger DVR grid changes the residual by < 1e-10."
     },
     {
       "claim_id": "C10",
       "kind": "numerical",
       "file": "audits/14-sec6-semiclassical-einstein/test_sk_oscillator.py",
       "symbol": "test_O_hbar2_remainder_matches_moyal_cumulant_closure",
-      "scope": "The O(hbar^2) remainder of the (6.13) analogue against the exact Moyal moment hierarchy closed at third cumulants. Exact minus closure has fitted exponent > 2.8 at four times. Without the hbar^2 Moyal term the mismatch fits a hbar^2 + b hbar^3 within 1% at all four hbar, with |a| > 1e-3."
+      "scope": "The O(hbar^2) remainder of the (6.13) analogue against the exact Moyal moment hierarchy closed at third cumulants. Both residuals use V'''(q0) G/2. Exact minus closure has four-point log-log fit exponent > 2.8 at four times. Without the hbar^2 Moyal term the mismatch fits a hbar^2 + b hbar^3 within 1% at all four hbar, with |a| > 1e-3."
     },
     {
       "claim_id": "C10",
@@ -150,7 +150,7 @@
       "kind": "symbolic",
       "file": "audits/14-sec6-semiclassical-einstein/test_einstein_expansion.py",
       "symbol": "test_eq_6_15_tt_graviton_source_conserved_and_modified_dispersion_breaks_it",
-      "scope": "Exact SymPy check on Minkowski with two TT plane waves (generic cubic profiles, directions z and (3/5, 0, 4/5)). Both have E1 = 0, all E2 bilinears are nonzero, d^a(s11 E2[1,1] + 2 s12 E2[1,2] + s22 E2[2,2])_ab = 0 for symbolic s_ij, and the eps^2 Bianchi part vanishes. For the TT mode F(omega t - k z) e_+, E1 and d^a E2_ab are nonzero, vanish at omega = k, are divisible by omega^2 - k^2, and the divergence equals -(E1 cross terms)."
+      "scope": "Exact SymPy check on Minkowski with two TT plane waves (generic cubic profiles, directions z and (3/5, 0, 4/5)). Both have E1 = 0, all E2 bilinears are nonzero, d^a(s11 E2[1,1] + 2 s12 E2[1,2] + s22 E2[2,2])_ab = 0 for symbolic s_ij (a finite covariance over the pair), and the eps^2 Bianchi part vanishes. For the TT mode F(omega t - k z) e_+, E1 and d^a E2_ab are nonzero, vanish at omega = k, are divisible by omega^2 - k^2, and the divergence equals -(E1 cross terms). The off-shell Brinkmann mode x^2 du^2 (u = t - z) has E1 = -du du and E2 = 0."
     }
   ]
 }

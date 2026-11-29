@@ -285,6 +285,13 @@ def offshell_mode():
     return _profile(C_COEF, OMEGA * T - KWAVE * ZC) * e_plus
 
 
+def brinkmann_mode():
+    """h = x^2 du^2 with u = t - z (the Brinkmann pp-wave profile H = x^2 on flat space): off the linearised shell,
+    with E1[h] = -du du (E1_uu = -1), yet E2[h, h] = 0, so an off-shell mode need not violate (6.15)."""
+    k = sp.Matrix([1, 0, 0, -1])
+    return XC**2 * k * k.T
+
+
 def minkowski_expansion(perts):
     eta = sp.diag(-1, 1, 1, 1)
     params = sp.symbols(f"a0:{len(perts)}")

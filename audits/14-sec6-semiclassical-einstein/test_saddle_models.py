@@ -49,9 +49,10 @@ HBARS = [sp.Rational(1, 20), sp.Rational(1, 40), sp.Rational(1, 80), sp.Rational
 
 
 def test_field_shift_invariance_gives_schwinger_dyson_and_classical_stationarity():
-    """(4.2c)-(4.2d) -> (6.2)-(6.3) in a 1D Lorentzian model: with the flat (Liouville) measure the shift
-    identity <I'> = 0 holds non-perturbatively; a field-dependent mu forces <I'> = i hbar <(log mu)'>;
-    <e^{if}> = e^{if(x_cl)}(1 + O(hbar)); <x> - x_cl = O(hbar), so I'[x_cl] = 0 survives as hbar -> 0."""
+    """(4.2c)-(4.2d) -> (6.2)-(6.3) in a 1D Lorentzian model: quadrature tests the Schwinger-Dyson identity
+    independently (flat (Liouville) measure: <I'> = 0 non-perturbatively; a field-dependent mu forces
+    <I'> = i hbar <(log mu)'>), and <e^{if}> = e^{if(x_cl)}(1 + O(hbar)) and <x> - x_cl = O(hbar).  Stationarity
+    I'(x_cl) = 0 at x_cl = 0 is an input to the saddle expansion (asserted on the model), not an output."""
     m = model_1d()
     x, act, mu = m["x"], m["action"], m["measure"]
     assert rotated_decay_margin_1d(act, x) < -0.2
@@ -144,7 +145,9 @@ def test_d12_effective_action_stationarity_has_O_hbar2_remainder():
 def test_d9_contact_term_multimode_exact_and_omission_discrepancy():
     """(D.9) on a 3-mode Gaussian with source-dependent K(j) (j-quadratic at fixed fields): exact
     d_a d_b W from log det K(j) equals the Wick decomposition <O_ab> + (i/hbar)<O_a O_b>_c, which equals the
-    two (D.9) traces; omitting the contact trace leaves an exact nonzero discrepancy; linear sources have none."""
+    two (D.9) traces; omitting the contact trace leaves an exact nonzero discrepancy; for K affine in the sources the
+    contact trace vanishes.  A nonzero contact contribution needs the contracted trace Tr(K^{-1} d'dK) != 0, not just
+    d'dK != 0: K(j) = diag(1 + j^2, 1 - j^2) has K'' != 0, Tr(K^{-1} K'') = 0 at j = 0, and W'' equal to the bubble."""
     hb = sp.Symbol("hbar", positive=True)
     K, js = multimode_kinetic_operator()
     W2 = gaussian_W_second_derivatives(K, js, hb)
@@ -166,12 +169,19 @@ def test_d9_contact_term_multimode_exact_and_omission_discrepancy():
     for key in W2_lin:
         assert contact_lin[key] == 0
         assert sp.simplify(W2_lin[key] - bubble_lin[key]) == 0
+    j = sp.Symbol("j")
+    K_tl = sp.diag(1 + j**2, 1 - j**2)
+    assert sp.diff(K_tl, j, 2).subs(j, 0) != sp.zeros(2, 2)
+    contact_tl, bubble_tl = d9_trace_terms(K_tl, (j,), hb)
+    assert contact_tl[(0, 0)] == 0
+    assert sp.simplify(gaussian_W_second_derivatives(K_tl, (j,), hb)[(0, 0)] - bubble_tl[(0, 0)]) == 0
 
 
 def test_d9_contact_term_for_field_dependent_kinetic_operator_vs_quadrature():
-    """(D.9) for K_j = I''(phi_j) in the interacting 1D model with source j x: the one-loop coefficient of
-    W''(0) is 2i/45 from (D.9), from the Wick series and from quadrature (residual O(hbar^2)); the contact
-    trace (i hbar/2) Tr(K^{-1} d'dK) = i hbar/2 is nonzero and omitting it leaves an O(hbar) error."""
+    """(D.9) for K_j = I''(phi_j) in the interacting 1D model with source j x: (D.9) gives the total
+    W''(0) = -1 + 2i hbar/45 + O(hbar^2), split as contact trace (i hbar/2) Tr(K^{-1} d'dK) = +i hbar/2, bubble
+    -i hbar/2 and measure term +2i hbar/45.  The Wick series and quadrature (residual O(hbar^2)) independently recover
+    the total only, not the split; omitting the contact trace leaves an O(hbar) error of modulus hbar/2."""
     m = model_1d()
     x = m["x"]
     pred = d9_background_prediction_1d(m)
@@ -179,6 +189,8 @@ def test_d9_contact_term_for_field_dependent_kinetic_operator_vs_quadrature():
     assert pred["classical"] == -1
     assert pred["one_loop"] == 2 * sp.I / 45
     assert pred["contact"] == sp.I / 2
+    assert pred["bubble"] == -sp.I / 2
+    assert pred["measure"] == 2 * sp.I / 45
     assert pred_nc["one_loop"] == pred["one_loop"] - pred["contact"]
     fs = formal_series(m["action"], m["measure"], [x, x**2], [x], 3)
     hbs = sp.Symbol("hb")
@@ -209,9 +221,11 @@ def test_eq_428_second_source_derivative_requires_contact_insertion():
 
 def test_measure_jacobian_cancellation_d7_d8_and_reparametrisation():
     """(D.8): eliminating eta gives the Schur-complement Hessian and the factor (det K_eta_eta)^{-1/2}; the
-    full (phi, eta) Wick series of <phi> equals the reduced one with a(phi)^{-1/2} through hbar^2; without that
-    factor (naive - full) = 9i/32 at hbar^1.  Chart change phi = F(psi): mu (det K)^{-1/2} is invariant on shell only,
-    and <O> agrees between charts through hbar^2 only when the Jacobian is kept in mu."""
+    full (phi, eta) Wick series of <phi> equals the reduced one with density a(phi)^{-1/2} through hbar^2; omitting
+    that factor leaves density 1, which changes the log density by the field-dependent amount (1/2) log a(phi), and
+    (naive - full) = 9i/32 at hbar^1.  Chart change phi = F(psi): at the stationary point mu (det K)^{-1/2} is
+    invariant (stationarity guarantees the Jacobian cancellation for any smooth invertible chart); off shell this
+    nonlinear chart breaks it.  <O> agrees between charts through hbar^2 only when the Jacobian is kept in mu."""
     s = schur_elimination_model()
     phi, eta = s["phi"], s["eta"]
     Hfull = sp.hessian(s["action"], (phi, eta)).subs({phi: 0, eta: 0})
@@ -223,6 +237,7 @@ def test_measure_jacobian_cancellation_d7_d8_and_reparametrisation():
     red = reduced_mean_series(s["V_eff"], s["a"] ** sp.Rational(-1, 2), phi, 0, 2)
     red_naive = reduced_mean_series(s["V_eff"], sp.Integer(1), phi, 0, 2)
     assert full == red
+    assert sp.diff(sp.log(s["a"]), phi).subs(phi, 0) != 0
     assert sp.simplify(red_naive[1] - full[1] - 9 * sp.I / 32) == 0
     assert sp.simplify(red_naive[2] - full[2]) != 0
     rp = reparametrisation_check()
@@ -238,7 +253,8 @@ def test_constrained_measure_senjanovic_faddeev_popov_and_countermodels():
     """(D.7) finite-dimensional checks: on T*(ellipse) the second-class measure delta(chi)sqrt|det{chi,chi}|
     equals Liouville dtheta dP exactly; dropping sqrt|det| leaves 2/(3 sin^2 theta + 1), which shifts <theta>
     at O(hbar) by -6i/5 at theta0 = pi/4; for L = x p_y - y p_x, {G, L} = d_theta G for three gauges, so the
-    FP factor gives Liouville in every gauge while dropping it gives gauge-dependent one-loop means."""
+    FP factor gives Liouville on each regular local gauge branch (y = 0 meets each orbit of radius r > 0 twice)
+    while dropping it gives gauge-dependent one-loop means."""
     e = ellipse_senjanovic_density()
     th = e["theta"]
     assert e["with_factor"] == 1

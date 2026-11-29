@@ -2,7 +2,7 @@
 
 arXiv:2611.34924v1, Eqs. (6.4) p. 52, (6.9a)-(6.13) p. 53 and (6.15) p. 54.  E1 and E2 are the exact
 first and second derivatives of the full nonlinear E_ab = G_ab + Lambda g_ab (jet expansion in
-``einstein_expansion.py``), with the (6.11) convention E[g0 + eps h] = eps E1[h] + eps^2 E2[h, h].
+``einstein_expansion.py``), with the (6.11) convention E[g0 + eps h] = eps E1[h] + eps^2 E2[h, h] + O(eps^3).
 """
 
 from __future__ import annotations
@@ -14,6 +14,7 @@ from einstein_expansion import (
     KWAVE,
     OMEGA,
     background_divergence,
+    brinkmann_mode,
     is_zero_matrix,
     kottler_ensemble_perturbation,
     kottler_exact_einstein,
@@ -86,9 +87,10 @@ def test_eq_6_15_bianchi_conservation_on_kottler_and_offshell_countermodel():
 
 def test_eq_6_15_tt_graviton_source_conserved_and_modified_dispersion_breaks_it():
     """(6.15) for gravitons on Minkowski: two TT plane waves with generic cubic profiles along z and (3/5, 0, 4/5) are on
-    shell, every E2 bilinear is nonzero, and d^a <E2_ab>_Sigma = 0 for a symbolic covariance Sigma; for a TT mode
-    F(omega t - k z) e_+ (modified dispersion), E1 and d^a E2_ab are nonzero multiples of omega^2 - k^2 and the
-    divergence equals minus the E1 cross terms."""
+    shell, every E2 bilinear is nonzero, and d^a <E2_ab>_Sigma = 0 for a symbolic (finite) covariance Sigma over the
+    pair; for a TT mode F(omega t - k z) e_+ (modified dispersion), E1 and d^a E2_ab are nonzero multiples of
+    omega^2 - k^2 and the divergence equals minus the E1 cross terms.  Off-shell modes need not break (6.15): the
+    Brinkmann mode x^2 du^2 has E1 = -du du but E2 = 0."""
     run = minkowski_tt_pair()
     w = run["waves"]
     assert w["n2"].dot(w["n2"]) == 1
@@ -118,3 +120,7 @@ def test_eq_6_15_tt_graviton_source_conserved_and_modified_dispersion_breaks_it(
     a0 = off["params"][0]
     for d, c in zip(div_off, split["cross_order2"]):
         assert sp.expand(d * a0**2 + c) == 0
+    bk = minkowski_expansion([brinkmann_mode()])
+    du = sp.Matrix([1, 0, 0, -1])
+    assert is_zero_matrix(bk["E1"][0] + du * du.T)
+    assert is_zero_matrix(bk["E2"][(0, 0)])
