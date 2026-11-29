@@ -97,7 +97,9 @@
       "resolution_gate": "Constructing (or obstructing) a faithful covariant representation beyond topological pure JT — distinguishing pure JT from JT+matter (which fails Euclidean Axiom 1 finiteness without UV completion per CDMW arXiv:2310.02189 Sec. 5.3 / Saad-Shenker-Stanford 1903.11115) and isolating what changes in 4D",
       "target": "Formalize the Sec. 2 JT-gravity null-cone algebra (pp. 5-11) and verify whether the field-shift invariance Eq. (4.2d) and causal factorization Eq. (4.2e) with boundary phase cocycles admit an explicit nontrivial (or stronger: faithful) unitary representation, explicitly recording the translation map to C02's 4D hypotheses and isolating what changes in 4D. For operator-algebra infrastructure beyond Lean core `Init`, use a pinned-Mathlib Route B repository linked via the External Research Index.",
       "known_dead_ends": [],
-      "merged_audits": [],
+      "merged_audits": [
+        "11-sec2-jt-algebra-representation-lean"
+      ],
       "gate": "Partial acceptance: Pinned-Mathlib Route B or dependency-free Lean 4 toy C*-algebra verifying Eqs. (4.2d)-(4.2e) in pure topological 2D JT gravity with explicit map to C02 assumptions | Full resolution: Constructing (or obstructing) a faithful covariant representation beyond topological pure JT — distinguishing pure JT from JT+matter (which fails Euclidean Axiom 1 finiteness without UV completion per CDMW arXiv:2310.02189 Sec. 5.3 / Saad-Shenker-Stanford 1903.11115) and isolating what changes in 4D"
     },
     {
