@@ -1,12 +1,12 @@
 name: "Correction, Author Response, Attribution Fix, or Specialist Scope Review"
-description: "Report a math/code/citation error, submit an author response/erratum, fix Siphon credit, or provide a specialist Layer 2 review."
+description: "Report a math/code/citation error, submit an author response/erratum, fix External Research Index credit, or provide a specialist Layer 2 review."
 title: "[Review / Correction] "
 labels: ["review-or-correction"]
 body:
   - type: markdown
     attributes:
       value: |
-        We warmly welcome responses from the primary paper's author, Siphon repository authors, and independent theoretical or mathematical physicists.
+        We warmly welcome responses from the primary paper's author, External Research Index repository authors, and independent theoretical or mathematical physicists.
         Every reported discrepancy is checked directly against primary sources.
 
         > **Security vulnerabilities:** Do **not** submit security or CI-gate vulnerabilities in public Issues. Report them privately via [GitHub Private Vulnerability Reporting](https://github.com/PhantasticUniverse/solve-quantum-gravity/security/advisories/new) (see `SECURITY.md`).
@@ -18,17 +18,37 @@ body:
         - "Mathematical / technical error in an in-repo audit"
         - "Primary paper author response / erratum / v2 notice"
         - "Specialist physicist Layer 2 physical-scope review"
-        - "Siphon attribution, license, provenance, or scope correction"
+        - "External Research Index attribution, license, provenance, or scope correction"
         - "Website / accessibility / broken-link bug report (non-security)"
     validations:
       required: true
   - type: input
     id: target
     attributes:
-      label: Affected Claim, Audit, Task, Siphon ID, or Website Section
+      label: Affected Claim, Audit, Task, External Index ID, or Website Section
       placeholder: "e.g., C07, Audit 02 (PROOF.md:51), S05, or homepage #panel-flow"
     validations:
       required: true
+  - type: dropdown
+    id: verdict
+    attributes:
+      label: Specialist Layer 2 Verdict (optional — for signed specialist reviews)
+      description: Select a ledger verdict if submitting a signed Layer 2 specialist physical-scope review (published under `reviews/R<nnn>.json`).
+      options:
+        - "Not applicable (correction / erratum / attribution / bug)"
+        - "confirmed_faithful"
+        - "scope_narrowed"
+        - "flagged_mismatched"
+        - "known_prior_art"
+    validations:
+      required: false
+  - type: input
+    id: reviewer_profile
+    attributes:
+      label: Reviewer ORCID / Institutional Profile URL (optional — for signed Layer 2 attribution)
+      placeholder: "e.g., https://orcid.org/0000-0000-0000-0000 or university faculty page"
+    validations:
+      required: false
   - type: textarea
     id: details
     attributes:

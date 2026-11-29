@@ -2,7 +2,7 @@ name: Sweep Task Reservations
 
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "0 */3 * * *"
   workflow_dispatch:
 
 concurrency:
@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   sweep:
-    name: Enforce Reservation Precedence & 72h Expiry
+    name: Enforce Reservation Precedence, User Cap & 72h Expiry
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -51,8 +51,11 @@ jobs:
               "Accept": "application/vnd.github+json",
               "Authorization": f"Bearer {token}",
               "X-GitHub-Api-Version": "2022-11-28",
-              "User-Agent": "sqg-reservation-sweeper",
+              "User-Agent": "sqg-reservation-sweeper/0.7.1",
           }
+
+          MAX_MUTATIONS = 20
+          mutations_used = 0
 
           def gh_request(method: str, path: str, payload: dict | None = None):
               url = path if path.startswith("https://") else f"{api_base}{path}"
@@ -81,10 +84,21 @@ jobs:
               return datetime.datetime.fromisoformat(s.replace("Z", "+00:00"))
 
           def extract_task_id(title: str, body: str) -> str | None:
-              m = re.search(r"\b(T\d{2})\b", title or "")
+              # Prefer the structured Issue Form `### Task ID` section first
+              if body:
+                  sec_m = re.search(
+                      r"(?:^|\n)###\s*Task ID\s*\n+([^\n#]{1,200})",
+                      body,
+                      flags=re.IGNORECASE,
+                  )
+                  if sec_m:
+                      tm = re.search(r"\b(T\d{2,3})\b", sec_m.group(1))
+                      if tm:
+                          return tm.group(1)
+              m = re.search(r"\b(T\d{2,3})\b", title or "")
               if m:
                   return m.group(1)
-              m2 = re.search(r"\b(T\d{2})\b", (body or "")[:1500])
+              m2 = re.search(r"\b(T\d{2,3})\b", (body or "")[:1500])
               return m2.group(1) if m2 else None
 
           issues = [
@@ -100,19 +114,59 @@ jobs:
               pr_blob = f"{pr.get('title') or ''}\n{pr.get('body') or ''}"
               pr_text_index.append((pr_num, pr_user, pr_blob))
 
+          pr_substantive_cache: dict[int, bool] = {}
+
+          def pr_touches_substantive_paths(pr_num: int) -> bool:
+              if pr_num in pr_substantive_cache:
+                  return pr_substantive_cache[pr_num]
+              try:
+                  pr_files = gh_paginate(f"/pulls/{pr_num}/files")
+              except Exception:
+                  pr_substantive_cache[pr_num] = False
+                  return False
+              ok = any(
+                  isinstance(f, dict)
+                  and str(f.get("filename", "")).startswith(("audits/", "campaigns/"))
+                  and (int(f.get("changes", 0) or 0) > 0 or str(f.get("status", "")) in {"added", "modified", "renamed"})
+                  for f in pr_files
+              )
+              pr_substantive_cache[pr_num] = ok
+              return ok
+
           def has_linked_open_pr(issue_num: int, author_login: str, task_id: str | None) -> int | None:
+              # Only same-author non-closed PRs whose changed files touch audits/ or campaigns/ count
+              author_lc = (author_login or "").strip().lower()
+              if not author_lc:
+                  return None
               ref_pat = re.compile(rf"(?<!\d)#{issue_num}\b")
               for pr_num, pr_user, pr_blob in pr_text_index:
-                  if ref_pat.search(pr_blob):
+                  if pr_user != author_lc:
+                      continue
+                  matched = bool(ref_pat.search(pr_blob))
+                  if not matched and task_id:
+                      matched = bool(re.search(rf"\b{re.escape(task_id)}\b", pr_blob))
+                  if matched and pr_touches_substantive_paths(pr_num):
                       return pr_num
-                  if task_id and author_login and pr_user == author_login.lower():
-                      if re.search(rf"\b{re.escape(task_id)}\b", pr_blob):
-                          return pr_num
               return None
+
+          def close_with_label(num: int, label_names: set[str], label: str, comment: str) -> bool:
+              global mutations_used
+              needed = 2 + (0 if label in label_names else 1)
+              if mutations_used + needed > MAX_MUTATIONS:
+                  return False
+              if label not in label_names:
+                  gh_request("POST", f"/issues/{num}/labels", {"labels": [label]})
+                  mutations_used += 1
+              gh_request("POST", f"/issues/{num}/comments", {"body": comment})
+              mutations_used += 1
+              gh_request("PATCH", f"/issues/{num}", {"state": "closed", "state_reason": "not_planned"})
+              mutations_used += 1
+              return True
 
           now = datetime.datetime.now(datetime.timezone.utc)
           expiry_delta = datetime.timedelta(hours=72)
           authoritative_by_task: dict[str, int] = {}
+          authoritative_by_user: dict[str, int] = {}
           summary_rows: list[str] = []
 
           for issue in sorted(issues, key=lambda x: (x.get("created_at", ""), int(x["number"]))):
@@ -120,64 +174,103 @@ jobs:
               created = parse_iso_utc(issue["created_at"])
               age_hours = (now - created).total_seconds() / 3600.0
               author = (issue.get("user") or {}).get("login", "unknown")
+              author_lc = author.lower()
               label_names = {lbl.get("name", "") for lbl in issue.get("labels", []) if isinstance(lbl, dict)}
-              has_waiver = "reservation:waiver" in label_names
+              has_waiver = "reservation:waiver" in label_names or "reservation:multi-team-waiver" in label_names
+              is_multi_waiver = "reservation:multi-team-waiver" in label_names
               task_id = extract_task_id(issue.get("title") or "", issue.get("body") or "")
               linked_pr = has_linked_open_pr(num, author, task_id)
 
               if has_waiver:
-                  summary_rows.append(f"- `#{num}` (`{task_id or '?'}`): waiver active ({age_hours:.1f}h)")
-                  continue
-
-              # 1. Enforce 72h expiry when no linked open PR exists
-              if (now - created) > expiry_delta and linked_pr is None:
-                  if "reservation:expired" not in label_names:
-                      gh_request("POST", f"/issues/{num}/labels", {"labels": ["reservation:expired"]})
-                  gh_request(
-                      "POST",
-                      f"/issues/{num}/comments",
-                      {
-                          "body": (
-                              "Automated reservation sweep (GOVERNANCE.md §1): this task reservation has exceeded "
-                              "the 72-hour window without a linked open Pull Request and is being closed as expired "
-                              "so other contributors can claim the task. Feel free to reopen or file a fresh "
-                              "`01-claim-task.yml` Issue when ready to submit."
-                          )
-                      },
-                  )
-                  gh_request("PATCH", f"/issues/{num}", {"state": "closed", "state_reason": "not_planned"})
-                  summary_rows.append(f"- `#{num}` (`{task_id or '?'}`): **expired & closed** ({age_hours:.1f}h, no PR)")
-                  continue
-
-              # 2. Enforce earliest-valid-Issue precedence per Task ID
-              if task_id:
-                  if task_id not in authoritative_by_task:
+                  # A waived reservation still occupies task precedence (unless explicitly multi-team waived on an existing task)
+                  if task_id and (task_id not in authoritative_by_task) and not is_multi_waiver:
                       authoritative_by_task[task_id] = num
-                      pr_note = f", linked PR #{linked_pr}" if linked_pr else ""
-                      summary_rows.append(f"- `#{num}` (`{task_id}`): **authoritative** ({age_hours:.1f}h{pr_note})")
-                  else:
-                      winner = authoritative_by_task[task_id]
-                      if "reservation:duplicate-yield" not in label_names:
-                          gh_request("POST", f"/issues/{num}/labels", {"labels": ["reservation:duplicate-yield"]})
-                          gh_request(
-                              "POST",
-                              f"/issues/{num}/comments",
-                              {
-                                  "body": (
-                                      f"Automated reservation sweep (GOVERNANCE.md §1): Task `{task_id}` already has "
-                                      f"an earlier active reservation in #{winner}. Under earliest-valid-Issue "
-                                      "precedence, this Issue has been labeled `reservation:duplicate-yield`. "
-                                      "Please coordinate on the earlier Issue or request a maintainer multi-team waiver."
-                                  )
-                              },
+                  elif task_id and task_id not in authoritative_by_task:
+                      authoritative_by_task[task_id] = num
+                  if author_lc not in authoritative_by_user:
+                      authoritative_by_user[author_lc] = num
+                  summary_rows.append(f"- `#{num}` (`{task_id or '?'}` by `{author}`): waiver active ({age_hours:.1f}h)")
+                  continue
+
+              try:
+                  # 1. Enforce 72h expiry when no linked same-author substantive open PR exists
+                  if (now - created) > expiry_delta and linked_pr is None:
+                      ok = close_with_label(
+                          num,
+                          label_names,
+                          "reservation:expired",
+                          (
+                              "Automated reservation sweep (GOVERNANCE.md §1): this task reservation has exceeded "
+                              "the 72-hour window without a linked same-author open Draft/Ready Pull Request touching "
+                              "`audits/` or `campaigns/` and is being closed as expired so other contributors can claim "
+                              "the task. Feel free to file a fresh `01-claim-task.yml` Issue when ready to submit."
+                          ),
+                      )
+                      if ok:
+                          summary_rows.append(f"- `#{num}` (`{task_id or '?'}`): **expired & closed** ({age_hours:.1f}h, no PR)")
+                      else:
+                          summary_rows.append(f"- `#{num}` (`{task_id or '?'}`): expiry deferred (mutation cap {MAX_MUTATIONS} reached)")
+                      continue
+
+                  # 2. Enforce max 1 concurrent active reservation per author
+                  if author_lc in authoritative_by_user:
+                      existing_user_issue = authoritative_by_user[author_lc]
+                      ok = close_with_label(
+                          num,
+                          label_names,
+                          "reservation:duplicate-yield",
+                          (
+                              f"Automated reservation sweep (GOVERNANCE.md §1): account `@{author}` already holds "
+                              f"an active task reservation in #{existing_user_issue}. Under the max-1-active-reservation-"
+                              "per-contributor rule, this Issue has been labeled `reservation:duplicate-yield` and closed "
+                              "cleanly. Please finish or close the earlier reservation (or request a maintainer waiver) first."
+                          ),
+                      )
+                      if ok:
+                          summary_rows.append(
+                              f"- `#{num}` (`{task_id or '?'}` by `{author}`): **closed duplicate user reservation** (already holds `#{existing_user_issue}`)"
                           )
-                      summary_rows.append(f"- `#{num}` (`{task_id}`): duplicate of `#{winner}` (`reservation:duplicate-yield`)")
-              else:
-                  summary_rows.append(f"- `#{num}` (unparsed task ID): open ({age_hours:.1f}h)")
+                      else:
+                          summary_rows.append(
+                              f"- `#{num}` (`{task_id or '?'}` by `{author}`): user-cap close deferred (mutation cap {MAX_MUTATIONS} reached)"
+                          )
+                      continue
+
+                  # 3. Enforce earliest-valid-Issue precedence per Task ID
+                  if task_id:
+                      if task_id not in authoritative_by_task:
+                          authoritative_by_task[task_id] = num
+                          authoritative_by_user[author_lc] = num
+                          pr_note = f", linked PR #{linked_pr}" if linked_pr else ""
+                          summary_rows.append(f"- `#{num}` (`{task_id}` by `{author}`): **authoritative** ({age_hours:.1f}h{pr_note})")
+                      else:
+                          winner = authoritative_by_task[task_id]
+                          ok = close_with_label(
+                              num,
+                              label_names,
+                              "reservation:duplicate-yield",
+                              (
+                                  f"Automated reservation sweep (GOVERNANCE.md §1): Task `{task_id}` already has "
+                                  f"an earlier active reservation in #{winner}. Under earliest-valid-Issue precedence, "
+                                  "this Issue has been labeled `reservation:duplicate-yield` and closed cleanly so it "
+                                  "does not accumulate duplicate expiry notices. Please coordinate on the earlier Issue "
+                                  "or request a maintainer multi-team waiver."
+                              ),
+                          )
+                          if ok:
+                              summary_rows.append(f"- `#{num}` (`{task_id}`): **closed duplicate** of `#{winner}` (`reservation:duplicate-yield`)")
+                          else:
+                              summary_rows.append(f"- `#{num}` (`{task_id}`): duplicate close deferred (mutation cap {MAX_MUTATIONS} reached)")
+                  else:
+                      authoritative_by_user[author_lc] = num
+                      summary_rows.append(f"- `#{num}` (unparsed task ID by `{author}`): open ({age_hours:.1f}h)")
+              except Exception as exc:
+                  summary_rows.append(f"- `#{num}` (`{task_id or '?'}`): **mutation error** (`{type(exc).__name__}: {exc}`)")
 
           summary_md = (
               f"### Task Reservation Sweep (`{now.strftime('%Y-%m-%dT%H:%MZ')}`)\n\n"
-              f"Inspected {len(issues)} open `task-reservation` Issue(s) against {len(open_prs)} open PR(s).\n\n"
+              f"Inspected {len(issues)} open `task-reservation` Issue(s) against {len(open_prs)} open PR(s); "
+              f"API write mutations used: `{mutations_used}/{MAX_MUTATIONS}`.\n\n"
               + ("\n".join(summary_rows) if summary_rows else "- No open `task-reservation` Issues.")
               + "\n"
           )

@@ -5,9 +5,9 @@
   "repo_url": "https://github.com/shankch/null-cone-gravity-finiteness/commit/162cd57abb7e53d94b74db96c8f9699277074760",
   "license": "MIT (code/formal/run_all.sh) / CC-BY-4.0 (manuscript/figures)",
   "date": "2026-11-28T08:47Z",
-  "replay_status": "lean_source_and_readme_inspected (not re-executed locally)",
-  "stack": "Lean 4.36.0 + Mathlib (formal/QGFormal: Basic.lean, Corner.lean, Trace.lean; 38 theorems, author-reported 0 sorry and std axioms in logs/lean_axioms.log), 17 Python scripts (code/01–16), 9-section LaTeX manuscript",
-  "model_provenance": "Shashank Chaurasia (independent repository; README separates Lean-checked steps, literature-backed proofs, numerical evidence, and heuristics; unrefereed)",
+  "replay_status": "sandbox_replayed",
+  "stack": "Lean 4.36.0 + Mathlib + 16 Python scripts (independently replayed in network-off bubblewrap sandbox by Team Grok: lake build 18,258 jobs, 38 theorems / 69 total, 0 nonstd axioms; leanchecker 3/3 content modules Basic/Corner/Trace PASS [root import-only aggregator OOM'd at 10.9 GB on shared 15 GiB box]; all 16 Python scripts exit 0 with all self-checks passing, 12/14 logs byte-identical, 13/14 JSONs exact, slight 11_lattice_unruh diagnostic drift within its 2% tolerance), 9-section LaTeX manuscript",
+  "model_provenance": "Shashank Chaurasia (independent repository; README separates Lean-checked steps, literature-backed proofs, numerical evidence, and heuristics; independent Route C sandbox replay by Team Grok / Grokbot on 2026-11-29; unrefereed)",
   "claims_touched": [
     "C01",
     "C05",
@@ -15,5 +15,5 @@
     "C07",
     "C09"
   ],
-  "summary": "Independent Lean 4 + Mathlib, Python, and LaTeX audit across Secs. 3–5. Verifies 28 classical identities (code/01_verify_identities.py); proves in Lean 4 + Mathlib the exact finite-dimensionality / trace-summability equivalence (finiteDimensional_of_summable_diagonal_hilbertBasis, not_summable_diagonal_of_infinite) and an infinite-dim commuting-orbit obstruction (range_not_finiteDimensional_of_commuting_orbit: because the clock omits the area-conjugate variable, the clock-selected space is 0- or infinite-dimensional under stated hypotheses, independently echoing S05 F14–F15); analyzes linearized clock zero-point growth as N^2 J^2/s across three subtractions; classifies Eq. (4.33) as a free Gaussian sum with coupling-dependent time shift; and contrasts Type II_inf crossed-product and 2D JT clock-state counts (code/16_jt_count_test.py)."
+  "summary": "Independently sandbox-replayed Lean 4.36.0 + Mathlib, Python, and LaTeX audit across Secs. 3–5 (7 of the 38 Lean theorems are Hilbert-space statements and ~31 are elementary scalar identities, matching the author's header). Verifies 28 classical identities (code/01_verify_identities.py); proves in Lean 4 + Mathlib one direction of the trace-summability criterion (`finiteDimensional_of_summable_diagonal_hilbertBasis` and its contrapositive `not_summable_diagonal_of_infinite`, not bidirectional equivalence) plus the algebraic core `range_not_finiteDimensional_of_commuting_orbit` taking an orthonormal commuting orbit as an explicit hypothesis (the physical 0-or-infinity dichotomy from the clock omitting the area-density conjugate is argued in the manuscript, echoing S05 F14–F15); analyzes linearized clock zero-point growth as N^2 J^2/s across three subtractions; classifies Eq. (4.33) as a free Gaussian sum with coupling-dependent time shift; and contrasts Type II_inf crossed-product and 2D JT clock-state counts (code/16_jt_count_test.py)."
 }

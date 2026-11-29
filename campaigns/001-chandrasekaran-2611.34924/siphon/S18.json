@@ -1,0 +1,17 @@
+{
+  "id": "S18",
+  "is_self": false,
+  "name": "konard/physical-unified-theory",
+  "repo_url": "https://github.com/konard/physical-unified-theory/commit/8756dd414774ac1f9e821bb91aeba778e2467753",
+  "license": "Unlicense",
+  "date": "2026-11-27T19:58Z",
+  "replay_status": "lean_and_rocq_source_inspected (not re-executed locally)",
+  "stack": "Dual proof-assistant formalization scoped strictly to issue-119 (PR #120): Lean 4.35.0 + Mathlib (lean/PhysicalUnifiedTheory/Unification/NullCone.lean & lean/tests/NullCone.lean), Rocq 9.0 (rocq/theories/Unification/NullCone.v & rocq/tests/NullCone.v), stdlib Python (experiments/null_cone.py)",
+  "model_provenance": "konard (indexed strictly for docs/case-studies/issue-119 / PR #120; automated audit workflow; unrefereed)",
+  "claims_touched": [
+    "C04",
+    "C07",
+    "C09"
+  ],
+  "summary": "Scoped strictly to its issue-119 / PR #120 null-cone quantization case study (not the broader repository). Provides dual Lean 4.35.0 + Mathlib (`NullCone.lean`) and Rocq 9.0 (`NullCone.v`) formalizations plus stdlib Python checks (`experiments/null_cone.py`): proves the Eq. (3.26) integrating factor, finite-insertion error in Eq. (4.31), exact resolvent tangent deficit and Rocq `clock_resolvent_window` bounds, `trace_bound_from_replica_limit` (eventual scalar trace bound 2/p from a positive exact two-copy limit p), finite covariance contraction in Eqs. (6.12)–(6.13), fixed-mass 106/45 arithmetic, and two counterexamples showing bounded positive operators can satisfy open gluing with infinite closed trace and increasing positive forms can omit the initial state from their limiting domain (leaving the physical 4D construction open)."
+}
