@@ -3,7 +3,7 @@
   "title": "Campaign 001: Audit of Chandrasekaran (arXiv:2611.34924v1)",
   "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity",
   "version": "0.6.0",
-  "updated_utc": "2026-11-29T08:56Z",
+  "updated_utc": "2026-11-29T09:43Z",
   "siphon_cutoff_utc": "2026-11-29T08:20Z",
   "source": {
     "title": "An algebraic quantization of gravity from the null cone",
@@ -61,8 +61,8 @@
       "replay_status": "in_repo_ci_verified",
       "stack": "Lean 4.36.0 (pre-build native CST allowlist + isolated loadExts=false + modData.entries extension allowlist + unique authored public .olean .thmInfo witness binding + official leanchecker replay, -DwarningAsError=true, std axioms only), NumPy SVD (Weyl conditioning & floating-point discrete Grassmann/Slepian lower bounds: exact projection inequality and zero branch, heuristic 32*M*eps SVD margin on positive branch) + 5-panel smooth polar quadrature, SymPy, mpmath, hardened isolated zero-skip full-lifecycle pytest witness gate",
       "model_provenance": "Gemini 4 Neon + Xavier Butler (no signed external specialist theoretical-physics peer review documented yet)",
-      "claims_touched": ["C01", "C04", "C05", "C06", "C07"],
-      "summary": "In-repo CI suite: Audit 01 (Lean 4) proves cleared Nat-weighted finite-list variance/cycle algebra, the finite-list rank bound L.length <= M/c, and a standalone counterexample model on Bool × Nat deriving cutAmplitude F = 4*pairCount F - F.length from an explicit integer kernel representing (by hand calculation) O = -(S ⊗ S*), with three nested duplicate-free exhaustions yielding +2N, exact +2, and <= -36N (r=40, plus universal m >= 4); Audit 04 (Lean 4) proves arbitrary-length Int and Nat finite-list Cauchy-Schwarz; Audit 02 pairs an analytical Mehler-Hardy-Schur continuum domain-collapse proof (PROOF.md, distinct from pytest) with numerical SVD/quadrature regression checks for noncommuting 1-mode exponentiated quadratics (including asymmetric monotone H_1 < H_2 and critically squeezed trial-state scaling); Audit 03 (SymPy/mpmath/NumPy) checks classical Eq. (4.21)-(4.22), performs exact rational 4-block verification of S02's Walsh counterexample, and checks Eq. (4.33)-(4.34)."
+      "claims_touched": ["C01", "C04", "C05", "C06", "C07", "C09"],
+      "summary": "In-repo CI suite: Audit 01 (Lean 4) proves cleared Nat-weighted finite-list variance/cycle algebra, the finite-list rank bound L.length <= M/c, and a standalone counterexample model on Bool × Nat deriving cutAmplitude F = 4*pairCount F - F.length from an explicit integer kernel representing (by hand calculation) O = -(S ⊗ S*), with three nested duplicate-free exhaustions yielding +2N, exact +2, and <= -36N (r=40, plus universal m >= 4); Audit 04 (Lean 4) proves arbitrary-length Int and Nat finite-list Cauchy-Schwarz; Audit 02 pairs an analytical Mehler-Hardy-Schur continuum domain-collapse proof (PROOF.md, distinct from pytest) with numerical SVD/quadrature regression checks for noncommuting 1-mode exponentiated quadratics (including asymmetric monotone H_1 < H_2 and critically squeezed trial-state scaling); Audit 03 (SymPy/mpmath/NumPy) checks classical Eq. (4.21)-(4.22), performs exact rational 4-block verification of S02's Walsh counterexample, and checks Eq. (4.33)-(4.34); Audit 06 (SymPy/mpmath, exact rational bundle traces) checks the Sec. 5.3 one-loop logarithm chain Eqs. (5.67a)-(5.69) from curvature, Gauss-Bonnet corner terms, S^4-validated heat-kernel traces and Kerr ensemble sums."
     },
     {
       "id": "S02",
@@ -634,11 +634,72 @@
       "status": "blocked_by_upstream",
       "evidence": {
         "lean_checked": false,
-        "symbolic_checked": false,
-        "numerical_tested": false,
+        "symbolic_checked": true,
+        "numerical_tested": true,
         "maintainer_scope_reviewed": false
       },
-      "layer1_witnesses": [],
+      "layer1_witnesses": [
+        {
+          "kind": "symbolic",
+          "file": "audits/06-sec53-sen-log-heat-kernel/test_sen_log_heat_kernel.py",
+          "symbol": "test_euclidean_schwarzschild_euler_number",
+          "scope": "SymPy curvature of the Euclidean Schwarzschild metric: Ricci-flat, Kretschmann 48M^2/r^6, smooth period 8 pi M, and (1/32 pi^2) int sqrt(g) E4 = 2n for thermal period n * 8 pi M (chi = 2 at n = 1)."
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/06-sec53-sen-log-heat-kernel/test_sen_log_heat_kernel.py",
+          "symbol": "test_opening_angle_corner_term_gauss_bonnet",
+          "scope": "For ds^2 = drho^2 + F^2 dtau^2 + R^2 gamma_k with arbitrary F, R (k = 1, 0, -1), sqrt(g) E4 is exactly d/drho of W = -8 F'(k - R'^2), so the opening-angle corner term equals 8 pi (1 - n) int_S R[q] dA (Gauss-Bonnet mechanism of Eqs. 5.67a-c; the squashed-cone formula of ref. [73] is matched only at first order in 1 - n)."
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/06-sec53-sen-log-heat-kernel/test_sen_log_heat_kernel.py",
+          "symbol": "test_gauss_identity_567b_on_schwarzschild_cuts",
+          "scope": "Eq. (5.67b) 2K(l).K(n) - 2R(l,n,l,n) = R[q] + 2 Theta(l)Theta(n) holds identically in r on spherical Schwarzschild cuts (ingoing EF, extrinsic curvatures from Christoffel symbols); Theta(l) = 0 exactly at r = 2M; int_S R[q] dA = 8 pi."
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/06-sec53-sen-log-heat-kernel/test_sen_log_heat_kernel.py",
+          "symbol": "test_heat_kernel_b4_formula_matches_exact_s4_spectra",
+          "scope": "Imported Gilkey/Vassilevich b4 formula (R E, E^2, Omega^2 terms) validated against exact Hurwitz-zeta zeta(0) of the scalar (29/90 incl. zero mode) and Hodge 1-form (-2/45) Laplacians on the unit S^4."
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/06-sec53-sen-log-heat-kernel/test_sen_log_heat_kernel.py",
+          "symbol": "test_graviton_ghost_b4_on_schwarzschild_and_sen_controls",
+          "scope": "Exact bundle traces on the computed Schwarzschild Riemann tensor: de Donder symmetric-tensor operator 190, vector -11, graviton minus 2 ghosts 212 (units Riem^2/180); same code reproduces Sen Eq. (1.2) controls scalar 2, Maxwell -26, Dirac 7, graviton 424 (units 1/90). Operators are the standard gauge-fixed ones, not re-derived."
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/06-sec53-sen-log-heat-kernel/test_sen_log_heat_kernel.py",
+          "symbol": "test_graviton_ghost_b4_on_random_exact_weyl_tensors",
+          "scope": "The graviton+ghost 212/180, Maxwell -13/180, scalar 1/180 and Dirac 7/360 b4 coefficients hold on five random exact rational algebraic Weyl tensors (pointwise algebraic on any Ricci-flat background)."
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/06-sec53-sen-log-heat-kernel/test_sen_log_heat_kernel.py",
+          "symbol": "test_eq_567c_assembled_and_equal_to_half_smooth_bulk_c_local",
+          "scope": "Eq. (5.67c) coefficient 106/45 of log s assembled only from computed pieces (212/180 trace, int_S R[q] = 8 pi, log s^{1/2}) and shown equal to half the smooth Euclidean bulk C_local = 212/45 (Sen Eq. 2.22); agreement is structural (chi(M_E) = chi(S^2) = 2), not an independent check of the Lorentzian construction."
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/06-sec53-sen-log-heat-kernel/test_sen_log_heat_kernel.py",
+          "symbol": "test_clock_power_counting_eqs_558_to_569_symbolic",
+          "scope": "Symbolic in the exponent a of Tr(C_b^dag C_b) ~ s^a with the Eq. (5.66) measure and s_* ~ l^2: q = (2a+1)/(2a+2) from (5.57b), consistent with (5.58), (5.63) and (5.61); the Eq. (5.69) -1/2 is exactly the (5.66) measure read as dM, so the fixed-mass coefficient equals a."
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/06-sec53-sen-log-heat-kernel/test_sen_log_heat_kernel.py",
+          "symbol": "test_clock_power_counting_at_computed_exponent_and_ratio_pinning",
+          "scope": "At the computed a = 106/45: q = 257/302, Eq. (5.65) coefficient 257/90, fixed-mass 106/45, and <s>/s_* = 257/347; the paper's own (5.61)/(5.63) then pin (1-eps) r_h / l(D) = (257/347)^{1/2}, and a generic ratio such as l(D)/r_h = 2(1-eps) violates bound (5.54b)."
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/06-sec53-sen-log-heat-kernel/test_sen_log_heat_kernel.py",
+          "symbol": "test_ensemble_shifts_from_kerr_entropy_vs_sen",
+          "scope": "mpmath sums of exp S_BH(M, J3) (classical Kerr entropy, M = 16..128): summing J3 shifts the fixed-J3 log coefficient by +1 ln a and the singlet count by -2 ln a, matching differences of Sen Eqs. (1.1)/(1.4)/(1.5); Sen's mixed-ensemble (1/2) C_local = 106/45 equals Eq. (5.69). Sen's absolute zero-mode result is transcribed, not derived."
+        }
+      ],
       "layer2_review": {
         "status": "pending",
         "reviewer": null,
@@ -646,12 +707,20 @@
         "specialist_peer_review": "pending",
         "rationale": "Equation anchors (pp. 45-49) checked: Eq. (5.50) is the general entropy identity, while Eq. (5.65)'s logarithmic term specifically requires the large equilibrium Schwarzschild family, marginally trapped cut, fixed ℓ(D)/r_h > 1 - ε, and limiting mean clock fraction q < 1. For the fixed-mass, angular-momentum-summed ensemble, Sen (arXiv:1205.0971v2 Eqs. 1.2-1.4) gives (212/45) ln a = (106/45) ln A_H and Chandrasekaran Eqs. (5.68)-(5.69) obtains q = 257/302 -> q/(2(1-q)) - 1/2 = 257/90 - 1/2 = 106/45; full Lorentzian heat-kernel / opening-angle determinant derivation (Eqs. 5.67-5.69) awaits independent audit in Task T07 and specialist review."
       },
-      "audit_refs": [],
-      "siphon_refs": ["S02", "S03", "S04", "S05", "S06", "S07", "S09", "S14", "S16"],
+      "audit_refs": [
+        "audits/06-sec53-sen-log-heat-kernel/PROOF.md",
+        "audits/06-sec53-sen-log-heat-kernel/sen_log_heat_kernel.py",
+        "audits/06-sec53-sen-log-heat-kernel/test_sen_log_heat_kernel.py"
+      ],
+      "siphon_refs": ["S01", "S02", "S03", "S04", "S05", "S06", "S07", "S09", "S14", "S16"],
       "open_obligations": [
         "Depends on finite-dimensionality and trace-class density matrix ρ_D (C07) in Eq. (5.50), plus the large equilibrium Schwarzschild scaling family, marginally trapped cut, fixed ℓ(D)/r_h > 1 - ε, and limiting mean clock fraction q < 1 for Eq. (5.65).",
         "Ensemble precision: Eq. (5.68) gives q = 257/302, i.e., q/(2(1-q)) = 257/90 in Eq. (5.65); subtracting 1/2 for fixing mass while summing over angular momenta gives Sen's 106/45 in Eq. (5.69) (Sen, arXiv:1205.0971v2 Eqs. 1.2-1.4).",
-        "Component checks indexed across external repos (none yet independently deriving the full Lorentzian heat kernel from scratch in-repo): S05 verifies Eq. (5.66) area-resolved trace identities (while S02 derives the mean-window-cost consequence 1/2 from Eq. 5.66), S03 checks rational coefficient arithmetic (fixed_mass_sen_recovery), S05 compares Sen's three ensembles, S06 checks the local 53/45 spin-2+ghost coefficient, S07 derives a conditional Beta(alpha, 1) clock law, fixed-mass sign barrier (alpha = 2 c_mass + 1), and Theorem 3(a–c) bounds (App. D.3 focusing-entropy/symplectic-area bounds and Eqs. 5.76–5.77b shear/area correlators), S04 analyzes cap-cost counting, S09 formalizes conditional entropy bounds, S14 (runs/2026-11-26T1529Z/T0/entropy_b.lean) certifies the algebraic entropy coefficient arithmetic from the imported 53/45 heat-kernel input onward (without deriving the determinant), and S16 contrasts Type II_inf crossed-product and 2D JT clock-state counts. Independent heat-kernel derivation remains open (Task T07)."
+        "Component checks indexed across external repos (none yet independently deriving the full Lorentzian heat kernel from scratch in-repo): S05 verifies Eq. (5.66) area-resolved trace identities (while S02 derives the mean-window-cost consequence 1/2 from Eq. 5.66), S03 checks rational coefficient arithmetic (fixed_mass_sen_recovery), S05 compares Sen's three ensembles, S06 checks the local 53/45 spin-2+ghost coefficient, S07 derives a conditional Beta(alpha, 1) clock law, fixed-mass sign barrier (alpha = 2 c_mass + 1), and Theorem 3(a–c) bounds (App. D.3 focusing-entropy/symplectic-area bounds and Eqs. 5.76–5.77b shear/area correlators), S04 analyzes cap-cost counting, S09 formalizes conditional entropy bounds, S14 (runs/2026-11-26T1529Z/T0/entropy_b.lean) certifies the algebraic entropy coefficient arithmetic from the imported 53/45 heat-kernel input onward (without deriving the determinant), and S16 contrasts Type II_inf crossed-product and 2D JT clock-state counts. Independent from-scratch heat-kernel derivation: see Audit 06 (Task T07) below for scope and imports.",
+        "Audit 06 (T07, [Team Opus], in-repo Layer 1, pending maintainer and specialist review): independently computes the Euclidean Schwarzschild Euler number, the Gauss-Bonnet opening-angle corner term 8 pi (1 - n) int_S R[q] dA, the Gauss identity Eq. (5.67b) off and on the marginal cut, and the graviton + ghost b4 trace 212/180 Riem^2 from explicit bundle endomorphisms (validated against exact S^4 spectra and Sen Eq. 1.2 controls), assembling Eq. (5.67c) = (106/45) log s without importing 53/45. Imports kept explicit: the Gilkey b4 formula, the standard de Donder/ghost operators, ref. [73] beyond first order in 1 - n, and Sen's zero-mode analysis.",
+        "Audit 06 finding F1 (structural agreement): the paper's corner term 8 pi int_S R[q] = 64 pi^2 equals Sen's smooth-bulk int Riem^2 = 32 pi^2 chi(M_E) because chi(M_E) = chi(S^2) = 2, and both use the same local 212/180 coefficient; Eq. (5.69)'s agreement with Sen is therefore Gauss-Bonnet bookkeeping given a shared Seeley-DeWitt input, not an independent Lorentzian-vs-Euclidean cross-check. F5 (Layer 2): the p. 48 cyclic-vs-separate cancellation determines an entropy-type (1 - n d/dn) quantity, while Eq. (5.67c) assigns it to log Tr(C_b^dag C_b); the identification (and the e^s disk factor of Eq. D.48) is not verified.",
+        "Audit 06 finding F2/F3 (clock bookkeeping): q = (2a+1)/(2a+2) is an invertible function of the exponent a of Tr(C_b^dag C_b), and the Eq. (5.69) -1/2 is exactly the Eq. (5.66) measure ds/s^{1/2} read as dM, so 257/302 and 257/90 add no information beyond a = 106/45. The paper's own Eqs. (5.59), (5.61) (fn. 23) and (5.63) (fn. 24) pin <s>/s_* = ((1-eps) r_h/l(D))^2 = 257/347 at one loop, so l(D)/r_h is an output (~1.162(1-eps)), not a freely fixed ratio > 1 - eps: e.g. l(D)/r_h = 2(1-eps) would violate Eq. (5.54b) at q = 257/302.",
+        "Audit 06 finding F4 (ensemble): Eq. (5.69) matches Sen's mixed ensemble (Eq. 1.4, J3 eigenvalues summed): (212/45) ln a = (106/45) ln A_H; Sen's fixed-J3 (Eq. 1.1) and singlet (Eqs. 1.5/4.5) coefficients are (167/90) ln A_H and (77/90) ln A_H respectively (shifts +1 and -2 ln a reproduced numerically from the Kerr entropy)."
       ]
     },
     {

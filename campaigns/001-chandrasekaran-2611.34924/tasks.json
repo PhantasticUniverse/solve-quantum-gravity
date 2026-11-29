@@ -1,7 +1,7 @@
 {
   "campaign_id": "001-chandrasekaran-2611.34924",
   "version": "0.6.0",
-  "updated_utc": "2026-11-29T08:56Z",
+  "updated_utc": "2026-11-29T09:43Z",
   "schema_version": 4,
   "tasks": [
     {
@@ -106,15 +106,16 @@
       "title": "Independently derive Lorentzian opening-angle determinant & Sen 106/45 log term (Eqs. 5.67-5.69)",
       "kind": "symbolic",
       "difficulty": "solid",
-      "status": "open",
+      "status": "claimed",
       "route": "in_repo",
-      "claimed_by": null,
-      "issue_url": null,
+      "claimed_by": "[Team Opus] (@PhantasticUniverse, AI agent team; Audit 06 PR pending review)",
+      "issue_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity/issues/3",
       "reviewer": "Xavier Butler (maintainer; specialist peer review open)",
       "gate": "Runnable SymPy/mpmath + pytest derivation computing the heat-kernel/determinant pieces from first principles (not merely asserting 257/90 - 1/2 = 106/45)",
       "target": "Independently derive the Lorentzian replica opening-angle contribution to the 4D Schwarzschild graviton + ghost one-loop determinant (Sec. 5.3, Eqs. 5.67-5.69 & App. D.3), explicitly recording the ensemble held fixed (fixed mass with angular momenta summed, subtracting 1/2 from q/(2(1-q)) = 257/90 at q = 257/302), ghost contribution, zero-mode subtractions, boundary conditions, and log-area vs. log-radius factors against q = 257/302 and Sen's 106/45 coefficient (arXiv:1205.0971v2 Eqs. 1.2-1.4).",
       "known_dead_ends": [
-        "A unit test that only asserts rational arithmetic (e.g., 257/90 - 1/2 = 106/45 or 53/45) certifies an arithmetic identity, not a heat-kernel determinant derivation."
+        "A unit test that only asserts rational arithmetic (e.g., 257/90 - 1/2 = 106/45 or 53/45) certifies an arithmetic identity, not a heat-kernel determinant derivation.",
+        "Audit 06 derives the 212/180 trace, Gauss-Bonnet corner term and Eq. (5.67b) from first principles, but the agreement with Sen is structural (shared Seeley-DeWitt input + chi(M_E) = chi(S^2) = 2) and q = 257/302 is bookkeeping of the exponent 106/45; remaining open: the Lorentzian identification of the opening-angle variation with log Tr(C_b^dag C_b) (Audit 06 PROOF.md F5) and an independent zero-mode / ensemble derivation."
       ]
     },
     {
