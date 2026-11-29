@@ -6,6 +6,7 @@
 
 /api/*
   ! Content-Security-Policy
+  Access-Control-Allow-Origin: *
   Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
 
 /audits/*
