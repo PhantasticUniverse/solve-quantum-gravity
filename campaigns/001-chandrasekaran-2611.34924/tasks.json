@@ -1,7 +1,7 @@
 {
   "campaign_id": "001-chandrasekaran-2611.34924",
   "version": "0.6.0",
-  "updated_utc": "2026-11-29T08:56Z",
+  "updated_utc": "2026-11-29T09:33Z",
   "schema_version": 4,
   "tasks": [
     {
@@ -61,14 +61,16 @@
       "title": "Machine-check first-order null constraints, Eq. (A.14) rim term & corner cancellation (Sec. 3, App. A-B)",
       "kind": "symbolic",
       "difficulty": "solid",
-      "status": "open",
+      "status": "claimed",
       "route": "in_repo",
-      "claimed_by": null,
-      "issue_url": null,
+      "claimed_by": "Team Astra (@PhantasticUniverse)",
+      "issue_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity/issues/2",
       "reviewer": "Xavier Butler (maintainer; specialist peer review open)",
       "gate": "Deterministic SymPy script + pytest suite in-repo (or Cadabra via pinned external Siphon repo) explicitly auditing Eq. (A.14)'s finite-cap domain/boundary data and testing propagation into Eq. (3.66)",
-      "target": "Start by independently auditing both S06's reported finite-cap two-form rim discrepancy in Eq. (A.14) (1/256 at cap fraction 1/2 in checks/03-3.py) and S05's F15 cap-edge mixed term (ε³/4) dK ∧ g(z', dz) at fixed cap position v = ε (note S16 code/01_verify_identities.py also verified 28 classical identities without settling finite-cap rim propagation), tracking the exact integration domain and boundary data, then determine whether any discrepancy propagates into the pullback of θ = θ_M + dα (Eq. 3.34) and internal corner boundary cancellation in Eq. (3.66) and App. B.2 (note: a bulk identity alone does not settle the corner term).",
-      "known_dead_ends": []
+      "target": "Start by independently auditing both S06's reported finite-cap two-form rim discrepancy in Eq. (A.14) (1/256 at cap fraction 1/2 in checks/03-3.py) and S05's F15 cap-edge mixed term (ε³/4) dK ∧ g(z', dz) at fixed cap position v = ε (note S16 code/01_verify_identities.py also verified 28 classical identities without settling finite-cap rim propagation), tracking the exact integration domain and boundary data, then determine whether any discrepancy propagates into the pullback of θ = θ_M + dα (Eq. 3.34) and internal corner boundary cancellation in Eq. (3.66) and App. B.2 (note: a bulk identity alone does not settle the corner term). Audit 05 checks the fixed-fraction, fixed-area and fixed-affine domains, identifies a transverse-frame charge on a vacuum sheet and tests matched and mismatched translated cuts. The full spacelike cap and arbitrary angular matching remain for review.",
+      "known_dead_ends": [
+        "Equal induced metrics alone leave the linearized normal derivatives free. A charge residual under such a mismatch is outside the gluing conditions (3.62)."
+      ]
     },
     {
       "id": "T05",

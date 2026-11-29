@@ -3,7 +3,7 @@
   "title": "Campaign 001: Audit of Chandrasekaran (arXiv:2611.34924v1)",
   "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity",
   "version": "0.6.0",
-  "updated_utc": "2026-11-29T08:56Z",
+  "updated_utc": "2026-11-29T09:33Z",
   "siphon_cutoff_utc": "2026-11-29T08:20Z",
   "source": {
     "title": "An algebraic quantization of gravity from the null cone",
@@ -57,12 +57,12 @@
       "name": "PhantasticUniverse/solve-quantum-gravity (this repo)",
       "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity/tree/v0.6.0",
       "license": "MIT",
-      "date": "2026-11-29T08:56Z",
+      "date": "2026-11-29T09:33Z",
       "replay_status": "in_repo_ci_verified",
       "stack": "Lean 4.36.0 (pre-build native CST allowlist + isolated loadExts=false + modData.entries extension allowlist + unique authored public .olean .thmInfo witness binding + official leanchecker replay, -DwarningAsError=true, std axioms only), NumPy SVD (Weyl conditioning & floating-point discrete Grassmann/Slepian lower bounds: exact projection inequality and zero branch, heuristic 32*M*eps SVD margin on positive branch) + 5-panel smooth polar quadrature, SymPy, mpmath, hardened isolated zero-skip full-lifecycle pytest witness gate",
-      "model_provenance": "Gemini 4 Neon + Xavier Butler (no signed external specialist theoretical-physics peer review documented yet)",
+      "model_provenance": "Audits 01–04: Gemini 4 Neon and Xavier Butler. Audit 05: Team Astra using OpenAI Codex (GPT-6). Independent specialist review pending.",
       "claims_touched": ["C01", "C04", "C05", "C06", "C07"],
-      "summary": "In-repo CI suite: Audit 01 (Lean 4) proves cleared Nat-weighted finite-list variance/cycle algebra, the finite-list rank bound L.length <= M/c, and a standalone counterexample model on Bool × Nat deriving cutAmplitude F = 4*pairCount F - F.length from an explicit integer kernel representing (by hand calculation) O = -(S ⊗ S*), with three nested duplicate-free exhaustions yielding +2N, exact +2, and <= -36N (r=40, plus universal m >= 4); Audit 04 (Lean 4) proves arbitrary-length Int and Nat finite-list Cauchy-Schwarz; Audit 02 pairs an analytical Mehler-Hardy-Schur continuum domain-collapse proof (PROOF.md, distinct from pytest) with numerical SVD/quadrature regression checks for noncommuting 1-mode exponentiated quadratics (including asymmetric monotone H_1 < H_2 and critically squeezed trial-state scaling); Audit 03 (SymPy/mpmath/NumPy) checks classical Eq. (4.21)-(4.22), performs exact rational 4-block verification of S02's Walsh counterexample, and checks Eq. (4.33)-(4.34)."
+      "summary": "In-repo CI suite: Audit 01 (Lean 4) proves cleared Nat-weighted finite-list variance/cycle algebra, the finite-list rank bound L.length <= M/c, and a standalone counterexample model on Bool × Nat deriving cutAmplitude F = 4*pairCount F - F.length from an explicit integer kernel representing (by hand calculation) O = -(S ⊗ S*), with three nested duplicate-free exhaustions yielding +2N, exact +2, and <= -36N (r=40, plus universal m >= 4); Audit 04 (Lean 4) proves arbitrary-length Int and Nat finite-list Cauchy-Schwarz; Audit 02 pairs an analytical Mehler-Hardy-Schur continuum domain-collapse proof (PROOF.md, distinct from pytest) with numerical SVD/quadrature regression checks for noncommuting 1-mode exponentiated quadratics (including asymmetric monotone H_1 < H_2 and critically squeezed trial-state scaling); Audit 03 (SymPy/mpmath/NumPy) checks classical Eq. (4.21)-(4.22), performs exact rational 4-block verification of S02's Walsh counterexample, and checks Eq. (4.33)-(4.34). Audit 05 (Team Astra, SymPy) reproduces the S05/S06 fixed-ratio rim, identifies the transverse-frame endpoint charge on a vacuum null sheet and tests the local matched-cut charge of (3.66) in a curved vacuum wave."
     },
     {
       "id": "S02",
@@ -128,7 +128,7 @@
       "stack": "Python 3, SymPy 1.14, LaTeX handbook & executable checks (checks/)",
       "model_provenance": "sprajs repository; README discloses AI-assisted assessment (GPT-6 Astra, Fable, Neon; no human specialist peer review)",
       "claims_touched": ["C01", "C03", "C05", "C06", "C07", "C08", "C09", "C10", "C11"],
-      "summary": "Section-by-section audit across all 83 pages and Appendices A-E. Reports verifying all 39 monomials of the general affine Ricci density (bulk_identity.py), Eq. (4.33) pair sum, and 53/45 local graviton+ghost coefficient (determinant.py); flags a finite-cap two-form rim discrepancy in Eq. (A.14) (1/256 at cap fraction 1/2 in checks/03-3.py); audit/05-1.md analyzes regulated clock bounds and the unregulated quantum-domain gap while audit/05-2.md and checks/05-2.py analyze Sec. 5.2 closed-cut exhaustion and evaluate three finite-cut boost contrasts (with audit/context.md crediting S02 for an earlier two-area example); and in audit/E.md analyzes Eq. (E.17)'s dependence on Eq. (5.39c)/(5.45) with an explicit H=0 ell^2 counterexample."
+      "summary": "Section-by-section audit across all 83 pages and Appendices A-E. Reports verifying all 39 monomials of the general affine Ricci density (bulk_identity.py), Eq. (4.33) pair sum, and 53/45 local graviton+ghost coefficient (determinant.py); flags a finite-cap two-form rim discrepancy in Eq. (A.14) (1/256 at cap fraction 1/2 in checks/03-3.py); audit/05-1.md analyzes regulated clock bounds and the unregulated quantum-domain gap while audit/05-2.md and checks/05-2.py analyze Sec. 5.2 closed-cut exhaustion and evaluate three finite-cut boost contrasts (with audit/context.md crediting S02 for an earlier two-area example); and in audit/E.md analyzes Eq. (E.17)'s dependence on Eq. (5.39c)/(5.45) with an explicit H=0 ell^2 counterexample. At the same pin, audit/rim-potential.md derives the two-polarization shear rim from (A.6), including the fixed-area comparison, and audit/match-curved.md computes a curved-rim displacement response."
     },
     {
       "id": "S07",
@@ -282,6 +282,90 @@
           "file": "audits/03-symbolic-checks/test_symbolic_checks.py",
           "symbol": "test_eq_421_and_422_conformal_metric",
           "scope": "Subclaim ONLY: SymPy check of det(q̄)=1, field-space metric Eq. (4.21b)-(4.21c), inverse derivative sign, and classical 1/4 shear integrand of Eq. (4.22). Does NOT verify Sec. 3 constraint reduction, Eq. (3.66) corner cancellation, or the ordered radially weighted operator in Eq. (4.22)."
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/05-finite-cap-rim/test_cap_pullback.py",
+          "symbol": "test_bulk_derivative_and_nonzero_corner_flux",
+          "scope": "For arbitrary diagonal tangent profiles, the A.14 bulk exterior derivative is a total v derivative. The v=1 mixed term cancels its lower endpoint."
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/05-finite-cap-rim/test_cap_pullback.py",
+          "symbol": "test_rim_changes_with_cap_boundary_condition",
+          "scope": "On the S06 polynomial family the scaled Dω is b³(1−b)⁴/2 at fixed b, including +1/256 at b=1/2. Pulling the same two-form back at fixed Ab² gives zero."
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/05-finite-cap-rim/test_cap_pullback.py",
+          "symbol": "test_polynomial_shear_solves_radial_focusing_constraint",
+          "scope": "The polynomial polarization family satisfies (3.25f) using the positive affine slope determined by (3.26a–c)."
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/05-finite-cap-rim/test_corner_gluing.py",
+          "symbol": "test_wave_is_curved_vacuum",
+          "scope": "The affine Rosen wave used to test charge matching has nonzero, tracefree transverse tidal curvature on its regular patch."
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/05-finite-cap-rim/test_corner_gluing.py",
+          "symbol": "test_tilted_cut_charge_from_covariant_current",
+          "scope": "Contracting (3.50b,c) and (A.6) on the tilted graph reproduces the boost and tilt terms in (B.17) for zero shift, including the field-dependent generator subtraction."
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/05-finite-cap-rim/test_corner_gluing.py",
+          "symbol": "test_common_displacement_cancels_after_frame_pullback",
+          "scope": "The nonzero boost, angular and translation charge densities cancel pointwise for matched tilted vacuum-wave cuts in rescaled affine and angular charts."
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/05-finite-cap-rim/test_corner_gluing.py",
+          "symbol": "test_induced_metric_matching_alone_leaves_translation_flux",
+          "scope": "Two vacuum families with matching induced metrics but mismatched linearized normal derivative leave the scaled planar-cut translation residual +6τη at their shared background."
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/05-finite-cap-rim/test_covariant_pullback.py",
+          "symbol": "test_rosen_vacuum_and_improved_potential",
+          "scope": "In a diagonal Rosen metric, direct curvature gives R_vv=2L′/v−(z′)²/2 as the only possible Ricci component. Eq. (A.6) fixes the sheet potential in the variable-lapse chart."
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/05-finite-cap-rim/test_covariant_pullback.py",
+          "symbol": "test_transverse_frame_change_supplies_endpoint_charge",
+          "scope": "Under w=W/exp(L), the change of the (A.6) density equals the radial derivative of the (3.50c) charge Av² DL in scaled units."
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/05-finite-cap-rim/test_covariant_pullback.py",
+          "symbol": "test_covariant_two_form_minus_displayed_cap_form",
+          "scope": "All two-form components on the polynomial vacuum sheet equal the A.14 block plus the fixed-b shear rim and the closed transverse-frame endpoint term."
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/05-finite-cap-rim/test_first_order.py",
+          "symbol": "test_first_order_potential_and_radial_lorentz_boost",
+          "scope": "For a Rosen coframe, the torsion-free B∧Dω plus dα equals (A.6) under metric variations. Opposite radial derivatives cancel a v-dependent internal Lorentz boost in the two terms of (3.34)."
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/05-finite-cap-rim/test_rim_current.py",
+          "symbol": "test_fixed_fraction_f15_rim_and_closure",
+          "scope": "A nonlinear two-polarization family gives the S05 rim coefficient +b³/4 with DK, and closure after adding it to the fixed-b radiative block."
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/05-finite-cap-rim/test_rim_current.py",
+          "symbol": "test_fixed_physical_cap_area_removes_shear_rim",
+          "scope": "For the same two-polarization chart, fixed physical rim area makes the potential curl equal the A.14 radiative block on every tested component."
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/05-finite-cap-rim/test_rim_current.py",
+          "symbol": "test_fixed_affine_cut_moves_in_area_coordinates",
+          "scope": "On the logarithmic shear profile, fixing the affine reading gives a moving cap with a nonzero shear endpoint contribution, also recovered from the integrated potential."
         }
       ],
       "layer2_review": {
@@ -293,12 +377,22 @@
       },
       "audit_refs": [
         "audits/03-symbolic-checks/symbolic_checks.py",
-        "audits/03-symbolic-checks/test_symbolic_checks.py"
+        "audits/03-symbolic-checks/test_symbolic_checks.py",
+        "audits/05-finite-cap-rim/PROOF.md",
+        "audits/05-finite-cap-rim/cap_pullback.py",
+        "audits/05-finite-cap-rim/corner_gluing.py",
+        "audits/05-finite-cap-rim/rim_current.py",
+        "audits/05-finite-cap-rim/rosen_pullback.py",
+        "audits/05-finite-cap-rim/test_cap_pullback.py",
+        "audits/05-finite-cap-rim/test_corner_gluing.py",
+        "audits/05-finite-cap-rim/test_covariant_pullback.py",
+        "audits/05-finite-cap-rim/test_first_order.py",
+        "audits/05-finite-cap-rim/test_rim_current.py"
       ],
       "siphon_refs": ["S01", "S05", "S06", "S08", "S11", "S16"],
       "open_obligations": [
         "Checked subclaim vs. open parent: Audit 03 (S01) symbolically checks ONLY the classical 2×2 conformal metric parametrization Eq. (4.21a)-(4.21c), inverse-metric derivative sign, and classical 1/4 shear integrand of Eq. (4.22) (Sec. 4.3, p. 30). The ordered, radially weighted operator in Eq. (4.22) and full Sec. 3 / App. A-B constraint reduction remain open.",
-        "Finite-cap symplectic form readings for Task T04: S06 reports verifying all 39 affine Ricci monomials (checks/bulk_identity.py) while flagging a finite-cap two-form rim discrepancy in Eq. (A.14) (1/256 at cap fraction 1/2 in checks/03-3.py), S16 (code/01_verify_identities.py) separately checks 28 classical identities without settling finite-cap rim propagation, and S05 (F15) separately derives an extra cap-edge mixed term (eps^3/4) dK ∧ g(z', dz) at fixed cap position v = eps reporting explicit nonclosure of Eq. (A.14) without it; transporting these finite-cap corrections to Eq. (3.66) gluing cancellation remains open in Task T04. S11 separately proves a sharp classical focusing bound on conformal 2-metric excursion in the hyperbolic plane (strictly satisfied by all smooth generators; approached only in a singular limit with infinite endpoint focusing)."
+        "Audit 05 (T04) reproduces the S06 half-cap defect and S05 F15 shear rim. S06 also derives the two-polarization covariant correction. In a local vacuum sheet, changing the transverse frame accounts for an additional closed endpoint term. The modeled (3.66) displacement charges cancel on matched cuts. The general two-branch reduction with spacelike caps, moving angular maps and matched normal data remains open. S11 separately proves a sharp classical focusing bound on conformal 2-metric excursion in the hyperbolic plane (strictly satisfied by all smooth generators; approached only in a singular limit with infinite endpoint focusing)."
       ]
     },
     {
