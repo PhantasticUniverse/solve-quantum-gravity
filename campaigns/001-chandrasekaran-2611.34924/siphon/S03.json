@@ -1,0 +1,19 @@
+{
+  "id": "S03",
+  "is_self": false,
+  "name": "lluiseriksson/null-cone-quantum-gravity-certificates",
+  "repo_url": "https://github.com/lluiseriksson/null-cone-quantum-gravity-certificates/commit/57ad447de34724c676eafdc6fa325cd8eb211520",
+  "license": "MIT (code/proofs/certificates) / CC-BY-4.0 (manuscript/documentation/figures)",
+  "date": "2026-11-26T08:24Z",
+  "replay_status": "lean_source_inspected (not re-executed locally)",
+  "stack": "Lean 4.35.0 (tag v1.0.1: 18 constructive theorems, author-reported 0 sorry and 0 Classical.choice), zero-float rational Python verifier (NULLCONE-QG-CERT-1.0)",
+  "model_provenance": "Lluis Eriksson + Google Antigravity (disclosed in paper/main.tex:145; same author/tooling as companion S07; no signed external specialist review documented)",
+  "claims_touched": [
+    "C04",
+    "C05",
+    "C07",
+    "C08",
+    "C09"
+  ],
+  "summary": "Constructive Lean 4 (lean/NullConeQGCert.lean, v1.0.1) and exact-rational verification of discrete algebraic steps across four tracks: (1) 2-component integer Cauchy-Schwarz (cauchy_schwarz_two), telescoping 1/k^2 tail bound & dyadic harmonic divergence; (2) boost suppression & conditional sign-assumed cycle arithmetic (cycle_permutation_contradiction); (3) clock-ratio & Sen 106/45 rational coefficient arithmetic (fixed_mass_sen_recovery); and (4) AdS multiplicity arithmetic & Gram null-vector identities."
+}

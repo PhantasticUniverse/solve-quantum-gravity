@@ -1,0 +1,19 @@
+{
+  "id": "S12",
+  "is_self": false,
+  "name": "the-omega-institute/trureturing",
+  "repo_url": "https://github.com/the-omega-institute/trureturing/commit/53e59ac7a21916cea8fa810b5f5458fd98d23c46",
+  "license": "Apache-2.0 (Lean), CC-BY-4.0 (text), CC0-1.0 (data) per README:334-337 (root LICENSE is Apache-2.0)",
+  "date": "2026-11-27T21:02Z",
+  "replay_status": "lean_source_and_readme_inspected (not re-executed locally)",
+  "stack": "Lean 4.35.0 + Mathlib (D5/S3/Quantum/Analysis/NullConeGravity/: expanded to 49 modules, 1.18 MB at commit 53e59ac7; 3 directly anchored to arXiv:2611.34924v1 per chandrasekaran2026nullcone.md)",
+  "model_provenance": "The Omega Institute (AI-assisted Lean 4 library per README; no signed external specialist review documented)",
+  "claims_touched": [
+    "C03",
+    "C05",
+    "C06",
+    "C07",
+    "C08"
+  ],
+  "summary": "Forty-nine Lean 4 + Mathlib modules (1.18 MB) under D5/S3/Quantum/Analysis/NullConeGravity/ at commit 53e59ac7 (with Library/HilbertOperators/chandrasekaran2026nullcone.md explicitly anchoring three core modules to arXiv:2611.34924v1: ClosedTraceFinitenessBoundary, NonperturbativePhaseResummation, and NullConeClockAreaBound; plus 46 sibling modules covering CCR Gaussian extensions/folia/squeezed Fock disjointness, 4D/5D null-diamond Hilbert-Schmidt kernels and shear obstructions, Bondi memory superselection, null modular KMS uniqueness, ANEC/QFC, and PhaseResummationLogGerm). Notably, ClosedTraceFinitenessBoundary.disjoint_joint_cut_summable_iff proves for Eqs. (5.44)-(5.45) that under the stated probability hypotheses, unconditional joint-cut summability holds iff Summable w already holds."
+}

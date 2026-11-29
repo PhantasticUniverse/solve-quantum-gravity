@@ -13,11 +13,11 @@ layers of results, with explicit types separating finite-list algebra from conti
 1. **Part I — Cleared Finite-List Algebraic Core of Eqs. (D.25), (5.32), and (5.38):**
    - `BasisState` stores finite natural-number weights (`weight : Nat`) and nonnegative second moments
      (`weightedSqDev : Nat`) bounded by `w * ds^2` inside the area band `I` and `W * sMax^2` outside `I`.
-   - `eq_D25_variance_bound`: integer-cleared finite-list variance inequality mirroring Eq. (D.25).
-   - `eq_532_538_chained_nonpositive`: chains `eq_D25_variance_bound` taking the squared boost bound
+   - `nat_weighted_variance_cleared_identity`: integer-cleared finite-list variance inequality mirroring Eq. (D.25).
+   - `eq_532_538_chained_nonpositive`: chains `nat_weighted_variance_cleared_identity` taking the squared boost bound
      (Eq. 5.32) and our cleared transcription of the cycle-parameter inequality as explicit hypotheses
      to derive `2 * num - delta_eta * T <= 0`.
-   - `conditional_finite_dim_if_unconditional_convergence`: finite-step `omega` contradiction showing
+   - `int_nonpos_partial_sums_cannot_approach_pos_target`: elementary 3-line `omega` lemma showing
      integer partial sums `Z_k <= 0` cannot all lie within `eps < Z_uncut` of `Z_uncut`.
    - *Layer 2 boundary for Part I:* Translating real continuum spectral moments and Hilbert-space
      operators of App. D.2 into these cleared `Nat`-weighted records is an analytical Layer 2 step
@@ -26,13 +26,17 @@ layers of results, with explicit types separating finite-list algebra from conti
 2. **Part II — Finite-List Rank Bound Under Positive Lower Weight:**
    - `one_line_finiteness_from_trace_bound`: for any finite list `L : List BasisState` whose entries
      satisfy `0 < c <= st.weight` and `traceWeight L <= M`, proves `L.length <= M / c` directly.
-     - *Layer 2 boundary for Part II:* Under Eq. (5.30c) (`C_b^dagger C_b >= c * 1 > 0`), applying this
-       lemma to any orthonormal subset shows that once a finite closed trace `Tr(C_b^dagger C_b) <= M`
-       (such as `Z[1] < infinity` from p. 42's diffeomorphism-invariance gluing argument + p. 43's finite
-       uncut squared norm) is granted, `dim H_D <= M / c` already follows in one line without boosts,
-       gravitons, or cycles.
+     - *Layer 2 boundary for Part II:* Under the finite, unnormalized closed-trace reading of Eq. (5.30c)
+       (`C_b^dagger C_b >= c * 1 > 0`) and App. E Condition 1 / Eq. (E.15a) (pp. 77, 79), once a finite
+       closed trace `Tr(C_b^dagger C_b) <= M` is granted, `dim H_D <= M / c` already follows in one line
+       without boosts, gravitons, or cycles. (Under a normalized-ratio reading of Eq. 5.37b / Eq. D.22,
+       the obstruction shifts to Part III's incompatible exhaustion signs/growth rates.)
 
-3. **Part III — Standalone Lean 4 Counterexample Model on `Bool × Nat`:**
+3. **Part III — Abstract Illustration / Countermodel on `Bool × Nat`:**
+   - Refutes strictly the general inference `Eq. (4.29) + strong convergence P -> 1 => closed-cut
+     partial-sum convergence`; it does NOT refute the conditional reductio
+     `(App. E Cond. 1 + App. D.2 estimates) => dim H_D < infinity` nor establish infinite-dimensional
+     physical 4D causal-diamond Hilbert spaces.
    - Basis: `BasisIdx := Bool × Nat`, with area `s(false, n) = 0` and `s(true, n) = 1`.
    - Weights: choosing `s_b = 3/2, sigma_s = 1` in Eq. (5.25) gives `C_b^dagger C_b = e^{-s} f_b(s) = e^{-9/8} * 1`
      on `s in {0, 1}` with `m_{b,D} = f_b(0) = e^{-9/8}`, satisfying the weight inequalities of Eq. (5.30c):
@@ -140,8 +144,8 @@ theorem totalWeightedSqDev_le_split {ds sMax W : Nat} :
       simp only [Bool.false_eq_true, ↓reduceIte, Nat.add_mul, Nat.one_mul]
       omega
 
-/-- **Theorem 1 (Eq. D.25, cleared-denominator finite-list variance inequality for diagonal spectral-moment records):** -/
-theorem eq_D25_variance_bound
+/-- **Theorem 1 (Cleared-denominator finite-list variance inequality for `Nat`-weighted records, mirroring Eq. D.25):** -/
+theorem nat_weighted_variance_cleared_identity
     {ds sMax c W r : Nat}
     (hc : 0 < c) (hr : 0 < r)
     (L : List BasisState) (hne : L ≠ [])
@@ -197,7 +201,7 @@ theorem nat_le_of_sq_le_sq {a b : Nat} (h : a * a ≤ b * b) : a ≤ b := by
     Let `T = traceWeight L = Tr(P C_b^dagger C_b)`,
     `V = totalWeightedSqDev L = Tr[P C_b^dagger C_b P (s - s_0)^2]`,
     `num = T * |<Delta_eta O>_P| = |Z_P[Delta_eta O]|`, and `C_eta = (|eta| / pi) * ||O||`.
-    Chains `eq_D25_variance_bound` with the squared Eq. (5.32) boost inequality
+    Chains `nat_weighted_variance_cleared_identity` with the squared Eq. (5.32) boost inequality
     `num^2 <= C_eta^2 * T * V` and our cleared transcription of Chandrasekaran's cycle-parameter
     condition (stated in prose in App. D.2, p. 72: `C_eta * sqrt(B / (r * c)) <= delta_eta / 2`,
     cleared as `4 * C_eta^2 * B <= r * c * delta_eta^2`)
@@ -214,7 +218,7 @@ theorem eq_532_538_chained_nonpositive
     (hboost : num * num ≤ (C_eta * C_eta) * traceWeight L * totalWeightedSqDev L)
     (hparam : 4 * (C_eta * C_eta) * (r * c * (ds * ds) + W * (sMax * sMax)) ≤ r * c * (delta_eta * delta_eta)) :
     (2 * (num : Int)) - (delta_eta : Int) * (traceWeight L : Int) ≤ 0 := by
-  have hD25 := (eq_D25_variance_bound hc hr L hne hbounds hcycle).2
+  have hD25 := (nat_weighted_variance_cleared_identity hc hr L hne hbounds hcycle).2
   let T := traceWeight L
   let V := totalWeightedSqDev L
   let B := r * c * (ds * ds) + W * (sMax * sMax)
@@ -268,10 +272,10 @@ theorem eq_532_538_chained_nonpositive
     simpa [Int.natCast_mul] using h1
   omega
 
-/-- **Theorem 3 (Finite-step contradiction from nonpositive integer partial sums):**
-    Elementary `omega` fact: a sequence of nonpositive integer sums `Z_k <= 0` cannot satisfy
+/-- **Theorem 3 (Elementary integer-sequence exclusion lemma):**
+    3-line `omega` fact: a sequence of nonpositive integer sums `Z_k <= 0` cannot satisfy
     `Z_uncut - Z_k <= eps` for `eps < Z_uncut`. -/
-theorem conditional_finite_dim_if_unconditional_convergence
+theorem int_nonpos_partial_sums_cannot_approach_pos_target
     (Z : Nat → Int) (Z_uncut eps : Int)
     (hnonpos : ∀ k, Z k ≤ 0)
     (heps : eps < Z_uncut)

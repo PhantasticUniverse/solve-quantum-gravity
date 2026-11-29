@@ -3972,45 +3972,35 @@ def main(argv: list[str] | None = None) -> int:
         for rel, base_fn in rep.get("passed_witnesses", []):
             all_passed_witnesses.add((rel, base_fn))
 
-    # Verify every symbolic/numerical Layer 1 witness in campaigns/*/claims.json actually PASSED
-    # (rejecting any symlinked campaigns/ directory, campaign subdir, or claims.json and failing closed on 0 files).
-    repo_real = repo_root.resolve()
-    campaigns_dir = repo_real / "campaigns"
-    if campaigns_dir.is_symlink() or not campaigns_dir.is_dir():
-        print("ERROR: Missing or symlinked campaigns/ directory", file=sys.stderr)
+    # Verify every symbolic/numerical Layer 1 witness compiled from sharded campaign manifests
+    # and `audits/*/audit.json` actually PASSED (rejecting symlinks and failing closed on 0 campaigns).
+    scripts_dir = Path(__file__).resolve().parent
+    lc_path = scripts_dir / "load_campaign.py"
+    if not lc_path.is_file() or lc_path.is_symlink():
+        print(f"ERROR: Missing or symlinked load_campaign.py: {lc_path}", file=sys.stderr)
         return 1
-    claims_files: list[Path] = []
-    for entry in sorted(campaigns_dir.iterdir()):
-        if entry.is_symlink():
-            print(f"ERROR: Forbidden symlink in campaigns/: {entry.name}", file=sys.stderr)
-            return 1
-        if not entry.is_dir():
-            continue
-        cp = entry / "claims.json"
-        if cp.is_symlink():
-            print(f"ERROR: Forbidden symlink in campaign path: campaigns/{entry.name}/claims.json", file=sys.stderr)
-            return 1
-        if cp.exists():
-            cp_real = cp.resolve()
-            if not cp_real.is_file() or not cp_real.is_relative_to(repo_real):
-                print(f"ERROR: Invalid campaign claims file: campaigns/{entry.name}/claims.json", file=sys.stderr)
-                return 1
-            claims_files.append(cp_real)
-    if not claims_files:
-        print("ERROR: No campaign claims.json files found under campaigns/", file=sys.stderr)
+    lc_mod = types.ModuleType("load_campaign")
+    lc_mod.__file__ = str(lc_path)
+    exec(compile(lc_path.read_text(encoding="utf-8"), str(lc_path), "exec"), lc_mod.__dict__)
+
+    try:
+        campaign_dirs = lc_mod.discover_campaign_dirs(repo_root)
+    except ValueError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+    if not campaign_dirs:
+        print("ERROR: No campaign campaign.json files found under campaigns/", file=sys.stderr)
         return 1
 
     missing: list[str] = []
     checked_count = 0
-    for claims_path in claims_files:
+    for cdir in campaign_dirs:
         try:
-            data = _loads_strict_json(claims_path.read_text(encoding="utf-8"))
+            compiled = lc_mod.compile_campaign(cdir, repo_root)
         except (json.JSONDecodeError, ValueError) as exc:
-            print(f"ERROR: Invalid JSON in {claims_path.relative_to(repo_real).as_posix()}: {exc}", file=sys.stderr)
+            print(f"ERROR: Invalid sharded campaign {cdir.name}: {exc}", file=sys.stderr)
             return 1
-        if not isinstance(data, dict):
-            print(f"ERROR: Expected JSON object in {claims_path.relative_to(repo_real).as_posix()}", file=sys.stderr)
-            return 1
+        data = compiled["claims_data"]
         for claim in data.get("claims", []):
             cid = claim.get("id", "?")
             for idx, w in enumerate(claim.get("layer1_witnesses", [])):
@@ -4023,7 +4013,7 @@ def main(argv: list[str] | None = None) -> int:
                         f"Claim {cid} layer1_witnesses[{idx}]: ({key[0]}::{key[1]}) did NOT execute and pass in pytest"
                     )
     if checked_count < 1:
-        print("ERROR: Zero symbolic/numerical Layer 1 witnesses discovered across campaigns/*/claims.json", file=sys.stderr)
+        print("ERROR: Zero symbolic/numerical Layer 1 witnesses discovered across compiled campaigns", file=sys.stderr)
         return 1
     if missing:
         for err in missing:

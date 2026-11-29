@@ -16,8 +16,8 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 
-def _load_strip_lean_comments():
-    """Load `strip_lean_comments` directly from source text (never .pyc) and reject bytecode under scripts/."""
+def _load_local_script_module(mod_name: str, filename: str) -> types.ModuleType:
+    """Load a sibling script directly from source text (never .pyc) and reject bytecode/symlinks under scripts/."""
     scripts_dir = Path(__file__).resolve().parent
     bad_exts = (".pyc", ".pyo", ".so", ".pyd", ".dylib", ".dll", ".pth")
     for dirpath, dirnames, filenames in os.walk(scripts_dir, followlinks=False):
@@ -28,42 +28,50 @@ def _load_strip_lean_comments():
         for fn in sorted(filenames):
             if fn.lower().endswith(bad_exts) or (dp / fn).is_symlink():
                 raise RuntimeError(f"Forbidden bytecode/extension or symlink file under scripts/: {(dp / fn).relative_to(scripts_dir.parent)}")
-    clp_path = scripts_dir / "check_lean_policy.py"
-    if not clp_path.is_file() or clp_path.is_symlink():
-        raise RuntimeError(f"Missing or symlinked check_lean_policy.py: {clp_path}")
-    mod = types.ModuleType("check_lean_policy")
-    mod.__file__ = str(clp_path)
-    exec(compile(clp_path.read_text(encoding="utf-8"), str(clp_path), "exec"), mod.__dict__)
-    return mod.strip_lean_comments
+    src_path = scripts_dir / filename
+    if not src_path.is_file() or src_path.is_symlink():
+        raise RuntimeError(f"Missing or symlinked {filename}: {src_path}")
+    mod = types.ModuleType(mod_name)
+    mod.__file__ = str(src_path)
+    exec(compile(src_path.read_text(encoding="utf-8"), str(src_path), "exec"), mod.__dict__)
+    return mod
 
 
-strip_lean_comments = _load_strip_lean_comments()
+strip_lean_comments = _load_local_script_module("check_lean_policy", "check_lean_policy.py").strip_lean_comments
+load_campaign = _load_local_script_module("load_campaign", "load_campaign.py")
 
 VALID_STATUSES = {
-    "verified_within_scope",
-    "partially_checked",
-    "open_obligation",
-    "unverified_assumption",
-    "unverified",
-    "gap_identified",
-    "blocked_by_upstream",
-    "refuted",
+    "checked_narrow_algebra",
+    "acknowledged_obligation",
+    "candidate_derivation_gap",
+    "open_or_blocked",
 }
 
 PROPAGATING_STATUSES = {
-    "gap_identified",
-    "refuted",
-    "unverified_assumption",
-    "open_obligation",
-    "unverified",
+    "acknowledged_obligation",
+    "candidate_derivation_gap",
+    "open_or_blocked",
 }
 
 VALID_TASK_KINDS = {"lean", "symbolic", "numerical", "analytical_or_numerical"}
-VALID_TASK_STATUSES = {"open", "claimed", "verified", "closed"}
+VALID_TASK_STATUSES = {
+    "open",
+    "claimed",
+    "submitted_for_review",
+    "partial_evidence_merged",
+    "verified",
+    "closed",
+}
 VALID_TASK_DIFFICULTIES = {"warmup", "solid", "hard", "open_research"}
 VALID_WITNESS_KINDS = {"lean", "symbolic", "numerical"}
 VALID_LAYER2_STATUSES = {"maintainer_reviewed", "pending"}
 VALID_SPECIALIST_STATUSES = {"pending", "reviewed"}
+VALID_REVIEW_VERDICTS = {
+    "confirmed_faithful",
+    "scope_narrowed",
+    "flagged_mismatched",
+    "known_prior_art",
+}
 EVIDENCE_KEYS = ("lean_checked", "symbolic_checked", "numerical_tested", "maintainer_scope_reviewed")
 ALLOWED_CLAIMS_TOP_KEYS = {
     "campaign_id",
@@ -74,11 +82,21 @@ ALLOWED_CLAIMS_TOP_KEYS = {
     "siphon_cutoff_utc",
     "source",
     "schema_version",
+    "audits",
     "siphon_sources",
     "published_commentary",
+    "specialist_reviews",
     "claims",
 }
-ALLOWED_TASKS_TOP_KEYS = {"campaign_id", "version", "updated_utc", "schema_version", "tasks"}
+ALLOWED_TASKS_TOP_KEYS = {
+    "campaign_id",
+    "version",
+    "updated_utc",
+    "schema_version",
+    "reservations_source",
+    "reservations_feed",
+    "tasks",
+}
 ALLOWED_GRAVEYARD_TOP_KEYS = {"campaign_id", "version", "updated_utc", "schema_version", "entries"}
 ALLOWED_COMMENTARY_KEYS = {
     "id",
@@ -120,8 +138,8 @@ BIDI_CONTROL_CHARS = frozenset(
 )
 
 
-def is_valid_iso_date(val: object, *, require_time: bool = False) -> bool:
-    """Validate a real calendar ISO-8601 date (`YYYY-MM-DD`) or UTC timestamp (`YYYY-MM-DDTHH:MM[ :SS ]Z`)."""
+def is_valid_iso_date(val: object, *, require_time: bool = False, allow_future: bool = False) -> bool:
+    """Validate a real calendar ISO-8601 date (`YYYY-MM-DD`) or UTC timestamp (`YYYY-MM-DDTHH:MM[:SS]Z`), rejecting future dates by default."""
     if not isinstance(val, str):
         return False
     m = ISO_UTC_RE.fullmatch(val)
@@ -131,13 +149,17 @@ def is_valid_iso_date(val: object, *, require_time: bool = False) -> bool:
     if require_time and hh is None:
         return False
     try:
-        datetime.date.fromisoformat(date_part)
+        parsed_date = datetime.date.fromisoformat(date_part)
         if hh is not None:
             h_i, m_i, s_i = int(hh), int(mm), int(ss or "0")
             if not (0 <= h_i <= 23 and 0 <= m_i <= 59 and 0 <= s_i <= 59):
                 return False
     except ValueError:
         return False
+    if not allow_future:
+        max_allowed = datetime.datetime.now(datetime.timezone.utc).date() + datetime.timedelta(days=1)
+        if parsed_date > max_allowed:
+            return False
     return True
 
 
@@ -1049,10 +1071,6 @@ def validate_campaign(
 
         has_layer1 = any(ev.get(k) is True for k in LAYER1_FLAG_TO_KIND)
         audit_refs = claim.get("audit_refs", []) if _is_str_list(claim.get("audit_refs", [])) else []
-        if status == "verified_within_scope" and (not has_layer1 or not audit_refs):
-            errors.append(
-                f"Claim {cid} marked verified_within_scope requires >=1 Layer 1 check and non-empty audit_refs"
-            )
         if ev.get("lean_checked") is True and not any(r.endswith(".lean") for r in audit_refs):
             errors.append(f"Claim {cid} sets lean_checked=true without a .lean file in audit_refs")
 
@@ -1067,6 +1085,7 @@ def validate_campaign(
             errors.append(f"Claim {cid} layer1_witnesses must be a list")
             witnesses = []
         witness_kinds_seen: set[str] = set()
+        valid_witness_count = 0
         for idx, w in enumerate(witnesses):
             if not isinstance(w, dict):
                 errors.append(f"Claim {cid} layer1_witnesses[{idx}] must be an object")
@@ -1083,11 +1102,21 @@ def validate_campaign(
                 continue
             if not isinstance(wscope, str) or not wscope.strip():
                 errors.append(f"Claim {cid} layer1_witnesses[{idx}] requires non-empty scope")
+            if wfile not in audit_refs:
+                errors.append(
+                    f"Claim {cid} layer1_witnesses[{idx}] file {wfile!r} is not listed in claim audit_refs"
+                )
             werr = validate_witness_symbol(wkind, wfile, wsym, repo_root)
             if werr:
                 errors.append(f"Claim {cid} layer1_witnesses[{idx}] error: {werr}")
             else:
                 witness_kinds_seen.add(wkind)
+                valid_witness_count += 1
+
+        if status == "checked_narrow_algebra" and (not has_layer1 or valid_witness_count < 1 or not audit_refs):
+            errors.append(
+                f"Claim {cid} marked checked_narrow_algebra requires >=1 verified Layer 1 witness and non-empty audit_refs"
+            )
 
         for flag_key, wkind in LAYER1_FLAG_TO_KIND.items():
             if ev.get(flag_key) is True and wkind not in witness_kinds_seen:
@@ -1188,27 +1217,91 @@ def validate_campaign(
                 if cid not in by_id:
                     errors.append(f"published_commentary {pcid!r} references unknown claim {cid!r}")
 
-    # Validate tasks.json if present
+    # Validate audit manifests metadata compiled from audits/*/audit.json
+    raw_audits = claims_data.get("audits", [])
+    if not isinstance(raw_audits, list):
+        errors.append("claims_data field `audits` must be a list")
+        raw_audits = []
+    seen_audits: set[str] = set()
+    for a in raw_audits:
+        if not isinstance(a, dict):
+            errors.append("Every audits entry must be an object")
+            continue
+        aid = a.get("audit_id")
+        if not isinstance(aid, str) or not ID_RE.fullmatch(aid):
+            errors.append(f"Invalid audit_id: {aid!r}")
+        elif aid in seen_audits:
+            errors.append(f"Duplicate audit_id: {aid}")
+        else:
+            seen_audits.add(aid)
+        if not is_valid_iso_date(a.get("date")):
+            errors.append(f"Audit {aid!r} invalid or future ISO date: {a.get('date')!r}")
+        for acid in (a.get("claim_ids", []) if _is_str_list(a.get("claim_ids", [])) else []):
+            if acid not in by_id:
+                errors.append(f"Audit {aid!r} references unknown claim {acid!r}")
+        for af in (a.get("files", []) if _is_str_list(a.get("files", [])) else []):
+            perr = validate_audit_relative_path(af, repo_root)
+            if perr:
+                errors.append(f"Audit {aid!r} file error: {perr}")
+
+    # Validate signed independent specialist reviews (campaigns/<id>/reviews/*.json)
+    raw_reviews = claims_data.get("specialist_reviews", [])
+    if not isinstance(raw_reviews, list):
+        errors.append("claims_data field `specialist_reviews` must be a list")
+        raw_reviews = []
+    seen_rev: set[str] = set()
+    for rev in raw_reviews:
+        if not isinstance(rev, dict):
+            errors.append("Every specialist_reviews entry must be an object")
+            continue
+        rid = rev.get("id")
+        if not isinstance(rid, str) or not ID_RE.fullmatch(rid):
+            errors.append(f"Invalid specialist review id: {rid!r}")
+        elif rid in seen_rev:
+            errors.append(f"Duplicate specialist review id: {rid}")
+        else:
+            seen_rev.add(rid)
+        rcid = rev.get("claim_id")
+        if not isinstance(rcid, str) or rcid not in by_id:
+            errors.append(f"Specialist review {rid!r} targets unknown claim {rcid!r}")
+        for req_r in ("id", "claim_id", "reviewer", "affiliation", "date", "verdict", "scope", "url", "rationale"):
+            if not isinstance(rev.get(req_r), str) or not rev[req_r].strip():
+                errors.append(f"Specialist review {rid!r} missing required field {req_r}")
+        if rev.get("verdict") not in VALID_REVIEW_VERDICTS:
+            errors.append(
+                f"Specialist review {rid!r} invalid verdict {rev.get('verdict')!r} "
+                f"(allowed: {sorted(VALID_REVIEW_VERDICTS)})"
+            )
+        if isinstance(rev.get("date"), str) and not is_valid_iso_date(rev["date"]):
+            errors.append(f"Specialist review {rid!r} invalid or future ISO date: {rev['date']!r}")
+        if not is_safe_https_url(rev.get("url", "")):
+            errors.append(f"Specialist review {rid!r} non-https url: {rev.get('url')!r}")
+
+    # Validate tasks data if present
     if tasks_data is not None:
         extra_t_keys = set(tasks_data.keys()) - ALLOWED_TASKS_TOP_KEYS
         if extra_t_keys:
-            errors.append(f"Disallowed top-level key(s) in tasks.json: {sorted(extra_t_keys)}")
+            errors.append(f"Disallowed top-level key(s) in tasks data: {sorted(extra_t_keys)}")
         if tasks_data.get("campaign_id") != camp_id:
             errors.append(
-                f"tasks.json campaign_id {tasks_data.get('campaign_id')!r} does not match claims.json {camp_id!r}"
+                f"tasks data campaign_id {tasks_data.get('campaign_id')!r} does not match claims data {camp_id!r}"
             )
         if "version" in tasks_data and tasks_data["version"] != ver:
-            errors.append(f"tasks.json version {tasks_data['version']!r} does not match claims.json {ver!r}")
+            errors.append(f"tasks data version {tasks_data['version']!r} does not match claims data {ver!r}")
         if "updated_utc" in tasks_data and not is_valid_iso_date(tasks_data["updated_utc"]):
-            errors.append(f"Invalid calendar YYYY-MM-DD updated_utc in tasks.json: {tasks_data['updated_utc']!r}")
+            errors.append(f"Invalid or future ISO updated_utc in tasks data: {tasks_data['updated_utc']!r}")
+        if "reservations_source" in tasks_data and not is_safe_https_url(tasks_data["reservations_source"]):
+            errors.append(f"Invalid https reservations_source in tasks data: {tasks_data['reservations_source']!r}")
+        if "reservations_feed" in tasks_data and tasks_data["reservations_feed"] != "/api/reservations.json":
+            errors.append(f"Invalid reservations_feed in tasks data: {tasks_data['reservations_feed']!r}")
         raw_tasks = tasks_data.get("tasks", [])
         if not isinstance(raw_tasks, list):
-            errors.append("tasks.json field `tasks` must be a list")
+            errors.append("tasks data field `tasks` must be a list")
             raw_tasks = []
         seen_t: set[str] = set()
         for t in raw_tasks:
             if not isinstance(t, dict):
-                errors.append("Every tasks.json entry must be an object")
+                errors.append("Every tasks entry must be an object")
                 continue
             tid_raw = t.get("id")
             tid = tid_raw if isinstance(tid_raw, str) else repr(tid_raw)
@@ -1218,11 +1311,29 @@ def validate_campaign(
                 if tid_raw in seen_t:
                     errors.append(f"Duplicate task id: {tid_raw}")
                 seen_t.add(tid_raw)
-            for req_t in ("id", "claim_id", "title", "target", "gate", "kind", "difficulty", "status"):
+            for req_t in (
+                "id",
+                "claim_id",
+                "title",
+                "target",
+                "acceptance_gate",
+                "resolution_gate",
+                "gate",
+                "kind",
+                "difficulty",
+                "status",
+            ):
                 if not isinstance(t.get(req_t), str) or not t[req_t].strip():
                     errors.append(f"Task {tid} missing required field {req_t}")
             if "known_dead_ends" in t and not _is_str_list(t["known_dead_ends"]):
                 errors.append(f"Task {tid} known_dead_ends must be a list of strings")
+            if "merged_audits" in t:
+                if not _is_str_list(t["merged_audits"]):
+                    errors.append(f"Task {tid} merged_audits must be a list of strings")
+                else:
+                    for ma in t["merged_audits"]:
+                        if seen_audits and ma not in seen_audits:
+                            errors.append(f"Task {tid} merged_audits references unknown audit {ma!r}")
             t_claim_id = t.get("claim_id")
             if not isinstance(t_claim_id, str) or t_claim_id not in by_id:
                 errors.append(f"Task {tid} targets unknown claim {t_claim_id!r}")
@@ -1235,13 +1346,11 @@ def validate_campaign(
             tstatus = t.get("status")
             if not isinstance(tstatus, str) or tstatus not in VALID_TASK_STATUSES:
                 errors.append(f"Task {tid} has invalid status {tstatus!r}")
-            if tstatus == "claimed":
-                if not isinstance(t.get("claimed_by"), str) or not t["claimed_by"].strip():
-                    errors.append(f"Task {tid} has status='claimed' without non-empty claimed_by")
-                if not is_safe_https_url(t.get("issue_url", "")):
-                    errors.append(f"Task {tid} has status='claimed' without a valid https reservation issue_url")
-            elif tstatus == "open" and t.get("claimed_by") is not None:
-                errors.append(f"Task {tid} has status='open' but sets non-null claimed_by={t['claimed_by']!r}")
+            if t.get("claimed_by") is not None:
+                if tstatus == "open":
+                    errors.append(f"Task {tid} has status='open' but sets non-null claimed_by={t['claimed_by']!r}")
+                elif not isinstance(t["claimed_by"], str) or not t["claimed_by"].strip():
+                    errors.append(f"Task {tid} claimed_by must be null/omitted or a non-empty string")
             if t.get("issue_url") is not None and not is_safe_https_url(t["issue_url"]):
                 errors.append(f"Task {tid} has invalid https issue_url: {t['issue_url']!r}")
             if t.get("reviewer") is not None and (not isinstance(t["reviewer"], str) or not t["reviewer"].strip()):
@@ -1467,11 +1576,44 @@ def _walk_yaml_uses(obj: object, wf_name: str, pinned_re: re.Pattern[str], error
             _walk_yaml_uses(item, wf_name, pinned_re, errors)
 
 
+FORBIDDEN_WORKFLOW_TRIGGERS = {"pull_request_target", "issue_comment"}
+
+
+def _check_yaml_forbidden_triggers(parsed: object, wf_name: str, errors: list[str]) -> None:
+    """Reject dangerous GitHub Actions triggers (`pull_request_target`, `issue_comment`) in parsed YAML `on` blocks."""
+    if not isinstance(parsed, dict):
+        return
+    # Note: PyYAML 1.1 parses unquoted `on:` as boolean True.
+    on_blocks: list[object] = []
+    for k, v in parsed.items():
+        if k == "on" or k is True:
+            on_blocks.append(v)
+    for on_val in on_blocks:
+        found: list[str] = []
+        if isinstance(on_val, str):
+            if on_val.strip() in FORBIDDEN_WORKFLOW_TRIGGERS:
+                found.append(on_val.strip())
+        elif isinstance(on_val, list):
+            for item in on_val:
+                if isinstance(item, str) and item.strip() in FORBIDDEN_WORKFLOW_TRIGGERS:
+                    found.append(item.strip())
+        elif isinstance(on_val, dict):
+            for k in on_val:
+                if isinstance(k, str) and k.strip() in FORBIDDEN_WORKFLOW_TRIGGERS:
+                    found.append(k.strip())
+        for trig in sorted(set(found)):
+            msg = f"Forbidden GitHub Actions trigger `{trig}` in .github/workflows/{wf_name}"
+            if msg not in errors:
+                errors.append(msg)
+
+
 def validate_workflow_supply_chain(repo_root: Path) -> list[str]:
     """
     Verify supply-chain pinning & YAML hygiene across ALL `.github/workflows/*.yml` and `*.yaml` files:
       - Every `uses` action reference (block style, flow mapping `{uses: ...}`, or quoted `"uses": ...`)
         MUST be pinned to a 40-char lowercase hex commit SHA.
+      - Dangerous triggers (`pull_request_target`, `issue_comment`) are FORBIDDEN (checked via both
+        parsed YAML `on` keys and regex over non-comment lines).
       - Single-line unquoted `run:` scalars MUST NOT contain `:` followed by whitespace
         (which is a YAML mapping-value syntax error in GitHub Actions, e.g. `--only-binary=:all: -r`).
       - `verify.yml` MUST verify the pinned `elan v4.4.0` archive against its SHA-256 digest.
@@ -1490,6 +1632,7 @@ def validate_workflow_supply_chain(repo_root: Path) -> list[str]:
     )
     pinned_re = re.compile(r"^[^@\s]+@[0-9a-f]{40}$")
     single_run_re = re.compile(r"^\s*-?\s*(?:[\"']run[\"']|run)\s*:\s*(.+?)\s*$")
+    forbidden_trigger_re = re.compile(r"\b(pull_request_target|issue_comment)\b")
     for wf in sorted(wf_dir.iterdir()):
         if wf.is_symlink():
             errors.append(f"Forbidden symlink in workflows: {wf.name}")
@@ -1507,10 +1650,30 @@ def validate_workflow_supply_chain(repo_root: Path) -> list[str]:
                 errors.append(f"Invalid YAML in .github/workflows/{wf.name}: {exc}")
             else:
                 _walk_yaml_uses(parsed, wf.name, pinned_re, errors)
+                _check_yaml_forbidden_triggers(parsed, wf.name, errors)
         for line_no, line in enumerate(text.splitlines(), start=1):
             stripped_line = line.lstrip()
             if stripped_line.startswith("#"):
                 continue
+            # Strip trailing unquoted `#` comments before trigger regex check
+            code_part = line
+            in_sq = False
+            in_dq = False
+            for idx_c, ch_c in enumerate(line):
+                if ch_c == "'" and not in_dq:
+                    in_sq = not in_sq
+                elif ch_c == '"' and not in_sq:
+                    in_dq = not in_dq
+                elif ch_c == "#" and not in_sq and not in_dq:
+                    code_part = line[:idx_c]
+                    break
+            for tm in forbidden_trigger_re.finditer(code_part):
+                msg = (
+                    f"Forbidden GitHub Actions trigger `{tm.group(1)}` in "
+                    f".github/workflows/{wf.name}:{line_no}"
+                )
+                if msg not in errors:
+                    errors.append(msg)
             for m in uses_token_re.finditer(line):
                 # Skip matches occurring after an unquoted `#` comment marker on the same line
                 prefix = line[: m.start()]
@@ -1552,45 +1715,25 @@ def main() -> int:
         for err in wf_errors:
             print(f"ERROR (workflow): {err}", file=sys.stderr)
         return 1
-    campaigns_dir = repo_root / "campaigns"
     try:
-        _require_regular_repo_entry(campaigns_dir, repo_root, expect_dir=True)
+        campaign_dirs = load_campaign.discover_campaign_dirs(repo_root)
     except ValueError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
-
-    campaign_dirs: list[Path] = []
-    for entry in sorted(campaigns_dir.iterdir()):
-        if entry.is_symlink():
-            print(f"ERROR: Forbidden symlink in campaigns/: {entry.name}", file=sys.stderr)
-            return 1
-        if entry.is_dir():
-            claims_path = entry / "claims.json"
-            if claims_path.is_symlink() or claims_path.exists():
-                campaign_dirs.append(entry)
     if not campaign_dirs:
-        print("No campaigns found under campaigns/*/claims.json", file=sys.stderr)
+        print("No campaigns found under campaigns/*/campaign.json", file=sys.stderr)
         return 1
 
     for cdir in campaign_dirs:
         try:
-            claims_path = _require_regular_repo_entry(cdir / "claims.json", repo_root)
-            tasks_path = cdir / "tasks.json"
-            if tasks_path.is_symlink() or tasks_path.exists():
-                tasks_path = _require_regular_repo_entry(tasks_path, repo_root)
-                tasks_data = load_json(tasks_path)
-            else:
-                tasks_data = None
-            graves_path = cdir / "graveyard.json"
-            if graves_path.is_symlink() or graves_path.exists():
-                graves_path = _require_regular_repo_entry(graves_path, repo_root)
-                graveyard_data = load_json(graves_path)
-            else:
-                graveyard_data = None
-            claims_data = load_json(claims_path)
+            compiled = load_campaign.compile_campaign(cdir, repo_root)
         except ValueError as exc:
             print(f"ERROR ({cdir.name}): {exc}", file=sys.stderr)
             return 1
+
+        claims_data = compiled["claims_data"]
+        tasks_data = compiled["tasks_data"]
+        graveyard_data = compiled["graveyard_data"]
 
         errors, upstream = validate_campaign(
             claims_data,
@@ -1606,13 +1749,16 @@ def main() -> int:
 
         print(format_report(claims_data, upstream))
         n_ext_siphon = sum(1 for s in claims_data.get("siphon_sources", []) if not s.get("is_self", False))
+        n_audits = len(claims_data.get("audits", []))
+        n_wits = sum(len(c.get("layer1_witnesses", [])) for c in claims_data.get("claims", []))
         n_tasks = len(tasks_data.get("tasks", [])) if tasks_data else 0
         n_graves = len(graveyard_data.get("entries", [])) if graveyard_data else 0
+        n_revs = len(claims_data.get("specialist_reviews", []))
         print(
-            f"\nValidated {cdir.name}: {len(claims_data['claims'])} claims, "
-            f"{n_ext_siphon} external siphon repos, {n_tasks} desk tasks, {n_graves} graveyard entries "
+            f"\nValidated {cdir.name}: {len(claims_data['claims'])} claims, {n_audits} audit suites ({n_wits} witnesses), "
+            f"{n_ext_siphon} external repos, {n_tasks} desk tasks, {n_graves} obstructions, {n_revs} specialist reviews "
             "(acyclic DAG, symmetric refs, AST/comment-stripped Layer 1 witnesses, separated Layer 2 reviews, "
-            "strict audits/<suite>/<file> allowlist & pinned https URLs verified)."
+            "strict audits/<suite>/<file> allowlist, non-future dates & pinned https URLs verified)."
         )
     return 0
 

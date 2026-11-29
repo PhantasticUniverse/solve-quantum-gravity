@@ -1,0 +1,48 @@
+{
+  "audit_id": "03-symbolic-checks",
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "title": "Audit 03 (SymPy / Rational Arithmetic): Classical Eq. (4.21)-(4.22), 4-Block Walsh Counterexample & Chosen-Phase Eq. (4.33)-(4.34)",
+  "claim_ids": [
+    "C01",
+    "C04",
+    "C05"
+  ],
+  "task_id": null,
+  "date": "2026-11-29T10:15Z",
+  "provenance": "Xavier Butler with Gemini 4 Neon (4-block Walsh counterexample reproduces S02's construction in exact rational arithmetic; independent specialist review pending)",
+  "summary": "SymPy and exact rational checks of Eq. (4.21)-(4.22) conformal metric curvature, exact rational 4-block verification of S02's Walsh-Hadamard counterexample, and arithmetic/Clausen checks of the chosen-phase Eq. (4.33)-(4.34) sum.",
+  "files": [
+    "audits/03-symbolic-checks/symbolic_checks.py",
+    "audits/03-symbolic-checks/test_symbolic_checks.py"
+  ],
+  "layer1_witnesses": [
+    {
+      "claim_id": "C01",
+      "kind": "symbolic",
+      "file": "audits/03-symbolic-checks/test_symbolic_checks.py",
+      "symbol": "test_eq_421_and_422_conformal_metric",
+      "scope": "Subclaim ONLY: SymPy check of det(q̄)=1, field-space metric Eq. (4.21b)-(4.21c), inverse derivative sign, and classical 1/4 shear integrand of Eq. (4.22). Does NOT verify Sec. 3 constraint reduction, Eq. (3.66) corner cancellation, or the ordered radially weighted operator in Eq. (4.22)."
+    },
+    {
+      "claim_id": "C04",
+      "kind": "numerical",
+      "file": "audits/03-symbolic-checks/test_symbolic_checks.py",
+      "symbol": "test_c04_cauchy_schwarz_and_walsh_counterexample",
+      "scope": "Exact integer/rational verification of 4 Walsh-Hadamard block matrices (dims 4, 16, 64, 256) showing exact 4-block amplitude sum (1 - 4^-4)/3 and unit per-block joint 2-cut path sums (reproducing S02), plus floating-point one-cut Cauchy-Schwarz sanity checks on symmetric and non-collinear states and 16-term geometric series check."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "symbolic",
+      "file": "audits/03-symbolic-checks/test_symbolic_checks.py",
+      "symbol": "test_eq_434_symbolic_taylor_and_harmonic_sum",
+      "scope": "Arithmetic/Clausen identity check on chosen-phase Eqs. (4.33)-(4.34); physical inputs (Δq_k)^2 = 1/(2sk), Eq. (4.9) pair amplitude, and Wick factor 2 are unchecked."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "numerical",
+      "file": "audits/03-symbolic-checks/test_symbolic_checks.py",
+      "symbol": "test_eq_433_and_434_graviton_pair_sum",
+      "scope": "Arithmetic/Clausen identity check on chosen-phase Eqs. (4.33)-(4.34); physical inputs (Δq_k)^2 = 1/(2sk), Eq. (4.9) pair amplitude, and Wick factor 2 are unchecked."
+    }
+  ]
+}

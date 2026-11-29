@@ -747,7 +747,9 @@ def squeezed_svd_spectrum(
     with np.errstate(over="ignore"):
         exp1 = np.minimum(w1 * e1, xi_star)
         exp2 = np.minimum(w2 * e2, xi_star)
-    # Direct N-dim Galerkin vacuum expectation <0|U_N(Xi_*)|0> independent of SVD conditioning
+    # Direct N-dim truncated-matrix vacuum expectation <0|exp(min(H_{1,N}, Xi_*)) + exp(min(H_{2,N}, Xi_*))|0>
+    # Note: this exponentiates the truncated operator f(P H P), not the compression P f(H) P, so its minimum
+    # eigenvalue is a finite-truncation diagnostic rather than a Rayleigh-Ritz variational upper bound.
     vac_exp = (
         _log_space_weighted_exp_sum((v1.T @ omega) ** 2, exp1)
         + _log_space_weighted_exp_sum((v2.T @ omega) ** 2, exp2)

@@ -1,0 +1,16 @@
+{
+  "id": "P02",
+  "author": "Nirmalya Kajuri",
+  "affiliation": "The Spacetime Beat",
+  "title": "It's so over for quantum gravity",
+  "venue": "The Spacetime Beat (Substack)",
+  "date": "2026-11-26T17:55Z",
+  "url": "https://nirmalyakajuri.substack.com/p/its-so-over-for-quantum-gravity",
+  "claims_touched": [
+    "C01",
+    "C02",
+    "C07",
+    "C10"
+  ],
+  "summary": "Balanced physicist commentary calling the approach and conclusion 'very interesting' as a potential bridge between Reisenberger/Wieland null-cone quantization and Banks-Fischler holographic spacetime, while answering 'no, for now' on whether the paper establishes a complete quantization (noting it assumes a physically sensible map without yet proving existence/uniqueness)."
+}

@@ -1,0 +1,73 @@
+{
+  "audit_id": "01-sec52-finite-dim-lean",
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "title": "Audit 01 (Lean 4): Sec. 5.2 Cleared Finite-List Algebra, One-Line Rank Bound & Bool x Nat Exhaustion Illustration",
+  "claim_ids": [
+    "C07"
+  ],
+  "task_id": null,
+  "date": "2026-11-29T10:15Z",
+  "provenance": "Xavier Butler with Gemini 4 Neon (independent specialist peer review pending)",
+  "summary": "Dependency-free Lean 4.36.0 module proving cleared Nat-weighted variance/cycle algebra, the finite-list rank bound L.length <= M/c under a finite closed trace, and an abstract Bool x Nat swap illustration giving +2N, exact +2, and <= -36N across three exhaustions of one basis (refuting Eq. 4.29 => closed-cut convergence; not a physical 4D counterexample).",
+  "files": [
+    "audits/01-sec52-finite-dim-lean/Sec52Audit.lean"
+  ],
+  "layer1_witnesses": [
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/01-sec52-finite-dim-lean/Sec52Audit.lean",
+      "symbol": "cutAmplitude_eq_formula",
+      "scope": "Abstract Bool x Nat illustration: derives cutAmplitude F = 4*pairCount F - F.length directly from the integer kernel representing O = -(S tensor S*)."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/01-sec52-finite-dim-lean/Sec52Audit.lean",
+      "symbol": "three_exhaustions_same_basis",
+      "scope": "Abstract Bool x Nat illustration (no Eq. 5.36a shear energy or uncut Z[X]): three nested duplicate-free exhaustions of one basis give +2N, exact +2, and <= -36N (r=40)."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/01-sec52-finite-dim-lean/Sec52Audit.lean",
+      "symbol": "paired_exhaustion_covers_all",
+      "scope": "Exhaustion coverage witness: pairedExhaustion covers every basis state of Bool x Nat."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/01-sec52-finite-dim-lean/Sec52Audit.lean",
+      "symbol": "cycleR_union_negative",
+      "scope": "Universal m >= 4 cycle-union negativity witness on duplicate-free cycle lists."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/01-sec52-finite-dim-lean/Sec52Audit.lean",
+      "symbol": "one_line_finiteness_from_trace_bound",
+      "scope": "Finite-list rank bound L.length <= M/c given uniform lower weight c > 0 and traceWeight L <= M (under unnormalized finite-trace reading)."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/01-sec52-finite-dim-lean/Sec52Audit.lean",
+      "symbol": "eq_532_538_chained_nonpositive",
+      "scope": "Cleared Nat-weighted finite-list variance/cycle chain mirroring Eqs. (D.25)+(5.32)=>(5.38) under explicit hypotheses."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/01-sec52-finite-dim-lean/Sec52Audit.lean",
+      "symbol": "nat_weighted_variance_cleared_identity",
+      "scope": "Cleared-denominator finite-list variance inequality for Nat-weighted BasisState records (mirroring Eq. D.25)."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/01-sec52-finite-dim-lean/Sec52Audit.lean",
+      "symbol": "int_nonpos_partial_sums_cannot_approach_pos_target",
+      "scope": "Elementary 3-line omega lemma: integer partial sums Z_k <= 0 cannot stay within eps < Z_uncut of Z_uncut."
+    }
+  ]
+}

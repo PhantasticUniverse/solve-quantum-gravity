@@ -1,0 +1,25 @@
+{
+  "id": "C02",
+  "title": "Nontrivial universal C*-algebra A of source operators S_I(F)",
+  "short_label": "Universal C*-algebra A\nof source operators",
+  "location": "Sec. 4.1 (pp. 25-26); Eqs. (4.1)-(4.5)",
+  "statement": "Deformations of the reduced action generate unitary source operators S_I(F) (and relative S-matrices R_V(F) = S_I(V)⁻¹ S_I(V+F)) obeying field-shift invariance Eq. (4.2d) and causal factorization Eq. (4.2e), defining a C*-algebra A via the universal seminorm ‖x‖_u = sup_π ‖π(x)‖.",
+  "depends_on": [
+    "C01"
+  ],
+  "status": "open_or_blocked",
+  "substatus": "open_obligation",
+  "epistemic_note": "Unchecked in-repo; no nontrivial or faithful unitary 4D representation constructed yet (Task T05).",
+  "conditional_assumptions": [
+    "Existence of faithful covariant representation of universal C*-algebra A (Eqs. 4.2d-e)"
+  ],
+  "open_obligations": [
+    "Distinguish the abstract universal C*-seminorm definition from existence of a nontrivial (and in Task T05, optionally faithful) unitary representation satisfying the full nonlinear 4D GR shift relations Eq. (4.2d), causal factorization Eq. (4.2e), and boundary phase cocycles simultaneously (S08 explores related categorical probe models)."
+  ],
+  "maintainer_note": {
+    "status": "maintainer_reviewed",
+    "reviewer": "Xavier Butler (maintainer)",
+    "date": "2026-11-29T10:15Z",
+    "rationale": "Verified Eqs. (4.1)-(4.5) on pp. 25-26: universal C*-seminorm construction is standard, but existence of a nontrivial unitary representation satisfying full nonlinear 4D field-shift invariance, causal factorization, and boundary phases simultaneously is not constructively proved."
+  }
+}

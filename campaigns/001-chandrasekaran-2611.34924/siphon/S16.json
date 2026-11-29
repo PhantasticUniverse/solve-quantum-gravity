@@ -1,0 +1,19 @@
+{
+  "id": "S16",
+  "is_self": false,
+  "name": "shankch/null-cone-gravity-finiteness",
+  "repo_url": "https://github.com/shankch/null-cone-gravity-finiteness/commit/162cd57abb7e53d94b74db96c8f9699277074760",
+  "license": "MIT (code/formal/run_all.sh) / CC-BY-4.0 (manuscript/figures)",
+  "date": "2026-11-28T08:47Z",
+  "replay_status": "lean_source_and_readme_inspected (not re-executed locally)",
+  "stack": "Lean 4.36.0 + Mathlib (formal/QGFormal: Basic.lean, Corner.lean, Trace.lean; 38 theorems, author-reported 0 sorry and std axioms in logs/lean_axioms.log), 17 Python scripts (code/01–16), 9-section LaTeX manuscript",
+  "model_provenance": "Shashank Chaurasia (independent repository; README separates Lean-checked steps, literature-backed proofs, numerical evidence, and heuristics; unrefereed)",
+  "claims_touched": [
+    "C01",
+    "C05",
+    "C06",
+    "C07",
+    "C09"
+  ],
+  "summary": "Independent Lean 4 + Mathlib, Python, and LaTeX audit across Secs. 3–5. Verifies 28 classical identities (code/01_verify_identities.py); proves in Lean 4 + Mathlib the exact finite-dimensionality / trace-summability equivalence (finiteDimensional_of_summable_diagonal_hilbertBasis, not_summable_diagonal_of_infinite) and an infinite-dim commuting-orbit obstruction (range_not_finiteDimensional_of_commuting_orbit: because the clock omits the area-conjugate variable, the clock-selected space is 0- or infinite-dimensional under stated hypotheses, independently echoing S05 F14–F15); analyzes linearized clock zero-point growth as N^2 J^2/s across three subtractions; classifies Eq. (4.33) as a free Gaussian sum with coupling-dependent time shift; and contrasts Type II_inf crossed-product and 2D JT clock-state counts (code/16_jt_count_test.py)."
+}

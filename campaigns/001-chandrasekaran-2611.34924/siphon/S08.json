@@ -1,0 +1,18 @@
+{
+  "id": "S08",
+  "is_self": false,
+  "name": "YonedaAI/Categorical-Null-Cone-Quantum-Gravity",
+  "repo_url": "https://github.com/YonedaAI/Categorical-Null-Cone-Quantum-Gravity/commit/cc41fd207b1b006df5c21307c653505e3c37adf7",
+  "license": "No project-wide license (third-party font licenses only)",
+  "date": "2026-11-27T02:09Z",
+  "replay_status": "readme_inspected (not re-executed locally)",
+  "stack": "Lean 4.35.0 (Cmrps modules), Python 3.12 (check_marked_cut.py), LaTeX series",
+  "model_provenance": "YonedaAI; README discloses Codex drafting, AGY manuscript review, and Claude Lean/publication code review",
+  "claims_touched": [
+    "C01",
+    "C02",
+    "C03",
+    "C04"
+  ],
+  "summary": "Develops categorical foundations, derived gauge reduction, gravitational gluing descent, and ordered marked-cut probes for causal diamonds. In Lean 4, ClassicalImage.lean proves a general obstruction against surjections from commutative algebras given a noncommuting pair and constructs finite-matrix witnesses (the extension to arbitrary B(H) of dim >= 2 is a prose corollary), and MarkedCut.lean checks order-dependent dilation/phase probes in a model. Explicitly notes the 4D realization conjecture and identification with Sec. 4.2 Eq. (4.12) remain open."
+}

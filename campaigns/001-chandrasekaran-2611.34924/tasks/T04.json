@@ -1,0 +1,16 @@
+{
+  "id": "T04",
+  "claim_id": "C01",
+  "title": "Machine-check first-order null constraints, Eq. (A.14) rim term & corner cancellation (Sec. 3, App. A-B)",
+  "kind": "symbolic",
+  "difficulty": "solid",
+  "status": "partial_evidence_merged",
+  "route": "in_repo",
+  "reviewer": "Xavier Butler (maintainer; specialist peer review open)",
+  "acceptance_gate": "Deterministic SymPy + pytest audit of Eq. (A.14) finite-cap domains, Eq. (3.34) pullback, and local curved-cut charge cancellation (Audit 05 merged by Team Astra)",
+  "resolution_gate": "Full first-order phase-space reduction with dynamical spacelike cap (Eq. A.18), arbitrary angular embeddings, common-frame quotient, and infinite-dim Dirac-bracket invertibility across second-class corner simplicity constraints (Freidel-Geiller-Pranzetti III arXiv:2007.12635, Ciambelli-Freidel-Leigh arXiv:2608.14449, Chandrasekaran-Speranza arXiv:2009.10739, Wieland arXiv:2401.17491)",
+  "target": "Start by independently auditing both S06's reported finite-cap two-form rim discrepancy in Eq. (A.14) (1/256 at cap fraction 1/2 in checks/03-3.py) and S05's F15 cap-edge mixed term (ε³/4) dK ∧ g(z', dz) at fixed cap position v = ε (note S16 code/01_verify_identities.py also verified 28 classical identities without settling finite-cap rim propagation), tracking the exact integration domain and boundary data, then determine whether any discrepancy propagates into the pullback of θ = θ_M + dα (Eq. 3.34) and internal corner boundary cancellation in Eq. (3.66) and App. B.2 (note: a bulk identity alone does not settle the corner term). Audit 05 (Team Astra) merged: reconciled S06's 1/256 & S05 F15 rim terms (showing exact cancellation at fixed physical cap area Ab^2), identified the Eq. (3.34) transverse-frame Noether charge, and verified tilted curved-wave cut cancellation. Full dynamical-cap Eq. (3.66) reduction remains open.",
+  "known_dead_ends": [
+    "Equal induced metrics alone leave linearized normal derivatives free (+6*tau*eta translation residual in Audit 05 is outside differentiated gluing conditions Eq. 3.62)."
+  ]
+}

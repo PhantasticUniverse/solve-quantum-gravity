@@ -1,6 +1,8 @@
 # Analytical Derivation for Audit 02: Noncommuting Clock-Operator Domain Collapse
 
-**Target:** V. Chandrasekaran, *An algebraic quantization of gravity from the null cone* (`arXiv:2611.34924v1`), Section 5.1 (pp. 35–38, Eqs. 5.9, 5.16 & Footnote 18) and Appendix C.2 (pp. 65–67, Eqs. C.11–C.16).
+> **Verification Status:** **Analytic proof (not machine-checked in Lean; independent specialist peer review pending).** The companion `test_clock_domain_audit.py` pytest suite runs finite-grid numerical regressions and does not formalize the infinite-dimensional Mehler–Hardy theorem (see open Task `T02`).
+
+**Target:** V. Chandrasekaran, *An algebraic quantization of gravity from the null cone* (`arXiv:2611.34924v1`), Section 4.4 (p. 32, Footnote 14 on clock self-adjointness), Section 5.1 (pp. 35–38, Eqs. 5.9, 5.16 & Footnote 18, which explicitly describes transferring the classical estimate to the noncommuting operators in Eq. 4.26 as a heuristic), and Appendix C.2 (pp. 65–67, Eqs. C.11–C.16).
 
 ## 1. Exact Reformulation via Appendix C.2 (Eqs. C.13–C.14)
 
@@ -25,7 +27,7 @@ Work on $L^2(\mathbb{R})$ with $[\hat{q}, \hat{p}] = i$ ($\hbar = 1$) and the un
    with cutoff clock operator and limiting quadratic form:
    $$\hat{U}(\Xi_*) = e^{\min(\hat{H}_1, \Xi_*)} + e^{\min(\hat{H}_2, \Xi_*)}, \qquad Q[\psi] = \|e^{\hat{H}_1/2}\psi\|^2 + \|e^{\hat{H}_2/2}\psi\|^2.$$
 
-*(Restoring $\hbar$ via $[\hat{q}, \hat{p}] = i\hbar$ rescales the dimensionless harmonic energies by $\hbar$, replacing $w_j \mapsto \hbar w_j$ in the collapse threshold $e^{4r}\tanh(\hbar w_1/2)\tanh(\hbar w_2/2) \ge 1$ below. At any fixed classical parameters $(w_1, w_2, r)$, collapse sets in as a non-analytic transition at a finite critical $\hbar_c > 0$, so no formal power series in $\hbar$ around $\hbar = 0$ (such as Eq. C.15e) can detect it.)*
+*(Restoring $\hbar$ via $[\hat{q}, \hat{p}] = i\hbar$ rescales the dimensionless harmonic energies by $\hbar$, replacing $w_j \mapsto \hbar w_j$ in the collapse threshold $e^{4r}\tanh(\hbar w_1/2)\tanh(\hbar w_2/2) \ge 1$ below. At any fixed classical parameters $(w_1, w_2, r)$, collapse sets in as a non-analytic transition at a finite critical $\hbar_c > 0$; combined with the per-order argument in Step C3 below, a perturbative expansion around $\hbar = 0$ such as Eq. (C.15e) does not resolve which side of $\hbar_c$ a mode lies on. **Physical-reachability caveat:** a rough single-mode estimate from Eq. (D.41), where the per-mode $\Xi$ frequency scales as $|k|/s$, places the supercritical collapse regime at trans-Planckian wavenumbers $|k| \gtrsim s$ for $s \gg 1$, whereas fixed sub-Planckian resolution sits in Step B's subcritical dense-domain branch; the obstruction remains relevant because Eq. (4.26) and p. 67 assert domain density across all of $\mathcal{K}_A$ including arbitrarily short wavelengths (p. 33), which is also needed for clock self-adjointness in fn. 14, p. 32.)*
 
 ### Step A (Necessary condition via Mehler's kernel + Schur's $L^2$ test + Hardy's Uncertainty Principle)
 
