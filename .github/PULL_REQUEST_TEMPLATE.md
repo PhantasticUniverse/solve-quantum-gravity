@@ -28,4 +28,4 @@ List every authored public Lean `theorem` or sync top-level `test_*.py` function
 - [ ] **Full verification passed:** `PYTHONDONTWRITEBYTECODE=1 ./scripts/run_all_audits.sh` passed locally with 0 errors, 0 skips, and 0 warnings (including `build_site.py --check`)
 - [ ] **Repo hygiene:** No symlinks, `.lake/` caches, `__pycache__`, `.DS_Store`, absolute local workstation paths, future dates, or unpinned dependencies introduced
 - [ ] **External pins (if Route B):** Every external URL pins an immutable `/commit/<40-char-sha>` (or `/releases/tag/<tag>` + 40-char `resolved_commit`) and declares `license` & `replay_status`
-- [ ] **Human review gate:** I understand Layer 1 CI passing does not auto-merge; human pre-approval diff audit and maintainer Layer 2 review are required
+- [ ] **Human review gate:** I understand external fork PRs await maintainer §3.2 diff review before GitHub Actions CI runs, and passing Layer 1 CI never auto-merges without maintainer Layer 2 review

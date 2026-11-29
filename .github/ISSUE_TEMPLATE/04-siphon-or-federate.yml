@@ -1,6 +1,6 @@
-name: "Point Us to a Repo / Federate a Lab (The Siphon — Route B)"
+name: "Point Us to a Repo / Federate a Lab (External Research Index — Route B)"
 description: "Submit an external audit repository, pinned-Mathlib formalization, preprint, or partner verification hub to index or federate."
-title: "[Siphon / Federate] "
+title: "[External Index / Federate] "
 labels: ["siphon-intake"]
 body:
   - type: markdown

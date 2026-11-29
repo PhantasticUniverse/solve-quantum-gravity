@@ -53,9 +53,9 @@ jobs:
               "Accept": "application/vnd.github+json",
               "Authorization": f"Bearer {token}",
               "X-GitHub-Api-Version": "2022-11-28",
-              "User-Agent": "sqg-upstream-watch",
+              "User-Agent": "sqg-upstream-watch/0.7.1",
           }
-          pub_headers = {"User-Agent": "solvequantumgravity-upstream-watch/0.7.0"}
+          pub_headers = {"User-Agent": "solvequantumgravity-upstream-watch/0.7.1"}
 
           BIDI_RE = re.compile(r"[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]")
           CTRL_RE = re.compile(r"[\x00-\x1f\x7f-\x9f]+")
@@ -65,6 +65,7 @@ jobs:
               s = BIDI_RE.sub("", s)
               s = CTRL_RE.sub(" ", s)
               s = re.sub(r"[`<>|*\[\]\\]", "", s)
+              s = s.replace("@", "[at]").replace("#", "no.")
               s = " ".join(s.split())
               return s[:max_len] + ("..." if len(s) > max_len else "")
 
@@ -91,6 +92,18 @@ jobs:
               except Exception as exc:
                   return None, sanitize(exc, 100)
 
+          def gh_paginate(path: str) -> list[dict]:
+              out: list[dict] = []
+              sep = "&" if "?" in path else "?"
+              for page in range(1, 11):
+                  batch, err = fetch_json(f"{api_base}{path}{sep}per_page=100&page={page}", use_gh=True)
+                  if err or not isinstance(batch, list) or not batch:
+                      break
+                  out.extend(batch)
+                  if len(batch) < 100:
+                      break
+              return out
+
           def gh_write(method: str, path: str, payload: dict) -> dict | None:
               data = json.dumps(payload).encode("utf-8")
               req_headers = dict(gh_headers)
@@ -99,6 +112,9 @@ jobs:
               with urllib.request.urlopen(req, timeout=20) as resp:
                   body = resp.read().decode("utf-8")
                   return json.loads(body) if body else None
+
+          def strip_poll_timestamp(text: str) -> str:
+              return re.sub(r"(?m)^Last poll: `[^`\n]*` UTC\n?", "", text or "").strip()
 
           # Load currently indexed external repos and Zenodo/commentary IDs from sharded manifests
           siphon_dir = Path("campaigns/001-chandrasekaran-2611.34924/siphon")
@@ -132,28 +148,40 @@ jobs:
           sections: list[str] = []
           has_findings = False
 
-          # 1. arXiv API: check 2611.34924v2+ AND new citing/responding preprints
+          # 1. arXiv API: direct id_list=2611.34924 revision check AND all:2611.34924 citing/responding preprints
           arxiv_lines: list[str] = []
-          xml_txt, err = fetch_text(
-              "https://export.arxiv.org/api/query?search_query=all:2611.34924&sortBy=submittedDate&sortOrder=descending&max_results=20"
-          )
-          if err or not xml_txt:
-              arxiv_lines.append(f"- Query error (non-fatal): `{err}`")
-          else:
-              ns = {"a": "http://www.w3.org/2005/Atom"}
-              root = ET.fromstring(xml_txt)
+          seen_arxiv_ids: set[str] = set()
+          ns = {"a": "http://www.w3.org/2005/Atom"}
+          for label, qurl in (
+              ("id_list=2611.34924", "https://export.arxiv.org/api/query?id_list=2611.34924"),
+              (
+                  "all:2611.34924",
+                  "https://export.arxiv.org/api/query?search_query=all:2611.34924&sortBy=submittedDate&sortOrder=descending&max_results=20",
+              ),
+          ):
+              xml_txt, err = fetch_text(qurl)
+              if err or not xml_txt:
+                  arxiv_lines.append(f"- Query `{label}` error (non-fatal): `{err}`")
+                  continue
+              try:
+                  root = ET.fromstring(xml_txt)
+              except ET.ParseError as exc:
+                  arxiv_lines.append(f"- Query `{label}` XML parse error (non-fatal): `{sanitize(exc, 100)}`")
+                  continue
               for entry in root.findall("a:entry", ns):
                   eid = sanitize(entry.findtext("a:id", "", ns), 120)
                   title = sanitize(entry.findtext("a:title", "", ns), 110)
                   updated = sanitize(entry.findtext("a:updated", "", ns), 32)
                   id_tail = eid.rsplit("/", 1)[-1]
-                  if id_tail == "2611.34924v1":
+                  if not id_tail or id_tail == "2611.34924v1" or id_tail in seen_arxiv_ids:
                       continue
+                  seen_arxiv_ids.add(id_tail)
                   has_findings = True
-                  arxiv_lines.append(f"- `{id_tail}` ({updated}): {title}")
+                  tag = " [REVISION ALERT]" if id_tail.startswith("2611.34924v") else ""
+                  arxiv_lines.append(f"- `{id_tail}`{tag} ({updated}): {title}")
           if not arxiv_lines:
               arxiv_lines.append("- No v2+ revision or new arXiv preprints referencing `2611.34924` detected.")
-          sections.append("## 1. arXiv (`all:2611.34924`)\n" + "\n".join(arxiv_lines))
+          sections.append("## 1. arXiv (`id_list=2611.34924` & `all:2611.34924`)\n" + "\n".join(arxiv_lines))
 
           # 2. Tracked External Research Index repos: check newer commits on default branch
           tracked_lines: list[str] = []
@@ -245,11 +273,14 @@ jobs:
               insp_lines.append("- No InspireHEP citations found yet for `recid:3233777`.")
           sections.append("## 5. InspireHEP Citations (`refersto:recid:3233777`)\n" + "\n".join(insp_lines))
 
-          # 6. Hacker News Algolia API
+          # 6. Hacker News Algolia API (stories only to avoid comment-storm churn)
           hn_lines: list[str] = []
           seen_hn: set[str] = set()
           for hq in ("2611.34924", "solvequantumgravity"):
-              hurl = f"https://hn.algolia.com/api/v1/search_by_date?query={urllib.parse.quote(hq)}&hitsPerPage=10"
+              hurl = (
+                  f"https://hn.algolia.com/api/v1/search_by_date?"
+                  f"query={urllib.parse.quote(hq)}&tags=story&hitsPerPage=10"
+              )
               hdata, herr = fetch_json(hurl)
               if herr or not isinstance(hdata, dict):
                   hn_lines.append(f"- Query `{hq}` error (non-fatal): `{herr}`")
@@ -257,17 +288,17 @@ jobs:
               for hit in hdata.get("hits", []):
                   if not isinstance(hit, dict):
                       continue
-                  oid = sanitize(hit.get("objectID", ""), 24)
-                  if not oid or oid in seen_hn:
+                  oid = str(hit.get("objectID", "")).strip()
+                  if not oid.isdigit() or oid in seen_hn:
                       continue
                   seen_hn.add(oid)
-                  title = sanitize(hit.get("title") or hit.get("story_title") or hit.get("comment_text", ""), 95)
+                  title = sanitize(hit.get("title") or hit.get("story_title") or "", 95)
                   created = sanitize(hit.get("created_at", ""), 24)
                   has_findings = True
                   hn_lines.append(f"- HN `{oid}` ({created}): {title} (https://news.ycombinator.com/item?id={oid})")
           if not hn_lines:
-              hn_lines.append("- No Hacker News threads matching `2611.34924` or `solvequantumgravity`.")
-          sections.append("## 6. Hacker News Discussions\n" + "\n".join(hn_lines))
+              hn_lines.append("- No Hacker News stories matching `2611.34924` or `solvequantumgravity`.")
+          sections.append("## 6. Hacker News Stories\n" + "\n".join(hn_lines))
 
           now_str = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
           issue_title = "[Upstream Watch] Campaign 001 External & Paper Radar"
@@ -286,20 +317,33 @@ jobs:
               with Path(step_summary).open("a", encoding="utf-8") as fh:
                   fh.write(body)
 
-          # Upsert single deduplicated [Upstream Watch] triage Issue
-          open_issues, ierr = fetch_json(f"{api_base}/issues?state=open&per_page=100", use_gh=True)
-          existing_num = None
-          if isinstance(open_issues, list):
-              for iss in open_issues:
-                  if isinstance(iss, dict) and "pull_request" not in iss and iss.get("title") == issue_title:
-                      existing_num = int(iss["number"])
-                      break
+          # Upsert single deduplicated [Upstream Watch] triage Issue authored by github-actions[bot] with label upstream-watch
+          open_watch_issues = gh_paginate("/issues?state=open&labels=upstream-watch")
+          existing_issue: dict | None = None
+          for iss in open_watch_issues:
+              if (
+                  isinstance(iss, dict)
+                  and "pull_request" not in iss
+                  and (iss.get("user") or {}).get("login") == "github-actions[bot]"
+                  and iss.get("title") == issue_title
+              ):
+                  existing_issue = iss
+                  break
 
-          if existing_num is not None:
-              gh_write("PATCH", f"/issues/{existing_num}", {"body": body})
-              print(f"Updated deduplicated triage Issue #{existing_num}.")
+          if existing_issue is not None:
+              existing_num = int(existing_issue["number"])
+              existing_body = str(existing_issue.get("body") or "")
+              if strip_poll_timestamp(existing_body) == strip_poll_timestamp(body):
+                  print(f"Findings unchanged on Issue #{existing_num}; skipping PATCH.")
+              else:
+                  gh_write("PATCH", f"/issues/{existing_num}", {"body": body})
+                  print(f"Updated deduplicated triage Issue #{existing_num}.")
           elif has_findings:
-              created = gh_write("POST", "/issues", {"title": issue_title, "body": body})
+              created = gh_write(
+                  "POST",
+                  "/issues",
+                  {"title": issue_title, "body": body, "labels": ["upstream-watch"]},
+              )
               if isinstance(created, dict):
                   print(f"Opened deduplicated triage Issue #{created.get('number')}.")
           else:

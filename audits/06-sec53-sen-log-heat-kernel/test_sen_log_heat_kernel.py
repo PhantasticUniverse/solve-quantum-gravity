@@ -150,7 +150,7 @@ def test_clock_power_counting_eqs_558_to_569_symbolic():
 
 
 def test_clock_power_counting_at_computed_exponent_and_ratio_pinning():
-    """At the computed exponent a = (1/2) * coefficient of Eq. (5.67c): q = 257/302, (5.65) 257/90, fixed mass 106/45;
+    """At the computed exponent a = coefficient_log_s_567c = (1/2) * C_local = 106/45: q = 257/302, (5.65) 257/90, fixed mass 106/45;
     the paper's own (5.61)/(5.63) then pin x^2 = ((1-eps) r_h / l(D))^2 = 257/347, and e.g. x = 1/2 violates (5.54b)."""
     a_exp = verify_567c_assembly()["coefficient_log_s_567c"]
     res = verify_clock_power_counting(a_exp)

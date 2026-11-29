@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Opening a reservation issue lets concurrent human and AI contributors see who is actively working on a task before the first PR opens.
-        Reservations without a linked draft PR or progress note expire after **72 hours**.
+        **Limits:** Max **1 concurrent active reservation per contributor/account**; reservations without a linked same-author open Draft/Ready Pull Request touching `audits/` or `campaigns/` expire automatically after **72 hours**.
   - type: dropdown
     id: task_id
     attributes:
@@ -29,7 +29,7 @@ body:
       label: Planned Delivery Route
       options:
         - "Route A — In-repo PR (Python/SymPy + pytest, or dependency-free Lean 4.36.0)"
-        - "Route B — External pinned-Mathlib / standalone repo indexed via The Siphon"
+        - "Route B — External pinned-Mathlib / standalone repo indexed via the External Research Index"
     validations:
       required: true
   - type: input

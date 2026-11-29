@@ -1,0 +1,96 @@
+{
+  "audit_id": "08-nonlinear-clock-operator",
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "title": "Audit 08 (NumPy / SymPy, Team Opus / T01): Finite Nonlinear-Target Truncation of the Null-Cone Clock",
+  "claim_ids": [
+    "C06"
+  ],
+  "task_id": "T01",
+  "date": "2026-11-29T11:05Z",
+  "provenance": "Team Opus (Claude Opus 5.5 via Claude Code, PR #10 / commit 0486d1b, integrated v0.7.1; passed §3.2 maintainer audit; independent specialist review pending). Credits Audit 02 (S01), S04, S10 v1.1.0, S15, S16, Shale (1962), Feldman (1958), Fewster-Roman (gr-qc/0209036), and Simon (1978).",
+  "summary": "Finite-cutoff (M radial sine modes, K Fock levels) nonlinear SL(2,R)/SO(2) target-space truncation of the null-cone clock Eqs. (4.21)-(4.26) quantized on the linearized chiral form Omega_0. Verifies exact target-space curvature -1 and nonzero symplectic cross-term, growing L2-vs-H1 Shale squeezing, stronger UV growth of <Xi> with the curved e^{2z^1} factor across all tested eps (cap-dominated magnitude, always worsening), normal ordering losing positivity, M=2 curved collapse window widening from s~50-100 to 200-400 (with identity, c-number, and quadrature controls), M=4 flat onset moving above M=2, and an O(1) dropped nonlinear cross-bracket {z^1, z^2}. Fixed finite truncations are Hilbert-Schmidt benign and cannot prove or refute continuum Dom(Q) existence; quantizing exact Omega = iota^* dTheta and continuum/multi-mode bounds remain open.",
+  "files": [
+    "audits/08-nonlinear-clock-operator/PROOF.md",
+    "audits/08-nonlinear-clock-operator/nonlinear_clock.py",
+    "audits/08-nonlinear-clock-operator/test_nonlinear_clock.py"
+  ],
+  "layer1_witnesses": [
+    {
+      "claim_id": "C06",
+      "kind": "symbolic",
+      "file": "audits/08-nonlinear-clock-operator/test_nonlinear_clock.py",
+      "symbol": "test_target_space_metric_curvature_and_symplectic_potential",
+      "scope": "SymPy check of Eq. (4.21a) det(q_bar)=1, SL(2,R)/SO(2) metric diag(1, e^{2z^1}) with Gaussian curvature -1, Eq. (3.42c) potential integrand, Eq. (D.43) x = v z identity, and nonzero exact dz^1 ^ dz^2 symplectic cross-term 2 zdot^2 e^{2z^1}."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/08-nonlinear-clock-operator/test_nonlinear_clock.py",
+      "symbol": "test_truncated_chiral_bracket_vacua_and_shale_growth",
+      "scope": "Verifies Galerkin Poisson tensor matches continuum (1/2kappa) theta-kernel on mean-zero smearings (M=8..64), L2 and H1 vacua are pure with valid Darboux frames, and relative Shale squeezing sum sinh^2 r_j is finite at each M yet grows monotonically."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/08-nonlinear-clock-operator/test_nonlinear_clock.py",
+      "symbol": "test_flat_vacuum_xi_growth_exponent_area_scaling_and_eps_independence",
+      "scope": "Finite-cutoff flat Weyl-ordered <Xi(0.9)> grows as M^p (p in (1.75, 2), quadrature error < 1e-6 rel), scales exactly as 1/s, and has eps-independent slope across eps in {0.05, 0.1, 0.2}."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/08-nonlinear-clock-operator/test_nonlinear_clock.py",
+      "symbol": "test_curved_target_factor_worsens_vacuum_growth",
+      "scope": "Finite-cutoff curved target factor e^{2z^1} worsens vacuum UV growth of <Xi> across M=8..64 at every tested eps (cap-dominated magnitude, exponent > flat + 1.0 at eps=0.1 and > flat + 0.05 at eps=0.2; > 10^25 at s=100, M=32)."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/08-nonlinear-clock-operator/test_nonlinear_clock.py",
+      "symbol": "test_orderings_weyl_positive_normal_ordered_unbounded_below_weyl_exp_threshold",
+      "scope": "Weyl-ordered flat Xi has lambda_min >= 0 while vacuum normal ordering gives strictly decreasing lambda_min < 0 (|.| exponent > 1); Fock Mehler check shows Weyl Q(e^Xi) exists iff all Williamson frequencies omega_j < 2, with largest admissible M growing with s."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/08-nonlinear-clock-operator/test_nonlinear_clock.py",
+      "symbol": "test_riccati_form_domain_matches_closed_form_and_single_xi_domain_cutoff",
+      "scope": "Exact Gaussian Riccati form-domain test reproduces 1-mode closed form w/2 < atanh(e^{-2|r|}) and locates single-Xi(v) domain loss for L2/H1 vacua between M=4 and M=8 at s=1000 (finite-cutoff version of Sec. 5.1 concession)."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/08-nonlinear-clock-operator/test_nonlinear_clock.py",
+      "symbol": "test_lambda_min_diagnostic_on_audit02_anchor_pairs",
+      "scope": "Anchors K-converged Fock lambda_min(U(Xi_*)) diagnostic (K=40 vs 80) on Audit 02's squeezed pairs: exponential growth for supercritical Hardy number 4.29 and saturation for subcritical pairs (0.87, 0.089)."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/08-nonlinear-clock-operator/test_nonlinear_clock.py",
+      "symbol": "test_m2_flat_clock_hardy_threshold_and_lambda_min",
+      "scope": "M=2 flat clock: Audit 02 pairwise Hardy number > 1 at s=50 and < 1 at s=200; Fock lambda_min grows > 5x over Xi*=4..12 at s=50 (K=16, 20) and saturates (< 0.1% change over Xi*=8..20 at K=32) at s=200."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/08-nonlinear-clock-operator/test_nonlinear_clock.py",
+      "symbol": "test_m2_curved_clock_widens_collapse_window",
+      "scope": "M=2 curved clock with e^{2z^1}: at s=200 (where flat saturates), curved lambda_min rises > 50% over Xi*=8..20 across K=20, 24 and both truncate/compress orderings (within 5%), saturates at s=1600, and passes identity (< 1e-6), c-number (< 2% saturation), and 2x quadrature (< 3%) controls."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/08-nonlinear-clock-operator/test_nonlinear_clock.py",
+      "symbol": "test_dropped_nonlinear_cross_bracket_is_order_one",
+      "scope": "First-order field-dependent cross-bracket {z^1(s1), z^2(s2)} dropped by linearized Omega_0 has exact vacuum std/|{z^1, z^1}|_0 > 0.5 for s=100, 1000 across M=8..128 (scaling as s^{-1/2}), establishing non-self-consistency of linearized Fock quantization in the collapse window."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/08-nonlinear-clock-operator/test_nonlinear_clock.py",
+      "symbol": "test_flat_onset_moves_up_with_radial_cutoff_m4_vs_m2",
+      "scope": "Single-polarization flat clock at s=150: M=2 saturates (< 0.1% change) while M=4 (two oscillators) grows > 3x over Xi*=4..16 at K=14, 18 (within 10%), showing finite-cutoff collapse onset rises with M (M in {2, 4} evidence only)."
+    }
+  ]
+}
