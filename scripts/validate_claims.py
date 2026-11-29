@@ -926,7 +926,7 @@ def validate_campaign(
     repo_root: Path,
     expected_campaign_id: str | None = None,
     *,
-    raw_self_claims_touched: list[str] | None = None,
+    raw_self_claims_touched: object = None,
     derived_self_claims_touched: list[str] | None = None,
 ) -> tuple[list[str], dict[str, set[str]]]:
     errors: list[str] = []
@@ -1080,15 +1080,10 @@ def validate_campaign(
 
     if self_siphon_count != 1:
         errors.append(f"Campaign must declare exactly one is_self=true siphon entry (S01), found {self_siphon_count}")
-    if raw_self_claims_touched is not None and derived_self_claims_touched is not None:
-        if (
-            not _is_str_list(raw_self_claims_touched)
-            or len(raw_self_claims_touched) != len(set(raw_self_claims_touched))
-            or sorted(raw_self_claims_touched) != sorted(derived_self_claims_touched)
-        ):
+    if raw_self_claims_touched is not None:
+        if not isinstance(raw_self_claims_touched, list) or len(raw_self_claims_touched) > 0:
             errors.append(
-                f"Raw S01.json claims_touched {raw_self_claims_touched!r} drifted from compiled "
-                f"Layer 1 witness claims {sorted(derived_self_claims_touched)!r}"
+                f"Raw S01.json must omit claims_touched (derived canonically from audits/*/audit.json so Route A PRs never drift), got {raw_self_claims_touched!r}"
             )
 
     by_id: dict[str, dict] = {}
