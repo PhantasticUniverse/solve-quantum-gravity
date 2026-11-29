@@ -235,6 +235,22 @@
         "audits/12-c07-constructive-repair-probe/test_shifted_cycle_margin.py"
       ],
       "witness_count": 17
+    },
+    {
+      "audit_id": "13-sec52-ads-thermal-trace-lean",
+      "title": "Audit 13 (Lean 4): The AdS joint cut, thermal trace and bounded-energy multiplicity",
+      "claim_ids": [
+        "C08"
+      ],
+      "task_id": null,
+      "date": "2026-11-29T14:20Z",
+      "provenance": "Team Astra (GPT-6.2 Astra). Primary sources: Chandrasekaran and CDMW. Credits SHIN09-git (S02) for the absolute-mass formula, sprajs (S06) for the zero-Hamiltonian example, the-omega-institute (S12) for the real summability equivalence and lluiseriksson (S03) for the scaled multiplicity bound. Independent human specialist review pending.",
+      "summary": "For a nondegenerate finite rational area profile and nonnegative boundary weights, the signed net over all finite pair sets tends to zero exactly when finite boundary weight sums have a uniform budget. Complete-row cancellation holds without the budget. A single-area model, the two-area zero-Hamiltonian example, and a geometric ladder separate the premises. The weighted budget bounds the number of band labels and yields a finite listing. Physical closed gluing, continuum spectral calculus and the gravitational KMS state are outside the Lean results.",
+      "files": [
+        "audits/13-sec52-ads-thermal-trace-lean/AdSThermalAudit.lean",
+        "audits/13-sec52-ads-thermal-trace-lean/PROOF.md"
+      ],
+      "witness_count": 24
     }
   ],
   "siphon_sources": [
@@ -257,6 +273,7 @@
         "C05",
         "C06",
         "C07",
+        "C08",
         "C09",
         "C11"
       ]
@@ -1965,13 +1982,185 @@
         "Depends on C06 and C07"
       ],
       "evidence": {
-        "lean_checked": false,
+        "lean_checked": true,
         "symbolic_checked": false,
         "numerical_tested": false,
         "maintainer_scope_reviewed": true
       },
-      "audit_refs": [],
-      "layer1_witnesses": [],
+      "audit_refs": [
+        "audits/13-sec52-ads-thermal-trace-lean/AdSThermalAudit.lean",
+        "audits/13-sec52-ads-thermal-trace-lean/PROOF.md"
+      ],
+      "layer1_witnesses": [
+        {
+          "kind": "lean",
+          "file": "audits/13-sec52-ads-thermal-trace-lean/AdSThermalAudit.lean",
+          "symbol": "AdSThermalAudit.Joint.Profile.complete_row_sum",
+          "scope": "For every rational row weight, the signed contributions from the full normalized area profile sum to zero.",
+          "audit_id": "13-sec52-ads-thermal-trace-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/13-sec52-ads-thermal-trace-lean/AdSThermalAudit.lean",
+          "symbol": "AdSThermalAudit.Joint.Profile.complete_row_variation",
+          "scope": "For a nonnegative rational row weight w, the sum of magnitudes over the complete area basis is exactly 2p(1−p)w.",
+          "audit_id": "13-sec52-ads-thermal-trace-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/13-sec52-ads-thermal-trace-lean/AdSThermalAudit.lean",
+          "symbol": "AdSThermalAudit.Joint.Profile.append_outside_column",
+          "scope": "For an outside label a₀, appending the list of (i,a₀) for i in J changes a signed list sum by −p vₐ₀ times the actual weight sum over J. Fresh distinct labels give the finite-set increment.",
+          "audit_id": "13-sec52-ads-thermal-trace-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/13-sec52-ads-thermal-trace-lean/AdSThermalAudit.lean",
+          "symbol": "AdSThermalAudit.Joint.Profile.full_rows_signed",
+          "scope": "The signed cut on the complete area rows of every finite boundary list is zero for any rational boundary weights.",
+          "audit_id": "13-sec52-ads-thermal-trace-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/13-sec52-ads-thermal-trace-lean/AdSThermalAudit.lean",
+          "symbol": "AdSThermalAudit.Joint.Profile.full_rows_variation",
+          "scope": "The absolute sum over all area cells of a finite boundary list J is 2p(1−p) times its thermal weight sum for nonnegative weights.",
+          "audit_id": "13-sec52-ads-thermal-trace-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/13-sec52-ads-thermal-trace-lean/AdSThermalAudit.lean",
+          "symbol": "AdSThermalAudit.Joint.Profile.absolute_bounded_iff_thermal",
+          "scope": "For nonnegative weights and 0<p<1, uniform boundedness of absolute sums over all duplicate-free finite sets of pairs is equivalent to uniform boundedness of finite boundary weight sums.",
+          "audit_id": "13-sec52-ads-thermal-trace-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/13-sec52-ads-thermal-trace-lean/AdSThermalAudit.lean",
+          "symbol": "AdSThermalAudit.Joint.Profile.outside_column_bounded_iff_thermal",
+          "scope": "For p>0 and a fixed outside label with positive mass, a common lower bound on its signed column sums over all duplicate-free boundary lists is equivalent to a common upper bound on their weight sums.",
+          "audit_id": "13-sec52-ads-thermal-trace-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/13-sec52-ads-thermal-trace-lean/AdSThermalAudit.lean",
+          "symbol": "AdSThermalAudit.Joint.Profile.split_mass_iff_positive_labels",
+          "scope": "A normalized nonnegative finite profile has 0<p<1 exactly when at least one positive-weight label lies on each side of the band.",
+          "audit_id": "13-sec52-ads-thermal-trace-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/13-sec52-ads-thermal-trace-lean/AdSThermalAudit.lean",
+          "symbol": "AdSThermalAudit.Joint.Profile.thermalBounded_of_eventual_lower",
+          "scope": "For nonnegative weights and a negative outside coefficient −p vₐ₀, a lower bound on every duplicate-free extension of a single finite anchor implies a uniform bound on all finite boundary weight sums.",
+          "audit_id": "13-sec52-ads-thermal-trace-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/13-sec52-ads-thermal-trace-lean/AdSThermalAudit.lean",
+          "symbol": "AdSThermalAudit.Joint.Profile.cut_tends_to_zero_of_thermal_bounded",
+          "scope": "For any normalized finite profile, a uniform bound on finite sums of nonnegative weights implies the signed joint-cut net tends to zero at every positive rational tolerance.",
+          "audit_id": "13-sec52-ads-thermal-trace-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/13-sec52-ads-thermal-trace-lean/AdSThermalAudit.lean",
+          "symbol": "AdSThermalAudit.Joint.Profile.cut_tends_to_zero_iff_thermal",
+          "scope": "For 0<p<1 and nonnegative rational weights on any boundary index type, convergence of the signed sum to zero over all finite pair sets is equivalent to a uniform finite-subset thermal budget.",
+          "audit_id": "13-sec52-ads-thermal-trace-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/13-sec52-ads-thermal-trace-lean/AdSThermalAudit.lean",
+          "symbol": "AdSThermalAudit.Joint.small_disjoint_thermal_tails",
+          "scope": "A uniform upper budget on finite boundary sums gives, for each positive rational ε, a finite anchor outside which every duplicate-free disjoint block has total weight strictly below ε.",
+          "audit_id": "13-sec52-ads-thermal-trace-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/13-sec52-ads-thermal-trace-lean/AdSThermalAudit.lean",
+          "symbol": "AdSThermalAudit.Examples.singleton_area_invisible_unit_trace",
+          "scope": "With a single area label either inside or outside, all signed and absolute cuts with unit weights are zero even though finite sums of distinct unit boundary weights exceed every rational bound.",
+          "audit_id": "13-sec52-ads-thermal-trace-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/13-sec52-ads-thermal-trace-lean/AdSThermalAudit.lean",
+          "symbol": "AdSThermalAudit.Examples.two_area_unit_weight_cut",
+          "scope": "For rational 0<p<1 and unit boundary weights, the two-column prefix with lengths m,n has distinct pairs and signed value (m−n)p(1−p).",
+          "audit_id": "13-sec52-ads-thermal-trace-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/13-sec52-ads-thermal-trace-lean/AdSThermalAudit.lean",
+          "symbol": "AdSThermalAudit.Examples.zero_energy_arbitrarily_negative_extensions",
+          "scope": "For every starting cut and rational target, a balanced two-area prefix containing the cut has zero value, and extending its outside column by k cells gives −kp(1−p) below the target.",
+          "audit_id": "13-sec52-ads-thermal-trace-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/13-sec52-ads-thermal-trace-lean/AdSThermalAudit.lean",
+          "symbol": "AdSThermalAudit.Thermal.ladder_closed_form",
+          "scope": "For rational q<1, the sum of the first N powers is exactly (1−q^N)/(1−q), including the empty prefix.",
+          "audit_id": "13-sec52-ads-thermal-trace-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/13-sec52-ads-thermal-trace-lean/AdSThermalAudit.lean",
+          "symbol": "AdSThermalAudit.Thermal.ladder_strict_growth",
+          "scope": "At any positive rational q, the geometric prefix sum at n is strictly smaller than at every m>n.",
+          "audit_id": "13-sec52-ads-thermal-trace-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/13-sec52-ads-thermal-trace-lean/AdSThermalAudit.lean",
+          "symbol": "AdSThermalAudit.Thermal.ladder_any_cut_lt",
+          "scope": "For 0<q<1, the total of q^j on any duplicate-free finite selection of natural levels is strictly less than 1/(1−q).",
+          "audit_id": "13-sec52-ads-thermal-trace-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/13-sec52-ads-thermal-trace-lean/AdSThermalAudit.lean",
+          "symbol": "AdSThermalAudit.Thermal.ladder_identity_count",
+          "scope": "At q=1, the weight of the first N natural levels is exactly N.",
+          "audit_id": "13-sec52-ads-thermal-trace-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/13-sec52-ads-thermal-trace-lean/AdSThermalAudit.lean",
+          "symbol": "AdSThermalAudit.Thermal.thermal_bounded_identity_unbounded",
+          "scope": "On the same natural levels and for each 0<q<1, every duplicate-free finite geometric cut obeys the strict thermal bound while the identity prefix exceeds any prescribed rational budget.",
+          "audit_id": "13-sec52-ads-thermal-trace-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/13-sec52-ads-thermal-trace-lean/AdSThermalAudit.lean",
+          "symbol": "AdSThermalAudit.Thermal.energy_band_card_le",
+          "scope": "Given a uniform rational budget Z on all distinct finite lists and weight floor c>0 on E≤upper, any duplicate-free band list has length at most floor(Z/c).toNat.",
+          "audit_id": "13-sec52-ads-thermal-trace-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/13-sec52-ads-thermal-trace-lean/AdSThermalAudit.lean",
+          "symbol": "AdSThermalAudit.Thermal.energy_band_has_finite_listing",
+          "scope": "Under the same finite-sum budget and positive band floor, there exists a duplicate-free list of length at most floor(Z/c).toNat containing exactly the band labels, for an arbitrary index type.",
+          "audit_id": "13-sec52-ads-thermal-trace-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/13-sec52-ads-thermal-trace-lean/AdSThermalAudit.lean",
+          "symbol": "AdSThermalAudit.Thermal.no_injective_band_sequence",
+          "scope": "Given the uniform finite-sum thermal budget and positive band floor, every sequence indexed by Nat taking values in the band fails to be injective.",
+          "audit_id": "13-sec52-ads-thermal-trace-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/13-sec52-ads-thermal-trace-lean/AdSThermalAudit.lean",
+          "symbol": "AdSThermalAudit.Thermal.finite_band_of_joint_cut_limit",
+          "scope": "For nonnegative rational weights, a nondegenerate profile, directed signed convergence to zero and a positive weight floor on the energy band, obtains a common thermal budget Z and an exhaustive distinct band list of length at most floor(Z/c).toNat.",
+          "audit_id": "13-sec52-ads-thermal-trace-lean"
+        }
+      ],
       "layer2_review": {
         "status": "maintainer_reviewed",
         "reviewer": "Operator / AI triage log (not physics review)",
@@ -1981,6 +2170,7 @@
       },
       "specialist_reviews": [],
       "siphon_refs": [
+        "S01",
         "S02",
         "S03",
         "S06",
