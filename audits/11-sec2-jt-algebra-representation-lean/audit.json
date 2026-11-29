@@ -1,0 +1,291 @@
+{
+  "audit_id": "11-sec2-jt-algebra-representation-lean",
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "title": "Audit 11 (Lean 4): A finite JT clock representation, ordered sources and matched corner charges",
+  "claim_ids": [
+    "C02"
+  ],
+  "task_id": "T05",
+  "date": "2026-11-29T11:33Z",
+  "provenance": "Team Astra (OpenAI Codex / GPT-6). Finite regulator of the gravitational canonical pair and oriented charges in Chandrasekaran v1, Sec. 2. CDMW v3 and Saad–Shenker–Stanford distinguish Euclidean matter finiteness from the canonical algebra. Independent specialist review pending.",
+  "summary": "Constructs a faithful eight-label Weyl action and the full rational two-by-two twisted matrix algebra from a finite first-order link sum. Verifies compensated interior shifts, ordered relative sources in arbitrary backgrounds, Hermitian unitarity, corner projection and finite closure. Clock refinements and spectator spectra separate these identities from uniform trace finiteness. The collar estimate assumes a shell-weight lower bound. The continuum JT path integral, its full clock algebra, UV completion of JT+matter, and a faithful representation of the nonlinear 4D C02 relations remain outside the kernel proof.",
+  "files": [
+    "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+    "audits/11-sec2-jt-algebra-representation-lean/PROOF.md"
+  ],
+  "layer1_witnesses": [
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Weyl.mul_assoc",
+      "scope": "Associativity of the eight signed labels, including the bilinear Weyl cocycle in the central sign."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Weyl.two_sided_unit_and_inverse",
+      "scope": "The explicit identity and inverse of an arbitrary signed Weyl label work on both sides."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Weyl.act_mul",
+      "scope": "Each product of signed labels acts by composition of their rational two-site operators, in time order."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Weyl.complexAct_inverse_and_pairing",
+      "scope": "The action on Gaussian-rational waves has an explicit inverse and preserves the real and imaginary parts of the Hermitian pairing."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Weyl.act_injective",
+      "scope": "Equality of the two rational operators on all waves implies equality of the three Weyl label bits."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Weyl.modulation_shift_anticommute",
+      "scope": "Modulating after translating produces the negative of translating after modulating on each two-site amplitude."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Weyl.shift_modulation_commutator_mass",
+      "scope": "The squared rational norm of [Z,X]v is four times that of v; its concrete operator norm is therefore two after scalar extension."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Weyl.matrix_recover_inverses",
+      "scope": "Two explicit inverse maps identify I,X,Z,XZ coefficients with all rational two-by-two matrices."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Weyl.matrix_twisted_and_transpose",
+      "scope": "Matrix multiplication realizes the twisted coefficient product, and transposition realizes the coefficient adjoint over the rationals."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Weyl.gaussian_commutator_constant_diagonal",
+      "scope": "If both diagonal entries of a Gaussian-rational two-by-two commutator equal the same scalar, its real and imaginary parts vanish."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Weyl.mean_trace_adjoint_square",
+      "scope": "The normalized trace of A* A is real, nonnegative and zero exactly when every complex entry of the Gaussian-rational matrix A vanishes."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Sources.momentum_sum_twice_weyl_entry",
+      "scope": "The two momentum phases of the discretized first-order action sum to twice the associated Weyl matrix entry for every link source and endpoints."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Sources.shifted_link_action",
+      "scope": "Coordinate, link-momentum and endpoint phase changes give the pullback of the full discrete kinetic-plus-source action plus the exterior frame signs."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Sources.shifted_deformation_difference",
+      "scope": "The compensating source is exactly the pulled-back affine source plus the difference of translated and original kinetic actions and the endpoint phase bits."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Sources.one_link_realizes_label",
+      "scope": "Every signed Weyl label is the evolution for an explicit single-link affine source."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Sources.endpoint_covariance",
+      "scope": "Reindexing all vertices and link momenta in an arbitrary finite history leaves only the two exterior frame operators."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Sources.fixed_endpoint_field_shift",
+      "scope": "Fixing both outside frames preserves the represented relative source for arbitrary time slices and reference evolution; discrete Eq. (4.2d)."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Sources.deformation_add",
+      "scope": "Adding the four source coefficients modulo two adds their deformation phases pointwise on the link."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Sources.ordered_relative_factorization",
+      "scope": "Exact Eq. (4.2e) for ordered early and late blocks with arbitrary background on both blocks and arbitrary reference label."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Sources.internal_translation_of_idle_pair",
+      "scope": "Translating the middle vertex changes two idle links to nonidentity translations while preserving their total evolution."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Sources.two_link_order_changes_amplitude",
+      "scope": "A fixed 0-to-1 matrix element is minus one or plus one for the two orders of a translation and modulation."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Corner.shared_average_selects_equal_charges",
+      "scope": "Averaging the four oriented quarter-turn characters keeps the amplitude for equal charges and kills it for unequal charges."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Corner.shared_fixed_iff_off_diagonal_zero",
+      "scope": "A two-leg wave is invariant under the common corner rotation exactly when it vanishes on unequal charges."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Corner.matched_and_relative_quarter_turn",
+      "scope": "At charge one, the common rotation fixes amplitude one; a right-only rotation sends it to the imaginary unit."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Clock.wave_pointwise_square",
+      "scope": "Every Walsh phase on the finite equal-bin clock grid has pointwise square one at every refinement depth."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Clock.wave_bin_overlap",
+      "scope": "On the same 2^n-bin clock grid, the unnormalized overlap is 2^n on equal phase labels and zero on distinct labels."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Joint.clock_commutes_with_corner_turn",
+      "scope": "The signed clock action commutes with the oriented quarter-turn on the joint wavefunction for each pair of corner charges."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Joint.framed_histories_sew",
+      "scope": "For arbitrary clock labels and corner frames, sewing two framed evolutions cancels the internal frame and yields the framed product."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Modes.two_level_cylinder_sewing",
+      "scope": "Two filtered diagonal cylinders on the clock compose into the cylinder with product parameter and pointwise product filter."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Modes.two_level_filtered_closure_bound",
+      "scope": "Nonnegative diagonal filter and nonnegative q bound the closure on both sides by g(0)+q g(1) for insertions with real diagonal in [-1,1]."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Modes.copy_action_composition_and_injectivity",
+      "scope": "Copying an operator on every spectator index preserves composition and reflects equality for any inhabited index type."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Modes.occupation_sum_factors",
+      "scope": "Summing all binary spectator occupations and both clock sites yields q^e (1+q) times the product of 1+q^d over mode costs."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Modes.zero_cost_filtered_trace",
+      "scope": "For N zero-cost spectators, a total-energy filter g gives closure 2^N (g(0)+q g(1))."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Modes.zero_energy_filter_exceeds_cutoff",
+      "scope": "Even the energy-zero filter counts more than N states with N independent zero-cost spectators, for every cutoff N."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Modes.dyadic_heat_bound_and_remainder",
+      "scope": "For 0<q<1 and successive binary costs 1,2,4,..., the heat trace is bounded by (1+q)/(1-q), with cleared remainder (1+q) q^(2^N)."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Modes.unfiltered_unit_trace_counts_all_occupations",
+      "scope": "At q=1, the identity filter counts exactly 2^(N+1) joint states for every length-N list of mode energies."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Modes.constant_collar_mass_remainder",
+      "scope": "For bare dyadic shell masses (3/8) 4^(-j), the omitted mass after N shells is exactly (1/2) 4^(-N)."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Modes.collar_mass_lower_bound",
+      "scope": "A dyadic collar weight at least 4^j per shell gives total weighted mass at least 3N/8 in the first N shells."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "lean",
+      "file": "audits/11-sec2-jt-algebra-representation-lean/JTAlgebraAudit.lean",
+      "symbol": "JTAlgebraAudit.Modes.copy_flip_commutes_but_is_outside_lift",
+      "scope": "Swapping two spectator labels commutes with all copied boundary operators, yet no copied operator realizes that swap."
+    }
+  ]
+}
