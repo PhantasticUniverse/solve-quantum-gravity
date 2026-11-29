@@ -1,0 +1,81 @@
+{
+  "audit_id": "14-sec6-semiclassical-einstein",
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "title": "DRAFT",
+  "claim_ids": [
+    "C10"
+  ],
+  "task_id": null,
+  "date": "2026-11-30T12:00Z",
+  "provenance": "DRAFT",
+  "summary": "DRAFT",
+  "files": [
+    "audits/14-sec6-semiclassical-einstein/saddle_models.py",
+    "audits/14-sec6-semiclassical-einstein/test_saddle_models.py"
+  ],
+  "layer1_witnesses": [
+    {
+      "claim_id": "C10",
+      "kind": "numerical",
+      "file": "audits/14-sec6-semiclassical-einstein/test_saddle_models.py",
+      "symbol": "test_field_shift_invariance_gives_schwinger_dyson_and_classical_stationarity",
+      "scope": "(4.2c)-(4.2d) -> (6.2)-(6.3) in a 1D Lorentzian model: with the flat (Liouville) measure the shift identity <I'> = 0 holds non-perturbatively; a field-dependent mu forces <I'> = i hbar <(log mu)'>; <e^{if}> = e^{if(x_cl)}(1 + O(hbar)); <x> - x_cl = O(hbar), so I'[x_cl] = 0 survives as hbar -> 0."
+    },
+    {
+      "claim_id": "C10",
+      "kind": "numerical",
+      "file": "audits/14-sec6-semiclassical-einstein/test_saddle_models.py",
+      "symbol": "test_d10_d11_one_loop_mean_and_observable_three_routes",
+      "scope": "(D.10)/(D.11) coded literally equal the exact Wick-series hbar^1 coefficients (1D and coupled 2D models), and contour quadrature agrees with the Wick series at the next order in hbar."
+    },
+    {
+      "claim_id": "C10",
+      "kind": "numerical",
+      "file": "audits/14-sec6-semiclassical-einstein/test_saddle_models.py",
+      "symbol": "test_d12_effective_action_stationarity_has_O_hbar2_remainder",
+      "scope": "(D.12)/(6.13) analogue: d_K I + (i hbar/2) Tr(K^{-1} d_K K) - i hbar d_K log mu at the exact mean is O(hbar^2) with exact two-loop coefficient -149/540; dropping the trace (the <E^(2)>_G analogue) or the measure term leaves an O(hbar) remainder with coefficients -i/2 and i/3."
+    },
+    {
+      "claim_id": "C10",
+      "kind": "numerical",
+      "file": "audits/14-sec6-semiclassical-einstein/test_saddle_models.py",
+      "symbol": "test_d9_contact_term_multimode_exact_and_omission_discrepancy",
+      "scope": "(D.9) on a 3-mode Gaussian with source-dependent K(j) (j-quadratic at fixed fields): exact d_a d_b W from log det K(j) equals the Wick decomposition <O_ab> + (i/hbar)<O_a O_b>_c, which equals the two (D.9) traces; omitting the contact trace leaves an exact nonzero discrepancy; linear sources have none."
+    },
+    {
+      "claim_id": "C10",
+      "kind": "numerical",
+      "file": "audits/14-sec6-semiclassical-einstein/test_saddle_models.py",
+      "symbol": "test_d9_contact_term_for_field_dependent_kinetic_operator_vs_quadrature",
+      "scope": "(D.9) for K_j = I''(phi_j) in the interacting 1D model with source j x: the one-loop coefficient of W''(0) is 2i/45 from (D.9), from the Wick series and from quadrature (residual O(hbar^2)); the contact trace (i hbar/2) Tr(K^{-1} d'dK) = i hbar/2 is nonzero and omitting it leaves an O(hbar) error."
+    },
+    {
+      "claim_id": "C10",
+      "kind": "numerical",
+      "file": "audits/14-sec6-semiclassical-einstein/test_saddle_models.py",
+      "symbol": "test_eq_428_second_source_derivative_requires_contact_insertion",
+      "scope": "(4.28) on a 10-level truncated oscillator with H[j] = H0 - j O1 - j^2 O2/2: finite differences of U0^dag U_j agree with (i/hbar) int O_{2,I} - (2/hbar^2) int_{t>s} O_{1,I} O_{1,I} to < 1e-20; without the O_2 term the mismatch equals the contact term norm (> 1)."
+    },
+    {
+      "claim_id": "C10",
+      "kind": "numerical",
+      "file": "audits/14-sec6-semiclassical-einstein/test_saddle_models.py",
+      "symbol": "test_measure_jacobian_cancellation_d7_d8_and_reparametrisation",
+      "scope": "(D.8): eliminating eta gives the Schur-complement Hessian and the factor (det K_eta_eta)^{-1/2}; the full (phi, eta) Wick series of <phi> equals the reduced one with a(phi)^{-1/2} through hbar^2 and differs by -9i/32 at hbar^1 without it.  Chart change phi = F(psi): mu (det K)^{-1/2} is invariant on shell only, and <O> agrees between charts through hbar^2 only when the Jacobian is kept in mu."
+    },
+    {
+      "claim_id": "C10",
+      "kind": "numerical",
+      "file": "audits/14-sec6-semiclassical-einstein/test_saddle_models.py",
+      "symbol": "test_constrained_measure_senjanovic_faddeev_popov_and_countermodels",
+      "scope": "(D.7) finite-dimensional checks: on T*(ellipse) the second-class measure delta(chi)sqrt|det{chi,chi}| equals Liouville dtheta dP exactly; dropping sqrt|det| leaves 2/(3 sin^2 theta + 1), which shifts <theta> at O(hbar) by -6i/5 at theta0 = pi/4; for L = x p_y - y p_x, {G, L} = d_theta G for three gauges, so the FP factor gives Liouville in every gauge while dropping it gives gauge-dependent one-loop means."
+    },
+    {
+      "claim_id": "C10",
+      "kind": "numerical",
+      "file": "audits/14-sec6-semiclassical-einstein/test_saddle_models.py",
+      "symbol": "test_moyal_bracket_eq_6_1a_has_no_O_hbar_term_and_standard_ordering_does",
+      "scope": "(6.1a) for Weyl quantisation of a non-separable polynomial H_c: (i/hbar)[Q(H), Q(O)] = Q({O,H}) + O(hbar^2) with an explicit nonzero hbar^2 term -p/8 and no hbar^1 term (exact Moyal product, checked against truncated Fock matrices); the standard-ordered symbol calculus has a nonzero O(hbar) term."
+    }
+  ]
+}
