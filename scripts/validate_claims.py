@@ -1339,21 +1339,34 @@ def validate_tracked_tree(repo_root: Path) -> list[str]:
 
 def validate_workflow_supply_chain(repo_root: Path) -> list[str]:
     """
-    Verify supply-chain pinning inside `.github/workflows/*.yml`:
+    Verify supply-chain pinning & YAML hygiene inside `.github/workflows/*.yml`
+    (plus YAML syntax when PyYAML is present across `.github/**/*.yml`):
       - Every `uses:` action reference MUST be pinned to a 40-char lowercase hex commit SHA.
+      - Single-line unquoted `run:` scalars MUST NOT contain `:` followed by whitespace
+        (which is a YAML mapping-value syntax error in GitHub Actions, e.g. `--only-binary=:all: -r`).
       - `verify.yml` MUST verify the pinned `elan v4.4.0` archive against its SHA-256 digest.
     """
     errors: list[str] = []
     wf_dir = repo_root / ".github" / "workflows"
     if not wf_dir.is_dir():
         return errors
+    try:
+        import yaml  # type: ignore[import-untyped]
+    except Exception:
+        yaml = None
     uses_re = re.compile(r"^\s*-?\s*uses:\s*([^\s#]+)")
     pinned_re = re.compile(r"^[^@\s]+@[0-9a-f]{40}$")
+    single_run_re = re.compile(r"^\s*-?\s*run:\s*(.+?)\s*$")
     for wf in sorted(wf_dir.glob("*.yml")):
         if wf.is_symlink():
             errors.append(f"Forbidden symlink in workflows: {wf.name}")
             continue
         text = wf.read_text(encoding="utf-8")
+        if yaml is not None:
+            try:
+                yaml.safe_load(text)
+            except Exception as exc:
+                errors.append(f"Invalid YAML in .github/workflows/{wf.name}: {exc}")
         for line_no, line in enumerate(text.splitlines(), start=1):
             m = uses_re.match(line)
             if m:
@@ -1362,6 +1375,14 @@ def validate_workflow_supply_chain(repo_root: Path) -> list[str]:
                     errors.append(
                         f"Unpinned GitHub Action in .github/workflows/{wf.name}:{line_no}: {ref!r} "
                         "(must pin to a 40-char lowercase hex commit SHA)"
+                    )
+            rm = single_run_re.match(line)
+            if rm:
+                val = rm.group(1)
+                if val and val[0] not in ("|", ">", "'", '"') and re.search(r":\s", val):
+                    errors.append(
+                        f"Unquoted ': ' inside single-line YAML `run:` scalar in "
+                        f".github/workflows/{wf.name}:{line_no} (use `run: |` block scalar or quotes)"
                     )
         if wf.name == "verify.yml":
             if "0e8250aa2be86c7af929ade68db617af9edc8b9ccf6eaf5ece228250d0d032e2" not in text or "sha256sum -c -" not in text:

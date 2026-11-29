@@ -73,7 +73,7 @@ export PATH="$HOME/.elan/bin:$PATH"
 Clone the verified release tag, install pinned dependencies, and run the complete verification suite:
 
 ```bash
-git clone --branch v0.5.42 https://github.com/PhantasticUniverse/solve-quantum-gravity.git
+git clone --branch v0.5.43 https://github.com/PhantasticUniverse/solve-quantum-gravity.git
 cd solve-quantum-gravity
 python3 -m venv .venv && source .venv/bin/activate && python -m pip install --no-deps --only-binary=:all: -r requirements.txt
 ./scripts/run_all_audits.sh

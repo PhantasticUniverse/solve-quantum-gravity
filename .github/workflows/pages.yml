@@ -42,7 +42,8 @@ jobs:
           python-version: "3.12"
 
       - name: Install exact pinned Python dependencies (no unpinned transitives)
-        run: python -m pip install --no-cache-dir --no-deps --only-binary=:all: -r requirements.txt
+        run: |
+          python -m pip install --no-cache-dir --no-deps --only-binary=:all: -r requirements.txt
 
       - name: Install verified pinned elan (v4.4.0) & Lean 4.36.0 toolchain
         run: |
