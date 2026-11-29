@@ -110,17 +110,16 @@ if [[ -e "$ROOT_REAL/.git" ]]; then
       continue
     fi
     p_lc="$(_ascii_lower "$p")"
-    case "$p_lc" in
-      functions|functions/*|site/functions|site/functions/*|_worker.js|_worker.js/*|site/_worker.js|site/_worker.js/*|_redirects|site/_redirects|wrangler.toml|wrangler.json|wrangler.jsonc|site/wrangler.toml|site/wrangler.json|site/wrangler.jsonc)
-        tracked_bad+=("$p (disallowed Cloudflare server-side/routing file)")
-        continue
-        ;;
-    esac
     rem="$p_lc"
     bad=0
     while :; do
       seg="${rem%%/*}"
       case "$seg" in
+        functions|_worker.js|_redirects|wrangler.toml|wrangler.json|wrangler.jsonc)
+          tracked_bad+=("$p (disallowed Cloudflare server-side/routing file)")
+          bad=0
+          break
+          ;;
         .venv|__pycache__|pyvenv.cfg|sitecustomize|sitecustomize.py|usercustomize|usercustomize.py|.gitattributes|.gitmodules) bad=1 ;;
       esac
       if [[ "$rem" != */* ]]; then
@@ -142,8 +141,8 @@ if [[ -e "$ROOT_REAL/.git" ]]; then
   fi
 fi
 
-# Reject Cloudflare server-side Functions/Worker/Redirects/Wrangler configs even when untracked
-cf_bad="$(command find "$ROOT_REAL" -maxdepth 2 \( -iname 'functions' -o -iname '_worker.js' -o -iname '_redirects' -o -iname 'wrangler.toml' -o -iname 'wrangler.json' -o -iname 'wrangler.jsonc' \))"
+# Reject Cloudflare server-side Functions/Worker/Redirects/Wrangler configs anywhere in the repository (even when untracked)
+cf_bad="$(command find "$ROOT_REAL" \( -name '.git' -o -name '.venv' -o -name '.lake' \) -prune -o \( -iname 'functions' -o -iname '_worker.js' -o -iname '_redirects' -o -iname 'wrangler.toml' -o -iname 'wrangler.json' -o -iname 'wrangler.jsonc' \) -print)"
 if [[ -n "$cf_bad" ]]; then
   echo "ERROR: Disallowed Cloudflare Pages Functions/Worker/Redirects/Wrangler config found:" >&2
   printf '%s\n' "$cf_bad" >&2

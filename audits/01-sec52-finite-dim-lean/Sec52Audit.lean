@@ -64,7 +64,7 @@ layers of results, with explicit types separating finite-list algebra from conti
    (Section 3.6)") and takes the uncut squared norm to be finite on p. 43. This `Bool × Nat` toy
    has NO uncut amplitude `Z[X]` and does NOT test diffeomorphism invariance; it isolates that
    p. 43's appeal to Eq. (4.29) together with Eqs. (5.30c)-(5.38) and strong convergence `P -> 1`
-   does not supply cut-independence, while Part II shows that postulating a finite closed trace is
+   does not supply convergence of the closed-cut partial sums, while Part II shows that postulating a finite closed trace is
    already as strong as finite rank. Physical 4D dimension via other routes remains open (`T03`).
 -/
 

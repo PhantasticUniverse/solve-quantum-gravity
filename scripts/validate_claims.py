@@ -1311,25 +1311,9 @@ def validate_tracked_tree(repo_root: Path) -> list[str]:
         segs_lc = [seg.lower() for seg in rel.split("/") if seg]
         if any(seg in {".gitattributes", ".gitmodules"} for seg in segs_lc):
             errors.append(f"Forbidden tracked git config file: {rel!r}")
-        if (
-            rel_lc == "functions"
-            or rel_lc.startswith("functions/")
-            or rel_lc == "site/functions"
-            or rel_lc.startswith("site/functions/")
-            or rel_lc == "_worker.js"
-            or rel_lc.startswith("_worker.js/")
-            or rel_lc == "site/_worker.js"
-            or rel_lc.startswith("site/_worker.js/")
-            or rel_lc in {
-                "_redirects",
-                "site/_redirects",
-                "wrangler.toml",
-                "wrangler.json",
-                "wrangler.jsonc",
-                "site/wrangler.toml",
-                "site/wrangler.json",
-                "site/wrangler.jsonc",
-            }
+        if any(
+            seg in {"functions", "_worker.js", "_redirects", "wrangler.toml", "wrangler.json", "wrangler.jsonc"}
+            for seg in segs_lc
         ):
             errors.append(f"Forbidden Cloudflare Pages Functions/Worker/Redirects/Wrangler file: {rel!r}")
         fpath = repo_root / rel

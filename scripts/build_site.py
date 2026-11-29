@@ -828,7 +828,7 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
     if tasks_data.get("campaign_id") != camp_id or graveyard_data.get("campaign_id") != camp_id:
         raise ValueError("Mismatched campaign_id across claims.json, tasks.json, and graveyard.json")
 
-    version = str(claims_data.get("version", "0.5.38"))
+    version = str(claims_data.get("version", "0.5.39"))
     if not SEMVER_RE.fullmatch(version):
         raise ValueError(f"Invalid semantic version in claims.json: {version!r}")
     release_tag = f"v{version}"
@@ -1067,7 +1067,7 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
             On p. 42 of <em>An algebraic quantization of gravity from the null cone</em> (<a href="{esc(paper_url)}" target="_blank" rel="noopener noreferrer">arXiv:2611.34924v1</a>),
             <strong>Venkatesa Chandrasekaran</strong> postulates cut-independence by diffeomorphism invariance (Sec. 3.6, Fig. 28, App. E Cond. 1),
             takes the uncut squared norm to be finite on p. 43, and invokes Eq. (4.29) after Eq. (5.38).
-            That cut-independence is not derived from Eq. (4.29), and once granted for a finite closed trace, Eq. (5.30c) already forces finite rank in one line (<code>Sec52Audit.lean</code> Part II).
+            Convergence of the closed-cut partial sums is not derived from Eq. (4.29), and once granted for a finite closed trace, Eq. (5.30c) already forces finite rank in one line (<code>Sec52Audit.lean</code> Part II).
             In Lean 4 (Part III), a toy model without an uncut amplitude <code>Z[X]</code> gives three nested exhaustions of one basis yielding
             <code>+2N</code>, exact <code>+2</code>, and <code>&le; &minus;36N</code>&mdash;leaving physical 4D dimension open.
           </p>
@@ -1182,13 +1182,13 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
 
         <div class="obs-readout" id="obs-readout" role="status" aria-live="polite" aria-atomic="true" data-dag-readout="{n_claims} claims linked by {n_dag_edges} directed dependency edges (C01–C{n_claims:02d}). Hover or focus any claim to trace upstream dependencies and downstream impact; click to inspect.">
           <span class="obs-readout-dot" aria-hidden="true"></span>
-          <span id="obs-readout-text">{n_total_repos} verified/indexed repos &rarr; {n_flow_links} real links across {n_claims} claims, {n_active_tasks} open tasks &amp; {len(graves)} obstructions. Hover or focus any node to trace; click to inspect.</span>
+          <span id="obs-readout-text">{n_total_repos} indexed repos (1 in-repo CI + {n_ext_siphons} pinned external) &rarr; {n_flow_links} real links across {n_claims} claims, {n_active_tasks} open tasks &amp; {len(graves)} obstructions. Hover or focus any node to trace; click to inspect.</span>
         </div>
         <span id="obs-focus-desc" hidden></span>
 
-        <div class="obs-stream" role="region" aria-label="Verified ledger snapshot">
+        <div class="obs-stream" role="region" aria-label="Campaign ledger snapshot">
           <div class="obs-stream-head">
-            <span class="obs-stream-kicker">Verified Ledger Snapshot &middot; {esc(siphon_cutoff)} (Static Build &mdash; In-Repo CI {esc(release_tag)} &amp; {n_ext_siphons} Pinned External Commits)</span>
+            <span class="obs-stream-kicker">Campaign Ledger Snapshot &middot; {esc(siphon_cutoff)} (Static Build &mdash; In-Repo CI {esc(release_tag)} &amp; {n_ext_siphons} Pinned External Commits)</span>
             <a class="obs-stream-all" href="#siphon">All {n_total_repos} sources &darr;</a>
           </div>
           <ul class="stream-list">

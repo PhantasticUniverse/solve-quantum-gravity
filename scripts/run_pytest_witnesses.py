@@ -90,156 +90,330 @@ _TMPFACTORY_PUBLIC_ATTRS = frozenset({"getbasetemp", "mktemp"})
 _FORBIDDEN_FIXTURE_ATTRS = frozenset({"request", "config", "session", "node", "item", "ihook", "pluginmanager", "from_config"})
 
 
-class _SafeContextManagerProxy:
-    """Read-only context-manager proxy hiding generator frames / internal fixture refs (e.g. subtests.test, caplog.at_level, capsys.disabled)."""
+def _build_safe_fixture_proxies():
+    """
+    Build zero-slot, closure-private, __getattribute__-mediated read-only proxies for built-in
+    pytest fixtures (`caplog`, `capsys`, `subtests`, `recwarn`, `tmp_path_factory`, etc.).
+    Storing backing objects in closure-private tables keyed by object id (with __slots__ = ()
+    and __getattribute__ instead of __getattr__) prevents ordinary attribute access such as
+    `caplog._inner`, `capsys.readouterr._fn`, or `subtests.test()._cm` — as well as
+    `object.__getattribute__(proxy, "_inner")` and `type(proxy).__dict__` — from exposing the
+    live underlying pytest fixture objects.
+    """
+    self_file = Path(__file__).resolve()
+    stdlib_dir = sysconfig.get_paths().get("stdlib")
+    stdlib_contextlib = (Path(stdlib_dir).resolve() / "contextlib.py") if stdlib_dir else None
 
-    __slots__ = ("_cm",)
+    cm_store: dict[int, object] = {}
+    fn_store: dict[int, Callable] = {}
+    fx_store: dict[int, tuple[object, frozenset[str] | None]] = {}
+    blocked_cls_attrs = frozenset(
+        {
+            "__dict__",
+            "__getattribute__",
+            "__getattr__",
+            "__setattr__",
+            "__delattr__",
+            "__init__",
+            "__new__",
+            "__del__",
+            "__call__",
+            "__enter__",
+            "__exit__",
+            "__len__",
+            "__iter__",
+            "__getitem__",
+            "__repr__",
+            "__dir__",
+            "__bases__",
+            "__mro__",
+            "__subclasses__",
+            "mro",
+        }
+    )
+    sealed = False
 
-    def __init__(self, cm: object) -> None:
-        object.__setattr__(self, "_cm", cm)
+    def _caller_path(frame) -> Path | None:
+        if frame is None:
+            return None
+        raw_fn = getattr(frame.f_code, "co_filename", "")
+        if not raw_fn or raw_fn.startswith("<"):
+            return None
+        try:
+            return Path(raw_fn).resolve()
+        except OSError:
+            return None
 
-    def __enter__(self) -> object:
-        cm = object.__getattribute__(self, "_cm")
-        res = cm.__enter__()
-        if res is cm:
-            return self
-        return res
+    class _SealedMeta(type):
+        def __setattr__(cls, name: str, value: object) -> None:
+            if sealed:
+                raise AttributeError(f"Mutating proxy metaclass attribute `{name}` is forbidden")
+            return super().__setattr__(name, value)
 
-    def __exit__(self, exc_type, exc_val, exc_tb) -> object:
-        return object.__getattribute__(self, "_cm").__exit__(exc_type, exc_val, exc_tb)
+        def __delattr__(cls, name: str) -> None:
+            if sealed:
+                raise AttributeError(f"Deleting proxy metaclass attribute `{name}` is forbidden")
+            return super().__delattr__(name)
 
-    def __getattr__(self, name: str) -> object:
-        raise AttributeError(f"Access to internal context-manager attribute `{name}` is forbidden")
+    class _OpaqueProxyMeta(type, metaclass=_SealedMeta):
+        def __getattribute__(cls, name: str):
+            if sealed and name in blocked_cls_attrs:
+                caller_fp = _caller_path(sys._getframe(1))
+                if caller_fp == self_file:
+                    return type.__getattribute__(cls, name)
+                if name in {"__enter__", "__exit__"} and stdlib_contextlib is not None and caller_fp == stdlib_contextlib:
+                    return type.__getattribute__(cls, name)
+                raise AttributeError(f"Access to internal proxy class attribute `{name}` is forbidden")
+            return type.__getattribute__(cls, name)
 
-    def __setattr__(self, name: str, value: object) -> None:
-        raise AttributeError("Mutating context-manager proxy attributes is forbidden")
+        def __setattr__(cls, name: str, value: object) -> None:
+            if sealed:
+                raise AttributeError(f"Mutating proxy class attribute `{name}` is forbidden")
+            return super().__setattr__(name, value)
 
-    def __delattr__(self, name: str) -> None:
-        raise AttributeError("Deleting context-manager proxy attributes is forbidden")
+        def __delattr__(cls, name: str) -> None:
+            if sealed:
+                raise AttributeError(f"Deleting proxy class attribute `{name}` is forbidden")
+            return super().__delattr__(name)
+
+    class _SafeContextManagerProxy(metaclass=_OpaqueProxyMeta):
+        """Read-only zero-slot context-manager proxy hiding generator frames / internal fixture refs."""
+
+        __slots__ = ()
+
+        def __new__(cls, cm: object):
+            if _caller_path(sys._getframe(1)) != self_file:
+                raise TypeError("Direct instantiation of internal context-manager proxy is forbidden")
+            inst = object.__new__(cls)
+            cm_store[id(inst)] = cm
+            return inst
+
+        def __del__(self) -> None:
+            cm_store.pop(id(self), None)
+
+        def __enter__(self) -> object:
+            cm = cm_store.get(id(self))
+            if cm is None:
+                raise AttributeError("Detached context-manager proxy")
+            res = cm.__enter__()
+            if res is cm:
+                return self
+            return res
+
+        def __exit__(self, exc_type, exc_val, exc_tb) -> object:
+            cm = cm_store.get(id(self))
+            if cm is None:
+                raise AttributeError("Detached context-manager proxy")
+            return cm.__exit__(exc_type, exc_val, exc_tb)
+
+        def __getattribute__(self, name: str) -> object:
+            if name == "__class__":
+                return object.__getattribute__(self, "__class__")
+            raise AttributeError(f"Access to internal context-manager attribute `{name}` is forbidden")
+
+        def __setattr__(self, name: str, value: object) -> None:
+            raise AttributeError("Mutating context-manager proxy attributes is forbidden")
+
+        def __delattr__(self, name: str) -> None:
+            raise AttributeError("Deleting context-manager proxy attributes is forbidden")
+
+        def __dir__(self) -> list[str]:
+            return []
+
+        def __repr__(self) -> str:
+            return "<SafeContextManagerProxy>"
+
+    class _SafeMethodProxy(metaclass=_OpaqueProxyMeta):
+        """Callable zero-slot proxy hiding bound-method __self__/__func__ and function __closure__/__globals__."""
+
+        __slots__ = ()
+
+        def __new__(cls, fn: Callable):
+            if _caller_path(sys._getframe(1)) != self_file:
+                raise TypeError("Direct instantiation of internal fixture method proxy is forbidden")
+            inst = object.__new__(cls)
+            fn_store[id(inst)] = fn
+            return inst
+
+        def __del__(self) -> None:
+            fn_store.pop(id(self), None)
+
+        def __call__(self, *args: object, **kwargs: object) -> object:
+            fn = fn_store.get(id(self))
+            if fn is None:
+                raise AttributeError("Detached fixture method proxy")
+            res = fn(*args, **kwargs)
+            if (
+                hasattr(res, "__enter__")
+                and hasattr(res, "__exit__")
+                and not isinstance(res, (Path, _SafeFixtureProxy, _SafeContextManagerProxy))
+            ):
+                return _SafeContextManagerProxy(res)
+            return res
+
+        def __getattribute__(self, name: str) -> object:
+            if name == "__class__":
+                return object.__getattribute__(self, "__class__")
+            raise AttributeError(f"Access to internal fixture method attribute `{name}` is forbidden")
+
+        def __setattr__(self, name: str, value: object) -> None:
+            raise AttributeError("Mutating fixture method proxy attributes is forbidden")
+
+        def __delattr__(self, name: str) -> None:
+            raise AttributeError("Deleting fixture method proxy attributes is forbidden")
+
+        def __dir__(self) -> list[str]:
+            return []
+
+        def __repr__(self) -> str:
+            return "<SafeMethodProxy>"
+
+    class _SafeFixtureProxy(metaclass=_OpaqueProxyMeta):
+        """Read-only zero-slot public-API proxy preventing built-in pytest fixtures from leaking Item/FixtureRequest/Session/Config."""
+
+        __slots__ = ()
+
+        def __new__(cls, inner: object, allowed: frozenset[str] | None):
+            if _caller_path(sys._getframe(1)) != self_file:
+                raise TypeError("Direct instantiation of internal pytest fixture proxy is forbidden")
+            inst = object.__new__(cls)
+            fx_store[id(inst)] = (inner, allowed)
+            return inst
+
+        def __del__(self) -> None:
+            fx_store.pop(id(self), None)
+
+        def __getattribute__(self, name: str) -> object:
+            if name == "__class__":
+                return object.__getattribute__(self, "__class__")
+            entry = fx_store.get(id(self))
+            if entry is None:
+                raise AttributeError("Detached pytest fixture proxy")
+            inner, allowed = entry
+            if (
+                not isinstance(name, str)
+                or name.startswith("_")
+                or name in _FORBIDDEN_FIXTURE_ATTRS
+                or (allowed is not None and name not in allowed)
+            ):
+                raise AttributeError(f"Access to internal/restricted pytest fixture attribute `{name}` is forbidden")
+            val = getattr(inner, name)
+            if callable(val):
+                return _SafeMethodProxy(val)
+            return val
+
+        def __setattr__(self, name: str, value: object) -> None:
+            raise AttributeError("Mutating built-in pytest fixture attributes is forbidden")
+
+        def __delattr__(self, name: str) -> None:
+            raise AttributeError("Deleting built-in pytest fixture attributes is forbidden")
+
+        def __dir__(self) -> list[str]:
+            entry = fx_store.get(id(self))
+            if entry is None:
+                return []
+            _, allowed = entry
+            return sorted(allowed) if allowed is not None else []
+
+        def __repr__(self) -> str:
+            entry = fx_store.get(id(self))
+            if entry is None:
+                return "<SafeFixtureProxy detached>"
+            return f"<SafeFixtureProxy {type(entry[0]).__name__}>"
+
+    class _SafeSequenceFixtureProxy(_SafeFixtureProxy):
+        """Sequence-capable read-only zero-slot proxy for `recwarn`."""
+
+        __slots__ = ()
+
+        def __len__(self) -> int:
+            entry = fx_store.get(id(self))
+            if entry is None:
+                raise AttributeError("Detached pytest fixture proxy")
+            return len(entry[0])
+
+        def __iter__(self):
+            entry = fx_store.get(id(self))
+            if entry is None:
+                raise AttributeError("Detached pytest fixture proxy")
+            return iter(entry[0])
+
+        def __getitem__(self, idx):
+            entry = fx_store.get(id(self))
+            if entry is None:
+                raise AttributeError("Detached pytest fixture proxy")
+            return entry[0][idx]
+
+    sealed = True
+    return _SafeContextManagerProxy, _SafeMethodProxy, _SafeFixtureProxy, _SafeSequenceFixtureProxy
 
 
-class _SafeMethodProxy:
-    """Callable proxy hiding bound-method __self__/__func__ and function __closure__/__globals__."""
-
-    __slots__ = ("_fn",)
-
-    def __init__(self, fn: Callable) -> None:
-        object.__setattr__(self, "_fn", fn)
-
-    def __call__(self, *args: object, **kwargs: object) -> object:
-        res = object.__getattribute__(self, "_fn")(*args, **kwargs)
-        if (
-            hasattr(res, "__enter__")
-            and hasattr(res, "__exit__")
-            and not isinstance(res, (Path, _SafeFixtureProxy, _SafeContextManagerProxy))
-        ):
-            return _SafeContextManagerProxy(res)
-        return res
-
-    def __getattr__(self, name: str) -> object:
-        raise AttributeError(f"Access to internal fixture method attribute `{name}` is forbidden")
-
-    def __setattr__(self, name: str, value: object) -> None:
-        raise AttributeError("Mutating fixture method proxy attributes is forbidden")
-
-    def __delattr__(self, name: str) -> None:
-        raise AttributeError("Deleting fixture method proxy attributes is forbidden")
+(
+    _SafeContextManagerProxy,
+    _SafeMethodProxy,
+    _SafeFixtureProxy,
+    _SafeSequenceFixtureProxy,
+) = _build_safe_fixture_proxies()
 
 
-class _SafeFixtureProxy:
-    """Read-only public-API proxy preventing built-in pytest fixtures from leaking Item/FixtureRequest/Session/Config."""
-
-    __slots__ = ("_inner", "_allowed")
-
-    def __init__(self, inner: object, allowed: frozenset[str] | None) -> None:
-        object.__setattr__(self, "_inner", inner)
-        object.__setattr__(self, "_allowed", allowed)
-
-    def __getattr__(self, name: str) -> object:
-        allowed = object.__getattribute__(self, "_allowed")
-        if name.startswith("_") or name in _FORBIDDEN_FIXTURE_ATTRS or (allowed is not None and name not in allowed):
-            raise AttributeError(f"Access to internal/restricted pytest fixture attribute `{name}` is forbidden")
-        val = getattr(object.__getattribute__(self, "_inner"), name)
-        if callable(val):
-            return _SafeMethodProxy(val)
-        return val
-
-    def __setattr__(self, name: str, value: object) -> None:
-        raise AttributeError("Mutating built-in pytest fixture attributes is forbidden")
-
-    def __delattr__(self, name: str) -> None:
-        raise AttributeError("Deleting built-in pytest fixture attributes is forbidden")
-
-    def __repr__(self) -> str:
-        return f"<SafeFixtureProxy {type(object.__getattribute__(self, '_inner')).__name__}>"
-
-
-class _SafeSequenceFixtureProxy(_SafeFixtureProxy):
-    """Sequence-capable read-only proxy for `recwarn`."""
-
-    __slots__ = ()
-
-    def __len__(self) -> int:
-        return len(object.__getattribute__(self, "_inner"))
-
-    def __iter__(self):
-        return iter(object.__getattribute__(self, "_inner"))
-
-    def __getitem__(self, idx):
-        return object.__getattribute__(self, "_inner")[idx]
-
-
-def _expected_parametrize_cases(marks: list[object]) -> tuple[list[dict[str, object]] | None, bool, str | None]:
+def _expected_parametrize_cases(marks: list[object]) -> tuple[list[dict[str, object]] | None, frozenset[str], str | None]:
     """
     Compute exact expected Cartesian product of frozen parameter dicts for verified
-    `@pytest.mark.parametrize(...)` marks. Returns `(expected_dicts, has_indirect, error_msg)`.
+    `@pytest.mark.parametrize(...)` marks. Returns `(expected_dicts, indirect_names, error_msg)`.
     """
     per_mark_cases: list[list[dict[str, object]]] = []
-    has_indirect = False
+    indirect_names: set[str] = set()
     for m in marks:
         m_args = getattr(m, "args", ())
         m_kwargs = getattr(m, "kwargs", {})
-        if m_kwargs.get("indirect"):
-            has_indirect = True
+        indirect_spec = m_args[2] if len(m_args) >= 3 else m_kwargs.get("indirect", False)
         if len(m_args) >= 1:
             argnames = m_args[0]
         elif "argnames" in m_kwargs:
             argnames = m_kwargs["argnames"]
         else:
-            return None, has_indirect, "missing argnames in @pytest.mark.parametrize"
+            return None, frozenset(indirect_names), "missing argnames in @pytest.mark.parametrize"
         if len(m_args) >= 2:
             argvalues = m_args[1]
         elif "argvalues" in m_kwargs:
             argvalues = m_kwargs["argvalues"]
         else:
-            return None, has_indirect, "missing argvalues in @pytest.mark.parametrize"
+            return None, frozenset(indirect_names), "missing argvalues in @pytest.mark.parametrize"
         if isinstance(argnames, str):
             names = [n.strip() for n in argnames.split(",") if n.strip()]
+            force_tuple = len(names) == 1
         elif isinstance(argnames, (list, tuple)):
             names = [str(n).strip() for n in argnames if str(n).strip()]
+            force_tuple = False
         else:
-            return None, has_indirect, f"unsupported argnames type {type(argnames).__name__}"
+            return None, frozenset(indirect_names), f"unsupported argnames type {type(argnames).__name__}"
         if not names:
-            return None, has_indirect, "empty argnames in @pytest.mark.parametrize"
+            return None, frozenset(indirect_names), "empty argnames in @pytest.mark.parametrize"
+        if indirect_spec is True:
+            indirect_names.update(names)
+        elif isinstance(indirect_spec, (list, tuple)):
+            indirect_names.update(str(n).strip() for n in indirect_spec if str(n).strip())
+        elif indirect_spec not in (False, None):
+            return None, frozenset(indirect_names), f"unsupported indirect specification type {type(indirect_spec).__name__}"
         if not isinstance(argvalues, tuple):
-            return None, has_indirect, "unfrozen argvalues in @pytest.mark.parametrize"
+            return None, frozenset(indirect_names), "unfrozen argvalues in @pytest.mark.parametrize"
         if len(argvalues) == 0:
-            return None, has_indirect, "empty argvalues in @pytest.mark.parametrize"
+            return None, frozenset(indirect_names), "empty argvalues in @pytest.mark.parametrize"
         cases_for_mark: list[dict[str, object]] = []
         for elem in argvalues:
             if type(elem).__name__ == "ParameterSet" and hasattr(elem, "values"):
                 if getattr(elem, "marks", ()):
-                    return None, has_indirect, "forbidden marks inside pytest.param(...)"
+                    return None, frozenset(indirect_names), "forbidden marks inside pytest.param(...)"
                 vals = tuple(elem.values)
-            elif len(names) == 1:
+            elif force_tuple:
                 vals = (elem,)
             else:
                 try:
                     vals = tuple(elem)
                 except TypeError:
-                    return None, has_indirect, "non-iterable multi-argument parametrize case"
+                    return None, frozenset(indirect_names), "non-iterable sequence-argnames parametrize case"
             if len(vals) != len(names):
-                return None, has_indirect, f"parametrize value count mismatch ({len(vals)} != {len(names)})"
+                return None, frozenset(indirect_names), f"parametrize value count mismatch ({len(vals)} != {len(names)})"
             cases_for_mark.append({nm: _deep_freeze_value(v) for nm, v in zip(names, vals)})
         per_mark_cases.append(cases_for_mark)
 
@@ -252,7 +426,7 @@ def _expected_parametrize_cases(marks: list[object]) -> tuple[list[dict[str, obj
                 merged.update(c)
                 next_prod.append(merged)
         product = next_prod
-    return product, has_indirect, None
+    return product, frozenset(indirect_names), None
 
 
 def _const_key(c: object) -> object:
@@ -379,6 +553,7 @@ class StrictWitnessRecorder:
         self.passed_witnesses: set[tuple[str, str]] = set()
         self._verified_test_fns: dict[tuple[str, str], tuple[types.FunctionType, tuple, dict, object, object]] = {}
         self._item_param_snapshots: dict[str, dict[str, object]] = {}
+        self._item_indirect_params: dict[str, frozenset[str]] = {}
         self._mark_snapshots: dict[int, object] = {}
         self._guarded_internal_mods: list[tuple[str, types.ModuleType, type, dict[str, int]]] = []
         self._guarded_internal_mod_cls: type | None = None
@@ -637,7 +812,13 @@ class StrictWitnessRecorder:
                         if _caller_is_trusted_framework(caller):
                             return types.ModuleType.__getattribute__(mod_self, name)
                         if _caller_is_stdlib_tb_reader(caller):
-                            return types.MappingProxyType(types.ModuleType.__getattribute__(mod_self, name))
+                            raw_mod_dict = types.ModuleType.__getattribute__(mod_self, name)
+                            safe_meta = {
+                                k: raw_mod_dict[k]
+                                for k in ("__name__", "__file__", "__package__", "__spec__", "__loader__")
+                                if k in raw_mod_dict
+                            }
+                            return types.MappingProxyType(safe_meta)
                         mname = types.ModuleType.__getattribute__(mod_self, "__name__")
                         recorder_self._record_violation(
                             "collect_failed",
@@ -1074,9 +1255,10 @@ class StrictWitnessRecorder:
             raise AssertionError(f"Mutated test function detected for {pyfuncitem.nodeid}")
         funcargs = pyfuncitem.funcargs
         expected_params = self._item_param_snapshots.get(pyfuncitem.nodeid, {})
+        indirect_params = self._item_indirect_params.get(pyfuncitem.nodeid, frozenset())
         cs = getattr(pyfuncitem, "callspec", None)
         for pname, psnap in expected_params.items():
-            if pname not in funcargs or self._fn_deep_freeze_value(funcargs[pname]) != psnap:
+            if pname not in indirect_params and (pname not in funcargs or self._fn_deep_freeze_value(funcargs[pname]) != psnap):
                 self._record_violation(
                     "failed",
                     self.failed,
@@ -1091,7 +1273,11 @@ class StrictWitnessRecorder:
                 )
                 raise AssertionError(f"Mutated callspec.params[`{pname}`] for {pyfuncitem.nodeid}")
         testargs = {
-            arg: (funcargs[arg] if arg in expected_params else self._wrap_fixture_arg(arg, funcargs[arg]))
+            arg: (
+                funcargs[arg]
+                if (arg in expected_params and arg not in indirect_params)
+                else self._wrap_fixture_arg(arg, funcargs[arg])
+            )
             for arg in pyfuncitem._fixtureinfo.argnames
         }
         result = testfunction(**testargs)
@@ -1407,7 +1593,7 @@ class StrictWitnessRecorder:
         for item in session.items:
             rel = self.nodeid_to_rel.get(item.nodeid, "")
             _, _, func_part = item.nodeid.partition("::")
-            if "::" in func_part:
+            if "::" in func_part.split("[", 1)[0]:
                 self._record_violation(
                     "collect_failed",
                     self.collect_failed,
@@ -1659,7 +1845,7 @@ class StrictWitnessRecorder:
                                 f"{mod_rel}::{stmt.name} (runtime pytestmark objects do not match genuine @pytest.mark.parametrize decorators)",
                             )
                         else:
-                            expected_cases, has_indirect, p_err = self._fn_expected_parametrize_cases(actual_marks)
+                            expected_cases, indirect_names, p_err = self._fn_expected_parametrize_cases(actual_marks)
                             if p_err or expected_cases is None:
                                 self._record_violation(
                                     "collect_failed",
@@ -1672,7 +1858,9 @@ class StrictWitnessRecorder:
                                     self.collect_failed,
                                     f"{mod_rel}::{stmt.name} (collected {len(sym_items)} parametrized items, expected {len(expected_cases)})",
                                 )
-                            elif not has_indirect:
+                            else:
+                                for item in sym_items:
+                                    self._item_indirect_params[item.nodeid] = indirect_names
                                 expected_keys = sorted(expected_cases[0].keys())
                                 exp_multiset = sorted(
                                     (tuple((k, c[k]) for k in expected_keys) for c in expected_cases),

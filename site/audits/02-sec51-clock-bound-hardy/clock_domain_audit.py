@@ -18,9 +18,10 @@ Summary of verified scope:
 
   This audit tests Footnote 18's heuristic transfer (using the integrated classical focusing bound
   Eq. C.16c in Eq. 5.16 to estimate the exact matrix element Eq. 5.7 for the noncommuting operators
-  of Eq. 4.26, plus the form-domain density claim closing App. C.2) alongside classical/perturbative
-  diagnostics (Eqs. 5.9/C.15b and C.15e, where p. 37 itself notes order-by-order derivatives do not
-  suffice at finite hbar) on three canonical noncommuting 1-mode models ([q, p] = i, hbar = 1):
+  of Eq. 4.26—the same estimate on which App. C.2 p. 67 conditions its form-domain density claim)
+  alongside classical/perturbative diagnostics (Eqs. 5.9/C.15b and C.15e, where p. 37 itself notes
+  order-by-order derivatives do not suffice at finite hbar) on three canonical noncommuting 1-mode
+  models ([q, p] = i, hbar = 1):
     1. Hardy benchmark: U(Xi_*) = exp(min(2*a*q^2, Xi_*)) + exp(min(2*a*p^2, Xi_*))
        - a < 0.50 (subcrit): Dom(Q) dense, lmin saturates.
        - a = 0.50 (CRITICAL): Dom(Q) = {0}, lmin -> inf slowly, upper-bounded by
@@ -43,9 +44,10 @@ Summary of verified scope:
        - Strictly above threshold, Dom(Q) = {0} even when H_2 - H_1 > 0 strictly.
 
   Layer 2 boundary: This provides a 1-mode counterexample to Footnote 18's classical-to-quantum
-  transfer heuristic and Appendix C.2's form-domain density claim for general noncommuting
-  exponentiated quadratics; it does NOT yet settle whether the full multi-mode nonlinear 4D
-  gravitational clock Eq. (4.26) collapses (open task T01).
+  transfer heuristic—breaking the estimate on which Appendix C.2 p. 67 conditions its form-domain
+  density claim ("under the same estimate...")—for general noncommuting exponentiated quadratics;
+  it does NOT yet settle whether the full multi-mode nonlinear 4D gravitational clock Eq. (4.26)
+  collapses (open task T01).
 """
 
 from __future__ import annotations
@@ -549,6 +551,22 @@ def squeezed_critical_squeezing(w1: float, w2: float, r: float) -> float:
     return rho
 
 
+def _log_central_binom_ratio(n: int) -> float:
+    """
+    Exact log(C(2n, n) / 4^n) = log(Gamma(n + 1/2) / (sqrt(pi) * Gamma(n + 1))) to <= 1 float64 ULP
+    across all n >= 0 without cumulative recurrence drift.
+    """
+    if n <= 0:
+        return 0.0
+    if n < 64:
+        return math.log(math.ldexp(math.comb(2 * n, n), -2 * n))
+    inv = 1.0 / n
+    inv2 = inv * inv
+    return -0.5 * math.log(math.pi * n) - inv * (
+        0.125 - inv2 * ((1.0 / 192.0) - inv2 * (1.0 / 640.0))
+    )
+
+
 def squeezed_gaussian_cutoff_expectation(
     w1: float,
     w2: float,
@@ -558,9 +576,10 @@ def squeezed_gaussian_cutoff_expectation(
 ) -> float:
     """
     Exact analytic expectation <psi_rho | exp(min(H_1, Xi_*)) + exp(min(H_2, Xi_*)) | psi_rho>
-    using log-space squeezed-vacuum photon weights. Uses O(1) complement `1 - prob_below` whenever
-    `prob_below < 0.5` (zero cancellation) and direct geometric tail summation with remainder-scaled
-    stopping tolerance otherwise (guarding `|delta| <= 6.0` and bounded pre-cutoff terms).
+    using direct log-space squeezed-vacuum photon weights (zero cumulative recurrence drift).
+    Uses O(1) complement `1 - prob_below` whenever `prob_below < 0.5` (zero cancellation) and
+    direct geometric tail summation with remainder-scaled stopping tolerance otherwise (guarding
+    `|delta| <= 6.0` and bounded pre-cutoff terms).
     """
     _require_finite(w1, w2, r, rho, xi_star)
     if w1 <= 0 or w2 <= 0 or r < 0 or xi_star <= 0:
@@ -581,7 +600,7 @@ def squeezed_gaussian_cutoff_expectation(
             log_th2 = 2.0 * math.log(math.tanh(abs_d))
         else:
             log_th2 = -4.0 * math.atanh(math.exp(-2.0 * abs_d))
-        log_p = -abs_d - math.log1p(math.exp(-2.0 * abs_d)) + math.log(2.0)
+        log_sech = -abs_d - math.log1p(math.exp(-2.0 * abs_d)) + math.log(2.0)
         one_minus_q = -math.expm1(log_th2)  # = sech^2(delta) > 0
         total = 0.0
         prob_below = 0.0
@@ -591,12 +610,12 @@ def squeezed_gaussian_cutoff_expectation(
             energy = w * (2 * n + 0.5)
             if energy >= xi_star:
                 break
+            log_p = log_sech + _log_central_binom_ratio(n) + n * log_th2
             prob_below += _safe_exp(log_p)
             total += _safe_exp(log_p + energy)
             if math.isinf(total):
                 return math.inf
             n += 1
-            log_p += math.log((2 * n - 1) / (2 * n)) + log_th2
         # 2. Post-cutoff tail: O(1) log-space complement when prob_below < 0.5 (zero cancellation &
         #    keeps valid finite expectations <= 1.797e308 finite even when xi_star > 709.78),
         #    else direct geometric tail sum with full remainder tolerance <= term / (1 - q).
@@ -604,6 +623,7 @@ def squeezed_gaussian_cutoff_expectation(
             tail = _safe_exp(xi_star + math.log1p(-prob_below))
             return total + tail
         while True:
+            log_p = log_sech + _log_central_binom_ratio(n) + n * log_th2
             term = _safe_exp(log_p + xi_star)
             total += term
             if math.isinf(total):
@@ -611,7 +631,6 @@ def squeezed_gaussian_cutoff_expectation(
             if term <= total * 1e-16 * one_minus_q:
                 break
             n += 1
-            log_p += math.log((2 * n - 1) / (2 * n)) + log_th2
         return total
 
     return single_term(w1, r - rho) + single_term(w2, r + rho)

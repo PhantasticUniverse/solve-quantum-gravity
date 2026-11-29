@@ -110,7 +110,7 @@
       "issue_url": null,
       "reviewer": "Xavier Butler (maintainer; specialist peer review open)",
       "gate": "Runnable SymPy/mpmath + pytest derivation computing the heat-kernel/determinant pieces from first principles (not merely asserting 257/90 - 1/2 = 106/45)",
-      "target": "Independently derive the Lorentzian replica opening-angle contribution to the 4D Schwarzschild graviton + ghost one-loop determinant (Sec. 5.3, Eqs. 5.67-5.69 & App. D.3), explicitly recording the ensemble held fixed (fixed mass with angular momenta summed, subtracting 1/2 from q/(2(1-q)) = 257/90 at q = 257/302), ghost contribution, zero-mode subtractions, boundary conditions, and log-area vs. log-radius factors against q = 257/302 and Sen's 106/45 coefficient (arXiv:1205.0971v2 Eqs. 1.2-1.4 and following prose).",
+      "target": "Independently derive the Lorentzian replica opening-angle contribution to the 4D Schwarzschild graviton + ghost one-loop determinant (Sec. 5.3, Eqs. 5.67-5.69 & App. D.3), explicitly recording the ensemble held fixed (fixed mass with angular momenta summed, subtracting 1/2 from q/(2(1-q)) = 257/90 at q = 257/302), ghost contribution, zero-mode subtractions, boundary conditions, and log-area vs. log-radius factors against q = 257/302 and Sen's 106/45 coefficient (arXiv:1205.0971v2 Eqs. 1.2-1.4).",
       "known_dead_ends": [
         "A unit test that only asserts rational arithmetic (e.g., 257/90 - 1/2 = 106/45 or 53/45) certifies an arithmetic identity, not a heat-kernel determinant derivation."
       ]

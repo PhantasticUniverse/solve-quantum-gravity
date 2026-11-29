@@ -1175,13 +1175,15 @@ open Lean in
     for c in modData.constNames do
       if isBenignCtorIdxImpl c then
         ctorIdxImplCount := ctorIdxImplCount + 1
+    let mut implementedByCount : Nat := 0
     for (extName, extEntries) in modData.entries do
       let extStr := extName.toString
       if extStr == "Lean.Compiler.implementedByAttr" then
-        if extEntries.size > ctorIdxImplCount then
-          throw <| IO.userError s!"DISALLOWED_ENV_EXTENSION {{modName}} uses {{extStr}} (entries={{extEntries.size}} > ctorIdx._impl={{ctorIdxImplCount}})"
+        implementedByCount := implementedByCount + extEntries.size
       else if !allowedExts.contains extStr then
         throw <| IO.userError s!"DISALLOWED_ENV_EXTENSION {{modName}} uses {{extStr}}"
+    if implementedByCount != ctorIdxImplCount then
+      throw <| IO.userError s!"DISALLOWED_ENV_EXTENSION {{modName}} Lean.Compiler.implementedByAttr count mismatch (entries={{implementedByCount}} != ctorIdx._impl={{ctorIdxImplCount}})"
     for c in modData.constNames do
       match env.find? c with
       | none => throw <| IO.userError s!"MISSING_CONSTANT {{c}}"

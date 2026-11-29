@@ -10,7 +10,7 @@ Audit 03 (Symbolic + High-Precision + C04 Scope Checks):
      two-cut block-diagonal Walsh unitary counterexample to joint absolute path summability
      (crediting independent Siphon source S02: SHIN09-git).
   3. Claim C05 (Sec. 4.4 pp. 33-34, Eqs. 4.33-4.34):
-     Exact mpmath verification of Li_2(e^{-2i/s})/(2 s^2), small-(1/s) asymptotic, and exact
+     40-digit mpmath verification of Li_2(e^{-2i/s})/(2 s^2), small-(1/s) asymptotic, and exact
      N-mode O(G_N^3) Taylor coefficient against -i/s^3 (log N + EulerGamma + O(1/N)).
 """
 
@@ -132,16 +132,36 @@ def verify_c04_cauchy_schwarz_and_walsh_counterexample(n_blocks: int = 16) -> di
         exact_amp += amp_m
         abs_path_sum += path_abs_m
 
-    # Verify analytic extension to M = n_blocks: exact_amp -> 1/3 while abs_path_sum = M
+    # Verify explicit 4-block amplitude sum and analytic extension to M = n_blocks: exact_amp -> 1/3 while abs_path_sum = M
+    assert math.isclose(exact_amp, (1.0 - 4.0 ** (-4)) / 3.0, rel_tol=1e-12)
     analytic_amp = sum(4.0 ** (-m) for m in range(1, n_blocks + 1))
     assert one_cut_cs_ok
     assert math.isclose(analytic_amp, (1.0 - 4.0 ** (-n_blocks)) / 3.0, rel_tol=1e-14)
     return {
         "explicit_blocks_checked": 4.0,
+        "explicit_exact_amp": exact_amp,
         "explicit_abs_path_sum": abs_path_sum,
         "analytic_amp_M": analytic_amp,
         "exact_limit": 1.0 / 3.0,
     }
+
+
+def verify_eq_434_symbolic_taylor_and_harmonic_sum(n_harm: int = 200) -> dict[str, bool]:
+    """Verify SymPy exact O(G_N^3) per-mode Taylor coefficient (-i c^3 / k) and N-mode harmonic sum for Eq. (4.34)."""
+    g, c_sym, k_sym = sp.symbols("g c k", positive=True)
+    term_k = (c_sym * g) ** 2 / 2 * sp.exp(-2 * sp.I * k_sym * c_sym * g) / k_sym**2
+    coeff_k = sp.simplify(sp.diff(term_k, g, 3).subs(g, 0) / sp.factorial(3))
+    if sp.simplify(coeff_k - (-sp.I * c_sym**3 / k_sym)) != 0:
+        raise AssertionError(f"Eq. (4.34) per-mode coefficient mismatch: {coeff_k}")
+
+    exact_n_sum = sum(
+        sp.diff(term_k.subs(k_sym, j), g, 3).subs(g, 0) / sp.factorial(3)
+        for j in range(1, n_harm + 1)
+    )
+    if sp.simplify(exact_n_sum - (-sp.I * c_sym**3 * sp.harmonic(n_harm))) != 0:
+        raise AssertionError(f"Exact N={n_harm} harmonic sum identity failed")
+
+    return {"per_mode_coeff_ok": True, "harmonic_sum_ok": True}
 
 
 def verify_graviton_pair_sum_eq_433_434() -> dict[str, float]:
@@ -171,19 +191,9 @@ def verify_graviton_pair_sum_eq_433_434() -> dict[str, float]:
         if not (rel_err < mp.mpf("1e-10")):
             raise AssertionError(f"Asymptotic mismatch: rel_err={rel_err}")
 
-        # Full N-mode Eq. (4.34) Taylor expansion: (G_N^3 / 3!) d^3/dG_N^3 [ (1/(2s^2)) sum_{k=1}^N e^{-2ik/s}/k^2 ]|_{G_N=0}
-        # with 1/s = c * G_N
-        g, c_sym, k_sym = sp.symbols("g c k", positive=True)
-        term_k = (c_sym * g) ** 2 / 2 * sp.exp(-2 * sp.I * k_sym * c_sym * g) / k_sym**2
-        coeff_k = sp.simplify(sp.diff(term_k, g, 3).subs(g, 0) / sp.factorial(3))
-        if sp.simplify(coeff_k - (-sp.I * c_sym**3 / k_sym)) != 0:
-            raise AssertionError(f"Eq. (4.34) per-mode coefficient mismatch: {coeff_k}")
-
-        # Verify explicit N-mode sum matches -i/s^3 * H_N = -i/s^3 * (log N + euler + O(1/N))
+        # Full N-mode Eq. (4.34) Taylor expansion & harmonic asymptotic remainder
         N_harm = 200
-        exact_N_sum = sum(sp.diff(term_k.subs(k_sym, j), g, 3).subs(g, 0) / sp.factorial(3) for j in range(1, N_harm + 1))
-        if sp.simplify(exact_N_sum - (-sp.I * c_sym**3 * sp.harmonic(N_harm))) != 0:
-            raise AssertionError(f"Exact N={N_harm} harmonic sum identity failed")
+        verify_eq_434_symbolic_taylor_and_harmonic_sum(n_harm=N_harm)
         h_N = sum(mp.mpf(1) / j for j in range(1, N_harm + 1))
         # Confirm H_N - (log N + euler) = O(1/(2N))
         harm_rem = abs(h_N - (mp.log(N_harm) + mp.euler))

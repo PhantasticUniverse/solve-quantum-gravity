@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-import sympy as sp
-
 from symbolic_checks import (
     verify_c04_cauchy_schwarz_and_walsh_counterexample,
     verify_conformal_metric_eq_421_422,
+    verify_eq_434_symbolic_taylor_and_harmonic_sum,
     verify_graviton_pair_sum_eq_433_434,
 )
 
@@ -21,23 +20,15 @@ def test_c04_cauchy_schwarz_and_walsh_counterexample():
     """Verify Eq. (4.30) per-cut Cauchy-Schwarz and 4-block Walsh-Hadamard matrix replay (S02)."""
     res = verify_c04_cauchy_schwarz_and_walsh_counterexample(n_blocks=16)
     assert res["explicit_blocks_checked"] == 4.0
+    assert abs(res["explicit_exact_amp"] - (1.0 - 4.0 ** (-4)) / 3.0) < 1e-12
     assert abs(res["explicit_abs_path_sum"] - 4.0) < 1e-12
     assert abs(res["analytic_amp_M"] - 1.0 / 3.0) < 1e-9
 
 
 def test_eq_434_symbolic_taylor_and_harmonic_sum():
     """Verify SymPy exact O(G_N^3) per-mode Taylor coefficient (-i c^3 / k) and N=200 harmonic sum identity for Eq. (4.34)."""
-    g, c_sym, k_sym = sp.symbols("g c k", positive=True)
-    term_k = (c_sym * g) ** 2 / 2 * sp.exp(-2 * sp.I * k_sym * c_sym * g) / k_sym**2
-    coeff_k = sp.simplify(sp.diff(term_k, g, 3).subs(g, 0) / sp.factorial(3))
-    assert sp.simplify(coeff_k - (-sp.I * c_sym**3 / k_sym)) == 0
-
-    n_harm = 200
-    exact_n_sum = sum(
-        sp.diff(term_k.subs(k_sym, j), g, 3).subs(g, 0) / sp.factorial(3)
-        for j in range(1, n_harm + 1)
-    )
-    assert sp.simplify(exact_n_sum - (-sp.I * c_sym**3 * sp.harmonic(n_harm))) == 0
+    res = verify_eq_434_symbolic_taylor_and_harmonic_sum(n_harm=200)
+    assert res == {"per_mode_coeff_ok": True, "harmonic_sum_ok": True}
 
 
 def test_eq_433_and_434_graviton_pair_sum():
