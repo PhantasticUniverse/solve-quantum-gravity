@@ -15,9 +15,11 @@ Security & integrity invariants:
      stdlib & site-packages so suite helpers cannot shadow installed frameworks or collide.
   3. Streams real-time append-only failure/skip/xfail/plugin events AND the final summary over an
      anonymous inherited pipe (`os.pipe()` + `pass_fds`) authenticated with a per-run HMAC-SHA256
-     nonce popped from `os.environ` before importing `pytest`, while AST-gating all `audits/**/*.py`
-     files against `pytest_plugins` / `pytest_*` hook definitions and forbidden introspection
-     fixtures (`request`, `pytestconfig`, `monkeypatch`).
+     nonce delivered over a separate one-shot pipe drained and closed BEFORE importing `pytest`
+     (never passed via process `envp` or `argv`), while disabling pytest's debugger plugin
+     (`-p no:debugging`) and AST-gating all `audits/**/*.py` files against `pytest_plugins` /
+     `pytest_*` hook definitions and forbidden introspection fixtures (`request`, `pytestconfig`,
+     `monkeypatch`).
   4. Hooks `pytest_collectreport`, `pytest_deselected`, `pytest_collection_finish`, and
      `pytest_runtest_logreport` to FORBID collection-stage skips/errors (`allow_module_level`,
      `importorskip`), deselections, introspection fixtures (`request`, `pytestconfig`, `monkeypatch`),
@@ -2656,15 +2658,17 @@ def _validate_runtime_environment(repo_resolved: Path, *, strict_worker: bool = 
 
 
 def _run_suite_worker(repo_root: Path, suite_dir: Path, report_dest: str, test_files: list[Path]) -> int:
-    # Capture private references, pop the HMAC nonce, scrub sys.argv, and duplicate any
-    # inherited pipe FD BEFORE importing pytest or any test code.
+    # Capture private references, drain & close the one-shot HMAC nonce pipe (never passed via
+    # process envp or argv), scrub sys.argv, and duplicate any inherited report pipe FD BEFORE
+    # importing pytest or any test code.
     _json_dumps = json.dumps
     _hmac_new = hmac.new
     _sha256 = hashlib.sha256
+    _os_read = os.read
     _os_write = os.write
     _os_close = os.close
 
-    report_nonce = os.environ.pop("_SQG_REPORT_NONCE", None)
+    env_nonce = os.environ.pop("_SQG_REPORT_NONCE", None)
     sys.argv[:] = ["pytest"]
     sys.dont_write_bytecode = True
 
@@ -2672,23 +2676,43 @@ def _run_suite_worker(repo_root: Path, suite_dir: Path, report_dest: str, test_f
     report_path: Path | None = None
     nonce_bytes: bytes | None = None
     if report_dest.startswith("fd:"):
+        parts = report_dest.split(":")
+        if len(parts) != 3:
+            raise RuntimeError(f"Invalid pipe descriptor destination (expected fd:<report_fd>:<nonce_fd>): {report_dest!r}")
         try:
-            orig_fd = int(report_dest[3:])
+            orig_fd = int(parts[1])
+            nonce_fd = int(parts[2])
         except ValueError as exc:
             raise RuntimeError(f"Invalid pipe descriptor destination: {report_dest!r}") from exc
-        if orig_fd <= 2:
-            raise RuntimeError(f"Refusing stdio descriptor for report pipe: {orig_fd}")
-        if not report_nonce:
-            raise RuntimeError("Missing _SQG_REPORT_NONCE for authenticated pipe report channel")
-        nonce_bytes = report_nonce.encode("ascii")
+        if orig_fd <= 2 or nonce_fd <= 2 or orig_fd == nonce_fd:
+            raise RuntimeError(f"Refusing stdio or duplicate descriptor for report/nonce pipes: {orig_fd}, {nonce_fd}")
+        try:
+            chunks: list[bytes] = []
+            while True:
+                chunk = _os_read(nonce_fd, 256)
+                if not chunk:
+                    break
+                chunks.append(chunk)
+                if sum(len(c) for c in chunks) > 1024:
+                    raise RuntimeError("Oversized payload on HMAC nonce pipe")
+        finally:
+            try:
+                _os_close(nonce_fd)
+            except OSError:
+                pass
+        raw_nonce = b"".join(chunks).strip()
+        if len(raw_nonce) != 64:
+            raise RuntimeError("Missing or invalid HMAC nonce on one-shot nonce pipe")
+        nonce_bytes = raw_nonce
+        del chunks, raw_nonce
         private_fd = os.dup(orig_fd)
         os.set_inheritable(private_fd, False)
         _os_close(orig_fd)
     else:
         report_path = Path(report_dest).resolve()
-        if report_nonce:
-            nonce_bytes = report_nonce.encode("ascii")
-    del report_nonce
+        if env_nonce:
+            nonce_bytes = env_nonce.encode("ascii")
+    del env_nonce
 
     recorded_violations: list[dict[str, object]] = []
 
@@ -2843,6 +2867,8 @@ def _run_suite_worker(repo_root: Path, suite_dir: Path, report_dest: str, test_f
                         "-q",
                         "-p",
                         "no:cacheprovider",
+                        "-p",
+                        "no:debugging",
                         "--noconftest",
                         "--import-mode=append",
                         "--rootdir",
@@ -3696,9 +3722,24 @@ def main(argv: list[str] | None = None) -> int:
 
         r_fd, w_fd = os.pipe()
         os.set_inheritable(r_fd, False)
+        nonce_r_fd, nonce_w_fd = os.pipe()
+        os.set_inheritable(nonce_w_fd, False)
         nonce = secrets.token_hex(32)
         nonce_bytes = nonce.encode("ascii")
-        env["_SQG_REPORT_NONCE"] = nonce
+        # Deliver the HMAC key strictly over a one-shot inherited pipe that the worker drains
+        # and closes before importing pytest — NEVER in child process envp or argv (preventing
+        # recovery via `ps -E` on macOS or `/proc/self/environ` on Linux).
+        env.pop("_SQG_REPORT_NONCE", None)
+        try:
+            payload_nonce = nonce_bytes + b"\n"
+            written = 0
+            while written < len(payload_nonce):
+                n = os.write(nonce_w_fd, payload_nonce[written:])
+                if n <= 0:
+                    raise OSError("Short write to HMAC nonce pipe")
+                written += n
+        finally:
+            os.close(nonce_w_fd)
         raw_chunks: list[bytes] = []
         proc: subprocess.Popen[bytes] | None = None
         try:
@@ -3713,15 +3754,16 @@ def main(argv: list[str] | None = None) -> int:
                         "--suite-worker",
                         str(repo_root),
                         str(suite_dir.resolve()),
-                        f"fd:{w_fd}",
+                        f"fd:{w_fd}:{nonce_r_fd}",
                         *[str(tf.resolve()) for tf in test_files],
                     ],
                     cwd=repo_root,
                     env=env,
-                    pass_fds=(w_fd,),
+                    pass_fds=(w_fd, nonce_r_fd),
                 )
             finally:
                 os.close(w_fd)
+                os.close(nonce_r_fd)
             while True:
                 chunk = os.read(r_fd, 65536)
                 if not chunk:

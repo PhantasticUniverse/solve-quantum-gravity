@@ -58,14 +58,16 @@ layers of results, with explicit types separating finite-list algebra from conti
         / `r >= 1227` where even Eq. D.25's looser upper bound drops below `1` for `s_* = 1` / `3/2`):
         for every duplicate-free `ks`, `cutAmplitude (ks.flatMap (cycleR m)) <= -((m - 3) * ks.length)`.
 
-   **Layer 2 boundary:** On p. 42 (and Fig. 28 / App. E Condition 1), Chandrasekaran explicitly
-   postulates cut-independence via diffeomorphism invariance ("closing this internal cut with C_b
-   and both insertions fixed must reproduce the unnormalized amplitude on the uncut preparation
-   (Section 3.6)") and takes the uncut squared norm to be finite on p. 43. This `Bool × Nat` toy
-   has NO uncut amplitude `Z[X]` and does NOT test diffeomorphism invariance; it isolates that
-   p. 43's appeal to Eq. (4.29) together with Eqs. (5.30c)-(5.38) and strong convergence `P -> 1`
-   does not supply convergence of the closed-cut partial sums, while Part II shows that postulating a finite closed trace is
-   already as strong as finite rank. Physical 4D dimension via other routes remains open (`T03`).
+   **Layer 2 boundary:** On p. 42 (and Fig. 28 / App. E Condition 1), Chandrasekaran argues for
+   cut-independence via diffeomorphism invariance ("closing this internal cut with C_b and both
+   insertions fixed must reproduce the unnormalized amplitude on the uncut preparation
+   (Section 3.6)") and p. 43 implicitly treats the uncut squared norm as finite. This `Bool × Nat`
+   toy satisfies the finite-cut inequalities Eqs. (5.30c)–(5.37) and `Z_P[X] <= 0` of Eq. (5.38),
+   has NO uncut amplitude `Z[X]` (omitting `0 < Z[X]` in Eq. 5.38), and does NOT test
+   diffeomorphism invariance; it isolates that p. 43's appeal to Eq. (4.29) together with those
+   finite-cut inequalities and strong convergence `P -> 1` does not supply convergence of the
+   closed-cut partial sums, while Part II shows that granting a finite closed trace is already as
+   strong as finite rank. Physical 4D dimension via other routes remains open (`T03`).
 -/
 
 namespace Sec52Audit

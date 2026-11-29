@@ -1525,10 +1525,9 @@ def verify_lean_witnesses_against_oleans(
                     )
                     continue
                 thms = compiled_thms[rel]
-                if sym in thms:
-                    matches = [sym]
-                else:
-                    matches = sorted(c for c in thms if c.endswith("." + sym))
+                # Collect ALL exact AND suffix matches before checking uniqueness so a `_root_`
+                # theorem cannot silently capture an unqualified witness name over a namespaced one.
+                matches = sorted(c for c in thms if c == sym or c.endswith("." + sym))
                 if len(matches) == 0:
                     errors.append(
                         f"Claim {cid} layer1_witnesses[{idx}]: `{sym}` is NOT a compiled public .thmInfo theorem in {rel}"

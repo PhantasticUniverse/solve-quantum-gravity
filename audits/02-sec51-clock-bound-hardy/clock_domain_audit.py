@@ -44,7 +44,7 @@ Summary of verified scope:
        - Strictly above threshold, Dom(Q) = {0} even when H_2 - H_1 > 0 strictly.
 
   Layer 2 boundary: This provides a 1-mode counterexample to Footnote 18's classical-to-quantum
-  transfer heuristic—breaking the estimate on which Appendix C.2 p. 67 conditions its form-domain
+  transfer heuristic—failing the estimate on which Appendix C.2 p. 67 conditions its form-domain
   density claim ("under the same estimate...")—for general noncommuting exponentiated quadratics;
   it does NOT yet settle whether the full multi-mode nonlinear 4D gravitational clock Eq. (4.26)
   collapses (open task T01).
@@ -263,19 +263,34 @@ def classical_wigner_quadrature_log(
         w_parts.append(half * w_gl)
     rho = np.concatenate(rho_parts)
     w_rho = np.concatenate(w_parts) * np.exp(-rho)
-    theta = np.linspace(0.0, 2.0 * math.pi, n_ang, endpoint=False)
     sqrt_rho = np.sqrt(rho)[:, None]
-    q = sqrt_rho * np.cos(theta)[None, :]
-    p = sqrt_rho * np.sin(theta)[None, :]
-    log_u = log_u_fn(q, p)
-    diff = math.log(L) - log_u
-    with np.errstate(over="ignore", under="ignore"):
-        pos = diff > 0.0
-        t_pos = np.exp(-np.where(pos, diff, 0.0))
-        t_neg = np.exp(np.where(pos, 0.0, diff))
-        ratio = np.where(pos, t_pos / (1.0 + t_pos), 1.0 / (1.0 + t_neg))
-    ang_avg = np.mean(ratio, axis=1)
-    return _clamp_unit_interval(float(np.dot(w_rho, ang_avg)), "classical_wigner_quadrature_log")
+    log_L = math.log(L)
+
+    def _eval_angle_grid(theta: np.ndarray) -> float:
+        q = sqrt_rho * np.cos(theta)[None, :]
+        p = sqrt_rho * np.sin(theta)[None, :]
+        log_u = log_u_fn(q, p)
+        diff = log_L - log_u
+        with np.errstate(over="ignore", under="ignore"):
+            pos = diff > 0.0
+            t_pos = np.exp(-np.where(pos, diff, 0.0))
+            t_neg = np.exp(np.where(pos, 0.0, diff))
+            ratio = np.where(pos, t_pos / (1.0 + t_pos), 1.0 / (1.0 + t_neg))
+        ang_avg = np.mean(ratio, axis=1)
+        return _clamp_unit_interval(float(np.dot(w_rho, ang_avg)), "classical_wigner_quadrature_log")
+
+    theta_even = np.linspace(0.0, 2.0 * math.pi, n_ang, endpoint=False)
+    val_even = _eval_angle_grid(theta_even)
+    # Half-step staggered angular control: detects narrow-needle aliasing under extreme anisotropy
+    theta_half = theta_even + (math.pi / n_ang)
+    val_half = _eval_angle_grid(theta_half)
+    if abs(val_even - val_half) > 1e-6:
+        raise ValueError(
+            f"Classical Wigner angular quadrature did not converge "
+            f"(even={val_even:.9f}, shifted={val_half:.9f}, diff={abs(val_even - val_half):.3e} > 1e-6); "
+            "anisotropy exceeds fixed angular grid resolution"
+        )
+    return 0.5 * (val_even + val_half)
 
 
 def hardy_classical_wigner(alpha: float, L: float) -> float:
@@ -612,8 +627,8 @@ def squeezed_gaussian_cutoff_expectation(
             if energy >= xi_star:
                 break
             lcb = _log_central_binom_ratio(n)
-            prob_below += _safe_exp(log_sech + lcb + n * log_th2)
-            total += _safe_exp(log_sech + lcb + 0.5 * w + n * log_step)
+            prob_below += _safe_exp(log_sech + lcb + (n * log_th2 if n > 0 else 0.0))
+            total += _safe_exp(log_sech + lcb + 0.5 * w + (n * log_step if n > 0 else 0.0))
             if math.isinf(total):
                 return math.inf
             n += 1

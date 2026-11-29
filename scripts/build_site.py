@@ -698,11 +698,20 @@ def render_task_cards(tasks: list[dict], claim_issue_url: str, *, include_kind_a
     return "\n".join(cards)
 
 
+def _pinned_siphon_url(s: dict) -> str:
+    raw_url = safe_https(s["repo_url"])
+    resolved = s.get("resolved_commit")
+    if resolved and "/releases/tag/" in raw_url:
+        base = raw_url.split("/releases/tag/", 1)[0]
+        return safe_https(f"{base}/commit/{resolved}")
+    return raw_url
+
+
 def render_siphon_cards(sources: list[dict]) -> str:
     cards: list[str] = []
     for s in sources:
         touched = ", ".join(s.get("claims_touched", []))
-        url = safe_https(s["repo_url"])
+        url = _pinned_siphon_url(s)
         role_badge = "In-repo CI" if s.get("is_self") else "External repo"
         resolved = s.get("resolved_commit")
         pin_note = f" &middot; commit <code>{esc(resolved[:8])}</code>" if resolved else ""
@@ -828,7 +837,7 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
     if tasks_data.get("campaign_id") != camp_id or graveyard_data.get("campaign_id") != camp_id:
         raise ValueError("Mismatched campaign_id across claims.json, tasks.json, and graveyard.json")
 
-    version = str(claims_data.get("version", "0.5.41"))
+    version = str(claims_data.get("version", "0.5.42"))
     if not SEMVER_RE.fullmatch(version):
         raise ValueError(f"Invalid semantic version in claims.json: {version!r}")
     release_tag = f"v{version}"
@@ -1065,8 +1074,8 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
           <h2>Does Eq. (4.29) enforce closed-cut convergence, or does Sec. 5.2 postulate it?</h2>
           <p>
             On p. 42 of <em>An algebraic quantization of gravity from the null cone</em> (<a href="{esc(paper_url)}" target="_blank" rel="noopener noreferrer">arXiv:2611.34924v1</a>),
-            <strong>Venkatesa Chandrasekaran</strong> postulates cut-independence by diffeomorphism invariance (Sec. 3.6, Fig. 28, App. E Cond. 1),
-            takes the uncut squared norm to be finite on p. 43, and invokes Eq. (4.29) after Eq. (5.38).
+            <strong>Venkatesa Chandrasekaran</strong> argues for cut-independence by diffeomorphism invariance (Sec. 3.6, Fig. 28, App. E Cond. 1),
+            p. 43 implicitly treats the uncut squared norm as finite, and p. 43 invokes Eq. (4.29) after Eq. (5.38).
             Convergence of the closed-cut partial sums is not derived from Eq. (4.29), and once granted for a finite closed trace, Eq. (5.30c) already forces finite rank in one line (<code>Sec52Audit.lean</code> Part II).
             In Lean 4 (Part III), a toy model without an uncut amplitude <code>Z[X]</code> gives three nested exhaustions of one basis yielding
             <code>+2N</code>, exact <code>+2</code>, and <code>&le; &minus;36N</code>&mdash;leaving physical 4D dimension open.
@@ -1341,7 +1350,7 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
         <a class="btn" href="{esc(issues_new_url)}" target="_blank" rel="noopener noreferrer">All issue forms &nearr;</a>
       </div>
 
-      <pre id="join-protocol-text" class="protocol-pre"><code>{esc(join_txt)}</code></pre>
+      <pre id="join-protocol-text" class="protocol-pre" tabindex="0" role="region" aria-label="Agent join protocol"><code>{esc(join_txt)}</code></pre>
     </section>
   </main>
 

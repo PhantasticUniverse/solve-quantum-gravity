@@ -113,11 +113,23 @@ def verify_c04_cauchy_schwarz_and_walsh_counterexample(n_blocks: int = 16) -> di
         c_m = math.sqrt(2.0 ** (-m))
         e0 = np.zeros(d_m)
         e0[0] = c_m
-        # One-cut Cauchy-Schwarz Eq. (4.30) for <phi_m | H_m^2 | psi_m> = <e0 | I | e0>
+        # One-cut Cauchy-Schwarz Eq. (4.30) tested on BOTH symmetric <e0|H^2|e0> and
+        # distinct non-collinear normalized states |phi_m> != |psi_m> (strict inequality + triangle lower bound)
         u1_psi = Hm @ e0
         u2dag_phi = Hm.T @ e0
         one_cut_abs = float(np.sum(np.abs(u2dag_phi * u1_psi)))
         if one_cut_abs > float(np.linalg.norm(e0) ** 2) + 1e-12:
+            one_cut_cs_ok = False
+        idx = np.arange(d_m, dtype=np.float64)
+        psi_nc = np.cos(0.37 * (idx + 1.0))
+        phi_nc = np.sin(0.71 * (idx + 1.0))
+        psi_nc /= np.linalg.norm(psi_nc)
+        phi_nc /= np.linalg.norm(phi_nc)
+        nc_u1 = Hm @ psi_nc
+        nc_u2dag = Hm.T @ phi_nc
+        nc_abs_sum = float(np.sum(np.abs(nc_u2dag * nc_u1)))
+        nc_signed = abs(float(np.dot(nc_u2dag, nc_u1)))
+        if not (nc_signed - 1e-12 <= nc_abs_sum < 1.0 - 1e-4):
             one_cut_cs_ok = False
         # Exact 2-cut amplitude <e0 | H_m H_m H_m | e0>
         amp_m = float(e0 @ (Hm @ Hm @ Hm @ e0))
@@ -200,6 +212,7 @@ def verify_graviton_pair_sum_eq_433_434() -> dict[str, float]:
         assert harm_rem < mp.mpf(1) / N_harm
 
         return {
+            "n_modes": float(N_modes),
             "partial_sum_err": float(err),
             "tail_bound": float(tail_bound),
             "asymp_rel_err": float(rel_err),

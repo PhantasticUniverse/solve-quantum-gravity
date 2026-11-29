@@ -150,7 +150,7 @@
   if (!dataEl) return;
   const DATA = JSON.parse(dataEl.textContent || "{}");
   const REPO_URL = String(DATA.repo_url || "");
-  const RELEASE_TAG = `v${String(DATA.version || "0.5.41")}`;
+  const RELEASE_TAG = `v${String(DATA.version || "0.5.42")}`;
   const REVIEW_ISSUE_URL = REPO_URL
     ? `${REPO_URL}/issues/new?template=03-correction-or-scope-review.yml`
     : "#";
@@ -901,7 +901,11 @@
           .map((sid) => {
             const s = siphonsById.get(sid);
             if (!s) return "";
-            const url = safeHttpsUrl(s.repo_url);
+            const rawUrl = safeHttpsUrl(s.repo_url);
+            const url =
+              s.resolved_commit && rawUrl.includes("/releases/tag/")
+                ? safeHttpsUrl(`${rawUrl.split("/releases/tag/")[0]}/commit/${s.resolved_commit}`)
+                : rawUrl;
             const linkLabel = s.is_self ? `repo (${RELEASE_TAG})` : "pinned source";
             return `<li><strong>${escapeHtml(s.id)}: ${escapeHtml(s.name)}</strong> (${escapeHtml(
               formatReplayStatus(s.replay_status)

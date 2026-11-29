@@ -443,13 +443,9 @@ def validate_witness_symbol(kind: str, rel_file: str, symbol: str, repo_root: Pa
         except ValueError as exc:
             return f"Lean witness file failed comment stripping ({rel_file}): {exc}"
         authored = _extract_authored_public_lean_theorems(stripped)
-        if symbol in authored:
-            matches = [symbol]
-        elif "." not in symbol:
-            matches = sorted(name for name in authored if name.endswith("." + symbol))
-        else:
-            # Qualified symbol MUST match its actual namespace path (never silently strip a wrong namespace)
-            matches = sorted(name for name in authored if name.endswith("." + symbol))
+        # Collect ALL exact AND suffix matches so a `_root_` theorem cannot silently capture
+        # an unqualified witness symbol over a namespaced theorem in the same file.
+        matches = sorted(name for name in authored if name == symbol or name.endswith("." + symbol))
         if len(matches) == 0:
             return f"Authored public Lean theorem `{symbol}` not found in comment-stripped {rel_file}"
         if len(matches) > 1:
@@ -1341,12 +1337,51 @@ def validate_tracked_tree(repo_root: Path) -> list[str]:
     return errors
 
 
+def validate_workflow_supply_chain(repo_root: Path) -> list[str]:
+    """
+    Verify supply-chain pinning inside `.github/workflows/*.yml`:
+      - Every `uses:` action reference MUST be pinned to a 40-char lowercase hex commit SHA.
+      - `verify.yml` MUST verify the pinned `elan v4.4.0` archive against its SHA-256 digest.
+    """
+    errors: list[str] = []
+    wf_dir = repo_root / ".github" / "workflows"
+    if not wf_dir.is_dir():
+        return errors
+    uses_re = re.compile(r"^\s*-?\s*uses:\s*([^\s#]+)")
+    pinned_re = re.compile(r"^[^@\s]+@[0-9a-f]{40}$")
+    for wf in sorted(wf_dir.glob("*.yml")):
+        if wf.is_symlink():
+            errors.append(f"Forbidden symlink in workflows: {wf.name}")
+            continue
+        text = wf.read_text(encoding="utf-8")
+        for line_no, line in enumerate(text.splitlines(), start=1):
+            m = uses_re.match(line)
+            if m:
+                ref = m.group(1).strip("'\"")
+                if not pinned_re.fullmatch(ref):
+                    errors.append(
+                        f"Unpinned GitHub Action in .github/workflows/{wf.name}:{line_no}: {ref!r} "
+                        "(must pin to a 40-char lowercase hex commit SHA)"
+                    )
+        if wf.name == "verify.yml":
+            if "0e8250aa2be86c7af929ade68db617af9edc8b9ccf6eaf5ece228250d0d032e2" not in text or "sha256sum -c -" not in text:
+                errors.append(
+                    "Workflow .github/workflows/verify.yml must verify pinned elan v4.4.0 Linux x86_64 SHA-256 via sha256sum -c -"
+                )
+    return errors
+
+
 def main() -> int:
     repo_root = Path(__file__).resolve().parent.parent
     tree_errors = validate_tracked_tree(repo_root)
     if tree_errors:
         for err in tree_errors:
             print(f"ERROR (tree): {err}", file=sys.stderr)
+        return 1
+    wf_errors = validate_workflow_supply_chain(repo_root)
+    if wf_errors:
+        for err in wf_errors:
+            print(f"ERROR (workflow): {err}", file=sys.stderr)
         return 1
     campaigns_dir = repo_root / "campaigns"
     try:
