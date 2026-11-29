@@ -376,14 +376,55 @@ def _is_ident_char(ch: str) -> bool:
     return ch.isalnum() or ch in {"_", "'", "?", "!"} or not ch.isascii()
 
 
+_NUM_LITERAL_END_RE = re.compile(
+    r"(?:^|[^A-Za-z0-9_'?!])(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|[0-9][0-9_]*)$"
+)
+ALLOWED_MANIFEST_KEYS = {"version", "packagesDir", "packages", "name", "lakeDir", "fixedToolchain"}
+
+
 def _preceded_by_number_literal(src: str, idx: int) -> bool:
-    """Return True if `idx` immediately follows a standalone numeric literal (e.g. `0'\"'`), not an ident like `h1'`."""
-    if idx == 0 or not src[idx - 1].isdigit():
+    """Return True if `idx` immediately follows a standalone numeric literal (decimal, hex, binary, octal), e.g. `0'\"'` or `0x1'\"'`."""
+    if idx <= 0:
         return False
-    j = idx - 1
-    while j >= 0 and (src[j].isdigit() or src[j] == "_"):
-        j -= 1
-    return j < 0 or not _is_ident_char(src[j])
+    prev = src[idx - 1]
+    if not (prev.isdigit() or prev in "abcdefABCDEF_"):
+        return False
+    window = src[max(0, idx - 128) : idx]
+    return bool(_NUM_LITERAL_END_RE.search(window))
+
+
+def _run_lean_tool(
+    cmd: list[str],
+    *,
+    cwd: Path,
+    env: dict[str, str],
+    timeout: int,
+    input_text: str | None = None,
+    stdin_devnull: bool = False,
+) -> tuple[subprocess.CompletedProcess[str] | None, str | None]:
+    """Run an external Lean/Lake tool with explicit timeout and clean missing-binary reporting."""
+    kwargs: dict[str, object] = {
+        "cwd": cwd,
+        "env": env,
+        "capture_output": True,
+        "text": True,
+        "timeout": timeout,
+    }
+    if input_text is not None:
+        kwargs["input"] = input_text
+    elif stdin_devnull:
+        kwargs["stdin"] = subprocess.DEVNULL
+    try:
+        proc = subprocess.run(cmd, **kwargs)  # type: ignore[arg-type]
+    except FileNotFoundError:
+        return (
+            None,
+            f"Required Lean tool `{cmd[0]}` not found on PATH. "
+            f"Install pinned {PINNED_TOOLCHAIN} via SHA-256-verified elan (see README.md or /join.txt).",
+        )
+    except subprocess.TimeoutExpired:
+        return None, f"Lean tool `{cmd[0]}` timed out after {timeout}s in {cwd.name}."
+    return proc, None
 
 
 def strip_lean_comments(src: str) -> str:
@@ -854,14 +895,15 @@ def run_prebuild_cst_gate(
     returning `(err, {rel_lean_path: set_of_cst_authored_public_theorem_names})`.
     """
     script = build_prebuild_cst_gate_script(file_paths, declared_mods)
-    proc = subprocess.run(
+    proc, tool_err = _run_lean_tool(
         ["lean", "--stdin"],
         cwd=pkg_dir,
         env=clean_env,
-        input=script,
-        capture_output=True,
-        text=True,
+        timeout=300,
+        input_text=script,
     )
+    if tool_err or proc is None:
+        return tool_err or "Failed to execute `lean --stdin` for pre-build CST gate", {}
     if proc.returncode != 0:
         detail = (proc.stderr.strip() or proc.stdout.strip() or f"rc={proc.returncode}")
         return f"Pre-build Lean CST gate rejected {pkg_dir.name}:\n{detail}", {}
@@ -1009,11 +1051,21 @@ def validate_lakefile_and_toolchain(pkg_dir: Path) -> tuple[list[str], str | Non
             return [], f"{pkg_dir.name}/lake-manifest.json invalid JSON: {exc}"
         if not isinstance(mf, dict):
             return [], f"{pkg_dir.name}/lake-manifest.json must be a JSON object."
+        extra_mf = set(mf.keys()) - ALLOWED_MANIFEST_KEYS
+        if extra_mf:
+            return [], f"{pkg_dir.name}/lake-manifest.json contains disallowed key(s): {sorted(extra_mf)}"
         if mf.get("packages") != [] or mf.get("lakeDir") != ".lake":
             return [], (
                 f"{pkg_dir.name}/lake-manifest.json must have packages=[] and lakeDir='.lake', "
                 f"got packages={mf.get('packages')!r}, lakeDir={mf.get('lakeDir')!r}."
             )
+        if "packagesDir" in mf and mf["packagesDir"] != ".lake/packages":
+            return [], (
+                f"{pkg_dir.name}/lake-manifest.json packagesDir must be '.lake/packages', "
+                f"got {mf['packagesDir']!r}."
+            )
+        if "fixedToolchain" in mf and not isinstance(mf["fixedToolchain"], bool):
+            return [], f"{pkg_dir.name}/lake-manifest.json fixedToolchain must be a boolean."
 
     toml_path = pkg_dir / "lakefile.toml"
     if not toml_path.is_file():
@@ -1308,13 +1360,10 @@ def check_package(pkg_dir: Path, repo_root: Path) -> tuple[int, dict[str, set[st
     clean_env["LAKE_NO_CACHE"] = "1"
 
     # Verify the resolved `lean` binary on PATH actually reports the exact pinned toolchain version
-    ver_proc = subprocess.run(
-        ["lean", "--version"],
-        cwd=pkg_dir,
-        env=clean_env,
-        capture_output=True,
-        text=True,
-    )
+    ver_proc, tool_err = _run_lean_tool(["lean", "--version"], cwd=pkg_dir, env=clean_env, timeout=30)
+    if tool_err or ver_proc is None:
+        print(f"  ERROR: {tool_err}", file=sys.stderr)
+        return 1, {}
     if ver_proc.returncode != 0 or not re.search(
         rf"\bversion\s+{re.escape(PINNED_LEAN_VERSION)}(?:,|\s|$)", ver_proc.stdout
     ):
@@ -1336,7 +1385,10 @@ def check_package(pkg_dir: Path, repo_root: Path) -> tuple[int, dict[str, set[st
     if lake_dir.exists():
         shutil.rmtree(lake_dir)
 
-    build = subprocess.run(["lake", "build", "--no-cache"], cwd=pkg_dir, env=clean_env, capture_output=True, text=True)
+    build, tool_err = _run_lean_tool(["lake", "build", "--no-cache"], cwd=pkg_dir, env=clean_env, timeout=600)
+    if tool_err or build is None:
+        print(f"  ERROR: {tool_err}", file=sys.stderr)
+        return 1, {}
     if build.returncode != 0:
         print(build.stdout)
         print(build.stderr, file=sys.stderr)
@@ -1354,13 +1406,10 @@ def check_package(pkg_dir: Path, repo_root: Path) -> tuple[int, dict[str, set[st
         print(f"  ERROR: {olean_err}", file=sys.stderr)
         return 1, {}
 
-    sysroot_proc = subprocess.run(
-        ["lean", "--print-prefix"],
-        cwd=pkg_dir,
-        env=clean_env,
-        capture_output=True,
-        text=True,
-    )
+    sysroot_proc, tool_err = _run_lean_tool(["lean", "--print-prefix"], cwd=pkg_dir, env=clean_env, timeout=30)
+    if tool_err or sysroot_proc is None:
+        print(f"  ERROR: {tool_err}", file=sys.stderr)
+        return 1, {}
     if sysroot_proc.returncode != 0 or not sysroot_proc.stdout.strip():
         print(f"  ERROR: Could not resolve Lean sysroot: {sysroot_proc.stderr}", file=sys.stderr)
         return 1, {}
@@ -1369,14 +1418,12 @@ def check_package(pkg_dir: Path, repo_root: Path) -> tuple[int, dict[str, set[st
 
     # 3. Isolated kernel/environment inspection (`lean --stdin`, NO `lake env`, sysroot FIRST, ext allowlist)
     audit_script = build_isolated_kernel_audit_script(all_imports, pkg_olean_dir)
-    ax_proc = subprocess.run(
-        ["lean", "--stdin"],
-        cwd=pkg_dir,
-        env=clean_env,
-        input=audit_script,
-        capture_output=True,
-        text=True,
+    ax_proc, tool_err = _run_lean_tool(
+        ["lean", "--stdin"], cwd=pkg_dir, env=clean_env, timeout=300, input_text=audit_script
     )
+    if tool_err or ax_proc is None:
+        print(f"  ERROR: {tool_err}", file=sys.stderr)
+        return 1, {}
     if ax_proc.returncode != 0:
         print(ax_proc.stdout)
         print(ax_proc.stderr, file=sys.stderr)
@@ -1418,14 +1465,16 @@ def check_package(pkg_dir: Path, repo_root: Path) -> tuple[int, dict[str, set[st
     checker_env = dict(clean_env)
     checker_env["LEAN_PATH"] = f"{sysroot / 'lib' / 'lean'}{os.pathsep}{pkg_olean_dir}"
     for mod_name in all_imports:
-        chk = subprocess.run(
+        chk, tool_err = _run_lean_tool(
             [str(leanchecker), mod_name],
             cwd=pkg_dir,
             env=checker_env,
-            stdin=subprocess.DEVNULL,
-            capture_output=True,
-            text=True,
+            timeout=300,
+            stdin_devnull=True,
         )
+        if tool_err or chk is None:
+            print(f"  ERROR: {tool_err}", file=sys.stderr)
+            return 1, {}
         if chk.returncode != 0 or chk.stderr.strip():
             print(f"  ERROR: leanchecker failed on module {mod_name}:", file=sys.stderr)
             if chk.stdout:
