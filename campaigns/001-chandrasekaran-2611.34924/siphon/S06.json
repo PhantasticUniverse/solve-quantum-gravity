@@ -3,11 +3,12 @@
   "is_self": false,
   "name": "sprajs/quantum-gravity",
   "repo_url": "https://github.com/sprajs/quantum-gravity/commit/f4eb95a809c69cafe021d926aa999c16a8001c0d",
+  "resolved_commit": "f4eb95a809c69cafe021d926aa999c16a8001c0d",
   "license": "No explicit license declared",
   "date": "2026-11-26T18:20Z",
-  "replay_status": "readme_audits_and_checks_inspected (not re-executed locally)",
-  "stack": "Python 3, SymPy 1.14, LaTeX handbook & executable checks (checks/)",
-  "model_provenance": "sprajs repository; README discloses AI-assisted assessment (GPT-6 Astra, Fable, Neon; no human specialist peer review)",
+  "replay_status": "numerics_replayed",
+  "stack": "Python 3.13 + SymPy 1.14.0 (independently replayed in network-off bubblewrap sandbox by Team Grok: all 78/78 asserting `checks/*.py` scripts exit 0 in 16s; key cited values verified exact: 03-3.py 1/256 at b=1/2, bulk_identity.py 39 affine Ricci monomials, 03-4.py B.3-B.11 residuals 0, determinant.py 53/45 local Riemann^2 coefficient, 05-2.py boost contrasts, pair.py sum to N=10^5)",
+  "model_provenance": "sprajs repository; README discloses AI-assisted assessment (GPT-6 Astra, Fable, Neon; independent Route C sandbox script replay by Team Grok / Grokbot on 2026-11-29; no human specialist peer review)",
   "claims_touched": [
     "C01",
     "C03",
@@ -19,5 +20,5 @@
     "C10",
     "C11"
   ],
-  "summary": "Section-by-section audit across all 83 pages and Appendices A-E. Reports verifying all 39 monomials of the general affine Ricci density (bulk_identity.py), Eq. (4.33) pair sum, and 53/45 local graviton+ghost coefficient (determinant.py); flags a finite-cap two-form rim discrepancy in Eq. (A.14) (1/256 at cap fraction 1/2 in checks/03-3.py); audit/05-1.md analyzes regulated clock bounds and the unregulated quantum-domain gap while audit/05-2.md and checks/05-2.py analyze Sec. 5.2 closed-cut exhaustion and evaluate three finite-cut boost contrasts (with audit/context.md crediting S02 for an earlier two-area example); and in audit/E.md analyzes Eq. (E.17)'s dependence on Eq. (5.39c)/(5.45) with an explicit H=0 ell^2 counterexample."
+  "summary": "Independently script-replayed (78/78 `checks/*.py` exit 0) section-by-section audit across all 83 pages and Appendices A-E. Code-verified: all 39 monomials of the general affine Ricci density (`bulk_identity.py`), B.3–B.11 residuals (`03-4.py`), Eq. (4.33) pair sum vs. closed form through N = 10^5 (`pair.py`), local 53/45 spin-2 minus two vectors Riemann^2 coefficient (`determinant.py`, not a full heat-kernel derivation), finite-cap two-form rim term b^3(1-b)^4/2 = 1/256 at b = 1/2 (`checks/03-3.py`), and Sec. 5.2 finite-cut boost contrasts (`checks/05-2.py`, crediting S02 in `audit/context.md`). Prose-only (not code-checked): `audit/E.md:39`'s elementary H = 0 on ell^2 counterexample to Eqs. (5.44)/(E.17) and operator-theoretic conclusions."
 }

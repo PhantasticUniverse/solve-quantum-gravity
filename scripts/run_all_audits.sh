@@ -6,6 +6,39 @@ set -euo pipefail
 IFS=$' \t\n'
 unset GLOBIGNORE CDPATH || true
 
+MODE="full"
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --metadata-only)
+      if [[ "$MODE" != "full" && "$MODE" != "metadata-only" ]]; then
+        echo "ERROR: Conflicting mode flags (choose at most one of --metadata-only or --python-only)." >&2
+        exit 1
+      fi
+      MODE="metadata-only"
+      shift
+      ;;
+    --python-only)
+      if [[ "$MODE" != "full" && "$MODE" != "python-only" ]]; then
+        echo "ERROR: Conflicting mode flags (choose at most one of --metadata-only or --python-only)." >&2
+        exit 1
+      fi
+      MODE="python-only"
+      shift
+      ;;
+    -h|--help)
+      echo "Usage: ./scripts/run_all_audits.sh [--metadata-only | --python-only]"
+      echo "  (default)        Run full Layer 1 verification: claims + Lean 4 + Python pytest + deterministic site build/check"
+      echo "  --metadata-only  Fast local Route B check: claims validator + deterministic site build/check (no Lean/pytest)"
+      echo "  --python-only    Fast local Python Route A check: claims validator + Python pytest + site build/check (no Lean)"
+      exit 0
+      ;;
+    *)
+      echo "ERROR: Unknown argument: $1 (supported: --metadata-only, --python-only, --help)" >&2
+      exit 1
+      ;;
+  esac
+done
+
 _self_src="${BASH_SOURCE[0]}"
 _self_dir="${_self_src%/*}"
 if [[ "$_self_dir" == "$_self_src" ]]; then
@@ -504,12 +537,12 @@ if [[ -n "$bytecode_bad" || -n "$root_bytecode_bad" ]]; then
   exit 1
 fi
 
-# Allowlist scripts/ entries strictly (prevents stdlib shadowing such as scripts/json.py)
+# Allowlist scripts/ entries strictly (prevents stdlib shadowing such as scripts/json.py; ignore untracked macOS .DS_Store)
 scripts_bad=()
 while IFS= read -r -d '' sp; do
   sbase="${sp#"$ROOT_REAL/scripts/"}"
   case "$sbase" in
-    run_all_audits.sh|load_campaign.py|validate_claims.py|check_lean_policy.py|run_pytest_witnesses.py|build_site.py|triage_pr.py) ;;
+    run_all_audits.sh|load_campaign.py|validate_claims.py|check_lean_policy.py|run_pytest_witnesses.py|build_site.py|triage_pr.py|.DS_Store) ;;
     *) scripts_bad+=("scripts/$sbase") ;;
   esac
 done < <(command find "$ROOT_REAL/scripts" -mindepth 1 -print0)
@@ -520,23 +553,33 @@ if [[ "${#scripts_bad[@]}" -gt 0 ]]; then
 fi
 
 echo "========================================================================"
-echo "1. Validating Campaign Claims, Siphon, Tasks & Graveyard"
+echo "1. Validating Campaign Claims, External Index, Tasks & Obstructions (mode: $MODE)"
 echo "========================================================================"
 PYTHONSAFEPATH=1 "$PYTHON" -P -B -s "$ROOT_REAL/scripts/validate_claims.py"
 
-echo ""
-echo "========================================================================"
-echo "2. Checking All Lean 4 Audits (Clean Build + Isolated Kernel Axiom Gate)"
-echo "========================================================================"
-PYTHONSAFEPATH=1 "$PYTHON" -P -B -s "$ROOT_REAL/scripts/check_lean_policy.py"
+if [[ "$MODE" == "full" ]]; then
+  echo ""
+  echo "========================================================================"
+  echo "2. Checking All Lean 4 Audits (Clean Build + Isolated Kernel Axiom Gate)"
+  echo "========================================================================"
+  PYTHONSAFEPATH=1 "$PYTHON" -P -B -s "$ROOT_REAL/scripts/check_lean_policy.py"
+else
+  echo ""
+  echo "Skipping Step 2 (Lean 4 audits) under --${MODE} (CI always runs full checks)."
+fi
 
-echo ""
-echo "========================================================================"
-echo "3. Discovering & Executing ALL Python Pytest Suites + Summary Audits"
-echo "========================================================================"
-PYTHONSAFEPATH=1 "$PYTHON" -P -B -s "$ROOT_REAL/scripts/run_pytest_witnesses.py"
-PYTHONSAFEPATH=1 "$PYTHON" -P -B -s "$ROOT_REAL/audits/02-sec51-clock-bound-hardy/clock_domain_audit.py"
-PYTHONSAFEPATH=1 "$PYTHON" -P -B -s "$ROOT_REAL/audits/03-symbolic-checks/symbolic_checks.py"
+if [[ "$MODE" == "full" || "$MODE" == "python-only" ]]; then
+  echo ""
+  echo "========================================================================"
+  echo "3. Discovering & Executing ALL Python Pytest Suites + Summary Audits"
+  echo "========================================================================"
+  PYTHONSAFEPATH=1 "$PYTHON" -P -B -s "$ROOT_REAL/scripts/run_pytest_witnesses.py"
+  PYTHONSAFEPATH=1 "$PYTHON" -P -B -s "$ROOT_REAL/audits/02-sec51-clock-bound-hardy/clock_domain_audit.py"
+  PYTHONSAFEPATH=1 "$PYTHON" -P -B -s "$ROOT_REAL/audits/03-symbolic-checks/symbolic_checks.py"
+else
+  echo ""
+  echo "Skipping Step 3 (Python pytest suites) under --${MODE} (CI always runs full checks)."
+fi
 
 echo ""
 echo "========================================================================"
@@ -546,6 +589,7 @@ PYTHONSAFEPATH=1 "$PYTHON" -P -B -s "$ROOT_REAL/scripts/build_site.py"
 for f in \
   site/index.html \
   site/404.html \
+  site/note/sec52/index.html \
   site/join.txt \
   site/robots.txt \
   site/CNAME \

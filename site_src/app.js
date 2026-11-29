@@ -3,6 +3,54 @@
 
   const hasNativePopover = Object.hasOwn(HTMLElement.prototype, "popover");
 
+  // 0. Theme toggle (explicit single state + localStorage persistence + system preference fallback)
+  const themeBtn = document.getElementById("theme-toggle");
+  const darkMq = window.matchMedia("(prefers-color-scheme: dark)");
+  let savedTheme = null;
+  try {
+    const raw = window.localStorage.getItem("sqg-theme");
+    if (raw === "light" || raw === "dark") savedTheme = raw;
+  } catch (_) {}
+
+  const resolveEffectiveTheme = () => savedTheme || (darkMq.matches ? "dark" : "light");
+
+  const applyTheme = (mode, persist = false) => {
+    if (mode === "light" || mode === "dark") {
+      document.documentElement.dataset.theme = mode;
+      savedTheme = mode;
+      if (persist) {
+        try {
+          window.localStorage.setItem("sqg-theme", mode);
+        } catch (_) {}
+      }
+    } else {
+      delete document.documentElement.dataset.theme;
+      savedTheme = null;
+    }
+    const effective = resolveEffectiveTheme();
+    if (themeBtn) {
+      const nextLabel = effective === "dark" ? "Light" : "Dark";
+      const labelEl = themeBtn.querySelector(".theme-toggle-label");
+      if (labelEl) labelEl.textContent = nextLabel;
+      else themeBtn.textContent = nextLabel;
+      themeBtn.setAttribute("aria-pressed", String(effective === "dark"));
+      themeBtn.setAttribute("aria-label", `Switch to ${nextLabel.toLowerCase()} color theme`);
+    }
+  };
+
+  applyTheme(savedTheme, false);
+  if (themeBtn) {
+    themeBtn.addEventListener("click", () => {
+      const next = resolveEffectiveTheme() === "dark" ? "light" : "dark";
+      applyTheme(next, true);
+    });
+  }
+  if (typeof darkMq.addEventListener === "function") {
+    darkMq.addEventListener("change", () => {
+      if (!savedTheme) applyTheme(null, false);
+    });
+  }
+
   // 1. Responsive Navbar layout sync (ResizeObserver + setAttribute/removeAttribute)
   const header = document.querySelector(".site-header");
   const inner = header?.querySelector(".header-inner");
@@ -87,6 +135,7 @@
       }
     });
 
+    // ScrollSpy: sync aria-current with native scroll-target-group OR IntersectionObserver (threshold: 0 for tall sections)
     const navLinks = [...menu.querySelectorAll('a[href^="#"]')];
     const setCurrentNav = (hash) => {
       for (const a of navLinks) {
@@ -100,17 +149,33 @@
     const sections = navLinks
       .map((a) => document.querySelector(a.getAttribute("href")))
       .filter(Boolean);
+    const hasNativeScrollSpy =
+      typeof CSS !== "undefined" &&
+      typeof CSS.supports === "function" &&
+      CSS.supports("scroll-target-group", "auto");
+
+    if (hasNativeScrollSpy) {
+      const syncAriaFromNative = () => {
+        for (const a of navLinks) {
+          try {
+            if (a.matches(":target-current")) a.setAttribute("aria-current", "page");
+            else a.removeAttribute("aria-current");
+          } catch (_) {}
+        }
+      };
+      document.addEventListener("scrollend", syncAriaFromNative, { passive: true });
+    }
+
     if ("IntersectionObserver" in window && sections.length) {
       const io = new IntersectionObserver(
         (entries) => {
-          const visible = entries
-            .filter((e) => e.isIntersecting)
-            .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-          if (visible && visible.target.id) {
-            setCurrentNav(`#${visible.target.id}`);
-          }
+          const visible = entries.filter((e) => e.isIntersecting);
+          if (!visible.length) return;
+          visible.sort((a, b) => Math.abs(a.boundingClientRect.top) - Math.abs(b.boundingClientRect.top));
+          const topId = visible[0].target.id;
+          if (topId) setCurrentNav(`#${topId}`);
         },
-        { rootMargin: "-15% 0px -65% 0px", threshold: [0.1, 0.4] }
+        { rootMargin: "-18% 0px -74% 0px", threshold: 0 }
       );
       sections.forEach((s) => io.observe(s));
     }
@@ -145,12 +210,13 @@
     });
   });
 
-  // 3. Parse embedded canonical campaign dataset & build pure lookup maps
+  // 3. Parse embedded canonical campaign dataset & build pure lookup maps (main ledger page only)
   const dataEl = document.getElementById("campaign-data");
   if (!dataEl) return;
   const DATA = JSON.parse(dataEl.textContent || "{}");
   const REPO_URL = String(DATA.repo_url || "").replace(/\/+$/, "");
-  const RELEASE_TAG = `v${String(DATA.version || "0.7.0")}`;
+  const REVIEW_EMAIL = String(DATA.review_email || "review@solvequantumgravity.com");
+  const RELEASE_TAG = `v${String(DATA.version || "0.7.2")}`;
   const REVIEW_ISSUE_URL = REPO_URL
     ? `${REPO_URL}/issues/new?template=03-correction-or-scope-review.yml`
     : "#";
@@ -236,7 +302,6 @@
   const obsTabs = [...document.querySelectorAll("[data-obs-view]")];
   const panelFlow = document.getElementById("panel-flow");
   const panelDag = document.getElementById("panel-dag");
-  const motionBtn = document.getElementById("obs-motion-btn");
   const readoutBox = document.getElementById("obs-readout");
   const readoutEl = document.getElementById("obs-readout-text");
   const focusDescEl = document.getElementById("obs-focus-desc");
@@ -250,10 +315,8 @@
 
   const flowNodes = [...document.querySelectorAll(".flow-node")];
   const flowEdges = [...document.querySelectorAll(".flow-edge")];
-  const flowPulses = [...document.querySelectorAll(".flow-pulse")];
   const dagNodes = [...document.querySelectorAll(".dag-node")];
   const dagEdges = [...document.querySelectorAll(".dag-edge")];
-  const dagPulses = [...document.querySelectorAll(".dag-pulse")];
 
   const defaultDagReadout =
     (readoutBox && readoutBox.getAttribute("data-dag-readout")) ||
@@ -268,25 +331,19 @@
   const taskFilterBtns = [...document.querySelectorAll("[data-task-filter]")];
   const taskCards = [...document.querySelectorAll("[data-task-kind]")];
   const tasksEmpty = document.getElementById("tasks-empty");
-
   const reducedMotionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   const uiState = {
     obsView: "dag",
-    reducedMotion: reducedMotionMq.matches,
-    motionOverride: null, // null = follow OS preference; true = paused; false = explicitly running
     flowHover: null,
     flowFocus: null,
-    flowSource: null, // "hover" | "focus" | null — latest input wins so keyboard focus beats a parked pointer
+    flowSource: null,
     dagHover: null,
     dagFocus: null,
     dagSource: null,
     claimFilter: "all",
     taskFilter: "all",
   };
-
-  const isEffectiveMotionPaused = () =>
-    uiState.motionOverride !== null ? uiState.motionOverride : uiState.reducedMotion;
 
   const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -326,9 +383,12 @@
         for (const tid of tasksByClaim.get(cid) || []) activeTasks.add(tid);
         for (const gid of gravesByClaim.get(cid) || []) activeGraves.add(gid);
       }
+      const clickHint = s.is_self
+        ? "Click to jump to the Claim Ledger."
+        : "Click to jump to its External Research Index record.";
       summary = `${s.id} (${s.name}) → links ${plural(activeClaims.size, "claim")} [${[...activeClaims].join(", ")}]` +
         (activeTasks.size ? `, touching ${formatTaskBreakdown(activeTasks)}` : "") +
-        ". Click to jump to its External Research Index record.";
+        `. ${clickHint}`;
     } else if (target.kind === "claim") {
       const c = claimsById.get(target.id);
       if (!c) return null;
@@ -338,7 +398,7 @@
       for (const gid of gravesByClaim.get(c.id) || []) activeGraves.add(gid);
       summary = `${c.id} (${formatStatusLabel(c.status)}): ${plural(activeSiphons.size, "source")} feeding in` +
         (activeTasks.size ? ` · ${formatTaskBreakdown(activeTasks)}` : "") +
-        (activeGraves.size ? ` · ${plural(activeGraves.size, "obstruction")}: ${[...activeGraves].sort().join(", ")}` : "") +
+        (activeGraves.size ? ` · ${plural(activeGraves.size, "record")}: ${[...activeGraves].sort().join(", ")}` : "") +
         ". Click to open Claim Inspector.";
     } else if (target.kind === "task") {
       const t = tasksById.get(target.id);
@@ -363,7 +423,8 @@
         for (const sid of c.siphon_refs || []) activeSiphons.add(sid);
         for (const tid of tasksByClaim.get(c.id) || []) activeTasks.add(tid);
       }
-      summary = `${g.id} (obstruction on ${g.claim_id}): ${g.title}. Click to open Obstruction record.`;
+      const kindDesc = g.category === "scope_clarification" ? "scope clarification" : "obstruction";
+      summary = `${g.id} (${kindDesc} on ${g.claim_id}): ${g.title}. Click to open record.`;
     }
 
     return { target, activeSiphons, activeClaims, activeTasks, activeGraves, summary };
@@ -379,24 +440,16 @@
   };
 
   const renderState = () => {
-    // Observatory view tabs & panels
     for (const tab of obsTabs) {
       const selected = tab.getAttribute("data-obs-view") === uiState.obsView;
       tab.setAttribute("aria-selected", String(selected));
       tab.tabIndex = selected ? 0 : -1;
     }
+    if (obsShell) obsShell.dataset.activeView = uiState.obsView;
     if (panelFlow) panelFlow.hidden = uiState.obsView !== "flow";
     if (panelDag) panelDag.hidden = uiState.obsView !== "dag";
 
-    // Effective motion state (WCAG 2.2.2 Pause/Resume button — matches actual animation state even under OS reduced motion)
-    const motionPaused = isEffectiveMotionPaused();
-    if (obsShell) {
-      obsShell.classList.toggle("is-motion-paused", motionPaused);
-      obsShell.classList.toggle("is-motion-running", !motionPaused);
-    }
-    if (motionBtn) motionBtn.textContent = motionPaused ? "Resume flow" : "Pause flow";
-
-    // Flow SVG highlight derived cleanly from state (most recent input wins: keyboard focus beats a parked pointer)
+    // Flow SVG highlight derived cleanly from state
     const activeFlowTarget =
       uiState.flowSource === "focus"
         ? uiState.flowFocus || uiState.flowHover
@@ -420,7 +473,7 @@
       node.classList.toggle("is-dim", !isActive);
     });
 
-    const syncFlowEdge = (el) => {
+    flowEdges.forEach((el) => {
       if (!flowHi) {
         el.classList.remove("is-active", "is-dim");
         return;
@@ -442,11 +495,9 @@
       }
       el.classList.toggle("is-active", active);
       el.classList.toggle("is-dim", !active);
-    };
-    flowEdges.forEach(syncFlowEdge);
-    flowPulses.forEach(syncFlowEdge);
+    });
 
-    // DAG SVG highlight derived cleanly from state (most recent input wins)
+    // DAG SVG highlight derived cleanly from state
     const activeDagCid =
       uiState.dagSource === "focus"
         ? uiState.dagFocus || uiState.dagHover
@@ -458,7 +509,6 @@
         e.classList.remove("is-dim", "is-upstream", "is-downstream");
         e.setAttribute("marker-end", "url(#arrow)");
       });
-      dagPulses.forEach((p) => p.classList.remove("is-upstream", "is-downstream"));
     } else {
       const ancestors = walk(activeDagCid, parentsMap);
       const descendants = walk(activeDagCid, childrenMap);
@@ -487,18 +537,8 @@
           isUp ? "url(#arrow-up)" : isDown ? "url(#arrow-down)" : "url(#arrow)"
         );
       });
-      dagPulses.forEach((p) => {
-        const from = p.getAttribute("data-from");
-        const to = p.getAttribute("data-to");
-        const isUp = (to === activeDagCid || ancestors.has(to)) && ancestors.has(from);
-        const isDown = (from === activeDagCid || descendants.has(from)) && descendants.has(to);
-        p.classList.toggle("is-upstream", isUp);
-        p.classList.toggle("is-downstream", isDown);
-      });
     }
 
-    // Update visible status readout for active hover/focus trace; suppress live-region speech while
-    // keyboard focus owns aria-describedby so screen readers do not announce the summary twice.
     const keyboardFocusOwnsReadout =
       (uiState.obsView === "flow" && uiState.flowSource === "focus" && Boolean(uiState.flowFocus)) ||
       (uiState.obsView === "dag" && uiState.dagSource === "focus" && Boolean(uiState.dagFocus));
@@ -510,8 +550,6 @@
         uiState.obsView === "flow" ? (flowHi ? flowHi.summary : defaultFlowReadout) : dagSummary;
     }
 
-    // Keep aria-describedby owned strictly by keyboard focus so pointer hover over another node
-    // never rewrites the accessible description of the currently focused node (matching Enter/Space target)
     let focusDescText = "";
     if (uiState.obsView === "flow" && uiState.flowFocus) {
       focusDescText = computeFlowHighlight(uiState.flowFocus)?.summary || "";
@@ -543,18 +581,15 @@
       else node.removeAttribute("aria-describedby");
     });
 
-    // Claim ledger table filters
     claimFilterBtns.forEach((b) =>
       b.setAttribute("aria-pressed", String(b.getAttribute("data-claim-filter") === uiState.claimFilter))
     );
     claimRows.forEach((row) => {
       const st = row.getAttribute("data-status");
-      const g = uiState.claimFilter;
-      const show = g === "all" || st === g;
+      const show = uiState.claimFilter === "all" || st === uiState.claimFilter;
       row.hidden = !show;
     });
 
-    // Task desk filters
     taskFilterBtns.forEach((b) =>
       b.setAttribute("aria-pressed", String(b.getAttribute("data-task-filter") === uiState.taskFilter))
     );
@@ -572,7 +607,6 @@
     renderState();
   };
 
-  // Observatory tab interactions (selection follows focus + arrow/Home/End keyboard navigation)
   const switchObsView = (view) => {
     const next = view || "dag";
     setState({
@@ -613,22 +647,9 @@
     });
   });
 
-  if (motionBtn) {
-    motionBtn.addEventListener("click", () => {
-      setState({ motionOverride: !isEffectiveMotionPaused() });
-    });
-  }
-
-  if (typeof reducedMotionMq.addEventListener === "function") {
-    reducedMotionMq.addEventListener("change", (ev) => {
-      setState({ reducedMotion: ev.matches, motionOverride: null });
-    });
-  }
-
   const flashElement = (el, focusTarget = el) => {
     if (!el) return;
     const target = focusTarget || el;
-    // Never place tabindex="-1" on a <details> shadow host (excludes <summary> and links from Tab order in Chromium)
     if (target.tagName !== "DETAILS" && !target.hasAttribute("tabindex") && target.tabIndex < 0) {
       target.setAttribute("tabindex", "-1");
     }
@@ -684,7 +705,14 @@
 
   const focusSiphonCard = (sid) => {
     const el = document.getElementById(`siphon-${sid}`);
-    if (el) flashElement(el);
+    if (el) {
+      flashElement(el);
+      return;
+    }
+    if (sid === "S01") {
+      const ledger = document.getElementById("ledger");
+      if (ledger) flashElement(ledger);
+    }
   };
 
   const focusGraveItem = (gid) => {
@@ -698,7 +726,7 @@
   const activateFlowNode = (kind, id) => {
     if (kind === "claim") openClaimDialog(id);
     else if (kind === "siphon") {
-      history.replaceState(null, "", `#siphon-${id}`);
+      history.replaceState(null, "", id === "S01" ? "#ledger" : `#siphon-${id}`);
       focusSiphonCard(id);
     } else if (kind === "task") {
       history.replaceState(null, "", `#task-${id}`);
@@ -850,10 +878,27 @@
       .replaceAll('"', "&quot;")
       .replaceAll("'", "&#39;");
 
+  const formatInlineMath = (raw) => {
+    const parts = String(raw || "").split(/(`[^`]+`)/g);
+    return parts
+      .map((part) => {
+        if (part.startsWith("`") && part.endsWith("`")) {
+          return `<code>${escapeHtml(part.slice(1, -1))}</code>`;
+        }
+        let s = escapeHtml(part);
+        s = s.replace(/\^\{([^{}]+)\}/g, "<sup>$1</sup>");
+        s = s.replace(/_\{([^{}]+)\}/g, "<sub>$1</sub>");
+        s = s.replace(/(?<![A-Za-z0-9_])([A-Za-zΩωΨψΦφσρλθΞ])_([A-Za-z0-9ωβDVA012]{1,4})\b/g, "$1<sub>$2</sub>");
+        s = s.replace(/(?<![A-Za-z0-9])([A-Za-z0-9)‖])\^([0-9n*†]+)\b/g, "$1<sup>$2</sup>");
+        return s;
+      })
+      .join("");
+  };
+
   const formatReplayStatus = (val) => {
     const s = String(val || "indexed").trim();
-    if (s === "sandbox_replayed") return "Independently sandbox-replayed (Lean + Python, Team Grok Route C)";
-    if (s === "numerics_replayed") return "Independently sandbox-replayed (numerics/tests, Team Grok Route C)";
+    if (s === "sandbox_replayed") return "Independently sandbox-replayed (Lean/prover + tests, Team Grok Route C)";
+    if (s === "numerics_replayed") return "Independently sandbox-replayed (scripts/numerics, Team Grok Route C)";
     if (s === "in_repo_ci_verified") return "In-repo CI verified";
     let formatted = s.replace(/^[A-Za-z0-9_]+/, (m) => m.replaceAll("_", " "));
     if (formatted.startsWith("in repo ci ")) {
@@ -897,6 +942,16 @@
       .join("")}</span>`;
   };
 
+  const renderWitnessItem = (w) => {
+    const validRel = safeAuditRef(w.file);
+    const fileHtml = validRel
+      ? `<a href="${escapeHtml(validRel)}" target="_blank" rel="noopener noreferrer"><code>${escapeHtml(validRel)}</code></a>`
+      : `<code>${escapeHtml(w.file || "")}</code>`;
+    return `<li><span class="badge badge-neutral">${escapeHtml(w.kind || "")}</span> <code>${escapeHtml(
+      w.symbol || ""
+    )}</code> in ${fileHtml} &mdash; ${formatInlineMath(w.scope || "")}</li>`;
+  };
+
   function openClaimDialog(cid) {
     const c = claimsById.get(cid);
     if (!c || !dialog) return;
@@ -909,12 +964,14 @@
       dialogSubstatusBadge.textContent = subText;
       dialogSubstatusBadge.hidden = !subText;
     }
-    dialogTitle.textContent = c.title;
+    dialogTitle.innerHTML = formatInlineMath(c.title);
 
     const ev = c.evidence || {};
     const l2 = c.layer2_review || {};
-    const specReviews = [...(c.specialist_reviews || [])].sort((a, b) =>
-      String(b.date || "").localeCompare(String(a.date || "")) || String(b.id || "").localeCompare(String(a.id || ""))
+    const specReviews = [...(c.specialist_reviews || [])].sort(
+      (a, b) =>
+        String(b.date || "").localeCompare(String(a.date || "")) ||
+        String(b.id || "").localeCompare(String(a.id || ""))
     );
     const witnesses = c.layer1_witnesses || [];
     const deps = [...(c.depends_on || [])];
@@ -924,24 +981,28 @@
       .filter((aid) => propagating.has(claimsById.get(aid)?.status))
       .sort();
 
-    const witnessesHtml = witnesses.length
-      ? `<ul class="dialog-list">${witnesses
-          .map((w) => {
-            const validRel = safeAuditRef(w.file);
-            const fileHtml = validRel
-              ? `<a href="${escapeHtml(validRel)}" target="_blank" rel="noopener noreferrer"><code>${escapeHtml(validRel)}</code></a>`
-              : `<code>${escapeHtml(w.file || "")}</code>`;
-            return `<li><span class="badge badge-neutral">${escapeHtml(w.kind || "")}</span> <code>${escapeHtml(
-              w.symbol || ""
-            )}</code> in ${fileHtml} &mdash; ${escapeHtml(w.scope || "")}</li>`;
-          })
-          .join("")}</ul>`
-      : `<p class="dialog-muted">No Layer 1 automated witness symbols recorded yet.</p>`;
+    let witnessesHtml = `<p class="dialog-muted">No Layer 1 automated witness symbols recorded yet.</p>`;
+    if (witnesses.length > 0 && witnesses.length <= 4) {
+      witnessesHtml = `<ul class="dialog-list">${witnesses.map(renderWitnessItem).join("")}</ul>`;
+    } else if (witnesses.length > 4) {
+      const preview = witnesses.slice(0, 3).map(renderWitnessItem).join("");
+      const rest = witnesses.slice(3).map(renderWitnessItem).join("");
+      witnessesHtml =
+        `<ul class="dialog-list">${preview}</ul>` +
+        `<details class="witness-drawer"><summary>Show all ${witnesses.length} Layer 1 witnesses (+${
+          witnesses.length - 3
+        } more)</summary><ul class="dialog-list">${rest}</ul></details>`;
+    }
 
     const l2StatusLabel =
       l2.status === "maintainer_reviewed"
-        ? `Maintainer note (${escapeHtml(l2.reviewer || "maintainer")}, ${escapeHtml(l2.date || "")} — self-audit, not independent peer review)`
-        : "Pending maintainer assessment";
+        ? `Operator / AI triage log (${escapeHtml(l2.date || "")} — non-physicist coordination note, not specialist peer review)`
+        : "Pending operator / AI triage";
+
+    const targetReviewUrl = safeHttpsUrl(`${REVIEW_ISSUE_URL}&target=${encodeURIComponent(c.id)}`);
+    const targetMailto = `mailto:${REVIEW_EMAIL}?subject=${encodeURIComponent(
+      `Campaign 001 Review — ${c.id} (arXiv:${DATA.source?.arxiv_id || "2611.34924v1"})`
+    )}`;
 
     const specReviewsHtml = specReviews.length
       ? `<ul class="dialog-list">${specReviews
@@ -949,31 +1010,38 @@
             (r) =>
               `<li><span class="badge badge-neutral">${escapeHtml(String(r.verdict || "").replaceAll("_", " "))}</span> <strong>${escapeHtml(
                 r.reviewer || ""
-              )}</strong> (${escapeHtml(r.affiliation || "")}, ${escapeHtml(r.date || "")}) &mdash; ${escapeHtml(
+              )}</strong> (${escapeHtml(r.affiliation || "")}, ${escapeHtml(r.date || "")}) &mdash; ${formatInlineMath(
                 r.scope || ""
-              )} (<a href="${escapeHtml(safeHttpsUrl(r.url))}" target="_blank" rel="noopener noreferrer">review record</a>): ${escapeHtml(
+              )} (<a href="${escapeHtml(safeHttpsUrl(r.url))}" target="_blank" rel="noopener noreferrer">review record</a>): ${formatInlineMath(
                 r.rationale || ""
               )}</li>`
           )
           .join("")}</ul>`
-      : `<p class="dialog-p"><strong>Independent specialist peer review:</strong> None yet (<a href="${escapeHtml(
-          safeHttpsUrl(REVIEW_ISSUE_URL)
-        )}" target="_blank" rel="noopener noreferrer">submit review via GitHub Issues &nearr;</a>)</p>`;
+      : `<p class="dialog-p"><strong>Independent specialist physics review:</strong> None yet.</p>`;
+
+    // Always render BOTH direct review CTAs regardless of whether reviews already exist
+    const reviewCtasHtml = `
+      <div class="dialog-review-ctas">
+        <a class="btn btn-primary" href="${escapeHtml(targetMailto)}">Email Critique (${escapeHtml(REVIEW_EMAIL)})</a>
+        <a class="btn" href="${escapeHtml(targetReviewUrl)}" target="_blank" rel="noopener noreferrer">Submit GitHub Specialist Review &nearr;</a>
+      </div>`;
 
     const epistemicHtml = c.epistemic_note
-      ? `<div><p class="dialog-section-label">Epistemic Scope Boundary</p><p class="dialog-p">${escapeHtml(c.epistemic_note)}</p></div>`
+      ? `<div><p class="dialog-section-label">Epistemic Scope Boundary</p><p class="dialog-p">${formatInlineMath(
+          c.epistemic_note
+        )}</p></div>`
       : "";
 
     const condAssumptions = c.conditional_assumptions || [];
     const condHtml = condAssumptions.length
       ? `<div><p class="dialog-section-label">Conditional Assumptions &amp; Caveats</p><ul class="dialog-list">${condAssumptions
-          .map((item) => `<li>${escapeHtml(item)}</li>`)
+          .map((item) => `<li>${formatInlineMath(item)}</li>`)
           .join("")}</ul></div>`
       : "";
 
     const obligations = c.open_obligations || [];
     const obligationsHtml = obligations.length
-      ? `<ul class="dialog-list">${obligations.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`
+      ? `<ul class="dialog-list">${obligations.map((item) => `<li>${formatInlineMath(item)}</li>`).join("")}</ul>`
       : `<p class="dialog-muted">No open obligations recorded.</p>`;
 
     const auditsHtml = (c.audit_refs || []).length
@@ -1014,31 +1082,32 @@
 
     dialogBody.innerHTML = `
       <div>
-        <p class="dialog-section-label">Primary Source Anchor (${escapeHtml(arxivLabel)})</p>
+        <p class="dialog-section-label">Primary Source Anchor (<span class="no-upper">${escapeHtml(arxivLabel)}</span>)</p>
         <p class="dialog-mono">${escapeHtml(c.location)}</p>
       </div>
       <div>
         <p class="dialog-section-label">Claim Statement</p>
-        <p class="dialog-p">${escapeHtml(c.statement)}</p>
+        <p class="dialog-p">${formatInlineMath(c.statement)}</p>
       </div>
       ${epistemicHtml}
       ${condHtml}
       <div>
-        <p class="dialog-section-label">Layer 1 &middot; Automated In-Repo CI Checks &amp; Verified Witnesses</p>
+        <p class="dialog-section-label">Layer 2 &middot; Operator / AI Triage Log &amp; Independent Specialist Review</p>
+        <div class="dialog-layer2-box">
+          <p class="dialog-p-gap"><strong>Triage log (not physics review):</strong> ${l2StatusLabel}</p>
+          <p class="dialog-p-gap"><strong>Triage rationale:</strong> ${formatInlineMath(l2.rationale || "No rationale recorded.")}</p>
+          ${specReviewsHtml}
+          ${reviewCtasHtml}
+        </div>
+      </div>
+      <div>
+        <p class="dialog-section-label">Layer 1 &middot; Automated In-Repo CI Checks &amp; Verified Witnesses (${witnesses.length})</p>
         <div class="ev-dots dialog-ev-dots">
           <span class="ev-pill ${ev.lean_checked ? "on" : ""}">Lean 4: ${ev.lean_checked ? "YES" : "NO"}</span>
           <span class="ev-pill ${ev.symbolic_checked ? "on" : ""}">Symbolic: ${ev.symbolic_checked ? "YES" : "NO"}</span>
           <span class="ev-pill ${ev.numerical_tested ? "on" : ""}">Numerical: ${ev.numerical_tested ? "YES" : "NO"}</span>
         </div>
         ${witnessesHtml}
-      </div>
-      <div>
-        <p class="dialog-section-label">Layer 2 &middot; Maintainer Note vs. Independent Specialist Review</p>
-        <div class="dialog-layer2-box">
-          <p class="dialog-p-gap"><strong>Maintainer note:</strong> ${l2StatusLabel}</p>
-          <p class="dialog-p-gap"><strong>Rationale:</strong> ${escapeHtml(l2.rationale || "No rationale recorded.")}</p>
-          ${specReviewsHtml}
-        </div>
       </div>
       <div>
         <p class="dialog-section-label">Dependency Graph Position (click any ID to jump)</p>

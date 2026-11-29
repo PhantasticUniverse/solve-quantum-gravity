@@ -4,12 +4,15 @@
   "title": "Formalize Appendix E abstract Lorentzian-Euclidean equivalence (Eqs. E.1-E.14)",
   "kind": "lean",
   "difficulty": "hard",
-  "status": "open",
+  "status": "partial_evidence_merged",
   "route": "route_b_mathlib_recommended",
-  "reviewer": "Xavier Butler (maintainer; specialist peer review open)",
-  "acceptance_gate": "Pinned-Mathlib Route B or in-repo Lean 4 formalization of the energy-filtered App. E.1-E.2 reconstruction (Eqs. E.1-E.14) cleanly separated from Eq. (E.17)",
-  "resolution_gate": "Full formalization explicitly tracking 4-boundary reflection positivity & multi-boundary factorization required for Type I integer weights (Colafranceschi-Dong-Marolf-Wang arXiv:2310.02189v3 Sec. 5.4; Klein-Landau 1981; Osterwalder-Schrader 1973/1975) and separating finite cylinder trace at s_0 > 0 (Type I_infinity, CDMW §3.5 Eq. 3.56 p. 29 allowing tr(1) = +∞) from s_0 -> 0 (finite dimension)",
-  "target": "Formalize the abstract operator-algebra reconstruction theorem in Appendix E.1-E.2 (pp. 76-79), separating Eqs. (E.1)-(E.14) cleanly from the gravitational realization in Eq. (E.17). Explicitly model the smooth energy-filtered sector in Condition 5, state the finite cylinder-trace assumption required to remove the filter in the unrestricted Euclidean correspondence, and record any imported Euclidean Type-I/integer-weight theorem (arXiv:2310.02189) as an explicit hypothesis unless proved in the deliverable. Pinned-Mathlib Route B is recommended for functional-analytic machinery.",
+  "merged_audits": [
+    "09-app-e-lorentzian-euclidean-lean"
+  ],
+  "reviewer": "Operator / AI triage only (independent specialist physics review open)",
+  "acceptance_gate": "Partial milestone merged via Audit 09 (OpenAI Codex / GPT-6, 24 Lean 4 checks): exact rational spectral-cutoff vs. cylinder-trace distinctions, finite polynomial spectral-grid reconstruction by Lagrange interpolation, and the CDMW rational integer-weight criterion for explicit permutation-pairing closures without gravitational finiteness inputs.",
+  "resolution_gate": "Full continuum formalization of Eqs. (E.1)-(E.14) covering continuous Lorentzian evolution, analytic continuation, Hilbert-algebra completion, normal semifinite trace, full CDMW operator-algebra classification (arXiv:2310.02189v3 Sec. 5.4; Klein-Landau 1981; Osterwalder-Schrader 1973/1975), and separating finite cylinder trace at s_0 > 0 (Type I_infinity, CDMW §3.5 Eq. 3.56 p. 29 allowing tr(1) = +∞) from s_0 -> 0",
+  "target": "Extend Audit 09's finite rational App. E formalization to the full continuum operator-algebra reconstruction theorem in Appendix E.1–E.2 (pp. 76–79), keeping Condition 5's smooth energy filter and the finite cylinder-trace premise cleanly separated from gravitational Eq. (E.17). Audit 09 (OpenAI Codex / GPT-6, merged, 24 Lean 4 checks) formalized filtered vs. positive-length vs. zero-length cylinder traces (crediting S06 `audit/E.md`), finite spectral grid reconstruction, and the CDMW permutation-pairing integer-weight criterion (showing 4-boundary passes c = 3/2 while 6-boundary forces integer weights under factorization); continuum reconstruction and CDMW classification remain open (pinned-Mathlib Route B recommended).",
   "known_dead_ends": [
     "Do not assume Eq. (5.39c) inside E.1-E.2; keep Condition 5 and the finite cylinder-trace premise as explicit hypotheses."
   ]

@@ -17,7 +17,7 @@
   ],
   "open_obligations": [
     "Dependency inputs: Eq. (6.3) uses field-shift invariance Eq. (4.2d) (inherited via C02 -> C03) directly, while Section 6's Schwinger-Keldysh effective action is evaluated between normalizable incoming coherent states using open-cut vector transition amplitudes (C04).",
-    "Verify the contact term in Eq. (D.9) required by Eq. (4.28) and the reduced measure variation (Eq. D.10) against the constrained GR one-loop generating functional, and audit the quantization scope of the reduced Hamiltonian H_c in Sec. 6.1 (flagged in published commentary P01; S06 checks a finite two-source Hessian vs. contact separation in checks/determinant.py; S14 runs/2026-11-26T1529Z/T0/semiclassical_c.lean proves only the finite-index algebraic contraction from the second-variation identity, omitting solution-map regularity, Bianchi conservation, and O(ℏ²) remainders; full in-repo audit remains open)."
+    "Verify the contact term in Eq. (D.9) required by Eq. (4.28) and the reduced measure variation (Eq. D.10) against the constrained GR one-loop generating functional, and audit the quantization scope of the reduced Hamiltonian H_c in Sec. 6.1 (flagged in published commentary P01; S06, 78/78 scripts replayed, checks a finite two-source Hessian vs. contact separation in `checks/determinant.py`; S19's C10 discussion in NCG-012 is prose-only and its companion script is absent; S14 (`semiclassical_c.lean`, cross-version sandbox-replayed on Lean 4.35.0) proves only the finite-index algebraic contraction from the second-variation identity `hvar` as hypothesis, omitting solution-map regularity, Bianchi conservation, and O(ℏ²) remainders; full in-repo audit remains open)."
   ],
   "maintainer_note": {
     "status": "pending",

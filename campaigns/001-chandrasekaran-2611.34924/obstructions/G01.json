@@ -1,7 +1,8 @@
 {
   "id": "G01",
   "claim_id": "C07",
-  "date": "2026-11-29T11:05Z",
+  "category": "obstruction",
+  "date": "2026-11-29T12:30Z",
   "title": "Treating Eq. (4.29)/(4.30) as deriving closed-cut cycle convergence in Eq. (5.38) without establishing p. 42's diffeomorphism-invariance gluing step",
   "verdict": "Unestablished premise (valid conditional reductio; closed-cut convergence not derived from Eq. 4.29)",
   "evidence_ref": "audits/01-sec52-finite-dim-lean/Sec52Audit.lean",

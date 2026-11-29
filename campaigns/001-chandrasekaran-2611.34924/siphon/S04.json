@@ -3,6 +3,7 @@
   "is_self": false,
   "name": "ipitchford/null-cone-clock-uv-obstructions",
   "repo_url": "https://github.com/ipitchford/null-cone-clock-uv-obstructions/commit/50156ae5cb22d053a3d5119d920ac95425691a88",
+  "resolved_commit": "50156ae5cb22d053a3d5119d920ac95425691a88",
   "license": "CC0-1.0 (text) / MIT (code)",
   "date": "2026-11-26T14:42Z",
   "replay_status": "numerics_replayed",

@@ -82,11 +82,13 @@ VALID_REVIEW_VERDICTS = {
     "flagged_mismatched",
     "known_prior_art",
 }
+VALID_OBSTRUCTION_CATEGORIES = {"obstruction", "scope_clarification"}
 EVIDENCE_KEYS = ("lean_checked", "symbolic_checked", "numerical_tested", "maintainer_scope_reviewed")
 ALLOWED_CLAIMS_TOP_KEYS = {
     "campaign_id",
     "title",
     "repo_url",
+    "license",
     "version",
     "updated_utc",
     "siphon_cutoff_utc",
@@ -104,6 +106,7 @@ ALLOWED_CLAIMS_TOP_KEYS = {
 }
 ALLOWED_TASKS_TOP_KEYS = {
     "campaign_id",
+    "license",
     "version",
     "updated_utc",
     "schema_version",
@@ -111,7 +114,7 @@ ALLOWED_TASKS_TOP_KEYS = {
     "reservations_feed",
     "tasks",
 }
-ALLOWED_GRAVEYARD_TOP_KEYS = {"campaign_id", "version", "updated_utc", "schema_version", "entries"}
+ALLOWED_GRAVEYARD_TOP_KEYS = {"campaign_id", "license", "version", "updated_utc", "schema_version", "entries"}
 ALLOWED_COMMENTARY_KEYS = {
     "id",
     "author",
@@ -162,6 +165,7 @@ ALLOWED_TASK_KEYS = {
 ALLOWED_OBSTRUCTION_KEYS = {
     "id",
     "claim_id",
+    "category",
     "title",
     "verdict",
     "summary",
@@ -1077,6 +1081,12 @@ def validate_campaign(
         if "resolved_commit" in s and s["resolved_commit"] is not None:
             if not isinstance(s["resolved_commit"], str) or not SHA40_RE.fullmatch(s["resolved_commit"]):
                 errors.append(f"Siphon {sid} resolved_commit must be a 40-char lowercase hex SHA")
+            elif not is_self and isinstance(rurl, str):
+                m_csha = re.search(r"/commit/([0-9a-f]{40})/?$", urlparse(rurl).path)
+                if m_csha and m_csha.group(1) != s["resolved_commit"]:
+                    errors.append(
+                        f"Siphon {sid} resolved_commit {s['resolved_commit']!r} disagrees with repo_url commit {m_csha.group(1)!r}"
+                    )
 
     if self_siphon_count != 1:
         errors.append(f"Campaign must declare exactly one is_self=true siphon entry (S01), found {self_siphon_count}")
@@ -1533,6 +1543,12 @@ def validate_campaign(
             for req_g in ("id", "claim_id", "title", "verdict", "summary", "evidence_ref", "date", "reconsideration_criterion"):
                 if not isinstance(g.get(req_g), str) or not g[req_g].strip():
                     errors.append(f"Graveyard entry {gid} missing required field {req_g}")
+            if "category" in g:
+                gcat = g.get("category")
+                if not isinstance(gcat, str) or gcat not in VALID_OBSTRUCTION_CATEGORIES:
+                    errors.append(
+                        f"Graveyard entry {gid} invalid category {gcat!r} (allowed: {sorted(VALID_OBSTRUCTION_CATEGORIES)})"
+                    )
             if isinstance(g.get("date"), str) and not is_valid_iso_date(g["date"]):
                 errors.append(
                     f"Graveyard entry {gid} date must be a valid YYYY-MM-DD or YYYY-MM-DDTHH:MMZ date, got {g['date']!r}"

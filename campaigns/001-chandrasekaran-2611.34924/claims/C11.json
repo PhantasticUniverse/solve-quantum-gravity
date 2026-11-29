@@ -1,27 +1,28 @@
 {
   "id": "C11",
-  "title": "Axiomatic Lorentzian-Euclidean reconstruction (E.1-E.14, independently open) & gravitational realization (E.17, blocked)",
+  "title": "Axiomatic Lorentzian-Euclidean reconstruction (E.1-E.14, partial Lean audit) & gravitational realization (E.17, blocked)",
   "short_label": "Axiomatic Lorentzian\nQG (Cond. 1-5)",
   "location": "App. E (pp. 76-80); Eqs. (E.1)-(E.18)",
-  "statement": "Two distinct parts: (1) Abstractly (Eqs. E.1-E.14, independently investigable in Task T08), Lorentzian Conditions 1-5 (where Condition 5 requires a lower spectral bound and finite contractions after smooth energy filtering, while App. E.2 separately requires finite cylinder trace to remove the filter in the Euclidean correspondence) yield an isometric Euclidean reconstruction with integer weights; (2) Gravitationally (App. E.2–E.3, Eq. E.17, blocked by upstream C07/C08), Chandrasekaran proposes that null-cone gravity realizes Condition 5 using dim H_D < ∞ (C07) and AdS trace finiteness (C08).",
+  "statement": "Two distinct parts: (1) Abstractly (Eqs. E.1-E.14, Task T08), Lorentzian Conditions 1-5 (where Condition 5 requires a lower spectral bound and finite contractions after smooth energy filtering, while App. E.2 separately requires finite cylinder trace to remove the filter in the Euclidean correspondence) yield an isometric Euclidean reconstruction with integer weights; (2) Gravitationally (App. E.2–E.3, Eq. E.17, blocked by upstream C07/C08), Chandrasekaran proposes that null-cone gravity realizes Condition 5 using dim H_D < ∞ (C07) and AdS trace finiteness (C08).",
   "depends_on": [
     "C07",
     "C08"
   ],
   "status": "open_or_blocked",
   "substatus": "mixed_open_and_blocked",
-  "epistemic_note": "Abstract E.1-E.2 reconstruction independently open (Task T08; requires 4-boundary RP & multi-boundary factorization per CDMW 2310.02189 Sec. 5.4); gravitational E.17 realization blocked on C07/C08.",
+  "epistemic_note": "Finite rational App. E cylinder traces & CDMW integer-weight criterion formalized in Lean 4 (Audit 09, 24 checks); continuum reconstruction & gravitational E.17 realization remain open/blocked (T08).",
   "conditional_assumptions": [
-    "Abstract theorem requires Condition 5 energy filtering, finite cylinder-trace hypothesis to remove filter, and 4-boundary RP/factorization; gravitational realization imports dim H_D < infinity from C07"
+    "Abstract theorem requires Condition 5 energy filtering, finite cylinder-trace hypothesis to remove filter, and 4-boundary/n-boundary RP & factorization; gravitational realization imports dim H_D < infinity from C07"
   ],
   "open_obligations": [
-    "Abstract theorem vs. gravitational realization: Eqs. (E.1)-(E.14) formulate an abstract operator-algebra equivalence where Condition 5 assumes a lower spectral bound and finite contractions after smooth energy filtering (while App. E.2 separately requires a finite cylinder trace to remove the filter in the unrestricted Euclidean correspondence; formalization is open Task T08).",
-    "Circularity of the gravitational realization (noted in our Layer 2 scope review and across sandbox-replayed S02, sandbox-replayed S05 QuantGrav/Diamond/AxiomFive.lean — where the equivalence requires the explicit hypothesis `S.AreaBoundAt ℓ` — and S06 audit/E.md, which also gives an explicit H=0 ell^2 counterexample): App. E.2 (the text following Eq. E.9) and App. E.3 (Eq. E.17 and the paragraph before Eq. E.18) explicitly invoke d_D = dim H_D < ∞ (Eq. 5.39c, C07) and AdS trace finiteness (Eqs. 5.45-5.46, C08) to verify Condition 5, so Condition 5 cannot be invoked retroactively to close the trace-convergence gap in C07."
+    "Merged partial milestone (Audit 09, OpenAI Codex / GPT-6, T08, 24 core Lean 4 checks): formalizes exact rational distinctions between bounded-energy filtered traces, positive-length cylinder traces (Type I_infinity ladder vs. doubling-shell vs. flat spectrum, crediting S06 `audit/E.md`), and zero-length identity traces; reconstructs a finite polynomial spectral grid and diagonal cylinder via Lagrange interpolation; and proves the CDMW rational integer-weight criterion (`Weights.factorized_positive_closures_force_integer`) requiring both disjoint factorization and alternating positivity across permutation-pairing closures (showing 2-boundary positivity passes any c > 0 and 4-boundary passes c = 3/2, failing at 6 boundaries) without any gravitational finiteness input.",
+    "Remaining open obligations in Task T08: continuous Lorentzian evolution and analytic continuation, full Hilbert-algebra completion and normal semifinite trace, full CDMW operator-algebra classification (arXiv:2310.02189v3), and verifying Condition 5 / cylinder-trace premises directly for 4D gravity.",
+    "Circularity of the gravitational realization (noted across sandbox-replayed S02, sandbox-replayed S05 `QuantGrav/Diamond/AxiomFive.lean` — requiring explicit `S.AreaBoundAt ℓ` — and S06 `audit/E.md:39`'s elementary prose H = 0 on ell^2 counterexample, not code-checked): App. E.2 (text following Eq. E.9) and App. E.3 (Eq. E.17 and text before Eq. E.18) explicitly invoke d_D = dim H_D < ∞ (Eq. 5.39c, C07) and AdS trace finiteness (Eqs. 5.45-5.46, C08) to verify Condition 5, so Condition 5 cannot be invoked retroactively to close C07."
   ],
   "maintainer_note": {
     "status": "maintainer_reviewed",
-    "reviewer": "Xavier Butler (maintainer)",
-    "date": "2026-11-29T10:15Z",
-    "rationale": "Verified App. E (pp. 76-80). Separates the abstract reconstruction theorem (Eqs. E.1-E.14, requiring energy filtering in Condition 5 and finite cylinder trace in App. E.2 for the unfiltered Euclidean correspondence; open in T08) from the gravitational realization in App. E.2 (the text following Eq. E.9) and App. E.3 (Eq. E.17 and the paragraph before Eq. E.18), which explicitly import C07 (Eq. 5.39c) and C08 (Eqs. 5.45-5.46) and therefore cannot independently close C07."
+    "reviewer": "Operator / AI triage log (not physics review)",
+    "date": "2026-11-29T12:30Z",
+    "rationale": "Primary anchors located (App. E pp. 76-80); AI-assisted triage summary (not specialist physics review): Audit 09 (OpenAI Codex / GPT-6, T08, 24 Lean 4 checks) formalizes the finite rational spectral-filter vs. cylinder-trace distinctions and the CDMW permutation-pairing integer-weight criterion without importing gravitational finiteness. Continuum reconstruction remains open in T08, and the gravitational realization in App. E.2-E.3 (Eq. E.17) explicitly imports C07 (Eq. 5.39c) and C08 (Eqs. 5.45-5.46) and therefore cannot independently close C07."
   }
 }

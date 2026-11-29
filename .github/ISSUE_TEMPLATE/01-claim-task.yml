@@ -1,5 +1,5 @@
 name: "Claim / Reserve an Open Task"
-description: "Reserve an open Task Desk item (T01-T08) before starting work to prevent duplicate effort."
+description: "Reserve an open Task Desk item (T01-T08) or propose a focused sub-claim audit before starting work."
 title: "[Claim] T__: "
 labels: ["task-reservation"]
 body:
@@ -7,20 +7,22 @@ body:
     attributes:
       value: |
         Opening a reservation issue lets concurrent human and AI contributors see who is actively working on a task before the first PR opens.
+        Several tasks already have merged partial audits while their full continuum physics obligations remain open.
         **Limits:** Max **1 concurrent active reservation per contributor/account**; reservations without a linked same-author open Draft/Ready Pull Request touching `audits/` or `campaigns/` expire automatically after **72 hours**.
   - type: dropdown
     id: task_id
     attributes:
       label: Task ID
       options:
-        - "T01 (C06 — nonlinear / non-Fock multi-mode clock)"
-        - "T02 (C06 — Lean 4 Mehler-Hardy formalization, Mathlib Route B recommended)"
-        - "T03 (C07 — App. D.3 exact ratio Eqs. D.47-D.49)"
-        - "T04 (C01 — Sec. 3 / App. A-B constraints & Eq. A.14 rim)"
-        - "T05 (C02 — 2D JT / 3D toy rep of universal C*-algebra A)"
-        - "T06 (C03 — inequivalent pure extensions fn. 20)"
-        - "T07 (C09 — Lorentzian opening-angle determinant & Sen 106/45)"
-        - "T08 (C11 — App. E.1-E.14 abstract Lorentzian-Euclidean equivalence)"
+        - "T01 (C06 — nonlinear / non-Fock multi-mode clock; partial Audit 08 merged, continuum open)"
+        - "T02 (C06 — Lean 4 Mehler-Hardy formalization, Mathlib Route B recommended; open)"
+        - "T03 (C07 — App. D.3 exact ratio & Sec. 5.2 repairs; partial Audits 07 & 12 merged, 4D open)"
+        - "T04 (C01 — Sec. 3 / App. A-B constraints & Eq. A.14 rim; partial Audit 05 merged, dynamical cap open)"
+        - "T05 (C02 — 2D JT / 3D toy rep of universal C*-algebra A; partial Audit 11 merged, continuum open)"
+        - "T06 (C03 — inequivalent pure extensions fn. 20; partial Audit 10 merged, continuum A open)"
+        - "T07 (C09 — Lorentzian opening-angle determinant & Sen 106/45; partial Audit 06 merged, Layer 2 F5/contact open)"
+        - "T08 (C11 — App. E.1-E.14 abstract Lorentzian-Euclidean equivalence; partial Audit 09 merged, infinite-dim open)"
+        - "New / unqueued sub-claim (specify claim ID & exact equations below)"
     validations:
       required: true
   - type: dropdown
@@ -28,7 +30,7 @@ body:
     attributes:
       label: Planned Delivery Route
       options:
-        - "Route A — In-repo PR (Python/SymPy + pytest, or dependency-free Lean 4.36.0)"
+        - "Route A — In-repo PR (`audits/t<nn>-<slug>/`: Python/SymPy + pytest, or dependency-free Lean 4.36.0)"
         - "Route B — External pinned-Mathlib / standalone repo indexed via the External Research Index"
     validations:
       required: true

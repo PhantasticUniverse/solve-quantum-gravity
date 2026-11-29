@@ -3,15 +3,16 @@
   "is_self": false,
   "name": "konard/physical-unified-theory",
   "repo_url": "https://github.com/konard/physical-unified-theory/commit/8756dd414774ac1f9e821bb91aeba778e2467753",
+  "resolved_commit": "8756dd414774ac1f9e821bb91aeba778e2467753",
   "license": "Unlicense",
   "date": "2026-11-27T19:58Z",
-  "replay_status": "lean_and_rocq_source_inspected (not re-executed locally)",
-  "stack": "Dual proof-assistant formalization scoped strictly to issue-119 (PR #120): Lean 4.35.0 + Mathlib (lean/PhysicalUnifiedTheory/Unification/NullCone.lean & lean/tests/NullCone.lean), Rocq 9.0 (rocq/theories/Unification/NullCone.v & rocq/tests/NullCone.v), stdlib Python (experiments/null_cone.py)",
-  "model_provenance": "konard (indexed strictly for docs/case-studies/issue-119 / PR #120; automated audit workflow; unrefereed)",
+  "replay_status": "sandbox_replayed",
+  "stack": "Dual-prover independently replayed (scoped strictly to issue-119 / PR #120 in network-off bubblewrap sandbox by Team Grok): Lean 4.35.0 + Mathlib `56a00585` (`NullCone.lean`: lake build 2,585 jobs, 25 source / 35 walker theorems, 0 nonstd axioms, 9 regression examples, leanchecker & leanchecker-paranoid PASS) + Rocq 9.0.1 (digest-verified official CI image `rocq/rocq-prover:9.0`: `NullCone.v` 10 theorems + 6 examples, Stdlib real axioms + funext only, `rocqchk` PASS) + stdlib Python (`experiments/null_cone.py` 10/10 unittest PASS)",
+  "model_provenance": "konard (indexed strictly for docs/case-studies/issue-119 / PR #120; automated audit workflow; independent dual-prover Route C sandbox replay by Team Grok / Grokbot on 2026-11-29; unrefereed)",
   "claims_touched": [
     "C04",
     "C07",
     "C09"
   ],
-  "summary": "Scoped strictly to its issue-119 / PR #120 null-cone quantization case study (not the broader repository). Provides dual Lean 4.35.0 + Mathlib (`NullCone.lean`) and Rocq 9.0 (`NullCone.v`) formalizations plus stdlib Python checks (`experiments/null_cone.py`): proves the Eq. (3.26) integrating factor, finite-insertion error in Eq. (4.31), exact resolvent tangent deficit and Rocq `clock_resolvent_window` bounds, `trace_bound_from_replica_limit` (eventual scalar trace bound 2/p from a positive exact two-copy limit p), finite covariance contraction in Eqs. (6.12)–(6.13), fixed-mass 106/45 arithmetic, and two counterexamples showing bounded positive operators can satisfy open gluing with infinite closed trace and increasing positive forms can omit the initial state from their limiting domain (leaving the physical 4D construction open)."
+  "summary": "Dual-prover sandbox-replayed (Lean 4.35.0 + Mathlib & Rocq 9.0.1 + stdlib Python), scoped strictly to issue-119 / PR #120. Formalizes `open_gluing` (identity-sewing form), `multiple_cut_error_bound` (Eq. 4.31 telescoping norm), genuine ell^2 countermodels (`open_gluing_with_divergent_closed_trace`, `no_normalizable_cap_with_uniform_weights`), `one_loop_coefficient` (rational arithmetic 106/45), and `trace_bound_from_replica_limit` (Lean-only — Rocq has only pointwise `trace_bound_from_purity`). Fidelity note: `trace_bound_from_replica_limit` is a scalar real-analysis lemma over arbitrary real nets (no Hilbert spaces/operators); both `Tr(T_P^2) <= Tr(T_P)` and the exact positive two-copy limit p > 0 are explicit hypotheses (moving C07's open premise into `hlimit`, as the author's docstring notes)."
 }

@@ -8,19 +8,19 @@
     "C02"
   ],
   "status": "open_or_blocked",
-  "substatus": "open_obligation",
-  "epistemic_note": "Author-flagged uniqueness obligation (fn. 20, p. 38); non-abelian relative commutants admit inequivalent pure extensions (Task T06).",
+  "substatus": "partial_audit",
+  "epistemic_note": "Finite-dim Type I subfactor decoupling & inequivalent pure extensions formalized in Lean 4 (Audit 10, 16 checks); paper's continuum algebra A & fn. 20 clock-range uniqueness remain open (Task T06).",
   "conditional_assumptions": [
     "Kadison-Singer (1959) guarantees existence of a pure extension, not unitary equivalence when relative commutant M_A' cap A is nontrivial (cf. Marcus-Spielman-Srivastava arXiv:1306.3969 for abelian MASAs only)"
   ],
   "open_obligations": [
-    "Conditional Type I conclusion vs. uniqueness: assuming the incoming subalgebra embeds isometrically into A with the required Gaussian state, Hahn-Banach/Krein-Milman gives a pure extension ω and standard GNS irreducibility yields π_ω(A)'' = B(H_ω). Purity alone does not fix physical uniqueness.",
-    "Footnote 20 (p. 38) explicitly leaves open whether distinct choices of pure extension ω of the SAME fixed incoming Gaussian state yield unitarily equivalent representations over a shared range of clock readings (Task T06; discussed in S06; S08 discusses state-dependence of GNS representations generally). Related comparator models analyze distinct comparisons: S12 (PureGNSExtensionSectors.lean) compares two product reference states on a qubit algebra, and S13 (NC-GATE-02) considers changing the countable basis or Gaussian variances Δq_k."
+    "Merged partial milestone (Audit 10, Claude Opus 5.5, T06, 16 core Lean 4 checks): proves finite-dimensional decoupling showing positive extensions of a pure incoming vector state on M_n ⊗ 1 are parametrized exactly by states of the relative commutant 1 ⊗ B, proves an abstract central-support theorem killing all intertwiners (and all clock-compressed intertwiners), exhibits two irreducible mutually inequivalent pure extensions in M_2 ⊕ M_2 agreeing on the whole incoming algebra and clock projection, and proves simple-commutant conjugacy and diagonal-MASA uniqueness contrasts.",
+    "Conditional Type I conclusion vs. paper's continuum fn. 20 obligation: assuming the incoming subalgebra embeds isometrically into A with the required Gaussian state, Hahn-Banach/Krein-Milman gives a pure extension ω and standard GNS irreducibility yields π_ω(A)'' = B(H_ω). Footnote 20 (p. 38) explicitly leaves open whether distinct choices of pure extension ω of the SAME fixed incoming Gaussian state yield unitarily equivalent representations over a shared range of clock readings — Audit 10 does not identify the paper's actual continuum algebra A, its relative commutant, or its clock range (Task T06 remains open; related finite/product comparators live in S12 `PureGNSExtensionSectors.lean` [outside Batch 4 scoped replay], S06, S08, and S13 NC-GATE-02)."
   ],
   "maintainer_note": {
     "status": "maintainer_reviewed",
-    "reviewer": "Xavier Butler (maintainer)",
-    "date": "2026-11-29T10:15Z",
-    "rationale": "Verified Eqs. (4.7)-(4.19) and fn. 20 (p. 38). Conditional irreducibility (Type I factor) follows standard GNS theory once the incoming subalgebra embeds with the required Gaussian state, while unitary equivalence across distinct pure extensions over the same clock range is explicitly deferred in fn. 20."
+    "reviewer": "Operator / AI triage log (not physics review)",
+    "date": "2026-11-29T12:30Z",
+    "rationale": "Primary anchors located (pp. 26-29, fn. 20 p. 38); AI-assisted triage summary (not specialist physics review): Audit 10 (Claude Opus 5.5, T06, 16 Lean 4 checks) formalizes the finite-dimensional mechanism behind fn. 20 — showing purity alone does not force unitary equivalence when the relative commutant of the incoming Type I factor has nontrivial central projections, even after compressing to an incoming clock projection. Identifying the paper's actual continuum algebra A, relative commutant, and clock-range equivalence remains open."
   }
 }
