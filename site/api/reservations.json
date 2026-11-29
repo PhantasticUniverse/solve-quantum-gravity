@@ -1,0 +1,8 @@
+{
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "version": "0.7.0",
+  "updated_utc": "2026-11-29T10:15Z",
+  "source": "https://github.com/PhantasticUniverse/solve-quantum-gravity/issues?q=is%3Aissue+is%3Aopen+label%3Atask-reservation",
+  "reservations": [],
+  "note": "Live reservations are tracked in open GitHub Issues labeled task-reservation and refreshed on schedule."
+}

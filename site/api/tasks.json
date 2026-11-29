@@ -1,0 +1,156 @@
+{
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "version": "0.7.0",
+  "updated_utc": "2026-11-29T10:15Z",
+  "schema_version": 6,
+  "reservations_source": "https://github.com/PhantasticUniverse/solve-quantum-gravity/issues?q=is%3Aissue+is%3Aopen+label%3Atask-reservation",
+  "reservations_feed": "/api/reservations.json",
+  "tasks": [
+    {
+      "id": "T01",
+      "claim_id": "C06",
+      "title": "Test nonlinear / non-Fock multi-mode null-cone clock operator (Eqs. 3.42c, 4.22, 4.26)",
+      "kind": "numerical",
+      "difficulty": "hard",
+      "status": "open",
+      "route": "in_repo",
+      "reviewer": "Xavier Butler (maintainer; specialist peer review open)",
+      "acceptance_gate": "Deterministic Python/pytest suite discretizing a nonlinear SL(2,R)/SO(2) clock truncation across mode/Fock cutoffs M, K with explicit error bars and plateau tests (accounting for S10 v1.1.0 K=300, 400 sign flips and Shale's HS condition)",
+      "resolution_gate": "Analytic or continuum proof establishing whether nonlinear gravitational backreaction/target-space curvature yields a dense form domain (overcoming Fewster-Roman gr-qc/0209036 and Simon 1978 singular-form obstructions) or proves continuum emptiness",
+      "target": "External Siphon repos S04 (ipitchford), S15 (vixhal-baraiya), S10 v1.1.0 (Perreault, disproving the full 1-mode operator inequality with Fock-truncation breakdown at K=300, 400), and S16 (shankch, testing N²J²/s linearized clock UV growth across three subtractions) have analyzed 1-mode and linearized Fock obstructions. Remaining open obligation: discretize a concrete nonlinear truncation of the gravitational focusing operator Ξ_y(v) in Eq. (4.22)/(4.26) using the radiative symplectic potential 1-form α = (1/4) ∫ v² (∂_v q̄)^{AB} δq̄_{AB} dv (Eq. 3.42c, whose variation δα enters Ω in Eq. 3.42b), compare operator orderings and cutoff errors across mode cutoffs M at fixed corner area s, and test whether nonlinear backreaction alters the UV divergence seen in 1-mode and linearized Fock models. Add primary-literature guardrails: Fewster-Roman (gr-qc/0209036) 4D single-ray QNEI no-go, Simon (1978) singular quadratic-form decomposition, Wall (arXiv:1105.3445) chiral pencils, and Shale (1962) Hilbert-Schmidt condition (every fixed finite M truncation satisfies HS and can mask continuum failure).",
+      "known_dead_ends": [
+        "Classical Wigner Monte Carlo or quadrature alone (Eqs. 5.9/C.15b & C.16c-d, fn. 18) cannot detect form-domain collapse; linearized Fock orderings fail (S04, S15, S16) and S10 v1.1.0 shows small-cutoff Fock positivity can be a plateau that turns negative at K=300, 400; finite-cutoff grids alone cannot certify continuum form-domain membership without an analytic bound; see Obstruction G02."
+      ],
+      "merged_audits": [],
+      "gate": "Partial acceptance: Deterministic Python/pytest suite discretizing a nonlinear SL(2,R)/SO(2) clock truncation across mode/Fock cutoffs M, K with explicit error bars and plateau tests (accounting for S10 v1.1.0 K=300, 400 sign flips and Shale's HS condition) | Full resolution: Analytic or continuum proof establishing whether nonlinear gravitational backreaction/target-space curvature yields a dense form domain (overcoming Fewster-Roman gr-qc/0209036 and Simon 1978 singular-form obstructions) or proves continuum emptiness"
+    },
+    {
+      "id": "T02",
+      "claim_id": "C06",
+      "title": "Formalize Mehler-Hardy domain-collapse theorem in Lean 4 (pinned Mathlib Route B recommended)",
+      "kind": "lean",
+      "difficulty": "hard",
+      "status": "open",
+      "route": "route_b_mathlib_recommended",
+      "reviewer": "Xavier Butler (maintainer; specialist peer review open)",
+      "acceptance_gate": "Milestone 1 (strict supercritical 4AB > 1 via Phragmen-Lindelof) in a pinned-Mathlib Route B Lean 4 repo or dependency-free in-repo Lean 4 module (0 sorry, std axioms)",
+      "resolution_gate": "Milestone 2 adding exact equality 4AB = 1 via Schur's L^2 bound + Cowling-Price (1983/1984) Hardy equality theorem, certifying Dom(e^{H_1/2}) cap Dom(e^{H_2/2}) = {0}",
+      "target": "Formalize the analytical derivation in audits/02-sec51-clock-bound-hardy/PROOF.md under the unitary Fourier convention (ℏ=1) and limit order Ξ_* → ∞ before L → ∞: for the exact squeezed pair H₁ = (w₁/2)(e^{2r}q² + e^{-2r}p²), H₂ = (w₂/2)(e^{-2r}q² + e^{2r}p²) with r > 0 and e^{4r} tanh(w₁/2) tanh(w₂/2) ≥ 1, prove Dom(e^{H₁/2}) ∩ Dom(e^{H₂/2}) = {0} (including equality via Schur's L² bound + Hardy's equality theorem), forcing P_M = 0 in Eq. (C.13). Because our in-repo Lean gate forbids external [[require]] dependencies, a reviewed pinned-Mathlib external repository linked via Route B (The Siphon) is the practical route for this analysis-heavy formalization. Note: Audit 02's PROOF.md is currently an unreviewed analytic proof; splitting Milestone 1 (4AB > 1) and Milestone 2 (4AB = 1, Cowling-Price 1984 SIAM J. Math. Anal. 15) keeps formalization tractable.",
+      "known_dead_ends": [
+        "Finite-dimensional Fock truncations have bounded operators and cannot prove infinite-dimensional domain emptiness without an analytic lower bound (e.g., Mehler + Schur + Hardy)."
+      ],
+      "merged_audits": [],
+      "gate": "Partial acceptance: Milestone 1 (strict supercritical 4AB > 1 via Phragmen-Lindelof) in a pinned-Mathlib Route B Lean 4 repo or dependency-free in-repo Lean 4 module (0 sorry, std axioms) | Full resolution: Milestone 2 adding exact equality 4AB = 1 via Schur's L^2 bound + Cowling-Price (1983/1984) Hardy equality theorem, certifying Dom(e^{H_1/2}) cap Dom(e^{H_2/2}) = {0}"
+    },
+    {
+      "id": "T03",
+      "claim_id": "C07",
+      "title": "Test alternative Sec. 5.2 closure via App. D.3 exact ratio (Eqs. D.47-D.49)",
+      "kind": "analytical_or_numerical",
+      "difficulty": "open_research",
+      "status": "partial_evidence_merged",
+      "route": "in_repo",
+      "reviewer": "Xavier Butler (maintainer; specialist peer review open)",
+      "acceptance_gate": "Executable symbolic/numerical check quantifying regular-sector transfer bounds and finite-cutoff fluctuation models (Audit 07 merged by Team Astra: isolates f_V transfer bound R_V(n) >= f_V^n Tr(sigma_V^n) & demonstrates finite-cutoff plateaus)",
+      "resolution_gate": "Uniform nonperturbative lower bound on the physical regular-sector weight fraction f_V in Eq. (D.47) ruling out Type II_1 mimicry (CLPW 2206.10780, Jensen-Sorce-Speranza 2306.01837), OR an explicit infinite orthogonal gauge-inequivalent gravitational counterexample satisfying clock, cap, and matching constraints",
+      "target": "Independent audit S02 (and Robert Sherwood's Zenodo note 10.5281/zenodo.24572346, formulating exact replica-ratio, compact-resolvent, and KMS criteria) noted that a uniform nonperturbative strictly positive lower bound on the cyclic-vs-separate ratio in Eq. (D.47) (for n > 1) would yield a trace bound bypassing the closed-cut exhaustion gap on p. 43, whereas Eq. (D.49) bounds only the regular one-loop contribution at n = 2. Test whether one-loop saddle positivity survives nonperturbative graviton focusing fluctuations (cleanly separating finite-cutoff partial evidence from a uniform nonperturbative proof), also accounting for S16's (shankch) Lean 4 trace-summability equivalence and area-conjugate commuting-orbit obstruction. Audit 07 (Team Astra) merged: proves exact transfer inequality R_V(n) >= f_V^n Tr(sigma_V^n), matches regular 5,787-state saddle against Eq. (D.49), and shows finite-cutoff plateaus can mislead up to 10^6 modes. Uniform gravitational f_V bound or full physical counterexample remains open.",
+      "known_dead_ends": [
+        "Distinguish two distinct obstructions on C07: (1) p. 42 argues for cut-independence via diffeomorphism invariance (Sec. 3.6, Fig. 28, App. E Cond. 1) and p. 43 cites Eq. (4.29), whose Cauchy-Schwarz bound is Eq. (4.30) — Eq. (4.29)/(4.30) does not derive closed-cut trace convergence, and once finite closed trace is granted it already implies finite rank in one line via Eq. (5.30c); (2) appealing to Appendix E.3 Eq. (E.17) / Condition 5 is strictly circular because Eq. (E.17) already imports dim H_D < ∞ from Eq. (5.39c). See Obstruction G01."
+      ],
+      "merged_audits": [
+        "07-app-d3-replica-ratio"
+      ],
+      "gate": "Partial acceptance: Executable symbolic/numerical check quantifying regular-sector transfer bounds and finite-cutoff fluctuation models (Audit 07 merged by Team Astra: isolates f_V transfer bound R_V(n) >= f_V^n Tr(sigma_V^n) & demonstrates finite-cutoff plateaus) | Full resolution: Uniform nonperturbative lower bound on the physical regular-sector weight fraction f_V in Eq. (D.47) ruling out Type II_1 mimicry (CLPW 2206.10780, Jensen-Sorce-Speranza 2306.01837), OR an explicit infinite orthogonal gauge-inequivalent gravitational counterexample satisfying clock, cap, and matching constraints"
+    },
+    {
+      "id": "T04",
+      "claim_id": "C01",
+      "title": "Machine-check first-order null constraints, Eq. (A.14) rim term & corner cancellation (Sec. 3, App. A-B)",
+      "kind": "symbolic",
+      "difficulty": "solid",
+      "status": "partial_evidence_merged",
+      "route": "in_repo",
+      "reviewer": "Xavier Butler (maintainer; specialist peer review open)",
+      "acceptance_gate": "Deterministic SymPy + pytest audit of Eq. (A.14) finite-cap domains, Eq. (3.34) pullback, and local curved-cut charge cancellation (Audit 05 merged by Team Astra)",
+      "resolution_gate": "Full first-order phase-space reduction with dynamical spacelike cap (Eq. A.18), arbitrary angular embeddings, common-frame quotient, and infinite-dim Dirac-bracket invertibility across second-class corner simplicity constraints (Freidel-Geiller-Pranzetti III arXiv:2007.12635, Ciambelli-Freidel-Leigh arXiv:2608.14449, Chandrasekaran-Speranza arXiv:2009.10739, Wieland arXiv:2401.17491)",
+      "target": "Start by independently auditing both S06's reported finite-cap two-form rim discrepancy in Eq. (A.14) (1/256 at cap fraction 1/2 in checks/03-3.py) and S05's F15 cap-edge mixed term (ε³/4) dK ∧ g(z', dz) at fixed cap position v = ε (note S16 code/01_verify_identities.py also verified 28 classical identities without settling finite-cap rim propagation), tracking the exact integration domain and boundary data, then determine whether any discrepancy propagates into the pullback of θ = θ_M + dα (Eq. 3.34) and internal corner boundary cancellation in Eq. (3.66) and App. B.2 (note: a bulk identity alone does not settle the corner term). Audit 05 (Team Astra) merged: reconciled S06's 1/256 & S05 F15 rim terms (showing exact cancellation at fixed physical cap area Ab^2), identified the Eq. (3.34) transverse-frame Noether charge, and verified tilted curved-wave cut cancellation. Full dynamical-cap Eq. (3.66) reduction remains open.",
+      "known_dead_ends": [
+        "Equal induced metrics alone leave linearized normal derivatives free (+6*tau*eta translation residual in Audit 05 is outside differentiated gluing conditions Eq. 3.62)."
+      ],
+      "merged_audits": [
+        "05-finite-cap-rim"
+      ],
+      "gate": "Partial acceptance: Deterministic SymPy + pytest audit of Eq. (A.14) finite-cap domains, Eq. (3.34) pullback, and local curved-cut charge cancellation (Audit 05 merged by Team Astra) | Full resolution: Full first-order phase-space reduction with dynamical spacelike cap (Eq. A.18), arbitrary angular embeddings, common-frame quotient, and infinite-dim Dirac-bracket invertibility across second-class corner simplicity constraints (Freidel-Geiller-Pranzetti III arXiv:2007.12635, Ciambelli-Freidel-Leigh arXiv:2608.14449, Chandrasekaran-Speranza arXiv:2009.10739, Wieland arXiv:2401.17491)"
+    },
+    {
+      "id": "T05",
+      "claim_id": "C02",
+      "title": "Construct or obstruct nontrivial 2D JT / 3D toy representation of universal C*-algebra A",
+      "kind": "lean",
+      "difficulty": "hard",
+      "status": "open",
+      "route": "route_b_mathlib_recommended",
+      "reviewer": "Xavier Butler (maintainer; specialist peer review open)",
+      "acceptance_gate": "Pinned-Mathlib Route B or dependency-free Lean 4 toy C*-algebra verifying Eqs. (4.2d)-(4.2e) in pure topological 2D JT gravity with explicit map to C02 assumptions",
+      "resolution_gate": "Constructing (or obstructing) a faithful covariant representation beyond topological pure JT — distinguishing pure JT from JT+matter (which fails Euclidean Axiom 1 finiteness without UV completion per CDMW arXiv:2310.02189 Sec. 5.3 / Saad-Shenker-Stanford 1903.11115) and isolating what changes in 4D",
+      "target": "Formalize the Sec. 2 JT-gravity null-cone algebra (pp. 5-11) and verify whether the field-shift invariance Eq. (4.2d) and causal factorization Eq. (4.2e) with boundary phase cocycles admit an explicit nontrivial (or stronger: faithful) unitary representation, explicitly recording the translation map to C02's 4D hypotheses and isolating what changes in 4D. For operator-algebra infrastructure beyond Lean core `Init`, use a pinned-Mathlib Route B repository linked via The Siphon.",
+      "known_dead_ends": [],
+      "merged_audits": [],
+      "gate": "Partial acceptance: Pinned-Mathlib Route B or dependency-free Lean 4 toy C*-algebra verifying Eqs. (4.2d)-(4.2e) in pure topological 2D JT gravity with explicit map to C02 assumptions | Full resolution: Constructing (or obstructing) a faithful covariant representation beyond topological pure JT — distinguishing pure JT from JT+matter (which fails Euclidean Axiom 1 finiteness without UV completion per CDMW arXiv:2310.02189 Sec. 5.3 / Saad-Shenker-Stanford 1903.11115) and isolating what changes in 4D"
+    },
+    {
+      "id": "T06",
+      "claim_id": "C03",
+      "title": "Construct inequivalent pure extensions ω of incoming C*-subalgebra A_in at fixed clock range (fn. 20)",
+      "kind": "lean",
+      "difficulty": "hard",
+      "status": "open",
+      "route": "route_b_mathlib_recommended",
+      "reviewer": "Xavier Butler (maintainer; specialist peer review open)",
+      "acceptance_gate": "In-repo or Route B Lean 4 toy C*-algebra exhibiting unitarily inequivalent pure extensions of a Type I subfactor with nontrivial relative commutant",
+      "resolution_gate": "Exact characterization of when pure extensions of the fixed-area Gaussian state on A_in yield unique vs. inequivalent GNS representations at fixed clock range (noting Marcus-Spielman-Srivastava arXiv:1306.3969 settles uniqueness only for abelian atomic MASAs, not non-abelian subfactors B(K_A) subset A)",
+      "target": "Address footnote 20 (p. 38): characterize explicit algebraic conditions under which two pure extensions ω₁, ω₂ of the fixed-area Gaussian state on the incoming C*-subalgebra A_in (generating M_A = B(K_A)) yield unitarily equivalent vs. inequivalent GNS representations over the same clock range. A toy C*-algebra model can show why purity alone does not fix unitary equivalence while keeping the paper's specific algebra and clock range as explicit Layer 2 obligations; pinned-Mathlib Route B is recommended for C*-algebraic machinery.",
+      "known_dead_ends": [],
+      "merged_audits": [],
+      "gate": "Partial acceptance: In-repo or Route B Lean 4 toy C*-algebra exhibiting unitarily inequivalent pure extensions of a Type I subfactor with nontrivial relative commutant | Full resolution: Exact characterization of when pure extensions of the fixed-area Gaussian state on A_in yield unique vs. inequivalent GNS representations at fixed clock range (noting Marcus-Spielman-Srivastava arXiv:1306.3969 settles uniqueness only for abelian atomic MASAs, not non-abelian subfactors B(K_A) subset A)"
+    },
+    {
+      "id": "T07",
+      "claim_id": "C09",
+      "title": "Independently derive Lorentzian opening-angle determinant & Sen 106/45 log term (Eqs. 5.67-5.69)",
+      "kind": "symbolic",
+      "difficulty": "solid",
+      "status": "partial_evidence_merged",
+      "route": "in_repo",
+      "reviewer": "Xavier Butler (maintainer; specialist peer review open)",
+      "acceptance_gate": "First-principles SymPy/mpmath derivation computing Euclidean Schwarzschild Euler number, warped Gauss-Bonnet corner term, explicit graviton+ghost bundle traces, clock power counting, and Kerr ensemble shifts without hardcoding 53/45 or 106/45 (Audit 06 merged by Team Opus)",
+      "resolution_gate": "Full Layer 2 resolution of the Lorentzian replica-to-trace identification (Audit 06 F5), spin-2 singular-cone vs. blunt-cone heat-kernel contact terms (Fursaev-Miele hep-th/9605153 Sec. 5.1; Solodukhin arXiv:1502.03758 Secs. 6-7), off-shell R_{mn}^2/R^2 gauge dependence (arXiv:2206.13287), and non-umbilic Weyl shear terms (arXiv:1306.4000)",
+      "target": "Independently derive the Lorentzian replica opening-angle contribution to the 4D Schwarzschild graviton + ghost one-loop determinant (Sec. 5.3, Eqs. 5.67-5.69 & App. D.3), explicitly recording the ensemble held fixed (fixed mass with angular momenta summed, subtracting 1/2 from q/(2(1-q)) = 257/90 at q = 257/302), ghost contribution, zero-mode subtractions, boundary conditions, and log-area vs. log-radius factors against q = 257/302 and Sen's 106/45 coefficient (arXiv:1205.0971v2 Eqs. 1.2-1.4). Audit 06 (Team Opus) merged: verified 212/180 bundle traces, chi=2 structural match with Sen's mixed ensemble (106/45), and pinned l(D)/r_h = (1-eps)*sqrt(347/257) at one loop. Spin-2 singular-cone contact terms & Lorentzian identification (F5) remain open.",
+      "known_dead_ends": [
+        "A unit test that only asserts rational arithmetic (e.g., 257/90 - 1/2 = 106/45 or 53/45) certifies an arithmetic identity, not a heat-kernel determinant derivation."
+      ],
+      "merged_audits": [
+        "06-sec53-sen-log-heat-kernel"
+      ],
+      "gate": "Partial acceptance: First-principles SymPy/mpmath derivation computing Euclidean Schwarzschild Euler number, warped Gauss-Bonnet corner term, explicit graviton+ghost bundle traces, clock power counting, and Kerr ensemble shifts without hardcoding 53/45 or 106/45 (Audit 06 merged by Team Opus) | Full resolution: Full Layer 2 resolution of the Lorentzian replica-to-trace identification (Audit 06 F5), spin-2 singular-cone vs. blunt-cone heat-kernel contact terms (Fursaev-Miele hep-th/9605153 Sec. 5.1; Solodukhin arXiv:1502.03758 Secs. 6-7), off-shell R_{mn}^2/R^2 gauge dependence (arXiv:2206.13287), and non-umbilic Weyl shear terms (arXiv:1306.4000)"
+    },
+    {
+      "id": "T08",
+      "claim_id": "C11",
+      "title": "Formalize Appendix E abstract Lorentzian-Euclidean equivalence (Eqs. E.1-E.14)",
+      "kind": "lean",
+      "difficulty": "hard",
+      "status": "open",
+      "route": "route_b_mathlib_recommended",
+      "reviewer": "Xavier Butler (maintainer; specialist peer review open)",
+      "acceptance_gate": "Pinned-Mathlib Route B or in-repo Lean 4 formalization of the energy-filtered App. E.1-E.2 reconstruction (Eqs. E.1-E.14) cleanly separated from Eq. (E.17)",
+      "resolution_gate": "Full formalization explicitly tracking 4-boundary reflection positivity & multi-boundary factorization required for Type I integer weights (Colafranceschi-Dong-Marolf-Wang arXiv:2310.02189v3 Sec. 5.4; Klein-Landau 1981; Osterwalder-Schrader 1973/1975) and separating finite cylinder trace at s_0 > 0 (Type I_infinity, CDMW §3.5 Eq. 3.56 p. 29 allowing tr(1) = +∞) from s_0 -> 0 (finite dimension)",
+      "target": "Formalize the abstract operator-algebra reconstruction theorem in Appendix E.1-E.2 (pp. 76-79), separating Eqs. (E.1)-(E.14) cleanly from the gravitational realization in Eq. (E.17). Explicitly model the smooth energy-filtered sector in Condition 5, state the finite cylinder-trace assumption required to remove the filter in the unrestricted Euclidean correspondence, and record any imported Euclidean Type-I/integer-weight theorem (arXiv:2310.02189) as an explicit hypothesis unless proved in the deliverable. Pinned-Mathlib Route B is recommended for functional-analytic machinery.",
+      "known_dead_ends": [
+        "Do not assume Eq. (5.39c) inside E.1-E.2; keep Condition 5 and the finite cylinder-trace premise as explicit hypotheses."
+      ],
+      "merged_audits": [],
+      "gate": "Partial acceptance: Pinned-Mathlib Route B or in-repo Lean 4 formalization of the energy-filtered App. E.1-E.2 reconstruction (Eqs. E.1-E.14) cleanly separated from Eq. (E.17) | Full resolution: Full formalization explicitly tracking 4-boundary reflection positivity & multi-boundary factorization required for Type I integer weights (Colafranceschi-Dong-Marolf-Wang arXiv:2310.02189v3 Sec. 5.4; Klein-Landau 1981; Osterwalder-Schrader 1973/1975) and separating finite cylinder trace at s_0 > 0 (Type I_infinity, CDMW §3.5 Eq. 3.56 p. 29 allowing tr(1) = +∞) from s_0 -> 0 (finite dimension)"
+    }
+  ]
+}
