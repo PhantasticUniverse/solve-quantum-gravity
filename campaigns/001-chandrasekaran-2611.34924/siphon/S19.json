@@ -1,0 +1,19 @@
+{
+  "id": "S19",
+  "is_self": false,
+  "name": "rajaga/quantum-gravity",
+  "repo_url": "https://github.com/rajaga/quantum-gravity/commit/3cf6dafd4aaae0671b778e7d5167eeaa0efde4df",
+  "license": "No explicit license declared",
+  "date": "2026-11-29T10:25Z",
+  "replay_status": "notes_and_readme_inspected (not re-executed locally)",
+  "stack": "10 Markdown/PDF technical audit notes (NCG-000, NCG-004 through NCG-012) + 5 Python scripts (scripts/run_all_audits.py, check_qei_squeezed_state.py, reproducible_clock_trace_simulation_script.py, simulate_beyond_schwarzschild.py, simulate_f_lambda_spectrum.py)",
+  "model_provenance": "rajaga (README explicitly discloses AI-assisted amateur audit workflow; separates proved/checked algebra, conditional statements, and open bottlenecks; unrefereed)",
+  "claims_touched": [
+    "C04",
+    "C06",
+    "C07",
+    "C09",
+    "C10"
+  ],
+  "summary": "Series of 10 self-contained Markdown/PDF audit notes (`NCG-000`, `NCG-004`–`NCG-012`) and stdlib/numerical Python scripts across Secs. 4–6. Proves an unconditional α > -1/2 positivity floor for the clock-projected trace Z(l) and UV breakdown for n_V >= 20 massless vectors and pure N >= 4 supergravities (NCG-005/007), extends to Kerr/RN/extremal Schwarzian (NCG-009), audits RPSQ vs. Dirac & QRF clock switching (NCG-006), quantized null Raychaudhuri & Hadamard one-loop EFT salvage (NCG-008), non-commuting causal-diamond projections P_A ∧ P_B = 0 & KLMN closure of F_λ (NCG-010), and in NCG-012 axiomatizes the bosonic Buchholz–Fredenhagen dynamical C*-algebra A_BF[L] to isolate renormalizability blindness and the GNS state-selection bottleneck."
+}

@@ -7,7 +7,7 @@
   ],
   "task_id": "T03",
   "date": "2026-11-29T09:59Z",
-  "provenance": "Team Astra (OpenAI Codex / GPT-6, Draft PR #9; passed §3.2 maintainer audit; independent specialist review pending). Explicitly credits S02 (SHIN09-git), S06, S16, Sherwood (10.5281/zenodo.24572346), and Konard.",
+  "provenance": "Team Astra (OpenAI Codex / GPT-6, PR #9, integrated in v0.7.0; passed §3.2 maintainer audit; independent specialist review pending). Explicitly credits S02 (SHIN09-git), S06, S16, Sherwood (10.5281/zenodo.24572346), and Konard (S18).",
   "summary": "Derives the exact replica-ratio trace bound (liminf R_V(n) >= r > 0 => dim H_D <= r^{-1/(n-1)}/c), isolates the missing regular-sector weight fraction f_V via R_V(n) >= f_V^n Tr(sigma_V^n), exhibits two operators with identical regular blocks & adjacent coherence whose full purities tend to 1/3 vs. 0, checks the 5,787-state regular radiative saddle against Eq. (D.49) at 60-digit precision, and demonstrates finite-cutoff plateaus (saturating quantum clock M R_2 -> 10/9; harmonic squeezed-pair tail R_2 > 0.999996 at 10^6 modes yet -> 0). Full gravitational counterexample or uniform f_V proof remains open.",
   "files": [
     "audits/07-app-d3-replica-ratio/PROOF.md",

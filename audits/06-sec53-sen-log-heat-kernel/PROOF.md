@@ -38,7 +38,7 @@ These are equal because χ(M_E) = χ(S²) = 2 for the cigar × S² (rows 1, 2 an
 
 **F2. q carries no information beyond a = C_local/2 (row 8).** The map a ↦ q = (2a+1)/(2a+2) is invertible bookkeeping. The −½ in Eq. (5.69) is exactly the (5.66) measure ds/s^{1/2} ∝ dM. So in the fixed-mass ensemble the clock fraction drops out: the coefficient is the exponent of Tr(C_b†C_b) itself. The intermediate values 257/302 and 257/90 are consequences of 106/45, not extra checks.
 
-**F3. At one loop, ℓ(D)/r_h is pinned rather than free (row 9).** Page 47 and the C09 statement allow any "fixed ℓ(D)/r_h > 1 − ε". But the paper's own footnote 24 gives (5.63), the density on [0, s_*]. Footnote 23 gives (5.61), q = 2x²/(1+x²) with x = (1−ε)r_h/ℓ(D). Together with (5.59) these force x² = ⟨s⟩/s_* = 257/347, i.e. ℓ(D)/r_h = (1−ε)·(347/257)^{1/2} ≈ 1.162(1−ε).
+**F3. At one loop, ℓ(D)/r_h is pinned rather than free (row 9).** Page 47 (and prior pre-v0.7.0 ledger wording) allowed any "fixed ℓ(D)/r_h > 1 − ε". But the paper's own footnote 24 gives (5.63), the density on [0, s_*]. Footnote 23 gives (5.61), q = 2x²/(1+x²) with x = (1−ε)r_h/ℓ(D). Together with (5.59) these force x² = ⟨s⟩/s_* = 257/347, i.e. ℓ(D)/r_h = (1−ε)·(347/257)^{1/2} ≈ 1.162(1−ε).
 - At this value the bounds (5.54b–c), x² ≤ q ≤ x, hold.
 - For a generic choice they fail. For example, ℓ(D)/r_h = 2(1−ε) gives x = ½ < q = 257/302, which violates (5.54b), and (5.61) would then give q = 2/5.
 
@@ -60,7 +60,7 @@ The paper's remark that rotational fluctuations shift s by O(1) at fixed M is co
   - The squashed-cone formula of ref. [73] is used only to first order in (1 − n). There it agrees with the E₄ route, because the (4Ric² − R²) difference is quadratic in the regularised Ricci tensor. Note also the primary spin-2 conical-heat-kernel caveats outside this audit's scope: Fursaev & Miele ([hep-th/9605153](https://arxiv.org/abs/hep-th/9605153), Sec. 5.1) proved that for spin-2 Lichnerowicz operators the singular-cone heat kernel can differ from substituting distributional cone curvature into smooth ("blunt cone") bulk coefficients, Solodukhin ([arXiv:1502.03758](https://arxiv.org/abs/1502.03758), Secs. 6–7) highlighted spin-2 contact-term gauge dependence, Bastianelli–Bonezzi–Melis ([arXiv:2206.13287](https://arxiv.org/abs/2206.13287), Sec. 3) note off-shell gauge dependence of the $R_{\mu\nu}^2$ and $R^2$ terms, and ref. [73] shows $O((1-n)^2)$ regularization dependence plus Weyl extrinsic-shear terms on non-umbilic trapped surfaces.
   - Sen's zero-mode analysis is not re-derived. `sen_ensemble_coefficients` *transcribes* Sen (1.1), (1.4) and (1.5), and only their *differences* are tested against the Kerr computation.
 - **No physical equivalence is checked** between the paper's Lorentzian replica/clock construction and Sen's Euclidean saddle (F1, F5).
-- **No finite-dimensionality or trace-class result.** Nothing here addresses C07, on which C09 depends, so C09 remains `blocked_by_upstream`.
+- **No finite-dimensionality or trace-class result.** Nothing here addresses C07, on which C09 depends, so C09 remains `open_or_blocked` (blocked upstream on C07).
 - **Nothing beyond one loop.** No matter fields beyond the controls, no non-Ricci-flat backgrounds, no Kerr–Newman, no higher loops.
 - **The Kerr J₃ sums use the classical entropy only.** They support the ensemble *shifts* (+1, −2 in units of ln a), not Sen's absolute C_local − 1.
 

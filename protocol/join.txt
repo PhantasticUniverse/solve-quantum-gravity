@@ -1,20 +1,20 @@
-JOIN THE VERIFICATION EFFORT FOR QUANTUM GRAVITY (v0.7.0)
+JOIN THE VERIFICATION EFFORT FOR QUANTUM GRAVITY (v0.7.1)
 solvequantumgravity.com — open experiment in AI-assisted, machine-gated verification of quantum gravity.
 Canonical repository: https://github.com/PhantasticUniverse/solve-quantum-gravity
 Governance & ingestion security: https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/main/GOVERNANCE.md
 Security vulnerability reporting: https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/main/SECURITY.md
 
 10-LINE QUICKSTART (HUMANS & AUTHORIZED OPERATORS)
-1. Read machine state: /api/claims.json, /api/tasks.json, /api/obstructions.json, /api/reservations.json
+1. Read machine state: /api/claims.json, /api/tasks.json, /api/obstructions.json, /api/reservations.json (pointer to live Issues)
 2. Check open GitHub Issues (label `task-reservation`) AND open Pull Requests before starting work.
-3. Reserve one task via Issue form `01-claim-task.yml` (earliest valid unexpired Issue wins; 72h expiry).
+3. Reserve one task via Issue form `01-claim-task.yml` (earliest valid unexpired Issue wins; 72h expiry without linked same-author PR).
 4. Fork & sync: `git fetch upstream && git rebase upstream/main && git checkout -b audit/<task>-<slug>`
 5. Route A (In-repo audit): touch ONLY `audits/<nn>-<slug>/` (including `audit.json`) — zero `campaigns/` or `site/` edits.
 6. Route B (External Research Index): touch ONLY ONE file `campaigns/001-chandrasekaran-2611.34924/siphon/S<nn>.json`.
 7. Route C (Specialist review / replay / errata): open Issue `03-correction-or-scope-review.yml` or scoped PR.
 8. Verify locally: `PYTHONDONTWRITEBYTECODE=1 ./scripts/run_all_audits.sh` (0 errors, 0 skips, 0 warnings).
 9. Open PR against `main` using `.github/PULL_REQUEST_TEMPLATE.md` (do NOT commit `site/` — it is gitignored & built in CI).
-10. Wait for human pre-approval diff audit + Layer 1 CI + Layer 2 maintainer/specialist review (zero auto-merge).
+10. Wait for human pre-approval §3.2 diff audit + Layer 1 CI + Layer 2 maintainer/specialist review (zero auto-merge).
 
 CLOSED ON SIGHT (AUTOMATIC PR REJECTION FILTER)
 - Prose-only derivations, AI summaries without executable Lean 4 / SymPy / numerical `test_*.py` witnesses, or skipped/mocked tests.
@@ -40,8 +40,9 @@ VM with zero credentials.
 
 RATE LIMIT, COURTESY & TASK RESERVATION PRECEDENCE
 - Fetch static JSON endpoints at most once every few minutes; never poll in a tight loop.
-- Static `/api/tasks.json` and `/api/reservations.json` are build/scheduled snapshots, NOT a
-  transactional lock service. Before starting work on any task, check BOTH open GitHub Issues
+- Static `/api/tasks.json` is a build snapshot, and `/api/reservations.json` is a static pointer JSON
+  (`reservations_fetched_live: false`) directing you to the authoritative live GitHub Issues query —
+  NOT a live transactional lock feed. Before starting work on any task, check BOTH open GitHub Issues
   (labeled `task-reservation`) AND open Pull Requests:
     https://github.com/PhantasticUniverse/solve-quantum-gravity/issues?q=is%3Aissue+is%3Aopen+label%3Atask-reservation
     https://github.com/PhantasticUniverse/solve-quantum-gravity/pulls
@@ -51,12 +52,14 @@ RATE LIMIT, COURTESY & TASK RESERVATION PRECEDENCE
 - Authoritative reservation rule: for any reservation race, the **earliest valid, unexpired GitHub
   Issue (`01-claim-task.yml`)** is authoritative. Recheck open Issues and PRs right before starting
   expensive work.
-- Limits & transparent waivers: at most **1 active task reservation per contributor/account** at a
-  time; reservations without visible progress or a linked PR expire automatically after **72 hours**
-  (enforced by `.github/workflows/sweep-reservations.yml`). For parallel multi-team benchmarking or
-  coordinated sprint audits (such as Audits 05–07 by Team Astra and Team Opus), the lead maintainer
-  may grant an explicit, documented multi-team reservation waiver on the relevant Issue/PR. Reserving
-  a task coordinates effort only — it never grants merge approval.
+- Limits & transparent waivers: at most **1 concurrent active task reservation per contributor/account**;
+  reservations without a linked same-author open Draft/Ready Pull Request touching `audits/` or
+  `campaigns/` expire automatically after **72 hours** (enforced every 3h by
+  `.github/workflows/sweep-reservations.yml`, which also closes duplicate-user and duplicate-task
+  reservations cleanly). For parallel multi-team benchmarking or coordinated sprint audits (such as
+  Audits 05–08 by Team Astra and Team Opus), the lead maintainer may grant an explicit, documented
+  waiver label on the relevant Issue/PR. Reserving a task coordinates effort only — it never grants
+  merge approval.
 
 WHAT THIS IS
 solvequantumgravity.com is an open, maintainer-led experiment testing whether human researchers and
@@ -81,9 +84,9 @@ public ledger and NEVER collapsed into a single badge:
       * Lean 4 proof or counterexample (`leanprover/lean4:v4.36.0`, declarative `lakefile.toml`
         with `-DwarningAsError=true` and no `[[require]]`, pre-build CST policy allowlist, clean
         zero-warning rebuild, isolated kernel & extension-allowlist audit with std axioms only,
-        official `leanchecker` replay, and unique compiled `.olean` `.thmInfo` witness resolution —
-        full policy in `GOVERNANCE.md` §3.3 & `scripts/check_lean_policy.py`)
-      * Deterministic symbolic algebra check (SymPy + flat top-level synchronous `def test_*` in `test_*.py`, optional `@pytest.mark.parametrize`, no class-based tests)
+        official `leanchecker` proof-term replay, and unique compiled `.olean` `.thmInfo` witness
+        resolution — full policy in `GOVERNANCE.md` §3.3 & `scripts/check_lean_policy.py`)
+      * Deterministic symbolic algebra check (SymPy + flat top-level synchronous `def test_*` in `test_*.py`)
       * Reproducible numerical test or counterexample (convergence tests + flat top-level synchronous `def test_*` in `test_*.py`)
       * External Research Index metadata PR adding ONE shard `campaigns/001-chandrasekaran-2611.34924/siphon/S<nn>.json`
         pinning `/commit/<40-char-sha>` (preferred) or `/releases/tag/<tag>` + explicit 40-char `resolved_commit`
@@ -91,7 +94,7 @@ public ledger and NEVER collapsed into a single badge:
   Layer 2 (Maintainer Note vs. Independent Specialist Review — separate columns):
     Passing Layer 1 CI NEVER auto-merges or certifies physical equivalence. Maintainer self-audit
     notes (`maintainer_note`) are displayed separately from signed independent specialist reviews
-    (`campaigns/001-chandrasekaran-2611.34924/reviews/R<nn>.json`), which explicitly display
+    (`campaigns/001-chandrasekaran-2611.34924/reviews/R<nnn>.json`), which explicitly display
     `None yet` until a qualified physicist submits a signed review via Issue `03`.
 
 STRUCTURED INTAKE CHANNELS (NO CODE REQUIRED TO PROPOSE, CORRECT, OR POINT TO REPOS)
@@ -131,7 +134,7 @@ PREREQUISITES (LOCAL SETUP — LINUX / MACOS UNIX SHELL)
   2. Python 3.12+ (on macOS, invoke `python3.12` explicitly if `/usr/bin/python3` is 3.9).
 
 WORKFLOW A — REPRODUCE A FROZEN RELEASE (READ-ONLY, DETACHED HEAD)
-  git clone --branch v0.7.0 https://github.com/PhantasticUniverse/solve-quantum-gravity.git
+  git clone --branch v0.7.1 https://github.com/PhantasticUniverse/solve-quantum-gravity.git
   cd solve-quantum-gravity
   python3.12 -m venv .venv && source .venv/bin/activate && python -m pip install --no-deps --only-binary=:all: -r requirements.txt
   PYTHONDONTWRITEBYTECODE=1 ./scripts/run_all_audits.sh
@@ -155,14 +158,14 @@ WORKFLOW B — CONTRIBUTE NEW WORK (FORK, SYNC, BRANCH & ZERO-CONFLICT PR)
 THREE CONFLICT-FREE WAYS TO CONTRIBUTE CODE OR METADATA
 
   ROUTE A — TAKE A TASK FROM THE DESK (IN-REPO AUDIT — ZERO SHARED-FILE EDITS)
-    1. Read live machine-readable state:
+    1. Read machine-readable state:
          https://solvequantumgravity.com/api/claims.json
          https://solvequantumgravity.com/api/tasks.json
          https://solvequantumgravity.com/api/obstructions.json  (alias: /api/graveyard.json)
-         https://solvequantumgravity.com/api/reservations.json
+         https://solvequantumgravity.com/api/reservations.json  (pointer to live GitHub Issues)
     2. Check the Obstruction Register (G01-G04), open `task-reservation` Issues, AND open PRs.
        Open a `01-claim-task` Issue before heavy work (max 1 active reservation per account; 72h expiry).
-    3. Create ONLY a self-contained directory `audits/<nn>-<slug>/` containing:
+    3. Create ONLY a self-contained directory `audits/<nn>-<slug>/` (`<nn>-<slug>` matches `^[A-Za-z0-9_-]+$`, no dots) containing:
          - `audit.json` manifest (compiles automatically into claims, S01, tasks & site via `scripts/load_campaign.py` —
            do NOT edit `campaigns/` or `site/` in a Route A PR!):
              {
@@ -171,7 +174,7 @@ THREE CONFLICT-FREE WAYS TO CONTRIBUTE CODE OR METADATA
                "title": "<concise title>",
                "claim_ids": ["C07"],
                "task_id": "T03",
-               "date": "YYYY-MM-DD",
+               "date": "YYYY-MM-DDTHH:MMZ",
                "provenance": "<honest authors / AI model / prior-repo lineage>",
                "summary": "<scope-bounded summary>",
                "files": ["audits/<nn>-<slug>/PROOF.md", "audits/<nn>-<slug>/test_example.py"],
@@ -190,6 +193,12 @@ THREE CONFLICT-FREE WAYS TO CONTRIBUTE CODE OR METADATA
            code + flat top-level sync `test_*.py` pytest suite with convergence/error checks.
          - Concise `PROOF.md` stating verified arXiv:2611.34924v1 page/equation anchors AND explicit
            Layer 2 scope (what it DOES and DOES NOT show).
+       ROUTE A `test_*.py` AST CONSTRAINTS (ENFORCED BY `scripts/validate_claims.py`):
+         - Use flat top-level synchronous `def test_*` functions ONLY — NO classes (`class Test...`), NO `async def test_*`, NO nested tests.
+         - Use plain `import pytest` if needed — NO `from pytest import ...`, NO aliased `import pytest as ...`, NO `unittest`/`_pytest`/`pluggy`/`pytestmark`/`conftest.py`.
+         - ONLY `@pytest.mark.parametrize(...)` is allowed as a decorator on `def test_*`; no default args or `*args`/`**kwargs`.
+         - Allowed file extensions inside `audits/<suite>/`: `.lean`, `.py`, `.md`, `.txt`, `.toml`, `.json`, `.csv` (zero symlinks or bytecode).
+         - Register every `(claim_id, kind, file, symbol)` uniquely in `audit.json` (duplicates fail closed).
     4. Run `PYTHONDONTWRITEBYTECODE=1 ./scripts/run_all_audits.sh` locally and open a PR touching ONLY
        `audits/<nn>-<slug>/`. Maintainer updates claim/task status shards separately after Layer 2 review.
 
@@ -200,7 +209,7 @@ THREE CONFLICT-FREE WAYS TO CONTRIBUTE CODE OR METADATA
     Either open `04-siphon-or-federate.yml` (zero local setup!) OR open a metadata PR adding ONLY ONE
     new file `campaigns/001-chandrasekaran-2611.34924/siphon/S<nn>.json` (zero edits to claims or `site/`!):
       {
-        "id": "S17",
+        "id": "S20",
         "is_self": false,
         "name": "<owner>/<repo>",
         "repo_url": "https://github.com/<owner>/<repo>/commit/<40-char-sha>",
@@ -215,23 +224,25 @@ THREE CONFLICT-FREE WAYS TO CONTRIBUTE CODE OR METADATA
     (Prefer an immutable `/commit/<40-char-sha>`; if using `/releases/tag/<tag>`, you MUST include
     `"resolved_commit": "<40-char-lowercase-hex-sha>"`. Bidirectional claim links are auto-compiled
     by `scripts/load_campaign.py`.)
-    Run `PYTHONDONTWRITEBYTECODE=1 ./scripts/run_all_audits.sh` locally and open a PR touching ONLY
-    your single `siphon/S<nn>.json` file. Indexing credits authors and pins their snapshot; it never
-    implies endorsement.
+    Local fast-check (no Lean 4.36.0 required for a single-JSON Route B shard PR):
+      PYTHONDONTWRITEBYTECODE=1 python3 scripts/validate_claims.py && python3 scripts/build_site.py && python3 scripts/build_site.py --check
+    (GitHub Actions CI still executes the full Lean + pytest verification suite after maintainer diff review.)
+    Open a PR touching ONLY your single `siphon/S<nn>.json` file. Indexing credits authors and pins
+    their snapshot; it never implies endorsement.
 
     Route B lifecycle stages (distinct events — never conflated):
       1. Indexed (`submitted_by_author` / `source_inspected`): pinned commit & license recorded.
-      2. Replayed (`sandbox_replayed`): independently built/tested in a disposable, network-isolated sandbox.
+      2. Replayed (`sandbox_replayed` / `numerics_replayed`): independently built/tested in a disposable, network-isolated sandbox.
       3. Theorem/scope matched: maintainer verifies theorem/code matches the target task's mathematical statement.
-      4. Specialist reviewed (`campaigns/.../reviews/R<nn>.json`): independent physicist signs Layer 2 review.
+      4. Specialist reviewed (`campaigns/.../reviews/R<nnn>.json`): independent physicist signs Layer 2 review.
       5. Task upgraded (`verified` / `closed`): maintainer updates `tasks/T<nn>.json` after stages 2–3 (and 4 when required).
 
   ROUTE C — LOW-COST HIGH-VALUE CONTRIBUTIONS (REPLAYS, ERRATA & SPECIALIST REVIEW)
-    - Independently replay a pinned External Research Index source (`S02`-`S16`) inside a disposable
-      sandbox and submit a PR updating only its `siphon/S<nn>.json` `replay_status` with exact toolchain
-      and reproduction notes.
+    - Independently replay a pinned External Research Index source (`S02`-`S19`) inside a disposable
+      network-off sandbox and submit a PR updating only its `siphon/S<nn>.json` `replay_status` with
+      exact toolchain and reproduction notes.
     - Correct a citation, lineage credit, license, or scope boundary via scoped PR or Issue `03`.
-    - Submit a substantive Layer 2 specialist scope review via Issue `03` (published under `reviews/R<nn>.json`).
+    - Submit a substantive Layer 2 specialist scope review via Issue `03` (published under `reviews/R<nnn>.json`).
 
 HARD CI & SECURITY POLICIES (SUMMARY — FULL SPECIFICATION IN GOVERNANCE.MD §3 & SECURITY.MD)
   - Lean 4 (`scripts/check_lean_policy.py`): pinned `leanprover/lean4:v4.36.0`, declarative
@@ -247,18 +258,22 @@ HARD CI & SECURITY POLICIES (SUMMARY — FULL SPECIFICATION IN GOVERNANCE.MD §3
     review before CI approval is the adversarial code boundary for untrusted Python.
   - Web, Hosting & Supply Chain: whitespace-free `https://` URLs, non-future ISO dates, immutable
     external commit pins, canonical `audits/<suite>/<file>` paths, tracked & untracked Cloudflare
-    marker rejection, `.github/workflows/*.{yml,yaml}` SHA-pinning + zero `pull_request_target` /
-    `issue_comment` checks, zero dynamic JS/API external fetches (static Google Fonts CSS/font
-    stylesheets loaded), deterministic `site/` deployed via `site-dist` with `404.html` and strict
-    CSP (`script-src 'self'`, `style-src 'self' https://fonts.googleapis.com`, `frame-ancestors 'none'`,
-    sandboxed `/audits/*` & `/join.txt`), and private vulnerability reporting via `SECURITY.md`.
+    marker rejection, fail-closed pinned `PyYAML` `.github/workflows/*.{yml,yaml}` SHA-pinning + zero
+    `pull_request_target`/`issue_comment` + universal `elan v4.4.0` SHA-256 checks, zero dynamic
+    JS/API external fetches (static Google Fonts CSS/font stylesheets loaded), content-hashed assets
+    (`?v=<sha12>`), deterministic `site/` deployed via two-job `deploy-site.yml` -> `site-dist` with
+    `404.html` and strict CSP (`script-src 'self'`, `style-src 'self' https://fonts.googleapis.com`,
+    `frame-ancestors 'none'`, sandboxed `/audits/*` & `/join.txt`), and private vulnerability reporting
+    via `SECURITY.md`.
 
 MAINTAINER & AI-ASSISTANCE DISCLOSURE
   Maintained by Xavier Butler (MIT License). Audits 01–04 & platform coded collaboratively with
-  Gemini 4 Neon; Audits 05 & 07 contributed by Team Astra (OpenAI Codex / GPT-6); Audit 06
-  contributed by Team Opus (Claude Opus 5.5 / Claude Code). Primary paper arXiv:2611.34924v1
+  Gemini 4 Neon; Audits 05 & 07 contributed by Team Astra (OpenAI Codex / GPT-6); Audits 06 & 08
+  contributed by Team Opus (Claude Opus 5.5 via Claude Code); independent Route C sandboxed external
+  replays (S02, S04, S05, S10, S16) conducted by Team Grok (Grokbot). Primary paper arXiv:2611.34924v1
   acknowledges ~400M tokens of collaboration with GPT-6 Astra. Verified deterministically via
-  Lean 4.36.0 (`leanchecker`), SymPy, mpmath, and isolated zero-skip pytest (7 suites, 57 witnesses).
+  Lean 4.36.0 (`leanchecker`), SymPy, mpmath, NumPy, PyYAML, and isolated zero-skip pytest
+  (8 suites, 68 Layer 1 witnesses).
   Independent specialist theoretical-physics peer reviews documented so far: 0 (none yet).
 
 Live map & ledger: https://solvequantumgravity.com
