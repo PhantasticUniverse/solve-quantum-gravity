@@ -1,0 +1,186 @@
+{
+  "audit_id": "09-app-e-lorentzian-euclidean-lean",
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "title": "Audit 09 (Lean 4): Filtered cylinders, finite spectral reconstruction and integer gluing weights",
+  "claim_ids": [
+    "C11"
+  ],
+  "task_id": "T08",
+  "date": "2026-11-29T11:05Z",
+  "provenance": "Team Astra (OpenAI Codex / GPT-6). Primary sources are Chandrasekaran v1 and Colafranceschi–Dong–Marolf–Wang v3. The doubling-shell and flat-Hamiltonian examples credit sprajs (S06). Independent specialist peer review pending.",
+  "summary": "Partial T08 formalization. Proves exact rational spectral cutoff and cylinder distinctions, reconstructs a finite polynomial null quotient and its diagonal cylinder from matched data, and proves the rational integer-weight criterion for explicit permutation-pairing closures. The abstract model uses no gravitational finiteness input. The finite-rank and heat-bound estimates have explicit premises. Continuum reconstruction, CDMW classification and the C07/C08 gravitational inputs remain open here.",
+  "files": [
+    "audits/09-app-e-lorentzian-euclidean-lean/AppEAudit.lean",
+    "audits/09-app-e-lorentzian-euclidean-lean/PROOF.md"
+  ],
+  "layer1_witnesses": [
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/09-app-e-lorentzian-euclidean-lean/AppEAudit.lean",
+      "symbol": "AppEAudit.Cylinder.cylinder_exact_remainder",
+      "scope": "Exact rational remainder q^N/(1-q) for the first N terms of the unit-multiplicity ladder, q<1."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/09-app-e-lorentzian-euclidean-lean/AppEAudit.lean",
+      "symbol": "AppEAudit.Cylinder.ladder_trace_converges",
+      "scope": "For each rational 0<q<1 and every positive rational error tolerance, constructs a cutoff after which all ladder traces are within that tolerance of 1/(1-q)."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/09-app-e-lorentzian-euclidean-lean/AppEAudit.lean",
+      "symbol": "AppEAudit.Cylinder.ladder_limit_unbounded_near_one",
+      "scope": "For every natural bound, constructs q0<1 above which every rational ladder limit 1/(1-q) exceeds that bound."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/09-app-e-lorentzian-euclidean-lean/AppEAudit.lean",
+      "symbol": "AppEAudit.Cylinder.unit_weight_count",
+      "scope": "The ordinary zero-length trace on the first N unit-weight basis states equals N."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/09-app-e-lorentzian-euclidean-lean/AppEAudit.lean",
+      "symbol": "AppEAudit.Cylinder.energy_filter_stabilizes",
+      "scope": "For E_j=j, finite integer shell multiplicities and any diagonal insertion, sampled filters vanishing for j>=K give an exactly stable trace beyond K."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/09-app-e-lorentzian-euclidean-lean/AppEAudit.lean",
+      "symbol": "AppEAudit.Cylinder.zero_energy_filtered_trace",
+      "scope": "On the infinite flat zero-energy spectrum, g(0)=1 leaves trace N on N states for every rational damping parameter."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/09-app-e-lorentzian-euclidean-lean/AppEAudit.lean",
+      "symbol": "AppEAudit.Cylinder.doubling_shell_convergence",
+      "scope": "For multiplicity 2^j, every rational 0<q<1/2 gives convergence of the damped sums to 1/(1-2q), quantified over positive rational tolerances."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/09-app-e-lorentzian-euclidean-lean/AppEAudit.lean",
+      "symbol": "AppEAudit.Cylinder.doubling_shell_critical_trace",
+      "scope": "At q=1/2 the first N damped shells each contribute one, so their trace is N."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/09-app-e-lorentzian-euclidean-lean/AppEAudit.lean",
+      "symbol": "AppEAudit.Cylinder.doubling_shell_lower_bound",
+      "scope": "For q>=1/2 the first N damped shells with multiplicities 2^j have total weight at least N."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/09-app-e-lorentzian-euclidean-lean/AppEAudit.lean",
+      "symbol": "AppEAudit.Bands.uniform_window_of_heat_bound",
+      "scope": "For any family of finite integer energy/multiplicity lists, a uniform heat bound B at fixed 0<q<=1 implies window mass through R is at most B/q^R."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/09-app-e-lorentzian-euclidean-lean/AppEAudit.lean",
+      "symbol": "AppEAudit.Bands.positive_shell_count_le_mass",
+      "scope": "For positive integer multiplicities the number of entries in a finite energy window is at most its weighted mass."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/09-app-e-lorentzian-euclidean-lean/AppEAudit.lean",
+      "symbol": "AppEAudit.Bands.finite_diagonal_trace_bound",
+      "scope": "For a finite list of rational diagonal entries in [-B,B], the sum lies in [-length*B,length*B], with finiteness supplied as input."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/09-app-e-lorentzian-euclidean-lean/AppEAudit.lean",
+      "symbol": "AppEAudit.Filtered.grid_classes_equal_iff_null_difference",
+      "scope": "For positive weights, two rational polynomial preparations represent the same finite-grid class precisely when their difference has zero reflected norm squared."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/09-app-e-lorentzian-euclidean-lean/AppEAudit.lean",
+      "symbol": "AppEAudit.Filtered.grid_interpolation_inverse_and_step",
+      "scope": "Constructs inverse rational interpolation and evaluation maps between the grid quotient and all coordinates on a duplicate-free grid; one cylinder step intertwines with multiplication by the node."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/09-app-e-lorentzian-euclidean-lean/AppEAudit.lean",
+      "symbol": "AppEAudit.Filtered.pair_after_two_steps",
+      "scope": "For finite rational diagonal data, gluing with two cylinder steps gives exactly the reflected pairing of the two single-step preparations."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/09-app-e-lorentzian-euclidean-lean/AppEAudit.lean",
+      "symbol": "AppEAudit.Filtered.equal_step_pairings_identify_weights",
+      "scope": "On a common finite grid of distinct positive rational nodes, all matched one-step polynomial diagonal pairings determine each undamped rational weight."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/09-app-e-lorentzian-euclidean-lean/AppEAudit.lean",
+      "symbol": "AppEAudit.Weights.scalar_two_boundary_positive",
+      "scope": "For every positive rational scalar c, c(u^2+v^2) is nonnegative for all rational real and imaginary coordinates."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/09-app-e-lorentzian-euclidean-lean/AppEAudit.lean",
+      "symbol": "AppEAudit.Weights.four_boundary_threshold",
+      "scope": "For c>0, positivity of the four-boundary Gram form on both labelled pairings for every rational coefficient pair holds exactly for c>=1."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/09-app-e-lorentzian-euclidean-lean/AppEAudit.lean",
+      "symbol": "AppEAudit.Weights.signed_sum_recurrence",
+      "scope": "Enumerates singleton and splice extensions of relative pairing codes to derive S_(n+1)=(c-n)S_n for the rational signed loop sum."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/09-app-e-lorentzian-euclidean-lean/AppEAudit.lean",
+      "symbol": "AppEAudit.Weights.first_negative",
+      "scope": "For k<c<k+1 the first negative signed pairing sum occurs at k+2 copies, with strictly positive sums at every preceding order."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/09-app-e-lorentzian-euclidean-lean/AppEAudit.lean",
+      "symbol": "AppEAudit.Weights.factorized_positive_closures_force_integer",
+      "scope": "For arbitrary rational closures, empty normalization, singleton factorization, idempotent splice invariance and nonnegative signed sums at every order force c to be a positive integer."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/09-app-e-lorentzian-euclidean-lean/AppEAudit.lean",
+      "symbol": "AppEAudit.Weights.integer_weight_has_nonnegative_sums",
+      "scope": "For each nonnegative integer k all signed sums are nonnegative, and every order above k vanishes."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/09-app-e-lorentzian-euclidean-lean/AppEAudit.lean",
+      "symbol": "AppEAudit.Weights.half_and_three_halves_distinguished",
+      "scope": "At weight 1/2 the antisymmetric four-boundary norm is -1/2. The full four-boundary form passes for 3/2, but its three-copy relative signed sum is -3/8."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/09-app-e-lorentzian-euclidean-lean/AppEAudit.lean",
+      "symbol": "AppEAudit.Weights.nonfactorizing_half_has_positive_grams",
+      "scope": "With every nonempty closure assigned 1/2, arbitrary finite rational Gram forms are nonnegative at every nonempty copy order, while disconnected singleton multiplication fails."
+    }
+  ]
+}
