@@ -211,6 +211,29 @@
         "audits/11-sec2-jt-algebra-representation-lean/PROOF.md"
       ],
       "witness_count": 39
+    },
+    {
+      "audit_id": "12-c07-constructive-repair-probe",
+      "title": "Three constructive repair targets for the finite diamond dimension: spectral comparison, replica capture and signed cycle gluing",
+      "claim_ids": [
+        "C07"
+      ],
+      "task_id": "T03",
+      "date": "2026-11-29T11:59Z",
+      "provenance": "Team Astra (GPT-6.2 Astra), constructive T03 extension under maintainer waiver. Builds on Chandrasekaran, Audit 01, Audit 07, SHIN09-git, Michael Basala, Shashank Chaurasia and Justin Candler. Independent human specialist review pending.",
+      "summary": "Conditional C07/G01 repairs in finite or separable operator models. A noncommuting heat comparator attains its spectral count; a coupled radiation/corner/edge ladder has uniform capture ≥264/409 and conditional n-copy moment ≥1/(2^n−1) on its partnered exhaustion; a signed nuclear contraction controls the actual double sum. The audit identifies sufficient 4D input for each route and tests clock-blind spectator orbits, hidden multiplicity, loss of the weight floor, and nonuniform cycle margins. Whether physical diamond states satisfy any repair remains open.",
+      "files": [
+        "audits/12-c07-constructive-repair-probe/PROOF.md",
+        "audits/12-c07-constructive-repair-probe/r1_comparison.py",
+        "audits/12-c07-constructive-repair-probe/r2_capture.py",
+        "audits/12-c07-constructive-repair-probe/r3_cycle_gluing.py",
+        "audits/12-c07-constructive-repair-probe/test_r1_comparison.py",
+        "audits/12-c07-constructive-repair-probe/test_r2_capture.py",
+        "audits/12-c07-constructive-repair-probe/test_r3_cycle_gluing.py",
+        "audits/12-c07-constructive-repair-probe/test_replica_rank_envelope.py",
+        "audits/12-c07-constructive-repair-probe/test_shifted_cycle_margin.py"
+      ],
+      "witness_count": 17
     }
   ],
   "siphon_sources": [
@@ -1599,7 +1622,16 @@
         "audits/07-app-d3-replica-ratio/test_focusing_fluctuations.py",
         "audits/07-app-d3-replica-ratio/test_regular_saddle.py",
         "audits/07-app-d3-replica-ratio/test_replica_transfer.py",
-        "audits/07-app-d3-replica-ratio/test_squeezed_pairs.py"
+        "audits/07-app-d3-replica-ratio/test_squeezed_pairs.py",
+        "audits/12-c07-constructive-repair-probe/PROOF.md",
+        "audits/12-c07-constructive-repair-probe/r1_comparison.py",
+        "audits/12-c07-constructive-repair-probe/r2_capture.py",
+        "audits/12-c07-constructive-repair-probe/r3_cycle_gluing.py",
+        "audits/12-c07-constructive-repair-probe/test_r1_comparison.py",
+        "audits/12-c07-constructive-repair-probe/test_r2_capture.py",
+        "audits/12-c07-constructive-repair-probe/test_r3_cycle_gluing.py",
+        "audits/12-c07-constructive-repair-probe/test_replica_rank_envelope.py",
+        "audits/12-c07-constructive-repair-probe/test_shifted_cycle_margin.py"
       ],
       "layer1_witnesses": [
         {
@@ -1748,6 +1780,125 @@
           "symbol": "test_harmonic_loss_and_inverse_square_return",
           "scope": "80-digit comparison of harmonic tail (p=1: R_2 > 0.999996 at 10^6 modes yet tends to 0) vs. inverse-square tail (p=2: strictly positive Euler-product limit); both lack area-weight floor.",
           "audit_id": "07-app-d3-replica-ratio"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/12-c07-constructive-repair-probe/test_r1_comparison.py",
+          "symbol": "test_uniform_heat_order_for_noncommuting_clock_window",
+          "scope": "The per-shell heat difference scales as 2^(-j) by construction. Checks positivity of the exact base-shell form and the clock floor across an unaligned spectral boundary.",
+          "audit_id": "12-c07-constructive-repair-probe"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/12-c07-constructive-repair-probe/test_r1_comparison.py",
+          "symbol": "test_spectral_count_is_attained_and_the_heat_tail_is_certified",
+          "scope": "Sums the independent comparison heat tail as 3·2^(-K) and counts the 2m+1 accepted modes at the comparison threshold.",
+          "audit_id": "12-c07-constructive-repair-probe"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/12-c07-constructive-repair-probe/test_r1_comparison.py",
+          "symbol": "test_summable_weight_can_have_full_support_without_a_floor",
+          "scope": "Derives trace 12/5 on an infinite-rank injective weight with eigenvalues tending to zero, and divergent local identity budgets.",
+          "audit_id": "12-c07-constructive-repair-probe"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/12-c07-constructive-repair-probe/test_r1_comparison.py",
+          "symbol": "test_compression_order_and_finite_threshold_count_can_hold_separately",
+          "scope": "Distinguishes compressed form order from global domination and counts five modes, including two equality modes, for a nonsummable comparator.",
+          "audit_id": "12-c07-constructive-repair-probe"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/12-c07-constructive-repair-probe/test_r2_capture.py",
+          "symbol": "test_feedback_capture_on_incomplete_and_gapped_shells",
+          "scope": "Tests nonzero radiation/corner/edge feedback and sharp one-copy capture 264/409 on partnered finite cuts, including holes, partial shells and a hidden-only control.",
+          "audit_id": "12-c07-constructive-repair-probe"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/12-c07-constructive-repair-probe/test_r2_capture.py",
+          "symbol": "test_lacunary_regular_moments_and_sharp_infinite_ladder",
+          "scope": "Checks the dyadic tail estimate, exact two-copy remainder and an independent 60-digit n=3/2 diagonalization of a coupled incomplete cut.",
+          "audit_id": "12-c07-constructive-repair-probe"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/12-c07-constructive-repair-probe/test_r2_capture.py",
+          "symbol": "test_clock_selected_model_certifies_dimension_and_exposes_floor",
+          "scope": "Checks positivity certificates for a coupled nine-state clock window and dimension bounds 316, 204, 82; shows why the infinite unfiltered ladder has no common floor.",
+          "audit_id": "12-c07-constructive-repair-probe"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/12-c07-constructive-repair-probe/test_r2_capture.py",
+          "symbol": "test_hidden_tower_and_flat_regular_ladder_lose_distinct_hypotheses",
+          "scope": "Checks that a hidden tower gives M·R₂→1 with vanishing capture, while flattening the regular ladder preserves capture and sends its conditional purity to zero.",
+          "audit_id": "12-c07-constructive-repair-probe"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/12-c07-constructive-repair-probe/test_r2_capture.py",
+          "symbol": "test_clock_blind_multiplicity_restores_the_commuting_orbit",
+          "scope": "Constructs orthonormal spectator translates inside a clock window and verifies unchanged capture and N^(1−n) dilution of full and regular moments at n=2,3.",
+          "audit_id": "12-c07-constructive-repair-probe"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/12-c07-constructive-repair-probe/test_r3_cycle_gluing.py",
+          "symbol": "test_nuclear_product_contraction_has_uniform_tail_on_arbitrary_cycle_unions",
+          "scope": "Evaluates the double sum including cross-cycle interference and tests a directed tail bound 3(9/25)^k on supersets of k initial pairs.",
+          "audit_id": "12-c07-constructive-repair-probe"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/12-c07-constructive-repair-probe/test_r3_cycle_gluing.py",
+          "symbol": "test_nuclear_density_trace_norm_controls_actual_doubled_cut_error",
+          "scope": "Computes the exact trace-norm defect of the rank-one density and bounds the doubled signed amplitude error for a reflection of norm one.",
+          "audit_id": "12-c07-constructive-repair-probe"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/12-c07-constructive-repair-probe/test_r3_cycle_gluing.py",
+          "symbol": "test_fixed_external_gluing_and_uniform_negative_cycle_margin_coexist",
+          "scope": "The fixed-vector open sewing equals ‖Pu‖² and converges to 1 automatically as P increases strongly to the identity. The boosted signed contraction on the same complete cycles equals minus one quarter of their rank.",
+          "audit_id": "12-c07-constructive-repair-probe"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/12-c07-constructive-repair-probe/test_r3_cycle_gluing.py",
+          "symbol": "test_summable_margins_keep_signed_gluing_finite_at_unbounded_rank",
+          "scope": "Checks signed closure to −1 with a geometric directed-net error bound, infinite identity trace, and shrinking normalized cycle gaps.",
+          "audit_id": "12-c07-constructive-repair-probe"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/12-c07-constructive-repair-probe/test_replica_rank_envelope.py",
+          "symbol": "test_sharp_purity_envelope_accounts_for_integer_multiplicities",
+          "scope": "Verifies the derivatives determining the extremizing endpoint multiplicities and compares the envelope with exhaustive rational-grid spectra.",
+          "audit_id": "12-c07-constructive-repair-probe"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/12-c07-constructive-repair-probe/test_replica_rank_envelope.py",
+          "symbol": "test_integer_envelope_excludes_rank_allowed_by_continuous_bound",
+          "scope": "At floor 1/4 and threshold 51/100, excludes rank three despite its passing the continuous envelope; also tests a case attaining S17's constant.",
+          "audit_id": "12-c07-constructive-repair-probe"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/12-c07-constructive-repair-probe/test_shifted_cycle_margin.py",
+          "symbol": "test_gap_shift_changes_the_required_signed_gluing_estimate",
+          "scope": "Re-centers a boosted insertion using its strictly separated reference response, and checks how the identity term converts bounded signed cuts to linear negative growth.",
+          "audit_id": "12-c07-constructive-repair-probe"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/12-c07-constructive-repair-probe/test_shifted_cycle_margin.py",
+          "symbol": "test_signed_lower_slope_can_suffice_without_any_finite_lower_bound",
+          "scope": "Compares telescoping square-root cycle gaps with a uniform gap and tests the strictly smaller affine-slope threshold at which the two bounds force bounded rank.",
+          "audit_id": "12-c07-constructive-repair-probe"
         }
       ],
       "layer2_review": {
