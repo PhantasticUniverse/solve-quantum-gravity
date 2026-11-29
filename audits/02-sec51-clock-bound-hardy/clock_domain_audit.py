@@ -553,7 +553,7 @@ def squeezed_critical_squeezing(w1: float, w2: float, r: float) -> float:
 
 def _log_central_binom_ratio(n: int) -> float:
     """
-    Exact log(C(2n, n) / 4^n) = log(Gamma(n + 1/2) / (sqrt(pi) * Gamma(n + 1))) to <= 1 float64 ULP
+    Exact log(C(2n, n) / 4^n) = log(Gamma(n + 1/2) / (sqrt(pi) * Gamma(n + 1))) to <= 1.1 float64 ULPs
     across all n >= 0 without cumulative recurrence drift.
     """
     if n <= 0:
@@ -601,6 +601,7 @@ def squeezed_gaussian_cutoff_expectation(
         else:
             log_th2 = -4.0 * math.atanh(math.exp(-2.0 * abs_d))
         log_sech = -abs_d - math.log1p(math.exp(-2.0 * abs_d)) + math.log(2.0)
+        log_step = log_th2 + 2.0 * w
         one_minus_q = -math.expm1(log_th2)  # = sech^2(delta) > 0
         total = 0.0
         prob_below = 0.0
@@ -610,9 +611,9 @@ def squeezed_gaussian_cutoff_expectation(
             energy = w * (2 * n + 0.5)
             if energy >= xi_star:
                 break
-            log_p = log_sech + _log_central_binom_ratio(n) + n * log_th2
-            prob_below += _safe_exp(log_p)
-            total += _safe_exp(log_p + energy)
+            lcb = _log_central_binom_ratio(n)
+            prob_below += _safe_exp(log_sech + lcb + n * log_th2)
+            total += _safe_exp(log_sech + lcb + 0.5 * w + n * log_step)
             if math.isinf(total):
                 return math.inf
             n += 1

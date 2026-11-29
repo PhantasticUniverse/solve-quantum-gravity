@@ -38,6 +38,7 @@ Threat-model note (see GOVERNANCE.md §3.4):
 from __future__ import annotations
 
 import ast
+import builtins
 import ctypes
 import hashlib
 import hmac
@@ -95,10 +96,10 @@ def _build_safe_fixture_proxies():
     Build zero-slot, closure-private, __getattribute__-mediated read-only proxies for built-in
     pytest fixtures (`caplog`, `capsys`, `subtests`, `recwarn`, `tmp_path_factory`, etc.).
     Storing backing objects in closure-private tables keyed by object id (with __slots__ = ()
-    and __getattribute__ instead of __getattr__) prevents ordinary attribute access such as
-    `caplog._inner`, `capsys.readouterr._fn`, or `subtests.test()._cm` — as well as
-    `object.__getattribute__(proxy, "_inner")` and `type(proxy).__dict__` — from exposing the
-    live underlying pytest fixture objects.
+    and __getattribute__ instead of __getattr__), sealed unconditionally from birth via a
+    zero-closure `_SealedMeta` metaclass and proxying `contextlib.ExitStack` `__enter__`/`__exit__`
+    lookups through `_SafeMethodProxy`, prevents ordinary attribute, metaclass, and ExitStack
+    access from exposing the live underlying pytest fixture objects.
     """
     self_file = Path(__file__).resolve()
     stdlib_dir = sysconfig.get_paths().get("stdlib")
@@ -131,7 +132,6 @@ def _build_safe_fixture_proxies():
             "mro",
         }
     )
-    sealed = False
 
     def _caller_path(frame) -> Path | None:
         if frame is None:
@@ -144,207 +144,289 @@ def _build_safe_fixture_proxies():
         except OSError:
             return None
 
-    class _SealedMeta(type):
-        def __setattr__(cls, name: str, value: object) -> None:
-            if sealed:
-                raise AttributeError(f"Mutating proxy metaclass attribute `{name}` is forbidden")
-            return super().__setattr__(name, value)
+    # Build _SealedMeta in an isolated namespace with ZERO closures and ZERO references to
+    # __main__ or proxy backing stores so type(type(proxy)) blocks every sensitive attribute
+    # on _OpaqueProxyMeta unconditionally without any mutable `sealed` flag.
+    _sealed_ns = {
+        "__name__": __name__,
+        "__builtins__": {
+            "__build_class__": builtins.__build_class__,
+            "AttributeError": AttributeError,
+            "type": type,
+        },
+    }
+    exec(
+        """
+class _SealedMeta(type):
+    def __getattribute__(cls, name):
+        if name in {
+            "__dict__", "__getattribute__", "__getattr__", "__setattr__", "__delattr__",
+            "__init__", "__new__", "__del__", "__call__", "__enter__", "__exit__",
+            "__len__", "__iter__", "__getitem__", "__repr__", "__dir__",
+            "__bases__", "__mro__", "__subclasses__", "mro",
+        }:
+            raise AttributeError(f"Access to internal proxy metaclass attribute `{name}` is forbidden")
+        return type.__getattribute__(cls, name)
 
-        def __delattr__(cls, name: str) -> None:
-            if sealed:
-                raise AttributeError(f"Deleting proxy metaclass attribute `{name}` is forbidden")
-            return super().__delattr__(name)
+    def __setattr__(cls, name, value):
+        raise AttributeError(f"Mutating proxy metaclass attribute `{name}` is forbidden")
 
-    class _OpaqueProxyMeta(type, metaclass=_SealedMeta):
-        def __getattribute__(cls, name: str):
-            if sealed and name in blocked_cls_attrs:
-                caller_fp = _caller_path(sys._getframe(1))
-                if caller_fp == self_file:
-                    return type.__getattribute__(cls, name)
-                if name in {"__enter__", "__exit__"} and stdlib_contextlib is not None and caller_fp == stdlib_contextlib:
-                    return type.__getattribute__(cls, name)
-                raise AttributeError(f"Access to internal proxy class attribute `{name}` is forbidden")
-            return type.__getattribute__(cls, name)
+    def __delattr__(cls, name):
+        raise AttributeError(f"Deleting proxy metaclass attribute `{name}` is forbidden")
+""",
+        _sealed_ns,
+    )
+    _SealedMeta = _sealed_ns.pop("_SealedMeta")
+    _sealed_ns.pop("__name__", None)
+    _sealed_ns["__builtins__"].pop("__build_class__", None)
 
-        def __setattr__(cls, name: str, value: object) -> None:
-            if sealed:
-                raise AttributeError(f"Mutating proxy class attribute `{name}` is forbidden")
-            return super().__setattr__(name, value)
+    def _opaq_getattribute(cls, name: str):
+        if name in blocked_cls_attrs:
+            caller_fp = _caller_path(sys._getframe(1))
+            if caller_fp == self_file:
+                return type.__getattribute__(cls, name)
+            if name in {"__enter__", "__exit__"} and stdlib_contextlib is not None and caller_fp == stdlib_contextlib:
+                return _SafeMethodProxy(type.__getattribute__(cls, name))
+            raise AttributeError(f"Access to internal proxy class attribute `{name}` is forbidden")
+        return type.__getattribute__(cls, name)
 
-        def __delattr__(cls, name: str) -> None:
-            if sealed:
-                raise AttributeError(f"Deleting proxy class attribute `{name}` is forbidden")
-            return super().__delattr__(name)
+    def _opaq_setattr(cls, name: str, value: object) -> None:
+        raise AttributeError(f"Mutating proxy class attribute `{name}` is forbidden")
 
-    class _SafeContextManagerProxy(metaclass=_OpaqueProxyMeta):
-        """Read-only zero-slot context-manager proxy hiding generator frames / internal fixture refs."""
+    def _opaq_delattr(cls, name: str) -> None:
+        raise AttributeError(f"Deleting proxy class attribute `{name}` is forbidden")
 
-        __slots__ = ()
+    _OpaqueProxyMeta = type.__new__(
+        _SealedMeta,
+        "_OpaqueProxyMeta",
+        (type,),
+        {
+            "__module__": __name__,
+            "__getattribute__": _opaq_getattribute,
+            "__setattr__": _opaq_setattr,
+            "__delattr__": _opaq_delattr,
+        },
+    )
 
-        def __new__(cls, cm: object):
-            if _caller_path(sys._getframe(1)) != self_file:
-                raise TypeError("Direct instantiation of internal context-manager proxy is forbidden")
-            inst = object.__new__(cls)
-            cm_store[id(inst)] = cm
-            return inst
+    def _cm_new(cls, cm: object):
+        if _caller_path(sys._getframe(1)) != self_file:
+            raise TypeError("Direct instantiation of internal context-manager proxy is forbidden")
+        inst = object.__new__(cls)
+        cm_store[id(inst)] = cm
+        return inst
 
-        def __del__(self) -> None:
-            cm_store.pop(id(self), None)
+    def _cm_del(self) -> None:
+        cm_store.pop(id(self), None)
 
-        def __enter__(self) -> object:
-            cm = cm_store.get(id(self))
-            if cm is None:
-                raise AttributeError("Detached context-manager proxy")
-            res = cm.__enter__()
-            if res is cm:
-                return self
-            return res
+    def _cm_enter(self) -> object:
+        cm = cm_store.get(id(self))
+        if cm is None:
+            raise AttributeError("Detached context-manager proxy")
+        res = cm.__enter__()
+        if res is cm:
+            return self
+        return res
 
-        def __exit__(self, exc_type, exc_val, exc_tb) -> object:
-            cm = cm_store.get(id(self))
-            if cm is None:
-                raise AttributeError("Detached context-manager proxy")
-            return cm.__exit__(exc_type, exc_val, exc_tb)
+    def _cm_exit(self, exc_type, exc_val, exc_tb) -> object:
+        cm = cm_store.get(id(self))
+        if cm is None:
+            raise AttributeError("Detached context-manager proxy")
+        return cm.__exit__(exc_type, exc_val, exc_tb)
 
-        def __getattribute__(self, name: str) -> object:
-            if name == "__class__":
-                return object.__getattribute__(self, "__class__")
-            raise AttributeError(f"Access to internal context-manager attribute `{name}` is forbidden")
+    def _cm_getattribute(self, name: str) -> object:
+        if name == "__class__":
+            return object.__getattribute__(self, "__class__")
+        raise AttributeError(f"Access to internal context-manager attribute `{name}` is forbidden")
 
-        def __setattr__(self, name: str, value: object) -> None:
-            raise AttributeError("Mutating context-manager proxy attributes is forbidden")
+    def _cm_setattr(self, name: str, value: object) -> None:
+        raise AttributeError("Mutating context-manager proxy attributes is forbidden")
 
-        def __delattr__(self, name: str) -> None:
-            raise AttributeError("Deleting context-manager proxy attributes is forbidden")
+    def _cm_delattr(self, name: str) -> None:
+        raise AttributeError("Deleting context-manager proxy attributes is forbidden")
 
-        def __dir__(self) -> list[str]:
+    def _cm_dir(self) -> list[str]:
+        return []
+
+    def _cm_repr(self) -> str:
+        return "<SafeContextManagerProxy>"
+
+    _SafeContextManagerProxy = type.__new__(
+        _OpaqueProxyMeta,
+        "_SafeContextManagerProxy",
+        (),
+        {
+            "__module__": __name__,
+            "__doc__": "Read-only zero-slot context-manager proxy hiding generator frames / internal fixture refs.",
+            "__slots__": (),
+            "__new__": _cm_new,
+            "__del__": _cm_del,
+            "__enter__": _cm_enter,
+            "__exit__": _cm_exit,
+            "__getattribute__": _cm_getattribute,
+            "__setattr__": _cm_setattr,
+            "__delattr__": _cm_delattr,
+            "__dir__": _cm_dir,
+            "__repr__": _cm_repr,
+        },
+    )
+
+    def _fn_new(cls, fn: Callable):
+        if _caller_path(sys._getframe(1)) != self_file:
+            raise TypeError("Direct instantiation of internal fixture method proxy is forbidden")
+        inst = object.__new__(cls)
+        fn_store[id(inst)] = fn
+        return inst
+
+    def _fn_del(self) -> None:
+        fn_store.pop(id(self), None)
+
+    def _fn_call(self, *args: object, **kwargs: object) -> object:
+        fn = fn_store.get(id(self))
+        if fn is None:
+            raise AttributeError("Detached fixture method proxy")
+        res = fn(*args, **kwargs)
+        if (
+            hasattr(res, "__enter__")
+            and hasattr(res, "__exit__")
+            and not isinstance(res, (Path, _SafeFixtureProxy, _SafeContextManagerProxy))
+        ):
+            return _SafeContextManagerProxy(res)
+        return res
+
+    def _fn_getattribute(self, name: str) -> object:
+        if name == "__class__":
+            return object.__getattribute__(self, "__class__")
+        raise AttributeError(f"Access to internal fixture method attribute `{name}` is forbidden")
+
+    def _fn_setattr(self, name: str, value: object) -> None:
+        raise AttributeError("Mutating fixture method proxy attributes is forbidden")
+
+    def _fn_delattr(self, name: str) -> None:
+        raise AttributeError("Deleting fixture method proxy attributes is forbidden")
+
+    def _fn_dir(self) -> list[str]:
+        return []
+
+    def _fn_repr(self) -> str:
+        return "<SafeMethodProxy>"
+
+    _SafeMethodProxy = type.__new__(
+        _OpaqueProxyMeta,
+        "_SafeMethodProxy",
+        (),
+        {
+            "__module__": __name__,
+            "__doc__": "Callable zero-slot proxy hiding bound-method __self__/__func__ and function __closure__/__globals__.",
+            "__slots__": (),
+            "__new__": _fn_new,
+            "__del__": _fn_del,
+            "__call__": _fn_call,
+            "__getattribute__": _fn_getattribute,
+            "__setattr__": _fn_setattr,
+            "__delattr__": _fn_delattr,
+            "__dir__": _fn_dir,
+            "__repr__": _fn_repr,
+        },
+    )
+
+    def _fx_new(cls, inner: object, allowed: frozenset[str] | None):
+        if _caller_path(sys._getframe(1)) != self_file:
+            raise TypeError("Direct instantiation of internal pytest fixture proxy is forbidden")
+        inst = object.__new__(cls)
+        fx_store[id(inst)] = (inner, allowed)
+        return inst
+
+    def _fx_del(self) -> None:
+        fx_store.pop(id(self), None)
+
+    def _fx_getattribute(self, name: str) -> object:
+        if name == "__class__":
+            return object.__getattribute__(self, "__class__")
+        entry = fx_store.get(id(self))
+        if entry is None:
+            raise AttributeError("Detached pytest fixture proxy")
+        inner, allowed = entry
+        if (
+            not isinstance(name, str)
+            or name.startswith("_")
+            or name in _FORBIDDEN_FIXTURE_ATTRS
+            or (allowed is not None and name not in allowed)
+        ):
+            raise AttributeError(f"Access to internal/restricted pytest fixture attribute `{name}` is forbidden")
+        val = getattr(inner, name)
+        if callable(val):
+            return _SafeMethodProxy(val)
+        return val
+
+    def _fx_setattr(self, name: str, value: object) -> None:
+        raise AttributeError("Mutating built-in pytest fixture attributes is forbidden")
+
+    def _fx_delattr(self, name: str) -> None:
+        raise AttributeError("Deleting built-in pytest fixture attributes is forbidden")
+
+    def _fx_dir(self) -> list[str]:
+        entry = fx_store.get(id(self))
+        if entry is None:
             return []
+        _, allowed = entry
+        return sorted(allowed) if allowed is not None else []
 
-        def __repr__(self) -> str:
-            return "<SafeContextManagerProxy>"
+    def _fx_repr(self) -> str:
+        entry = fx_store.get(id(self))
+        if entry is None:
+            return "<SafeFixtureProxy detached>"
+        return f"<SafeFixtureProxy {type(entry[0]).__name__}>"
 
-    class _SafeMethodProxy(metaclass=_OpaqueProxyMeta):
-        """Callable zero-slot proxy hiding bound-method __self__/__func__ and function __closure__/__globals__."""
+    _SafeFixtureProxy = type.__new__(
+        _OpaqueProxyMeta,
+        "_SafeFixtureProxy",
+        (),
+        {
+            "__module__": __name__,
+            "__doc__": "Read-only zero-slot public-API proxy preventing built-in pytest fixtures from leaking Item/FixtureRequest/Session/Config.",
+            "__slots__": (),
+            "__new__": _fx_new,
+            "__del__": _fx_del,
+            "__getattribute__": _fx_getattribute,
+            "__setattr__": _fx_setattr,
+            "__delattr__": _fx_delattr,
+            "__dir__": _fx_dir,
+            "__repr__": _fx_repr,
+        },
+    )
 
-        __slots__ = ()
+    def _seq_len(self) -> int:
+        entry = fx_store.get(id(self))
+        if entry is None:
+            raise AttributeError("Detached pytest fixture proxy")
+        return len(entry[0])
 
-        def __new__(cls, fn: Callable):
-            if _caller_path(sys._getframe(1)) != self_file:
-                raise TypeError("Direct instantiation of internal fixture method proxy is forbidden")
-            inst = object.__new__(cls)
-            fn_store[id(inst)] = fn
-            return inst
+    def _seq_iter(self):
+        entry = fx_store.get(id(self))
+        if entry is None:
+            raise AttributeError("Detached pytest fixture proxy")
+        return iter(entry[0])
 
-        def __del__(self) -> None:
-            fn_store.pop(id(self), None)
+    def _seq_getitem(self, idx):
+        entry = fx_store.get(id(self))
+        if entry is None:
+            raise AttributeError("Detached pytest fixture proxy")
+        return entry[0][idx]
 
-        def __call__(self, *args: object, **kwargs: object) -> object:
-            fn = fn_store.get(id(self))
-            if fn is None:
-                raise AttributeError("Detached fixture method proxy")
-            res = fn(*args, **kwargs)
-            if (
-                hasattr(res, "__enter__")
-                and hasattr(res, "__exit__")
-                and not isinstance(res, (Path, _SafeFixtureProxy, _SafeContextManagerProxy))
-            ):
-                return _SafeContextManagerProxy(res)
-            return res
+    _SafeSequenceFixtureProxy = type.__new__(
+        _OpaqueProxyMeta,
+        "_SafeSequenceFixtureProxy",
+        (_SafeFixtureProxy,),
+        {
+            "__module__": __name__,
+            "__doc__": "Sequence-capable read-only zero-slot proxy for `recwarn`.",
+            "__slots__": (),
+            "__len__": _seq_len,
+            "__iter__": _seq_iter,
+            "__getitem__": _seq_getitem,
+        },
+    )
 
-        def __getattribute__(self, name: str) -> object:
-            if name == "__class__":
-                return object.__getattribute__(self, "__class__")
-            raise AttributeError(f"Access to internal fixture method attribute `{name}` is forbidden")
-
-        def __setattr__(self, name: str, value: object) -> None:
-            raise AttributeError("Mutating fixture method proxy attributes is forbidden")
-
-        def __delattr__(self, name: str) -> None:
-            raise AttributeError("Deleting fixture method proxy attributes is forbidden")
-
-        def __dir__(self) -> list[str]:
-            return []
-
-        def __repr__(self) -> str:
-            return "<SafeMethodProxy>"
-
-    class _SafeFixtureProxy(metaclass=_OpaqueProxyMeta):
-        """Read-only zero-slot public-API proxy preventing built-in pytest fixtures from leaking Item/FixtureRequest/Session/Config."""
-
-        __slots__ = ()
-
-        def __new__(cls, inner: object, allowed: frozenset[str] | None):
-            if _caller_path(sys._getframe(1)) != self_file:
-                raise TypeError("Direct instantiation of internal pytest fixture proxy is forbidden")
-            inst = object.__new__(cls)
-            fx_store[id(inst)] = (inner, allowed)
-            return inst
-
-        def __del__(self) -> None:
-            fx_store.pop(id(self), None)
-
-        def __getattribute__(self, name: str) -> object:
-            if name == "__class__":
-                return object.__getattribute__(self, "__class__")
-            entry = fx_store.get(id(self))
-            if entry is None:
-                raise AttributeError("Detached pytest fixture proxy")
-            inner, allowed = entry
-            if (
-                not isinstance(name, str)
-                or name.startswith("_")
-                or name in _FORBIDDEN_FIXTURE_ATTRS
-                or (allowed is not None and name not in allowed)
-            ):
-                raise AttributeError(f"Access to internal/restricted pytest fixture attribute `{name}` is forbidden")
-            val = getattr(inner, name)
-            if callable(val):
-                return _SafeMethodProxy(val)
-            return val
-
-        def __setattr__(self, name: str, value: object) -> None:
-            raise AttributeError("Mutating built-in pytest fixture attributes is forbidden")
-
-        def __delattr__(self, name: str) -> None:
-            raise AttributeError("Deleting built-in pytest fixture attributes is forbidden")
-
-        def __dir__(self) -> list[str]:
-            entry = fx_store.get(id(self))
-            if entry is None:
-                return []
-            _, allowed = entry
-            return sorted(allowed) if allowed is not None else []
-
-        def __repr__(self) -> str:
-            entry = fx_store.get(id(self))
-            if entry is None:
-                return "<SafeFixtureProxy detached>"
-            return f"<SafeFixtureProxy {type(entry[0]).__name__}>"
-
-    class _SafeSequenceFixtureProxy(_SafeFixtureProxy):
-        """Sequence-capable read-only zero-slot proxy for `recwarn`."""
-
-        __slots__ = ()
-
-        def __len__(self) -> int:
-            entry = fx_store.get(id(self))
-            if entry is None:
-                raise AttributeError("Detached pytest fixture proxy")
-            return len(entry[0])
-
-        def __iter__(self):
-            entry = fx_store.get(id(self))
-            if entry is None:
-                raise AttributeError("Detached pytest fixture proxy")
-            return iter(entry[0])
-
-        def __getitem__(self, idx):
-            entry = fx_store.get(id(self))
-            if entry is None:
-                raise AttributeError("Detached pytest fixture proxy")
-            return entry[0][idx]
-
-    sealed = True
     return _SafeContextManagerProxy, _SafeMethodProxy, _SafeFixtureProxy, _SafeSequenceFixtureProxy
 
 
@@ -1137,6 +1219,17 @@ class StrictWitnessRecorder:
                         if not (mname == "_pytest.assertion.util" and k in _ASSERTION_UTIL_DYNAMIC_ATTRS)
                     }
                     self._guarded_internal_mods.append((mname, mod_obj, types.ModuleType, snap))
+            _sealed_meta_cls = type(type(_SafeFixtureProxy))
+            if id(_sealed_meta_cls) not in seen_fw_cls_ids:
+                seen_fw_cls_ids.add(id(_sealed_meta_cls))
+                _sm_snap = {
+                    ck: id(cv)
+                    for ck, cv in _sealed_meta_cls.__dict__.items()
+                    if ck not in _BENIGN_FRAMEWORK_CLS_ATTRS
+                }
+                _sm_entry = ("__main__._SealedMeta", _sealed_meta_cls, _sm_snap, _sealed_meta_cls.__bases__)
+                self._framework_class_snaps.append(_sm_entry)
+                self._hot_framework_class_snaps.append(_sm_entry)
             self._guards_active = True
             object.__setattr__(self._pytest_mod, "__class__", _GuardedPytestModule)
             object.__setattr__(self._orig_pytest_mark, "__class__", _GuardedMarkGenerator)
