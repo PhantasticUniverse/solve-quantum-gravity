@@ -6,7 +6,7 @@
 - App. C.2, Eqs. (C.9)–(C.15);
 - App. D.3, Eqs. (D.39)–(D.44).
 
-**Layer 1:** `test_nonlinear_clock.py` contains 10 flat pytest witnesses (library `nonlinear_clock.py`; numpy, sympy, deterministic). The suite runs in about 9 s. A scratch mutation run seeded five errors, and each one made a test fail:
+**Layer 1:** `test_nonlinear_clock.py` contains 11 flat pytest witnesses (library `nonlinear_clock.py`; numpy, sympy, deterministic). The suite runs in about 22 s. A scratch mutation run seeded five errors, and each one made a test fail:
 - dropping the e^{2z¹} factor in the Gaussian expectation;
 - dropping it in the Fock clock;
 - the wrong Hardy-number convention;
@@ -40,18 +40,27 @@
 | 1 | Target-space and potential identities, plus the nonzero exact cross term | symbolic | `test_target_space_metric_curvature_and_symplectic_potential` |
 | 2 | The truncated bracket equals the continuum bracket. Both vacua are pure with a valid Darboux frame. The Shale diagnostic Σ_j sinh² r_j between the L2 and H1 vacua is finite at every M but grows. | 0.47, 0.74, 1.09, … (M = 8, 16, 32, 64) | `test_truncated_chiral_bracket_vacua_and_shale_growth` |
 | 3 | The **flat** Weyl-ordered ⟨Ω\|Ξ(0.9)\|Ω⟩ grows like M^p and scales exactly as 1/s. This is the linearised N²/s UV growth also reported by S16. | p = 1.815 ± 0.004 (M 8–64); 1.833/1.833/1.844 for ε = 0.05/0.1/0.2; quadrature error < 10⁻⁹ relative | `test_flat_vacuum_xi_growth_exponent_area_scaling_and_eps_independence` |
-| 4 | The **curved** factor *worsens* the growth: ⟨e^{2ẑ¹}⟩ = e^{2⟨z¹²⟩}, and ⟨z¹²⟩ grows with M. The effect is strongest near the cap, where z = x/v. | exponent 3.39 ± 0.21 at s = 1000 vs 1.82 flat; 31.8 ± 1.2 at s = 100; ⟨Ξ_curv⟩ ≈ 4 × 10²⁶ at s = 100, M = 32 | `test_curved_target_factor_worsens_vacuum_growth` |
+| 4 | The **curved** factor *worsens* the growth: ⟨e^{2ẑ¹}⟩ = e^{2⟨z¹²⟩}, and ⟨z¹²⟩ grows with M. The effect is strongest near the cap, where z = x/v. | at s = 1000 the curved exponent is 12.0 ± 1.3, 3.39 ± 0.21 and 1.91 ± 0.01 at ε = 0.05, 0.1 and 0.2, against flat 1.81–1.84. **The magnitude is ε-specific (cap-dominated); the sign is not.** 31.8 ± 1.2 at s = 100 (ε = 0.1); ⟨Ξ_curv⟩ ≈ 4 × 10²⁶ at s = 100, M = 32 | `test_curved_target_factor_worsens_vacuum_growth` |
 | 5 | **Orderings.** Weyl Ξ is ≥ 0 with λ_min = ½Σω_j. Vacuum normal ordering gives λ_min(:Ξ:) → −∞ with M, the sharp-sampling analogue of the Fewster–Roman/Simon dichotomy. The Weyl quantisation Q(e^Ξ) of the classical clock integrand exists iff every Williamson frequency ω_j < 2 (Mehler, checked in Fock space). The paper's e^{Q(Ξ)} (C.10) always exists. | λ_min(:Ξ:) = −8.2, −24.7, −71.5, −195.6 (s = 100, M = 8…64); largest admissible M for Q(e^Ξ): 0, 2, 4, 6 at s = 100, 200, 400, 800 | `test_orderings_weyl_positive_normal_ordered_unbounded_below_weyl_exp_threshold` |
 | 6 | An exact Gaussian Riccati test (Z = QP⁻¹) checks whether a vacuum lies in the form domain of a *single* e^{Ξ(v)}. It reproduces the 1-mode closed form. At s = 1000 both vacua are in the domain for M = 2, 4 and out for M = 8. *This is the concession of Sec. 5.1 (⟨Ω\|ū*\|Ω⟩ may diverge), not the obstruction.* | as stated | `test_riccati_form_domain_matches_closed_form_and_single_xi_domain_cutoff` |
 | 7 | The λ_min(ū*(Ξ*)) diagnostic is anchored on Audit 02's pairs. It grows exponentially in Ξ* for a supercritical pair (Hardy number 4.29) and saturates for subcritical ones (0.87, 0.089). It is K-converged at K = 40–80. | 15.6 → 108 → 528 → 2310 vs flat 2.590 | `test_lambda_min_diagnostic_on_audit02_anchor_pairs` |
-| 8 | **M = 2 flat clock** (one canonical pair per polarisation). Audit 02's pairwise Hardy number over the v-family crosses 1 at s ≈ 95, and Fock λ_min agrees: it grows at s = 50 and saturates at s = 200. | F_max = 1.69 (s = 50), 0.94 (100), 0.16 (300); λ_min 13.8 → 34.8 → 178 at s = 50 (K = 24); 1.7473 → 1.7474 at s = 200 (K = 32) | `test_m2_flat_clock_hardy_threshold_and_lambda_min` |
-| 9a | **M = 2 curved clock.** At s = 200, where the flat model saturates, the curved λ_min keeps rising. K = 24/32 and both e^{2ẑ¹} truncations, P e^{2q}P and e^{2PqP}, agree within about 4%. At s = 400 the result is inconclusive (the slope falls with K). At s = 800 and 1600 the model saturates. *Curvature widens the finite-cutoff collapse window by about 2–4× in s.* | 1.959 → 2.195 → 2.78 → 3.70 ± 0.14 (Ξ* = 8…20) | `test_m2_curved_clock_widens_collapse_window` |
+| 8 | **M = 2 flat clock** (one canonical pair per polarisation). Audit 02's pairwise Hardy number over the v-family crosses 1 at s ≈ 95. Fock λ_min agrees: it grows at s = 50 and saturates at s = 200. **Near-critical flat controls decelerate:** at s = 100 (F = 0.94) the ratio is 1.10, with slopes 0.013 → 0.004; at s = 120 (F = 0.74) it is 1.02 (K = 32, Ξ* = 8…20). | F_max = 1.69 (s = 50), 0.94 (100), 0.74 (120), 0.16 (300); λ_min 13.8 → 34.8 → 178 at s = 50 (K = 24); 1.74734 → 1.74744 at s = 200 (K = 32) | `test_m2_flat_clock_hardy_threshold_and_lambda_min` |
+| 8b | **The onset rises with M** (single polarisation, flat). M = 2 saturates by s ≈ 100; M = 4 (two oscillators) still grows by more than 3× over Ξ* = 4…16 at s = 150, and decelerates at s = 200. Evidence covers M ∈ {2, 4} only. | M = 2 slopes at s = 75: 0.11 → 0.03; M = 4 at s = 150: 0.11, 0.25, 0.13 (K = 18) | `test_flat_onset_moves_up_with_radial_cutoff_m4_vs_m2` |
+| 9a | **M = 2 curved clock.** At s = 200, where the flat model saturates, the curved λ_min keeps rising, with an *accelerating* slope (0.028 → 0.059 → 0.072). Near-critical flat cases instead decelerate (row 8). Agreement checks: K = 24/32 and both e^{2ẑ¹} truncations (P e^{2q}P and e^{2PqP}) agree within about 4%, and doubling the s/v quadrature changes λ_min by under 3%. **Controls:** the curved path with e^{2ẑ¹} → 1 reproduces the flat values to 10⁻⁸; replacing it by the c-number e^{2⟨z¹²⟩} saturates (ratio 1.012). So the growth comes from the operator content of e^{2ẑ¹}. At s = 400 the result is inconclusive (the slope falls with K); at s = 800 and 1600 the model saturates. *Within M = 2, curvature moves the collapse onset from s ≈ 50–100 to between 200 and 400.* | 1.959 → 2.195 → 2.78 → 3.70–3.91 (Ξ* = 8…20; spread over K and quadrature) | `test_m2_curved_clock_widens_collapse_window` |
 | 9b | **What Ω₀ drops.** The exact first-order field-dependent bracket {z¹(s₁), z²(s₂)} has vacuum standard deviation / \|{z¹(s₁), z¹(s₂)}\|₀ of order 1 at every M. It scales as s^{-1/2} and grows only weakly with M (slope 0.17 ± 0.06). | 1.8–3.0 (s = 100), 0.57–0.96 (s = 1000), M = 8…128 | `test_dropped_nonlinear_cross_bracket_is_order_one` |
 
 ### Interpretation (finite-cutoff, scope-bounded)
 
-- **Mitigate, preserve or worsen?** Within this truncation, target-space curvature **worsens** both the linearised UV growth (result 4) and the collapse window (result 9a). It never mitigates. Normal ordering removes the vacuum divergence only by losing positivity (result 5).
-- **Reachability.** Every threshold scales with κ ∝ s/(2j+1): the Weyl-exp cutoff, the single-Ξ domain loss, and the Hardy and λ_min onsets. Strong effects need radial resolution M ≳ O(s/(2j+1)), i.e. trans-Planckian modes for s ≫ 1. This is consistent with the reachability note in Issue #7. At sub-Planckian cutoffs the model sits in the subcritical, dense-domain branch.
+- **Mitigate, preserve or worsen? Worsen, at two strengths of evidence. It never mitigates in this model.**
+  - **Solid:** curvature worsens the vacuum UV growth of ⟨Ξ⟩ (result 4, at every ε tested; the magnitude is cap-dominated).
+  - **M = 2 evidence only:** curvature widens the finite-cutoff collapse window (result 9a, with controls).
+  - Normal ordering removes the vacuum divergence only by losing positivity (result 5).
+- **Reachability.** The thresholds behave as follows:
+  - The Weyl-exp cutoff and single-Ξ domain loss scale with κ ∝ s/(2j+1) at every M tested (results 5–6).
+  - The *discriminating* collapse onset (results 8, 8b, 9a) is measured only at M = 2 and M = 4. It rises with M, from s ≈ 50–100 to s ≈ 150–200.
+  - This is consistent with, but does not establish, strong effects needing radial resolution of order s (trans-Planckian for s ≫ 1), as in the Issue #7 reachability note.
+  - The discriminating observable is **not yet multi-mode** beyond two oscillators per polarisation.
+- **K direction is not used as a signature.** In the flat s = 50 case λ_min rises with K; in the curved s = 200 case it falls with K (5.81 → 3.84 → 3.70 at Ξ* = 20, K = 16/24/32) and converges. The signature used is growth in Ξ* of the K-converged value, within the stated spread.
 - **Self-consistency caveat (result 9b).** Where the effects are large, the dropped nonlinear bracket is O(1). The linear-canonical (Fock) quantisation that both the paper's Sec. 4.2 and this model use is therefore *not self-consistent* there. A faithful test needs a quantisation of the exact Ω = ι*δΘ. That is beyond this draft.
 
 ## (b) What remains open (continuum, not shown here)
@@ -61,6 +70,15 @@
 3. **Exact nonlinear Ω is not quantised.** Result 9b sizes the error; it does not correct it.
 4. **One generator, one harmonic, fixed ϱ_S.** The model omits the angular coupling, the ρ̂ and â^{-1/2} factors of (4.26), edge modes, many generators, and summing harmonics in e^{2z¹(y)}, which a point value requires.
 5. **Fock truncation.** e^{2ẑ¹} is unbounded. Its two truncations agree only to about 4% at K = 24–32. Small-K plateaus are not used as evidence; see S10 v1.1.0's K = 300/400 lesson.
+
+## Calibration disclosures
+
+These thresholds were set or corrected while the suite was being written, before it first passed. None was loosened after it passed.
+- A planned "K = 16 vs 20 agree to 5%" assertion for the flat s = 50 case was dropped. That regime is not K-converged at small K, so the test now asserts growth at each K.
+- "Curved ⟨Ξ⟩ > 10³⁰ at s = 100, M = 32" was corrected to > 10²⁵. The measured value is 4.2 × 10²⁶; the original threshold was a misremembered number.
+- The flat saturation check runs at K = 32 with the strict bound < 1.001 (measured 1.00006). At K = 24 a truncation creep of 1.0011 appears.
+- The identity control's tolerance is 10⁻⁶ relative, because the two code paths use different s-quadratures (measured agreement 4.5 × 10⁻⁹).
+- The c-number control runs at K = 24, where it was measured. At K = 16 the same Ξ* = 20 truncation creep appears.
 
 ## Reproduce
 

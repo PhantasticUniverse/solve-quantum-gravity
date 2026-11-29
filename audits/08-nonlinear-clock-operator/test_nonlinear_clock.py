@@ -17,6 +17,7 @@ from nonlinear_clock import (
     bracket_vs_continuum,
     clock_lambda_min,
     cross_bracket_ratio,
+    flat_multimode_lambda_min,
     gaussian_xi_expectations,
     kappa_from_area,
     loglog_slope,
@@ -96,7 +97,8 @@ def test_flat_vacuum_xi_growth_exponent_area_scaling_and_eps_independence():
 def test_curved_target_factor_worsens_vacuum_growth():
     """With the e^{2 z1} factor of Eq. (4.21c)/(4.22), <e^{2 z1}> = e^{2<z1^2>} multiplies the UV growth: at s = 1000 the
     curved/flat ratio exceeds 1 and increases with M, <z1^2> grows with M, and the fitted exponent exceeds the flat one
-    by > 1; at s = 100 the curved expectation is > 10^25 already at M = 32."""
+    by > 1 (eps = 0.1); at s = 100 the curved expectation is > 10^25 already at M = 32.  The excess is cap-dominated and
+    eps-specific (exponent 12.0 / 3.39 / 1.91 at eps = 0.05 / 0.1 / 0.2 vs flat ~1.8) but positive at every eps tested."""
     flat, curved, sig = [], [], []
     for m in M_LIST:
         g = gaussian_xi_expectations(m, 1000.0)
@@ -110,6 +112,11 @@ def test_curved_target_factor_worsens_vacuum_growth():
     pc, sc = loglog_slope(M_LIST, curved)
     assert pc > pf + 1.0 and sc < 0.5
     assert gaussian_xi_expectations(32, 100.0)["curved"] > 1e25
+    # eps-specific magnitude (cap-dominated), but curvature still worsens the exponent at eps = 0.2
+    ys = [gaussian_xi_expectations(m, 1000.0, eps=0.2) for m in M_LIST]
+    pf2, _ = loglog_slope(M_LIST, [y["flat"] for y in ys])
+    pc2, sc2 = loglog_slope(M_LIST, [y["curved"] for y in ys])
+    assert pc2 > pf2 + 0.05 and sc2 < 0.05
 
 
 def test_orderings_weyl_positive_normal_ordered_unbounded_below_weyl_exp_threshold():
@@ -167,7 +174,7 @@ def test_lambda_min_diagnostic_on_audit02_anchor_pairs():
 def test_m2_flat_clock_hardy_threshold_and_lambda_min():
     """M = 2 flat model: Audit 02's pairwise Hardy number over the v-family exceeds 1 at s = 50 and is < 1 at s = 200;
     correspondingly Fock lambda_min(u_*(Xi_*)) grows with Xi_* at s = 50 for both K = 16 and 20 (and grows with K, as
-    expected in a collapse regime) and saturates at s = 200 (change < 1% from Xi_* = 8 to 20 at K = 24)."""
+    expected in a collapse regime) and saturates at s = 200 (change < 0.1% from Xi_* = 8 to 20 at K = 32)."""
     assert pairwise_hardy_max(kappa_from_area(50.0))["max_hardy_number"] > 1.0
     assert pairwise_hardy_max(kappa_from_area(200.0))["max_hardy_number"] < 1.0
     k50 = kappa_from_area(50.0)
@@ -176,14 +183,16 @@ def test_m2_flat_clock_hardy_threshold_and_lambda_min():
     assert hi[0] / lo[0] > 5.0 and hi[1] / lo[1] > 5.0
     assert hi[1] > hi[0]
     k200 = kappa_from_area(200.0)
-    a, b = clock_lambda_min(k200, 24, 8.0, False), clock_lambda_min(k200, 24, 20.0, False)
-    assert b / a < 1.01  # 1.0011 at K = 24, 1.00006 at K = 32: residual creep is a truncation artefact
+    a, b = clock_lambda_min(k200, 32, 8.0, False), clock_lambda_min(k200, 32, 20.0, False)
+    assert b / a < 1.001
 
 
 def test_m2_curved_clock_widens_collapse_window():
     """Same M = 2 model with the curved factor e^{2 z1} (Eq. 4.22): at s = 200, where the flat model saturates, the curved
     lambda_min rises by > 50% from Xi_* = 8 to 20, consistently for K = 20, 24 and for both P e^{2q} P and e^{2 P q P}
-    (within 5%); at s = 1600 the curved model also saturates."""
+    (within 5%); at s = 1600 the curved model also saturates.  Controls: identity factor == flat; c-number factor
+    saturates; 2x quadrature nodes < 3% change.  (Near-critical flat controls, s = 100/120, grow by only 10% / 2% with
+    decelerating slope over the same Xi_* range; see PROOF.md.)"""
     k200 = kappa_from_area(200.0)
     ratios = []
     for kk in (20, 24):
@@ -197,6 +206,16 @@ def test_m2_curved_clock_widens_collapse_window():
     k1600 = kappa_from_area(1600.0)
     a, b = clock_lambda_min(k1600, 16, 8.0, True), clock_lambda_min(k1600, 16, 20.0, True)
     assert b / a < 1.001
+    # controls: the curved code path with e^{2 z1} -> 1 reproduces the flat model; with the c-number e^{2<z1^2>}
+    # it saturates (growth needs the operator content of e^{2 z1}); doubling quadrature changes lambda_min < 3%
+    for xs in (8.0, 20.0):  # paths use different s-quadratures (16 vs 72 nodes): agreement limited to ~1e-8
+        ident = clock_lambda_min(k200, 16, xs, True, exp_mode="identity")
+        flat_ref = clock_lambda_min(k200, 16, xs, False)
+        assert abs(ident - flat_ref) < 1e-6 * flat_ref
+    c8, c20 = (clock_lambda_min(k200, 24, xs, True, exp_mode="cnumber") for xs in (8.0, 20.0))
+    assert c20 / c8 < 1.02
+    q20 = clock_lambda_min(k200, 24, 20.0, True, s_nodes=32, v_nodes=16)
+    assert abs(q20 - bc) < 0.03 * bc
 
 
 def test_dropped_nonlinear_cross_bracket_is_order_one():
@@ -211,3 +230,18 @@ def test_dropped_nonlinear_cross_bracket_is_order_one():
         assert a["ratio"] > 0.5 and b["ratio"] > 0.5
         assert abs(b["ratio"] - b2["ratio"]) < 1e-10
         assert abs(a["ratio"] / b["ratio"] - math.sqrt(10.0)) < 1e-6
+
+
+def test_flat_onset_moves_up_with_radial_cutoff_m4_vs_m2():
+    """Single-polarization flat clock: at s = 150 the M = 2 model saturates (lambda_min change < 0.1% over Xi_* = 8..16,
+    K = 40) while the M = 4 model (two oscillators) still grows by > 3x over Xi_* = 4..16 for K = 14 and 18 (within 10%):
+    the finite-cutoff onset in corner area rises with M (evidence for M in {2, 4} only)."""
+    k150 = kappa_from_area(150.0)
+    a2, b2 = flat_multimode_lambda_min(k150, 2, 40, 8.0), flat_multimode_lambda_min(k150, 2, 40, 16.0)
+    assert b2 / a2 < 1.001
+    grow = []
+    for kk in (14, 18):
+        lo, hi = flat_multimode_lambda_min(k150, 4, kk, 4.0), flat_multimode_lambda_min(k150, 4, kk, 16.0)
+        grow.append(hi / lo)
+    assert min(grow) > 3.0
+    assert abs(grow[0] - grow[1]) < 0.1 * grow[1]

@@ -455,7 +455,8 @@ def clock_lambda_min(kappa: float, k: int, xi_star: float, curved: bool, eps: fl
                      s_nodes: int = 16, exp_mode: str = "compress", k_pad: int = 40) -> float:
     """Fock-truncated lambda_min of u_*(Xi_*) proportional to sum_v w_v e^{min(Xi(v), Xi_*)} for the M = 2 model
     (one oscillator per polarization, K levels each, dim K^2).  Curved adds e^{2 z1(s)} to the z^2 term:
-    exp_mode 'compress' uses P e^{2 q_hat} P (built in K + k_pad levels), 'truncate' uses e^{2 P q P}."""
+    exp_mode 'compress' uses P e^{2 q_hat} P (built in K + k_pad levels), 'truncate' uses e^{2 P q P}; controls:
+    'identity' (e^{2 z1} -> 1) and 'cnumber' (e^{2 z1} -> e^{2 <z1^2>})."""
     mod = ChiralModel(2, kappa, eps)
     sfr = mod.s_frame
     eye = np.eye(k)
@@ -482,13 +483,63 @@ def clock_lambda_min(kappa: float, k: int, xi_star: float, curved: bool, eps: fl
                 if exp_mode == "compress":
                     zb = fz[0] * qb + fz[1] * pb
                     ez = _expmh(2 * zb)[:k, :k]
-                else:
+                elif exp_mode == "truncate":
                     qk, pk = fock_qp(k)
                     ez = _expmh(2 * (fz[0] * qk + fz[1] * pk))
+                elif exp_mode == "identity":  # control: curved code path with e^{2 z1} -> 1
+                    ez = np.eye(k)
+                elif exp_mode == "cnumber":  # control: e^{2 z1} -> its vacuum mean e^{2 <z1^2>} (no operator content)
+                    ez = math.exp(float(fz @ fz)) * np.eye(k)  # <z^2> = |f|^2 / 2 in the Fock frame
+                else:
+                    raise ValueError(exp_mode)
                 d2 = compressed_quadratic(2 * np.outer(gz, gz), k)  # (dz)^2 = (1/2) xi^T (2 g g^T) xi
                 xi2 += 0.25 * ws[idx] * ss[idx] * np.kron(ez, d2)
         xi_tot = xi1 + xi2
         u_op += ww * _expmh(xi_tot, xi_star)
+    return float(np.linalg.eigvalsh(0.5 * (u_op + u_op.conj().T)).min())
+
+
+def multimode_quadratic(a_canon: np.ndarray, k: int) -> np.ndarray:
+    """Weyl-ordered (1/2) xi^T A xi on n oscillators, each truncated to K levels: built from per-mode (q, p) in
+    K + 2 levels, then compressed onto the product of the first K levels (exact compression of a quadratic)."""
+    n = a_canon.shape[0] // 2
+    kb = k + 2
+    q, p = fock_qp(kb)
+    eye = np.eye(kb)
+
+    def embed(op, i):
+        out = np.array([[1.0]])
+        for jdx in range(n):
+            out = np.kron(out, op if jdx == i else eye)
+        return out
+
+    ops = [embed(q, i) for i in range(n)] + [embed(p, i) for i in range(n)]
+    h = np.zeros_like(ops[0], dtype=complex)
+    for i in range(2 * n):
+        for jj in range(2 * n):
+            if a_canon[i, jj] != 0:
+                h += 0.5 * a_canon[i, jj] * 0.5 * (ops[i] @ ops[jj] + ops[jj] @ ops[i])
+    idx = np.array([0])
+    for _ in range(n):
+        idx = (idx[:, None] * kb + np.arange(k)[None, :]).ravel()
+    return h[np.ix_(idx, idx)]
+
+
+def flat_multimode_lambda_min(kappa: float, m_modes: int, k: int, xi_star: float, eps: float = 0.1,
+                              v_nodes: int = 8) -> float:
+    """Single-polarization flat clock with M modes (M/2 oscillators, K levels each): lambda_min of
+    sum_v w_v e^{min(Xi(v), Xi_*)}."""
+    mod = ChiralModel(m_modes, kappa, eps)
+    sfr = mod.s_frame
+    xv, wv = np.polynomial.legendre.leggauss(v_nodes)
+    vs = eps + (1 - eps) * (xv + 1) / 2
+    wv = wv * (1 - eps) / 2
+    u_op = None
+    for vv, ww in zip(vs, wv):
+        a = sfr.T @ mod.xi_matrix(vv) @ sfr
+        h = multimode_quadratic(0.5 * (a + a.T), k)
+        term = ww * _expmh(h, xi_star)
+        u_op = term if u_op is None else u_op + term
     return float(np.linalg.eigvalsh(0.5 * (u_op + u_op.conj().T)).min())
 
 
