@@ -1,0 +1,7 @@
+name = "ads_thermal_audit"
+version = "0.1.0"
+defaultTargets = ["AdSThermalAudit"]
+
+[[lean_lib]]
+name = "AdSThermalAudit"
+moreLeanArgs = ["-DwarningAsError=true"]
