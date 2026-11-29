@@ -1,0 +1,7 @@
+name = "jt_algebra_audit"
+version = "0.1.0"
+defaultTargets = ["JTAlgebraAudit"]
+
+[[lean_lib]]
+name = "JTAlgebraAudit"
+moreLeanArgs = ["-DwarningAsError=true"]
