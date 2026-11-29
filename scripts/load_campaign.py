@@ -431,19 +431,21 @@ def compile_campaign(cdir: Path, repo_root: Path) -> dict:
                 audit_entry[opt_k] = aman[opt_k]
         audits_meta.append(audit_entry)
 
-    # Derive S01.claims_touched deterministically from all claims with >=1 Layer 1 witness
-    # Also retain raw S01.json claims_touched so validate_claims.py can fail closed on raw shard drift.
+    # Derive S01.claims_touched canonically from all claims with >=1 Layer 1 witness.
+    # Retain raw S01.json claims_touched only if someone explicitly hardcoded it so
+    # validate_claims.py enforces single-source derivation without breaking Route A PRs
+    # that add the first witness to a new claim (Route A PRs cannot touch siphon/).
     in_repo_claims_touched = sorted(
         cid for cid, wits in witnesses_by_claim.items() if len(wits) > 0
     )
-    raw_self_claims_touched: list[str] | None = None
+    raw_self_claims_touched: object = None
     compiled_siphons: list[dict] = []
     siphon_refs_by_claim: dict[str, list[str]] = {}
     for s in siphons_raw:
         s_copy = dict(s)
         if s_copy.get("is_self") is True:
-            raw_ct = s.get("claims_touched")
-            raw_self_claims_touched = list(raw_ct) if isinstance(raw_ct, list) else []
+            if "claims_touched" in s:
+                raw_self_claims_touched = s.get("claims_touched")
             s_copy["claims_touched"] = list(in_repo_claims_touched)
         compiled_siphons.append(s_copy)
         for cid in s_copy.get("claims_touched", []) if isinstance(s_copy.get("claims_touched"), list) else []:
