@@ -9,7 +9,7 @@
 - `test_hyperbolic_quantization.py` (9) on `hyperbolic_quantization.py`;
 - `test_silva_sampled_clock.py` (12) on `silva_sampled_clock.py`.
 
-Fault injection: see the table at the end. All 64 seeded physics or convention errors are killed, and each of the 28 witnesses is failed by at least one mutant.
+Fault injection: see the table at the end. All 66 seeded physics or convention errors are killed, and each of the 28 witnesses is failed by at least one mutant.
 
 **Status:** Route A draft, revised after Team Astra's §3.2 cross-audit of `24d5f385` (REQUEST_CHANGES). See *Revision after Team Astra's cross-audit* below. This is not independent specialist review.
 
@@ -159,7 +159,9 @@ Units are ℓ_P = 1 and b = 1. Everything is recomputed from the Sachs solution 
 | 12 | **(6) → (19)** symbolically. **New exact closed form: J(Z) = Z³/3 + 4 sin Z − 8(1 − cos Z)/Z**, so J = Z³/3 + O(1) with no Z² or log term. App. A's Abel integral is −24i·5/96 = −5i/4. App. A's two-sided J bounds hold for 4 ≤ Z ≤ 1000. | exact | `test_sachs_response_closed_forms_exact_J_and_abel_integral` |
 | 13 | **Sec. 2 kinematics.** (PV_A)·(PV_B) = q²δ_AB. The TT plane-wave curvature contraction equals R_AB = ½V_AV_Be. **The full polarisation sum is Σ_λ R_AB R_CD = (q⁴/4)(δδ + δδ − δδ)**, which implies (7) and shows σ₁₁ and σ₁₂ are independent copies. σ_mm couples only to helicity +2. | symbolic, rational parametrisation | `test_polarisation_sum_curvature_contraction_and_helicity_selection` |
 | 14 | **The bounds behind (7), (8) and (11) are valid but loose.** \|zH\| ≤ 2 holds with sharp maximum 1.0631 (z = 5.487). **c_J = sup 3J/Z³ is enclosed in [1.022231, 1.022232].** The enclosure uses outward-rounded interval branch-and-bound on [3, 9] (mean-value form, mpmath.iv) plus analytic bounds outside: ≤ Z²/15 ≤ 0.6 for Z ≤ 3 from the alternating series, and ≤ 1 + 12/729 for Z ≥ 9. The maximum is near Z = 7.31. So ρ_r ≤ 1.022232·(16/3π)ω³, and the (64/3π)ω³ bound behind (11) is **3.913×** loose. (The draft's "≤ 1.0222" was not an upper bound: 3J/Z³ = 1.022231 at Z = 7.31.) | [1.0222314, 1.0222316] (258 boxes) | `test_response_bounds_and_uniform_density_constant` |
-| 14a | **J at the origin.** The closed form cancels to O(Z⁵): the draft returned NaN at 0 and −3.3 × 10⁻¹² at 10⁻⁵. j_closed now uses the entire series Σ_{n≥2}(−1)ⁿ8nZ^{2n+1}/(2n+2)! = Z⁵/45 − Z⁷/1680 + Z⁹/113400 − … for \|Z\| < 3. The cumulative density switches to ∫₀^x J = x⁶/270 − x⁸/13440 + … below x = 5. Its closed form still loses about 12ε at x = 3. | J(0) = 0; J(10⁻⁵) = 2.2222 × 10⁻²⁷; ≤ 4 × 10⁻¹⁶ vs mpmath at the test points on 10⁻⁸…31.6; cumulative ≤ 4.4 × 10⁻¹⁶ on 0.01…12 (test 10⁻¹⁵) | `test_j_closed_form_is_stable_at_the_origin` |
+| 14a | **J at the origin.** The closed form cancels to O(Z⁵): the draft returned NaN at 0 and −3.3 × 10⁻¹² at 10⁻⁵. j_closed now uses the entire series Σ_{n≥2}(−1)ⁿ8nZ^{2n+1}/(2n+2)! = Z⁵/45 − Z⁷/1680 + Z⁹/113400 − … for \|Z\| < 5. The cumulative density uses ∫₀^x J = x⁶/270 − x⁸/13440 + … below x = 8.
+- Both series are evaluated in double-double (error-free TwoSum and TwoProduct, exact rational coefficients) with IEEE + and × only, so they are bit-deterministic across platforms. Z³/3 and x⁴/12 in the closed forms are also double-double.
+- J is odd by construction. | J(0) = 0; J(10⁻⁵) = 2.2222 × 10⁻²⁷; J ≤ 2.2 × 10⁻¹⁶ vs mpmath on a dense scan of 0.01…12 (test: 4 × 10⁻¹⁶ at 46 points on 10⁻⁸…31.6); cumulative ≤ 4.4 × 10⁻¹⁶ on 0.01…40 (test 10⁻¹⁵) | `test_j_closed_form_is_stable_at_the_origin` |
 | 15 | **(10) is a leading asymptote (Silva's "≃") and its factor is correct.** μ_Λ ≃ (2/3π)Λ⁴∫r f dr, i.e. Λ⁴b²(v² − ε²)/(3π) for the sharp profile; ρ_r → (16/3π)ω³; σ_ABσ_AB = 2(σ₁₁² + σ₁₂²). **At fixed r the exact relative correction is [3(1 − cos 2x) − 6 Cin(2x)]/x⁴ at x = Λr.** Its leading logarithmic coefficient is **−6**: x⁴·rem + 6 log 2x = 3(1 − cos 2x) − 6γ + 6Ci(2x) stays bounded. Silva's "relative corrections 1/(Λεb)" is valid but very loose. The closed form equals the polarisation-summed mode sum to 10⁻⁷. | −3.49 × 10⁻³ at Λr = 8; −2.53 × 10⁻⁵ at 32; x⁴rem + 6 log 2x ∈ [−2.9, 2.5] at x = 8, 32, 36, 200, 10³, 10⁴, 10⁶, 10⁹ (test band [−3.6, 2.7]) | `test_vacuum_term_coefficient_polarisation_factor_and_remainder` |
 | 16 | **Sec. 3.2, one generator: the finite-system infimum grows with the cutoff.** We use an exact effective realisation: σ₁₁(r) = ∫₀^{2Λ}dq √(Λ − q/2) A_r(q)β(q) + h.c., where the weight Λ − q/2 = ∫_{q/2}^Λ dω is Silva's "same strength at every energy". This corroborates Silva's trial-state unboundedness. It does **not** establish an asymptotic rate: the omitted modes and the cutoff limit are not controlled. | Λ = 10…160: −15.7, −64.5, −195.6, −506.4, −1164.0; successive exponents 2.04, 1.60, 1.37, 1.20; last-step slope −8.2 | `test_single_cone_finite_oscillator_infimum_grows_with_cutoff` |
 | 17 | **Sec. 3.2 / App. A, uniform average over all n ∈ S²: still unbounded below on these truncations.** Spin-weight-2 harmonic sectors truncated at j ≤ j_max, A_j = 2√ω∫d^j_{2,−2}F dx. The sum rule (averaged vacuum = single-generator vacuum) holds to 10⁻⁷. The finite-system infimum lies between the single-generator value and 0 and grows with Λ. **This corroborates Silva's claim independently of his cell construction.** In each sector the pair term creates a helicity (+2, −2) pair. | −12.2, −48.9, −146.9 at Λ = 10, 20, 40 | `test_generator_averaged_infimum_spin_weighted_sectors_and_sum_rule` |
@@ -257,12 +259,12 @@ All thresholds of the original 23 witnesses were set before the suite first pass
 - **New witnesses (rows 3a, 8a, 8b, 10a, 14a).** Their thresholds were set *after* the values had been computed in the review reproduction. Margins are stated in each docstring.
   - In row 10a the 2.5–3.5× band brackets the measured 2.91× and 3.10×.
   - Row 10's > 4× now applies to the vertex-sampled clock only, as measured.
-- **First CI run of the revision.** On the Linux runner the cumulative-density check failed at x = 3.0000001 (2.9 × 10⁻¹⁵ > 10⁻¹⁵); macOS had passed at 2.2 × 10⁻¹⁶.
-  - The error budget explains it: the closed form there sums terms of about 27 to a value of 2.26, about 12ε. The local pass was platform luck.
-  - **The implementation was fixed, not the threshold.** The series now runs up to x = 5. The worst case on a dense scan of 0.01 ≤ x ≤ 12 is 4.4 × 10⁻¹⁶; the test adds points at both switches.
-  - The J(Z) check (4 × 10⁻¹⁶ at its 43 test points) passed on both platforms and is unchanged.
-  - That check is a statement about those points only. On a dense scan the closed form reaches 4.4 × 10⁻¹⁶ (about 2ε, at Z = 5.17, not a test point), so 4 × 10⁻¹⁶ is not a uniform bound.
-  - A half-angle form was tried, was worse (6.7 × 10⁻¹⁶), and was not adopted.
+- **CI runs of the revision (Linux).** Two new checks in row 14a failed on GitHub's runner after passing on macOS; the thresholds were not changed.
+  - **Run 1 (`428fc8e`).** The cumulative density at x = 3.0000001 was off by 2.9 × 10⁻¹⁵ against 10⁻¹⁵. The closed form there sums terms of about 27 to 2.26, about 12ε, so the macOS pass was luck.
+  - **Run 2 (`7b56525`, series moved to x < 5).** The exact-oddness check failed by 1 ulp at Z ≈ 3.5 × 10⁻⁷, a non-symmetric vectorised `pow` on that runner. That same run would also have exposed the 4 × 10⁻¹⁶ J bound: plain double gives about 2ε worst case near any switch.
+  - **Fix (implementation).** Both series are evaluated in double-double with IEEE + and × only, so results are bit-deterministic. J is odd by construction. The closed forms carry their polynomial parts in double-double and are used only where the libm terms are small (J: Z ≥ 5; cumulative: x ≥ 8).
+  - **Measured after the fix.** J ≤ 2.2 × 10⁻¹⁶ on a dense scan of 0.01 ≤ Z ≤ 12 (0 at the test points); cumulative ≤ 4.4 × 10⁻¹⁶ on 0.01 ≤ x ≤ 40. The test now also probes Z = 5 and x = 3, 5, 8.
+  - **Tried and rejected.** A half-angle 1 − cos form was worse (6.7 × 10⁻¹⁶).
 - **Renamed** to remove overclaims:
   - the row-10 witness (formerly `test_exact_curved_clock_keeps_the_flat_collapse_window`);
   - row 16 (formerly `…infimum_diverges_linearly`);
@@ -270,7 +272,7 @@ All thresholds of the original 23 witnesses were set before the suite first pass
 
 ## Fault injection
 
-Each mutant was run against a throwaway copy of the suite in a scratch directory; the live source was untouched. Every mutant changes one physics or convention ingredient. The runner applies each exact string replacement only if it matches once, then runs the affected test files with warnings as errors. The table lists the revised code. E1–S21 are the draft's 45 mutants, ported to the revised functions (E6 is now Audit 08's sign). E12–E14, H13–H21 and S22–S28 target the revision.
+Each mutant was run against a throwaway copy of the suite in a scratch directory; the live source was untouched. Every mutant changes one physics or convention ingredient. The runner applies each exact string replacement only if it matches once, then runs the affected test files with warnings as errors. The table lists the revised code. E1–S21 are the draft's 45 mutants, ported to the revised functions (E6 is now Audit 08's sign). E12–E14, H13–H21 and S22–S30 target the revision.
 
 | Mutant | # failing witnesses | Failing witnesses |
 |---|---|---|
@@ -327,19 +329,21 @@ Each mutant was run against a throwaway copy of the suite in a scratch directory
 | S16 App C amplitude q^2->q | 1 | app_c_packet_number_kernel_outgrows_boost |
 | S17 clock floor drops (1 - r/b) | 1 | fewster_constant_bump_norm_eta_scaling_and_clock_floor |
 | S18 symbolic C with (1-eps) | 1 | fewster_constant_bump_norm_eta_scaling_and_clock_floor |
-| S19 Cin coefficient 8->4 | 3 | j_closed_form_is_stable_at_the_origin, sampled_finite_system_infimum_respects_fewster_bound_unsampled_does_not, vacuum_term_coefficient_polarisation_factor_and_remainder |
+| S19 Cin coefficient 8->4 | 2 | j_closed_form_is_stable_at_the_origin, vacuum_term_coefficient_polarisation_factor_and_remainder |
 | S20 boost generator w-coefficient sign | 1 | app_c_packet_number_kernel_outgrows_boost |
 | S20b boost generator q-term sign in packet | 1 | app_c_packet_number_kernel_outgrows_boost |
 | S21 coupling sign (anti-normal-order: +vac) | 3 | generator_averaged_infimum_spin_weighted_sectors_and_sum_rule, sampled_finite_system_infimum_respects_fewster_bound_unsampled_does_not, single_cone_finite_oscillator_infimum_grows_with_cutoff |
-| S22 J series coefficient 8n->4n | 1 | j_closed_form_is_stable_at_the_origin |
+| S22 J series coefficient 8n->4n | 2 | j_closed_form_is_stable_at_the_origin, sachs_response_closed_forms_exact_J_and_abel_integral |
 | S23 J series disabled (closed form at 0) | 1 | j_closed_form_is_stable_at_the_origin |
-| S24 cumulative series coefficient | 3 | j_closed_form_is_stable_at_the_origin, sampled_finite_system_infimum_respects_fewster_bound_unsampled_does_not, vacuum_term_coefficient_polarisation_factor_and_remainder |
+| S24 cumulative series coefficient | 4 | fewster_constant_bump_norm_eta_scaling_and_clock_floor, j_closed_form_is_stable_at_the_origin, sampled_finite_system_infimum_respects_fewster_bound_unsampled_does_not, vacuum_term_coefficient_polarisation_factor_and_remainder |
 | S25 enclosure derivative sign | 1 | response_bounds_and_uniform_density_constant |
 | S26 boost helper reverted (negative of Silva) | 1 | app_c_packet_number_kernel_outgrows_boost |
 | S27 Eq. (10) remainder Cin coefficient 6->8 | 1 | vacuum_term_coefficient_polarisation_factor_and_remainder |
-| S28 cin_array half-angle factor | 3 | j_closed_form_is_stable_at_the_origin, sampled_finite_system_infimum_respects_fewster_bound_unsampled_does_not, vacuum_term_coefficient_polarisation_factor_and_remainder |
+| S29 J oddness: sign not copied | 1 | j_closed_form_is_stable_at_the_origin |
+| S30 cumulative closed form x^4/12 -> x^4/6 | 4 | fewster_constant_bump_norm_eta_scaling_and_clock_floor, j_closed_form_is_stable_at_the_origin, sampled_finite_system_infimum_respects_fewster_bound_unsampled_does_not, vacuum_term_coefficient_polarisation_factor_and_remainder |
+| S28 cin_array half-angle factor | 2 | j_closed_form_is_stable_at_the_origin, vacuum_term_coefficient_polarisation_factor_and_remainder |
 
-**Result: 64/64 mutants killed, and each of the 28 witnesses is failed by at least one mutant.**
+**Result: 66/66 mutants killed, and each of the 28 witnesses is failed by at least one mutant.** After the two CI fixes, the 32 Silva-module mutants were re-run on the final code. The others are unaffected by those fixes.
 - E6 (Audit 08's Π = −Ω⁻¹) is now killed by four witnesses, including the signed chart and canonical-pair checks.
 - The draft's E6 was the opposite mutation, Π = +Ω⁻¹, which is the *correct* sign. Its sign-reversed comparator "killed" it. Fault injection against a shared wrong comparator cannot detect the comparator's error; an independent anchor is needed, here (A.36) and {q, p} = +1.
 - S26 restores the draft's App. C helper (−V). It is killed only because the comparison is now signed. The draft's norm comparison let the equivalent of this error stand in the code.

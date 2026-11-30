@@ -30,6 +30,7 @@ space, which is exactly Silva's scope.
 from __future__ import annotations
 
 import math
+from fractions import Fraction
 
 import mpmath as mp
 import numpy as np
@@ -57,31 +58,90 @@ def response_H(z) -> np.ndarray:
     return out
 
 
-_J_SERIES = [(-1) ** n * 8 * n / math.factorial(2 * n + 2) for n in range(2, 25)]  # Z^{2n+1} coefficients
-_JINT_SERIES = [(-1) ** n * 8 * n / ((2 * n + 2) * math.factorial(2 * n + 2)) for n in range(2, 25)]
+def _dd_coeffs(fracs) -> list[tuple[float, float]]:
+    """Exact rationals as double-double (hi, lo) pairs."""
+    out = []
+    for c in fracs:
+        hi = float(c)
+        out.append((hi, float(c - Fraction(hi))))
+    return out
+
+
+# Z^{2n+1} coefficients of J and x^{2n+2} coefficients of int_0^x J, n = 2..24, as exact rationals in double-double
+_J_SERIES = _dd_coeffs(Fraction((-1) ** n * 8 * n, math.factorial(2 * n + 2)) for n in range(2, 25))
+_JINT_SERIES = _dd_coeffs(Fraction((-1) ** n * 8 * n, (2 * n + 2) * math.factorial(2 * n + 2)) for n in range(2, 25))
+
+
+def _two_sum(a, b):
+    s = a + b
+    bb = s - a
+    return s, (a - (s - bb)) + (b - bb)
+
+
+def _fast_two_sum(a, b):
+    s = a + b
+    return s, b - (s - a)
+
+
+def _two_prod(a, b):
+    p = a * b
+    ca, cb = 134217729.0 * a, 134217729.0 * b  # Veltkamp split, 2^27 + 1
+    ah, bh = ca - (ca - a), cb - (cb - b)
+    al, bl = a - ah, b - bh
+    return p, ((ah * bh - p) + ah * bl + al * bh) + al * bl
+
+
+def _dd_mul(x, y):
+    p, e = _two_prod(x[0], y[0])
+    return _fast_two_sum(p, e + (x[0] * y[1] + x[1] * y[0]))
+
+
+def _dd_add(x, y):
+    s, e = _two_sum(x[0], y[0])
+    return _fast_two_sum(s, e + (x[1] + y[1]))
 
 
 def _odd_series(x: np.ndarray, coeffs, lead: int) -> np.ndarray:
-    """x^lead * sum_k coeffs[k] x^{2k} by Horner in x^2."""
-    w = x * x
-    acc = np.zeros_like(x)
-    for c in reversed(coeffs):
-        acc = acc * w + c
-    return acc * x**lead
+    """x^lead * sum_k coeffs[k] x^{2k} (coeffs as double-double), by double-double Horner in w = x^2 with IEEE + and *
+    only (error-free TwoSum/TwoProduct): ~0.5 ulp despite the alternating terms, and bit-identical across platforms."""
+    zero = np.zeros_like(x)
+    w = _two_prod(x, x)
+    acc = (zero, zero)
+    for hi, lo in reversed(coeffs):
+        acc = _dd_add(_dd_mul(acc, w), (zero + hi, zero + lo))
+    for _ in range(lead // 2):
+        acc = _dd_mul(acc, w)
+    if lead % 2:
+        acc = _dd_mul(acc, (x, zero))
+    return acc[0]
+
+
+def _dd_power_over(x: np.ndarray, k: int, d: float):
+    """x^k/d (k = 3 or 4) as double-double (d exactly representable; one correction step of the quotient)."""
+    zero = np.zeros_like(x)
+    w = _two_prod(x, x)
+    c = _dd_mul(w, (x, zero)) if k == 3 else _dd_mul(w, w)
+    q = c[0] / d
+    p, e = _two_prod(q, zero + d)
+    r = _dd_add(c, (-p, -e))
+    return _fast_two_sum(q, r[0] / d)
 
 
 def j_closed(Z) -> np.ndarray:
     """Exact closed form found here: J(Z) = int_0^Z z^4 |H(z)|^2 dz = Z^3/3 + 4 sin Z - 8 (1 - cos Z)/Z.  The three
-    terms cancel to O(Z^5) near 0, so for |Z| < 3 the entire series J = sum_{n>=2} (-1)^n 8n Z^{2n+1}/(2n+2)!
-    = Z^5/45 - Z^7/1680 + Z^9/113400 - ... is used (J(0) = 0).  Rounding budget at the switch ~2 eps (sum of |terms|
-    / J) on either side."""
+    terms cancel to O(Z^5) near 0 (and still lose ~3.5 eps at Z = 3), so for |Z| < 5 the entire series
+    J = sum_{n>=2} (-1)^n 8n Z^{2n+1}/(2n+2)! = Z^5/45 - Z^7/1680 + Z^9/113400 - ... is used (J(0) = 0), in double-double;
+    above, Z^3/3 is formed in double-double and only the bounded sin/cos terms carry libm error.  J is odd by
+    construction (evaluated at |Z|, sign copied)."""
     Z = np.asarray(Z, dtype=float)
-    out = np.empty_like(Z)
-    small = np.abs(Z) < 3.0
-    out[small] = _odd_series(Z[small], _J_SERIES, 5)
-    zl = Z[~small]
-    out[~small] = zl**3 / 3 + 4 * np.sin(zl) - 8 * (1 - np.cos(zl)) / zl
-    return out
+    a = np.abs(Z)
+    out = np.empty_like(a)
+    small = a < 5.0
+    out[small] = _odd_series(a[small], _J_SERIES, 5)
+    zl = a[~small]
+    cube = _dd_power_over(zl, 3, 3.0)
+    out[~small] = _dd_add(cube, (4 * np.sin(zl) - 8 * (1 - np.cos(zl)) / zl, np.zeros_like(zl)))[0]
+    return np.copysign(out, Z)
 
 
 def j_reference(Z: float) -> float:
@@ -214,15 +274,16 @@ def cin_array(x) -> np.ndarray:
 
 def cumulative_density(nu, r: float):
     """R_r(nu) = int_0^nu rho_r(w) dw for rho_r = (2/(pi r^3)) J(2 w r) (Eq. 8, l_P = 1), in closed form:
-    (1/(pi r^4)) [ (2 nu r)^4/12 + 4 (1 - cos 2 nu r) - 8 Cin(2 nu r) ]; for x = 2 nu r < 5 the integrated series
-    int_0^x J = x^6/270 - x^8/13440 + ... (the closed form cancels to O(x^6) near 0 and still loses ~12 eps at x = 3;
-    on either side of the x = 5 switch the rounding is <~ 2 eps: 4.4e-16 measured on 0.01 <= x <= 12)."""
+    (1/(pi r^4)) [ (2 nu r)^4/12 + 4 (1 - cos 2 nu r) - 8 Cin(2 nu r) ]; for x = 2 nu r < 8 the integrated series
+    int_0^x J = x^6/270 - x^8/13440 + ... in double-double (the closed form cancels to O(x^6) near 0, still loses ~12
+    eps at x = 3, and its Cin quadrature weighs ~0.5 of the result at x = 5 but ~0.06 at x = 8)."""
     x = 2 * np.atleast_1d(np.asarray(nu, dtype=float)) * r
     out = np.empty_like(x)
-    small = x < 5.0
+    small = x < 8.0
     out[small] = _odd_series(x[small], _JINT_SERIES, 6) / (math.pi * r**4)
     xl = x[~small]
-    out[~small] = (xl**4 / 12 + 4 * (1 - np.cos(xl)) - 8 * cin_array(xl)) / (math.pi * r**4)
+    quart = _dd_power_over(xl, 4, 12.0)
+    out[~small] = _dd_add(quart, (4 * (1 - np.cos(xl)) - 8 * cin_array(xl), np.zeros_like(xl)))[0] / (math.pi * r**4)
     return out if out.size > 1 else float(out[0])
 
 

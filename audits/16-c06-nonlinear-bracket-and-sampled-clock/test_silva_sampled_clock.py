@@ -91,16 +91,17 @@ def test_response_bounds_and_uniform_density_constant():
 def test_j_closed_form_is_stable_at_the_origin():
     """The closed form J = Z^3/3 + 4 sin Z - 8(1 - cos Z)/Z cancels to O(Z^5) (it returned NaN at 0 and
     -3.3e-12 at 1e-5).  j_closed uses the series sum_{n>=2} (-1)^n 8n Z^{2n+1}/(2n+2)! = Z^5/45 - Z^7/1680 + Z^9/113400
-    for |Z| < 3: J(0) = 0, J(1e-5) = 2.2222e-27, odd, and within 4e-16 of a cancellation-proof mpmath reference on
-    1e-8 <= |Z| <= 31.6; the cumulative density int_0^x J (series below x = 5) matches mpmath to 1e-15 on both sides
-    of its switch and at the old switch x = 3, where the closed form alone carried ~12 eps (2.9e-15 on CI)."""
+    for |Z| < 5 (double-double Horner, IEEE + and * only; odd by construction): J(0) = 0, J(1e-5) = 2.2222e-27, exactly
+    odd, and within 4e-16 of a cancellation-proof mpmath reference on 1e-8 <= |Z| <= 31.6 including both switches; the
+    cumulative density int_0^x J (double-double series below x = 8) matches mpmath to 1e-15 on both sides of its switch
+    and at x = 3 and 5, where the plain closed form lost ~12 eps and ~2.5 eps (2.9e-15 on CI at x = 3)."""
     assert float(j_closed(0.0)) == 0.0
     assert abs(float(j_closed(1e-5)) / (1e-25 / 45 - 1e-35 / 1680) - 1) < 1e-12
-    zs = np.concatenate([np.logspace(-8, 1.5, 40), [2.9999999, 3.0, 3.0000001]])
+    zs = np.concatenate([np.logspace(-8, 1.5, 40), [2.9999999, 3.0, 3.0000001, 4.9999999, 5.0, 5.0000001]])
     for z in zs:
         assert abs(float(j_closed(z)) / j_reference(z) - 1) < 4e-16
         assert float(j_closed(-z)) == -float(j_closed(z))
-    for x in (1e-3, 0.5, 2.9999999, 3.0000001, 4.9999999, 5.0000001, 8.0, 31.0):
+    for x in (1e-3, 0.5, 2.9999999, 3.0000001, 4.9999999, 5.0000001, 7.9999999, 8.0000001, 31.0):
         with mp.workdps(40):
             xm = mp.mpf(x)
             ref = float((xm**4 / 12 + 4 * (1 - mp.cos(xm)) - 8 * (mp.euler + mp.log(xm) - mp.ci(xm))) / mp.pi)
