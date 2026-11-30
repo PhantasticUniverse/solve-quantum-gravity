@@ -7,8 +7,8 @@
   "license": "No explicit license declared",
   "date": "2026-11-26T18:20Z",
   "replay_status": "numerics_replayed",
-  "stack": "Python 3.13 + SymPy 1.14.0 (independently replayed in network-off bubblewrap sandbox by Team Grok: all 78/78 asserting `checks/*.py` scripts exit 0 in 16s; key cited values verified exact: 03-3.py 1/256 at b=1/2, bulk_identity.py 39 affine Ricci monomials, 03-4.py B.3-B.11 residuals 0, determinant.py 53/45 local Riemann^2 coefficient, 05-2.py boost contrasts, pair.py sum to N=10^5)",
-  "model_provenance": "sprajs repository; README discloses AI-assisted assessment (GPT-6 Astra, Fable, Neon; independent Route C sandbox script replay by Team Grok / Grokbot on 2026-11-29; no human specialist peer review)",
+  "stack": "Python 3.13 + SymPy 1.14.0 (replayed in network-off bubblewrap sandbox by Team Grok: all 78/78 asserting `checks/*.py` scripts exit 0 in 16s; key cited values verified exact: 03-3.py 1/256 at b=1/2, bulk_identity.py 39 affine Ricci monomials, 03-4.py B.3-B.11 residuals 0, determinant.py 53/45 local Riemann^2 coefficient, 05-2.py boost contrasts, pair.py sum to N=10^5)",
+  "model_provenance": "sprajs repository; README discloses AI-assisted assessment (GPT-6 Astra, Fable, Neon; operator-directed Route C sandbox script replay by Team Grok / Grok sandbox on 2026-11-29; no human specialist peer review)",
   "claims_touched": [
     "C01",
     "C03",

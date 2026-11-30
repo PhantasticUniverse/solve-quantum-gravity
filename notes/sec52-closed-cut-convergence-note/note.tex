@@ -8,6 +8,7 @@
 \usepackage[scaled=0.88]{beramono}
 \linespread{1.05}
 \usepackage{microtype,booktabs,titlesec,fancyhdr,enumitem,xcolor}
+\DisableLigatures[f,-]{encoding = T1, family = tt*}
 \definecolor{jhepblue}{HTML}{1B4965}
 \definecolor{rulegray}{HTML}{C8CDD3}
 \definecolor{metagray}{HTML}{4A5568}
@@ -57,7 +58,7 @@
 \end{noteabstract}
 
 \begin{provenance}
-\textbf{Provenance.} Drafted and cross-checked with AI models (GPT-6.2, Claude Opus 5.5, Gemini 4), including a model from the family acknowledged on p.~54 of the paper; coordinated by Xavier Butler (non-physicist, no scientific authorship claimed). No independent specialist peer review has been conducted.
+\textbf{Provenance.} Drafted and cross-checked with AI models (GPT-6.2, Claude Opus 5.5, Gemini 4); coordinated by Xavier Butler (non-physicist, no scientific authorship claimed). No independent specialist peer review has been conducted.
 \end{provenance}
 
 \section{Three propositions about the same cut}
@@ -153,11 +154,11 @@ Second, let \(T\) be the nonnegative self-adjoint clock on the gauge-reduced spa
 \begin{reproduction}
 \textbf{Related work.} Builds on SHIN09-git's closed-cut countermodel, Jonathan Oppenheim's finite-trace critique, Michael Basala's (MBasala) formalization, and trace criteria from Robert Sherwood, Shashank Chaurasia and Konard.
 
-\textbf{Snapshot.} \href{https://github.com/PhantasticUniverse/solve-quantum-gravity/tree/v0.7.3}{PhantasticUniverse/solve-quantum-gravity, release \texttt{v0.7.3}} preserves the Audit~07 calculations and tests and Part~III of \texttt{Sec52Audit.lean}.
+\textbf{Snapshot.} \href{https://github.com/PhantasticUniverse/solve-quantum-gravity/tree/v0.7.4}{PhantasticUniverse/solve-quantum-gravity, release \texttt{v0.7.4}} preserves the Audit~07 calculations and tests and Part~III of \texttt{Sec52Audit.lean}.
 
-\textbf{Lean 4.36.0.} Run \texttt{lean -DwarningAsError=true} on \href{https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/v0.7.3/audits/01-sec52-finite-dim-lean/Sec52Audit.lean}{\texttt{audits/01-sec52-finite-dim-lean/Sec52Audit.lean}}.
+\textbf{Lean 4.36.0.} Run \texttt{lean -DwarningAsError=true} on \href{https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/v0.7.4/audits/01-sec52-finite-dim-lean/Sec52Audit.lean}{\texttt{audits/01-sec52-finite-dim-lean/Sec52Audit.lean}}.
 
-\textbf{Python 3.12.} Install the packages in \texttt{requirements.txt}, set \texttt{A=audits/07-app-d3-replica-ratio}, and run \texttt{python -B -m pytest --noconftest -p no:cacheprovider "\$A"} (\texttt{test\_replica\_transfer.py}, \texttt{test\_focusing\_fluctuations.py}, \texttt{test\_squeezed\_pairs.py}, \texttt{test\_classical\_clock.py}, \texttt{test\_regular\_saddle.py}).
+\textbf{Python 3.12.} Install the packages in \texttt{requirements.txt}, set \texttt{A=audits/07-app-d3-replica-ratio}, and run \texttt{python -B -m pytest -{}-noconftest -p no:cacheprovider "\$A"} (\texttt{test\_replica\_transfer.py}, \texttt{test\_focusing\_fluctuations.py}, \texttt{test\_squeezed\_pairs.py}, \texttt{test\_classical\_clock.py}, \texttt{test\_regular\_saddle.py}).
 \end{reproduction}
 
 \end{document}

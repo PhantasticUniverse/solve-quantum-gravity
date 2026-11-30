@@ -7,8 +7,8 @@
   "license": "MIT (code) / CC-BY-4.0 (README.md, PROOF.md)",
   "date": "2026-11-27T05:25Z",
   "replay_status": "numerics_replayed",
-  "stack": "Python 3.13 (NumPy 2.4.6, SciPy 1.17.1; independently replayed in network-off bubblewrap sandbox by Team Grok: 2/2 scripts `partition_bound.py` & `spectrum.py` exit 0, reproducing all PROOF.md numerical values: alpha = 7.947671 [pi/sqrt(10) = 0.993459], N = 10^4 sums 27.28565/8.36344/4.21600/2.82410, N = 160 symplectic eigenvalues 2.801/6.011/9.214/12.411, and N = 240 |K_11| values 0.10277/0.00352/0.32242/0; no test suite shipped), Zenodo concept DOI 10.5281/zenodo.24577548 (v1.0: 10.5281/zenodo.24577549)",
-  "model_provenance": "Vishal Singh Baraiya (public GitHub & Zenodo v1.0 deposit; no AI-assistance disclosure noted; independent Route C sandbox numerics replay by Team Grok / Grokbot on 2026-11-29; unrefereed)",
+  "stack": "Python 3.13 (NumPy 2.4.6, SciPy 1.17.1; replayed in network-off bubblewrap sandbox by Team Grok: 2/2 scripts `partition_bound.py` & `spectrum.py` exit 0, reproducing all PROOF.md numerical values: alpha = 7.947671 [pi/sqrt(10) = 0.993459], N = 10^4 sums 27.28565/8.36344/4.21600/2.82410, N = 160 symplectic eigenvalues 2.801/6.011/9.214/12.411, and N = 240 |K_11| values 0.10277/0.00352/0.32242/0; no test suite shipped), Zenodo concept DOI 10.5281/zenodo.24577548 (v1.0: 10.5281/zenodo.24577549)",
+  "model_provenance": "Vishal Singh Baraiya (public GitHub & Zenodo v1.0 deposit; no AI-assistance disclosure noted; operator-directed Route C sandbox numerics replay by Team Grok / Grok sandbox on 2026-11-29; unrefereed)",
   "claims_touched": [
     "C06"
   ],

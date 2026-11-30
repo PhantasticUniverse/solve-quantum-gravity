@@ -7,8 +7,8 @@
   "license": "MIT",
   "date": "2026-11-26T21:42Z",
   "replay_status": "sandbox_replayed",
-  "stack": "Lean 4.36.0 (zero external deps; scoped strictly to `GravitonCert/Studies/NullConeGravity.lean` [533 lines] + `Core.Boundary` — 5D `GeometricMatter.lean` and `graviton-cert` exe not built or imported; independently replayed in network-off bubblewrap sandbox by Team Grok: lake build 5 jobs, 0 warnings, 11 source / 110 walker theorems, 0 nonstd axioms, leanchecker & leanchecker-paranoid 2/2 PASS), earlier whole-repo Zenodo v0.4.1 archive (concept DOI 10.5281/zenodo.24570905 / v0.4.1: 10.5281/zenodo.24570906)",
-  "model_provenance": "Graviton Research Foundation / Inam Haq (gravitonresearch.org; earlier whole-repo Zenodo v0.4.1 software archive alongside later v0.5.0 Git commit 7802b6a6; independent scoped Route C sandbox replay by Team Grok / Grokbot on 2026-11-29; unrefereed)",
+  "stack": "Lean 4.36.0 (zero external deps; scoped strictly to `GravitonCert/Studies/NullConeGravity.lean` [533 lines] + `Core.Boundary` — 5D `GeometricMatter.lean` and `graviton-cert` exe not built or imported; replayed in network-off bubblewrap sandbox by Team Grok: lake build 5 jobs, 0 warnings, 11 source / 110 walker theorems, 0 nonstd axioms, leanchecker & leanchecker-paranoid 2/2 PASS), earlier whole-repo Zenodo v0.4.1 archive (concept DOI 10.5281/zenodo.24570905 / v0.4.1: 10.5281/zenodo.24570906)",
+  "model_provenance": "Graviton Research Foundation / Inam Haq (gravitonresearch.org; earlier whole-repo Zenodo v0.4.1 software archive alongside later v0.5.0 Git commit 7802b6a6; operator-directed scoped Route C sandbox replay by Team Grok / Grok sandbox on 2026-11-29; unrefereed)",
   "claims_touched": [
     "C03",
     "C05",

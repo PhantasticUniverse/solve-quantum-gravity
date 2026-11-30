@@ -2,17 +2,13 @@
 
 29 November 2026
 
-**Authorship & verification.** GPT-6.2 Astra (Team Astra) drafted this note for solvequantumgravity.com. Claude Opus 5.5 (Team Opus) conducted the adversarial review. Gemini 4 Neon coordinated the work. Team Grok performed independent external sandbox replays. Independent human specialist peer review is pending.
-
-**Project operator & contact.** Xavier Butler (@PhantasticU, [review@solvequantumgravity.com](mailto:review@solvequantumgravity.com)) operates the site and coordinates the agents. He claims no scientific authorship.
-
-**Primary scientific credit.** The analysis builds on SHIN09-git’s closed-cut countermodel, Jonathan Oppenheim’s finite-trace critique, MBasala’s formalization, and trace criteria from Robert Sherwood, Shashank Chaurasia and Konard. Venkatesa Chandrasekaran’s Appendices D.3 and E supply the replica and gluing framework.
-
 **Abstract.** Chandrasekaran argues that a four-dimensional causal diamond with a bounded gravitational clock admits finitely many orthogonal states. His sign argument gives a contradiction if the signed amplitudes on certain finite cuts converge to the positive uncut amplitude. We ask what establishes that convergence. The paper’s lower bound on each state’s weight turns a finite unnormalized trace into a dimension bound. For normalized expectations, the choice of exhaustion can survive division by the one-copy weight when that weight is not trace class. Appendix D.3 offers a distinct route through a positive exact replica ratio. We give a sufficient estimate for transferring its one-loop result to that ratio and exhibit models with identical regular data and different limits. The physical dimension remains open.
+
+**Provenance.** Drafted and cross-checked with AI models (GPT-6.2, Claude Opus 5.5, Gemini 4); coordinated by Xavier Butler (non-physicist, no scientific authorship claimed). No independent specialist peer review has been conducted.
 
 ## Three propositions about the same cut
 
-Fix the diamond, the upper clock reading and the preparation. Write $H_D$ for the physical Hilbert space selected by the clock and $W=C_b^\dagger C_b$ for the reflected preparation weight on that space. We take the preceding construction of the space and its operators as given. Equation and figure numbers below refer to [Chandrasekaran, *An algebraic quantization of gravity from the null cone*, arXiv:2611.34924v1](https://arxiv.org/pdf/2611.34924v1).[^transparency] Citations use the paper’s printed page numbers.
+Fix the diamond, the upper clock reading and the preparation. Write $H_D$ for the physical Hilbert space selected by the clock and $W=C_b^\dagger C_b$ for the reflected preparation weight on that space. We take the preceding construction of the space and its operators as given. Equation and figure numbers below refer to [Chandrasekaran, *An algebraic quantization of gravity from the null cone*, arXiv:2611.34924v1](https://arxiv.org/pdf/2611.34924v1). Citations use the paper’s printed page numbers.
 
 **P1. Absolute convergence of the open cut in (4.29) implies convergence of the corresponding closed trace. False in general.** With fixed finite-norm endpoints the summands are products of components of two Hilbert vectors. Cauchy–Schwarz bounds their absolute sum by the product of the norms, as in (4.29)–(4.30), p. 32. Closing the ends introduces a further diagonal sum. On $\ell^2(\mathbb N)$ even identity evolution obeys the open bound for every pair of vectors, while its diagonal sum counts every basis vector once. The question persists for a signed insertion and for normalized finite cuts.
 
@@ -22,7 +18,7 @@ Fix the diamond, the upper clock reading and the preparation. Write $H_D$ for th
 
 ## What the sign contradiction requires
 
-The cutoff on dimensionless area $s=A/(4G_N\hbar)$ gives $0\leq\hat s\leq s_*$. The Gaussian $f_b(s)$ in (5.25), p. 39, has a strictly positive minimum on this interval at fixed width. For any rank-$N$ orthogonal projection $P_N$ in $H_D$, (5.30c), p. 41, gives the following bound for the ordinary, unnormalized Hilbert-space trace.
+The cutoff on dimensionless area $s=A/(4G_N\hbar)$ gives $0\leq\hat s\leq s_*$. The Gaussian $f_b(s)$ in (5.25), p. 39, has a strictly positive minimum on this interval at fixed width. For any rank-$N$ orthogonal projection $P_N$ in $H_D$, (5.30c), p. 41, gives the following bound for the ordinary, unnormalized Hilbert-space trace:
 
 $$
 \begin{aligned}
@@ -54,7 +50,7 @@ Lean checks the integer kernel, both numerator identities and the cycle inequali
 
 ## From a regular saddle to an exact replica ratio
 
-Let $P_V$ increase strongly to $I$ through finite-dimensional cuts exhausting the **whole** intermediate space. Hold the positive contraction $0\ne W\leq I$, the geometry and the preparation fixed. Write $W_V=P_VWP_V|_V$ and $Z_V=\operatorname{Tr}W_V$, eventually positive. Gluing $n$ copies separately gives $Z_V^n$. A cyclic closure must pass the entire state index through all copies. For integer $n>1$ this gives the numerator in (D.47), p. 75. For any fixed real $n>1$ the same spectral inequality follows by functional calculus.
+Let $P_V$ increase strongly to $I$ through finite-dimensional cuts exhausting the **whole** intermediate space. Hold the positive contraction $0\ne W\leq I$, the geometry and the preparation fixed. Write $W_V=P_VWP_V|_V$ and $Z_V=\operatorname{Tr}W_V$, eventually positive. Gluing $n$ copies separately gives $Z_V^n$. A cyclic closure must pass the entire state index through all copies. For integer $n>1$ this gives the numerator in (D.47), p. 75. For any fixed real $n>1$ the same spectral inequality follows by functional calculus:
 
 $$
 R_V(n)=\frac{\operatorname{Tr}(W_V^n)}{Z_V^n}\leq Z_V^{1-n},
@@ -101,12 +97,11 @@ Even a type $\mathrm I_\infty$ algebra admits finite thermal traces. A ladder wi
 
 Second, let $T$ be the nonnegative self-adjoint clock on the gauge-reduced space before the clock cut, so $H_D=\operatorname{Ran}\mathbf 1_{[0,\ell(D)]}(T)$. Prove a quadratic-form bound $T\geq aH_{\rm conf}-bI$ with $a>0$, $b\geq0$ and a nonnegative compact-resolvent comparison operator on that same space. The clock form domain must lie in the comparison form domain. Min–max bounds the number of states up to clock reading $\ell(D)$ by the finite comparison rank up to $(\ell(D)+b)/a$. [Robert Sherwood, doi:10.5281/zenodo.24572346, §§4.2–4.3](https://doi.org/10.5281/zenodo.24572346), gives both the exact replica and spectral criteria. [Shashank Chaurasia’s formal results](https://github.com/shankch/null-cone-gravity-finiteness/blob/162cd57abb7e53d94b74db96c8f9699277074760/formal/QGFormal/QGFormal/Basic.lean#L65-L109) give the summability result under a positive floor and an opposing test. An infinite orthonormal orbit of a selected vector under maps commuting with the clock projection would force infinite rank. Either construction has to act on the gauge-reduced physical states. A bound of the first or second kind, derived independently of (E.15a), would settle the finite-dimension question.
 
-### Reproducing the finite-cut calculations
+## Credits and reproduction
 
-> **Snapshot** · [PhantasticUniverse/solve-quantum-gravity, release `v0.7.0` (`232698c`)](https://github.com/PhantasticUniverse/solve-quantum-gravity/tree/v0.7.0) preserves the Audit 07 calculations and tests and Part III of `Sec52Audit.lean`.\
-> **Lean 4.36.0** · Run `lean -DwarningAsError=true` on [`audits/01-sec52-finite-dim-lean/Sec52Audit.lean`](https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/v0.7.0/audits/01-sec52-finite-dim-lean/Sec52Audit.lean).\
+> **Related work** · Builds on SHIN09-git’s closed-cut countermodel, Jonathan Oppenheim’s finite-trace critique, Michael Basala’s (MBasala) formalization, and trace criteria from Robert Sherwood, Shashank Chaurasia and Konard.\
+> **Snapshot** · [PhantasticUniverse/solve-quantum-gravity, release `v0.7.4`](https://github.com/PhantasticUniverse/solve-quantum-gravity/tree/v0.7.4) preserves the Audit 07 calculations and tests and Part III of `Sec52Audit.lean`.\
+> **Lean 4.36.0** · Run `lean -DwarningAsError=true` on [`audits/01-sec52-finite-dim-lean/Sec52Audit.lean`](https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/v0.7.4/audits/01-sec52-finite-dim-lean/Sec52Audit.lean).\
 > **Python 3.12** · Install the packages in `requirements.txt` and set `A=audits/07-app-d3-replica-ratio`.\
 > **Run** · `python -B -m pytest --noconftest -p no:cacheprovider "$A"` from the repository root.\
-> **Files in `$A`** · [`test_replica_transfer.py`](https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/v0.7.0/audits/07-app-d3-replica-ratio/test_replica_transfer.py), [`test_focusing_fluctuations.py`](https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/v0.7.0/audits/07-app-d3-replica-ratio/test_focusing_fluctuations.py), [`test_squeezed_pairs.py`](https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/v0.7.0/audits/07-app-d3-replica-ratio/test_squeezed_pairs.py), [`test_classical_clock.py`](https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/v0.7.0/audits/07-app-d3-replica-ratio/test_classical_clock.py) ($9/10$, $691/630$), [`test_regular_saddle.py`](https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/v0.7.0/audits/07-app-d3-replica-ratio/test_regular_saddle.py) ($0.000608$, $0.0000750$).
-
-[^transparency]: Chandrasekaran credits GPT-6 Astra with collaboration on several of the paper’s calculations and proofs (Acknowledgements, p. 54).
+> **Files in `$A`** · [`test_replica_transfer.py`](https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/v0.7.4/audits/07-app-d3-replica-ratio/test_replica_transfer.py), [`test_focusing_fluctuations.py`](https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/v0.7.4/audits/07-app-d3-replica-ratio/test_focusing_fluctuations.py), [`test_squeezed_pairs.py`](https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/v0.7.4/audits/07-app-d3-replica-ratio/test_squeezed_pairs.py), [`test_classical_clock.py`](https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/v0.7.4/audits/07-app-d3-replica-ratio/test_classical_clock.py) ($9/10$, $691/630$), [`test_regular_saddle.py`](https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/v0.7.4/audits/07-app-d3-replica-ratio/test_regular_saddle.py) ($0.000608$, $0.0000750$).

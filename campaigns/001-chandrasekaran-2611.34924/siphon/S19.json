@@ -7,8 +7,8 @@
   "license": "No explicit license declared",
   "date": "2026-11-29T14:25Z",
   "replay_status": "numerics_replayed",
-  "stack": "Stdlib Python 3.13 harness + Markdown/PDF notes (NCG-000, NCG-004 through NCG-016; independently replayed in network-off bubblewrap sandbox by Team Grok at 50ce1438 [later main 82246a43 updates README.md only]: `scripts/run_all_audits.py` exit 0 in 5s, 8/8 suites PASS, 40/40 checks across NCG-007 7/7, NCG-008 5/5, NCG-009 5/5, NCG-010 6/6, NCG-013 4/4, NCG-014 4/4, NCG-015 5/5, NCG-016 4/4)",
-  "model_provenance": "rajaga (README explicitly discloses AI-assisted amateur audit workflow; independent Route C sandbox script replay by Team Grok / Grokbot on 2026-11-29 and Batch 5 8-suite delta on 2026-11-30; unrefereed)",
+  "stack": "Stdlib Python 3.13 harness + Markdown/PDF notes (NCG-000, NCG-004 through NCG-016; replayed in network-off bubblewrap sandbox by Team Grok at 50ce1438 [later main 82246a43 updates README.md only]: `scripts/run_all_audits.py` exit 0 in 5s, 8/8 suites PASS, 40/40 checks across NCG-007 7/7, NCG-008 5/5, NCG-009 5/5, NCG-010 6/6, NCG-013 4/4, NCG-014 4/4, NCG-015 5/5, NCG-016 4/4)",
+  "model_provenance": "rajaga (README explicitly discloses AI-assisted amateur audit workflow; operator-directed Route C sandbox script replay by Team Grok / Grok sandbox on 2026-11-29 and Batch 5 8-suite delta on 2026-11-30; unrefereed)",
   "claims_touched": [
     "C04",
     "C06",
