@@ -73,7 +73,8 @@ def _odd_series(x: np.ndarray, coeffs, lead: int) -> np.ndarray:
 def j_closed(Z) -> np.ndarray:
     """Exact closed form found here: J(Z) = int_0^Z z^4 |H(z)|^2 dz = Z^3/3 + 4 sin Z - 8 (1 - cos Z)/Z.  The three
     terms cancel to O(Z^5) near 0, so for |Z| < 3 the entire series J = sum_{n>=2} (-1)^n 8n Z^{2n+1}/(2n+2)!
-    = Z^5/45 - Z^7/1680 + Z^9/113400 - ... is used (J(0) = 0); both branches are accurate to ~1e-16 relative."""
+    = Z^5/45 - Z^7/1680 + Z^9/113400 - ... is used (J(0) = 0).  Rounding budget at the switch ~2 eps (sum of |terms|
+    / J) on either side."""
     Z = np.asarray(Z, dtype=float)
     out = np.empty_like(Z)
     small = np.abs(Z) < 3.0
@@ -213,11 +214,12 @@ def cin_array(x) -> np.ndarray:
 
 def cumulative_density(nu, r: float):
     """R_r(nu) = int_0^nu rho_r(w) dw for rho_r = (2/(pi r^3)) J(2 w r) (Eq. 8, l_P = 1), in closed form:
-    (1/(pi r^4)) [ (2 nu r)^4/12 + 4 (1 - cos 2 nu r) - 8 Cin(2 nu r) ]; for x = 2 nu r < 3 the integrated series
-    int_0^x J = x^6/270 - x^8/13440 + ... (the closed form cancels to O(x^6) there)."""
+    (1/(pi r^4)) [ (2 nu r)^4/12 + 4 (1 - cos 2 nu r) - 8 Cin(2 nu r) ]; for x = 2 nu r < 5 the integrated series
+    int_0^x J = x^6/270 - x^8/13440 + ... (the closed form cancels to O(x^6) near 0 and still loses ~12 eps at x = 3;
+    on either side of the x = 5 switch the rounding is <~ 2 eps: 4.4e-16 measured on 0.01 <= x <= 12)."""
     x = 2 * np.atleast_1d(np.asarray(nu, dtype=float)) * r
     out = np.empty_like(x)
-    small = x < 3.0
+    small = x < 5.0
     out[small] = _odd_series(x[small], _JINT_SERIES, 6) / (math.pi * r**4)
     xl = x[~small]
     out[~small] = (xl**4 / 12 + 4 * (1 - np.cos(xl)) - 8 * cin_array(xl)) / (math.pi * r**4)
