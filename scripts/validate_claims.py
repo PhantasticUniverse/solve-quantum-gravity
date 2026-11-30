@@ -284,7 +284,7 @@ def is_safe_https_url(url: object) -> bool:
 
 
 def is_pinned_repo_url(url: object) -> bool:
-    """Require a canonical <owner>/<repo>/commit/<40-hex> or <owner>/<repo>/releases/tag/<tag> path (no dot segments, query, or fragment)."""
+    """Require a canonical <owner>/<repo>/commit/<40-hex>, <owner>/<repo>/releases/tag/<tag>, or immutable Zenodo /records/<digits> path (no dot segments, query, or fragment)."""
     if not isinstance(url, str) or not is_safe_https_url(url):
         return False
     if any(ch in url for ch in ("?", "#", ";")):
@@ -301,6 +301,8 @@ def is_pinned_repo_url(url: object) -> bool:
     if len(segs) >= 4 and segs[-2] == "commit" and SHA40_RE.fullmatch(segs[-1]):
         return True
     if len(segs) >= 5 and segs[-3].lower() == "releases" and segs[-2].lower() == "tag" and segs[-1]:
+        return True
+    if (parsed.hostname or "").lower() == "zenodo.org" and len(segs) == 2 and segs[0] == "records" and segs[1].isdigit():
         return True
     return False
 
@@ -1068,7 +1070,7 @@ def validate_campaign(
                 errors.append(f"Self siphon {sid} repo_url must equal {expected_self_url!r}, got {rurl!r}")
         elif not is_pinned_repo_url(rurl):
             errors.append(
-                f"External siphon {sid} repo_url must pin /commit/<40-char-lowercase-sha> or /releases/tag/<tag> (no query/fragment): {rurl!r}"
+                f"External siphon {sid} repo_url must pin /commit/<40-char-lowercase-sha>, /releases/tag/<tag>, or zenodo.org/records/<digits> (no query/fragment): {rurl!r}"
             )
         else:
             parsed_path = urlparse(rurl).path

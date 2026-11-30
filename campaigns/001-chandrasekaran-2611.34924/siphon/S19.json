@@ -2,13 +2,13 @@
   "id": "S19",
   "is_self": false,
   "name": "rajaga/quantum-gravity",
-  "repo_url": "https://github.com/rajaga/quantum-gravity/commit/3cf6dafd4aaae0671b778e7d5167eeaa0efde4df",
-  "resolved_commit": "3cf6dafd4aaae0671b778e7d5167eeaa0efde4df",
+  "repo_url": "https://github.com/rajaga/quantum-gravity/commit/50ce14380e74e28adaa177b05f71186b98345b8e",
+  "resolved_commit": "50ce14380e74e28adaa177b05f71186b98345b8e",
   "license": "No explicit license declared",
-  "date": "2026-11-29T10:25Z",
+  "date": "2026-11-29T14:25Z",
   "replay_status": "numerics_replayed",
-  "stack": "Stdlib Python 3.13 harness + 10 Markdown/PDF notes (NCG-000, NCG-004 through NCG-012; independently replayed in network-off bubblewrap sandbox by Team Grok: `scripts/run_all_audits.py` exit 0, 4/4 suites PASS, 23/23 checks across NCG-007 7/7, NCG-008 5/5, NCG-009 5/5, NCG-010 6/6; spot-checked values match notes)",
-  "model_provenance": "rajaga (README explicitly discloses AI-assisted amateur audit workflow; independent Route C sandbox script replay by Team Grok / Grokbot on 2026-11-29; unrefereed)",
+  "stack": "Stdlib Python 3.13 harness + Markdown/PDF notes (NCG-000, NCG-004 through NCG-016; independently replayed in network-off bubblewrap sandbox by Team Grok at 50ce1438 [later main 82246a43 updates README.md only]: `scripts/run_all_audits.py` exit 0 in 5s, 8/8 suites PASS, 40/40 checks across NCG-007 7/7, NCG-008 5/5, NCG-009 5/5, NCG-010 6/6, NCG-013 4/4, NCG-014 4/4, NCG-015 5/5, NCG-016 4/4)",
+  "model_provenance": "rajaga (README explicitly discloses AI-assisted amateur audit workflow; independent Route C sandbox script replay by Team Grok / Grokbot on 2026-11-29 and Batch 5 8-suite delta on 2026-11-30; unrefereed)",
   "claims_touched": [
     "C04",
     "C06",
@@ -16,5 +16,5 @@
     "C09",
     "C10"
   ],
-  "summary": "Independently harness-replayed (4/4 numerical suites, 23/23 checks) series of 10 Markdown/PDF audit notes (`NCG-000`, `NCG-004`–`NCG-012`; NCG-001–003 absent at pin). Code-backed numerics check finite-window fits and rational alpha tables of imported formulas (NCG-007/009: n_V >= 20 / N >= 4 SUGRA thresholds, Kerr/RN/Schwarzian q_* = 0.562825), QEI slopes (NCG-008), and numerical slope illustrations (NCG-010: Slepian 0.101390, Weyl -0.520076, heat-trace 0.423142). Prose-only (not code-checked): NCG-000, NCG-004 (mostly; 167/90 and 71/30 not in code), NCG-005's alpha > -1/2 positivity floor proof, NCG-006, NCG-010's meet-collapse/KLMN proofs, NCG-011, and NCG-012's Buchholz-Fredenhagen/GNS analysis (planned `scripts/check_bf_gns_litmus.py` is absent from repo), so C04, C07, and C10 citations rest on prose."
+  "summary": "Independently harness-replayed (8/8 numerical suites, 40/40 checks in 5s, expanded from 4/4 suites / 23/23 checks) series of Markdown/PDF audit notes (`NCG-000`, `NCG-004`–`NCG-016`; NCG-001–003 absent at pin). Code-backed numerics check finite-window fits and rational alpha tables of imported formulas (NCG-007/009: n_V >= 20 / N >= 4 SUGRA thresholds, Kerr/RN/Schwarzian q_* = 0.562825), QEI slopes (NCG-008), numerical slope illustrations (NCG-010: Slepian 0.101390, Weyl -0.520076, heat-trace 0.423142), Weyl/optical checks (NCG-013), C_b error checks at loose 2.2e-3 tolerance (NCG-014), l_crit = 0.99998 (NCG-015), and NCG-016 2D Gauss-Legendre quadrature / 55-digit Decimal 2D dS2/AdS2 finite differences (not 4D curved; pole quadrature c_Psi2 = -sqrt(3)). Non-tautology & provenance caveats (Team Grok Batch 5): in NCG-016, `C_4D_flat_opt` is tautologically checked against the same expression, the Schwarzschild EFT rows are hard-coded formulas with only `s_hor > 0` validated, and full curved Fewster-Smith is explicitly marked Open; two scripts cited in notes (`check_bf_gns_litmus.py` in NCG-012/013 and `check_curved_null_qei_4d.py` in NCG-016) are absent from the repository; NCG-000/004/006/011/012 remain prose-only, so C04, C07, and C10 citations rest on prose."
 }

@@ -2,9 +2,9 @@
   "campaign_id": "001-chandrasekaran-2611.34924",
   "title": "Campaign 001: Audit of Chandrasekaran (arXiv:2611.34924v1)",
   "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity",
-  "version": "0.7.2",
-  "updated_utc": "2026-11-29T12:45Z",
-  "siphon_cutoff_utc": "2026-11-29T12:45Z",
+  "version": "0.7.3",
+  "updated_utc": "2026-11-30T01:35Z",
+  "siphon_cutoff_utc": "2026-11-30T01:35Z",
   "schema_version": 6,
   "source": {
     "title": "An algebraic quantization of gravity from the null cone",
