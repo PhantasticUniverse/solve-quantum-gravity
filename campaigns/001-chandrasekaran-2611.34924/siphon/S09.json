@@ -8,7 +8,7 @@
   "date": "2026-11-26T14:59Z",
   "replay_status": "sandbox_replayed",
   "stack": "Lean 4 core-only single file (`NullConeGravity.lean`, no imports, unversioned toolchain; cross-version replayed in network-off bubblewrap sandbox by Team Grok on both Lean 4.35.0 and Lean 4.36.0: `lean -o` exit 0 with 0 warnings, 29 source / 132 walker theorems, axioms subset {propext}, leanchecker & leanchecker-paranoid PASS on both)",
-  "model_provenance": "anshdadhich (public repository; author/model tooling not further specified in README; independent cross-version Route C sandbox replay by Team Grok / Grokbot on 2026-11-29)",
+  "model_provenance": "anshdadhich (public repository; author/model tooling not further specified in README; operator-directed cross-version Route C sandbox replay by Team Grok / Grok sandbox on 2026-11-29)",
   "claims_touched": [
     "C09"
   ],

@@ -7,8 +7,8 @@
   "license": "Unlicense",
   "date": "2026-11-27T19:58Z",
   "replay_status": "sandbox_replayed",
-  "stack": "Dual-prover independently replayed (scoped strictly to issue-119 / PR #120 in network-off bubblewrap sandbox by Team Grok): Lean 4.35.0 + Mathlib `56a00585` (`NullCone.lean`: lake build 2,585 jobs, 25 source / 35 walker theorems, 0 nonstd axioms, 9 regression examples, leanchecker & leanchecker-paranoid PASS) + Rocq 9.0.1 (digest-verified official CI image `rocq/rocq-prover:9.0`: `NullCone.v` 10 theorems + 6 examples, Stdlib real axioms + funext only, `rocqchk` PASS) + stdlib Python (`experiments/null_cone.py` 10/10 unittest PASS)",
-  "model_provenance": "konard (indexed strictly for docs/case-studies/issue-119 / PR #120; automated audit workflow; independent dual-prover Route C sandbox replay by Team Grok / Grokbot on 2026-11-29; unrefereed)",
+  "stack": "Dual-prover sandbox-replayed (scoped strictly to issue-119 / PR #120 in network-off bubblewrap sandbox by Team Grok): Lean 4.35.0 + Mathlib `56a00585` (`NullCone.lean`: lake build 2,585 jobs, 25 source / 35 walker theorems, 0 nonstd axioms, 9 regression examples, leanchecker & leanchecker-paranoid PASS) + Rocq 9.0.1 (digest-verified official CI image `rocq/rocq-prover:9.0`: `NullCone.v` 10 theorems + 6 examples, Stdlib real axioms + funext only, `rocqchk` PASS) + stdlib Python (`experiments/null_cone.py` 10/10 unittest PASS)",
+  "model_provenance": "konard (indexed strictly for docs/case-studies/issue-119 / PR #120; automated audit workflow; independent dual-prover Route C sandbox replay by Team Grok / Grok sandbox on 2026-11-29; unrefereed)",
   "claims_touched": [
     "C04",
     "C07",

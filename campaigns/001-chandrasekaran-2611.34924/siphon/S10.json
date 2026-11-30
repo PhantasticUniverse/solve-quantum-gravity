@@ -7,8 +7,8 @@
   "license": "MIT (code) / CC-BY-4.0 (paper & logs)",
   "date": "2026-11-29T17:09Z",
   "replay_status": "numerics_replayed",
-  "stack": "Python 3 (NumPy, SciPy, mpmath, python-flint 0.9.0 ball arithmetic; independently replayed in network-off bubblewrap sandbox by Team Grok at v1.2.0 / 9bf41bc9: code/ is byte-identical to v1.1.0, fresh K=300 rerun reproduced line-for-line in 568s [slack <= -6.4577733, NEGATIVE=True] alongside Batch-1 K=400 [slack <= -39431.887], p3trunc_vac.py & finiteness_check.py; v1.2 smoothed-length numerics are not shipped in code/), Zenodo concept DOI 10.5281/zenodo.24575468 (v1.2.0: 10.5281/zenodo.24658039; prior v1.1.0: 10.5281/zenodo.24638854)",
-  "model_provenance": "Michaël Perreault (ORCID 0009-0003-0017-7658; paper.md discloses Claude (Anthropic) assistance under the author's direction; companion to S11; independent Route C sandbox numerics replay by Team Grok / Grokbot on 2026-11-29 and v1.2.0 delta on 2026-11-30; unrefereed Zenodo deposit)",
+  "stack": "Python 3 (NumPy, SciPy, mpmath, python-flint 0.9.0 ball arithmetic; replayed in network-off bubblewrap sandbox by Team Grok at v1.2.0 / 9bf41bc9: code/ is byte-identical to v1.1.0, fresh K=300 rerun reproduced line-for-line in 568s [slack <= -6.4577733, NEGATIVE=True] alongside Batch-1 K=400 [slack <= -39431.887], p3trunc_vac.py & finiteness_check.py; v1.2 smoothed-length numerics are not shipped in code/), Zenodo concept DOI 10.5281/zenodo.24575468 (v1.2.0: 10.5281/zenodo.24658039; prior v1.1.0: 10.5281/zenodo.24638854)",
+  "model_provenance": "Michaël Perreault (ORCID 0009-0003-0017-7658; paper.md discloses Claude (Anthropic) assistance under the author's direction; companion to S11; operator-directed Route C sandbox numerics replay by Team Grok / Grok sandbox on 2026-11-29 and v1.2.0 delta on 2026-11-30; unrefereed Zenodo deposit)",
   "claims_touched": [
     "C06"
   ],

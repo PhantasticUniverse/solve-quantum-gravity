@@ -7,13 +7,13 @@
   "license": "No project-wide license (third-party font licenses only)",
   "date": "2026-11-27T02:09Z",
   "replay_status": "sandbox_replayed",
-  "stack": "Lean 4.35.0 + Mathlib `56a00585` + Python (SciPy 1.14.1; independently replayed in network-off bubblewrap sandbox by Team Grok: lake build 2,013 jobs, 31 source / 55 walker theorems across 8 `Cmrps.*` modules, 0 nonstd axioms, 5 axiom-free, module-system negative control OK, leanchecker & leanchecker-paranoid 8/8 PASS; `check_marked_cut.py` exit 0 matching closed forms on SciPy 1.14.1 & 1.17.1)",
-  "model_provenance": "YonedaAI; README discloses Codex drafting, AGY manuscript review, and Claude Lean/publication code review (independent Route C sandbox replay by Team Grok / Grokbot on 2026-11-29; unrefereed)",
+  "stack": "Lean 4.35.0 + Mathlib `56a00585` + Python (SciPy 1.14.1; replayed in network-off bubblewrap sandbox by Team Grok: lake build 2,013 jobs, 31 source / 55 walker theorems across 8 `Cmrps.*` modules, 0 nonstd axioms, 5 axiom-free, module-system negative control OK, leanchecker & leanchecker-paranoid 8/8 PASS; `check_marked_cut.py` exit 0 matching closed forms on SciPy 1.14.1 & 1.17.1)",
+  "model_provenance": "YonedaAI; README discloses Codex drafting, AGY manuscript review, and Claude Lean/publication code review (operator-directed Route C sandbox replay by Team Grok / Grok sandbox on 2026-11-29; unrefereed)",
   "claims_touched": [
     "C01",
     "C02",
     "C03",
     "C04"
   ],
-  "summary": "Independently sandbox-replayed Lean 4.35.0 + Mathlib generic-algebra scaffolding and `check_marked_cut.py` script (reproducing Gaussian amplitudes +/-i e^{-5*pi/8} and optics ratios) supporting prose categorical papers. Replay fidelity note: no Lean theorem formalizes gravity, null data, a causal diamond, a trace, or a Hilbert space; `sewing_assoc` is `Matrix.mul_assoc`, and the remaining lemmas are generic ring/matrix/Boolean/complex-phase identities (`MarkedCut.lean` checks order-dependent dilation/phase probes before measure or operator closure). Its one genuine no-go (`ClassicalImage.lean`: `not_surjective_of_noncommuting` / `not_surjective_to_matrix`) is the elementary fact that a commutative ring cannot surject onto a noncommutative finite matrix ring (extension to B(H) prose-only) — not an obstruction to C02's representation existence or to C07."
+  "summary": "Sandbox-replayed Lean 4.35.0 + Mathlib generic-algebra scaffolding and `check_marked_cut.py` script (reproducing Gaussian amplitudes +/-i e^{-5*pi/8} and optics ratios) supporting prose categorical papers. Replay fidelity note: no Lean theorem formalizes gravity, null data, a causal diamond, a trace, or a Hilbert space; `sewing_assoc` is `Matrix.mul_assoc`, and the remaining lemmas are generic ring/matrix/Boolean/complex-phase identities (`MarkedCut.lean` checks order-dependent dilation/phase probes before measure or operator closure). Its one genuine no-go (`ClassicalImage.lean`: `not_surjective_of_noncommuting` / `not_surjective_to_matrix`) is the elementary fact that a commutative ring cannot surject onto a noncommutative finite matrix ring (extension to B(H) prose-only) — not an obstruction to C02's representation existence or to C07."
 }

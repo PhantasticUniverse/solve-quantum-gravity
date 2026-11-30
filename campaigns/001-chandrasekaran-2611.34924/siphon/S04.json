@@ -7,8 +7,8 @@
   "license": "CC0-1.0 (text) / MIT (code)",
   "date": "2026-11-26T14:42Z",
   "replay_status": "numerics_replayed",
-  "stack": "Python 3.13 (NumPy, SciPy, Matplotlib; independently replayed in network-off bubblewrap sandbox by Team Grok: MANIFEST.sha256 65/65 OK, run_all.sh --full exit 0 in 1,265s, 18/18 test_all.py + 15/15 check_revision.py PASS, 10/14 logs byte-identical, 11/12 JSONs exact), Zenodo concept DOI 10.5281/zenodo.24563184 (v0.1.0-candidate: 10.5281/zenodo.24563185)",
-  "model_provenance": "Anonymous (Evidence Press v0.1.0-candidate; substantial AI assistance disclosed, review record names Claude & Astra; independent Route C sandbox numerics replay by Team Grok / Grokbot on 2026-11-29; unrefereed)",
+  "stack": "Python 3.13 (NumPy, SciPy, Matplotlib; replayed in network-off bubblewrap sandbox by Team Grok: MANIFEST.sha256 65/65 OK, run_all.sh --full exit 0 in 1,265s, 18/18 test_all.py + 15/15 check_revision.py PASS, 10/14 logs byte-identical, 11/12 JSONs exact), Zenodo concept DOI 10.5281/zenodo.24563184 (v0.1.0-candidate: 10.5281/zenodo.24563185)",
+  "model_provenance": "Anonymous (Evidence Press v0.1.0-candidate; substantial AI assistance disclosed, review record names Claude & Astra; operator-directed Route C sandbox numerics replay by Team Grok / Grok sandbox on 2026-11-29; unrefereed)",
   "claims_touched": [
     "C06",
     "C07",

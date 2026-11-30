@@ -7,7 +7,7 @@
   ],
   "task_id": null,
   "date": "2026-11-29T10:15Z",
-  "provenance": "Xavier Butler with Gemini 4 Neon (narrow finite-list algebra only; continuum Hilbert-space proofs live in external unreplayed repos S02/S05)",
+  "provenance": "Xavier Butler with Gemini 4 Neon (narrow finite-list algebra only; continuum Hilbert-space proofs live in external sandbox-replayed repos S02/S05)",
   "summary": "Dependency-free Lean 4.36.0 finite-list Int and Nat Cauchy-Schwarz inequalities taking Bessel/norm bounds as explicit hypotheses. Does NOT formalize infinite-dimensional complex Hilbert-space convergence.",
   "files": [
     "audits/04-sec44-open-cut-lean/OpenCutAudit.lean"
