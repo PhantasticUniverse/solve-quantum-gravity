@@ -8,11 +8,12 @@
   ],
   "task_id": null,
   "date": "2026-11-30T09:47Z",
-  "provenance": "Team Astra (GPT-6.2 Astra). Primary source: Venkatesa Chandrasekaran, arXiv:2611.34924v1, Sec. 5.4. Harlow and Jafferis [26] and Marolf and Maxfield [74] frame the factorization question and connected-state residual. The finite thermal analogue uses the pairing in (5.75), with physical context from [75]–[78]. Independent human specialist review pending.",
-  "summary": "Finite rational Gram rank and null superpositions (5.70), a countable orthonormal separation, and a two-boundary null quotient identified with coefficient matrices under (5.71)–(5.74). A connected excess and an incomplete diagonal preparation algebra separate the two premises. Fixed-area marginals and the finite-cutoff pair correlator (5.75) have exact normalization and error bounds. C07/C11, gravitational path-integral gluing, continuum AdS Hilbert–Schmidt convergence in App. E.3 and the dynamical odd-parity Hamiltonian remain outside the model.",
+  "provenance": "Team Astra (GPT-6.2 Astra), with clean-room §3.2 review by Team Opus (Claude Opus 5.5) and minor review polish by Gemini 4 Neon. Primary source: Venkatesa Chandrasekaran, arXiv:2611.34924v1, Intro p. 4 and Sec. 5.4 (pp. 49–51). Credits McNamara and Wang [35] (arXiv:2607.01322) for the algebraic ER = EPR criterion framed on p. 4, Harlow and Jafferis [26] and Marolf and Maxfield [74] for factorization and connected-state residuals (p. 50), and [75]–[78] for the black-hole thermal pairing context (5.75). Independent human specialist review pending.",
+  "summary": "Finite rational Gram rank and null superpositions (5.70), a countable orthonormal separation, and a two-boundary null quotient identified with coefficient matrices as a set bijection under (5.71)–(5.74), including a machine-checked α=0 trace-gluing model collapsing distinct labels. A connected excess and an incomplete diagonal preparation algebra separate the two premises. Fixed-area marginals and the finite-cutoff pair correlator (5.75) have exact normalization and error bounds. C07/C11, gravitational path-integral gluing, the [35] algebraic ER = EPR criterion, continuum AdS Hilbert–Schmidt convergence in App. E.3, and the dynamical odd-parity Hamiltonian remain outside the model.",
   "files": [
     "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
-    "audits/15-sec54-spatial-topology-null-states-lean/PROOF.md"
+    "audits/15-sec54-spatial-topology-null-states-lean/PROOF.md",
+    "audits/15-sec54-spatial-topology-null-states-lean/lakefile.toml"
   ],
   "layer1_witnesses": [
     {
@@ -55,28 +56,28 @@
       "kind": "lean",
       "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
       "symbol": "SpatialTopologyAudit.Gram.countable_handle_orthonormal",
-      "scope": "The finite-support dot product of two natural-number-labelled unit vectors is exactly their Kronecker delta."
+      "scope": "Countermodel (necessity of finite dimension): the finite-support dot product of two natural-number-labelled unit vectors is exactly their Kronecker delta."
     },
     {
       "claim_id": "C07",
       "kind": "lean",
       "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
       "symbol": "SpatialTopologyAudit.Gram.finite_handle_coordinates",
-      "scope": "For any finite injective selection of handle labels, evaluating its superposition at the jth selected coordinate gives c_j."
+      "scope": "Countermodel (necessity of finite dimension): for any finite injective selection of handle labels, evaluating its superposition at the jth selected coordinate gives c_j."
     },
     {
       "claim_id": "C07",
       "kind": "lean",
       "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
       "symbol": "SpatialTopologyAudit.Gram.countable_handles_no_finite_relation",
-      "scope": "If every coordinate of a superposition of the first m countable handles vanishes, every coefficient vanishes."
+      "scope": "Countermodel (necessity of finite dimension): if every coordinate of a superposition of the first m countable handles vanishes, every coefficient vanishes."
     },
     {
       "claim_id": "C07",
       "kind": "lean",
       "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
       "symbol": "SpatialTopologyAudit.Gram.finite_handle_gram_positive",
-      "scope": "Every finite injective selection of the countable handle sequence has strictly positive Gram quadratic form for any coefficient vector with a nonzero entry."
+      "scope": "Countermodel (necessity of finite dimension): every finite injective selection of the countable handle sequence has strictly positive Gram quadratic form for any coefficient vector with a nonzero entry."
     },
     {
       "claim_id": "C11",
@@ -139,7 +140,7 @@
       "kind": "lean",
       "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
       "symbol": "SpatialTopologyAudit.Gluing.connected_residual_positive",
-      "scope": "For α>0, a connected preparation (A,1) has coefficients A and residual orthogonal to every synthesized product sum, with squared norm exactly α>0."
+      "scope": "Countermodel (trace gluing dropped): for α>0, a connected preparation (A,1) has coefficients A and residual orthogonal to every synthesized product sum, with squared norm exactly α>0."
     },
     {
       "claim_id": "C11",
@@ -153,7 +154,21 @@
       "kind": "lean",
       "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
       "symbol": "SpatialTopologyAudit.Gluing.Preparations.quotient_matrix_inverse_laws",
-      "scope": "Under full trace gluing, the coefficient map on the quotient by null difference and the map sending a rational matrix to the class of its product sum are mutual inverses."
+      "scope": "Under full trace gluing, the coefficient map on the quotient by null difference and the map sending a rational matrix to the class of its product sum are mutual inverses (set-level bijection)."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+      "symbol": "SpatialTopologyAudit.Gluing.extended_zero_glue",
+      "scope": "At α=0, the extended preparation model satisfies exact two-state trace gluing."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+      "symbol": "SpatialTopologyAudit.Gluing.extended_zero_distinct_labels_null_diff",
+      "scope": "At α=0, distinct preparation labels (A,0)≠(A,1) have zero-norm difference and map to the same class in the null quotient."
     },
     {
       "claim_id": "C11",
@@ -181,7 +196,7 @@
       "kind": "lean",
       "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
       "symbol": "SpatialTopologyAudit.Preparation.missing_sector_orthogonal_residual",
-      "scope": "For diag(s,1), subtracting sE00 leaves E11 of Hilbert–Schmidt squared norm one, orthogonal to every finite sum of accessible multiples of E00. The squared distance to such a sum of total coefficient a is (s−a)²+1."
+      "scope": "Countermodel (restricted boundary access): for diag(s,1), subtracting sE00 leaves E11 of Hilbert–Schmidt squared norm one, orthogonal to every finite sum of accessible multiples of E00. The squared distance to such a sum of total coefficient a is (s−a)²+1."
     },
     {
       "claim_id": "C11",

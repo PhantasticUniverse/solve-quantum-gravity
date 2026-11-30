@@ -578,6 +578,28 @@ theorem quotient_matrix_inverse_laws
   · exact P.synthesis_entries
 
 end Preparations
+
+/-- At α = 0, the extended preparation model satisfies exact two-state trace gluing. -/
+theorem extended_zero_glue {d : Nat} (x y : Matrix d × Rat) :
+    (extended d 0).inner x y = tracePair ((extended d 0).entries x) ((extended d 0).entries y) := by
+  rw [extended_read, extended_read, tracePair_eq_entryPair]
+  change entryPair x.1 y.1 + 0 * x.2 * y.2 = entryPair x.1 y.1
+  grind
+
+/-- At α = 0, distinct preparation labels `(A, 0)` and `(A, 1)` have zero-norm difference and
+    identify to the same class in the null quotient. -/
+theorem extended_zero_distinct_labels_null_diff {d : Nat} (A : Matrix d) :
+    ((A, (0 : Rat)) ≠ (A, (1 : Rat))) ∧
+    (extended d 0).NullDifference (A, 0) (A, 1) ∧
+    Quot.mk (extended d 0).NullDifference (A, 0) = Quot.mk (extended d 0).NullDifference (A, 1) := by
+  have hneq : ((A, (0 : Rat)) ≠ (A, (1 : Rat))) := by
+    intro h
+    have h2 : (0 : Rat) = 1 := congrArg Prod.snd h
+    exact absurd h2 (by decide)
+  have hnull : (extended d 0).NullDifference (A, 0) (A, 1) := by
+    rw [(extended d 0).null_difference_iff_entries_eq extended_zero_glue, extended_read, extended_read]
+  exact ⟨hneq, hnull, Quot.sound hnull⟩
+
 end SpatialTopologyAudit.Gluing
 
 namespace SpatialTopologyAudit.Preparation
@@ -793,7 +815,7 @@ theorem normalized_area_marginal (d : Nat) {c : Rat} (hc : c ≠ 0) {i : Nat} (h
     rw [hv, ← Rat.mul_assoc, hu, Rat.one_mul]
   · simp [Rat.div_def]
 
-/-- Diagonal amplitude, with t standing for exp(-b omega). -/
+/-- Diagonal amplitude, with t standing for exp(-b omega), where b = hbar beta_R / 2 (Sec. 5.4, p. 50). -/
 def amplitude (t : Rat) (n : Nat) : Rat := t^n
 
 /-- Squared norm on the levels 0,...,N. -/
