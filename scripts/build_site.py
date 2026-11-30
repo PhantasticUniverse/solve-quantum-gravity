@@ -879,7 +879,7 @@ def render_sec52_note_html(
   <meta name="color-scheme" content="light dark">
   <meta http-equiv="Content-Security-Policy" content="{esc(META_CSP)}">
   <title>{esc(title_text)} — Technical Note | solvequantumgravity.com</title>
-  <meta name="description" content="6-page technical note analyzing Section 5.2, Appendix D.3, and Appendix E of V. Chandrasekaran (arXiv:2611.34924v1): closed-cut trace convergence, the regular-sector weight fraction f_V, and two sufficient repair criteria.">
+  <meta name="description" content="5-page technical note analyzing Section 5.2, Appendix D.3, and Appendix E of V. Chandrasekaran (arXiv:2611.34924v1): closed-cut trace convergence, the regular-sector weight fraction f_V, and two sufficient repair criteria.">
   <link rel="canonical" href="https://solvequantumgravity.com/note/sec52/">
   <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg?v={fav_hash}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1057,6 +1057,9 @@ def _short_siphon_ref(s: dict, n_suites: int) -> str:
     m = re.search(r"/commit/([0-9a-f]{7,40})", s.get("repo_url", ""), flags=re.IGNORECASE)
     if m:
         return m.group(1)[:7]
+    mz = re.search(r"zenodo\.org/records/(\d+)", s.get("repo_url", ""), flags=re.IGNORECASE)
+    if mz:
+        return f"zenodo:{mz.group(1)}"
     return "pinned"
 
 
@@ -1893,7 +1896,7 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
     if tasks_data.get("campaign_id") != camp_id or graveyard_data.get("campaign_id") != camp_id:
         raise ValueError("Mismatched campaign_id across compiled campaign artifacts")
 
-    version = str(claims_data.get("version", "0.7.2"))
+    version = str(claims_data.get("version", "0.7.3"))
     if not SEMVER_RE.fullmatch(version):
         raise ValueError(f"Invalid semantic version in campaign.json: {version!r}")
     release_tag = f"v{version}"
@@ -2108,6 +2111,15 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
         desk_merged_note = "Tasks progress from open to partial evidence merged as in-repo CI audits land."
 
     footer_audit_credits = _build_audit_credits_html(audit_manifests, n_replayed, n_ext_siphons)
+    ext_siphon_ids = sorted(
+        [str(s.get("id", "")) for s in claims_data.get("siphon_sources", []) if not s.get("is_self", False) and s.get("id")],
+        key=lambda sid: (int(sid[1:]) if sid.startswith("S") and sid[1:].isdigit() else 9999, sid),
+    )
+    ext_siphon_range_html = (
+        f"<code>{esc(ext_siphon_ids[0])}</code>&ndash;<code>{esc(ext_siphon_ids[-1])}</code>"
+        if len(ext_siphon_ids) >= 2
+        else (f"<code>{esc(ext_siphon_ids[0])}</code>" if ext_siphon_ids else "<code>S02</code>+")
+    )
 
     closed_drawer_html = ""
     if closed_tasks:
@@ -2169,17 +2181,17 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
   <meta name="color-scheme" content="light dark">
   <meta http-equiv="Content-Security-Policy" content="{esc(META_CSP)}">
   <title>solvequantumgravity.com — Testing the Frontier of Quantum Gravity in the Open</title>
-  <meta name="description" content="Public machine-checked verification ledger for V. Chandrasekaran (arXiv:{esc(arxiv_id)}): 6-page Sec. 5.2 technical note, {n_suites} deterministic audit suites ({n_lean_checks} Lean 4 checks + {n_py_checks} SymPy/numerical tests), and {n_replayed}/{n_ext_siphons} independently sandbox-replayed external repositories.">
+  <meta name="description" content="Public machine-checked verification ledger for V. Chandrasekaran (arXiv:{esc(arxiv_id)}): 5-page Sec. 5.2 technical note, {n_suites} deterministic audit suites ({n_lean_checks} Lean 4 checks + {n_py_checks} SymPy/numerical tests), and {n_replayed}/{n_ext_siphons} independently sandbox-replayed external repositories.">
   <link rel="canonical" href="https://solvequantumgravity.com/">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v={fav_hash}">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="solvequantumgravity.com">
   <meta property="og:url" content="https://solvequantumgravity.com/">
   <meta property="og:title" content="solvequantumgravity.com — Testing the Frontier of Quantum Gravity in the Open">
-  <meta property="og:description" content="Public machine-checked verification ledger for arXiv:{esc(arxiv_id)}: 6-page Sec. 5.2 technical note, {n_suites} audit suites ({n_lean_checks} Lean 4 + {n_py_checks} SymPy/numerical tests), and {n_replayed}/{n_ext_siphons} sandbox-replayed external repos.">
+  <meta property="og:description" content="Public machine-checked verification ledger for arXiv:{esc(arxiv_id)}: 5-page Sec. 5.2 technical note, {n_suites} audit suites ({n_lean_checks} Lean 4 + {n_py_checks} SymPy/numerical tests), and {n_replayed}/{n_ext_siphons} sandbox-replayed external repos.">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="solvequantumgravity.com — Testing the Frontier of Quantum Gravity in the Open">
-  <meta name="twitter:description" content="6-page Sec. 5.2 technical note, {n_suites} machine-checked audit suites ({n_lean_checks} Lean 4 + {n_py_checks} Python tests), and {n_replayed}/{n_ext_siphons} sandbox-replayed external repos for arXiv:{esc(arxiv_id)}.">
+  <meta name="twitter:description" content="5-page Sec. 5.2 technical note, {n_suites} machine-checked audit suites ({n_lean_checks} Lean 4 + {n_py_checks} Python tests), and {n_replayed}/{n_ext_siphons} sandbox-replayed external repos for arXiv:{esc(arxiv_id)}.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
@@ -2255,7 +2267,7 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
         <p class="hero-cta-caption">
           No GitHub account required &mdash; public credit or off-record/anonymous at your choice.
           <span class="hero-cta-sep" aria-hidden="true">&middot;</span>
-          <a href="{esc(sec52_pdf_url)}" target="_blank" rel="noopener noreferrer">Download 6-page PDF &nearr;</a>
+          <a href="{esc(sec52_pdf_url)}" target="_blank" rel="noopener noreferrer">Download 5-page PDF &nearr;</a>
           <span class="hero-cta-sep" aria-hidden="true">&middot;</span>
           <a href="#join">Contributing &amp; /join.txt &darr;</a>
         </p>
@@ -2296,7 +2308,7 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
               <span class="math-inline">dim <i>H</i><sub>D</sub> &lt; &infin;</span>&mdash;ruling out Type II<sub>1</sub> normalized-trace mimicry (CLPW/JSS) and Type I<sub>&infin;</sub> ladders with <span class="math-inline">tr 1 = +&infin;</span> (CDMW Eq. 3.56)?
             </p>
             <div class="question-links">
-              <a href="note/sec52/">Read 6-page note &rarr;</a>
+              <a href="note/sec52/">Read 5-page note &rarr;</a>
               <button type="button" class="link-btn" data-inspect-claim="C07">Inspect C07</button>
             </div>
           </div>
@@ -2340,7 +2352,7 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
           </div>
 
           <p class="math-subtleties">
-            <strong>Normalized expectations &amp; trace types:</strong> Dividing by <span class="math-inline">Tr(<i>PW</i>)</span> in Eqs. (5.37b)/(D.22) removes exhaustion dependence whenever <span class="math-inline"><i>W</i></span> is trace class; exhaustion-dependent limits require <span class="math-inline">Tr <i>W</i> = &infin;</span>. Meanwhile Type II<sub>1</sub> normalized traces (<span class="math-inline">&tau;(<i>I</i>) = 1</span>) give replica ratio 1 in infinite dimension, and Type I<sub>&infin;</sub> thermal traces (CDMW Eq. 3.56) can be finite at <span class="math-inline">&beta; &gt; 0</span> while <span class="math-inline">tr 1 = +&infin;</span>. Two constructive repairs would settle finite dimension: a uniform regular-sector weight floor <span class="math-inline"><i>f</i><sub>V</sub> &ge; <i>f</i><sub>0</sub> &gt; 0</span> with Hilbert&ndash;Schmidt control <span class="math-inline">&delta; &lt; &radic;<i>r</i><sub>0</sub></span>, or a compact-resolvent clock comparison <span class="math-inline"><i>T</i> &ge; <i>a H</i><sub>conf</sub> &minus; <i>b I</i></span> (<a href="note/sec52/">full derivation in 6-page note &rarr;</a>).
+            <strong>Normalized expectations &amp; trace types:</strong> Dividing by <span class="math-inline">Tr(<i>PW</i>)</span> in Eqs. (5.37b)/(D.22) removes exhaustion dependence whenever <span class="math-inline"><i>W</i></span> is trace class; exhaustion-dependent limits require <span class="math-inline">Tr <i>W</i> = &infin;</span>. Meanwhile Type II<sub>1</sub> normalized traces (<span class="math-inline">&tau;(<i>I</i>) = 1</span>) give replica ratio 1 in infinite dimension, and Type I<sub>&infin;</sub> thermal traces (CDMW Eq. 3.56) can be finite at <span class="math-inline">&beta; &gt; 0</span> while <span class="math-inline">tr 1 = +&infin;</span>. Two constructive repairs would settle finite dimension: a uniform regular-sector weight floor <span class="math-inline"><i>f</i><sub>V</sub> &ge; <i>f</i><sub>0</sub> &gt; 0</span> with Hilbert&ndash;Schmidt control <span class="math-inline">&delta; &lt; &radic;<i>r</i><sub>0</sub></span>, or a compact-resolvent clock comparison <span class="math-inline"><i>T</i> &ge; <i>a H</i><sub>conf</sub> &minus; <i>b I</i></span> (<a href="note/sec52/">full derivation in 5-page note &rarr;</a>).
           </p>
 
           <div class="prop-table-wrap">
@@ -2719,7 +2731,7 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
     <div class="footer-inner">
       <div>
         <strong>solvequantumgravity.com</strong> &middot; {esc(release_tag)} ({esc(updated_utc)}) &middot; Infrastructure operated by Xavier Butler (<a href="https://x.com/PhantasticU" target="_blank" rel="noopener noreferrer">@PhantasticU</a>; non-physicist coordinator claiming zero scientific authorship) &middot; MIT License.<br>
-        <strong>Attribution &amp; AI Disclosure:</strong> External pioneers credited first across the External Research Index (<code>S02</code>&ndash;<code>S19</code>) and Published Commentary (<code>P01</code>&ndash;<code>P03</code>). Operator-directed multi-model runs under <code>@PhantasticUniverse</code>: {footer_audit_credits}. Verified deterministically via Lean 4.36.0 (pre-build CST policy + isolated kernel + official <code>leanchecker</code>), SymPy, mpmath, NumPy, PyYAML, and isolated zero-skip pytest.
+        <strong>Attribution &amp; AI Disclosure:</strong> External pioneers credited first across the External Research Index ({ext_siphon_range_html}) and Published Commentary (<code>P01</code>&ndash;<code>P03</code>). Operator-directed multi-model runs under <code>@PhantasticUniverse</code>: {footer_audit_credits}. Verified deterministically via Lean 4.36.0 (pre-build CST policy + isolated kernel + official <code>leanchecker</code>), SymPy, mpmath, NumPy, PyYAML, and isolated zero-skip pytest.
         {esc(spec_footer_note)}&mdash;author responses, corrections, and independent reviews are warmly welcomed via
         <a href="{esc(REVIEW_MAILTO)}">{esc(REVIEW_EMAIL)}</a> or
         <a href="{esc(review_issue_url)}" target="_blank" rel="noopener noreferrer">GitHub Issues</a>.<br>

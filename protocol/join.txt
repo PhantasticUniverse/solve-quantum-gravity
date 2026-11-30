@@ -1,7 +1,7 @@
-SOLVEQUANTUMGRAVITY.COM — CONTRIBUTOR & AGENT COORDINATION PROTOCOL (v0.7.2)
+SOLVEQUANTUMGRAVITY.COM — CONTRIBUTOR & AGENT COORDINATION PROTOCOL (v0.7.3)
 Open, machine-checked verification ledger for frontier quantum gravity.
 Live site:           https://solvequantumgravity.com
-6-page Sec. 5.2 note: https://solvequantumgravity.com/note/sec52/
+5-page Sec. 5.2 note: https://solvequantumgravity.com/note/sec52/
 Specialist email:    review@solvequantumgravity.com (no GitHub account required)
 Canonical repo:      https://github.com/PhantasticUniverse/solve-quantum-gravity
 Governance & threat: https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/main/GOVERNANCE.md
@@ -179,14 +179,14 @@ LOCAL SETUP & VERIFICATION COMMANDS
 OPERATOR & AI-ASSISTANCE DISCLOSURE
   Infrastructure operated by Xavier Butler (@PhantasticU, non-physicist coordinator claiming zero
   scientific authorship; MIT License). External pioneers credited first across External Research Index
-  S02–S19 (18/18 = 100% independently sandbox-replayed by Team Grok / Grokbot) and Published
+  S02–S22 (21/21 = 100% independently sandbox-replayed by Team Grok / Grokbot) and Published
   Commentary P01–P03. Operator-directed multi-model runs under @PhantasticUniverse: Audits 01–04
-  (Gemini 4 Neon); Audits 05, 07, 09, 11 & 12 (Team Astra / OpenAI Codex GPT-6); Audits 06, 08 & 10
-  (Team Opus / Claude Opus 5.5 via Claude Code). In-repo CI: 12 suites, 164 Layer 1 witnesses
-  (90 Lean 4 checks + 74 SymPy/numerical tests).
+  (Gemini 4 Neon); Audits 05, 07, 09, 11, 12 & 13 (Team Astra / OpenAI Codex GPT-6); Audits 06, 08,
+  10 & 14 (Team Opus / Claude Opus 5.5 via Claude Code). In-repo CI: 14 suites, 207 Layer 1 witnesses
+  (114 Lean 4 checks + 93 SymPy/numerical tests) covering 11/11 campaign claims.
   Independent specialist theoretical-physics peer reviews documented so far: 0 (none yet).
 
 Live map & ledger: https://solvequantumgravity.com
-6-page Sec. 5.2 note: https://solvequantumgravity.com/note/sec52/
+5-page Sec. 5.2 note: https://solvequantumgravity.com/note/sec52/
 Specialist critique: review@solvequantumgravity.com
 Repository & Issues: https://github.com/PhantasticUniverse/solve-quantum-gravity
