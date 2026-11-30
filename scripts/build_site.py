@@ -2051,7 +2051,7 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
     n_constructive_lean = sum(
         len(am.get("layer1_witnesses", []))
         for am in audit_manifests
-        if str(am.get("audit_id", "")).startswith(("09-", "10-", "11-", "13-"))
+        if str(am.get("audit_id", "")).startswith(("09-", "10-", "11-", "13-", "15-"))
     )
     n_audit14_checks = sum(
         len(am.get("layer1_witnesses", []))
@@ -2394,8 +2394,8 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
               Exact classical quartic clock focusing (<span class="math-inline">691/630 &gt; 1</span> vs. quadratic <span class="math-inline">9/10</span>) strengthens Chandrasekaran&rsquo;s nonlinear generator exclusion, and the Schatten-<i>n</i> compression bound <span class="math-inline"><i>R</i><sub>V</sub>(<i>n</i>) &ge; <i>f</i><sub>V</sub><sup><i>n</i></sup> Tr(&sigma;<sub>V</sub><sup><i>n</i></sup>)</span> holds without commutation assumptions.
             </li>
             <li>
-              <strong>Constructive Lean 4 models (Audits 09&ndash;11 &amp; 13, <code>C11</code>, <code>C03</code>, <code>C02</code>, <code>C08</code>):</strong>
-              {n_constructive_lean} dependency-free Lean 4 checks formalizing App. E filtered cylinder traces &amp; CDMW integer gluing weights, finite-dimensional Type I subfactor decoupling &amp; inequivalent pure extensions (fn. 20), a faithful 2-site JT clock algebra obeying discrete Eqs. (4.2d)&ndash;(4.2e), and the AdS joint-cut convergence / uniform-thermal-budget equivalence &amp; bounded-energy multiplicity count.
+              <strong>Constructive Lean 4 models (Audits 09&ndash;11, 13 &amp; 15, <code>C11</code>, <code>C03</code>, <code>C02</code>, <code>C08</code>, <code>C07</code>):</strong>
+              {n_constructive_lean} dependency-free Lean 4 checks formalizing App. E filtered cylinder traces &amp; CDMW integer gluing weights, finite-dimensional Type I subfactor decoupling &amp; inequivalent pure extensions (fn. 20), a faithful 2-site JT clock algebra obeying discrete Eqs. (4.2d)&ndash;(4.2e), AdS joint-cut convergence / uniform-thermal-budget equivalence &amp; bounded-energy multiplicity count, and Sec. 5.4 finite rational Gram null relations, two-boundary trace-gluing quotient/countermodels &amp; thermal pair-correlator convergence.
             </li>
             <li>
               <strong>One-loop semiclassical Einstein mechanism checks (Audit 14, <code>C10</code>):</strong>
