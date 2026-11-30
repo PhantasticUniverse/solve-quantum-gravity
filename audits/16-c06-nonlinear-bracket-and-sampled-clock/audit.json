@@ -6,9 +6,9 @@
     "C06"
   ],
   "task_id": "T01",
-  "date": "2026-11-30T10:37Z",
-  "provenance": "Team Opus (Claude Opus 5.5 via Claude Code), clean-room Route A draft for Team Astra's Sec. 3.2 cross-audit; independent specialist review pending. Credits V. Chandrasekaran (arXiv:2611.34924v1), P04 (A. M. Silva, arXiv:2611.36695v1; no code published, none reused), Audit 02 (S01 Hardy collapse), Audit 08 (T01 Phase 1), S04, S10, S15, S16, Fewster (2000), Fewster-Roman (2003), Longo-Morinelli-Preta-Rehren (2019) and Reisenberger's null-data brackets (prior art, not cross-checked).",
-  "summary": "Part I (C06 / T01 Phase 2, nonlinear): the variation of Eq. (3.42c) equals the covariant (A.14) integrand pointwise (no 3.42c/A.14 discrepancy); a parallel orthonormal frame (theta' = -e^{z1} zdot^2) maps the exact Omega to the flat chiral form, giving a closed-form exact bracket whose {z1, z2} factor is e^{-z1} sin(holonomy angle) and whose diagonal is dephased by cos; the exact Galerkin bracket converges to it (M = 64, < 1e-5) while Omega_0 is O(1) off (wrong sign on an O(1) loop); Jacobi forces the cross term; in Audit 08's vacuum <cos> falls to 0.12 at s = 100, M = 64. Geodesic finite elements restrict the exact Omega exactly and admit a global Darboux chart (H^2 Cartan-Hadamard); the n = 2 truncation quantised on L^2(H^2) (SL(2,R) Casimir = Laplace-Beltrami, gap 1/4) keeps the flat collapse window (collapse s = 50, near-critical s = 100, saturation s = 200; curved/flat 1.12) and does not reproduce Audit 08's curved-on-Omega_0 widening. Part II (P04 = Silva arXiv:2611.36695v1, linearized Minkowski Fock space): Eqs. (4)-(15) and App. A prefactors confirmed (81.408, a = 34.46); exact J(Z) = Z^3/3 + 4 sin Z - 8(1 - cos Z)/Z; several constants conservative (|zH| max 1.063 vs 2; density 3.91x; clock floor exact ~8% of L a/b); exact infima show single-cone (-1164 at Lambda = 160, exponent -> 1) and S^2-averaged (-146.9 at Lambda = 40) unboundedness, sampled infima inside the Fewster bound, App. C Lambda^2 vs Lambda scaling. Scope: linearized only; multi-mode exact quantisation, vacuum for the exact structure, App. C domain steps and the type-III1 input (bounded-reading fibre infinite-dimensional) are not verified.",
+  "date": "2026-11-30T11:40Z",
+  "provenance": "Team Opus (Claude Opus 5.5 via Claude Code), clean-room Route A draft, revised after Team Astra's Sec. 3.2 cross-audit of 24d5f385 (REQUEST_CHANGES: Poisson sign, chart at coincident vertices, sampled-clock scope, density constant and J(0), infimum/App. C scope); independent specialist review pending. Credits V. Chandrasekaran (arXiv:2611.34924v1; parallel-propagator kernel (A.36) and the canonical-variable prescription around (4.20)), P04 (A. M. Silva, arXiv:2611.36695v1; no code published, none reused), Team Astra (GPT-6.2 Astra) cross-audit, Audit 02 (S01 Hardy collapse), Audit 08 (T01 Phase 1), S04, S10, S15, S16, Fewster (2000), Fewster-Roman (2003), Longo-Morinelli-Preta-Rehren (2019) and Reisenberger's null-data brackets (prior art, not cross-checked).",
+  "summary": "Part I (C06 / T01 Phase 2, nonlinear): the variation of Eq. (3.42c) equals the covariant (A.14) integrand pointwise (no 3.42c/A.14 discrepancy); a parallel orthonormal frame (theta' = -e^{z1} zdot^2) maps the exact Omega to the flat chiral form. With Pi = +Omega^{-1} ({Q, P} = +1, the sign of Chandrasekaran's (A.36)) the bracket of admissible (frame-mean-zero) smearings is the explicit H^2 specialisation of (A.36)'s parallel-propagator kernel -(4 kappa v v')^{-1} sgn(v - v') E_c (x) E_c ({z1, z2} factor e^{-z1} sin(holonomy angle), diagonal dephased by cos); point fields are not admissible with both ends fixed (boundary completion k_d not supplied). The exact Galerkin bracket converges to +1/(8 pi kappa) (M = 64, < 1e-5) while Omega_0 is O(1) off (wrong sign on an O(1) loop); Jacobi forces the cross term; in Audit 08's vacuum <cos> falls to 0.12 at s = 100, M = 64. Geodesic finite elements restrict the exact Omega exactly and admit a global Darboux chart, smooth through coincident vertices (momenta exactly 0 at the spherical background). The n = 2 truncation quantised on L^2(H^2) (gap 1/4): flat and curved show the same pattern within the evaluated window (R = 10, N = 300, ell <= 3, Xi_* <= 20) for both the vertex-sampled clock (s = 100 growth > 4x, curved 50.31 at Xi_* = 20) and the link-integrated Gauss clock (s = 100 growth 3.10x, 23.24): strong growth at s = 50, slower regulator-dependent growth at s = 100, plateau at s = 200; every finite matrix saturates above lambda_max. The n^2/kappa^2 floor is withdrawn (at n = 6 a momentum shift depends on another momentum). Part II (P04 = Silva arXiv:2611.36695v1, linearized Minkowski Fock space): Eqs. (4)-(15) and App. A prefactors confirmed (81.408, a = 34.46); exact J(Z) = Z^3/3 + 4 sin Z - 8(1 - cos Z)/Z (series near 0); sup 3J/Z^3 enclosed in [1.022231, 1.022232] (density bound 3.913x loose); Eq. (10) is a leading asymptote with exact correction [3(1 - cos 2x) - 6 Cin(2x)]/x^4; finite oscillator ladders corroborate single-cone and S^2-averaged unboundedness (no asymptotic slope claimed); sampled infima inside the Fewster bound; App. C boost K_0 = i[(w - q) d_w - q d_q] checked signed, lower-bound ratio doubles with Lambda. Scope: linearized only; multi-mode exact quantisation, vacuum for the exact structure, App. C domain steps and the type-III1 input are not verified.",
   "files": [
     "audits/16-c06-nonlinear-bracket-and-sampled-clock/PROOF.md",
     "audits/16-c06-nonlinear-bracket-and-sampled-clock/exact_bracket.py",
@@ -24,7 +24,7 @@
       "kind": "symbolic",
       "file": "audits/16-c06-nonlinear-bracket-and-sampled-clock/test_exact_bracket.py",
       "symbol": "test_exact_presymplectic_structure_symbolic",
-      "scope": "SymPy: Eq. (4.21a) det = 1, g = diag(1, e^{2z1}), K = -1, Christoffels; the literal variation of the (3.42c) integrand equals the covariant (A.14)/(A.15) integrand v^2[g(nabla d1 z, d2 z) - (1<->2)] pointwise (no discrepancy between 3.42c and A.14), with cross term 2 e^{2z1} zdot^2 dz1^dz2; Y = v dz identity; parallel frame theta' = -e^{z1} zdot^2; closed-form bracket kernel factors cos, e^{-z1} sin; holonomy density d(e^{z1}dz2) = sqrt(det g)."
+      "scope": "SymPy: Eq. (4.21a) det = 1, g = diag(1, e^{2z1}), K = -1, Christoffels; the literal variation of the (3.42c) integrand equals the covariant (A.14)/(A.15) integrand v^2[g(nabla d1 z, d2 z) - (1<->2)] pointwise (no discrepancy between 3.42c and A.14), with cross term 2 e^{2z1} zdot^2 dz1^dz2; Y = v dz identity; parallel frame theta' = -e^{z1} zdot^2; tensor factors cos, e^{-z1} sin of the (A.36) parallel propagator; holonomy density d(e^{z1}dz2) = sqrt(det g)."
     },
     {
       "claim_id": "C06",
@@ -38,14 +38,21 @@
       "kind": "numerical",
       "file": "audits/16-c06-nonlinear-bracket-and-sampled-clock/test_exact_bracket.py",
       "symbol": "test_jacobi_identity_holds_exactly_and_fails_without_cross_term",
-      "scope": "Jacobiator of Pi(c) = -Omega(c)^{-1} from finite differences of Pi alone: < 1e-5 relative for the exact form, O(1) (relative 1.0) when the cross term 2 e^{2z1} zdot^2 dz1^dz2 is dropped while keeping e^{2z1} in the dz2 block, even at c = 0."
+      "scope": "Jacobiator of Pi(c) = +Omega(c)^{-1} from finite differences of Pi alone: < 1e-5 relative for the exact form, O(1) (relative 1.0) when the cross term 2 e^{2z1} zdot^2 dz1^dz2 is dropped while keeping e^{2z1} in the dz2 block, even at c = 0. Jacobi is blind to Pi -> -Pi (sign pinned by the canonical-pair witness)."
     },
     {
       "claim_id": "C06",
       "kind": "numerical",
       "file": "audits/16-c06-nonlinear-bracket-and-sampled-clock/test_exact_bracket.py",
       "symbol": "test_galerkin_bracket_converges_to_parallel_propagator_closed_form",
-      "scope": "On frame-adapted mean-zero smearings the exact Galerkin bracket converges (M = 16, 32, 64; < 1e-5 relative) to the closed form (1/2kappa) int f~ int h~ = -0.0397887 on loops with holonomy -8.93 and -1.256 rad; the linearized Omega_0 bracket of the same differentials is +0.0331 (wrong sign) and -0.0778 (2x): O(1) nonlinear correction."
+      "scope": "On admissible (frame-mean-zero) smearings the exact Galerkin bracket converges with its sign (M = 16, 32, 64; < 1e-5 relative) to the closed form -(1/2kappa) int f~ int_0^u h~ = +1/(8 pi kappa) and to Chandrasekaran's (A.36) kernel -(1/4kappa) sgn integrated directly (1e-12), on loops with holonomy -8.93 and -1.256 rad; the linearized Omega_0 bracket of the same differentials is -0.0331 (wrong sign) and +0.0778 (2x): O(1) nonlinear correction."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/16-c06-nonlinear-bracket-and-sampled-clock/test_exact_bracket.py",
+      "symbol": "test_poisson_sign_canonical_pair_and_a36_kernel_on_admissible_smearings",
+      "scope": "Signed regression for the overall Poisson sign: alpha = p dq gives {q, p} = +1 through the shared Pi = +Omega^{-1}; Galerkin brackets at the spherical background and on an O(1) loop equal +1/(8 pi kappa) for kappa = 1, 0.7 (sign of (A.36) with K = 2 kappa). Domain: with both ends fixed only frame-mean-zero smearings are admissible (point fields are not); one admissible side fixes the bracket; for two non-admissible smearings the sine truncation selects the k_d = 0 sgn-kernel value 1/24 rather than the theta-kernel -1/12 (regulator-selected completion)."
     },
     {
       "claim_id": "C06",
@@ -80,7 +87,21 @@
       "kind": "numerical",
       "file": "audits/16-c06-nonlinear-bracket-and-sampled-clock/test_hyperbolic_quantization.py",
       "symbol": "test_global_darboux_chart_pulls_back_exact_omega",
-      "scope": "Global Darboux chart Q = (z_2, ..., z_{n-1}), P = (p+ + p-, ..., p-_{n-1}) of the geodesic-element Omega_lat for n = 2, 4, 6: J^T w_can J = Omega_lat to < 1e-8 relative, exp-map round trip < 1e-9 (Cartan-Hadamard); a flat-S chart fails by > 30%."
+      "scope": "Global Darboux chart Q = (z_2, ..., z_{n-1}), P = (p+ + p-, ..., p-_{n-1}) of the geodesic-element Omega_lat for n = 2, 4, 6: J^T w_can J = Omega_lat to < 1e-8 relative, exp-map round trip < 1e-9 (Cartan-Hadamard), signed {Q, P} = +1 from Pi = +Omega_lat^{-1} (1e-8); a flat-S chart fails by > 30%."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/16-c06-nonlinear-bracket-and-sampled-clock/test_hyperbolic_quantization.py",
+      "symbol": "test_global_chart_is_smooth_at_coincident_vertices",
+      "scope": "Stable derivatives of S = d^2/2 (grad S = psi(t) grad t, psi = d/sinh d, mixed Hessian with psi') through the removable 0/0 at coincident vertices: agree with the SymPy reference at generic points (1e-13; the reference is NaN at z = w) and with 50-digit mpmath derivatives at separations 1e-12..2 (1e-14); grad S = 0 exactly and d_z d_w S = -g at z = w. All-coincident (spherical background) n = 2, 4, 6: chart finite with momenta exactly 0, pull-back 1e-8, round trip, {Q, P} = +1; same with one repeated link."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/16-c06-nonlinear-bracket-and-sampled-clock/test_hyperbolic_quantization.py",
+      "symbol": "test_link_momentum_shifts_are_q_gradients_at_n4_but_not_at_n6",
+      "scope": "Chart link terms |P_k - p_j^-|^2/(kappa m)^2: for n = 4 the shift p_2^- depends only on Q (|d/dP| < 1e-9), for n = 6 the first shift depends on the momentum P_2 (|d p_2^-/dP| > 0.1, ~0.85), so the one-factor -Delta floor argument does not extend to n = 6 without a multi-mode operator construction (n^2/kappa^2 floor withdrawn)."
     },
     {
       "claim_id": "C06",
@@ -93,15 +114,22 @@
       "claim_id": "C06",
       "kind": "numerical",
       "file": "audits/16-c06-nonlinear-bracket-and-sampled-clock/test_hyperbolic_quantization.py",
-      "symbol": "test_exact_curved_clock_keeps_the_flat_collapse_window",
-      "scope": "n = 2 geodesic-element clock quantised exactly on L^2(H^2) (Laplace-Beltrami, geodesic-flow Egorov map) vs flat, same discretisation: lambda_min(u_*(Xi_*)) collapses at s = 50 in both (> 300x over Xi_* = 4..16), grows near-critically at s = 100 in both (curved above flat), saturates at s = 200 in both (< 0.2%, curved/flat 1.12); (R, N) converged to 1e-3. Exact structure neither rescues the collapse nor reproduces Audit 08's curved-on-Omega_0 widening to s = 200 (cross-discretisation caveat)."
+      "symbol": "test_vertex_sampled_clock_flat_and_curved_share_the_window",
+      "scope": "Vertex-sampled (trapezoid over the n = 2 vertices) clock, R = 10, N = 300, ell <= 3, Xi_* <= 20, flat vs exact curved (L^2(H^2), Laplace-Beltrami, geodesic-flow Egorov): s = 50 > 300x growth over Xi_* = 4..16 in both; s = 100 > 4x over 4..20 in both, curved above flat (curved ell = 0, Xi_* = 20: 50.31483); s = 200 plateau (< 0.2%, curved/flat 1.12); (12, 400) agrees to 1e-3; fp floor < 1e-6 lambda_min. Growth and plateau within these regulators only: finite matrices saturate above lambda_max(Xi(1)) > 10^3."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/16-c06-nonlinear-bracket-and-sampled-clock/test_hyperbolic_quantization.py",
+      "symbol": "test_link_integrated_clock_window_and_regulator_dependence",
+      "scope": "Link-integrated clock (Xi(v) interpolated on each geodesic link with the exact (3.26c) density, Gauss-Legendre per link), same operators and (R, N) = (10, 300): s = 100, Xi_* = 20, ell = 0 gives 23.25763 (8 nodes) and 23.23700 (16 nodes) vs 50.31483 vertex-sampled, 16-node growth over Xi_* = 4..20 is 3.10x (below the vertex witness's 4x). Table (8 nodes, ell <= 3): s = 50 > 150x over 4..16 in both models; s = 100 2.5-3.5x over 4..20, curved above flat; s = 200 plateau, curved/flat 1.11; (12, 400) agrees to 1e-3; fp floor < 1e-6 lambda_min."
     },
     {
       "claim_id": "C06",
       "kind": "numerical",
       "file": "audits/16-c06-nonlinear-bracket-and-sampled-clock/test_hyperbolic_quantization.py",
       "symbol": "test_casimir_floor_of_the_exact_link_term",
-      "scope": "Exact curved quantisation: middle-link focusing c1(-Delta)/(kappa m1)^2 >= c1/(4(kappa m1)^2) (Laplace-Beltrami ordering) and lambda_min(Xi(v3)) above it at s = 200, 1000; the flat link term has no floor. Ordering-dependent (xi R) O(hbar^2) effect."
+      "scope": "Exact curved quantisation at n = 2: middle-link focusing c1(-Delta)/(kappa m1)^2 >= c1/(4(kappa m1)^2) (Laplace-Beltrami ordering) and lambda_min(Xi(v3)) above it at s = 200, 1000; the flat link term has no floor. Ordering-dependent (xi R) O(hbar^2) effect; not extended to n > 2."
     },
     {
       "claim_id": "C06",
@@ -122,28 +150,35 @@
       "kind": "numerical",
       "file": "audits/16-c06-nonlinear-bracket-and-sampled-clock/test_silva_sampled_clock.py",
       "symbol": "test_response_bounds_and_uniform_density_constant",
-      "scope": "Silva's |H| <= 1/3 (sharp) and |zH| <= 2 (valid; sharp max 1.0631 at z = 5.487); sup 3J/Z^3 = 1.0222, so the (64/3pi) w^3 density bound behind Eq. (11) is 3.91x loose."
+      "scope": "Silva's |H| <= 1/3 (sharp) and |zH| <= 2 (valid; sharp max 1.0631 at z = 5.487); c_J = sup 3J/Z^3 enclosed in [1.022231, 1.022232] by outward-rounded interval branch-and-bound on [3, 9] plus analytic bounds outside (argmax ~7.31), so rho_r <= 1.022232 (16/3pi) w^3 and the (64/3pi) w^3 density bound behind Eq. (11) is 3.913x loose."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/16-c06-nonlinear-bracket-and-sampled-clock/test_silva_sampled_clock.py",
+      "symbol": "test_j_closed_form_is_stable_at_the_origin",
+      "scope": "J(Z) near Z = 0: series sum_{n>=2} (-1)^n 8n Z^{2n+1}/(2n+2)! = Z^5/45 - Z^7/1680 + Z^9/113400 - ... for |Z| < 3; J(0) = 0, J(1e-5) = 2.2222e-27 (1e-12), odd, within 4e-16 of a cancellation-proof mpmath reference on 1e-8..31.6; cumulative density int_0^x J matches mpmath to 1e-15 across the series/closed-form switch."
     },
     {
       "claim_id": "C06",
       "kind": "numerical",
       "file": "audits/16-c06-nonlinear-bracket-and-sampled-clock/test_silva_sampled_clock.py",
       "symbol": "test_vacuum_term_coefficient_polarisation_factor_and_remainder",
-      "scope": "Silva Eq. (10): mu_Lambda = (2/3pi) Lambda^4 int r f (Lambda^4 b^2 (v^2 - eps^2)/(3pi) sharp profile), rho -> (16/3pi) w^3, confirmed; exact relative remainder -(4-7) log(2 Lambda r)/(Lambda r)^4, far below Silva's 1/(Lambda eps b); closed form = polarisation-summed mode sum to 1e-7."
+      "scope": "Silva Eq. (10) as a leading asymptote: mu_Lambda ~ (2/3pi) Lambda^4 int r f (Lambda^4 b^2 (v^2 - eps^2)/(3pi) sharp profile), rho -> (16/3pi) w^3; exact fixed-radius relative correction [3(1 - cos 2x) - 6 Cin(2x)]/x^4 at x = Lambda r (1e-8), leading log coefficient -6 (x^4 rem + 6 log 2x in [-3.6, 2.7] for x = 8..1e9), far below Silva's 1/(Lambda eps b); closed form = polarisation-summed mode sum to 1e-7."
     },
     {
       "claim_id": "C06",
       "kind": "numerical",
       "file": "audits/16-c06-nonlinear-bracket-and-sampled-clock/test_silva_sampled_clock.py",
-      "symbol": "test_single_cone_normal_ordered_infimum_diverges_linearly",
-      "scope": "Silva Sec. 3.2: exact infimum over all states of the cutoff normal-ordered single-cone focusing (one generator, exact effective (w, q) realisation with weight Lambda - q/2): -15.7, -64.5, -195.6, -506.4, -1164.0 at Lambda = 10..160, successive exponents 2.04 -> 1.20 (towards Silva's linear rate, slope -8.2); radial resolution converged to 1e-8."
+      "symbol": "test_single_cone_finite_oscillator_infimum_grows_with_cutoff",
+      "scope": "Silva Sec. 3.2: infimum over all states of the finite oscillator system discretising the cutoff normal-ordered single-cone focusing (one generator, exact effective (w, q) realisation with weight Lambda - q/2): -15.7, -64.5, -195.6, -506.4, -1164.0 at Lambda = 10..160, successive exponents 2.04 -> 1.20 (last-step slope -8.2); radial resolution converged to 1e-8. Corroborates Silva's trial-state unboundedness; omitted modes and the cutoff limit are not controlled, so no asymptotic slope is claimed."
     },
     {
       "claim_id": "C06",
       "kind": "numerical",
       "file": "audits/16-c06-nonlinear-bracket-and-sampled-clock/test_silva_sampled_clock.py",
       "symbol": "test_generator_averaged_infimum_spin_weighted_sectors_and_sum_rule",
-      "scope": "Silva App. A, uniform average over all generators n in S^2, computed exactly by spin-weight-2 harmonic sectors: sum rule (averaged vacuum = single vacuum) to 1e-7, d^j_{2,-2} orthogonality 1e-12, infimum -12.2, -48.9, -146.9 at Lambda = 10, 20, 40 (between the single-generator value and 0): averaging over generators does not restore a lower bound."
+      "scope": "Silva App. A, uniform average over all generators n in S^2, by spin-weight-2 harmonic sectors truncated at j <= j_max: sum rule (averaged vacuum = single vacuum) to 1e-7, d^j_{2,-2} orthogonality 1e-12, finite-system infimum -12.2, -48.9, -146.9 at Lambda = 10, 20, 40 (between the single-generator value and 0): averaging over generators does not restore a lower bound on these truncations."
     },
     {
       "claim_id": "C06",
@@ -156,15 +191,15 @@
       "claim_id": "C06",
       "kind": "numerical",
       "file": "audits/16-c06-nonlinear-bracket-and-sampled-clock/test_silva_sampled_clock.py",
-      "symbol": "test_sampled_exact_infimum_respects_fewster_bound_unsampled_does_not",
-      "scope": "Silva Sec. 4: exact Bogoliubov infima of the time-sampled single-cone focusing (delta = 1) at Lambda = 4, 6, 8 are -0.054, -0.090, -0.116, inside the exact-density Fewster bound -3.46 (Silva's constant -16.05); the unsampled infimum (-1.53, -4.38, -9.64) crosses below it and matches the field-space value to 1e-5."
+      "symbol": "test_sampled_finite_system_infimum_respects_fewster_bound_unsampled_does_not",
+      "scope": "Silva Sec. 4: Bogoliubov infima of the finite (w, q)-grid time-sampled single-cone focusing (delta = 1) at Lambda = 4, 6, 8 are -0.054, -0.090, -0.116, inside the exact-density Fewster bound -3.46 (Silva's constant -16.05); the unsampled infimum (-1.53, -4.38, -9.64) crosses below it and matches the field-space value to 1e-5."
     },
     {
       "claim_id": "C06",
       "kind": "numerical",
       "file": "audits/16-c06-nonlinear-bracket-and-sampled-clock/test_silva_sampled_clock.py",
       "symbol": "test_fewster_constant_bump_norm_eta_scaling_and_clock_floor",
-      "scope": "Silva Eqs. (11)-(14): symbolic chain; bump ||g0''||^2 = 81.408 and a = 34.46 l_P^2/eta^4 at eps = 0.05 confirmed; cos^8 window 128 pi^4/39; exact-density per-radius Fewster bound <= 1/4 of Silva's, delta^{-4} scaling; cumulative clock deficit 0.080 (eta = 1/2) and 0.085 (eta = 1/4) of L a/b, so T_b >= L(b - a/b) holds with ~12x margin."
+      "scope": "Silva Eqs. (11)-(14): symbolic chain; bump ||g0''||^2 = 81.408 and a = 34.46 l_P^2/eta^4 at eps = 0.05 confirmed; cos^8 window 128 pi^4/39; exact-density per-radius Fewster bound <= 1/4 of Silva's and exactly delta^{-4} F(r/delta) (1e-12; pure delta^{-4} only for r >> delta, ratio 16.1 at r = 0.9); cumulative clock deficit 0.080 (eta = 1/2) and 0.085 (eta = 1/4) of L a/b, so T_b >= L(b - a/b) holds with ~12x margin."
     },
     {
       "claim_id": "C06",
@@ -178,7 +213,7 @@
       "kind": "numerical",
       "file": "audits/16-c06-nonlinear-bracket-and-sampled-clock/test_silva_sampled_clock.py",
       "symbol": "test_app_c_packet_number_kernel_outgrows_boost",
-      "scope": "Silva App. C step 4 / Eq. (17): sampled one-particle number kernel <u, A u> of a fixed-width (w, q) packet grows as Lambda^2 (A/Lambda^2 -> 0.065) while ||K_0 u|| and the displaced-wedge bound grow as Lambda; <A>/||K_W u|| doubles per doubling of Lambda. K_0 = i[(q - w) d_w + q d_q] checked symbolically as the boost generator (q -> e^beta q, divergence-free) and against a finite-difference boost of the packet (1e-4)."
+      "scope": "Silva App. C step 4 / Eq. (17): sampled one-particle number kernel <u, A u> of a fixed-width (w, q) packet grows as Lambda^2 (A/Lambda^2 -> 0.065) while ||K_0 u|| grows as Lambda; K_0 = i[(w - q) d_w - q d_q] (Silva p. 13) checked symbolically as d/d beta of the finite boost and SIGNED pointwise against a finite-difference boost of the packet (1e-4); <A>/(||K_0 u|| + 2b||w u||), a lower bound on the displaced-wedge ratio <A>/||K_W u||, doubles per doubling of Lambda."
     }
   ]
 }

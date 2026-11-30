@@ -3,23 +3,32 @@ L^2(H^2).
 
 arXiv:2611.34924v1, Eqs. (3.26c), (3.42c), (4.21a-c), (4.22), (4.26) and the cutoff min(Xi, Xi_*) of Sec. 5.1 /
 (C.11).  Vertices v = (0.1, 0.4, 0.7, 1.0) for the n = 2 clock; coupling kappa = s/(20 pi) as in Audit 08.  Random
-vertex configurations use fixed seeds.
+vertex configurations use fixed seeds.  Every clock number is for the stated regulators: n = 2 vertices, geodesic
+disc R, N radial cells, sectors ell <= 3, cap Xi_* <= 20, and either the vertex-sampled (trapezoid) or the
+link-integrated (Gauss-Legendre per geodesic link) v-quadrature of u_*.
 """
 
 from __future__ import annotations
 
+import mpmath as mp
 import numpy as np
 
 from hyperbolic_quantization import (
+    chart_poisson_matrix,
     continuum_alpha_on_geodesic,
+    darboux_chart,
     darboux_inverse_roundtrip,
     darboux_pullback_error,
+    grad_S,
     kappa_from_area,
     laplacian_ground,
     lattice_alpha_on_link,
     link_clock_lambda_min,
     link_clock_operators,
+    mixed_hessian_S,
+    momentum_shift_dependence,
     radial_laplacian,
+    reference_derivatives_S,
     symbolic_sl2_casimir,
 )
 
@@ -50,7 +59,8 @@ def test_geodesic_elements_restrict_the_exact_potential_exactly():
 def test_global_darboux_chart_pulls_back_exact_omega():
     """For n = 2, 4, 6 free vertices (seeded, in [-0.8, 0.8]^2) the chart Q = (z_2, ..., z_{n-2}, z_{n-1}),
     P = (p^+ + p^-, ..., p^-_{n-1}) satisfies J^T w_can J = Omega_lat to < 1e-8 relative and inverts by exp maps to
-    < 1e-9; a chart built with the flat S on the curved Omega fails by > 30%; the flat model's chart is exact too."""
+    < 1e-9; a chart built with the flat S on the curved Omega fails by > 30%; the flat model's chart is exact too.
+    Signed: with Pi = +Omega_lat^{-1} the chart functions satisfy {Q, P} = +1, {Q, Q} = {P, P} = 0 (to 1e-8)."""
     rng = np.random.default_rng(16)
     for n in (2, 4, 6):
         zs = rng.uniform(-0.8, 0.8, size=(n, 2))
@@ -59,6 +69,72 @@ def test_global_darboux_chart_pulls_back_exact_omega():
         assert darboux_pullback_error(zs, vs, kappa=1.3, chart_curved=False)["relative"] > 0.3
         assert darboux_pullback_error(zs, vs, kappa=1.3, curved=False)["relative"] < 1e-8
         assert darboux_inverse_roundtrip(zs, vs, kappa=1.3) < 1e-9
+        can = np.block([[np.zeros((n, n)), np.eye(n)], [-np.eye(n), np.zeros((n, n))]])
+        assert np.abs(chart_poisson_matrix(zs, vs, kappa=1.3) - can).max() < 1e-8
+
+
+def test_global_chart_is_smooth_at_coincident_vertices():
+    """S = (1/2) d^2 is analytic through z = w, but d acosh evaluates a removable 0/0 there (the SymPy reference
+    returns NaN).  The stable form grad S = psi(t) grad t, t = cosh d - 1, psi = d/sinh d, and the mixed Hessian
+    psi d_z d_w t + psi' d_z t (x) d_w t: agree with the reference at generic points (1e-13) and with 50-digit mpmath
+    derivatives at separations 1e-12 ... 2 (1e-14); vanish exactly at z = w, where d_z d_w S = -g(z).  At the spherical
+    background (all vertices at o) the chart is finite with every momentum exactly 0 for n = 2, 4, 6, pulls back
+    Omega_lat (1e-8), round-trips, and keeps {Q, P} = +1; likewise with one repeated (zero-length) link."""
+    rng = np.random.default_rng(162)
+    for _ in range(20):
+        z, w = rng.uniform(-1.5, 1.5, 2), rng.uniform(-1.5, 1.5, 2)
+        ref = reference_derivatives_S(z, w)
+        for got, key in ((grad_S(z, w, 1), "grad1"), (grad_S(z, w, 2), "grad2"), (mixed_hessian_S(z, w), "mixed")):
+            assert np.abs(got - ref[key]).max() < 1e-13 * np.abs(ref[key]).max()
+    with np.errstate(invalid="ignore", divide="ignore"):
+        assert np.isnan(reference_derivatives_S(np.zeros(2), np.zeros(2))["grad1"]).all()
+
+    def s_mp(a1, a2, b1, b2):
+        t = mp.cosh(a1 - b1) - 1 + mp.exp(a1 + b1) * (a2 - b2) ** 2 / 2
+        return mp.acosh(1 + t) ** 2 / 2
+
+    z, dirn = np.array([0.37, -0.81]), np.array([0.6, -0.8])
+    for sep in (1e-12, 1e-8, 1e-4, 1e-2, 0.3, 2.0):
+        w = z + sep * dirn
+        with mp.workdps(50):
+            x = [mp.mpf(float(c)) for c in (*z, *w)]
+            g1 = np.array([float(mp.diff(s_mp, x, tuple(int(i == k) for i in range(4)))) for k in (0, 1)])
+            hm = np.array([[float(mp.diff(s_mp, x, tuple(int(i == a) + int(i == 2 + b) for i in range(4))))
+                            for b in (0, 1)] for a in (0, 1)])
+        assert np.abs(grad_S(z, w, 1) - g1).max() < 1e-14 * np.abs(g1).max()
+        assert np.abs(mixed_hessian_S(z, w) - hm).max() < 1e-14 * np.abs(hm).max()
+    zc = np.array([0.3, -0.2])
+    assert np.all(grad_S(zc, zc, 1) == 0) and np.all(grad_S(zc, zc, 2) == 0)
+    assert np.abs(mixed_hessian_S(zc, zc) + np.diag([1.0, np.exp(0.6)])).max() < 1e-15
+    for n in (2, 4, 6):
+        vs = np.linspace(0.1, 1.0, n + 2)
+        can = np.block([[np.zeros((n, n)), np.eye(n)], [-np.eye(n), np.zeros((n, n))]])
+        configs = [np.zeros((n, 2))]
+        if n > 2:
+            zr = rng.uniform(-0.8, 0.8, size=(n, 2))
+            zr[2] = zr[1]
+            configs.append(zr)
+        for k, zs in enumerate(configs):
+            qp = darboux_chart(zs, vs, kappa=1.3)
+            assert np.isfinite(qp).all()
+            if k == 0:
+                assert np.all(qp == 0)
+            assert darboux_pullback_error(zs, vs, kappa=1.3)["relative"] < 1e-8
+            assert darboux_inverse_roundtrip(zs, vs, kappa=1.3) < 1e-9
+            assert np.abs(chart_poisson_matrix(zs, vs, kappa=1.3) - can).max() < 1e-8
+
+
+def test_link_momentum_shifts_are_q_gradients_at_n4_but_not_at_n6():
+    """In the chart, link (z_{j-1}, z_j) has length |P_k - p_j^-|/(kappa m), shifted by p_j^- = -kappa m_j d_1 S(z_j, z_{j+1}).
+    For n = 4 that shift depends only on Q (z_3 is a chart coordinate), so e^{iG(Q)} removes it; for n = 6 the
+    shift of the first link depends on the chart momentum P_2 (|d p_2^- / d P| ~ 0.85) because z_3 is reconstructed
+    from P_2: the one-factor -Delta floor argument does not extend beyond n = 4 without a multi-mode construction."""
+    rng = np.random.default_rng(163)
+    for _ in range(2):
+        d4 = momentum_shift_dependence(rng.uniform(-0.8, 0.8, (4, 2)), np.linspace(0.1, 1.0, 6), kappa=1.3)
+        assert list(d4) == [2] and d4[2] < 1e-9
+        d6 = momentum_shift_dependence(rng.uniform(-0.8, 0.8, (6, 2)), np.linspace(0.1, 1.0, 8), kappa=1.3)
+        assert list(d6) == [2, 4] and d6[4] < 1e-9 and d6[2] > 0.1
 
 
 def test_laplace_beltrami_gap_on_geodesic_discs():
@@ -78,19 +154,23 @@ def test_laplace_beltrami_gap_on_geodesic_discs():
     assert cur_ell[0] < cur_ell[1] < cur_ell[2]
 
 
-def test_exact_curved_clock_keeps_the_flat_collapse_window():
-    """lambda_min of u_*(Xi_*) = sum_k w_k exp(min(Xi(v_k), Xi_*)) for the n = 2 geodesic-element clock, flat versus
-    EXACT curved (L^2(H^2), Laplace-Beltrami, geodesic-flow Egorov map), min over ell = 0..3, (R, N) = (10, 300):
-    s = 50 collapses in both (> 300x growth over Xi_* = 4..16); s = 100 is near-critical in both (> 4x over 4..20,
-    curved above flat at every Xi_*); s = 200 saturates in both (< 0.2% change over Xi_* = 12..20) with
-    curved/flat = 1.12.  (R, N) = (12, 400) agrees to 1e-3 at s = 100, 200.  Restoring the exact symplectic structure
-    neither rescues the collapse nor widens the window to s = 200."""
+def test_vertex_sampled_clock_flat_and_curved_share_the_window():
+    """VERTEX-SAMPLED clock (trapezoid in v over the n = 2 vertices; R = 10, N = 300, ell <= 3, Xi_* <= 20):
+    lambda_min of u_*(Xi_*) = sum_k w_k exp(min(Xi(v_k), Xi_*)), flat versus EXACT curved (L^2(H^2),
+    Laplace-Beltrami, geodesic-flow Egorov map).  s = 50: > 300x growth over Xi_* = 4..16 in both; s = 100: > 4x over
+    4..20 in both, curved above flat at every cap (curved ell = 0 at Xi_* = 20: 50.31483); s = 200: < 0.2% change over
+    12..20 (curved/flat 1.12).  (R, N) = (12, 400) agrees to 1e-3; the double-precision floor is < 1e-6 lambda_min.
+    This is growth and a plateau within the window for these regulators, not a continuum statement: every finite matrix
+    saturates for Xi_* > lambda_max(Xi(1)) (> 10^3 here), and the link-integrated clock differs (next witness)."""
     xs = (4, 8, 12, 16, 20)
     table = {}
     for s in (50, 100, 200):
         k = kappa_from_area(s)
         for curved in (False, True):
-            table[(s, curved)] = [link_clock_lambda_min(k, x, curved, ells=(0, 1, 2, 3))["lambda_min"] for x in xs]
+            r = link_clock_lambda_min(k, xs, curved, ells=(0, 1, 2, 3))
+            assert max(f / v for f, v in zip(r["fp_floor"], r["lambda_min"])) < 1e-6
+            assert r["lambda_max_xi_end"] > 1e3
+            table[(s, curved)] = r["lambda_min"]
     for curved in (False, True):
         low = table[(50, curved)]
         assert low[3] / low[0] > 300 and all(b > a for a, b in zip(low, low[1:]))
@@ -100,12 +180,49 @@ def test_exact_curved_clock_keeps_the_flat_collapse_window():
         assert abs(high[4] / high[2] - 1) < 2e-3
     assert all(c > f for c, f in zip(table[(100, True)], table[(100, False)]))
     assert 1.10 < table[(200, True)][4] / table[(200, False)][4] < 1.14
+    assert abs(link_clock_lambda_min(kappa_from_area(100), (20,), True, ells=(0,))["lambda_min"][0] - 50.31483) < 1e-5
     for s in (100, 200):
         k = kappa_from_area(s)
-        for x in (8, 20):
-            a = link_clock_lambda_min(k, x, True, ells=(0,))["lambda_min"]
-            b = link_clock_lambda_min(k, x, True, R=12.0, N=400, ells=(0,))["lambda_min"]
-            assert abs(b / a - 1) < 1e-3
+        a = link_clock_lambda_min(k, (8, 20), True, ells=(0,))["lambda_min"]
+        b = link_clock_lambda_min(k, (8, 20), True, R=12.0, N=400, ells=(0,))["lambda_min"]
+        assert all(abs(y / x - 1) < 1e-3 for x, y in zip(a, b))
+
+
+def test_link_integrated_clock_window_and_regulator_dependence():
+    """LINK-INTEGRATED clock: u_* = int exp(min(Xi(v), Xi_*)) dv with Xi(v) = Xi(v_i) + s(v)(Xi(v_{i+1}) - Xi(v_i)) on
+    each geodesic link (s = (v^2 - v_i^2)/(v_{i+1}^2 - v_i^2), the exact (3.26c) density), Gauss-Legendre per link.  Same
+    operators as the vertex-sampled witness, same (R, N) = (10, 300).  s = 100, Xi_* = 20, ell = 0: 23.25763 (8 nodes),
+    23.23700 (16 nodes) against 50.31483 vertex-sampled; the 16-node growth over Xi_* = 4..20 is 3.10x, BELOW the
+    vertex-sampled witness's 4x.  Table (8 nodes, ell <= 3): s = 50 grows > 150x over 4..16 in both models; s = 100
+    keeps growing in both (2.5x - 3.5x over 4..20, curved above flat); s = 200 plateaus in both (curved/flat 1.11).
+    (R, N) = (12, 400) agrees to 1e-3; double-precision floor < 1e-6 lambda_min."""
+    k100 = kappa_from_area(100)
+    g8 = link_clock_lambda_min(k100, (4, 20), True, ells=(0,), quadrature="gauss", nodes=8)["lambda_min"]
+    g16 = link_clock_lambda_min(k100, (4, 20), True, ells=(0,), quadrature="gauss", nodes=16)["lambda_min"]
+    assert abs(g8[1] - 23.25763) < 2e-5 and abs(g16[1] - 23.23700) < 2e-5
+    assert abs(g8[1] / g16[1] - 1) < 2e-3 and 3.0 < g16[1] / g16[0] < 3.2
+    xs = (4, 8, 12, 16, 20)
+    table = {}
+    for s in (50, 100, 200):
+        k = kappa_from_area(s)
+        for curved in (False, True):
+            r = link_clock_lambda_min(k, xs, curved, ells=(0, 1, 2, 3), quadrature="gauss", nodes=8)
+            assert max(f / v for f, v in zip(r["fp_floor"], r["lambda_min"])) < 1e-6
+            table[(s, curved)] = r["lambda_min"]
+    for curved in (False, True):
+        low = table[(50, curved)]
+        assert low[3] / low[0] > 150 and all(b > a for a, b in zip(low, low[1:]))
+        mid = table[(100, curved)]
+        assert 2.5 < mid[4] / mid[0] < 3.5 and all(b > a for a, b in zip(mid, mid[1:]))
+        high = table[(200, curved)]
+        assert abs(high[4] / high[2] - 1) < 2e-3
+    assert all(c > f for c, f in zip(table[(100, True)], table[(100, False)]))
+    assert 1.09 < table[(200, True)][4] / table[(200, False)][4] < 1.13
+    for s in (100, 200):
+        k = kappa_from_area(s)
+        a = link_clock_lambda_min(k, (8, 20), True, ells=(0,), quadrature="gauss", nodes=8)["lambda_min"]
+        b = link_clock_lambda_min(k, (8, 20), True, R=12.0, N=400, ells=(0,), quadrature="gauss", nodes=8)["lambda_min"]
+        assert all(abs(y / x - 1) < 1e-3 for x, y in zip(a, b))
 
 
 def test_casimir_floor_of_the_exact_link_term():

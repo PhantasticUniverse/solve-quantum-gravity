@@ -1,13 +1,16 @@
 """Pytest witnesses for Audit 16 (C06 / T01), Part II: A. M. Silva, arXiv:2611.36695v1.
 
 Eqs. (3)-(17) and App. A-C are recomputed from the Sachs solution (3) and the mode expansion (4); l_P = 1, b = 1.
-Every exponent is a successive two-point log-log slope on the stated ladder.
+Every exponent is a successive two-point log-log slope on the stated ladder.  Every "infimum" is over all states of a
+FINITE oscillator system (UV cutoff, quadrature grids, and for S^2 an angular truncation j <= j_max): the ladders
+corroborate Silva's unboundedness; they do not fix an asymptotic slope.
 """
 
 from __future__ import annotations
 
 import math
 
+import mpmath as mp
 import numpy as np
 import sympy as sp
 
@@ -18,10 +21,12 @@ from silva_sampled_clock import (
     averaged_cone_infimum,
     bump_norms,
     clock_floor_exact,
+    cumulative_density,
     fewster_bound_exact,
     fewster_floor_for_profile,
     j_closed,
     j_quadrature,
+    j_reference,
     limiting_diagonal_G0,
     local_exponents,
     raised_cosine_norms,
@@ -35,6 +40,8 @@ from silva_sampled_clock import (
     symbolic_response_identities,
     symbolic_vacuum_coefficient,
     trial_state_minimum,
+    uniform_density_constant_enclosure,
+    vacuum_remainder_exact,
     vacuum_term_relative_remainder,
 )
 
@@ -68,36 +75,64 @@ def test_polarisation_sum_curvature_contraction_and_helicity_selection():
 
 
 def test_response_bounds_and_uniform_density_constant():
-    """|H| <= 1/3 is sharp (z -> 0); Silva's |zH| <= 2 holds with sharp maximum 1.0631 at z = 5.487, and
-    sup_Z 3J(Z)/Z^3 = 1.0222, so rho_r <= 1.0222 (16/3pi) w^3: the (64/3pi) w^3 bound behind (11) is 3.91x loose."""
+    """|H| <= 1/3 is sharp (z -> 0); Silva's |zH| <= 2 holds with sharp maximum 1.0631 at z = 5.487.
+    c_J = sup_Z 3J(Z)/Z^3 is ENCLOSED in [1.022231, 1.022232] (outward-rounded interval branch-and-bound on [3, 9],
+    analytic bounds 0.6 and 1 + 12/729 outside), attained near Z = 7.31; so rho_r <= 1.022232 (16/3pi) w^3 (1.0222 is
+    NOT an upper bound) and the (64/3pi) w^3 bound behind (11) is 3.913x loose."""
     b = response_bounds()
     assert abs(b["max_abs_H"] - 1 / 3) < 1e-9
     assert 1.0630 < b["max_abs_zH"] < 1.0632 and 5.48 < b["argmax_zH"] < 5.50
-    assert 1.0222 < b["c_J"] < 1.0223 and 7.30 < b["argmax_c_J"] < 7.33
-    assert 3.91 < 4 / b["c_J"] < 3.92
+    enc = uniform_density_constant_enclosure()
+    assert 1.022231 <= enc["lower"] <= enc["upper"] <= 1.022232 and enc["outside_bound"] < enc["lower"]
+    assert 7.30 < enc["argmax"] < 7.33 and enc["lower"] <= b["c_J"] <= enc["upper"]
+    assert b["c_J"] > 1.0222 and 3.913 < 4 / enc["upper"] < 4 / enc["lower"] < 3.914
+
+
+def test_j_closed_form_is_stable_at_the_origin():
+    """The closed form J = Z^3/3 + 4 sin Z - 8(1 - cos Z)/Z cancels to O(Z^5) (it returned NaN at 0 and
+    -3.3e-12 at 1e-5).  j_closed uses the series sum_{n>=2} (-1)^n 8n Z^{2n+1}/(2n+2)! = Z^5/45 - Z^7/1680 + Z^9/113400
+    for |Z| < 3: J(0) = 0, J(1e-5) = 2.2222e-27, odd, and within 4e-16 of a cancellation-proof mpmath reference on
+    1e-8 <= |Z| <= 31.6; the cumulative density int_0^x J (series below x = 3) matches mpmath to 1e-15."""
+    assert float(j_closed(0.0)) == 0.0
+    assert abs(float(j_closed(1e-5)) / (1e-25 / 45 - 1e-35 / 1680) - 1) < 1e-12
+    zs = np.concatenate([np.logspace(-8, 1.5, 40), [2.9999999, 3.0, 3.0000001]])
+    for z in zs:
+        assert abs(float(j_closed(z)) / j_reference(z) - 1) < 4e-16
+        assert float(j_closed(-z)) == -float(j_closed(z))
+    for x in (1e-3, 0.5, 2.9999999, 3.0000001, 5.0, 31.0):
+        with mp.workdps(40):
+            xm = mp.mpf(x)
+            ref = float((xm**4 / 12 + 4 * (1 - mp.cos(xm)) - 8 * (mp.euler + mp.log(xm) - mp.ci(xm))) / mp.pi)
+        assert abs(float(cumulative_density(np.array([x / 2, x / 2]), 1.0)[0]) / ref - 1) < 1e-15
 
 
 def test_vacuum_term_coefficient_polarisation_factor_and_remainder():
-    """Eq. (10): mu_Lambda = (2/(3pi)) Lambda^4 int r f dr (= Lambda^4 b^2 (v^2 - eps^2)/(3pi) for the sharp profile),
-    rho_r -> (16/3pi) w^3; the exact relative remainder is -(4 to 7) log(2 Lambda r)/(Lambda r)^4, far below
-    Silva's 1/(Lambda eps b); the closed-form vacuum equals the polarisation-summed mode sum (to 1e-7)."""
+    """Eq. (10) is a leading asymptote (Silva's '~'): mu_Lambda ~ (2/(3pi)) Lambda^4 int r f dr
+    (= Lambda^4 b^2 (v^2 - eps^2)/(3pi) for the sharp profile), rho_r -> (16/3pi) w^3.  At fixed r the exact relative
+    correction is [3(1 - cos 2x) - 6 Cin(2x)]/x^4, x = Lambda r (closed-form cumulative density vs mpmath, 1e-8), whose
+    leading logarithmic coefficient is -6: x^4 rem + 6 log 2x = 3(1 - cos 2x) - 6 gamma + 6 Ci(2x) stays in
+    [-3.6, 2.7] for 8 <= x <= 1e9.  This is far below Silva's 1/(Lambda eps b); the closed-form vacuum equals the
+    polarisation-summed mode sum (to 1e-7)."""
     s = symbolic_vacuum_coefficient()
     assert s["mu_coefficient"] == 2 / (3 * sp.pi)
     assert s["sharp_profile_ok"] and s["rho_asymptotic_coefficient"] == sp.Rational(16, 3) / sp.pi
     for lam, r in ((40, 0.2), (160, 0.2), (40, 0.9), (400, 0.5)):
         rem = vacuum_term_relative_remainder(lam, r)
         x = lam * r
-        assert rem < 0 and 4.0 < -rem * x**4 / math.log(2 * x) < 7.0
+        assert rem < 0 and abs(rem / vacuum_remainder_exact(x) - 1) < 1e-8
         assert abs(rem) < 0.05 / x
+    for x in (8.0, 36.0, 1e3, 1e4, 1e6, 1e9):
+        assert -3.6 < x**4 * vacuum_remainder_exact(x) + 6 * math.log(2 * x) < 2.7
     for lam in (10, 40):
         assert abs(single_cone_vacuum_closed(lam) / single_cone_infimum(lam)["vacuum"] - 1) < 1e-7
 
 
-def test_single_cone_normal_ordered_infimum_diverges_linearly():
-    """Sec. 3.2: the EXACT infimum over all states of the cutoff normal-ordered single-cone focusing Xi_f (bump f on
-    (0.2, 0.9), one generator) for Lambda = 10..160 is -15.7, -64.5, -195.6, -506.4, -1164.0; successive exponents
-    fall 2.04, 1.60, 1.37, 1.20 towards Silva's linear rate (slope ~ -8.2 per unit Lambda); doubling the radial
-    resolution changes nothing (< 1e-8 relative)."""
+def test_single_cone_finite_oscillator_infimum_grows_with_cutoff():
+    """Sec. 3.2: the infimum over all states of the finite oscillator system discretising the cutoff normal-ordered
+    single-cone focusing Xi_f (bump f on (0.2, 0.9), one generator) for Lambda = 10..160 is -15.7, -64.5, -195.6,
+    -506.4, -1164.0; successive exponents fall 2.04, 1.60, 1.37, 1.20 (last-step slope ~ -8.2 per unit Lambda), which
+    corroborates Silva's trial-state unboundedness; the ladder does not control the cutoff limit, so it does not fix an
+    asymptotic slope.  Doubling the radial resolution changes nothing (< 1e-8 relative)."""
     lams = [10, 20, 40, 80, 160]
     vals = [single_cone_infimum(lam)["infimum"] for lam in lams]
     assert all(v < 0 for v in vals) and all(b < a for a, b in zip(vals, vals[1:]))
@@ -111,10 +146,11 @@ def test_single_cone_normal_ordered_infimum_diverges_linearly():
 
 
 def test_generator_averaged_infimum_spin_weighted_sectors_and_sum_rule():
-    """Sec. 3.2 / App. A 'average over generators' for the uniform weight on S^2, computed EXACTLY by spin-weight-2
-    harmonic sectors: the averaged vacuum equals the single-generator vacuum (sum rule, 1e-7), the Wigner d^j_{2,-2}
-    are orthogonal (1e-12) and the j-tail is negligible; the infimum is -12.2, -48.9, -146.9 at Lambda = 10, 20, 40,
-    between the single-generator infimum and 0, so averaging over generators does not restore a lower bound."""
+    """Sec. 3.2 / App. A 'average over generators' for the uniform weight on S^2, decomposed into spin-weight-2
+    harmonic sectors truncated at j <= j_max: the averaged vacuum equals the single-generator vacuum (sum rule, 1e-7),
+    the Wigner d^j_{2,-2} are orthogonal (1e-12) and the j-tail of the vacuum is negligible; the finite-system infimum
+    is -12.2, -48.9, -146.9 at Lambda = 10, 20, 40, between the single-generator value and 0, so averaging over
+    generators does not restore a lower bound on these truncations (corroborating Silva App. A)."""
     out = {lam: averaged_cone_infimum(lam) for lam in (10, 20, 40)}
     for lam, o in out.items():
         single = single_cone_infimum(lam)
@@ -144,8 +180,8 @@ def test_trial_states_scale_linearly_and_are_killed_by_time_sampling():
     assert abs(g["G0"].real / g["target"] - 1) < 1e-6 and abs(g["G0"].imag) < 1e-6 * g["target"]
 
 
-def test_sampled_exact_infimum_respects_fewster_bound_unsampled_does_not():
-    """Sec. 4: exact Bogoliubov infima of the time-sampled single-cone focusing (delta = 1) at Lambda = 4, 6, 8 are
+def test_sampled_finite_system_infimum_respects_fewster_bound_unsampled_does_not():
+    """Sec. 4: Bogoliubov infima of the finite (w, q)-grid time-sampled single-cone focusing (delta = 1) at Lambda = 4, 6, 8 are
     -0.054, -0.090, -0.116, inside the exact-density Fewster bound -3.46 (Silva's constant: -16.05), while the
     unsampled infimum at the same cutoffs (-1.53, -4.38, -9.64; same code path) crosses below the exact bound.
     The unsampled Bogoliubov value reproduces the independent field-space value of the single-cone test."""
@@ -163,7 +199,8 @@ def test_sampled_exact_infimum_respects_fewster_bound_unsampled_does_not():
 def test_fewster_constant_bump_norm_eta_scaling_and_clock_floor():
     """(11)-(14): the symbolic chain; the bump exp(-1/(1-t^2)) has ||g0''||^2 = 81.408 and a = 34.46 l_P^2/eta^4 at
     eps = 0.05 (Silva's numbers); cos^8(pi t/2) gives 128 pi^4/39.  With the exact density the per-radius bound is at
-    most 1/4 of Silva's (-> 1/4 for r >> delta) and scales as delta^{-4}; for the cumulative clock (b = 1, eps = 0.05)
+    most 1/4 of Silva's (-> 1/4 for r >> delta) and scales exactly as delta^{-4} F(r/delta) (pure delta^{-4} only for
+    r >> delta: 16.1 for delta = 1/2 -> 1/4 at r = 0.9); for the cumulative clock (b = 1, eps = 0.05)
     the exact deficit is 0.080 L a/b at eta = 0.5 and 0.085 L a/b at eta = 0.25, so T_b >= L(b - a/b) holds with room."""
     assert all(symbolic_clock_bound_algebra().values())
     bn = bump_norms()
@@ -177,7 +214,9 @@ def test_fewster_constant_bump_norm_eta_scaling_and_clock_floor():
             assert 0 < fb["B"] / fb["silva"] <= 0.2501
     assert fewster_bound_exact(0.9, 0.25)["B"] / fewster_bound_exact(0.9, 0.25)["silva"] > 0.2495
     ratio = fewster_bound_exact(0.9, 0.25)["B"] / fewster_bound_exact(0.9, 0.5)["B"]
-    assert 15.5 < ratio < 16.5
+    assert 15.5 < ratio < 16.5 and abs(ratio - 16) > 0.05
+    scaled = [fewster_bound_exact(r, d)["B"] * d**4 for r, d in ((0.45, 0.25), (0.9, 0.5), (0.225, 0.125))]
+    assert max(scaled) / min(scaled) - 1 < 1e-12
     for eta, hi in ((0.5, 0.085), (0.25, 0.09)):
         cf = clock_floor_exact(eta=eta)
         assert abs(cf["g0pp_sq"] - bn["g0pp_sq"]) < 1e-6
@@ -201,20 +240,25 @@ def test_area_cap_root_series_and_undecided_band():
 def test_app_c_packet_number_kernel_outgrows_boost():
     """App. C step 4: for a normalised one-graviton packet of fixed width at energy Lambda and null frequency Lambda/2,
     the sampled one-particle number kernel <u, A u> grows as Lambda^2 (A/Lambda^2 -> 0.065) while ||K_0 u|| grows as
-    Lambda (K_0 = i[(q - w) d_w + q d_q], checked symbolically as the boost generator q -> e^beta q and against a
-    finite-difference boost of the packet to 1e-4) and the displaced-wedge bound ||K_0 u|| + 2b||w u|| as Lambda, so <A>/||K_W u|| doubles with Lambda,
-    contradicting A <= c0 + (pi/s)|K| for any fixed s: Silva's Eq. (17) mechanism."""
-    w, q = sp.symbols("w q", positive=True)
+    Lambda.  K_0 = iV with Silva's V = (w - q) d_w - q d_q (p. 13): checked symbolically as d/d beta of the finite boost
+    q -> e^{-beta} q, 2w - q -> e^{beta}(2w - q), and SIGNED, pointwise, against a finite-difference boost of the
+    packet (1e-4; the negative of V fails).  <A>/(||K_0 u|| + 2b||w u||) is a LOWER bound on the displaced-wedge ratio
+    <A>/||K_W u|| and doubles with Lambda, contradicting A <= c0 + (pi/s)|K| for any fixed s: Silva's Eq. (17)
+    mechanism."""
+    w, q, bt = sp.symbols("w q beta", positive=True)
     vw, vq = boost_vector_field(w, q)
-    assert sp.simplify(vq - q) == 0 and sp.simplify(2 * vw - vq + (2 * w - q)) == 0
+    assert sp.simplify(vw - (w - q)) == 0 and sp.simplify(vq + q) == 0
+    qb = sp.exp(-bt) * q
+    wb = (sp.exp(bt) * (2 * w - q) + qb) / 2
+    assert sp.simplify(sp.diff(wb, bt).subs(bt, 0) - vw) == 0 and sp.simplify(sp.diff(qb, bt).subs(bt, 0) - vq) == 0
     assert sp.diff(vw, w) + sp.diff(vq, q) == 0
     res = {lam: app_c_packet(lam) for lam in (20, 40, 80, 160)}
     for r in res.values():
-        assert abs(r["K0_finite_difference"] / r["K0"] - 1) < 1e-4
+        assert r["boost_mismatch"] < 1e-4 and abs(r["K0_finite_difference"] / r["K0"] - 1) < 1e-4
     a = [res[lam]["A"] / lam**2 for lam in (80, 160)]
     k = [res[lam]["K0"] / lam for lam in (80, 160)]
     assert abs(a[1] / a[0] - 1) < 0.02 and 0.06 < a[1] < 0.07
     assert abs(k[1] / k[0] - 1) < 0.02
-    ratios = [res[lam]["ratio"] for lam in (20, 40, 80, 160)]
+    ratios = [res[lam]["ratio_lower_bound"] for lam in (20, 40, 80, 160)]
     for x, y in zip(ratios[1:], ratios[2:]):
         assert 1.9 < y / x < 2.1

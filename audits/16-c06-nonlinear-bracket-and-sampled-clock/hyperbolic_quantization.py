@@ -28,12 +28,16 @@ import math
 import numpy as np
 import sympy as sp
 
+from exact_bracket import poisson_from_omega
+
 # ---------------------------------------------------------------------------
 # A. H^2 geometry in the paper's coordinates (z^1, z^2): upper half plane y = e^{-z^1}, x = z^2
 # ---------------------------------------------------------------------------
 
 
-def _build_distance_functions():
+def _build_reference_functions():
+    """SymPy/lambdify REFERENCE for S = (1/2) d^2 via d = acosh(cosh d): exact away from the diagonal, but its
+    derivatives evaluate a removable 0/0 at z = w (NaN).  Used only to cross-check the stable formulas below."""
     a1, a2, b1, b2 = sp.symbols("a1 a2 b1 b2", real=True)
     # cosh d = 1 + |w - z|^2_E / (2 y_z y_w) in the upper half plane
     yz, yw = sp.exp(-a1), sp.exp(-b1)
@@ -44,23 +48,69 @@ def _build_distance_functions():
     grad2 = [sp.diff(S, s) for s in (b1, b2)]
     mixed = [[sp.diff(S, s, t) for t in (b1, b2)] for s in (a1, a2)]
     args = (a1, a2, b1, b2)
-    return (sp.lambdify(args, ch, "numpy"), sp.lambdify(args, grad1, "numpy"), sp.lambdify(args, grad2, "numpy"),
-            sp.lambdify(args, mixed, "numpy"))
+    return sp.lambdify(args, grad1, "numpy"), sp.lambdify(args, grad2, "numpy"), sp.lambdify(args, mixed, "numpy")
 
 
-_COSH_D, _GRAD1, _GRAD2, _MIXED = _build_distance_functions()
+_REF_GRAD1, _REF_GRAD2, _REF_MIXED = _build_reference_functions()
+
+
+def reference_derivatives_S(z, w) -> dict:
+    """Unstabilised SymPy derivatives of S (NaN at z = w); for cross-checks only."""
+    args = (z[0], z[1], w[0], w[1])
+    return {"grad1": np.array(_REF_GRAD1(*args), dtype=float), "grad2": np.array(_REF_GRAD2(*args), dtype=float),
+            "mixed": np.array(_REF_MIXED(*args), dtype=float)}
+
+
+def _t_and_derivatives(z, w):
+    """t = cosh d(z, w) - 1 = cosh(z1 - w1) - 1 + (1/2) e^{z1 + w1} (z2 - w2)^2 (no cancellation), with its gradients
+    in z and w and the mixed Hessian d_z d_w t."""
+    d1, d2 = z[0] - w[0], z[1] - w[1]
+    e = math.exp(z[0] + w[0])
+    q = 0.5 * e * d2 * d2
+    sh = math.sinh(d1)
+    t = 2 * math.sinh(d1 / 2) ** 2 + q
+    tz = np.array([sh + q, e * d2])
+    tw = np.array([-sh + q, -e * d2])
+    tzw = np.array([[-math.cosh(d1) + q, -e * d2], [e * d2, -e]])
+    return t, tz, tw, tzw
+
+
+def _psi_and_derivative(t: float) -> tuple[float, float, float]:
+    """d = acosh(1 + t), psi = dS/dt = d/sinh d and psi' = d psi/dt = (sinh d - d cosh d)/sinh^3 d, with their
+    removable singularities at d = 0 resolved by Taylor series (psi(0) = 1, psi'(0) = -1/3)."""
+    d = math.log1p(t + math.sqrt(t * (2 + t)))
+    d2 = d * d
+    if d < 1e-2:
+        psi = 1 - d2 / 6 + 7 * d2**2 / 360 - 31 * d2**3 / 15120
+    else:
+        psi = d / math.sinh(d)
+    if d < 0.1:
+        dpsi = -1 / 3 + 2 * d2 / 15 - 2 * d2**2 / 63 + 4 * d2**3 / 675 - 2 * d2**4 / 2079
+    else:
+        dpsi = (math.sinh(d) - d * math.cosh(d)) / math.sinh(d) ** 3
+    return d, psi, dpsi
 
 
 def hyp_distance(z, w) -> float:
-    return float(np.arccosh(max(1.0, _COSH_D(z[0], z[1], w[0], w[1]))))
+    return _psi_and_derivative(_t_and_derivatives(z, w)[0])[0]
 
 
 def grad_S(z, w, which: int, curved: bool = True) -> np.ndarray:
-    """Coordinate gradient of S = (1/2) d(z, w)^2 in its first (which=1) or second argument; flat: (1/2)|z - w|^2."""
+    """Coordinate gradient of S = (1/2) d(z, w)^2 in its first (which=1) or second argument; flat: (1/2)|z - w|^2.
+    Curved: grad S = psi(t) grad t, smooth through the diagonal (exactly 0 at z = w)."""
     if not curved:
         return np.asarray(z) - np.asarray(w) if which == 1 else np.asarray(w) - np.asarray(z)
-    f = _GRAD1 if which == 1 else _GRAD2
-    return np.array(f(z[0], z[1], w[0], w[1]), dtype=float)
+    t, tz, tw, _ = _t_and_derivatives(z, w)
+    return _psi_and_derivative(t)[1] * (tz if which == 1 else tw)
+
+
+def mixed_hessian_S(z, w, curved: bool = True) -> np.ndarray:
+    """d^2 S / dz^a dw^b = psi(t) d_z d_w t + psi'(t) d_z t (x) d_w t; equals -g(z) = -diag(1, e^{2 z1}) at z = w."""
+    if not curved:
+        return -np.eye(2)
+    t, tz, tw, tzw = _t_and_derivatives(z, w)
+    _, psi, dpsi = _psi_and_derivative(t)
+    return psi * tzw + dpsi * np.outer(tz, tw)
 
 
 def _uhp(z):
@@ -234,15 +284,36 @@ def darboux_pullback_error(zs: np.ndarray, vs: np.ndarray, kappa: float = 1.0, c
     return {"error": float(err), "scale": float(np.abs(om).max()), "relative": float(err / np.abs(om).max())}
 
 
-def darboux_inverse_roundtrip(zs: np.ndarray, vs: np.ndarray, kappa: float = 1.0) -> float:
-    """Reconstruct every vertex from (Q, P) with exp maps (global on H^2, right to left along the chain) and
-    return the max coordinate error."""
-    n = len(zs)
+def chart_jacobian(zs: np.ndarray, vs: np.ndarray, kappa: float = 1.0, h: float = 1e-6) -> np.ndarray:
+    """d(Q, P)/d(z_1, ..., z_n) by central differences of the analytic chart."""
+    x0 = np.asarray(zs, dtype=float).ravel()
+    dim = len(x0)
+    Jm = np.empty((dim, dim))
+    for k in range(dim):
+        e = np.zeros(dim)
+        e[k] = h
+        Jm[:, k] = (darboux_chart((x0 + e).reshape(-1, 2), vs, kappa)
+                    - darboux_chart((x0 - e).reshape(-1, 2), vs, kappa)) / (2 * h)
+    return Jm
+
+
+def chart_poisson_matrix(zs: np.ndarray, vs: np.ndarray, kappa: float = 1.0) -> np.ndarray:
+    """Poisson brackets of the chart functions, {X^A, X^B} = (J Pi J^T)^{AB} with Pi = +Omega_lat^{-1}
+    (poisson_from_omega): the signed canonical-pair regression {Q, P} = +1, {Q, Q} = {P, P} = 0."""
+    Jm = chart_jacobian(zs, vs, kappa)
+    return Jm @ poisson_from_omega(chain_omega(zs, vs, kappa)) @ Jm.T
+
+
+def _chart_labels(n: int) -> list[int]:
+    return [1] if n == 2 else list(range(2, n - 1, 2)) + [n - 1]
+
+
+def darboux_inverse(qp: np.ndarray, vs: np.ndarray, n: int, kappa: float = 1.0) -> np.ndarray:
+    """Reconstruct the n free vertices from (Q, P) with exp maps (global on H^2, right to left along the chain)."""
     m = link_weights(vs)["m"]
-    qp = darboux_chart(zs, vs, kappa)
     half = len(qp) // 2
     Q, P = qp[:half].reshape(-1, 2), qp[half:].reshape(-1, 2)
-    labels = [1] if n == 2 else list(range(2, n - 1, 2)) + [n - 1]
+    labels = _chart_labels(n)
     rec = {lab: Q[k] for k, lab in enumerate(labels)}
     last = labels[-1]
     rec[last + 1] = exp_from_covector(rec[last], P[-1] / (kappa * m[last]))  # p^-_{last} = kappa m g log
@@ -251,7 +322,37 @@ def darboux_inverse_roundtrip(zs: np.ndarray, vs: np.ndarray, kappa: float = 1.0
         p_minus = -kappa * m[lab] * grad_S(rec[lab], rec[lab + 1], 1)
         p_plus = P[k] - p_minus  # p^+_lab = -kappa m_{lab-1} g log_{z_lab} z_{lab-1}
         rec[lab - 1] = exp_from_covector(rec[lab], -p_plus / (kappa * m[lab - 1]))
-    return max(float(np.abs(rec[i + 1] - np.asarray(zs[i])).max()) for i in range(n))
+    return np.array([rec[i + 1] for i in range(n)])
+
+
+def darboux_inverse_roundtrip(zs: np.ndarray, vs: np.ndarray, kappa: float = 1.0) -> float:
+    """Max coordinate error of darboux_inverse(darboux_chart(zs))."""
+    rec = darboux_inverse(darboux_chart(zs, vs, kappa), vs, len(zs), kappa)
+    return float(np.abs(rec - np.asarray(zs)).max())
+
+
+def momentum_shift_dependence(zs: np.ndarray, vs: np.ndarray, kappa: float = 1.0, h: float = 1e-6) -> dict:
+    """For each chart pair (Q_k = z_j, P_k = p_j^+ + p_j^-) with j < n - 1, the link (z_{j-1}, z_j) has length
+    |p_j^+|/(kappa m_{j-1}) = |P_k - p_j^-|/(kappa m_{j-1}): a momentum SHIFTED by p_j^- = -kappa m_j d_1 S(z_j, z_{j+1}).
+    The shift is a Q-gradient (removable by e^{iG(Q)}) only if z_{j+1} is a chart coordinate.  Returns, per j, the
+    max |d p_j^- / d P| over the chart momenta (central differences through darboux_inverse)."""
+    n = len(zs)
+    m = link_weights(vs)["m"]
+    qp0 = darboux_chart(zs, vs, kappa)
+    half = len(qp0) // 2
+    labels = _chart_labels(n)
+    out = {}
+    for j in labels[:-1]:
+        def shift(qp):
+            z = darboux_inverse(qp, vs, n, kappa)
+            return -kappa * m[j] * grad_S(z[j - 1], z[j], 1)
+        dmax = 0.0
+        for k in range(half, len(qp0)):
+            e = np.zeros(len(qp0))
+            e[k] = h
+            dmax = max(dmax, float(np.abs((shift(qp0 + e) - shift(qp0 - e)) / (2 * h)).max()))
+        out[j] = dmax
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -347,24 +448,62 @@ def link_clock_operators(kappa: float, curved: bool, R: float, N: int, ell: int,
     return {"Xi": [X1, X2, X3], "L": L, "km": km, "c": c, "vs": vs}
 
 
-def link_clock_lambda_min(kappa: float, xi_star: float, curved: bool, R: float = 10.0, N: int = 300,
-                          ells=(0, 1, 2), vs=(0.1, 0.4, 0.7, 1.0)) -> dict:
-    """lambda_min of u_*(Xi_*) = sum_k w_k exp(min(Xi(v_k), Xi_*)) (trapezoid in v over the vertices, Xi(v_0) = 0),
-    minimised over angular sectors."""
-    vs_a = np.asarray(vs, dtype=float)
-    w = np.zeros(len(vs_a))
-    d = np.diff(vs_a)
-    w[:-1] += d / 2
-    w[1:] += d / 2
+def clock_nodes(vs, quadrature: str = "vertex", nodes: int = 16) -> list[tuple[int, float, float]]:
+    """Quadrature of u_* = int_{v_0}^{v_n} exp(min(Xi(v), Xi_*)) dv as (link i, fraction s, weight): Xi(v) on link i is
+    Xi(v_i) + s(v) (Xi(v_{i+1}) - Xi(v_i)) with s(v) = (v^2 - v_i^2)/(v_{i+1}^2 - v_i^2), the exact (3.26c) clock
+    density (v/4)|zdot|^2 of a constant-speed geodesic link.  'vertex': trapezoid on the vertices only (the
+    vertex-SAMPLED clock, s in {0, 1}); 'gauss': Gauss-Legendre with `nodes` points on every link (link-integrated)."""
+    vs = np.asarray(vs, dtype=float)
+    out = []
+    if quadrature == "vertex":
+        d = np.diff(vs)
+        out.append((0, 0.0, d[0] / 2))
+        for i in range(len(d)):
+            out.append((i, 1.0, (d[i] + (d[i + 1] if i + 1 < len(d) else 0.0)) / 2))
+        return out
+    if quadrature != "gauss":
+        raise ValueError(quadrature)
+    x, w = np.polynomial.legendre.leggauss(nodes)
+    for i in range(len(vs) - 1):
+        v0, v1 = vs[i], vs[i + 1]
+        v = v0 + (v1 - v0) * (x + 1) / 2
+        for vk, wk in zip(v, w):
+            out.append((i, (vk**2 - v0**2) / (v1**2 - v0**2), wk * (v1 - v0) / 2))
+    return out
+
+
+def link_clock_lambda_min(kappa: float, xi_stars, curved: bool, R: float = 10.0, N: int = 300,
+                          ells=(0, 1, 2), vs=(0.1, 0.4, 0.7, 1.0), quadrature: str = "vertex",
+                          nodes: int = 16) -> dict:
+    """lambda_min of u_*(Xi_*) = sum_k w_k exp(min(Xi(v_k), Xi_*)) for every cap in xi_stars, minimised over angular
+    sectors (each quadrature operator is diagonalised once and reused for all caps).  Also returns the double-precision
+    floor eps_mach ||u_*|| per cap: lambda_min is resolved only where it exceeds this floor by a wide margin (for
+    Xi_* >~ 30 at these couplings it does not).  Every finite matrix saturates for Xi_* > lambda_max(Xi(v_n))."""
+    caps = np.atleast_1d(np.asarray(xi_stars, dtype=float))
+    qnodes = clock_nodes(vs, quadrature, nodes)
     per = {}
+    floor = np.zeros(len(caps))
+    lam_max = 0.0
     for ell in ells:
         ops = link_clock_operators(kappa, curved, R, N, ell, vs)
-        T = w[0] * np.eye(N, dtype=complex)
-        for k, X in enumerate(ops["Xi"]):
-            T = T + w[k + 1] * _fun_herm(X, lambda t: np.exp(np.minimum(t, xi_star)))
-        T = (T + T.conj().T) / 2
-        per[ell] = float(np.linalg.eigvalsh(T)[0])
-    return {"lambda_min": min(per.values()), "per_ell": per}
+        X = [np.zeros((N, N))] + ops["Xi"]
+        lam_max = max(lam_max, float(np.linalg.eigvalsh((X[-1] + X[-1].conj().T) / 2)[-1]))
+        eig = []
+        for i, sfrac, wk in qnodes:
+            Xi = X[i] + sfrac * (X[i + 1] - X[i])
+            e, V = np.linalg.eigh((Xi + Xi.conj().T) / 2)
+            eig.append((wk, e, V))
+        vals = []
+        for c, cap in enumerate(caps):
+            T = sum((V * (wk * np.exp(np.minimum(e, cap)))) @ V.conj().T for wk, e, V in eig)
+            T = (T + T.conj().T) / 2
+            ev = np.linalg.eigvalsh(T)
+            vals.append(float(ev[0]))
+            floor[c] = max(floor[c], np.finfo(float).eps * float(np.abs(ev).max()))
+        per[ell] = vals
+    lam = [min(per[ell][c] for ell in ells) for c in range(len(caps))]
+    return {"lambda_min": lam, "per_ell": per, "fp_floor": floor.tolist(), "lambda_max_xi_end": lam_max,
+            "caps": caps.tolist()}
 
 
 def kappa_from_area(s_area: float, j: int = 2) -> float:

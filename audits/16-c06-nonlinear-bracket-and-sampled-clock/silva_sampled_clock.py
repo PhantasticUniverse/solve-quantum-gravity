@@ -12,10 +12,13 @@ What is coded here (every quantity is recomputed from Eqs. (3)-(6), not from Sil
     screen components sigma_11, sigma_12 are independent, identically distributed fields; the helicity
     selection of the spin-weight-2 shear; an exact closed form for J(Z) of Eq. (8).
   * Sec. 3.1: the cutoff vacuum term mu_Lambda of Eq. (10) in closed form.
-  * Sec. 3.2 / App. A: the EXACT infimum of the cutoff single-cone normal-ordered focusing, from an exact
-    effective mode realisation (one generator) and from a spin-weighted-harmonic sector decomposition (uniform
-    average over all generators n in S^2).  inf <psi, :Q: psi> for a quadratic form in linear fields phi_k with
-    vacuum two-point matrix G is (1/2)||W^{1/2} (2 Im G) W^{1/2}||_1 - Tr(W Re G) (Williamson).
+  * Sec. 3.2 / App. A: the infimum over ALL states of FINITE oscillator systems obtained from the cutoff single-cone
+    normal-ordered focusing (UV cutoff Lambda, quadrature in r, q, w; for the S^2 average also an angular truncation
+    j <= j_max), from an exact effective mode realisation (one generator) and from a spin-weighted-harmonic sector
+    decomposition (uniform average over all generators n in S^2).  inf <psi, :Q: psi> for a quadratic form in finitely
+    many linear fields phi_k with vacuum two-point matrix G is (1/2)||W^{1/2} (2 Im G) W^{1/2}||_1 - Tr(W Re G)
+    (Williamson).  These finite ladders corroborate Silva's trial-state unboundedness; they do not control the
+    omitted modes or the cutoff limit, so no asymptotic slope is inferred from them.
   * Sec. 4-5: the Fewster time-sampling bound (11)-(14) with the exact density rho_r, the bump-function constant
     81.408, the area cap (15); and Silva's trial states (App. A) unsampled vs sampled.
   * App. C: one-graviton packets at energy Lambda: <u, A u> ~ Lambda^2 against ||K_W u|| ~ Lambda.
@@ -54,10 +57,73 @@ def response_H(z) -> np.ndarray:
     return out
 
 
+_J_SERIES = [(-1) ** n * 8 * n / math.factorial(2 * n + 2) for n in range(2, 25)]  # Z^{2n+1} coefficients
+_JINT_SERIES = [(-1) ** n * 8 * n / ((2 * n + 2) * math.factorial(2 * n + 2)) for n in range(2, 25)]
+
+
+def _odd_series(x: np.ndarray, coeffs, lead: int) -> np.ndarray:
+    """x^lead * sum_k coeffs[k] x^{2k} by Horner in x^2."""
+    w = x * x
+    acc = np.zeros_like(x)
+    for c in reversed(coeffs):
+        acc = acc * w + c
+    return acc * x**lead
+
+
 def j_closed(Z) -> np.ndarray:
-    """Exact closed form found here: J(Z) = int_0^Z z^4 |H(z)|^2 dz = Z^3/3 + 4 sin Z - 8 (1 - cos Z)/Z."""
+    """Exact closed form found here: J(Z) = int_0^Z z^4 |H(z)|^2 dz = Z^3/3 + 4 sin Z - 8 (1 - cos Z)/Z.  The three
+    terms cancel to O(Z^5) near 0, so for |Z| < 3 the entire series J = sum_{n>=2} (-1)^n 8n Z^{2n+1}/(2n+2)!
+    = Z^5/45 - Z^7/1680 + Z^9/113400 - ... is used (J(0) = 0); both branches are accurate to ~1e-16 relative."""
     Z = np.asarray(Z, dtype=float)
-    return Z**3 / 3 + 4 * np.sin(Z) - 8 * (1 - np.cos(Z)) / Z
+    out = np.empty_like(Z)
+    small = np.abs(Z) < 3.0
+    out[small] = _odd_series(Z[small], _J_SERIES, 5)
+    zl = Z[~small]
+    out[~small] = zl**3 / 3 + 4 * np.sin(zl) - 8 * (1 - np.cos(zl)) / zl
+    return out
+
+
+def j_reference(Z: float) -> float:
+    """J(Z) from the closed form in mpmath, with enough digits to absorb its O(Z^5)-relative cancellation."""
+    dps = 40 + int(8 * max(0.0, -math.log10(abs(Z)))) if Z != 0 else 40
+    with mp.workdps(dps):
+        z = mp.mpf(Z)
+        return float(z**3 / 3 + 4 * mp.sin(z) - 8 * (1 - mp.cos(z)) / z) if Z != 0 else 0.0
+
+
+def uniform_density_constant_enclosure(lo: float = 3.0, hi: float = 9.0, tol: float = 2e-7) -> dict:
+    """Rigorous enclosure of c_J = sup_{Z>0} 3J(Z)/Z^3 (so that rho_r <= c_J (16/3pi) w^3 uniformly).
+    Outside [lo, hi] = [3, 9] analytic bounds suffice: for 0 < Z <= 3 the series of J alternates with terms
+    decreasing in n (ratio (n+1) Z^2/(n (2n+3)(2n+4)) <= 27/112), so 0 <= 3J/Z^3 <= Z^2/15 <= 0.6; for Z >= 9,
+    3J/Z^3 = 1 + 12 sin Z/Z^3 - 24 (1 - cos Z)/Z^4 <= 1 + 12/729.  On [3, 9]: branch-and-bound with outward-rounded
+    interval arithmetic (mpmath.iv) in the mean-value form f(m) + f'(X)(X - m)."""
+    iv = mp.iv
+
+    def f(z):
+        return 1 + 12 * iv.sin(z) / z**3 - 24 * (1 - iv.cos(z)) / z**4
+
+    def fp(z):
+        return 12 * iv.cos(z) / z**3 - 60 * iv.sin(z) / z**4 + 96 * (1 - iv.cos(z)) / z**5
+
+    edges = np.linspace(lo, hi, 241)
+    stack = list(zip(edges[:-1], edges[1:]))
+    best = max(float(f(iv.mpf(float(m))).a) for m in (edges[:-1] + edges[1:]) / 2)
+    upper, boxes, argbest = -math.inf, 0, None
+    while stack:
+        a, b = stack.pop()
+        boxes += 1
+        m = 0.5 * (a + b)
+        fm = f(iv.mpf(m))
+        if float(fm.a) > best:
+            best, argbest = float(fm.a), m
+        X = iv.mpf([a, b])
+        ub = float((fm + fp(X) * (X - m)).b)
+        if ub <= best + tol:
+            upper = max(upper, ub)
+        else:
+            stack += [(a, m), (m, b)]
+    outside = max(0.6, 1 + 12 / 729)
+    return {"lower": best, "upper": upper, "argmax": argbest, "outside_bound": outside, "boxes": boxes}
 
 
 def symbolic_response_identities() -> dict:
@@ -133,7 +199,7 @@ def cin_array(x) -> np.ndarray:
     out = np.empty_like(x)
     lo = x <= 30
     t = (_GL64[0][None, :] + 1) / 2 * x[lo][:, None]
-    out[lo] = np.sum(_GL64[1][None, :] / 2 * x[lo][:, None] * (1 - np.cos(t)) / t, axis=1)
+    out[lo] = np.sum(_GL64[1][None, :] / 2 * x[lo][:, None] * 2 * np.sin(t / 2) ** 2 / t, axis=1)
     xh = x[~lo]
     f = np.zeros_like(xh)
     g = np.zeros_like(xh)
@@ -147,11 +213,14 @@ def cin_array(x) -> np.ndarray:
 
 def cumulative_density(nu, r: float):
     """R_r(nu) = int_0^nu rho_r(w) dw for rho_r = (2/(pi r^3)) J(2 w r) (Eq. 8, l_P = 1), in closed form:
-    (1/(pi r^4)) [ (2 nu r)^4/12 + 4 (1 - cos 2 nu r) - 8 Cin(2 nu r) ]."""
+    (1/(pi r^4)) [ (2 nu r)^4/12 + 4 (1 - cos 2 nu r) - 8 Cin(2 nu r) ]; for x = 2 nu r < 3 the integrated series
+    int_0^x J = x^6/270 - x^8/13440 + ... (the closed form cancels to O(x^6) there)."""
     x = 2 * np.atleast_1d(np.asarray(nu, dtype=float)) * r
-    out = (x**4 / 12 + 4 * (1 - np.cos(x)) - 8 * cin_array(np.maximum(x, 1e-300))) / (math.pi * r**4)
-    small = x < 1e-2
-    out[small] = (x[small] ** 6 / 270) / (math.pi * r**4)  # J ~ Z^5/45 near 0
+    out = np.empty_like(x)
+    small = x < 3.0
+    out[small] = _odd_series(x[small], _JINT_SERIES, 6) / (math.pi * r**4)
+    xl = x[~small]
+    out[~small] = (xl**4 / 12 + 4 * (1 - np.cos(xl)) - 8 * cin_array(xl)) / (math.pi * r**4)
     return out if out.size > 1 else float(out[0])
 
 
@@ -174,9 +243,17 @@ def symbolic_vacuum_coefficient() -> dict:
 
 
 def vacuum_term_relative_remainder(lam: float, r: float) -> float:
-    """[int_0^Lambda rho_r - (4/(3pi)) Lambda^4] / ((4/(3pi)) Lambda^4) at radius r, in closed form."""
+    """[int_0^Lambda rho_r - (4/(3pi)) Lambda^4] / ((4/(3pi)) Lambda^4) at radius r, from cumulative_density."""
     lead = 4 * lam**4 / (3 * math.pi)
     return (float(cumulative_density(np.array([lam, lam]), r)[0]) - lead) / lead
+
+
+def vacuum_remainder_exact(x: float, dps: int = 40) -> float:
+    """Exact fixed-radius relative correction to the leading asymptote (10), at x = Lambda r (mpmath):
+    [3 (1 - cos 2x) - 6 Cin(2x)] / x^4 = -6 log(2x)/x^4 + [3 (1 - cos 2x) - 6 gamma + 6 Ci(2x)]/x^4."""
+    with mp.workdps(dps):
+        y = 2 * mp.mpf(x)
+        return float((3 * (1 - mp.cos(y)) - 6 * (mp.euler + mp.log(y) - mp.ci(y))) / mp.mpf(x) ** 4)
 
 
 # ---------------------------------------------------------------------------
@@ -322,8 +399,8 @@ def normal_ordered_infimum(gmat: np.ndarray, weights: np.ndarray) -> tuple[float
 
 def single_cone_infimum(lam: float, r1: float = 0.2, r2: float = 0.9, r_nodes: int | None = None,
                         q_panel_nodes: int = 16) -> dict:
-    """Exact infimum of Xi_f(n) = (1/2) int r f :sigma_AB sigma_AB: dr (Silva Sec. 3.2) for the cutoff field
-    |p| <= Lambda, one generator, fixed vertex time.
+    """Infimum over all states of the finite oscillator system discretising Xi_f(n) = (1/2) int r f :sigma_AB sigma_AB: dr
+    (Silva Sec. 3.2) for the cutoff field |p| <= Lambda, one generator, fixed vertex time (r and q quadrature).
 
     Effective realisation (exact for the algebra generated by sigma_11(r); sigma_12 is an independent copy by the
     polarisation-sum identity): sigma_11(r) = int_0^{2 Lambda} dq sqrt(Lambda - q/2) A_r(q) beta(q) + h.c. with
@@ -363,8 +440,9 @@ def _jacobi_40(nmax: int, x: np.ndarray) -> np.ndarray:
 
 
 def averaged_cone_infimum(lam: float, r1: float = 0.2, r2: float = 0.9, scale: float = 1.0) -> dict:
-    """Exact infimum of Xi_w = int dOmega_n/(4 pi) Xi_f(n) (uniform weight on S^2; Silva App. A 'average over
-    generators') for |p| <= Lambda at fixed vertex time.
+    """Infimum over all states of the finite oscillator system discretising Xi_w = int dOmega_n/(4 pi) Xi_f(n) (uniform
+    weight on S^2; Silva App. A 'average over generators') for |p| <= Lambda at fixed vertex time, truncated at
+    j <= j_max (with r, w, x quadrature).
 
     sigma_mm(n) = sigma_AB m^A m^B (spin weight 2) is expanded in 2Y_jm(n); by rotation invariance and the helicity
     selection each (j, m) sector is independent and equal, with sigma_jm(r) = int dw [A_j(w, r) alpha(w) +
@@ -579,8 +657,10 @@ def app_c_packet(lam: float, gamma: float = 0.5, width: float = 1.0, delta: floa
                  v: float = 0.9, eps: float = 0.1) -> dict:
     """Normalised one-graviton packet u(w, q) = chi(w - Lambda) psi(q - gamma Lambda) in the exact effective sigma_11
     modes (width fixed).  <u, A u> = 2 int r f_v int g_delta^2 |<0|sigma_11(tau, r)|u>|^2 (one-particle compression
-    of :Q_{v,n}[g_delta]:, f_v = 1_[eps b, v b]); boost K_0 = i[(w - q) d_w - q d_q] (Silva App. C) and
-    ||K_W u|| <= ||K_0 u|| + 2b ||w u|| for a wedge edge displaced by ~b.  Returns both and their ratio."""
+    of :Q_{v,n}[g_delta]:, f_v = 1_[eps b, v b]); boost K_0 = i[(w - q) d_w - q d_q] (Silva App. C, p. 13) and
+    ||K_W u|| <= ||K_0 u|| + 2b ||w u|| for a wedge edge displaced by ~b, so ratio_lower_bound =
+    <A>/(||K_0 u|| + 2b ||w u||) is a LOWER bound on the displaced-wedge ratio <A>/||K_W u||.  The generator applied
+    to u is compared, SIGNED and pointwise, with d/d beta of the explicit finite boost (boost_mismatch)."""
     nw = nq = 24
     xw, ww = gauss_panels(lam - width, lam + width, 2, nw // 2)
     xq, wq = gauss_panels(gamma * lam - width, gamma * lam + width, 2, nq // 2)
@@ -623,23 +703,25 @@ def app_c_packet(lam: float, gamma: float = 0.5, width: float = 1.0, delta: floa
 
     kfd = (boosted(beta) - boosted(-beta)) / (2 * beta)
     k0_fd = math.sqrt(float(np.sum(np.outer(ww, wq) * kfd**2)))
+    mismatch = float(np.abs(ku - kfd).max() / np.abs(kfd).max())
     wu = math.sqrt(float(np.sum(ww * xw**2 * cw**2)))
-    return {"A": A, "K0": k0, "K0_finite_difference": k0_fd, "KW_bound": k0 + 2 * b * wu,
-            "ratio": A / (k0 + 2 * b * wu)}
+    return {"A": A, "K0": k0, "K0_finite_difference": k0_fd, "boost_mismatch": mismatch, "KW_bound": k0 + 2 * b * wu,
+            "ratio_lower_bound": A / (k0 + 2 * b * wu)}
 
 
 def boost_vector_field(w, q):
-    """Generator of boosts along n in the variables (w, q) of Silva App. C: V = (q - w) d_w + q d_q, i.e.
-    V(q) = q and V(2w - q) = -(2w - q) (q = k.p scales as e^beta); divergence-free, so K_0 = iV is symmetric
-    on L^2(dw dq dphi) = L^2(d^3p / w)."""
-    return q - w, q
+    """Silva App. C (p. 13): in the variables (w, q) the boost along n acts as K_0 = iV with
+    V = (w - q) d_w - q d_q, i.e. V(q) = -q and V(2w - q) = +(2w - q): d/d beta of u(w_beta, q_beta) at beta = 0 for
+    q_beta = e^{-beta} q, 2 w_beta - q_beta = e^{beta} (2w - q).  Divergence-free, so K_0 is symmetric on
+    L^2(dw dq dphi) = L^2(d^3p / w).  Returns the components (V^w, V^q)."""
+    return w - q, -q
 
 
 def sampled_cone_infimum(lam: float, delta: float | None, dw: float = 0.25, dq: float = 0.5, r1: float = 0.2,
                          r2: float = 0.9, r_nodes: int = 20) -> dict:
-    """Exact infimum of the time-sampled single-cone focusing Q[g_delta] = int r f int g_delta^2 :sigma_AB sigma_AB:/2
-    (delta=None: unsampled, fixed vertex time) for |p| <= Lambda, by exact Bogoliubov diagonalisation in the
-    effective (w, q) modes of sigma_11 (sigma_12 is an independent copy).  Pair kernel x g2hat(w + w'), number kernel
+    """Infimum over all states of the time-sampled single-cone focusing Q[g_delta] = int r f int g_delta^2
+    :sigma_AB sigma_AB:/2 (delta=None: unsampled, fixed vertex time) restricted to a finite (w, q) mode grid, |p| <= Lambda,
+    by exact Bogoliubov diagonalisation of that finite system in the effective (w, q) modes of sigma_11 (sigma_12 is an independent copy).  Pair kernel x g2hat(w + w'), number kernel
     x g2hat(w - w') (Silva Sec. 4).  inf :Q: = (1/4)||H^{1/2} J H^{1/2}||_1 - (1/4) Tr H for the real symmetric
     H >= 0 of the un-normal-ordered sum of squares."""
     om, wo = gauss_panels(0.0, lam, max(2, int(math.ceil(lam / (8 * dw)))), 8)

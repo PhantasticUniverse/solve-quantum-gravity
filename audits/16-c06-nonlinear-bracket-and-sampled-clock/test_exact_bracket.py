@@ -1,8 +1,9 @@
 """Pytest witnesses for Audit 16 (C06 / T01), Part I.1: the exact nonlinear bracket Omega = iota^* dTheta.
 
-arXiv:2611.34924v1, Eqs. (3.42a-c), (3.45), (4.21a-c), (A.13)-(A.15); Audit 08's Galerkin basis and normalisation
-(Omega_0 = 2 kappa T, Pi = -Omega^{-1}).  Base loops are fixed deterministic coefficient vectors; vacuum samples use
-a fixed seed.
+arXiv:2611.34924v1, Eqs. (3.42a-c), (3.45), (4.21a-c), (A.13)-(A.15), (A.34)-(A.36); Audit 08's Galerkin basis and
+normalisation (Omega_0 = 2 kappa T).  Sign: Omega = d alpha with alpha = p dz, Pi = +Omega^{-1}, {q, p} = +1, as in
+Chandrasekaran (A.36) (Audit 08 used -Omega^{-1}).  Base loops are fixed deterministic coefficient vectors; vacuum
+samples use a fixed seed.
 """
 
 from __future__ import annotations
@@ -14,9 +15,11 @@ import numpy as np
 from exact_bracket import (
     ExactGalerkin,
     bracket_vs_closed_form,
+    canonical_pair_bracket,
     demo_loop_coefficients,
     holonomy_three_ways,
     jacobiator,
+    sgn_kernel_pairing,
     symbolic_target_and_omega,
     vacuum_kernel_statistics,
     wrap_angle,
@@ -55,9 +58,10 @@ def test_exact_galerkin_omega_reduces_to_audit08_at_zero_and_first_order():
 
 
 def test_jacobi_identity_holds_exactly_and_fails_without_cross_term():
-    """Jacobiator of Pi(c) = -Omega(c)^{-1} from central differences of Pi alone: < 1e-5 relative for the exact form
+    """Jacobiator of Pi(c) = +Omega(c)^{-1} from central differences of Pi alone: < 1e-5 relative for the exact form
     (O(1) loop, small loop), but O(1) when the cross term 2 e^{2z1} zdot^2 dz1 ^ dz2 is dropped while keeping e^{2z1}
-    in the dz2 block, even at the spherical background c = 0: the cross bracket is forced by consistency."""
+    in the dz2 block, even at the spherical background c = 0: the cross bracket is forced by consistency.  (Jacobi is
+    quadratic in Pi, so it cannot see the overall sign; that is pinned by the canonical-pair witness.)"""
     mod = ExactGalerkin(8, 1.0)
     c = demo_loop_coefficients(8)
     for cc in (c, 0.1 * c):
@@ -67,17 +71,50 @@ def test_jacobi_identity_holds_exactly_and_fails_without_cross_term():
 
 
 def test_galerkin_bracket_converges_to_parallel_propagator_closed_form():
-    """Frame-adapted mean-zero smearings: the exact Galerkin bracket converges to the closed form
-    (1/(2 kappa)) int f~_a int_0^u h~_a = -0.0397887 (errors fall with M = 16, 32, 64 to < 1e-5 relative) on loops
-    with holonomy -8.93 rad (amp 1) and -1.256 rad (amp 0.5); the linear Omega_0 bracket of the same differentials is
-    +0.0331 (wrong sign) and -0.0778 (factor 2): an O(1) nonlinear correction."""
+    """Admissible (frame-mean-zero) smearings: the exact Galerkin bracket converges, with its sign, to the closed form
+    -(1/(2 kappa)) int f~_a int_0^u h~_a = +1/(8 pi kappa) = +0.0397887 and to Chandrasekaran's (A.36) transport kernel
+    -(1/(4 kappa)) sgn(u - u') integrated directly (errors fall with M = 16, 32, 64 to < 1e-5 relative) on loops with
+    holonomy -8.93 rad (amp 1) and -1.256 rad (amp 0.5); the linear Omega_0 bracket of the same differentials is
+    -0.0331 (wrong sign) and +0.0778 (factor 2): an O(1) nonlinear correction."""
     for amp, hol in ((1.0, -8.93157), (0.5, -1.25566)):
         res = [bracket_vs_closed_form(m, amp=amp) for m in (16, 32, 64)]
         err = [abs(r["exact_galerkin"] / r["closed_form"] - 1) for r in res]
         assert err[2] < err[1] < err[0] and err[2] < 1e-5
-        assert abs(res[2]["closed_form"] + 0.0397887) < 1e-6
+        assert abs(res[2]["closed_form"] - 1 / (8 * math.pi)) < 1e-12
+        assert abs(res[2]["a36_kernel"] / res[2]["closed_form"] - 1) < 1e-12
+        assert max(abs(x) for x in res[2]["frame_means"]) < 1e-12
         assert abs(res[2]["holonomy_angle"] - hol) < 1e-4
         assert abs(res[2]["linear_omega0"] / res[2]["closed_form"] - 1) > 0.9
+    assert res[2]["exact_galerkin"] > 0 and bracket_vs_closed_form(64, amp=1.0)["linear_omega0"] < -0.03
+
+
+def test_poisson_sign_canonical_pair_and_a36_kernel_on_admissible_smearings():
+    """The overall sign of Pi, which Jacobi cannot see: for alpha = p dq (Omega = dp ^ dq) the shared inverse gives
+    {q, p} = +1.  At the spherical background (amp 0) and on an O(1) loop, for kappa = 1 and 0.7, the Galerkin bracket
+    of admissible smearings equals +1/(8 pi kappa), the sign of (A.36)'s -sgn(v - w)/(2 K vw) with K = 2 kappa.
+    Admissibility: with both ends fixed only smearings with int f~_a du = 0 have Hamiltonian vector fields (a point
+    field z^a(v) does not).  If one side is admissible the bracket is fixed; for two non-admissible smearings
+    (f~ = 1, h~ = u) the fixed-end form does not determine it, and the sine truncation converges to the k_d = 0
+    sgn-kernel value 1/24 rather than the theta-kernel value -1/12: a regulator-selected boundary completion."""
+    assert canonical_pair_bracket() == 1.0
+    for kappa in (1.0, 0.7):
+        for amp in (0.0, 0.5):
+            r = bracket_vs_closed_form(64, amp=amp, kappa=kappa)
+            assert abs(r["exact_galerkin"] * 8 * math.pi * kappa - 1) < 1e-5
+            assert abs(r["a36_kernel"] * 8 * math.pi * kappa - 1) < 1e-12
+    mod = ExactGalerkin(64, 1.0)
+
+    def dform(f1):
+        return np.concatenate([(mod.wu * mod.v * f1) @ mod.F, np.zeros(64)])
+
+    pi0 = mod.poisson(np.zeros(128))
+    one = np.ones_like(mod.u)
+    mixed = dform(one) @ pi0 @ dform(np.sin(2 * np.pi * mod.u))  # one admissible side: fixed
+    ref = -sgn_kernel_pairing(lambda u: np.stack([np.ones_like(u), 0 * u]),
+                              lambda u: np.stack([np.sin(2 * np.pi * u), 0 * u])) / 4
+    assert abs(mixed / ref - 1) < 1e-3 and abs(ref + 1 / (4 * math.pi)) < 1e-12
+    both = dform(one) @ pi0 @ dform(mod.u)  # neither admissible
+    assert abs(both * 24 - 1) < 1e-3 and abs(both + 1 / 12) > 0.1
 
 
 def test_holonomy_angle_three_independent_ways():

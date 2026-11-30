@@ -11,15 +11,22 @@ cross bracket {z^1, z^2}.  Here the exact form is derived and inverted:
     parts needed); with Y = v dz it equals g(nabla_v Y1, Y2) - (1 <-> 2); in a frame E_a parallel along z(v)
     (rotation angle theta' = -e^{z^1} zdot^2, holonomy = minus the enclosed hyperbolic area) the 1-forms
     eta^a = v E^a(dz) carry Omega to the FLAT chiral form 2 kappa int eta1' . eta2.
-  * Closed-form exact bracket (fixed ends x(eps) = x(1) = 0, Eq. D.42 as in Audit 08): for smearings whose
-    frame components f~_a = v^{-1}... are mean-zero, {F, H} = (1/(2 kappa)) int du f~_a(u) int_0^u h~_a(u') du',
-    i.e. {z^a(v), z^b(v')} = (vv')^{-1} [E_c(v) (x) E_c(v')]^{ab} Pi_flat(v, v'), with
-    sum_c E_c^1 E_c'^2 = e^{-z^1(v')} sin(theta(v') - theta(v)): the exact cross bracket is a bounded sine of the
+  * Closed-form exact bracket (fixed ends x(eps) = x(1) = 0, Eq. D.42 as in Audit 08).  Sign convention: Omega = d alpha
+    with alpha = p dz (Theta = p dq), so Pi = +Omega^{-1} and {Q, P} = +1 in any Darboux chart.  A smearing
+    dF = int f~_a eta^a du has a Hamiltonian vector field iff its frame components are mean-zero, int f~_a du = 0
+    (both ends fixed); a point field z^a(v) (f~ ~ delta) is NOT admissible.  On admissible smearings
+    {F, H} = -(1/(4 kappa)) int int f~_a(u) h~_a(u') sgn(u - u') du du' = -(1/(2 kappa)) int du f~_a(u) int_0^u h~_a,
+    i.e. the kernel {z^a(v), z^b(v')} = -(4 kappa v v')^{-1} sgn(v - v') [E_c(v) (x) E_c(v')]^{ab}, defined modulo
+    terms A(v) + B(v') that vanish on admissible pairs.  This is the H^2 specialisation of Chandrasekaran's
+    parallel-propagator kernel (A.36): coefficient -sgn(v - w)/(2 K vw) with K = rho_S^2/(8 pi G) = 2 kappa; his k_d
+    (fixed by the cut/corner terms of (A.14)) is the boundary completion this fixed-end truncation omits.  With
+    sum_c E_c^1 E_c'^2 = e^{-z^1(v')} sin(theta(v') - theta(v)) the exact cross bracket is a bounded sine of the
     holonomy angle times e^{-z^1}, not the linear growth of the first-order term.
   * Galerkin numerics (Audit 08's sine basis, x = v z): the exact 1-form is integrated, Omega(c) = d alpha(c) is
-    assembled analytically, Pi(c) = -Omega(c)^{-1}; the Jacobi identity holds (finite differences of Pi only) and
-    FAILS when the cross term is dropped; the Galerkin bracket converges to the closed form, while the linear
-    Pi_0 misses it by O(1) on an O(1) base loop.
+    assembled analytically, Pi(c) = +Omega(c)^{-1}; the Jacobi identity holds (finite differences of Pi only) and
+    FAILS when the cross term is dropped; the Galerkin bracket converges, with its sign, to the (A.36) kernel and to
+    the closed form, while the linear Pi_0 misses it by O(1) on an O(1) base loop.  Jacobi is blind to Pi -> -Pi, so
+    the sign is pinned separately by a canonical pair and by (A.36).
 """
 
 from __future__ import annotations
@@ -138,6 +145,19 @@ def symbolic_target_and_omega() -> dict:
     }
 
 
+def poisson_from_omega(omega: np.ndarray) -> np.ndarray:
+    """Poisson tensor of a nondegenerate Omega_ij = (d alpha)(d_i, d_j): Pi = +Omega^{-1}, antisymmetrised.  With
+    alpha = p dq, Omega = dp ^ dq and {q, p} = Pi^{qp} = +1 (Hamilton's q' = dH/dp); this is the sign of
+    Chandrasekaran (A.34)-(A.36).  (Audit 08 used -Omega^{-1}; see PROOF.md.)"""
+    p = np.linalg.inv(omega)
+    return 0.5 * (p - p.T)
+
+
+def canonical_pair_bracket() -> float:
+    """{q, p} for alpha = p dq on R^2 (coordinates (q, p)): Omega = dp ^ dq = [[0, -1], [1, 0]]."""
+    return float(poisson_from_omega(np.array([[0.0, -1.0], [1.0, 0.0]]))[0, 1])
+
+
 # ---------------------------------------------------------------------------
 # B. Galerkin truncation of the EXACT alpha (Audit 08 basis: x = v z = sum c_n sqrt2 sin(n pi u))
 # ---------------------------------------------------------------------------
@@ -149,7 +169,7 @@ class ExactGalerkin:
     Omega_0 = 2 kappa T is the c = 0 value).  Omega(c) blocks (ordering c^1_1..c^1_M, c^2_1..c^2_M):
       O11 = kappa int v^2 (F_m' F_n - F_n' F_m),  O22 = kappa int v^2 e^{2 z^1} (F_m' F_n - F_n' F_m),
       O12 = 2 kappa int v^2 e^{2 z^1} zdot^2 F_m F_n = -O21^T   (the cross term),
-    and Pi(c) = -Omega(c)^{-1} (Audit 08 sign)."""
+    and Pi(c) = +Omega(c)^{-1} (poisson_from_omega; Audit 08 used the opposite sign)."""
 
     def __init__(self, m_modes: int, kappa: float = 1.0, eps: float = 0.1, nodes: int | None = None):
         if m_modes % 2:
@@ -185,8 +205,7 @@ class ExactGalerkin:
         return np.block([[o11, o12], [-o12.T, o22]])
 
     def poisson(self, c: np.ndarray, drop_cross: bool = False) -> np.ndarray:
-        p = -np.linalg.inv(self.omega(c, drop_cross))
-        return 0.5 * (p - p.T)
+        return poisson_from_omega(self.omega(c, drop_cross))
 
     def omega_first_order(self, c: np.ndarray) -> np.ndarray:
         """Audit 08 Section G: Omega_1(c) = 2 kappa int v^2 (z1 dzdot2 ^ dz2 + zdot2 dz1 ^ dz2) dv."""
@@ -243,17 +262,40 @@ def parallel_angle(model: ExactGalerkin, c: np.ndarray, u_eval: np.ndarray, sub:
     return out
 
 
+def sgn_kernel_pairing(f, h, nodes: int = 48) -> float:
+    """int int f(u) . h(u') sgn(u - u') du du' over [0, 1]^2, split at the diagonal (Duffy map u' = u t on each
+    triangle, Gauss-Legendre), for callables f, h: u -> (2, len(u)) arrays.  Independent of the int_0^u form."""
+    x, w = np.polynomial.legendre.leggauss(nodes)
+    t, wt = (x + 1) / 2, w / 2
+    U, T = np.meshgrid(t, t, indexing="ij")
+    W = np.outer(wt, wt) * U
+    lower = np.sum(W * np.sum(f(U.ravel()).reshape(2, *U.shape) * h((U * T).ravel()).reshape(2, *U.shape), axis=0))
+    upper = np.sum(W * np.sum(h(U.ravel()).reshape(2, *U.shape) * f((U * T).ravel()).reshape(2, *U.shape), axis=0))
+    return float(lower - upper)
+
+
+def _smearing_f(u):
+    u = np.asarray(u)
+    return np.stack([np.cos(2 * np.pi * u), 0.5 * np.sin(2 * np.pi * u)])
+
+
+def _smearing_h(u):
+    u = np.asarray(u)
+    return np.stack([np.sin(2 * np.pi * u) + 0.3 * np.sin(4 * np.pi * u), np.cos(4 * np.pi * u)])
+
+
 def bracket_vs_closed_form(m_modes: int, amp: float = 1.0, kappa: float = 1.0, eps: float = 0.1) -> dict:
-    """Frame-adapted mean-zero smearings f~ = (cos 2pi u, 0.5 sin 2pi u), h~ = (sin 2pi u + 0.3 sin 4pi u, cos 4pi u):
-    dF(dz) = int f~_a eta^a du with eta^a = v E^a(dz).  Exact Galerkin bracket dF^T Pi(c) dH, the closed form
-    (1/(2 kappa)) int f~_a int_0^u h~_a, and the linear Pi_0 = Pi(0) on the same differentials."""
+    """Frame-adapted mean-zero (admissible) smearings f~ = (cos 2pi u, 0.5 sin 2pi u),
+    h~ = (sin 2pi u + 0.3 sin 4pi u, cos 4pi u): dF(dz) = int f~_a eta^a du with eta^a = v E^a(dz).  Exact Galerkin
+    bracket dF^T Pi(c) dH against (i) the closed form -(1/(2 kappa)) int f~_a int_0^u h~_a (= +1/(8 pi kappa) here) and
+    (ii) Chandrasekaran's (A.36) transport kernel -(1/(4 kappa)) sgn(u - u') delta_ab integrated directly; and the
+    linear Pi_0 = Pi(0) on the same differentials."""
     mod = ExactGalerkin(m_modes, kappa, eps)
     c = demo_loop_coefficients(m_modes, amp)
     z1, z2, _, _ = mod.fields(c)
     th = parallel_angle(mod, c, mod.u)
     u, v = mod.u, mod.v
-    ft = np.stack([np.cos(2 * np.pi * u), 0.5 * np.sin(2 * np.pi * u)])
-    ht = np.stack([np.sin(2 * np.pi * u) + 0.3 * np.sin(4 * np.pi * u), np.cos(4 * np.pi * u)])
+    ft, ht = _smearing_f(u), _smearing_h(u)
     # coframe E^1 = cos th dz1 + sin th e^{z1} dz2, E^2 = -sin th dz1 + cos th e^{z1} dz2
     cof = np.array([[np.cos(th), np.sin(th) * np.exp(z1)], [-np.sin(th), np.cos(th) * np.exp(z1)]])  # a, alpha, u
 
@@ -269,8 +311,11 @@ def bracket_vs_closed_form(m_modes: int, amp: float = 1.0, kappa: float = 1.0, e
         (1 - np.cos(2 * np.pi * u)) / (2 * np.pi) + 0.3 * (1 - np.cos(4 * np.pi * u)) / (4 * np.pi),
         np.sin(4 * np.pi * u) / (4 * np.pi),
     ])
-    closed = float(np.sum(mod.wu * np.sum(ft * Hint, axis=0)) / (2 * kappa))
-    return {"exact_galerkin": exact, "closed_form": closed, "linear_omega0": linear,
+    closed = -float(np.sum(mod.wu * np.sum(ft * Hint, axis=0)) / (2 * kappa))
+    a36 = -sgn_kernel_pairing(_smearing_f, _smearing_h) / (4 * kappa)
+    return {"exact_galerkin": exact, "closed_form": closed, "a36_kernel": a36, "linear_omega0": linear,
+            "frame_means": [float(np.sum(mod.wu * ft[a])) for a in range(2)]
+            + [float(np.sum(mod.wu * ht[a])) for a in range(2)],
             "holonomy_angle": float(parallel_angle(mod, c, np.array([1.0]))[0]),
             "max_abs_z1": float(np.abs(z1).max()), "max_abs_z2": float(np.abs(z2).max())}
 
