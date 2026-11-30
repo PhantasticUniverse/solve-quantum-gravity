@@ -1,0 +1,257 @@
+{
+  "audit_id": "15-sec54-spatial-topology-null-states-lean",
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "title": "Audit 15 (Lean 4): Spatial topology, Gram null states and two-boundary trace gluing",
+  "claim_ids": [
+    "C07",
+    "C11"
+  ],
+  "task_id": null,
+  "date": "2026-11-30T09:47Z",
+  "provenance": "Team Astra (GPT-6.2 Astra). Primary source: Venkatesa Chandrasekaran, arXiv:2611.34924v1, Sec. 5.4. Harlow and Jafferis [26] and Marolf and Maxfield [74] frame the factorization question and connected-state residual. The finite thermal analogue uses the pairing in (5.75), with physical context from [75]–[78]. Independent human specialist review pending.",
+  "summary": "Finite rational Gram rank and null superpositions (5.70), a countable orthonormal separation, and a two-boundary null quotient identified with coefficient matrices under (5.71)–(5.74). A connected excess and an incomplete diagonal preparation algebra separate the two premises. Fixed-area marginals and the finite-cutoff pair correlator (5.75) have exact normalization and error bounds. C07/C11, gravitational path-integral gluing, continuum AdS Hilbert–Schmidt convergence in App. E.3 and the dynamical odd-parity Hamiltonian remain outside the model.",
+  "files": [
+    "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+    "audits/15-sec54-spatial-topology-null-states-lean/PROOF.md"
+  ],
+  "layer1_witnesses": [
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+      "symbol": "SpatialTopologyAudit.Gram.gram_row_combination",
+      "scope": "For each filling, the corresponding Gram row applied to c equals its inner product with the synthesized vector."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+      "symbol": "SpatialTopologyAudit.Gram.gram_quadratic_norm",
+      "scope": "For m vectors in rational d-space, cᵀGc equals the finite squared Euclidean norm of their c-weighted sum."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+      "symbol": "SpatialTopologyAudit.Gram.gram_quadratic_zero_iff",
+      "scope": "The Gram quadratic form is zero exactly when every coordinate of the synthesized vector is zero."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+      "symbol": "SpatialTopologyAudit.Gram.excess_fillings_null_relation",
+      "scope": "If m>d, some rational coefficient vector has a nonzero entry, vanishes under synthesis and every Gram row, and has exactly zero Gram quadratic form."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+      "symbol": "SpatialTopologyAudit.Gram.independent_gram_columns_bound",
+      "scope": "Any indexed selection of m columns from the Gram matrix of n vectors in rational d-space has m≤d if those selected columns admit only the zero relation."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+      "symbol": "SpatialTopologyAudit.Gram.countable_handle_orthonormal",
+      "scope": "The finite-support dot product of two natural-number-labelled unit vectors is exactly their Kronecker delta."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+      "symbol": "SpatialTopologyAudit.Gram.finite_handle_coordinates",
+      "scope": "For any finite injective selection of handle labels, evaluating its superposition at the jth selected coordinate gives c_j."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+      "symbol": "SpatialTopologyAudit.Gram.countable_handles_no_finite_relation",
+      "scope": "If every coordinate of a superposition of the first m countable handles vanishes, every coefficient vanishes."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+      "symbol": "SpatialTopologyAudit.Gram.finite_handle_gram_positive",
+      "scope": "Every finite injective selection of the countable handle sequence has strictly positive Gram quadratic form for any coefficient vector with a nonzero entry."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+      "symbol": "SpatialTopologyAudit.Gluing.tracePair_eq_entryPair",
+      "scope": "For two square rational matrices of any finite size, the diagonal trace of the transpose product equals the sum of products of matching entries."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+      "symbol": "SpatialTopologyAudit.Gluing.matrix_unit_trace_overlap",
+      "scope": "The trace pairing of the (a,b) matrix unit with B gives B_ab."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+      "symbol": "SpatialTopologyAudit.Gluing.Preparations.synthesis_entries",
+      "scope": "For symmetric rational overlap data with independent orthonormal products indexed by all boundary pairs, the overlaps of the explicitly synthesized product sum equal its prescribed coefficient matrix."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+      "symbol": "SpatialTopologyAudit.Gluing.Preparations.residual_orthogonal_to_product_span",
+      "scope": "The difference between a preparation and its product reconstruction pairs to zero with every synthesized coefficient matrix, using the product and linearity laws alone."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+      "symbol": "SpatialTopologyAudit.Gluing.Preparations.residual_norm_of_trace_gluing",
+      "scope": "For a preparation whose squared norm obeys trace gluing, its reconstruction residual has squared norm equal to the transpose-product trace minus the entrywise square sum, and this is zero."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+      "symbol": "SpatialTopologyAudit.Gluing.Preparations.all_residual_norms_zero_iff_trace_gluing",
+      "scope": "Given symmetric rational overlap and the orthonormal product and linearity laws, every reconstruction residual has zero squared norm iff all preparation pairs obey the trace gluing law."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+      "symbol": "SpatialTopologyAudit.Gluing.extended_norm_nonnegative",
+      "scope": "In the explicit matrix-plus-one-coordinate pairing with excess term αst, every self-pair is nonnegative for α≥0."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+      "symbol": "SpatialTopologyAudit.Gluing.connected_pair_excess",
+      "scope": "In the extended model, two unit-last-coordinate preparations have overlap Tr(AᵀB)+α."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+      "symbol": "SpatialTopologyAudit.Gluing.connected_residual_positive",
+      "scope": "For α>0, a connected preparation (A,1) has coefficients A and residual orthogonal to every synthesized product sum, with squared norm exactly α>0."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+      "symbol": "SpatialTopologyAudit.Gluing.Preparations.null_difference_iff_entries_eq",
+      "scope": "Under full trace gluing, the squared norm of x−y vanishes iff their product coefficient matrices agree."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+      "symbol": "SpatialTopologyAudit.Gluing.Preparations.quotient_matrix_inverse_laws",
+      "scope": "Under full trace gluing, the coefficient map on the quotient by null difference and the map sending a rational matrix to the class of its product sum are mutual inverses."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+      "symbol": "SpatialTopologyAudit.Preparation.diagonal_algebra_closed",
+      "scope": "The rational two-level diagonal range contains diag(1,1) and is closed under addition, rational scaling, matrix multiplication and transpose."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+      "symbol": "SpatialTopologyAudit.Preparation.proper_diagonal_algebra_has_nonscalar_central_projection",
+      "scope": "E00 is self-transpose, idempotent, commutes with all diagonal sources and differs from every scalar diagonal. The transition E01 lies outside the diagonal algebra."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+      "symbol": "SpatialTopologyAudit.Preparation.first_sector_product_iff",
+      "scope": "From the first charge seed on each boundary, the outer products independently reachable with diagonal sources are exactly all rational multiples of E00."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+      "symbol": "SpatialTopologyAudit.Preparation.missing_sector_orthogonal_residual",
+      "scope": "For diag(s,1), subtracting sE00 leaves E11 of Hilbert–Schmidt squared norm one, orthogonal to every finite sum of accessible multiples of E00. The squared distance to such a sum of total coefficient a is (s−a)²+1."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+      "symbol": "SpatialTopologyAudit.Preparation.diagonal_cyclic_seed_prepares_every_column",
+      "scope": "From seed (1,1), an explicitly chosen source in the same diagonal algebra reaches any rational column."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+      "symbol": "SpatialTopologyAudit.Pairing.scaled_orthogonal_cap_marginals",
+      "scope": "For rational U with both row and column orthogonality, the two marginal matrices of C=cU have entries c²δ_ij."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+      "symbol": "SpatialTopologyAudit.Pairing.area_marginal_entries",
+      "scope": "For adapted coefficients cδ_ij on d levels, tracing the opposite boundary gives c²δ_ik whenever i<d."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+      "symbol": "SpatialTopologyAudit.Pairing.area_squared_norm",
+      "scope": "For every dimension including zero and every rational c, the double sum of squared fixed-area coefficients equals d c²."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+      "symbol": "SpatialTopologyAudit.Pairing.normalized_area_marginal",
+      "scope": "For nonzero c and an occupied index i<d, dividing the adapted-basis marginal by the total squared norm gives δ_ik/d."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+      "symbol": "SpatialTopologyAudit.Pairing.adjacent_squared_weights",
+      "scope": "For rational amplitude t^n, the next paired squared weight is t² times the preceding one."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+      "symbol": "SpatialTopologyAudit.Pairing.thermal_norm_closed_form",
+      "scope": "For rational t with t²<1, the squared norm of matched levels 0 through N equals (1−(t²)^(N+1))/(1−t²)."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+      "symbol": "SpatialTopologyAudit.Pairing.cutoff_pair_ratio_defect",
+      "scope": "For 0<t<1 and levels 0 through N, the difference t/(1−t²) minus the normalized pair-annihilation sum is exactly (N+1)t(t²)^N/((1−t²)Z_N)."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+      "symbol": "SpatialTopologyAudit.Pairing.cutoff_pair_error_bound",
+      "scope": "At each rational 0<t<1, the cutoff correlation defect is positive and at most t/((1−t²)(1−t)²(N+1))."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean",
+      "symbol": "SpatialTopologyAudit.Pairing.cutoff_pair_ratio_converges",
+      "scope": "At each fixed rational 0<t<1, for every positive rational tolerance there is a cutoff beyond which the pair-correlation defect stays strictly between zero and that tolerance."
+    }
+  ]
+}
