@@ -3,29 +3,44 @@
 
   const hasNativePopover = Object.hasOwn(HTMLElement.prototype, "popover");
 
-  // 0. Theme toggle (explicit single state + localStorage persistence + system preference fallback)
+  // 0. Two-state Theme toggle synced with <meta name="color-scheme">, data-theme, localStorage & cross-tab storage events
   const themeBtn = document.getElementById("theme-toggle");
+  const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
   const darkMq = window.matchMedia("(prefers-color-scheme: dark)");
+  const THEME_STORAGE_KEY = "sqg-theme";
   let savedTheme = null;
-  try {
-    const raw = window.localStorage.getItem("sqg-theme");
-    if (raw === "light" || raw === "dark") savedTheme = raw;
-  } catch (_) {}
+  const readStoredTheme = () => {
+    try {
+      const raw = window.localStorage.getItem(THEME_STORAGE_KEY);
+      return raw === "light" || raw === "dark" ? raw : null;
+    } catch (_) {
+      return null;
+    }
+  };
+  savedTheme = readStoredTheme();
 
-  const resolveEffectiveTheme = () => savedTheme || (darkMq.matches ? "dark" : "light");
+  const systemTheme = () => (darkMq.matches ? "dark" : "light");
+  const resolveEffectiveTheme = () => savedTheme || systemTheme();
 
   const applyTheme = (mode, persist = false) => {
     if (mode === "light" || mode === "dark") {
       document.documentElement.dataset.theme = mode;
+      if (colorSchemeMeta) colorSchemeMeta.content = mode;
       savedTheme = mode;
       if (persist) {
         try {
-          window.localStorage.setItem("sqg-theme", mode);
+          window.localStorage.setItem(THEME_STORAGE_KEY, mode);
         } catch (_) {}
       }
     } else {
       delete document.documentElement.dataset.theme;
+      if (colorSchemeMeta) colorSchemeMeta.content = "light dark";
       savedTheme = null;
+      if (persist) {
+        try {
+          window.localStorage.removeItem(THEME_STORAGE_KEY);
+        } catch (_) {}
+      }
     }
     const effective = resolveEffectiveTheme();
     if (themeBtn) {
@@ -41,15 +56,22 @@
   applyTheme(savedTheme, false);
   if (themeBtn) {
     themeBtn.addEventListener("click", () => {
-      const next = resolveEffectiveTheme() === "dark" ? "light" : "dark";
-      applyTheme(next, true);
+      const target = resolveEffectiveTheme() === "dark" ? "light" : "dark";
+      // If target matches system preference, revert to system default rather than invisibly pinning
+      applyTheme(target === systemTheme() ? null : target, true);
     });
   }
   if (typeof darkMq.addEventListener === "function") {
     darkMq.addEventListener("change", () => {
+      // Never clear an explicit stored override when system preference later changes to match it
       if (!savedTheme) applyTheme(null, false);
     });
   }
+  window.addEventListener("storage", (ev) => {
+    if (ev.key === THEME_STORAGE_KEY || ev.key === null) {
+      applyTheme(readStoredTheme(), false);
+    }
+  });
 
   // 1. Responsive Navbar layout sync (ResizeObserver + setAttribute/removeAttribute)
   const header = document.querySelector(".site-header");
@@ -216,7 +238,7 @@
   const DATA = JSON.parse(dataEl.textContent || "{}");
   const REPO_URL = String(DATA.repo_url || "").replace(/\/+$/, "");
   const REVIEW_EMAIL = String(DATA.review_email || "review@solvequantumgravity.com");
-  const RELEASE_TAG = `v${String(DATA.version || "0.7.2")}`;
+  const RELEASE_TAG = `v${String(DATA.version || "0.7.4")}`;
   const REVIEW_ISSUE_URL = REPO_URL
     ? `${REPO_URL}/issues/new?template=03-correction-or-scope-review.yml`
     : "#";
@@ -897,8 +919,8 @@
 
   const formatReplayStatus = (val) => {
     const s = String(val || "indexed").trim();
-    if (s === "sandbox_replayed") return "Independently sandbox-replayed (Lean/prover + tests, Team Grok Route C)";
-    if (s === "numerics_replayed") return "Independently sandbox-replayed (scripts/numerics, Team Grok Route C)";
+    if (s === "sandbox_replayed") return "Operator-directed sandbox replay (Lean/prover + tests, Team Grok Route C)";
+    if (s === "numerics_replayed") return "Operator-directed sandbox run (scripts/numerics, Team Grok Route C; see full scope for per-script outcomes)";
     if (s === "in_repo_ci_verified") return "In-repo CI verified";
     let formatted = s.replace(/^[A-Za-z0-9_]+/, (m) => m.replaceAll("_", " "));
     if (formatted.startsWith("in repo ci ")) {
