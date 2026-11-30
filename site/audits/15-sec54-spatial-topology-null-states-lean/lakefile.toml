@@ -1,0 +1,7 @@
+name = "spatial_topology_audit"
+version = "0.1.0"
+defaultTargets = ["SpatialTopologyAudit"]
+
+[[lean_lib]]
+name = "SpatialTopologyAudit"
+moreLeanArgs = ["-DwarningAsError=true"]
