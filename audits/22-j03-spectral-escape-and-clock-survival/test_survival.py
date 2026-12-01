@@ -111,7 +111,8 @@ def test_endpoint_threshold_and_finite_rank_reference_projection():
     so survival implies overlap only at thresholds l' > l (there P_N = I once 1/N < l' - l).  Finite-rank reference
     projection Q: Tr(Q P_N) = sum_i ||P_N q_i||^2 is the overlap criterion in trace form; it vanishes in the limit for
     the mode shift and for Audit 17's monotone escaping basis at every threshold (their generalised resolvents tend
-    to 0 on fixed vectors: empty limiting form domain, (iv))."""
+    to 0 on fixed vectors: empty limiting form domain, (iv)).  On varying spaces H_N = span(e_1..e_2N) the generalised
+    resolvent V_N (T_N + 1)^{-1} V_N^* is exactly zero on H_N^perp."""
     dim, ell = 50, 1.0
     for n in (1, 3, 10, 100, 1000):
         T = endpoint_family(n, ell, dim)
@@ -142,3 +143,12 @@ def test_endpoint_threshold_and_finite_rank_reference_projection():
         assert masses[-1] < masses[1] and masses[-1] < 0.06
         if thr < 16:
             assert all(b < a for a, b in zip(masses, masses[1:]))
+    # varying spaces H_N = span(e_1..e_2n) inside C^dim: R_N = V_N (E_N + 1)^{-1} V_N^* vanishes on H_N^perp
+    for n in (16, 64, 128):
+        m = 2 * n
+        E_small = escaping_basis_clock(n, m)
+        R = generalized_resolvent(E_small, dim)
+        assert not np.any(R[m:, :]) and not np.any(R[:, m:])  # identically zero on the orthogonal complement
+        assert np.allclose(R[:m, :m] @ (E_small + np.eye(m)), np.eye(m), atol=1e-12)
+        exact = math.sqrt(float(np.sum(phi[:n] ** 2)) / (n + 1) ** 2 + float(np.sum(phi[n:m] ** 2)))
+        assert math.isclose(float(np.linalg.norm(R @ phi)), exact, rel_tol=1e-12)

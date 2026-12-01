@@ -183,3 +183,13 @@ def test_pair_sum_is_uniform_in_n_block_bound_versus_eq24():
     assert math.isclose(mogni[-1] / mogni[0], math.sqrt(32), rel_tol=1e-12)
     assert mogni[-1] / sums[-1] > 17
     assert block_constant(0.1, 0.0) * xi2 < mogni_c_eps(0.1) * xi2 * math.sqrt(64)
+    # the block constant from the proof's three per-block inputs |Phi| <= 2 sqrt(tau Xi), ||a||^2 <= tau/l^2,
+    # ||d||^2 <= 4 Xi/l^2: |cos Phi - 1| ||a||^2 + 2 |sin Phi| ||a|| ||d|| + ||d||^2, exact at non-tiny tau
+    t_, xi_, l_ = sp.symbols("tau Xi l", positive=True)
+    phi_max, na2, nd2 = 2 * sp.sqrt(t_ * xi_), t_ / l_**2, 4 * xi_ / l_**2
+    derived = sp.expand((phi_max**2 / 2) * na2 + 2 * phi_max * sp.sqrt(na2 * nd2) + nd2)
+    assert sp.simplify(derived - (4 + 8 * t_ + 2 * t_**2) * xi_ / l_**2) == 0
+    for tau_v in (0.5, 2.0):
+        for eps_v in (0.1, 0.2):
+            exact = float(derived.subs({t_: sp.nsimplify(tau_v), xi_: 1, l_: sp.nsimplify(eps_v)}))
+            assert math.isclose(block_constant(eps_v, tau_v), exact, rel_tol=1e-14)

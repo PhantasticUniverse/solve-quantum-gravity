@@ -4,8 +4,8 @@ Conventions (read from the primary sources, not from memory):
   * Audit 16 (PROOF.md I.1): curve z(v) in H^2 with metric g = diag(1, e^{2 z1}); the parallel orthonormal frame
     rotates by theta' = -e^{z1} zdot^2; the exact {z^a(v), z^b(v')} kernel is -(4 kappa v v')^{-1} sgn(v - v')
     [E_c(v) (x) E_c(v')]^{ab}, with {z1, z1} factor cos(theta(v) - theta(v')).
-  * Mogni App. A, Eqs. (13), (16), (17), (21)-(24): m = e^{z1} d_w z2, Phi(w, w') = int_{w'}^{w} m, so Phi = -(theta(w) -
-    theta(w')); Xi2(v) = (1/4) int_eps^v w m^2; T(w, w') = sqrt(w w') sgn(w - w') rho(w, w') with the four-term rho of
+  * Mogni Eq. (13) (displayed in Sec. 4, p. 8; derived in App. A.1) and App. A.1 Eqs. (16), (17), (21)-(24):
+    m = e^{z1} d_w z2, Phi(w, w') = int_{w'}^{w} m, so Phi = -(theta(w) - theta(w')); Xi2(v) = (1/4) int_eps^v w m^2; T(w, w') = sqrt(w w') sgn(w - w') rho(w, w') with the four-term rho of
     Eq. (23); ||T||_HS <= eps^-2 (tau + 4 sqrt(2 tau) + 4) Xi2 <= C_eps Xi2, C_eps = eps^-2 (2 + sqrt(2 log(1/eps)))^2.
 
 Curves use Audit 16's Galerkin basis (re-implemented here, no code imported): u in [0, 1], v = eps + (1 - eps) u,

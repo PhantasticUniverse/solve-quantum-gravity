@@ -2,7 +2,7 @@
 
 Window-escape bound (this audit).  Let T_N >= 0, P_N = 1_[0, l](T_N), symmetric X_k, Y_k with
   (H1) sum_k ||X_k psi||^2 + ||Y_k psi||^2 <= beta q_N(psi)               (Mogni (7): beta = 4),
-  (H2) sum_k [X_k, Y_k]/i = Lam_N A_N + R_N, 0 <= A_N <= 1, |<psi, R_N psi>| <= r_N ||psi||^2 on ran P_N.
+  (H2) sum_k [X_k, Y_k]/i = Lam_N A_N + R_N, Lam_N > 0, 0 <= A_N <= 1, |<psi, R_N psi>| <= r_N ||psi||^2 on ran P_N.
 Then P_N A_N P_N <= eps_N P_N with eps_N = (beta l + r_N)/Lam_N, and for every phi
   ||P_N phi|| <= sqrt(eps_N) ||A_N^{1/2} phi|| + ||(1 - A_N) phi||.
 

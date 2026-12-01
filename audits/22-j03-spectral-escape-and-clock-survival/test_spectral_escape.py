@@ -97,6 +97,10 @@ def test_dyadic_running_chain_escapes_with_summable_f12_shells():
             assert inc <= float(s_n)
             if lam_v == 0.5:  # uniform psi_2N: increment = S_N(0)/(2N) exactly
                 assert math.isclose(inc, float(s_n) / (2 * n), rel_tol=1e-12)
+            else:  # lam = 1/4: |<e_k, psi_2N>|^2 = (sqrt k - sqrt(k-1))/sqrt(2N) on the new shell only
+                new_shell = range(n + 1, 2 * n + 1)
+                closed = (2 * n) ** -0.5 * sum((math.sqrt(j) - math.sqrt(j - 1)) / j**2 for j in new_shell)
+                assert math.isclose(inc, closed, rel_tol=1e-12)
     # (F.12) zero-lag weight: exact rational = trigamma difference; S_N N in [1/4, 1]; dyadic sum < 1
     mp.mp.dps = 40
     total = Fraction(0)
@@ -107,6 +111,8 @@ def test_dyadic_running_chain_escapes_with_summable_f12_shells():
         assert Fraction(1, 4) <= s_n * n <= 1
         total += s_n
     assert total < 1 and f12_shell_weight(3) == Fraction(1, 16) + Fraction(1, 25) + Fraction(1, 36)
+    for n in (1, 3, 8):  # Audit 21 shells.py: radial / s_b^2 at mean dimensionless area s_b
+        assert f12_shell_weight(n, s_b=3) == f12_shell_weight(n, 1) / 9
     # a fixed phi of full support escapes: <psi_N, phi> = H_N / sqrt(N) at lam = 1/2
     for n in (2**10, 2**14):
         psi = running_vector(n, 0.5)

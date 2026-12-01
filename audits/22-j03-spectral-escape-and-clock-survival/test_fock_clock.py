@@ -106,8 +106,8 @@ def test_kakutani_phase_boundary_and_borel_cantelli_escape():
 
 def test_audit19_filtered_vacuum_and_classical_quantum_boundaries():
     """Composition with Audit 19 (fullspace.damped_shear, v_k = 1/(2 s_b k), a_k = t k^2 v_k): Z_N(1) = 1/sqrt((N+1)!)
-    exactly at t = s_b = 1; the normalised low-focusing filter chi_N = e^{-X_N/2} Omega_0 / || . || is the squeezed vacuum
-    with e^{2 r_k} = 1 + 2 a_k and |<Omega_0, chi_N>|^2 = Z_N(1/2)^2 / Z_N(1) = prod sqrt(1 + 2a)/(1 + a) = prod sech r_k
+    exactly at t = s_b = 1 (and at t = s_b = 3; Z depends on t/s_b only); the normalised low-focusing filter
+    chi_N = e^{-X_N/2} Omega_0 / || . || is the squeezed vacuum with e^{2 r_k} = 1 + 2 a_k and |<Omega_0, chi_N>|^2 = Z_N(1/2)^2 / Z_N(1) = prod sqrt(1 + 2a)/(1 + a) = prod sech r_k
     (checked symbolically and by direct Gaussian quadrature).  Phase boundaries differ: the multiplication clock's
     low-focusing mass survives iff sum a_k < inf, the filtered state survives iff sum a_k^2 < inf
     (F_N >= exp(-sum a^2/2)); a_k = 1/k evacuates classically (fn. 18) while chi_N keeps fidelity > exp(-pi^2/12)."""
@@ -120,6 +120,14 @@ def test_audit19_filtered_vacuum_and_classical_quantum_boundaries():
         a_k = [k / 2 for k in range(1, n + 1)]
         assert math.isclose(float(ratio), filtered_fidelity(a_k), rel_tol=1e-12)
         assert math.isclose(filtered_fidelity(a_k), survival_amplitude([squeeze_of_filter(a) for a in a_k]), rel_tol=1e-12)
+        # the float Laplace weight Z(t) = prod (1 + 2 t a_k)^{-1/2} at t = 1/2 and t = 1 against the exact Audit 19 product
+        half = laplace_weight(a_k, 0.5)
+        assert math.isclose(half, float(audit19_laplace(n, sp.Rational(1, 2), 1)), rel_tol=1e-12)
+        assert math.isclose(half**2 / laplace_weight(a_k, 1.0), filtered_fidelity(a_k), rel_tol=1e-12)
+        # s_b enters only through t/s_b: a_k = t k/(2 s_b), so Z_N(t = s_b) = 1/sqrt((N+1)!) for every s_b
+        z3 = sp.Mul(*[(1 + sp.Rational(2 * k, 3)) ** sp.Rational(-1, 2) for k in range(1, n + 1)])  # t = 2, s_b = 3
+        assert sp.simplify(audit19_laplace(n, 2, 3) - z3) == 0
+        assert sp.simplify(audit19_laplace(n, 3, 3) * sp.sqrt(sp.factorial(n + 1))) == 1
     for a in (0.5, 3.0, 10.0):
         assert math.isclose(gaussian_fidelity_quadrature(1.0, 1 / (1 + 2 * a)), math.sqrt(1 + 2 * a) / (1 + a),
                             rel_tol=1e-12)
