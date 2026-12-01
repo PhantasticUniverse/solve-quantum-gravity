@@ -9,8 +9,9 @@ bracket matrix is D = Pi + A M^-1 A^T. 16*pi*G_N = 1 throughout.
 Sector A (ultralocal): one spatial point of a slice, B_{IJ} = (1/2) eps_{IJKL} e^K ^ e^L (3.4) and
 theta_M = B_{IJ} ^ delta omega^{IJ} (3.34). The improvement d alpha has no ultralocal component.
 Sector B (corner + radiative): corner pairs (K_+, Gamma_R), (K_-, Gamma_L) with oriented potential
-K_+ dGamma_R - K_- dGamma_L as in (3.63)-(3.64), coupled to piecewise-linear radiative modes through K_+ alpha,
-alpha = (1/2) int v^2 z' dz dv, i.e. (3.42c) for one polarization.
+K_+ dGamma_R - K_- dGamma_L as in (3.63)-(3.64), coupled to piecewise-linear radiative modes through
+K_+ (alpha - 2 dJ) as in (3.42a), with alpha = (1/2) int v^2 z' dz dv and J = (1/8) int v (1 - v^2) z'^2 dv,
+i.e. (3.42c,d) for one polarization. Upsilon (3.44) is not modelled.
 """
 
 from itertools import combinations
@@ -149,12 +150,26 @@ def finite_element_alpha(nodes):
     return a
 
 
+def finite_element_j(nodes):
+    """j_jk with J = sum_jk j_jk z_j z_k = (1/8) int v (1 - v^2) z'^2 dv for hat functions on the nodes."""
+    v = sp.Symbol("v", positive=True)
+    n = len(nodes)
+    j = sp.zeros(n, n)
+    for e in range(n - 1):
+        v0, v1 = nodes[e], nodes[e + 1]
+        hats = {e: (v1 - v) / (v1 - v0), e + 1: (v - v0) / (v1 - v0)}
+        for a, phi_a in hats.items():
+            for b, phi_b in hats.items():
+                j[a, b] += sp.integrate(v * (1 - v**2) * phi_a.diff(v) * phi_b.diff(v), (v, v0, v1)) / 8
+    return j
+
+
 def uniform_nodes(count, rim=sp.Rational(1, 4)):
     return [rim + (1 - rim) * sp.Rational(i, count - 1) for i in range(count)]
 
 
 class CornerSystem:
-    """x = (K_+, K_-, Gamma_R, Gamma_L, z_0..z_{n-1}); Theta = K_+ dGamma_R - K_- dGamma_L + K_+ alpha."""
+    """x = (K_+, K_-, Gamma_R, Gamma_L, z_0..z_{n-1}); Theta = K_+ dGamma_R - K_- dGamma_L + K_+ (alpha - 2 dJ)."""
 
     def __init__(self, count):
         self.nodes = uniform_nodes(count)
@@ -163,12 +178,16 @@ class CornerSystem:
         self.gamma_r, self.gamma_l = sp.symbols("Gamma_R Gamma_L", real=True)
         self.modes = list(sp.symbols(f"z0:{count}", real=True))
         self.config = [self.k_plus, self.k_minus, self.gamma_r, self.gamma_l, *self.modes]
+        modes = sp.Matrix(self.modes)
+        self.shear_j = sp.expand((modes.T * finite_element_j(self.nodes) * modes)[0])
         theta = {q: sp.S.Zero for q in self.config}
         theta[self.gamma_r] += self.k_plus
         theta[self.gamma_l] -= self.k_minus
         for j, zj in enumerate(self.modes):
             for k, zk in enumerate(self.modes):
                 theta[zk] += self.k_plus * self.alpha_matrix[j, k] * zj
+        for zk in self.modes:
+            theta[zk] -= 2 * self.k_plus * sp.diff(self.shear_j, zk)
         self.theta = theta
         self.momenta = list(sp.symbols(f"p0:{len(self.config)}", real=True))
         self.coordinates = self.config + self.momenta
@@ -201,4 +220,10 @@ class CornerSystem:
         return (self.poisson + a * m.inv() * a.T).applyfunc(sp.simplify), m, grad
 
     def relative_boost(self):
+        """The physical relative boost gamma = Gamma_R - Gamma_L of (3.63)-(3.64), K and Delta K."""
         return self.gamma_r - self.gamma_l, (self.k_plus + self.k_minus) / 2, self.k_plus - self.k_minus
+
+    def shifted_boost(self):
+        """tilde gamma = gamma - 2J: K_+ (dGamma_R - 2 dJ) = K_+ d(Gamma_R - 2J), so tilde gamma is the coordinate
+        conjugate to K once the -2 K dJ term of (3.42a) is absorbed."""
+        return self.relative_boost()[0] - 2 * self.shear_j

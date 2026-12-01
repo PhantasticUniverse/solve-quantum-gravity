@@ -12,14 +12,15 @@ from corner_dirac import (
 )
 from covariant_kernel import noether_charge
 from curved_corner import (
-    ANGLES, CURVED_CUT, H1, H2, KAPPA, LAMBDA, TAU, Y_MAP, algebraic_wave, b1_metric, b17_prediction,
-    boost_charge_split, generic_b1, is_zero, matched_sides, minus_side, oriented_sum, plus_side, pull_to_graph,
-    pullback_by_y, r, t, u1, u2, x, y,
+    CURVED_CUT, H1, H2, KAPPA, LAMBDA, ORIENTATION_PATCHES, SIGMA, TAU, algebraic_wave, area_densities,
+    b1_metric, b17_prediction, boost_charge_split, generic_b1, is_zero, matched_sides, minus_side, oriented_sum,
+    plus_side, pull_to_graph, pullback_by_y, r, t, x, y,
 )
 from curved_corner import COORDS as CURVED_COORDS
 from joint_cap import (
-    AREA, L, P, PARAMS, Z, JointGeometry, area_p, at_rim, cap_slope, exterior_derivative,
-    log_family_density, on_shell, pulled_back_potentials, rim_pair, s, shear_p, tilt_p, v, w,
+    AREA, L, P, PARAMS, Z, JointGeometry, area_p, at_rim, cap_slope, exterior_derivative, log_family_density,
+    log_family_fields, log_family_radiative_density, on_shell, pulled_back_potentials, rim_boost_and_area, rim_pair,
+    s, shear_p, tilt_p, v, w,
 )
 
 
@@ -84,8 +85,8 @@ def test_rim_remainder_is_the_A18_joint_term():
 
 
 def test_joint_two_form_is_rim_law_independent():
-    """Omega = d(Theta_N + Theta_Sigma) is the same for fixed fraction, fixed area and fixed affine rims;
-    the sheet alone is not."""
+    """With the cap's inner edge v0 = 1/8 and the corner v = 1 held fixed, Omega = d(Theta_N + Theta_Sigma) is the
+    same for fixed fraction, fixed area and fixed affine rims; the sheet alone is not."""
     area_target, affine_target = sp.symbols("C u_C", positive=True)
     order = shear_p**2 / 4 + 1
     laws = {
@@ -103,37 +104,74 @@ def test_joint_two_form_is_rim_law_independent():
         assert any(sp.simplify(sheet_only[name][k] - sheet_only["fraction"][k]) != 0 for k in sheet_only[name])
 
 
-def test_fixed_fraction_rim_pair_equals_audit05_endpoint_term():
-    """At fixed b (Eq. 3.18) and a fixed cap, Omega_N - Omega_E = -(1/8 pi G) d log(-n.l) ^ d mu_C = b^2 dL(b) ^ dA,
-    the rim value of Audit 05's closed transverse-frame endpoint term; it is O(b^2)."""
-    rim = sp.Rational(1, 2)
+def test_fixed_embedding_sheet_remainder_is_the_A18_pair():
+    """At a fixed embedding (rim b and cap tilt frozen) Omega_N - Omega_E = -(1/8 pi G) d log(-n.l) ^ d mu_C
+    = b^2 dL(b) ^ dA, with N integrated from b to 1 and E the engine's (A.9) density. On (d_A, d_a) the pair is
+    -a b^2 log(b)/2: it vanishes as b -> 0, but as Theta(b^2 |log b|), not O(b^2)."""
+    rim = sp.Symbol("b", positive=True)
     density, log_lapse = log_family_density()
-    shape = shear_p * sp.log(v) + sp.Symbol("c", positive=True)
-    e_density = {p: area_p * v**2 * shape.diff(v) * shape.diff(p) - 2 * v * sp.diff(area_p, p)
-                 - 4 * area_p * v * log_lapse.diff(p) for p in PARAMS}
+    radiative_density = log_family_radiative_density()
     sheet = exterior_derivative({p: sp.integrate(sp.expand(density[p]), (v, rim, 1)) for p in PARAMS})
-    radiative = exterior_derivative({p: sp.integrate(sp.expand(e_density[p]), (v, rim, 1)) for p in PARAMS})
+    radiative = exterior_derivative({p: sp.integrate(radiative_density[p], (v, rim, 1)) for p in PARAMS})
     pair = rim_pair(rim)
-    # A fixed embedding freezes the cap tilt tau; tilt is an embedding variation (covered by the chi tests).
+    # A fixed embedding freezes the cap tilt tau. A moving cap adds d C_Sigma, which the sheet alone omits.
     frozen = [k for k in pair if tilt_p not in k]
     assert len(frozen) == 3
     assert all(sp.simplify(sheet[k] - radiative[k] - pair[k]) == 0 for k in frozen)
-    expected = rim**2 * log_lapse.subs(v, rim).diff(shear_p)     # b^2 dL(b) ^ dA on (a, A)
-    assert sp.simplify(pair[area_p, shear_p] + expected) == 0
-    assert sp.simplify(pair[area_p, shear_p] - sp.log(2) * shear_p / 8) == 0
+    component = pair[area_p, shear_p]
+    assert sp.simplify(component + rim**2 * log_lapse.subs(v, rim).diff(shear_p)) == 0     # b^2 dL(b) ^ dA
+    assert sp.simplify(component + shear_p * rim**2 * sp.log(rim) / 2) == 0
+    assert sp.limit(component, rim, 0, "+") == 0
+    assert sp.limit(component / (rim**2 * sp.log(rim)), rim, 0, "+") == -shear_p / 2
+    assert sp.limit(component / rim**2, rim, 0, "+") == sp.oo
+    assert sp.simplify(component.subs(rim, sp.Rational(1, 2)) - sp.log(2) * shear_p / 8) == 0
 
 
-def test_A18_pair_vanishes_only_at_fixed_cap_area():
-    """The A.18 rim pair is zero iff delta mu_C = 0 here: fixed area kills it, fixed affine and a tilting cap
-    at fixed fraction do not."""
+def test_A18_pair_is_opposite_to_audit05_closed_term_in_common_orientation():
+    """Audit 05 integrates the sheet from v = 1 to v = b. In that orientation and at a fixed embedding,
+    Omega_w - Omega_E = +X with X = b^2 dA ^ dL(b), while Audit 05's closed transverse-frame term
+    -[v^2 dA ^ dL]_1^b equals -X: equal magnitude, opposite sign, with X != 0 on (d_A, d_a)."""
+    rim = sp.Symbol("b", positive=True)
+    density, log_lapse = log_family_density()
+    radiative_density = log_family_radiative_density()
+    potential = exterior_derivative({p: sp.integrate(sp.expand(density[p]), (v, 1, rim)) for p in PARAMS})
+    radiative = exterior_derivative({p: sp.integrate(radiative_density[p], (v, 1, rim)) for p in PARAMS})
+    pair = rim_pair(rim)
+
+    def wedge_area(field, key):
+        return sp.diff(area_p, key[0]) * sp.diff(field, key[1]) - sp.diff(area_p, key[1]) * sp.diff(field, key[0])
+
+    for key in (k for k in pair if tilt_p not in k):
+        x_form = rim**2 * wedge_area(log_lapse.subs(v, rim), key)
+        normal = v**2 * wedge_area(log_lapse, key)
+        audit05_closed = -(normal.subs(v, rim) - normal.subs(v, 1))
+        assert sp.simplify(potential[key] - radiative[key] - x_form) == 0
+        assert sp.simplify(potential[key] - radiative[key] + pair[key]) == 0
+        assert sp.simplify(audit05_closed + x_form) == 0
+    x_shear = rim**2 * wedge_area(log_lapse.subs(v, rim), (area_p, shear_p))
+    assert sp.simplify(x_shear - shear_p * rim**2 * sp.log(rim) / 2) == 0 and x_shear != 0
+
+
+def test_A18_pair_vanishes_iff_dlog_boost_wedge_dmu_vanishes():
+    """The pair is -2 d log(-n.l) ^ d mu_C (scaled), so it vanishes iff d log(-n.l) ^ d mu_C = 0. Fixed cap area
+    (d mu_C = 0) suffices but is not necessary: at fixed fraction b = 1/2 the field-dependent tilt
+    tau = 2 exp(L(b)) fixes -n.l = 1 while mu_C = A b^2 varies, and the pair vanishes identically. A fixed-affine
+    rim and a tilting cap at fixed fraction give nonzero pairs."""
     area_target, affine_target = sp.symbols("C u_C", positive=True)
     fixed_area = rim_pair(sp.sqrt(area_target / area_p))
     assert all(value == 0 for value in fixed_area.values())
+    rim = sp.Rational(1, 2)
+    _, log_lapse = log_family_fields()
+    boost_law = 2 * sp.exp(log_lapse.subs(v, rim))
+    log_boost, mu = rim_boost_and_area(rim, boost_law)
+    assert sp.simplify(log_boost) == 0 and sp.diff(mu, area_p) == rim**2
+    assert all(sp.simplify(value) == 0 for value in rim_pair(rim, boost_law).values())
     order = shear_p**2 / 4 + 1
     fixed_affine = rim_pair((1 - order * affine_target)**(1 / order))
     assert sp.simplify(fixed_affine[area_p, shear_p]) != 0
-    tilting = rim_pair(sp.Rational(1, 2))
+    tilting = rim_pair(rim)
     assert tilting[area_p, tilt_p] == sp.Rational(1, 4) / tilt_p
+    assert sp.simplify(tilting[area_p, shear_p]) != 0
 
 
 # ------------------------------------------------------------------------------------------- Probe 2
@@ -174,37 +212,44 @@ def test_normal_data_match_as_3_62_across_curved_identification():
 
 
 def test_common_boost_shift_is_gauge_iff_areas_match():
-    """K_+ = sqrt(det q_+) and K_- = |det DY| Y*sqrt(det q_-) per unit d^2y: Delta K = 0 when (3.62a) holds, so a
-    common shift of Gamma_R, Gamma_L has zero charge (3.64); perturbing the - side's q_22 off the cut by
-    s (r - b) changes K^(l) but not Delta K, while perturbing it on the cut gives Delta K != 0."""
+    """8 pi G K_+ = sqrt(det q_+) and 8 pi G K_- = |det DY| Y*sqrt(det q_-) per unit d^2y, each computed on its own
+    side. On both orientation patches of Y (det DY = 1 + y positive or negative) the positive densities agree
+    exactly, so with the computed K_- a common shift of Gamma_R, Gamma_L has zero charge (3.64). The signed
+    Jacobian gives K_- = -K_+ on the reversing patch, e.g. at (0, -2). Perturbing the - side's q_22 off the cut by
+    eta (r - b) changes K^(l) but not Delta K; perturbing it on the cut gives Delta K != 0 and charge Delta K eps."""
     boost = sp.Function("gamma", real=True)(x, y)
-    jac = Y_MAP.jacobian(ANGLES).det()
     d_r, d_l, shift_amount = sp.symbols("dGamma_R dGamma_L epsilon", real=True)
-
-    def area_mismatch(minus_q, plus_q):
-        k_plus = sp.sqrt(plus_q.det())
-        k_minus = jac * sp.sqrt(minus_q.det()).subs({u1: Y_MAP[0], u2: Y_MAP[1]}, simultaneous=True)
-        return k_plus, k_minus
-
     plus, minus = matched_sides(boost)
-    k_plus, k_minus = area_mismatch(minus["q"], plus["q"])
-    assert is_zero(k_plus**2 - k_minus**2)
-    total, split = boost_charge_split(k_plus, k_plus, d_r, d_l)
-    assert sp.expand(total - split) == 0 and sp.expand(total.subs(d_l, d_r)) == 0
+    for patch in ORIENTATION_PATCHES.values():
+        k_plus, k_minus = area_densities(plus["q"], minus["q"], patch)
+        assert k_plus - k_minus == 0
+        total, split = boost_charge_split(k_plus, k_minus, d_r, d_l)
+        assert sp.expand(total - split) == 0 and sp.expand(total.subs(d_l, d_r)) == 0
 
+    reversing = ORIENTATION_PATCHES["reversing"]
+    k_plus, signed = area_densities(plus["q"], minus["q"], reversing, absolute=False)
+    assert k_plus + signed == 0
+    reversed_point = {x: 0, SIGMA: 1}
+    assert reversing[y].subs(reversed_point) == -2
+    induced = plus["q"].subs(reversing).subs(reversed_point)
+    assert induced[0, 0] > 0 and induced.det() > 0 and k_plus.subs(reversed_point) > 0
+    total, _ = boost_charge_split(k_plus, signed, shift_amount, shift_amount)
+    assert sp.simplify(total - 2 * k_plus * shift_amount) == 0
+
+    preserving = ORIENTATION_PATCHES["preserving"]
     off_cut = sp.Symbol("eta", positive=True) * (r - CURVED_CUT)
     plus_off, minus_off = matched_sides(boost, perturbation=off_cut)
-    k_plus_off, k_minus_off = area_mismatch(minus_off["q"], plus_off["q"])
-    assert is_zero(k_plus_off**2 - k_minus_off**2)
+    k_plus_off, k_minus_off = area_densities(plus_off["q"], minus_off["q"], preserving)
+    assert k_plus_off - k_minus_off == 0
     assert not is_zero((plus_off["K_l"] - sp.exp(boost) * pullback_by_y(minus_off["K_l"]))[1, 1])
 
     on_cut = sp.Rational(1, 2)
     plus_on, minus_on = matched_sides(boost, perturbation=on_cut)
-    k_plus_on, k_minus_on = area_mismatch(minus_on["q"], plus_on["q"])
+    k_plus_on, k_minus_on = area_densities(plus_on["q"], minus_on["q"], preserving)
     total_on, split_on = boost_charge_split(k_plus_on, k_minus_on, shift_amount, shift_amount)
     assert sp.simplify(total_on - split_on) == 0
     assert sp.simplify(total_on - (k_plus_on - k_minus_on) * shift_amount) == 0
-    assert not is_zero(k_plus_on**2 - k_minus_on**2)
+    assert (k_plus_on - k_minus_on).subs({x: 0, SIGMA: 1}).is_zero is False
 
 
 def test_corner_charge_variation_cancels_across_curved_cut():
@@ -221,10 +266,27 @@ def test_corner_charge_variation_cancels_across_curved_cut():
         assert sp.simplify(residual.subs(s, 0)) == 0
 
 
+def test_charge_variation_subtracts_Q_delta_chi_on_one_side():
+    """(3.50b) on one side: with tau = kappa = h1 = h2 = 0 the displacement vanishes at s = 0 while
+    delta chi = (r - b) d_r. Then Q_chi = i_chi theta = 0 and delta Q = Q_{delta chi} = a(b) c(b) on the whole cut
+    (1 at x = y = 0), so delta H must vanish; omitting Q_{delta chi} would leave a(b) c(b)."""
+    background = {s: 0, TAU: 0, KAPPA: 0, H1: 0, H2: 0}
+    charge, variation, terms = plus_side(pieces=True)
+    a, c = algebraic_wave(CURVED_CUT)
+    weight = (a * c).subs(s, 0)
+    assert weight.subs({x: 0, y: 0}) == 1
+    assert sp.simplify(charge.subs(background)) == 0
+    assert sp.simplify(terms["i_chi_theta"].subs(background)) == 0
+    assert sp.simplify(terms["delta_Q"].subs(background) - weight) == 0
+    assert sp.simplify(terms["Q_delta_chi"].subs(background) - weight) == 0
+    assert sp.simplify(variation.subs(background)) == 0
+
+
 def test_curved_cut_mismatch_controls_leave_exact_residuals():
     """Matching induced metrics but not normal derivatives (a -> a + s eta (r - b)) leaves the exact residual
-    2 eta c(b) (tau + b_x h1), which reduces to Audit 05's planar 6 tau eta when c(0) = 3; transporting the
-    displacement without the relative boost leaves a residual proportional to lambda - 1."""
+    2 eta c(b) (tau + b_x h1), which reduces to Audit 05's planar 6 tau eta when c(0) = 3. Transporting the
+    displacement without the relative boost leaves a residual that vanishes at lambda = 1; at x = y = 0 it is
+    2 (lambda - 1)(5 h1 - 3 h2 - 20 kappa + 15 tau)/25, generically nonzero but zero on that hyperplane."""
     eta = sp.Symbol("eta", positive=True)
     plus = plus_side()
     control = plus_side(perturbation=s * eta * (r - CURVED_CUT))
@@ -234,7 +296,10 @@ def test_curved_cut_mismatch_controls_leave_exact_residuals():
     assert sp.simplify((plus[1] - control[1] - expected).subs(s, 0)) == 0
     frame = oriented_sum(plus, minus_side(boost_frame=False))[1].subs(s, 0)
     assert sp.simplify(frame.subs(LAMBDA, 1)) == 0
-    assert sp.simplify(frame.subs({LAMBDA: 2, x: 0, y: 0, TAU: 1, KAPPA: 0, H1: 0, H2: 0})) != 0
+    origin = sp.simplify(frame.subs({x: 0, y: 0}))
+    assert sp.simplify(origin - 2 * (LAMBDA - 1) * (5 * H1 - 3 * H2 - 20 * KAPPA + 15 * TAU) / 25) == 0
+    assert origin.subs({LAMBDA: 2, TAU: 1, KAPPA: 0, H1: 0, H2: 0}) != 0
+    assert origin.subs({LAMBDA: 2, KAPPA: 1, TAU: 1, H2: 1, H1: sp.Rational(8, 5)}) == 0
 
 
 # ------------------------------------------------------------------------------------------- Probe 3
@@ -271,9 +336,10 @@ def test_ultralocal_simplicity_is_the_first_class_kernel():
 
 
 def test_ultralocal_second_class_dirac_bracket():
-    """With C = (p_e, J^T(pi - P(e))) the 24 x 24 matrix is invertible; the Dirac bracket is antisymmetric,
-    annihilates C, obeys Jacobi on all 60^3 coordinate triples (exact rationals, off shell), keeps the six
-    linearised simplicity constraints first class and, on shell, gives {e^i, xi_j}_D = -delta with xi = J^T omega."""
+    """With C = (p_e, J^T(pi - P(e))) the 24 x 24 matrix is invertible at one off-shell rational point on the
+    spacelike coframe; there the Dirac bracket is antisymmetric, annihilates C and obeys Jacobi on all 60^3
+    coordinate triples (exact rationals). On shell it keeps the six linearised simplicity constraints first class
+    and gives {e^i, xi_j}_D = -delta with xi = J^T omega."""
     sector = Ultralocal()
     rows = rational_tetrads()["spacelike"]
     tetrad = {sector.tetrad[i, a]: rows[i][a] for i in range(4) for a in range(3)}
@@ -306,9 +372,37 @@ def test_ultralocal_second_class_dirac_bracket():
     assert rows_s * poisson * rows_c.T == sp.zeros(6, 24) and rows_s * poisson * rows_s.T == sp.zeros(6, 6)
 
 
+def test_ultralocal_constraint_matrix_degenerates_on_the_euler_locus():
+    """{Phi, Phi} = 0 for Phi = J^T (pi - P(e)), so M is invertible iff d_e Phi is. On shell d_e Phi = -J^T J, regular
+    iff rank J = 12. Off shell, Euler homogeneity (P quadratic, J linear in e) gives e^k d_k Phi = J^T (pi - 3P(e)),
+    so wherever J^T (pi - 3P) = 0 the dilatation e . p_e lies in ker M. At pi = 3P(e) rank M = 22 on the spacelike,
+    null and timelike coframes, while pi = P(e) and pi = 2P(e) keep rank 24."""
+    sector = Ultralocal()
+    constraints = sector.second_class()
+    grad = gradient_rows(constraints, sector.coordinates())
+    matrix = grad * canonical_poisson(30) * grad.T
+    assert matrix[12:, 12:].applyfunc(sp.expand) == sp.zeros(12, 12)
+    d_phi = sp.Matrix(constraints[12:]).jacobian(sector.e_vars)
+    on_shell = sector.on_momentum(d_phi) + sector.jacobian.T * sector.jacobian
+    assert on_shell.applyfunc(sp.expand) == sp.zeros(12, 12)
+    euler = d_phi * sp.Matrix(sector.e_vars) - sector.jacobian.T * (sp.Matrix(sector.pi_vars) - 3 * sector.momentum)
+    assert euler.applyfunc(sp.expand) == sp.zeros(12, 1)
+    for rows in rational_tetrads().values():
+        tetrad = {sector.tetrad[i, a]: rows[i][a] for i in range(4) for a in range(3)}
+        dilatation = sp.Matrix([rows[i][a] for i in range(4) for a in range(3)] + [0] * 12)
+        for scale, rank in ((1, 24), (2, 24), (3, 22)):
+            point = dict(tetrad)
+            point.update(zip(sector.pi_vars, (scale * sector.momentum).subs(tetrad)))
+            at_point = matrix.subs(point)
+            assert at_point.rank() == rank
+            assert (at_point * dilatation == sp.zeros(24, 1)) is (scale == 3)
+
+
 def test_corner_matching_is_first_class_common_boost():
     """Delta K = K_+ - K_- = 0 adds one first-class direction, the common shift of Gamma_R and Gamma_L (3.64);
-    the null-frame gauge Gamma_L = 0 makes the set second class with {gamma, K}_D = +1 and {z, K}_D = 0."""
+    the null-frame gauge Gamma_L = 0 makes the set second class with {gamma, K}_D = +1, {z, K}_D = 0 and
+    {z0, z1}_D = 32/(7K). With the -2 K dJ term of (3.42a), J = 25 (z1 - z0)^2/512, the physical relative boost has
+    {z0, gamma}_D + (19/9){z1, gamma}_D = 25 (z1 - z0)/(9K), while for tilde gamma = gamma - 2J it vanishes."""
     system = CornerSystem(2)
     gamma, mean_area, mismatch = system.relative_boost()
     primaries = system.primaries()
@@ -323,17 +417,27 @@ def test_corner_matching_is_first_class_common_boost():
     constraints = primaries + [mismatch, system.gamma_l]
     bracket, m, _ = system.dirac_matrix(constraints)
     assert sp.factor(m.det()) == 49 * system.k_plus**2 / 1024
-    rows = gradient_rows([gamma, mean_area, *system.modes], system.coordinates)
+    z0, z1 = system.modes
+    assert sp.expand(system.shear_j - sp.Rational(25, 512) * (z1 - z0)**2) == 0
+    shifted = system.shifted_boost()
+    rows = gradient_rows([gamma, mean_area, z0, z1, shifted], system.coordinates)
     pairs = (rows * bracket * rows.T).applyfunc(sp.simplify)
-    assert pairs[0, 1] == 1 and pairs[1, 2] == 0 and pairs[1, 3] == 0
-    assert pairs[2, 3] == sp.Rational(32, 7) / system.k_plus
-    # The radiative coupling K_+ alpha dresses the relative boost: {z_j, gamma}_D != 0.
-    assert pairs[2, 0] != 0 and sp.simplify(pairs[2, 0] + pairs[3, 0] * sp.Rational(19, 9)) == 0
+    k = system.k_plus
+    assert pairs[0, 1] == 1 and pairs[4, 1] == 1 and pairs[1, 2] == 0 and pairs[1, 3] == 0
+    assert pairs[2, 3] == sp.Rational(32, 7) / k
+    # Physical gamma: dressed by both K_+ alpha and -2 K_+ dJ.
+    assert sp.simplify(pairs[2, 0] - 3 * (z1 - z0) / (14 * k)) == 0
+    assert sp.simplify(pairs[3, 0] - 17 * (z1 - z0) / (14 * k)) == 0
+    assert sp.simplify(pairs[2, 0] + pairs[3, 0] * sp.Rational(19, 9) - 25 * (z1 - z0) / (9 * k)) == 0
+    # tilde gamma = gamma - 2J: only the alpha dressing remains.
+    assert sp.simplify(pairs[2, 4] + 19 * (z1 - z0) / (28 * k)) == 0
+    assert sp.simplify(pairs[2, 4] + pairs[3, 4] * sp.Rational(19, 9)) == 0
 
 
 def test_finite_mode_radiative_block_and_corner_zero_mode():
-    """det Omega = det(K_+ A) on configuration space: nonzero for even mode number, while odd truncations keep
-    one staggered zero mode (v nu -> 1 on alternate nodes) that also shifts the boost: (0, 0, -alpha.nu, 0, nu)."""
+    """det Omega = det(K_+ A) on configuration space: nonzero for even mode number (2, 4, 6), while the odd
+    truncations (3, 5, 7) keep one staggered zero mode nu (v nu -> 1 on alternate nodes) that also shifts the boost:
+    (0, 0, -(alpha - 2 dJ).nu, 0, nu), i.e. tilde gamma = gamma - 2J moves by -alpha.nu."""
     for count in (2, 4, 6):
         system = CornerSystem(count)
         block = system.radiative_block()
@@ -351,8 +455,12 @@ def test_finite_mode_radiative_block_and_corner_zero_mode():
         assert len(kernel) == 1
         vec = kernel[0] / kernel[0][-1]
         alpha = [sum(system.alpha_matrix[j, k] * system.modes[j] for j in range(count)) for k in range(count)]
+        d_j = [sp.diff(system.shear_j, zk) for zk in system.modes]
         assert list(vec[:2]) == [0, 0] and vec[3] == 0 and list(vec[4:]) == list(nu)
-        assert sp.simplify(vec[2] + sum(alpha[k] * nu[k] for k in range(count))) == 0
+        assert sp.simplify(vec[2] + sum((alpha[k] - 2 * d_j[k]) * nu[k] for k in range(count))) == 0
+        assert sp.expand(sum(d_j[k] * nu[k] for k in range(count))) != 0
+        shifted = gradient_rows([system.shifted_boost()], system.config) * vec
+        assert sp.simplify(shifted[0] + sum(alpha[k] * nu[k] for k in range(count))) == 0
     assert defects == sorted(defects, reverse=True) and defects[0] == sp.Rational(9, 52)
 
 

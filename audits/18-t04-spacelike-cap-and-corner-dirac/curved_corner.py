@@ -160,6 +160,27 @@ def is_zero(expression):
     return sp.cancel(sp.together(sp.sympify(expression).doit())) == 0
 
 
+SIGMA = sp.Symbol("sigma", positive=True)
+# det DY = 1 + y: Y preserves orientation on y > -1 and reverses it on y < -1 (e.g. at (0, -2)).
+ORIENTATION_PATCHES = {"preserving": {y: SIGMA - 1}, "reversing": {y: -1 - SIGMA}}
+
+
+def area_densities(plus_q, minus_q, patch, absolute=True):
+    """8 pi G K_+ = sqrt(det q_+) and 8 pi G K_- = |det DY| Y^* sqrt(det q_-), each computed from its own side.
+
+    K(y) = rho_S(y)^2 / 8 pi G (3.63a), so sqrt(det q) is 8 pi G K per unit reference angular measure d^2y.
+    patch restricts y to one side of det DY = 0, so that |det DY| is a polynomial there. absolute=False uses the
+    signed Jacobian (a control).
+    """
+    jacobian = Y_MAP.jacobian(ANGLES).det().subs(patch)
+
+    def root(det):
+        return sp.sqrt(sp.factor(sp.cancel(sp.together(det.subs(patch)))))
+
+    pulled = minus_q.det().subs({u1: Y_MAP[0], u2: Y_MAP[1]}, simultaneous=True)
+    return root(plus_q.det()), (sp.Abs(jacobian) if absolute else jacobian) * root(pulled)
+
+
 def boost_charge_split(k_plus, k_minus, d_gamma_r, d_gamma_l):
     """K_+ dGamma_R - K_- dGamma_L = K d gamma + (Delta K / 2)(dGamma_R + dGamma_L), cf. (3.63)-(3.64)."""
     mean, mismatch = (k_plus + k_minus) / 2, k_plus - k_minus
@@ -184,10 +205,11 @@ def potential_of(metric, inverse, volume):
     return potential_form(volume, vector)
 
 
-def graph_densities(metric, inverse, volume, cut, displacement, theta=None):
+def graph_densities(metric, inverse, volume, cut, displacement, theta=None, pieces=False):
     """16 pi G (Q_chi, delta H_chi) on r = cut(x, y), t = 0, with delta H = delta Q - Q_{delta chi} - i_chi theta.
 
-    Eqs. (3.50b,c) and the torsion-free potential (A.6); delta = d/ds.
+    Eqs. (3.50b,c) and the torsion-free potential (A.6); delta = d/ds. With pieces, also return the three terms
+    of delta H.
     """
     if theta is None:
         theta = potential_of(metric, inverse, volume)
@@ -206,7 +228,12 @@ def graph_densities(metric, inverse, volume, cut, displacement, theta=None):
     contraction = sum(displacement[a] * e_x[b] * e_y[c] * theta_component(a, b, c)
                       for a in range(4) for b in range(4) for c in range(4))
     variation = pull_to_graph(charge.diff(s), cut) - pull_to_graph(charge_of_variation, cut) - contraction
-    return tuple(density.subs(t, 0).subs(r, cut) for density in (pull_to_graph(charge, cut), variation))
+    densities = tuple(density.subs(t, 0).subs(r, cut) for density in (pull_to_graph(charge, cut), variation))
+    if not pieces:
+        return densities
+    terms = {"delta_Q": pull_to_graph(charge.diff(s), cut), "Q_delta_chi": pull_to_graph(charge_of_variation, cut),
+             "i_chi_theta": contraction}
+    return densities + ({name: term.subs(t, 0).subs(r, cut) for name, term in terms.items()},)
 
 
 TAU, KAPPA, H1, H2, LAMBDA = sp.symbols("tau kappa h1 h2 lambda", positive=True)
@@ -221,15 +248,16 @@ def common_displacement():
     return [0, normal + CURVED_CUT.diff(x) * H1 + CURVED_CUT.diff(y) * H2, H1, H2]
 
 
-def plus_side(perturbation=0):
-    """Densities on the + side; perturbation is added to the scale a (a normal-data control if it vanishes on the cut)."""
+def plus_side(perturbation=0, pieces=False):
+    """Densities on the + side; perturbation is added to the scale a (a normal-data control if it vanishes on
+    the cut)."""
     a, c = algebraic_wave(r)
     a = a + perturbation
     metric = sp.diag(0, 0, a**2, c**2)
     metric[0, 1] = metric[1, 0] = -1
     inverse = sp.diag(0, 0, a**-2, c**-2)
     inverse[0, 1] = inverse[1, 0] = -1
-    return graph_densities(metric, inverse, a * c, CURVED_CUT, common_displacement())
+    return graph_densities(metric, inverse, a * c, CURVED_CUT, common_displacement(), pieces=pieces)
 
 
 @lru_cache(maxsize=1)
@@ -262,6 +290,6 @@ def minus_side(boost_frame=True):
 
 def oriented_sum(plus, minus):
     """Opposite orientations: rho_+ - |det DY| Y^* rho_- on the + side's angles."""
-    jacobian = Y_AFFINE.jacobian(ANGLES).det()
+    jacobian = sp.Abs(Y_AFFINE.jacobian(ANGLES).det())
     forward = {x: Y_AFFINE[0], y: Y_AFFINE[1]}
     return tuple(p - jacobian * m.subs(forward, simultaneous=True) for p, m in zip(plus, minus))

@@ -217,11 +217,37 @@ area_p, shear_p, offset_p, tilt_p = sp.symbols("A a c tau", positive=True)
 PARAMS = (area_p, shear_p, offset_p, tilt_p)
 
 
-def log_family_density():
-    """16 pi G theta_{v12} for the log family, by direct substitution in the Audit 05 sheet density."""
+def log_family_fields():
+    """z = a log v + c and L = (a^2/4) log v, a vacuum member of the Rosen family with L(1) = 0."""
     shape = shear_p * sp.log(v) + offset_p
     log_lapse = shear_p**2 / 4 * sp.log(v)
     assert sp.simplify(log_lapse.diff(v) - v * shape.diff(v)**2 / 4) == 0
+    return shape, log_lapse
+
+
+def on_log_family(expression, parameter):
+    """Evaluate a density of the generic family on the log family, with the variation d/ds -> d/d parameter."""
+    shape, log_lapse = log_family_fields()
+    concrete = {Z: shape, L: log_lapse, AREA: area_p}
+    expression = expression.doit()
+    replacements = {}
+    for derivative in expression.atoms(sp.Derivative):
+        value = concrete[derivative.expr]
+        for variable, count in derivative.variable_count:
+            value = value.diff(parameter if variable == s else variable, count)
+        replacements[derivative] = value
+    return expression.xreplace(replacements).xreplace(concrete)
+
+
+def log_family_radiative_density():
+    """16 pi G E_{v12} of (A.9) for the log family, from the engine's sheet split at h = d_s g on w = 0."""
+    radiative = JointGeometry(dynamical=False).sheet_split()["E"].subs(w, 0)
+    return {p: sp.expand(on_log_family(radiative, p)) for p in PARAMS}
+
+
+def log_family_density():
+    """16 pi G theta_{v12} for the log family, by direct substitution in the Audit 05 sheet density."""
+    shape, log_lapse = log_family_fields()
     return {
         p: area_p * v**2 * (log_lapse.diff(p).diff(v) - 2 * log_lapse.diff(p) / v
                             + shape.diff(v) * shape.diff(p)) + 2 * v * sp.diff(area_p, p)
@@ -237,7 +263,7 @@ def exterior_derivative(form):
 
 
 def pulled_back_potentials(rim, inner=sp.Rational(1, 8)):
-    """Theta_N = int_b^1 theta and Theta_Sigma = int_{v0}^b theta with b = rim(params).
+    """Theta_N = int_b^1 theta and Theta_Sigma = int_{v0}^b theta with b = rim(params), v0 and v = 1 held fixed.
 
     In this w-independent chart theta_{w12} = 0 identically, so the cap integrand is theta_{v12} for every
     cap profile; the moving limit is the only place the embedding enters.
@@ -248,14 +274,23 @@ def pulled_back_potentials(rim, inner=sp.Rational(1, 8)):
     return sheet, cap
 
 
-def rim_pair(rim):
+def rim_boost_and_area(rim, tilt=tilt_p):
+    """log(-n_C.l) and mu_C at the rim v = b of the cap w = tau (b - v).
+
+    -n.l = sqrt(tau/(2 F(b))) and mu_C = A b^2 (A.17c). rim and tilt may be functions of the parameters
+    (a rim law, or a field-dependent cap tilt).
+    """
+    _, log_lapse = log_family_fields()
+    log_boost = sp.log(tilt / 2) / 2 - log_lapse.subs(v, rim) / 2
+    return log_boost, area_p * rim**2
+
+
+def rim_pair(rim, tilt=tilt_p):
     """16 pi G times the A.18 contribution -(1/8 pi G) d log(-n.l) ^ d mu_C to Omega, at the rim v = b.
 
-    -n.l = sqrt(tau/(2 F(b))) for the cap w = tau (b - v), and mu_C = A b^2 (A.17c).
+    This is d(C_Sigma - b_N) at the rim for any embedding; it vanishes iff d log(-n.l) ^ d mu_C = 0.
     """
-    _, log_lapse = log_family_density()
-    log_boost = sp.log(tilt_p / 2) / 2 - log_lapse.subs(v, rim) / 2
-    mu = area_p * rim**2
+    log_boost, mu = rim_boost_and_area(rim, tilt)
     d_boost = {p: sp.diff(log_boost, p) for p in PARAMS}
     d_mu = {p: sp.diff(mu, p) for p in PARAMS}
     keys = PARAMS
