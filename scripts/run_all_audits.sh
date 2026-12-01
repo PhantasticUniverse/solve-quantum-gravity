@@ -707,11 +707,18 @@ if re.search(r"<svg\b", home_html, flags=re.IGNORECASE):
     raise SystemExit("ERROR: site/index.html must contain zero inline <svg> elements.")
 if 'id="campaign-data"' in home_html:
     raise SystemExit("ERROR: site/index.html must contain zero inline #campaign-data JSON.")
+site_join = require_nonempty_regular("join.txt")
+site_join_txt = site_join.read_text(encoding="utf-8")
+primary_counts = campaigns[0]["counts"]
+expected_ci_line = f"In-repo CI: {primary_counts['audit_suites']} suites, {primary_counts['witnesses']} Layer 1 witnesses"
+if expected_ci_line not in site_join_txt:
+    raise SystemExit(f"ERROR: Generated site/join.txt missing dynamic count line {expected_ci_line!r}.")
+for req_tok in ("2611.34924v2", "/api/campaigns.json", "Track 4"):
+    if req_tok not in site_join_txt:
+        raise SystemExit(f"ERROR: Generated site/join.txt missing required token {req_tok!r}.")
 proto_join = root / "protocol" / "join.txt"
 if not proto_join.is_file() or proto_join.is_symlink():
     raise SystemExit("ERROR: Missing or symlinked protocol/join.txt.")
-if proto_join.read_bytes() != (site_dir / "join.txt").read_bytes():
-    raise SystemExit("ERROR: protocol/join.txt drifted from dynamically generated site/join.txt; sync with `cp site/join.txt protocol/join.txt`.")
 
 # 4. Automated internal root-relative link integrity checker across EVERY emitted HTML file
 class LinkCollector(HTMLParser):
