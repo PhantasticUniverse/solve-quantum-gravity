@@ -126,9 +126,11 @@ def profile_path(zfun, z_star, kind="geodesic"):
 
 
 def homotopy_shift(zL, zR, z_star, eps, n, rim=True, t_nodes=10, dt=1e-4, kind="geodesic"):
-    """A(z) - A(z_*) = ∫_0^1 R(∂_t z_t, ∂_ρ) dt with R = Ω - δλ∧δρ - ∫δP∧δQ (16πG_N = 1, per angle).
+    """F(z) - F(z_*) = ∫_0^1 R(∂_t z_t, ∂_ρ) dt with R = Ω - δλ∧δK - ∫δP∧δQ = δF∧δρ (16πG_N = 1, per angle).
 
+    The δλ∧δK of (A.16) is the sum of the two branches' δλ∧δρ in (A.14), K = 2ρ; it vanishes on ∂_t.
     R(X, ∂_ρ) = Ω_(A.14)(X, ∂_ρ) + ∫ P̂ · δ_X Q dr, where P̂ = P/ρ is the (A.45b) momentum at κ = 1.
+    The momentum conjugate to ρ shifts by F; the angle conjugate to K shifts by F/2.
     """
     h = (1 - eps) / n
     v = 1 - np.arange(n + 1) * h
@@ -146,7 +148,7 @@ def homotopy_shift(zL, zR, z_star, eps, n, rim=True, t_nodes=10, dt=1e-4, kind="
 
 
 def shift_closed_form(zL, zR, eps, n):
-    """S_on-shell + J_+(z_L) + J_+(z_R): the primitive found for the K sector (16πG_N = 1)."""
+    """F = S_on-shell + J_+(z_L) + J_+(z_R): the primitive F of R = δF∧δρ in the K sector (16πG_N = 1)."""
     h = (1 - eps) / n
     v = 1 - np.arange(n + 1) * h
     S = tr.onshell_action(tr.solve_forward(zL(v), zR(v), eps), eps)

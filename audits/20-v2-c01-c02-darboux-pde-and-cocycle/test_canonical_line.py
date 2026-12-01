@@ -215,7 +215,6 @@ def test_inverse_map_round_trips_in_both_directions():
         x = np.arange(n + 1) * h
         Zc = tr.solve_backward(Qa(x), Pa(x), EPS, KAPPA)
         assert np.all(np.isfinite(Zc[:, 0])) and np.all(np.isfinite(Zc[0, :]))
-        assert np.allclose(Zc[0, 0], Zc[0, 0])           # one common value at S
         Q2, P2, _, _ = tr.hypotenuse(tr.solve_forward(Zc[:, 0], Zc[0, :], EPS), EPS, KAPPA)
         errs_bwd.append(max(np.max(np.abs(Q2 - Qa(x))), np.max(np.abs(P2 - Pa(x))) / (EPS**2 * KAPPA)))
         # Outer cuts: z_R(ε) = Q(0), z_L(ε) = Q(a) (v2 p. 69).

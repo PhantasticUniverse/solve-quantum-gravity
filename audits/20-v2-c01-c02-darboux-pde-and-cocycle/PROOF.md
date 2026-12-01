@@ -2,7 +2,7 @@
 
 The 30 November revision of Chandrasekaran's paper adds two constructions. Appendix A.4 turns the conformal metric on an incoming null cone into canonical pairs (Q, P) through a characteristic boundary value problem on a triangle. It then shifts the corner momenta so that the area density K(y) decouples. Section 4.2 compares two foliations and shows that their reduced Hamiltonians differ by a c-number ċ(t), whose phase cancels against the boundary phase. Section 7.4 concedes that operator ordering can still change amplitudes. This audit checks both constructions at Layer 1: signs, constants, boundary terms, bounds and hypotheses. It uses exact SymPy identities, a second-order characteristic solver on the hyperbolic plane, and finite quantum models. [Primary paper, v2](https://arxiv.org/abs/2611.34924v2)
 
-**Primary source.** V. Chandrasekaran, arXiv:2611.34924v2. The text was extracted from the PDF, and pp. 28, 29, 62, 64–70 and 78 were rendered as images to resolve layout. Every equation below was checked against those pages. We used:
+**Primary source.** V. Chandrasekaran, arXiv:2611.34924v2. The text was extracted from the PDF, and pp. 28, 29, 31, 62, 64–70, 78 and 79 were rendered as images to resolve layout. Every equation below was checked against those pages. We used:
 
 - Sec. 3: (3.52), (3.53a), (3.53b);
 - Sec. 4: (4.4)–(4.6), (4.7a), (4.7b), (4.8a)–(4.8c), (4.9), (4.11), (4.15a)–(4.15c);
@@ -10,14 +10,15 @@ The 30 November revision of Chandrasekaran's paper adds two constructions. Appen
 - App. A: (A.13), (A.14), (A.17a)–(A.17c), (A.18), (A.28), (A.30a), (A.30b), (A.34)–(A.36), (A.43)–(A.48b) and Fig. 36;
 - App. C.3: (C.19a)–(C.20c).
 
-[Sec. 4.2, pp. 28–29](https://arxiv.org/pdf/2611.34924v2#page=28) · [Sec. 7.4, p. 62](https://arxiv.org/pdf/2611.34924v2#page=62) · [App. A.2, p. 64](https://arxiv.org/pdf/2611.34924v2#page=64) · [App. A.4, pp. 68–70](https://arxiv.org/pdf/2611.34924v2#page=68) · [App. C.3, p. 78](https://arxiv.org/pdf/2611.34924v2#page=78)
+[Sec. 4.2, pp. 28–29](https://arxiv.org/pdf/2611.34924v2#page=28) · [Eqs. (4.15a)–(4.15c), p. 31](https://arxiv.org/pdf/2611.34924v2#page=31) · [Sec. 7.4, p. 62](https://arxiv.org/pdf/2611.34924v2#page=62) · [App. A.2, p. 64](https://arxiv.org/pdf/2611.34924v2#page=64) · [App. A.4, pp. 68–70](https://arxiv.org/pdf/2611.34924v2#page=68) · [App. C.3, pp. 78–79, with (C.20a)–(C.20c) on p. 79](https://arxiv.org/pdf/2611.34924v2#page=78)
 
 **Conventions.**
 
 - Everything is per angle y.
 - κ = ϱ_S²/(16πG_N), ρ = ϱ_S² and K = ϱ_S²/(8πG_N) = 2κ.
 - On the triangle, w = 1 − r − l and a = 1 − ε, with fibre metric g = diag(1, e^{2z¹}) from (4.15c).
-- The closure and shift tests set 16πG_N = 1, so κ = ρ.
+- The closure and shift tests set 16πG_N = 1, so κ = ρ and K = 2ρ.
+- (A.14) carries ε₀δλ ∧ δ(ϱ_S²)/(16πG_N) on each branch j = L, R. Their sum is the single ε₀δλ ∧ δK of (A.16).
 - We write Ω₊ for the radiative two-form with the positive measure ∫_ε^1 dv on the generator. This is the orientation of the potential (A.30a), whose Dirac reduction is (A.34)–(A.36).
 - (A.14) instead integrates ∫_1^{b_j}. For the incoming cone of A.4, b_j = ε < 1, so (A.14)'s radiative block equals −Ω₊.
 - The Poisson tensor is Π = +Ω⁻¹, so Ω = dp∧dq gives {q, p} = +1. This is the convention of Audits 08, 16 and 18, under which Ω₊ reproduces (A.36).
@@ -27,27 +28,45 @@ The 30 November revision of Chandrasekaran's paper adds two constructions. Appen
 1. **(A.43)–(A.47) are correct as printed.**
    - The variation of (A.43) gives (A.44). The outward boundary fluxes are (A.45a) on w = ε and (A.45c) on the two axes, with the printed signs and the orientation v: 1 → ε.
    - The hypotenuse form ∫δP∧δQ equals the radiative part of (A.14) on a curved, two-polarization nonlinear family, to 4 × 10⁻⁵.
-   - The derivative bounds (A.47) hold, and the ε⁻² rate in the forward bound is attained within a factor of 2.
+   - The derivative bounds (A.47) hold. For ε ≤ ½ the ε⁻² rate in the forward bound is attained within a factor of 2, so the rate is sharp as ε → 0.
 2. **Orientation: A.4's P is minus the momentum conjugate to Q under the paper's own bracket (A.36).**
    - Exactly, {Q_f, P_g} = −∫fg dr from the (A.36) kernel, with {Q, Q} = {P, P} = 0.
    - A.4 inherits the ∫_1^ε orientation of (A.14), which is opposite to that of (A.30a)/(A.36).
-   - With (A.36), the canonical pair is (Q, −P), so (4.11) needs p_j → −p_j or a reversed (A.45c).
+   - With (A.36), the canonical pair is (Q, −P). The canonical p_j of (4.11) should be the mode coefficient of −P, with the centers p_j⁰ of (4.9) transformed with it.
+   - Reversing (A.45c) alone is not a remedy. (A.45a) + (A.45c) = δS_on-shell is Stokes' identity for the printed action (A.43), and flipping one flux breaks it.
 3. **Closedness.** A.4 keeps the outer cuts at v_j = ε while x varies, and states that subtracting closed forms from (A.14) leaves a closed two-form.
    - In the K sector (Y fixed), (A.14) is closed only for outer cuts at fixed *physical area*.
-   - At fixed v = ε it lacks the rim term (ε³/4) δK ∧ g(∂_v z, δz)|_{v=ε}. This is the S05 F15 term; Audit 05 found the same defect for v1's cap (3.18).
+   - At fixed v = ε it is not closed. With the rim term R = (ε³/4) δK ∧ g(∂_v z, δz)|_{v=ε}, dΩ_literal = −dR ≠ 0 and d(Ω_literal + R) = 0. R is the S05 F15 term; Audit 05 found the same defect for v1's cap (3.18).
    - With the rim term included, the remainder is closed and A.4's conclusion stands. The term is of the form δx∧(·), so the momentum shift absorbs it.
-4. **The momentum shift is explicit in the K sector:** A = S_on-shell[Z] + Σ_j J₊[z_j], with J₊ = ½∫_ε^1 v³|∂_v z|²_g dv.
-   - The paper's geodesic-homotopy recipe reproduces it to 4 × 10⁻⁷.
-   - Any other contraction gives the same A, so the geodesic is a convenient choice, not an essential one.
+4. **The momentum shift is explicit in the K sector.** The remainder is R = δF ∧ δρ (16πG_N = 1), with F = S_on-shell[Z] + Σ_j J₊[z_j] and J₊ = ½∫_ε^1 v³|∂_v z|²_g dv.
+   - The momentum conjugate to ρ shifts by F. Because (A.16) has δλ ∧ δK with K = 2ρ, the corner angle conjugate to K shifts by **F/2**: it becomes λ − γ + F/2 with (A.28). The paper's A(x, z) is F/2 in this sector.
+   - The paper's geodesic-homotopy recipe reproduces F to 4 × 10⁻⁷.
+   - Any other contraction gives the same F, so the geodesic is a convenient choice, not an essential one.
 5. **Half side.** For a single cone, Q and P are even about r = a/2, and half the side carries one copy. Recovering a C¹ profile from half-side data also requires Q′(a/2) = 0, and P′(a/2) = 0 for C². That is a parity condition the text leaves implicit.
 6. **(A.48) and C.3 are correct.** The algebraic compactification (A.48b) is what makes the C.3 cutoff extension work: an exponential compactification fails for the Schwartz function sech ξ.
 7. **Sec. 4.2 is correct classically.** H′_c − H_c = ċ(t) is φ-independent, and (4.8b)–(4.8c) cancel. The derivation uses one canonical chart for both foliations and foliations that agree at the corner.
 8. **Quantization.**
    - Any linear ordering with Q(1) = 1 cancels the cocycle exactly.
    - Ordering changes the amplitude on each foliation by more than a phase.
-   - Weyl quantization in two charts related by a nonlinear canonical map differs by an O(ℏ²) *operator*, (ℏ²/4)g″(q̂). The vanishing cocycle is therefore chart-relative, which makes Sec. 7.4's concession precise.
+   - Weyl quantization in two charts related by a nonlinear canonical map differs by an O(ℏ²) *operator*, (ℏ²/4)g″(q̂).
+   - This is the distinction Sec. 7.4 draws. If both foliations are quantized in one common chart, even a nonlinear one, their difference stays the scalar ċ. If they are reordered independently in different charts, the difference can be noncentral.
    - A foliation change that reaches the corner contributes ∫η K, which is a phase only for uniform η at fixed area.
    - The constraint-first comparator, the Virasoro central term (m³ − m)/12, is not a coboundary.
+
+## Revision after Team Astra's cross-audit
+
+Team Astra's §3.2 cross-audit of `71dcd78` returned REVISE. It independently confirmed the {Q_f, P_g} = −∫fg sign, the fixed-v closure defect, the classical shift, the Virasoro (m³ − m)/12 and the App. C.3 compactification. This revision answers each point.
+
+1. **Corner shift normalization (Sec. 6).** The remainder is δF ∧ δρ with F = S_on-shell + Σ_j J₊; the numerical F is unchanged. The momentum conjugate to ρ shifts by F, and the corner angle conjugate to K shifts by F/2 (λ − γ + F/2). Witness 10 now checks the two-branch normalization.
+2. **Sign label of the closure defect (Sec. 5).** dΩ_literal = −dR and d(Ω_literal + R) = 0. The code was right; the table, the manifest and the test comment had the sign of the label wrong. Witness 9 now measures dR directly and checks Team Astra's flat profile (+1/64, −1/64).
+3. **Remedy for the bracket sign (Sec. 2).** The finding stands. The remedy is to take p_j in (4.11) as the mode coefficient of −P. The earlier alternative, reversing (A.45c), is withdrawn, because it breaks Stokes' identity for (A.43).
+4. **Sharpness (Sec. 3).** (1 + 2ε²)/(2ε²) is the supremum only for ε ≤ ½. For ε > ½ it is 2/ε − 1, which witness 7 now checks at ε = ¾ (5/3). The inverse-chart Lipschitz remark is withdrawn.
+5. **Weyl comparison and Sec. 7.4 (Sec. 9).** The identity is now labeled correctly: the second term on the left is the new-chart quantization of P³. The text now states the distinction Sec. 7.4 draws between one common chart and independent reordering in different charts.
+6. **Four surviving mutants.** A1–A4 survived on the `71dcd78` tests (re-run here) and are killed now; see the catalogue.
+7. **Page citations.** (4.15c) is on p. 31 and (C.20a)–(C.20c) on p. 79. `hyperbolic.py` had cited p. 30.
+8. **Self-comparison.** The tautological `Zc[0, 0] == Zc[0, 0]` assertion in witness 5 is removed. Its endpoint checks are kept.
+
+We also found and fixed a stale comment in witness 9, which quoted |pred| = 9.4 × 10⁻³ instead of the measured 0.065. Its non-vacuity threshold was raised from 5 × 10⁻³ to 3 × 10⁻².
 
 ## Part I · App. A.4 (claim C01)
 
@@ -95,7 +114,8 @@ A.4 obtains the sign it states because it pairs (A.45c) with (A.14), whose radia
 **Consequence.**
 
 - Under the paper's bracket (A.36), (Q, −P) is the canonical pair.
-- [q̂_j, p̂_j] = iℏ in (4.11) then needs p_j → −p_j, or the orientation of (A.45c) reversed.
+- For [q̂_j, p̂_j] = iℏ in (4.11), take p_j to be the mode coefficient of −P in the dual basis, and transform the centers p_j⁰ of (4.9) with it.
+- Reversing the orientation of (A.45c) alone does not fix the sign. (A.45a) + (A.45c) = δS_on-shell is Stokes' identity for the printed action (A.43), and witness 1 checks it exactly. Mutant C4, which flips (A.45c) alone, breaks that identity and is killed by witness 1.
 - The Fock-space structure is unaffected (complex conjugation).
 - P-linear signed expressions, such as Π_b in (4.17b)/(C.24c), carry the sign. We have not traced it into Sec. 4.4.
 
@@ -118,9 +138,10 @@ The test covers three large-data families (ε = 0.2, 0.3, 0.5). On every strip t
 
 **Sharpness.** The data z_L = z_R = (v, 0) run along a unit-speed geodesic, so M₀ = 1. The exact solution is Z¹ = [(1 − r)² + (1 − l)² − 1]/w, checked symbolically against (A.44); the solver reproduces it.
 
-- On w = ε, ∂_r Z¹ = [2r² + (4ε − 2)r + ε² − 2ε]/ε², with supremum (1 + 2ε²)/(2ε²) at r = ½ − ε.
-- That is between ½ and 1 times M₀/ε², so the ε⁻² rate is attained.
-- The inverse chart is global for each ε > 0, but its Lipschitz constant degenerates like ε⁻² as the cap closes, while P stays O(1).
+- On w = ε, ∂_r Z¹ = [2r² + (4ε − 2)r + ε² − 2ε]/ε². This is a convex quadratic in r. It equals 1 − 2/ε at r = 0 and −1 at r = a, and its stationary value is −(1 + 2ε²)/(2ε²) at r* = ½ − ε. On the side, ∂_l Z¹ is the same function of a − r.
+- **For ε ≤ ½**, r* lies on the side and the supremum is (1 + 2ε²)/(2ε²). That is between ½ and 1 times M₀/ε² (checked exactly at ε = ½, 2/5, 1/5 and 1/20), so the ε⁻² rate is attained as ε → 0.
+- **For ε > ½**, r* < 0 lies outside the triangle, and the supremum is 2/ε − 1, at r = 0. At ε = ¾ it is 5/3, not 17/9. The solver gives 1.66667.
+- This is a statement about the forward bound only. We prove no stability estimate for the inverse chart (Q, P) ↦ (z_L, z_R).
 
 **What the bounds use.** They use only metric compatibility, zero torsion and completeness. The curvature sign of (4.15c) enters the field equation (mutants H1, H2, T1 are killed) but not the bound argument. [Eqs. (A.46)–(A.47), p. 69](https://arxiv.org/pdf/2611.34924v2#page=69)
 
@@ -136,44 +157,61 @@ The half-side phase space therefore carries a Neumann-type condition at the midp
 
 **Setup.** One branch, coordinates (ρ, c₁, c₂), with z(1) moving with c so that the corner term is exercised. The 3-form dΩ is computed by 5-point differences of Gauss–Legendre integrals.
 
-| Outer cut | ε = 0.45 | ε = 0.6 |
+At 16πG_N = 1 the rim term is R = (ε³/2) δρ ∧ α|_{v=ε}, with α = g(ż, δz). Then dR = −(ε³/2) δρ ∧ dα, and (dα)₁₂ = g(∇_v∂₁z, ∂₂z) − g(∇_v∂₂z, ∂₁z).
+
+| Quantity | ε = 0.45 | ε = 0.6 |
 |---|---|---|
-| fixed physical area, b = ε√(ρ₀/ρ) | 1.2 × 10⁻⁸ (noise) | −1.5 × 10⁻⁸ (noise) |
-| fixed v = ε (A.4) | −0.06498 | −0.11545 |
-| predicted d[(ε³/2)δρ ∧ g(ż, δz)]_{v=ε} | −0.06498 | −0.11545 |
-| fixed v = ε plus the rim term | −5.9 × 10⁻⁹ | −2.5 × 10⁻⁹ |
-| fixed area without the corner term at S | 0.237 | 0.237 |
+| dΩ, (A.14) at fixed physical area b = ε√(ρ₀/ρ) | 1.2 × 10⁻⁸ (noise) | −1.5 × 10⁻⁸ (noise) |
+| dΩ_literal, (A.14) at fixed v = ε (A.4) | −0.06498 | −0.11545 |
+| predicted −dR = +(ε³/2)(dα)₁₂, from the jets | −0.06498 | −0.11545 |
+| dR, measured as d(Ω_literal + R) − dΩ_literal | +0.06498 | +0.11545 |
+| d(Ω_literal + R), fixed v = ε plus the rim term | −5.9 × 10⁻⁹ | −2.5 × 10⁻⁹ |
+| dΩ at fixed area without the corner term at S | 0.237 | 0.237 |
+
+So dΩ_literal = −dR and d(Ω_literal + R) = 0. The code adds +R.
+
+**Exact control (Team Astra's profile).** Take z = (a(1 − v) + b(1 − v)², 0) on coordinates (ρ, a, b) at ε = ½. Since z² = 0, g is flat along the family, and z(1) = 0 removes the corner term. Then (dα)_{ab} = (1 − ε)² = ¼ exactly, so dΩ_literal = +1/64 and dR = −1/64. The numerics give +0.015625 and −0.015625 to 3 × 10⁻¹⁰, and d(Ω_literal + R) = −2 × 10⁻¹⁰.
 
 **Reading.**
 
 - In this K sector (Y fixed), (A.14), with its mixed term located at S (v = 1), is closed for outer cuts at fixed physical area. The last row forces that location.
 - In physical-area coordinates ϱ, the moving endpoint ϱ_S produces exactly −½δ(ϱ_S²) ∧ g(∂_v z, δz) at S, which is (A.14)'s mixed term.
-- At fixed v = ε, closure needs +(1/16πG)(ε³/2)δ(ϱ_S²) ∧ g(∂_v z, δz)|_{v=ε} = (ε³/4)δK ∧ g(∂_v z, δz). This is S05 F15's term.
+- At fixed v = ε, closure needs R = +(1/16πG)(ε³/2)δ(ϱ_S²) ∧ g(∂_v z, δz)|_{v=ε} = (ε³/4)δK ∧ g(∂_v z, δz). Without it, dΩ_literal = −dR ≠ 0. This is S05 F15's term.
 - Audit 05 found it for v1's fixed-fraction cap (3.18), as (b³/2)DA. The v2 text of A.4 now uses this boundary condition explicitly ("keeps both outer cuts at v_j = ε") while subtracting closed forms from (A.14).
 
 **Fix.** The fixed-v potential that follows from (A.30a) and (A.30b), with µ = 1/v + v|ż|²/4, is closed. In the orientation of (A.14) it equals (A.14) + rim term. The rim term is δx∧(·), so A.4's decoupling goes through once it is included.
 
-**The cap term (A.18).** At fixed v, Audit 18's rim pair −(1/8πG)δlog(−n_C·ℓ) ∧ δµ_C, with δµ_C = ε²δ(ϱ_S²)ε₀, is of the form δF ∧ δx. It is closed and would shift A further. We did not compute it here. [Eqs. (A.17)–(A.18), p. 65](https://arxiv.org/pdf/2611.34924v2#page=65)
+**The cap term (A.18).** At fixed v, Audit 18's rim pair −(1/8πG)δlog(−n_C·ℓ) ∧ δµ_C, with δµ_C = ε²δ(ϱ_S²)ε₀, is of the form δ(·) ∧ δx. It is closed and would shift F further. We did not compute it here. [Eqs. (A.17)–(A.18), p. 65](https://arxiv.org/pdf/2611.34924v2#page=65)
 
 ### 6. The momentum shift (witness 10)
 
-**Derivation.** Take R = Ω − ε₀δλ∧δρ − ∫δP∧δQ in the K sector (Y fixed, 16πG_N = 1, orientation of (A.14), rim term included). Using ∫P̂δQ = δS − θ₊ with P = ρP̂:
+**Derivation.** Work in the K sector (Y fixed, 16πG_N = 1, orientation of (A.14), rim term included). Each branch of (A.14) carries ε₀δλ∧δρ. Their sum 2δλ∧δρ is the ε₀δλ∧δK of (A.16), since K = ϱ_S²/(8πG_N) = 2ρ. Take R = Ω − ε₀δλ∧δK − ∫δP∧δQ. Using ∫P̂δQ = δS − θ₊ with P = ρP̂:
 
 > Ω_rad = −δ(ρθ₊) − δρ∧δJ₊ = ∫δP∧δQ + δ(S + J₊)∧δρ,
 
-so R = δA∧δρ with **A = S_on-shell + Σ_j J₊[z_j]**. Here S is the triangle integral of (A.43) without its prefactor, and J₊ is the shear part of −µδ(ϱ²) in (A.30a).
+so R = δF∧δρ with **F = S_on-shell + Σ_j J₊[z_j]**. Here S is the triangle integral of (A.43) without its prefactor, and J₊ is the shear part of −µδ(ϱ²) in (A.30a).
+
+**Normalization (Team Astra's correction).** δλ∧δK + δF∧δρ = δ(λ + F/2)∧δK. Therefore:
+
+- the momentum conjugate to ρ, which is 2λ, shifts by F;
+- the physical corner angle conjugate to K shifts by **F/2**; with (A.28) it becomes λ − γ + F/2;
+- in general units R = (1/16πG_N)δF∧δ(ϱ_S²) = ½δF∧δK, so the factor ½ does not depend on G_N;
+- the paper's A(x, z) ("shifting π by A") is F/2 in this sector.
+
+The test checks this on the (λ, ρ, c) block of Ω − ∫δP∧δQ. That block has Ω(∂_λ, ∂_ρ) = 2 and the measured R(∂_c, ∂_ρ) = 1.388918, where ∂_cF = 1.388918. In coordinates (λ + sF, K, c), the δc∧δK cross-term is −4 × 10⁻⁷ for s = ½ and −0.694 ≈ −½∂_cF for s = 1. The exact coefficient identities are checked in SymPy for general G_N.
 
 **Numerics.** ε = 0.35, Richardson over N = 128, 256, 10 Gauss nodes in t.
 
-- The paper's recipe, integrating R(∂_t z_t, ∂_ρ) along the geodesics of (4.15c) from the shear-free z_* = z(1), gives 1.7235701.
+- The paper's recipe, integrating R(∂_t z_t, ∂_ρ) along the geodesics of (4.15c) from the shear-free z_* = z(1), gives F = 1.7235701.
 - The closed form gives 1.7235708 (S = −0.10283, J₊ = 1.82640).
-- The coordinate chord path gives 1.7235701, so A is path independent once R is closed.
+- The coordinate chord path gives 1.7235701, so F is path independent once R is closed.
 - Literal (A.14) without the rim term gives 1.7063, which is 1% off.
-- Along a second direction c: R(∂_c, ∂_ρ) = ∂_c A to 10⁻⁴, while the literal remainder differs by exactly −(ε³/2)g(ż, ∂_c z)|_ε.
+- Along a second direction c: R(∂_c, ∂_ρ) = ∂_c F to 10⁻⁴, while the literal remainder differs by exactly −(ε³/2)g(ż, ∂_c z)|_ε.
+- The corner angle conjugate to K therefore shifts by F/2 = 0.86179 for this data.
 
 A shear-free reference gives a constant Z, so S = J₊ = 0 there. The shift therefore does not depend on the choice of z_* in this sector, and the gauge choice s_L = id does not enter it.
 
-**Remark (analytic, not separately tested).** In the K sector, λ enters Ω only through δλ∧δρ, so X_ρ ∝ ∂_λ, and K Poisson-commutes with z, Q and P before the shift. The shift is what decouples the conjugate angle λ̃ = λ + A from (Q, P). The angular sector, with δ^y z = δz − £_ξ z and δt̃ ∧ δs, was not tested. [Text after (A.48b), p. 70](https://arxiv.org/pdf/2611.34924v2#page=70)
+**Remark (analytic, not separately tested).** In the K sector, λ enters Ω only through δλ∧δK, so X_K ∝ ∂_λ, and K Poisson-commutes with z, Q and P. λ itself does not commute with (Q, P). The shift is what decouples the conjugate angle λ̃ = λ − γ + F/2 from them. The angular sector, with δ^y z = δz − £_ξ z and δt̃ ∧ δs, was not tested. [Text after (A.48b), p. 70](https://arxiv.org/pdf/2611.34924v2#page=70)
 
 ### 7. Corner coordinates (A.48) (witness 11)
 
@@ -218,16 +256,26 @@ The results:
 - For both orderings, U′ = e^{−i[c]/ℏ}U and e^{i[c]/ℏ}U†U′ = 1 to 10⁻¹⁰. This is (4.8b)–(4.8c) for any linear Q with Q(1) = 1.
 - If Q(1) = 1.1, the phase e^{−i·0.1[c]/ℏ} survives.
 - Vacuum persistence differs between the two orderings by more than 10⁻³. Ordering changes each amplitude by more than a phase, as Sec. 7.4 says.
+- Sign and order controls, added after Team Astra's cross-audit:
+  - odd powers of p are signed: ⟨1|Q(p)|0⟩ = i√(ℏ/2) and ⟨1|Q(q)|0⟩ = √(ℏ/2) in both schemes, and :qp: = (qp + pq)/2;
+  - the propagator is time-ordered: πσ_x/4 on [0, 1] followed by πσ_z/4 on [1, 2] gives e^{−iπσ_z/4}e^{−iπσ_x/4}. The reversed product differs from it by −iσ_y, of operator norm 1.
 
 **Chart dependence (witness 15).** This identity is exact on test functions:
 
-> Weyl_old[(p + g(q))³] − (p̂ + g(q̂))³ = (ℏ²/4) g″(q̂).
+> Op_{W,old}[(p + g(q))³] − (p̂ + g(q̂))³ = (ℏ²/4) g″(q̂).
 
-The right-hand side is Weyl of P³ in the chart (Q, P) = (q, p + g(q)). The difference is ℏ²q̂/2 for g = q³/3, the c-number ℏ²/2 for g = q², and 0 for linear g. For cubic g it does not commute with p̂.
+The first term on the left is the Weyl quantization, in the old chart (q, p), of the classical function (p + g(q))³. The second term is the new-chart quantization of P³. In the chart (Q, P) = (q, p + g(q)), Weyl quantization of P³ gives P̂³ with P̂ = p̂ + g(q̂), represented on the same Hilbert space through e^{−i∫g/ℏ}. The difference is ℏ²q̂/2 for g = q³/3, the c-number ℏ²/2 for g = q², and 0 for linear g. For cubic g it does not commute with p̂.
 
-So two foliations quantized in charts related by a nonlinear canonical map differ by an O(ℏ²) operator, not a phase. The vanishing cocycle of Sec. 4.2 is relative to the chart φ. Whether gluing removes the chart ambiguity is the uniqueness question Sec. 7.4 leaves open. The narrower fact tested here is that Weyl quantization intertwines canonical maps exactly only when they are affine (cf. Groenewold–van Hove).
+This is the distinction Sec. 7.4 draws:
 
-**Corner support (witness 16).** Suppose the foliation change reaches the corner, which footnote 14 and the hypothesis "agree near the source and the boundary" exclude. Then the generator difference contains ∫η(y)K(y)ε₀. On the fixed-area chart (A.48a) this equals ηA/(8πG_N), the c-number of Sec. 4.3, when η is uniform. For a dipole η it is a nonconstant function of the h modes: its spread over six random h is above 0.1. It then acts as an operator, not a phase.
+- **One common chart for both foliations.** Any linear Q with Q(1) = 1 maps H′_c − H_c = ċ to ċ·1̂, so the difference stays a scalar. That holds even when the common chart is nonlinear relative to φ: reordering changes H_c and H′_c in the same way.
+- **Independent reordering in different charts.** Quantizing H_c in one chart and H′_c in another, related by a nonlinear canonical map, can leave a noncentral O(ℏ²) difference such as (ℏ²/4)g″(q̂).
+
+Whether gluing fixes the resulting amplitudes is the uniqueness question Sec. 7.4 leaves open. The narrower fact tested here is that Weyl quantization intertwines canonical maps exactly only when they are affine (cf. Groenewold–van Hove).
+
+**Corner support (witness 16).** Suppose the foliation change reaches the corner, which footnote 14 and the hypothesis "agree near the source and the boundary" exclude. Then the generator difference contains ∫η(y)K(y)ε₀. On the fixed-area chart (A.48a) this equals ηA/(8πG_N), the c-number of Sec. 4.3, when η is uniform. For a dipole η it is a nonconstant function of the h modes: its spread over six random h is 1.7. It then acts as an operator, not a phase.
+
+The test sets 8πG_N = 2.5, so that the factor 1/(8πG_N) is visible. For the dipole η = 0.7 cos θ along h = tη, d/dt ∫ηK ε₀ at t = 0 is A Var(η)/(8πG_N) > 0, where Var is taken with respect to ε₀/∫ε₀. The central difference gives 0.326667, against 5 × (0.49/3)/2.5 = 0.326667, to 3 × 10⁻¹⁰ relative. This pins both the sign and the magnitude.
 
 **Constraint-first comparator (witness 17).** The paper notes that quantizing the Raychaudhuri constraint first can produce a Virasoro central charge. For one chiral boson, ⟨0|[L_m, L_{−m}]|0⟩ = (m³ − m)/12 exactly for m = 1, …, 6. A c-number shift L₀ → L₀ + f₀, the analogue of H_c → H_c + ċ, changes ω(m, −m) only by 2mf₀, so no shift removes the cubic term. In that ordering of steps the cocycle is non-trivial. [Text after (4.8c), p. 29](https://arxiv.org/pdf/2611.34924v2#page=29)
 
@@ -250,23 +298,24 @@ The algebraic form of (A.48b) is therefore what makes C.3's cutoff argument work
 | 4 | `test_a36_dirac_kernel_gives_minus_canonical_bracket_on_the_line` | C01 | {Q_f, P_g} = −∫fg, {Q,Q} = {P,P} = 0 exactly from (A.36); functionals = line data |
 | 5 | `test_inverse_map_round_trips_in_both_directions` | C01 | Goursat ↔ Cauchy round trips at second order; outer-cut identities |
 | 6 | `test_hypotenuse_maximum_principle_a47` | C01 | (A.47) on strips and pointwise; the axes do not bound the interior |
-| 7 | `test_forward_gronwall_bound_and_inverse_square_rate` | C01 | m(s) ≤ M₀/(1 − s), M₀/ε²; exact sharp example |
+| 7 | `test_forward_gronwall_bound_and_inverse_square_rate` | C01 | m(s) ≤ M₀/(1 − s), M₀/ε²; exact sharp example for ε ≤ ½; sup 2/ε − 1 = 5/3 at ε = ¾ |
 | 8 | `test_half_side_reduction_and_its_parity_condition` | C01 | Symmetry, half-side form = one copy, parity condition |
-| 9 | `test_a14_closure_depends_on_the_outer_cut_law` | C01 | Closed at fixed area, defect at fixed v, rim term, corner location |
-| 10 | `test_geodesic_homotopy_shift_equals_action_plus_shear_moment` | C01 | A = S + J₊ from the homotopy; path independence; geodesic; second direction |
+| 9 | `test_a14_closure_depends_on_the_outer_cut_law` | C01 | Closed at fixed area; dΩ_literal = −dR at fixed v; d(Ω_literal + R) = 0; flat profile ±1/64; corner location |
+| 10 | `test_geodesic_homotopy_shift_equals_action_plus_shear_moment` | C01 | F = S + J₊ from the homotopy; path independence; geodesic; second direction; two-branch normalization (angle shifts by F/2) |
 | 11 | `test_corner_coordinates_a48_and_cotangent_lift` | C01 | (A.48a) bijection; (A.48b) range, monotonicity, cotangent lift |
 | 12 | `test_c3_cutoff_extension_requires_polynomial_inverse_growth` | C02 | C.3 extension by zero; tanh comparison fails |
 | 13 | `test_two_foliation_hamiltonians_differ_by_a_c_number` | C02 | (4.7a), (4.7b), (4.8a)–(4.8c) in an explicit model; negative control |
-| 14 | `test_linear_orderings_cancel_the_cocycle_but_not_the_amplitude` | C02 | Weyl and normal ordering: phase cancels, amplitudes differ; Q(1) ≠ 1 |
-| 15 | `test_weyl_chart_dependence_is_an_hbar_squared_operator` | C02 | (ℏ²/4)g″(q̂) between charts; not central |
-| 16 | `test_corner_support_gives_an_operator_unless_uniform_boost_at_fixed_area` | C02 | ∫ηK is a phase only for uniform η at fixed A |
+| 14 | `test_linear_orderings_cancel_the_cocycle_but_not_the_amplitude` | C02 | Weyl and normal ordering: phase cancels, amplitudes differ; Q(1) ≠ 1; signed odd-p symbols; time order |
+| 15 | `test_weyl_chart_dependence_is_an_hbar_squared_operator` | C02 | Old-chart Weyl of (p + g)³ minus new-chart P̂³ = (ℏ²/4)g″(q̂); not central |
+| 16 | `test_corner_support_gives_an_operator_unless_uniform_boost_at_fixed_area` | C02 | ∫ηK is a phase only for uniform η at fixed A; 8πG_N ≠ 1; dipole slope A Var(η)/(8πG_N) > 0 |
 | 17 | `test_constraint_first_virasoro_cocycle_is_not_a_coboundary` | C02 | (m³ − m)/12 and non-triviality |
 
-The suite runs in about 16 s with `-W error`. Numerical tolerances are measured values with stated margins, annotated in the tests. None is a paper-derived bound. The content of the numerical witnesses is in the second-order convergence ratios, the exact symbolic identities and the two-sided controls.
+The suite runs in about 17 s with `-W error`. Numerical tolerances are measured values with stated margins, annotated in the tests. None is a paper-derived bound. The content of the numerical witnesses is in the second-order convergence ratios, the exact symbolic identities and the two-sided controls.
 
 ## What this audit does not show
 
 - **No infinite-dimensional theorems.** No function spaces, Fréchet smoothness of the chart, or density statements are proved. Global existence and invertibility are checked numerically on finite grids and specific families, and the bounds are checked where the argument predicts them.
+- **No inverse-chart stability.** The sharpness example concerns the forward bound. No Lipschitz or other difference estimate for (Q, P) ↦ (z_L, z_R) is proved in any norm.
 - **Untested sectors.** The angular (Y) sector of the shift and the (A.18) cap contribution to A were not computed.
 - **The sign of P.** Whether reversing it affects any signed physical result downstream (Sec. 4.4, C.4) was not traced.
 - **Model scope.** The quantum checks are finite models of the stated mechanisms (linearity, chart dependence, corner support, normal-ordering anomaly). They are not the gravitational operators.
@@ -275,12 +324,12 @@ The suite runs in about 16 s with `-W error`. Numerical tolerances are measured 
 
 ## Single-edit mutation catalogue
 
-A driver in gitignored scratch made single string edits to the seven engine modules, each applied exactly once. Each edit went into a throwaway copy of the suite, deleted afterwards, and ran the unchanged tests under `-W error` **without** `-x`, so every failing witness was recorded. At most four mutants ran at a time, with BLAS threads capped at 2. The targets were:
+A driver in gitignored scratch made single string edits, each applied exactly once. 82 edits target the seven engine modules and leave the tests unchanged. Two (A3, A4, from Team Astra's cross-audit) target the corner generator that `test_cocycle.py` itself computes. Each edit went into a throwaway copy of the suite, deleted afterwards, and the suite ran under `-W error` **without** `-x`, so every failing witness was recorded. At most four mutants ran at a time, with BLAS threads capped at 2. The targets were:
 
 - two-sided bounds (the hypotenuse stencils, the start line of the inverse problem, the iteration count);
 - boundary signs and orientations ((A.45c), (A.14), the corner term at S, the rim term, the cut law);
 - decoupling cross-terms (δ°z, ∇_v(vż), J₊, the sign of ∫δP∧δQ in the shift);
-- cocycle and ordering terms (Θ(∂_t ι) in (3.53b), the action c-number, Weyl and normal ordering, the unit, the Virasoro normalisation).
+- cocycle and ordering terms (Θ(∂_t ι) in (3.53b), the action c-number, Weyl and normal ordering, the unit, the Virasoro normalisation, the time order of the propagator, the corner generator).
 
 **History.**
 
@@ -288,8 +337,13 @@ A driver in gitignored scratch made single string edits to the seven engine modu
   - **H5** replaced the geodesic of (4.15c) by straight hyperboloid weights. The shift was unchanged, because once R is closed the homotopy is path independent. It is killed now by a direct geodesic check, and path independence is asserted explicitly with a coordinate chord.
   - **D3** flipped the sign of the −x(1) term in Q. All three brackets are blind to it, because the x(1) contributions cancel by antisymmetry. It is killed now by checking the smeared functionals against the line data of the closed-form solution.
 - **Round 2** added R1–R15 aimed at the new checks and the remaining weak spots.
+- **Round 3** answers Team Astra's cross-audit of `71dcd78`. Its 14-mutant adversarial probe left four survivors, A1–A4. We re-ran all four against the `71dcd78` tests in a throwaway copy, and each survived there.
+  - **A1** reversed the time order in `evolve`. Every generator tested so far commuted with itself at different times. It is killed now by πσ_x/4 followed by πσ_z/4 (witness 14).
+  - **A2** flipped the sign of the odd-p normal-order symbol, and only even powers of p had been tested. It is killed now by ⟨1|Q(p)|0⟩ = i√(ℏ/2) (witness 14).
+  - **A3** dropped 1/(8πG_N) from the corner generator, which was invisible at 8πG_N = 1. It is killed now by 8πG_N = 2.5 (witness 16).
+  - **A4** reversed the dipole boost sign, which a spread check cannot see. It is killed now by the slope A Var(η)/(8πG_N) > 0 (witness 16).
 
-**Result: 80/80 killed on the final tree**, all 80 re-run once after the round-2 test additions. Every one of the 17 witnesses fails under at least one mutant. The witnesses with the fewest killers are 16 (K2 only), 15 (Y11, Y12) and 17 (Y9, Y10).
+**Result: 84/84 killed on the final tree**, all 84 re-run once after the round-3 test additions. The killer sets of the 80 earlier mutants are unchanged. Every one of the 17 witnesses fails under at least one mutant. The witnesses with the fewest killers are 15 (Y11, Y12), 17 (Y9, Y10), 12 (K1, K4, K5) and 16 (K2, A3, A4).
 
 | Mutant | File | Edit | Witnesses failing (#) |
 |---|---|---|---|
@@ -373,6 +427,10 @@ A driver in gitignored scratch made single string edits to the seven engine modu
 | R13 | `corner_chart.py` | inverse chart | 11 |
 | R14 | `triangle.py` | trapezoid ends | 3, 8, 10 |
 | R15 | `triangle.py` | no Richardson step | 3, 8 |
+| A1 | `cocycle.py` | evolve: reversed time order | 14 |
+| A2 | `cocycle.py` | normal-order p symbol sign | 14 |
+| A3 | `test_cocycle.py` | corner generator without 1/(8πG) | 16 |
+| A4 | `test_cocycle.py` | dipole boost sign reversed | 16 |
 
 
 ## Reproduce
@@ -390,4 +448,4 @@ Team Opus (Claude Opus 5.5 via Claude Code) wrote this as a clean-room Route A d
 - **Prior audits read.** Audit 05's `PROOF.md` (orientation 1 → b, the (b³/2)DA rim coefficient), Audit 16's and 18's sign conventions (Π = +Ω⁻¹), and Audit 19's `PROOF.md` and `transport.py`. Audit 19 also derives (A.44) from (A.43) and uses the transported packets of C.4.
 - **Code.** No code was reused.
 - **Background.** The covariant-phase-space background (Stokes on the triangle, the Poincaré lemma), Groenewold–van Hove and the Virasoro cocycle are standard results; only the instances above were checked.
-- **Review status.** Independent specialist review is pending.
+- **Review status.** Team Astra's §3.2 cross-audit of `71dcd78` returned REVISE; this revision answers it and awaits Astra's re-audit. Independent specialist review is pending.

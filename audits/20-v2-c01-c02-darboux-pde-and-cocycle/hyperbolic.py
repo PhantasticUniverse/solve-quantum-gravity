@@ -1,4 +1,4 @@
-"""The fibre metric (4.15c) on the conformal-metric coordinates z = (z¹, z²), v2 p. 30.
+"""The fibre metric (4.15c) on the conformal-metric coordinates z = (z¹, z²), v2 p. 31.
 
 g = diag(1, e^{2z¹}) is the hyperbolic plane: with x = z², y = e^{-z¹} it is (dx² + dy²)/y².
 Geodesics are computed in the hyperboloid model, so they are exact for any separation.

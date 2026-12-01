@@ -58,7 +58,7 @@ def test_hypotenuse_maximum_principle_a47():
 
 
 def test_forward_gronwall_bound_and_inverse_square_rate():
-    """m(s) ≤ M_0/(1 - s) and |∂Z| ≤ M_0/ε² (v2 p. 69); the ε⁻² rate is attained up to a factor 2."""
+    """m(s) ≤ M_0/(1 - s) and |∂Z| ≤ M_0/ε² (v2 p. 69); for ε ≤ 1/2 the ε⁻² rate is attained up to a factor 2."""
     n = 256
     for eps, scale in ((0.3, 1.5), (0.2, 2.5)):
         h = (1 - eps) / n
@@ -87,20 +87,40 @@ def test_forward_gronwall_bound_and_inverse_square_rate():
     on_side = sp.expand(sp.diff(Z1, r).subs(l, a - r) * e**2)
     assert sp.expand(on_side - (2 * r**2 + (4 * e - 2) * r + e**2 - 2 * e)) == 0
     peak = sp.simplify(sp.diff(Z1, r).subs({r: sp.Rational(1, 2) - e, l: a - sp.Rational(1, 2) + e}))
-    assert sp.simplify(peak + (1 + 2 * e**2) / (2 * e**2)) == 0      # sup on the side for ε < 1/2
-    for ev in (sp.Rational(2, 5), sp.Rational(1, 5), sp.Rational(1, 20)):
-        ratio = (-peak / (1 / e**2)).subs(e, ev)          # attained / bound, with M_0 = 1
+    assert sp.simplify(peak + (1 + 2 * e**2) / (2 * e**2)) == 0      # stationary value at r* = 1/2 - ε
+    # On the side, ∂_r Z¹ is a convex quadratic in r with negative values at both ends (1 - 2/ε and -1),
+    # so its sup norm is |stationary value| when r* lies on [0, a], i.e. ε ≤ 1/2, and |1 - 2/ε| otherwise.
+    # (∂_l Z¹ on the side is the same function of a - r, and Z² = 0, so |∂Z|_g = |∂Z¹|.)
+    assert sp.simplify(on_side.subs(r, 0) / e**2 - (1 - 2 / e)) == 0
+    assert sp.simplify(on_side.subs(r, a) / e**2 + 1) == 0
+
+    def side_sup(ev):
+        x = sp.Symbol("x", real=True)                     # r may be 0 here; the symbol r is positive
+        f = (on_side / e**2).subs({e: ev, r: x})
+        crit = [rv for rv in sp.solve(sp.diff(f, x), x) if 0 <= rv <= 1 - ev]
+        return max(abs(f.subs(x, rv)) for rv in crit + [sp.Integer(0), 1 - ev]), crit
+
+    for ev in (sp.Rational(1, 2), sp.Rational(2, 5), sp.Rational(1, 5), sp.Rational(1, 20)):
+        sup, crit = side_sup(ev)
+        assert crit == [sp.Rational(1, 2) - ev] and sup == (-peak).subs(e, ev)
+        ratio = sup / (1 / ev**2)                         # attained / bound, with M_0 = 1
         assert sp.Rational(1, 2) < ratio <= 1
-    # The solver reproduces the closed form (box scheme exact for w Z = F(r) + G(l)).
-    eps = 0.2
-    h = (1 - eps) / 128
-    vv = 1 - np.arange(129) * h
-    Zn = tr.solve_forward(np.stack([vv, 0 * vv], -1), np.stack([vv, 0 * vv], -1), eps)
-    _, _, drn, _ = tr.hypotenuse(Zn, eps, KAPPA)
-    rr = np.arange(129) * h
-    exact = (2 * rr**2 + (4 * eps - 2) * rr + eps**2 - 2 * eps) / eps**2
-    assert np.max(np.abs(drn[:, 0] - exact)) < 3e-3 * np.max(np.abs(exact))
-    assert abs(np.max(np.abs(exact)) - (1 + 2 * eps**2) / (2 * eps**2)) < 2e-3
+    # For ε > 1/2 the stationary point leaves the triangle: at ε = 3/4 the sup is 2/ε - 1 = 5/3 at r = 0,
+    # not (1 + 2ε²)/(2ε²) = 17/9. The ε⁻² rate is a small-ε statement.
+    sup, crit = side_sup(sp.Rational(3, 4))
+    assert crit == [] and sup == sp.Rational(5, 3)
+    assert (-peak).subs(e, sp.Rational(3, 4)) == sp.Rational(17, 9)
+    # The solver reproduces the closed form (box scheme exact for w Z = F(r) + G(l)) on both branches.
+    for eps, sup_exact in ((0.2, (1 + 2 * 0.2**2) / (2 * 0.2**2)), (0.75, 2 / 0.75 - 1)):
+        h = (1 - eps) / 128
+        vv = 1 - np.arange(129) * h
+        Zn = tr.solve_forward(np.stack([vv, 0 * vv], -1), np.stack([vv, 0 * vv], -1), eps)
+        _, _, drn, _ = tr.hypotenuse(Zn, eps, KAPPA)
+        rr = np.arange(129) * h
+        exact = (2 * rr**2 + (4 * eps - 2) * rr + eps**2 - 2 * eps) / eps**2
+        assert np.max(np.abs(drn[:, 0] - exact)) < 3e-3 * np.max(np.abs(exact))
+        assert abs(np.max(np.abs(exact)) - sup_exact) < 2e-3
+        assert abs(np.max(np.abs(drn[:, 0])) - sup_exact) < 3e-3 * sup_exact
 
 
 def test_half_side_reduction_and_its_parity_condition():

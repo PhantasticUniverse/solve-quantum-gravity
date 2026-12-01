@@ -55,6 +55,19 @@ def test_linear_orderings_cancel_the_cocycle_but_not_the_amplitude():
     normal_q4 = cc.quantize({(4, 0): 1.0}, "normal", n, hbar)
     assert np.allclose(normal_q4[blk, blk], (np.linalg.matrix_power(q, 4) - 3 * hbar * q @ q
                                              + 0.75 * hbar**2 * np.eye(n))[blk, blk])
+    # Odd powers of p carry a sign: ⟨1|Q(p)|0⟩ = i√(ℏ/2) and ⟨1|Q(q)|0⟩ = √(ℏ/2) in both schemes,
+    # and :qp: = (qp + pq)/2.
+    for scheme in ("weyl", "normal"):
+        assert abs(cc.quantize({(0, 1): 1.0}, scheme, n, hbar)[1, 0] - 1j * np.sqrt(hbar / 2)) < 1e-12
+        assert abs(cc.quantize({(1, 0): 1.0}, scheme, n, hbar)[1, 0] - np.sqrt(hbar / 2)) < 1e-12
+    assert np.allclose(cc.quantize({(1, 1): 1.0}, "normal", n, hbar)[blk, blk], (0.5 * (q @ p + p @ q))[blk, blk])
+    # evolve is time-ordered (later steps act on the left): π σ_x/4 on [0, 1], then π σ_z/4 on [1, 2]
+    # gives exp(-iπσ_z/4) exp(-iπσ_x/4); the reversed product differs by -iσ_y, of operator norm 1.
+    sx, sz = np.array([[0, 1], [1, 0]], complex), np.diag([1.0 + 0j, -1.0])
+    quarter = lambda s: (np.eye(2) - 1j * s) / np.sqrt(2)          # noqa: E731  exp(-iπσ/4)
+    U2 = cc.evolve(lambda s: np.pi / 4 * (sx if s < 1 else sz), np.array([0.0, 1.0, 2.0]))
+    assert np.max(np.abs(U2 - quarter(sz) @ quarter(sx))) < 1e-12
+    assert abs(np.linalg.norm(quarter(sz) @ quarter(sx) - quarter(sx) @ quarter(sz), 2) - 1) < 1e-12
     amps = {}
     for scheme in ("weyl", "normal"):
         Hq = cc.quantize(terms, scheme, n, hbar)
@@ -88,8 +101,9 @@ def test_weyl_chart_dependence_is_an_hbar_squared_operator():
             new = cc.p_op(new) + g * new
         diff = sp.simplify(sp.expand(old - new))
         assert sp.simplify(diff - expected * psi) == 0          # (ℏ²/4) g''(q̂) ψ
-    # For g'' non-constant the difference does not commute with p̂: two foliations quantized in
-    # different charts differ by an operator, not by a phase.
+    # For g'' non-constant the difference does not commute with p̂. So if H_c and H'_c are reordered
+    # independently, in charts related by a nonlinear map, their difference can be noncentral. One common
+    # chart for both foliations, linear or not, keeps Q(H'_c) - Q(H_c) = ċ 1 by linearity (Sec. 7.4).
     D = lambda f: hbar**2 / 2 * q * f                            # noqa: E731
     comm = sp.simplify(D(cc.p_op(psi)) - cc.p_op(D(psi)))
     assert sp.simplify(comm - sp.I * hbar**3 / 2 * psi) == 0
@@ -101,19 +115,27 @@ def test_corner_support_gives_an_operator_unless_uniform_boost_at_fixed_area():
     X, P = np.meshgrid(x, phi, indexing="ij")
     X, P = X.ravel(), P.ravel()
     W = np.outer(w, np.full(32, 2 * np.pi / 32)).ravel()
-    G, area = 1.0 / (8 * np.pi), 5.0                      # 8πG = 1
+    G, area = 2.5 / (8 * np.pi), 5.0                      # 8πG = 2.5 ≠ 1 pins the 1/(8πG)
     rng = np.random.default_rng(4)
+    # Six random mean-zero h, then h = ±dt η along the dipole boost profile η = 0.7 cos θ itself.
+    dt = 1e-4
+    hs = [rng.normal() * X + rng.normal() * np.sqrt(1 - X**2) * np.cos(P) + rng.normal() * (3 * X**2 - 1)
+          for _ in range(6)] + [-dt * 0.7 * X, dt * 0.7 * X]
     generators = {"uniform": [], "dipole": []}
-    for _ in range(6):
-        h = rng.normal() * X + rng.normal() * np.sqrt(1 - X**2) * np.cos(P) + rng.normal() * (3 * X**2 - 1)
-        h -= np.sum(W * h) / np.sum(W)
+    for h in hs:
+        h = h - np.sum(W * h) / np.sum(W)
         K = chart.area_density(h, W, area) / (8 * np.pi * G)          # K(y) per unit ε0
         generators["uniform"].append(np.sum(W * 0.7 * K))
         generators["dipole"].append(np.sum(W * 0.7 * X * K))
     # A uniform boost at fixed A is the c-number ηA/(8πG): the phase of Sec. 4.3.
     assert np.ptp(generators["uniform"]) < 1e-12 and abs(generators["uniform"][0] - 0.7 * area / (8 * np.pi * G)) < 1e-12
     # A boost profile reaching the corner non-uniformly depends on the h modes: an operator.
-    assert np.ptp(generators["dipole"]) > 0.1
+    assert np.ptp(generators["dipole"][:6]) > 0.1
+    # Along h = t η (η mean-zero): d/dt ∫ η K |_{t=0} = A Var(η)/(8πG) > 0, Var over ε0/∫ε0 (here 0.49/3).
+    slope = (generators["dipole"][-1] - generators["dipole"][-2]) / (2 * dt)
+    var = np.sum(W * (0.7 * X) ** 2) / np.sum(W)
+    assert abs(var - 0.49 / 3) < 1e-12
+    assert slope > 0 and abs(slope - area * var / (8 * np.pi * G)) < 1e-6 * slope
 
 
 def test_constraint_first_virasoro_cocycle_is_not_a_coboundary():
