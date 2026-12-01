@@ -7,7 +7,7 @@ External Cutoff (UTC): 2026-12-01T06:33Z
 Repository           : https://github.com/PhantasticUniverse/solve-quantum-gravity
 Primary Paper        : Venkatesa Chandrasekaran (Leinweber Institute for Theoretical Physics, Stanford University), An algebraic quantization of gravity from the null cone (arXiv:2611.34924v1, https://arxiv.org/abs/2611.34924v1)
 Sec. 5.2 Note        : https://solvequantumgravity.com/note/sec52/ (PDF: https://github.com/PhantasticUniverse/solve-quantum-gravity/releases/download/v0.7.7/sec52-closed-cut-convergence-note.pdf)
-Layer 1 CI           : 20 audit suites (218 Lean 4 + 189 SymPy/numerical = 407 witnesses across 11 claims)
+Layer 1 CI           : 21 audit suites (218 Lean 4 + 206 SymPy/numerical = 424 witnesses across 11 claims)
 External Index       : 23 external archives inspected & sandbox-run (S02-S24)
 Layer 2 Specialist   : 0 independent specialist theoretical-physics reviews recorded (open via review@solvequantumgravity.com)
 Governance           : Non-commercial open verification project: zero tokens, zero bounties, zero paid sponsorships.
@@ -21,7 +21,7 @@ SECTION 1: CLAIMS (C01-C11)
 Location     : Sec. 3 (pp. 11-24), App. A-B (pp. 54-64); Eqs. (3.34)-(3.42), (3.66); conformal metric Eq. (4.21)-(4.22) in Sec. 4.3 (p. 30)
 Status       : open_or_blocked (partial_audit) | Horizon: incremental
 Depends On   : none
-Layer 1 CI   : 35 witnesses (0 Lean 4, 35 symbolic, 0 numerical)
+Layer 1 CI   : 46 witnesses (0 Lean 4, 38 symbolic, 8 numerical)
 Layer 2      : triage=maintainer_reviewed (2026-11-29T12:30Z); specialist=pending
 Sources      : S01, S05, S06, S08, S11, S16
 Statement    : Solving the first-order gravitational constraints on intersecting null cones yields a reduced phase space at finite G_N whose symplectic form couples corner boost charge K(y) = ρ_S(y)²/(8π G_N) to radiative shear modes α = (1/4) ∫ v² (∂_v q̄)^{AB} δq̄_{AB} dv, with internal boundary terms canceling upon gluing.
@@ -36,7 +36,7 @@ Obligation   : Remaining open obligations in Task T04: general dynamical spaceli
 Location     : Sec. 4.1 (pp. 25-26); Eqs. (4.1)-(4.5); Sec. 2 JT model (pp. 5-11)
 Status       : open_or_blocked (partial_audit) | Horizon: programme
 Depends On   : C01
-Layer 1 CI   : 39 witnesses (39 Lean 4, 0 symbolic, 0 numerical)
+Layer 1 CI   : 45 witnesses (39 Lean 4, 4 symbolic, 2 numerical)
 Layer 2      : triage=maintainer_reviewed (2026-11-29T12:30Z); specialist=pending
 Sources      : S01, S08
 Statement    : Deformations of the reduced action generate unitary source operators S_I(F) (and relative S-matrices R_V(F) = S_I(V)⁻¹ S_I(V+F)) obeying field-shift invariance Eq. (4.2d) and causal factorization Eq. (4.2e), defining a C*-algebra A via the universal seminorm ‖x‖_u = sup_π ‖π(x)‖.
@@ -290,7 +290,7 @@ Reconsideration: This entry is a physical-scope clarification on extrapolating E
 Evidence Ref   : audits/03-symbolic-checks/symbolic_checks.py
 
 ==============================================================================
-SECTION 4: IN-REPO AUDIT SUITES (20 SUITES)
+SECTION 4: IN-REPO AUDIT SUITES (21 SUITES)
 ==============================================================================
 
 ### 01-sec52-finite-dim-lean: Audit 01 (Lean 4): Sec. 5.2 Cleared Finite-List Algebra, One-Line Rank Bound & Bool x Nat Exhaustion Illustration
@@ -430,6 +430,14 @@ Summary      : At fixed area, the transport currents and coercive coefficient le
 Files        : audits/19-v2-c05-focusing-uv-finiteness/PROOF.md, audits/19-v2-c05-focusing-uv-finiteness/fock_bound.py, audits/19-v2-c05-focusing-uv-finiteness/fullspace.py, audits/19-v2-c05-focusing-uv-finiteness/matter_comparison.py, audits/19-v2-c05-focusing-uv-finiteness/test_fock_bound.py, audits/19-v2-c05-focusing-uv-finiteness/test_fullspace.py, audits/19-v2-c05-focusing-uv-finiteness/test_matter_comparison.py, audits/19-v2-c05-focusing-uv-finiteness/test_transport.py, audits/19-v2-c05-focusing-uv-finiteness/test_twoloop.py, audits/19-v2-c05-focusing-uv-finiteness/transport.py, audits/19-v2-c05-focusing-uv-finiteness/twoloop.py
 Contract Tier: reproducible_computation
 Acknowledges : G04
+
+### 20-v2-c01-c02-darboux-pde-and-cocycle: Audit 20. Canonical pairs on the expanding null cone (A.4) and the foliation cocycle (Sec. 4.2)
+Claims/Task  : C01, C02 | task=none | date=2026-12-01T10:17Z
+Witnesses    : 17 (0 Lean 4, 7 symbolic, 10 numerical)
+Provenance   : Venkatesa Chandrasekaran introduced the triangle construction (A.43)-(A.48b) and the foliation comparison (4.7a)-(4.8c) in arXiv:2611.34924v2. Team Opus (Claude Opus 5.5) derived and tested them independently against the v2 text and rendered pages. It reused no code and read Audits 05, 16, 18 and 19 only for conventions and overlap. This is Layer 1 work only. Team Astra's §3.2 cross-audit of 71dcd78 returned REVISE, and this revision answers its five corrections, four surviving mutants and three minor items. Independent specialist review is pending.
+Summary      : The field equation, boundary fluxes, symplectic identity and derivative bounds of App. A.4 hold. For eps <= 1/2 the eps^-2 rate of the forward bound is attained within a factor 2. Under the paper's bracket (A.36), {Q, P} = -1 exactly, because A.4 inherits the orientation of (A.14), so the canonical p_j of (4.11) is the mode coefficient of -P. At A.4's fixed cuts v = eps, (A.14) is not closed: with the rim term R = (eps^3/4) dK ^ g(dz/dv, dz), dOmega_literal = -dR and d(Omega_literal + R) = 0. The K-sector remainder is then dF ^ drho with F = S_on-shell + J_+, which the paper's homotopy reproduces. The momentum conjugate to rho shifts by F, and the corner angle conjugate to K = 2 rho shifts by F/2. The cocycle of Sec. 4.2 is a c-number in a fixed chart and cancels for any linear ordering with Q(1) = 1. Quantizing both foliations in one common chart, even a nonlinear one, keeps their difference scalar. Reordering them independently in charts related by a nonlinear map can leave an O(hbar^2) operator. Corner support leaves a phase only for uniform boosts at fixed area, and a constraint-first Virasoro term is a nontrivial cocycle. Continuum function-space statements, inverse-chart stability and the angular sector remain open.
+Files        : audits/20-v2-c01-c02-darboux-pde-and-cocycle/PROOF.md, audits/20-v2-c01-c02-darboux-pde-and-cocycle/characteristic.py, audits/20-v2-c01-c02-darboux-pde-and-cocycle/cocycle.py, audits/20-v2-c01-c02-darboux-pde-and-cocycle/corner_chart.py, audits/20-v2-c01-c02-darboux-pde-and-cocycle/dirac_kernel.py, audits/20-v2-c01-c02-darboux-pde-and-cocycle/hyperbolic.py, audits/20-v2-c01-c02-darboux-pde-and-cocycle/null_forms.py, audits/20-v2-c01-c02-darboux-pde-and-cocycle/test_bounds.py, audits/20-v2-c01-c02-darboux-pde-and-cocycle/test_canonical_line.py, audits/20-v2-c01-c02-darboux-pde-and-cocycle/test_closure_shift.py, audits/20-v2-c01-c02-darboux-pde-and-cocycle/test_cocycle.py, audits/20-v2-c01-c02-darboux-pde-and-cocycle/test_corner_chart.py, audits/20-v2-c01-c02-darboux-pde-and-cocycle/triangle.py
+Contract Tier: reproducible_computation
 
 ### 21-v2-c03-physical-state-extension: Audit 21. Physical state extensions and reflected radiative overlaps
 Claims/Task  : C03 | task=T06 | date=2026-12-01T10:08Z
