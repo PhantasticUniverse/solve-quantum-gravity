@@ -271,7 +271,7 @@ This is the distinction Sec. 7.4 draws:
 - **One common chart for both foliations.** Any linear Q with Q(1) = 1 maps H′_c − H_c = ċ to ċ·1̂, so the difference stays a scalar. That holds even when the common chart is nonlinear relative to φ: reordering changes H_c and H′_c in the same way.
 - **Independent reordering in different charts.** Quantizing H_c in one chart and H′_c in another, related by a nonlinear canonical map, can leave a noncentral O(ℏ²) difference such as (ℏ²/4)g″(q̂).
 
-Whether gluing fixes the resulting amplitudes is the uniqueness question Sec. 7.4 leaves open. The narrower fact tested here is that Weyl quantization intertwines canonical maps exactly only when they are affine (cf. Groenewold–van Hove).
+Whether gluing fixes the resulting amplitudes is the uniqueness question Sec. 7.4 leaves open. For g(q) = q³/3, independently Weyl-ordering P³ in the two charts gives the noncentral difference ℏ²q̂/2.
 
 **Corner support (witness 16).** Suppose the foliation change reaches the corner, which footnote 14 and the hypothesis "agree near the source and the boundary" exclude. Then the generator difference contains ∫η(y)K(y)ε₀. On the fixed-area chart (A.48a) this equals ηA/(8πG_N), the c-number of Sec. 4.3, when η is uniform. For a dipole η it is a nonconstant function of the h modes: its spread over six random h is 1.7. It then acts as an operator, not a phase.
 
