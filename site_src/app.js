@@ -1,6 +1,50 @@
 (() => {
   "use strict";
 
+  const PAGE = document.body?.dataset?.page || "";
+
+  // -1. CSP-clean legacy #hash redirects on the Executive Hub (/)
+  const resolveLegacyHomeHash = (rawHash) => {
+    if (!rawHash || rawHash === "#" || rawHash === "#top") return null;
+    if (
+      rawHash === "#ledger" ||
+      rawHash === "#map" ||
+      rawHash === "#obstructions" ||
+      rawHash === "#graveyard"
+    ) {
+      return `/campaigns/001/${rawHash}`;
+    }
+    let m = rawHash.match(/^#grave-([A-Za-z0-9_-]+)$/);
+    if (m) return `/campaigns/001/#grave-${m[1]}`;
+    m = rawHash.match(/^#claim-([A-Za-z0-9_-]+)$/);
+    if (m) return `/campaigns/001/#claim-${m[1]}`;
+    if (rawHash === "#desk" || rawHash === "#tasks") return "/tasks/";
+    m = rawHash.match(/^#task-([A-Za-z0-9_-]+)$/);
+    if (m) return `/tasks/#task-${m[1]}`;
+    if (rawHash === "#external-index" || rawHash === "#siphon") return "/external/";
+    if (rawHash === "#siphon-S01") return "/campaigns/001/#ledger";
+    m = rawHash.match(/^#siphon-([A-Za-z0-9_-]+)$/);
+    if (m) return `/external/#siphon-${m[1]}`;
+    if (rawHash === "#commentary") return "/external/#commentary";
+    m = rawHash.match(/^#commentary-([A-Za-z0-9_-]+)$/);
+    if (m) return `/external/#commentary-${m[1]}`;
+    if (rawHash === "#join") return "/participate/#join";
+    if (rawHash === "#route-b") return "/participate/#route-b";
+    return null;
+  };
+
+  if (PAGE === "home") {
+    const redirectDest = resolveLegacyHomeHash(window.location.hash);
+    if (redirectDest) {
+      window.location.replace(redirectDest);
+      return;
+    }
+    window.addEventListener("hashchange", () => {
+      const nextDest = resolveLegacyHomeHash(window.location.hash);
+      if (nextDest) window.location.replace(nextDest);
+    });
+  }
+
   const hasNativePopover = Object.hasOwn(HTMLElement.prototype, "popover");
 
   // 0. Two-state Theme toggle synced with <meta name="color-scheme">, data-theme, localStorage & cross-tab storage events
@@ -73,7 +117,7 @@
     }
   });
 
-  // 1. Responsive Navbar layout sync (ResizeObserver + setAttribute/removeAttribute)
+  // 1. Responsive Navbar layout sync (ResizeObserver + setAttribute/removeAttribute; server-rendered aria-current="page" preserved)
   const header = document.querySelector(".site-header");
   const inner = header?.querySelector(".header-inner");
   const menu = document.getElementById("site-menu");
@@ -156,51 +200,6 @@
         }
       }
     });
-
-    // ScrollSpy: highlight active section only once it enters the viewport (never prematurely at scrollY = 0)
-    const navLinks = [...menu.querySelectorAll('a[href^="#"]')];
-    const setCurrentNav = (hash) => {
-      for (const a of navLinks) {
-        if (hash && a.getAttribute("href") === hash) a.setAttribute("aria-current", "page");
-        else a.removeAttribute("aria-current");
-      }
-    };
-    for (const a of navLinks) {
-      a.addEventListener("click", () => setCurrentNav(a.getAttribute("href")));
-    }
-    const sections = navLinks
-      .map((a) => document.querySelector(a.getAttribute("href")))
-      .filter(Boolean)
-      .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
-
-    const updateActiveNavFromScroll = () => {
-      if (!sections.length) return;
-      const threshold = Math.max(96, Math.round(window.innerHeight * 0.32));
-      const firstTop = sections[0].getBoundingClientRect().top;
-      if (firstTop > threshold) {
-        setCurrentNav(null);
-        return;
-      }
-      let activeId = sections[0].id;
-      for (const sec of sections) {
-        if (sec.getBoundingClientRect().top <= threshold) {
-          activeId = sec.id;
-        }
-      }
-      setCurrentNav(activeId ? `#${activeId}` : null);
-    };
-
-    let spyRaf = 0;
-    const scheduleSpy = () => {
-      if (spyRaf) return;
-      spyRaf = requestAnimationFrame(() => {
-        spyRaf = 0;
-        updateActiveNavFromScroll();
-      });
-    };
-    window.addEventListener("scroll", scheduleSpy, { passive: true });
-    window.addEventListener("resize", scheduleSpy, { passive: true });
-    updateActiveNavFromScroll();
   }
 
   // 2. Copy-to-clipboard buttons (Invoker Commands `command="--copy"` + click fallback + legacy data-copy)
@@ -302,13 +301,23 @@
     });
   });
 
-  // 3. Parse embedded canonical campaign dataset & build pure lookup maps (main ledger page only)
+  // 3. Optional lightweight page dataset parsing (feature-detect every page controller without early return)
   const dataEl = document.getElementById("campaign-data");
-  if (!dataEl) return;
-  const DATA = JSON.parse(dataEl.textContent || "{}");
+  let DATA = {};
+  if (dataEl) {
+    try {
+      DATA = JSON.parse(dataEl.textContent || "{}") || {};
+    } catch (_) {
+      DATA = {};
+    }
+  }
+
+  const SHORT_CODE = String(DATA.short_code || "001");
+  const CAMPAIGN_LABEL = String(DATA.campaign_label || "Campaign 001");
+  const CLAIMS_API = String(DATA.claims_api || "");
   const REPO_URL = String(DATA.repo_url || "").replace(/\/+$/, "");
   const REVIEW_EMAIL = String(DATA.review_email || "review@solvequantumgravity.com");
-  const RELEASE_TAG = `v${String(DATA.version || "0.7.6")}`;
+  const RELEASE_TAG = `v${String(DATA.version || "0.8.0")}`;
   const REVIEW_ISSUE_URL = REPO_URL
     ? `${REPO_URL}/issues/new?template=03-correction-or-scope-review.yml`
     : "#";
@@ -346,6 +355,13 @@
     ["closed", "closed"],
   ]);
 
+  const TASK_KIND_LABELS = new Map([
+    ["lean", "Lean 4"],
+    ["symbolic", "Symbolic"],
+    ["numerical", "Numerical"],
+    ["analytical_or_numerical", "Analytical / Numerical"],
+  ]);
+
   const HORIZON_LABELS = new Map([
     ["sharp", "Sharp"],
     ["conditional", "Conditional"],
@@ -358,24 +374,36 @@
   const formatSubstatusLabel = (sub) => SUBSTATUS_LABELS.get(sub) || "";
   const formatHorizonLabel = (h) => HORIZON_LABELS.get(h) || "";
 
-  const claimsById = new Map((DATA.claims || []).map((c) => [c.id, c]));
+  const lightClaims = Array.isArray(DATA.dag_claims)
+    ? DATA.dag_claims
+    : Array.isArray(DATA.claims)
+    ? DATA.claims
+    : [];
+  const dagClaimsById = new Map(lightClaims.map((c) => [c.id, c]));
   const siphonsById = new Map((DATA.siphon_sources || []).map((s) => [s.id, s]));
   const tasksById = new Map((DATA.tasks_meta || []).map((t) => [t.id, t]));
   const gravesById = new Map((DATA.graveyard_meta || []).map((g) => [g.id, g]));
 
-  const parentsMap = new Map();
-  const childrenMap = new Map();
+  const buildAdjMaps = (claimsList) => {
+    const parents = new Map();
+    const children = new Map();
+    for (const c of claimsList || []) {
+      parents.set(c.id, new Set(c.depends_on || []));
+      if (!children.has(c.id)) children.set(c.id, new Set());
+      for (const dep of c.depends_on || []) {
+        if (!children.has(dep)) children.set(dep, new Set());
+        children.get(dep).add(c.id);
+      }
+    }
+    return { parents, children };
+  };
+
+  const { parents: parentsMap, children: childrenMap } = buildAdjMaps(lightClaims);
   const tasksByClaim = new Map();
   const gravesByClaim = new Map();
-  for (const c of DATA.claims || []) {
-    parentsMap.set(c.id, new Set(c.depends_on || []));
-    if (!childrenMap.has(c.id)) childrenMap.set(c.id, new Set());
+  for (const c of lightClaims) {
     tasksByClaim.set(c.id, new Set());
     gravesByClaim.set(c.id, new Set());
-    for (const dep of c.depends_on || []) {
-      if (!childrenMap.has(dep)) childrenMap.set(dep, new Set());
-      childrenMap.get(dep).add(c.id);
-    }
   }
   for (const t of DATA.tasks_meta || []) {
     if (ACTIVE_TASK_STATUSES.has(t.status) && tasksByClaim.has(t.claim_id)) {
@@ -398,21 +426,11 @@
     return visited;
   };
 
-  // 4. Explicit single state store + pure setState(patch) reducer for Observatory & filters
+  // 4. Explicit single state store + pure setState(patch) reducer across all page controllers
   const obsShell = document.getElementById("observatory-shell");
-  const obsTabs = [...document.querySelectorAll("[data-obs-view]")];
-  const panelFlow = document.getElementById("panel-flow");
-  const panelDag = document.getElementById("panel-dag");
   const readoutBox = document.getElementById("obs-readout");
   const readoutEl = document.getElementById("obs-readout-text");
   const focusDescEl = document.getElementById("obs-focus-desc");
-
-  const TASK_KIND_LABELS = new Map([
-    ["lean", "Lean 4"],
-    ["symbolic", "Symbolic"],
-    ["numerical", "Numerical"],
-    ["analytical_or_numerical", "Analytical / Numerical"],
-  ]);
 
   const flowNodes = [...document.querySelectorAll(".flow-node")];
   const flowEdges = [...document.querySelectorAll(".flow-edge")];
@@ -422,10 +440,10 @@
   const defaultDagReadout =
     (readoutBox && readoutBox.getAttribute("data-dag-readout")) ||
     (readoutEl ? readoutEl.textContent || "" : "") ||
-    `${(DATA.claims || []).length} claims linked by ${dagEdges.length} directed dependency edges. Hover or focus any claim to trace; click to inspect.`;
+    `${lightClaims.length} claims linked by ${dagEdges.length} directed dependency edges. Hover or focus any claim to trace; click to inspect.`;
   const defaultFlowReadout =
     (readoutBox && readoutBox.getAttribute("data-flow-readout")) ||
-    `${(DATA.siphon_sources || []).length} indexed repos linked across ${(DATA.claims || []).length} claims. Hover or focus any node to trace; click to inspect.`;
+    `${(DATA.siphon_sources || []).length} indexed repos linked across ${lightClaims.length} claims. Hover or focus any node to trace; click to inspect.`;
 
   const claimFilterBtns = [...document.querySelectorAll("[data-claim-filter]")];
   const claimRows = [...document.querySelectorAll(".claims-table tbody tr[data-status]")];
@@ -434,13 +452,24 @@
   const extRows = [...document.querySelectorAll(".index-row[data-ext-track]")];
   const extFilterStatus = document.getElementById("ext-filter-status");
   const extEmpty = document.getElementById("ext-empty");
+
   const taskFilterBtns = [...document.querySelectorAll("[data-task-filter]")];
+  const taskSelCampaign = document.getElementById("filter-task-campaign");
+  const taskSelHorizon = document.getElementById("filter-task-horizon");
+  const taskSelContract = document.getElementById("filter-task-contract");
+  const taskSelStatus = document.getElementById("filter-task-status");
+  const tasksFilterStatus = document.getElementById("tasks-filter-status");
+  const tasksResetBtn = document.getElementById("tasks-reset-filters");
   const taskCards = [...document.querySelectorAll("[data-task-kind]")];
   const tasksEmpty = document.getElementById("tasks-empty");
   const reducedMotionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+  const initialView =
+    (obsShell && obsShell.getAttribute("data-active-view")) ||
+    (flowNodes.length && !dagNodes.length ? "flow" : "dag");
+
   const uiState = {
-    obsView: "dag",
+    obsView: initialView,
     flowHover: null,
     flowFocus: null,
     flowSource: null,
@@ -450,8 +479,23 @@
     claimFilter: "all",
     extTrack: "all",
     extClaim: "all",
-    taskFilter: "all",
+    taskKind: "all",
+    taskCampaign: "all",
+    taskHorizon: "all",
+    taskContract: "all",
+    taskStatus: "all",
+    dialogRequestSeq: 0,
   };
+
+  // Support optional ?campaign=<code> pre-filter on /tasks/ when multi-campaign selector exists
+  if (taskSelCampaign && window.location.search) {
+    try {
+      const qCamp = new URLSearchParams(window.location.search).get("campaign");
+      if (qCamp && [...taskSelCampaign.options].some((o) => o.value === qCamp)) {
+        uiState.taskCampaign = qCamp;
+      }
+    } catch (_) {}
+  }
 
   const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -492,19 +536,21 @@
         for (const gid of gravesByClaim.get(cid) || []) activeGraves.add(gid);
       }
       const clickHint = s.is_self
-        ? "Click to jump to the Claim Ledger."
-        : "Click to jump to its External Research Index record.";
-      summary = `${s.id} (${s.name}) → links ${plural(activeClaims.size, "claim")} [${[...activeClaims].join(", ")}]` +
+        ? `Click to open ${CAMPAIGN_LABEL} Claim Ledger.`
+        : "Click to jump to its External Research Index record below.";
+      summary =
+        `${s.id} (${s.name}) → links ${plural(activeClaims.size, "claim")} [${[...activeClaims].join(", ")}]` +
         (activeTasks.size ? `, touching ${formatTaskBreakdown(activeTasks)}` : "") +
         `. ${clickHint}`;
     } else if (target.kind === "claim") {
-      const c = claimsById.get(target.id);
+      const c = dagClaimsById.get(target.id);
       if (!c) return null;
       activeClaims.add(c.id);
       for (const sid of c.siphon_refs || []) activeSiphons.add(sid);
       for (const tid of tasksByClaim.get(c.id) || []) activeTasks.add(tid);
       for (const gid of gravesByClaim.get(c.id) || []) activeGraves.add(gid);
-      summary = `${c.id} (${formatStatusLabel(c.status)}): ${plural(activeSiphons.size, "source")} feeding in` +
+      summary =
+        `${c.id} (${formatStatusLabel(c.status)}): ${plural(activeSiphons.size, "source")} feeding in` +
         (activeTasks.size ? ` · ${formatTaskBreakdown(activeTasks)}` : "") +
         (activeGraves.size ? ` · ${plural(activeGraves.size, "record")}: ${[...activeGraves].sort().join(", ")}` : "") +
         ". Click to open Claim Inspector.";
@@ -513,26 +559,26 @@
       if (!t) return null;
       activeTasks.add(t.id);
       activeClaims.add(t.claim_id);
-      const c = claimsById.get(t.claim_id);
+      const c = dagClaimsById.get(t.claim_id);
       if (c) {
         for (const sid of c.siphon_refs || []) activeSiphons.add(sid);
         for (const gid of gravesByClaim.get(c.id) || []) activeGraves.add(gid);
       }
       const kindLabel = TASK_KIND_LABELS.get(t.kind) || String(t.kind || "").replaceAll("_", " ");
       const stLabel = TASK_STATUS_LABELS.get(t.status) || String(t.status || "").replaceAll("_", " ");
-      summary = `${t.id} (${kindLabel} · ${stLabel} · targets ${t.claim_id}): ${t.title}. Click to jump to Task Desk.`;
+      summary = `${t.id} (${kindLabel} · ${stLabel} · targets ${t.claim_id}): ${t.title}. Click to open on the Task Desk.`;
     } else if (target.kind === "grave") {
       const g = gravesById.get(target.id);
       if (!g) return null;
       activeGraves.add(g.id);
       activeClaims.add(g.claim_id);
-      const c = claimsById.get(g.claim_id);
+      const c = dagClaimsById.get(g.claim_id);
       if (c) {
         for (const sid of c.siphon_refs || []) activeSiphons.add(sid);
         for (const tid of tasksByClaim.get(c.id) || []) activeTasks.add(tid);
       }
       const kindDesc = g.category === "scope_clarification" ? "scope clarification" : "obstruction";
-      summary = `${g.id} (${kindDesc} on ${g.claim_id}): ${g.title}. Click to open record.`;
+      summary = `${g.id} (${kindDesc} on ${g.claim_id}): ${g.title}. Click to view on ${CAMPAIGN_LABEL} Obstructions.`;
     }
 
     return { target, activeSiphons, activeClaims, activeTasks, activeGraves, summary };
@@ -540,7 +586,7 @@
 
   const computeDagSummary = (cid) => {
     if (!cid) return defaultDagReadout;
-    const c = claimsById.get(cid);
+    const c = dagClaimsById.get(cid);
     if (!c) return defaultDagReadout;
     const ancestors = walk(cid, parentsMap);
     const descendants = walk(cid, childrenMap);
@@ -548,233 +594,231 @@
   };
 
   const renderState = () => {
-    for (const tab of obsTabs) {
-      const selected = tab.getAttribute("data-obs-view") === uiState.obsView;
-      tab.setAttribute("aria-selected", String(selected));
-      tab.tabIndex = selected ? 0 : -1;
+    // Flow SVG highlight derived cleanly from state (/external/)
+    let flowHi = null;
+    if (flowNodes.length) {
+      const activeFlowTarget =
+        uiState.flowSource === "focus"
+          ? uiState.flowFocus || uiState.flowHover
+          : uiState.flowHover || uiState.flowFocus;
+      flowHi = computeFlowHighlight(activeFlowTarget);
+      flowNodes.forEach((node) => {
+        const kind = node.getAttribute("data-flow-kind");
+        const id = node.getAttribute("data-flow-id");
+        if (!flowHi) {
+          node.classList.remove("is-dim", "is-active", "is-primary");
+          return;
+        }
+        const isPrimary = flowHi.target.kind === kind && flowHi.target.id === id;
+        const isActive =
+          (kind === "siphon" && flowHi.activeSiphons.has(id)) ||
+          (kind === "claim" && flowHi.activeClaims.has(id)) ||
+          (kind === "task" && flowHi.activeTasks.has(id)) ||
+          (kind === "grave" && flowHi.activeGraves.has(id));
+        node.classList.toggle("is-primary", isPrimary);
+        node.classList.toggle("is-active", isActive);
+        node.classList.toggle("is-dim", !isActive);
+      });
+
+      flowEdges.forEach((el) => {
+        if (!flowHi) {
+          el.classList.remove("is-active", "is-dim");
+          return;
+        }
+        const ek = el.getAttribute("data-edge-kind");
+        let active = false;
+        if (ek === "sc") {
+          active =
+            flowHi.activeSiphons.has(el.getAttribute("data-siphon")) &&
+            flowHi.activeClaims.has(el.getAttribute("data-claim"));
+        } else if (ek === "ct") {
+          active =
+            flowHi.activeClaims.has(el.getAttribute("data-claim")) &&
+            flowHi.activeTasks.has(el.getAttribute("data-task"));
+        } else if (ek === "cg") {
+          active =
+            flowHi.activeClaims.has(el.getAttribute("data-claim")) &&
+            flowHi.activeGraves.has(el.getAttribute("data-grave"));
+        }
+        el.classList.toggle("is-active", active);
+        el.classList.toggle("is-dim", !active);
+      });
     }
-    if (obsShell) obsShell.dataset.activeView = uiState.obsView;
-    if (panelFlow) panelFlow.hidden = uiState.obsView !== "flow";
-    if (panelDag) panelDag.hidden = uiState.obsView !== "dag";
 
-    // Flow SVG highlight derived cleanly from state
-    const activeFlowTarget =
-      uiState.flowSource === "focus"
-        ? uiState.flowFocus || uiState.flowHover
-        : uiState.flowHover || uiState.flowFocus;
-    const flowHi = computeFlowHighlight(activeFlowTarget);
-    flowNodes.forEach((node) => {
-      const kind = node.getAttribute("data-flow-kind");
-      const id = node.getAttribute("data-flow-id");
-      if (!flowHi) {
-        node.classList.remove("is-dim", "is-active", "is-primary");
-        return;
-      }
-      const isPrimary = flowHi.target.kind === kind && flowHi.target.id === id;
-      const isActive =
-        (kind === "siphon" && flowHi.activeSiphons.has(id)) ||
-        (kind === "claim" && flowHi.activeClaims.has(id)) ||
-        (kind === "task" && flowHi.activeTasks.has(id)) ||
-        (kind === "grave" && flowHi.activeGraves.has(id));
-      node.classList.toggle("is-primary", isPrimary);
-      node.classList.toggle("is-active", isActive);
-      node.classList.toggle("is-dim", !isActive);
-    });
-
-    flowEdges.forEach((el) => {
-      if (!flowHi) {
-        el.classList.remove("is-active", "is-dim");
-        return;
-      }
-      const ek = el.getAttribute("data-edge-kind");
-      let active = false;
-      if (ek === "sc") {
-        active =
-          flowHi.activeSiphons.has(el.getAttribute("data-siphon")) &&
-          flowHi.activeClaims.has(el.getAttribute("data-claim"));
-      } else if (ek === "ct") {
-        active =
-          flowHi.activeClaims.has(el.getAttribute("data-claim")) &&
-          flowHi.activeTasks.has(el.getAttribute("data-task"));
-      } else if (ek === "cg") {
-        active =
-          flowHi.activeClaims.has(el.getAttribute("data-claim")) &&
-          flowHi.activeGraves.has(el.getAttribute("data-grave"));
-      }
-      el.classList.toggle("is-active", active);
-      el.classList.toggle("is-dim", !active);
-    });
-
-    // DAG SVG highlight derived cleanly from state
-    const activeDagCid =
-      uiState.dagSource === "focus"
-        ? uiState.dagFocus || uiState.dagHover
-        : uiState.dagHover || uiState.dagFocus;
+    // DAG SVG highlight derived cleanly from state (/campaigns/<code>/)
     let dagSummary = defaultDagReadout;
-    if (!activeDagCid) {
-      dagNodes.forEach((n) => n.classList.remove("is-primary", "is-active", "is-dim"));
-      dagEdges.forEach((e) => {
-        e.classList.remove("is-dim", "is-upstream", "is-downstream");
-        e.setAttribute("marker-end", "url(#arrow)");
-      });
-    } else {
-      const ancestors = walk(activeDagCid, parentsMap);
-      const descendants = walk(activeDagCid, childrenMap);
-      const c = claimsById.get(activeDagCid);
-      if (c) {
-        dagSummary = `${c.id} (${formatStatusLabel(c.status)}): ${plural(ancestors.size, "upstream dependency", "upstream dependencies")}, ${plural(descendants.size, "downstream dependent")}. Click to inspect.`;
+    if (dagNodes.length) {
+      const activeDagCid =
+        uiState.dagSource === "focus"
+          ? uiState.dagFocus || uiState.dagHover
+          : uiState.dagHover || uiState.dagFocus;
+      if (!activeDagCid) {
+        dagNodes.forEach((n) => n.classList.remove("is-primary", "is-active", "is-dim"));
+        dagEdges.forEach((e) => {
+          e.classList.remove("is-dim", "is-upstream", "is-downstream");
+          e.setAttribute("marker-end", "url(#arrow)");
+        });
+      } else {
+        const ancestors = walk(activeDagCid, parentsMap);
+        const descendants = walk(activeDagCid, childrenMap);
+        dagSummary = computeDagSummary(activeDagCid);
+        dagNodes.forEach((n) => {
+          const nid = n.getAttribute("data-claim-id");
+          const isPrimary = nid === activeDagCid;
+          const active = isPrimary || ancestors.has(nid) || descendants.has(nid);
+          n.classList.toggle("is-primary", isPrimary);
+          n.classList.toggle("is-active", active);
+          n.classList.toggle("is-dim", !active);
+        });
+        dagEdges.forEach((e) => {
+          const from = e.getAttribute("data-from");
+          const to = e.getAttribute("data-to");
+          const isUp = (to === activeDagCid || ancestors.has(to)) && ancestors.has(from);
+          const isDown = (from === activeDagCid || descendants.has(from)) && descendants.has(to);
+          e.classList.toggle("is-upstream", isUp);
+          e.classList.toggle("is-downstream", isDown);
+          e.classList.toggle("is-dim", !isUp && !isDown);
+          e.setAttribute(
+            "marker-end",
+            isUp ? "url(#arrow-up)" : isDown ? "url(#arrow-down)" : "url(#arrow)"
+          );
+        });
       }
-      dagNodes.forEach((n) => {
-        const nid = n.getAttribute("data-claim-id");
-        const isPrimary = nid === activeDagCid;
-        const active = isPrimary || ancestors.has(nid) || descendants.has(nid);
-        n.classList.toggle("is-primary", isPrimary);
-        n.classList.toggle("is-active", active);
-        n.classList.toggle("is-dim", !active);
+    }
+
+    if (readoutBox || readoutEl || focusDescEl) {
+      const keyboardFocusOwnsReadout =
+        (uiState.obsView === "flow" && uiState.flowSource === "focus" && Boolean(uiState.flowFocus)) ||
+        (uiState.obsView === "dag" && uiState.dagSource === "focus" && Boolean(uiState.dagFocus));
+      if (readoutBox) {
+        readoutBox.setAttribute("aria-live", keyboardFocusOwnsReadout ? "off" : "polite");
+      }
+      if (readoutEl) {
+        readoutEl.textContent =
+          uiState.obsView === "flow" ? (flowHi ? flowHi.summary : defaultFlowReadout) : dagSummary;
+      }
+
+      let focusDescText = "";
+      if (uiState.obsView === "flow" && uiState.flowFocus) {
+        focusDescText = computeFlowHighlight(uiState.flowFocus)?.summary || "";
+      } else if (uiState.obsView === "dag" && uiState.dagFocus) {
+        focusDescText = computeDagSummary(uiState.dagFocus);
+      }
+      if (focusDescEl) {
+        focusDescEl.textContent = focusDescText;
+      }
+
+      flowNodes.forEach((node) => {
+        const isFocusedFlow =
+          uiState.obsView === "flow" &&
+          Boolean(uiState.flowFocus) &&
+          Boolean(focusDescText) &&
+          node.getAttribute("data-flow-kind") === uiState.flowFocus.kind &&
+          node.getAttribute("data-flow-id") === uiState.flowFocus.id;
+        if (isFocusedFlow) node.setAttribute("aria-describedby", "obs-focus-desc");
+        else node.removeAttribute("aria-describedby");
       });
-      dagEdges.forEach((e) => {
-        const from = e.getAttribute("data-from");
-        const to = e.getAttribute("data-to");
-        const isUp = (to === activeDagCid || ancestors.has(to)) && ancestors.has(from);
-        const isDown = (from === activeDagCid || descendants.has(from)) && descendants.has(to);
-        e.classList.toggle("is-upstream", isUp);
-        e.classList.toggle("is-downstream", isDown);
-        e.classList.toggle("is-dim", !isUp && !isDown);
-        e.setAttribute(
-          "marker-end",
-          isUp ? "url(#arrow-up)" : isDown ? "url(#arrow-down)" : "url(#arrow)"
-        );
+
+      dagNodes.forEach((node) => {
+        const isFocusedDag =
+          uiState.obsView === "dag" &&
+          Boolean(uiState.dagFocus) &&
+          Boolean(focusDescText) &&
+          node.getAttribute("data-claim-id") === uiState.dagFocus;
+        if (isFocusedDag) node.setAttribute("aria-describedby", "obs-focus-desc");
+        else node.removeAttribute("aria-describedby");
       });
     }
 
-    const keyboardFocusOwnsReadout =
-      (uiState.obsView === "flow" && uiState.flowSource === "focus" && Boolean(uiState.flowFocus)) ||
-      (uiState.obsView === "dag" && uiState.dagSource === "focus" && Boolean(uiState.dagFocus));
-    if (readoutBox) {
-      readoutBox.setAttribute("aria-live", keyboardFocusOwnsReadout ? "off" : "polite");
-    }
-    if (readoutEl) {
-      readoutEl.textContent =
-        uiState.obsView === "flow" ? (flowHi ? flowHi.summary : defaultFlowReadout) : dagSummary;
-    }
-
-    let focusDescText = "";
-    if (uiState.obsView === "flow" && uiState.flowFocus) {
-      focusDescText = computeFlowHighlight(uiState.flowFocus)?.summary || "";
-    } else if (uiState.obsView === "dag" && uiState.dagFocus) {
-      focusDescText = computeDagSummary(uiState.dagFocus);
-    }
-    if (focusDescEl) {
-      focusDescEl.textContent = focusDescText;
+    // Claim Ledger status filters (/campaigns/<code>/)
+    if (claimFilterBtns.length || claimRows.length) {
+      claimFilterBtns.forEach((b) =>
+        b.setAttribute("aria-pressed", String(b.getAttribute("data-claim-filter") === uiState.claimFilter))
+      );
+      claimRows.forEach((row) => {
+        const st = row.getAttribute("data-status");
+        const show = uiState.claimFilter === "all" || st === uiState.claimFilter;
+        row.hidden = !show;
+      });
     }
 
-    flowNodes.forEach((node) => {
-      const isFocusedFlow =
-        uiState.obsView === "flow" &&
-        Boolean(uiState.flowFocus) &&
-        Boolean(focusDescText) &&
-        node.getAttribute("data-flow-kind") === uiState.flowFocus.kind &&
-        node.getAttribute("data-flow-id") === uiState.flowFocus.id;
-      if (isFocusedFlow) node.setAttribute("aria-describedby", "obs-focus-desc");
-      else node.removeAttribute("aria-describedby");
-    });
-
-    dagNodes.forEach((node) => {
-      const isFocusedDag =
-        uiState.obsView === "dag" &&
-        Boolean(uiState.dagFocus) &&
-        Boolean(focusDescText) &&
-        node.getAttribute("data-claim-id") === uiState.dagFocus;
-      if (isFocusedDag) node.setAttribute("aria-describedby", "obs-focus-desc");
-      else node.removeAttribute("aria-describedby");
-    });
-
-    claimFilterBtns.forEach((b) =>
-      b.setAttribute("aria-pressed", String(b.getAttribute("data-claim-filter") === uiState.claimFilter))
-    );
-    claimRows.forEach((row) => {
-      const st = row.getAttribute("data-status");
-      const show = uiState.claimFilter === "all" || st === uiState.claimFilter;
-      row.hidden = !show;
-    });
-
-    extTrackBtns.forEach((b) =>
-      b.setAttribute("aria-pressed", String(b.getAttribute("data-ext-track-filter") === uiState.extTrack))
-    );
-    extClaimBtns.forEach((b) =>
-      b.setAttribute("aria-pressed", String(b.getAttribute("data-ext-claim-filter") === uiState.extClaim))
-    );
-    let shownExt = 0;
-    extRows.forEach((row) => {
-      const trackMatch = uiState.extTrack === "all" || row.getAttribute("data-ext-track") === uiState.extTrack;
-      const claimsAttr = (row.getAttribute("data-ext-claims") || "").split(",").filter(Boolean);
-      const claimMatch = uiState.extClaim === "all" || claimsAttr.includes(uiState.extClaim);
-      const visible = trackMatch && claimMatch;
-      row.hidden = !visible;
-      if (visible) shownExt += 1;
-    });
-    if (extFilterStatus) {
-      const totalExt = Number(extFilterStatus.getAttribute("data-total") || extRows.length);
-      extFilterStatus.textContent = `Showing ${shownExt} of ${totalExt} external archives`;
+    // External Research Index track + claim filters (/external/)
+    if (extRows.length || extTrackBtns.length || extClaimBtns.length) {
+      extTrackBtns.forEach((b) =>
+        b.setAttribute("aria-pressed", String(b.getAttribute("data-ext-track-filter") === uiState.extTrack))
+      );
+      extClaimBtns.forEach((b) =>
+        b.setAttribute("aria-pressed", String(b.getAttribute("data-ext-claim-filter") === uiState.extClaim))
+      );
+      let shownExt = 0;
+      extRows.forEach((row) => {
+        const trackMatch = uiState.extTrack === "all" || row.getAttribute("data-ext-track") === uiState.extTrack;
+        const claimsAttr = (row.getAttribute("data-ext-claims") || "").split(",").filter(Boolean);
+        const claimMatch = uiState.extClaim === "all" || claimsAttr.includes(uiState.extClaim);
+        const visible = trackMatch && claimMatch;
+        row.hidden = !visible;
+        if (visible) shownExt += 1;
+      });
+      if (extFilterStatus) {
+        const totalExt = Number(extFilterStatus.getAttribute("data-total") || extRows.length);
+        extFilterStatus.textContent = `Showing ${shownExt} of ${totalExt} external archives`;
+      }
+      if (extEmpty) extEmpty.hidden = shownExt > 0;
     }
-    if (extEmpty) extEmpty.hidden = shownExt > 0;
 
-    taskFilterBtns.forEach((b) =>
-      b.setAttribute("aria-pressed", String(b.getAttribute("data-task-filter") === uiState.taskFilter))
-    );
-    let shownTasks = 0;
-    taskCards.forEach((card) => {
-      const visible = uiState.taskFilter === "all" || card.getAttribute("data-task-kind") === uiState.taskFilter;
-      card.hidden = !visible;
-      if (visible) shownTasks += 1;
-    });
-    if (tasksEmpty) tasksEmpty.hidden = shownTasks > 0;
+    // 5-Axis Task Desk filter reducer (/tasks/)
+    if (taskCards.length || taskFilterBtns.length || taskSelHorizon || taskSelContract || taskSelStatus || taskSelCampaign) {
+      taskFilterBtns.forEach((b) =>
+        b.setAttribute("aria-pressed", String(b.getAttribute("data-task-filter") === uiState.taskKind))
+      );
+      if (taskSelCampaign && taskSelCampaign.value !== uiState.taskCampaign) {
+        taskSelCampaign.value = uiState.taskCampaign;
+      }
+      if (taskSelHorizon && taskSelHorizon.value !== uiState.taskHorizon) {
+        taskSelHorizon.value = uiState.taskHorizon;
+      }
+      if (taskSelContract && taskSelContract.value !== uiState.taskContract) {
+        taskSelContract.value = uiState.taskContract;
+      }
+      if (taskSelStatus && taskSelStatus.value !== uiState.taskStatus) {
+        taskSelStatus.value = uiState.taskStatus;
+      }
+
+      let shownTasks = 0;
+      taskCards.forEach((card) => {
+        const visible =
+          (uiState.taskKind === "all" || card.getAttribute("data-task-kind") === uiState.taskKind) &&
+          (uiState.taskCampaign === "all" || card.getAttribute("data-task-campaign") === uiState.taskCampaign) &&
+          (uiState.taskHorizon === "all" || card.getAttribute("data-task-horizon") === uiState.taskHorizon) &&
+          (uiState.taskContract === "all" || card.getAttribute("data-task-contract") === uiState.taskContract) &&
+          (uiState.taskStatus === "all" || card.getAttribute("data-task-status") === uiState.taskStatus);
+        card.hidden = !visible;
+        if (visible) shownTasks += 1;
+      });
+
+      const hasActiveTaskFilter =
+        uiState.taskKind !== "all" ||
+        uiState.taskCampaign !== "all" ||
+        uiState.taskHorizon !== "all" ||
+        uiState.taskContract !== "all" ||
+        uiState.taskStatus !== "all";
+
+      if (tasksFilterStatus) {
+        const totalTasks = Number(tasksFilterStatus.getAttribute("data-total") || taskCards.length);
+        tasksFilterStatus.textContent = `Showing ${shownTasks} of ${totalTasks} active tasks`;
+      }
+      if (tasksResetBtn) {
+        if (hasActiveTaskFilter) tasksResetBtn.setAttribute("data-active", "true");
+        else tasksResetBtn.removeAttribute("data-active");
+      }
+      if (tasksEmpty) tasksEmpty.hidden = shownTasks > 0;
+    }
   };
 
   const setState = (patch) => {
     Object.assign(uiState, patch);
     renderState();
   };
-
-  const switchObsView = (view) => {
-    const next = view || "dag";
-    setState({
-      obsView: next,
-      flowHover: null,
-      dagHover: null,
-      flowFocus: next === "flow" ? uiState.flowFocus : null,
-      dagFocus: next === "dag" ? uiState.dagFocus : null,
-      flowSource: next === "flow" && uiState.flowFocus ? "focus" : null,
-      dagSource: next === "dag" && uiState.dagFocus ? "focus" : null,
-    });
-    const activeTab = obsTabs.find((t) => t.getAttribute("data-obs-view") === next);
-    if (activeTab && typeof activeTab.scrollIntoView === "function") {
-      try {
-        activeTab.scrollIntoView({ block: "nearest", inline: "nearest", container: "nearest" });
-      } catch (_) {
-        activeTab.scrollIntoView({ block: "nearest", inline: "nearest" });
-      }
-    }
-  };
-
-  obsTabs.forEach((tab, idx) => {
-    tab.addEventListener("click", () => {
-      switchObsView(tab.getAttribute("data-obs-view"));
-    });
-    tab.addEventListener("keydown", (ev) => {
-      let nextIdx = -1;
-      if (ev.key === "ArrowRight") nextIdx = (idx + 1) % obsTabs.length;
-      else if (ev.key === "ArrowLeft") nextIdx = (idx - 1 + obsTabs.length) % obsTabs.length;
-      else if (ev.key === "Home") nextIdx = 0;
-      else if (ev.key === "End") nextIdx = obsTabs.length - 1;
-      if (nextIdx >= 0) {
-        ev.preventDefault();
-        const nextTab = obsTabs[nextIdx];
-        switchObsView(nextTab.getAttribute("data-obs-view"));
-        nextTab.focus();
-      }
-    });
-  });
 
   const flashElement = (el, focusTarget = el) => {
     if (!el) return;
@@ -820,11 +864,21 @@
     }
   };
 
+  const resetTaskFilters = () => {
+    setState({
+      taskKind: "all",
+      taskCampaign: "all",
+      taskHorizon: "all",
+      taskContract: "all",
+      taskStatus: "all",
+    });
+  };
+
   const focusTaskCard = (taskId) => {
     const el = document.getElementById(`task-${taskId}`);
     if (!el) return;
     if (el.hasAttribute("data-task-kind")) {
-      setState({ taskFilter: "all" });
+      resetTaskFilters();
     } else {
       const drawer = el.closest("details");
       if (drawer) drawer.open = true;
@@ -842,8 +896,7 @@
       return;
     }
     if (sid === "S01") {
-      const ledger = document.getElementById("ledger");
-      if (ledger) flashElement(ledger);
+      window.location.assign(`/campaigns/${SHORT_CODE}/#ledger`);
     }
   };
 
@@ -856,16 +909,19 @@
   };
 
   const activateFlowNode = (kind, id) => {
-    if (kind === "claim") openClaimDialog(id);
-    else if (kind === "siphon") {
-      history.replaceState(null, "", id === "S01" ? "#ledger" : `#siphon-${id}`);
-      focusSiphonCard(id);
+    if (kind === "claim") {
+      openClaimDialog(id);
+    } else if (kind === "siphon") {
+      if (id === "S01") {
+        window.location.assign(`/campaigns/${SHORT_CODE}/#ledger`);
+      } else {
+        history.replaceState(null, "", `#siphon-${id}`);
+        focusSiphonCard(id);
+      }
     } else if (kind === "task") {
-      history.replaceState(null, "", `#task-${id}`);
-      focusTaskCard(id);
+      window.location.assign(`/tasks/#task-${id}`);
     } else if (kind === "grave") {
-      history.replaceState(null, "", `#grave-${id}`);
-      focusGraveItem(id);
+      window.location.assign(`/campaigns/${SHORT_CODE}/#grave-${id}`);
     }
   };
 
@@ -873,39 +929,41 @@
   let pointerPressed = false;
   let pointerClearTimer = null;
 
-  const markPointerDown = () => {
-    if (pointerClearTimer) {
-      clearTimeout(pointerClearTimer);
-      pointerClearTimer = null;
-    }
-    pointerPressed = true;
-  };
-  const schedulePointerClear = () => {
-    if (pointerClearTimer) clearTimeout(pointerClearTimer);
-    pointerClearTimer = setTimeout(() => {
-      pointerPressed = false;
-      pointerClearTimer = null;
-    }, 50);
-  };
-  document.addEventListener("pointerdown", markPointerDown, true);
-  document.addEventListener("mousedown", markPointerDown, true);
-  document.addEventListener("touchstart", markPointerDown, { capture: true, passive: true });
-  document.addEventListener("pointerup", schedulePointerClear, true);
-  document.addEventListener("pointercancel", schedulePointerClear, true);
-  document.addEventListener("mouseup", schedulePointerClear, true);
-  document.addEventListener("touchend", schedulePointerClear, { capture: true, passive: true });
-  document.addEventListener("touchcancel", schedulePointerClear, { capture: true, passive: true });
-  document.addEventListener(
-    "keydown",
-    () => {
+  if (flowNodes.length || dagNodes.length) {
+    const markPointerDown = () => {
       if (pointerClearTimer) {
         clearTimeout(pointerClearTimer);
         pointerClearTimer = null;
       }
-      pointerPressed = false;
-    },
-    true
-  );
+      pointerPressed = true;
+    };
+    const schedulePointerClear = () => {
+      if (pointerClearTimer) clearTimeout(pointerClearTimer);
+      pointerClearTimer = setTimeout(() => {
+        pointerPressed = false;
+        pointerClearTimer = null;
+      }, 50);
+    };
+    document.addEventListener("pointerdown", markPointerDown, true);
+    document.addEventListener("mousedown", markPointerDown, true);
+    document.addEventListener("touchstart", markPointerDown, { capture: true, passive: true });
+    document.addEventListener("pointerup", schedulePointerClear, true);
+    document.addEventListener("pointercancel", schedulePointerClear, true);
+    document.addEventListener("mouseup", schedulePointerClear, true);
+    document.addEventListener("touchend", schedulePointerClear, { capture: true, passive: true });
+    document.addEventListener("touchcancel", schedulePointerClear, { capture: true, passive: true });
+    document.addEventListener(
+      "keydown",
+      () => {
+        if (pointerClearTimer) {
+          clearTimeout(pointerClearTimer);
+          pointerClearTimer = null;
+        }
+        pointerPressed = false;
+      },
+      true
+    );
+  }
 
   flowNodes.forEach((node) => {
     const kind = node.getAttribute("data-flow-kind");
@@ -974,7 +1032,7 @@
     });
   });
 
-  // 5. Native Modal Claim Inspector (<dialog closedby="any"> + Safari light-dismiss fallback)
+  // 5. Lazy-Fetched, Cached, Race-Safe Native Modal Claim Inspector (<dialog closedby="any"> + Safari fallback)
   const dialog = document.getElementById("claim-dialog");
   const dialogIdBadge = document.getElementById("dialog-claim-id");
   const dialogStatusBadge = document.getElementById("dialog-claim-status");
@@ -986,6 +1044,7 @@
   if (dialog) {
     dialog.addEventListener("close", () => {
       dialog.returnValue = "";
+      uiState.dialogRequestSeq += 1;
     });
 
     if (!("closedBy" in HTMLDialogElement.prototype)) {
@@ -1002,6 +1061,39 @@
       });
     }
   }
+
+  const claimsCache = new Map();
+
+  const isSafeApiPath = (apiUrl) =>
+    typeof apiUrl === "string" &&
+    /^\/api\/[A-Za-z0-9._/-]+\.json$/.test(apiUrl) &&
+    !apiUrl.includes("..") &&
+    !apiUrl.includes("//");
+
+  const loadFullCampaignData = (apiUrl) => {
+    if (!isSafeApiPath(apiUrl)) {
+      return Promise.reject(new Error("Missing or invalid claims API path."));
+    }
+    if (!claimsCache.has(apiUrl)) {
+      const p = fetch(apiUrl, { headers: { Accept: "application/json" } })
+        .then((resp) => {
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          return resp.json();
+        })
+        .then((json) => {
+          if (!json || !Array.isArray(json.claims)) {
+            throw new Error("Malformed claims payload");
+          }
+          return json;
+        })
+        .catch((err) => {
+          claimsCache.delete(apiUrl);
+          throw err;
+        });
+      claimsCache.set(apiUrl, p);
+    }
+    return claimsCache.get(apiUrl);
+  };
 
   const escapeHtml = (s) =>
     String(s)
@@ -1078,16 +1170,23 @@
   const renderWitnessItem = (w) => {
     const validRel = safeAuditRef(w.file);
     const fileHtml = validRel
-      ? `<a href="${escapeHtml(validRel)}" target="_blank" rel="noopener noreferrer"><code>${escapeHtml(validRel)}</code></a>`
+      ? `<a href="/${escapeHtml(validRel)}" target="_blank" rel="noopener noreferrer"><code>${escapeHtml(validRel)}</code></a>`
       : `<code>${escapeHtml(w.file || "")}</code>`;
     return `<li><span class="badge badge-neutral">${escapeHtml(w.kind || "")}</span> <code>${escapeHtml(
       w.symbol || ""
     )}</code> in ${fileHtml} &mdash; ${formatInlineMath(w.scope || "")}</li>`;
   };
 
-  function openClaimDialog(cid) {
-    const c = claimsById.get(cid);
-    if (!c || !dialog) return;
+  const renderClaimModalBody = (c, fullData) => {
+    const fullClaims = fullData.claims || [];
+    const fullClaimsById = new Map(fullClaims.map((item) => [item.id, item]));
+    const fullSiphonsById = new Map((fullData.siphon_sources || []).map((s) => [s.id, s]));
+    const { parents: fullParents, children: fullChildren } = buildAdjMaps(fullClaims);
+    const repoBase = String(fullData.repo_url || REPO_URL || "").replace(/\/+$/, "");
+    const relTag = `v${String(fullData.version || DATA.version || "0.8.0")}`;
+    const revIssueBase = repoBase
+      ? `${repoBase}/issues/new?template=03-correction-or-scope-review.yml`
+      : REVIEW_ISSUE_URL;
 
     dialogIdBadge.textContent = c.id;
     dialogStatusBadge.className = `badge badge-${c.status}`;
@@ -1116,10 +1215,10 @@
     );
     const witnesses = c.layer1_witnesses || [];
     const deps = [...(c.depends_on || [])];
-    const downstream = [...walk(cid, childrenMap)].sort();
+    const downstream = [...walk(c.id, fullChildren)].sort();
     const propagating = new Set(["acknowledged_obligation", "candidate_derivation_gap", "open_or_blocked"]);
-    const upstreamFlags = [...walk(cid, parentsMap)]
-      .filter((aid) => propagating.has(claimsById.get(aid)?.status))
+    const upstreamFlags = [...walk(c.id, fullParents)]
+      .filter((aid) => propagating.has(fullClaimsById.get(aid)?.status))
       .sort();
 
     let witnessesHtml = `<p class="dialog-muted">No Layer 1 automated witness symbols recorded yet.</p>`;
@@ -1140,9 +1239,10 @@
         ? `Operator / AI triage log (${escapeHtml(l2.date || "")} — non-physicist coordination note, not specialist peer review)`
         : "Pending operator / AI triage";
 
-    const targetReviewUrl = safeHttpsUrl(`${REVIEW_ISSUE_URL}&target=${encodeURIComponent(c.id)}`);
+    const arxivId = fullData.source?.arxiv_id || DATA.source?.arxiv_id || "2611.34924v1";
+    const targetReviewUrl = safeHttpsUrl(`${revIssueBase}&target=${encodeURIComponent(c.id)}`);
     const targetMailto = `mailto:${REVIEW_EMAIL}?subject=${encodeURIComponent(
-      `Campaign 001 Review — ${c.id} (arXiv:${DATA.source?.arxiv_id || "2611.34924v1"})`
+      `${CAMPAIGN_LABEL} Review — ${c.id} (arXiv:${arxivId})`
     )}`;
 
     const specReviewsHtml = specReviews.length
@@ -1160,7 +1260,6 @@
           .join("")}</ul>`
       : `<p class="dialog-p"><strong>Independent specialist physics review:</strong> None yet.</p>`;
 
-    // Always render BOTH direct review CTAs regardless of whether reviews already exist
     const reviewCtasHtml = `
       <div class="dialog-review-ctas">
         <a class="btn btn-primary" href="${escapeHtml(targetMailto)}">Email Critique (${escapeHtml(REVIEW_EMAIL)})</a>
@@ -1191,27 +1290,27 @@
             const validRel = safeAuditRef(r);
             if (!validRel) return "";
             const safeRel = escapeHtml(validRel);
-            const ghLink = REPO_URL
+            const ghLink = repoBase
               ? ` &middot; <a href="${escapeHtml(
-                  safeHttpsUrl(`${REPO_URL}/blob/main/${validRel}`)
+                  safeHttpsUrl(`${repoBase}/blob/main/${validRel}`)
                 )}" target="_blank" rel="noopener noreferrer">GitHub (main)</a>`
               : "";
-            return `<li><a href="${safeRel}" target="_blank" rel="noopener noreferrer"><code>${safeRel}</code></a>${ghLink}</li>`;
+            return `<li><a href="/${safeRel}" target="_blank" rel="noopener noreferrer"><code>${safeRel}</code></a>${ghLink}</li>`;
           })
           .join("")}</ul>`
-      : `<p class="dialog-muted">No in-repo machine check yet. See Open Task Desk below.</p>`;
+      : `<p class="dialog-muted">No in-repo machine check yet. See <a href="/tasks/">Open Task Desk</a>.</p>`;
 
     const siphonHtml = (c.siphon_refs || []).length
       ? `<ul class="dialog-list">${c.siphon_refs
           .map((sid) => {
-            const s = siphonsById.get(sid);
+            const s = fullSiphonsById.get(sid);
             if (!s) return "";
             const rawUrl = safeHttpsUrl(s.repo_url);
             const url =
               s.resolved_commit && rawUrl.includes("/releases/tag/")
                 ? safeHttpsUrl(`${rawUrl.split("/releases/tag/")[0]}/commit/${s.resolved_commit}`)
                 : rawUrl;
-            const linkLabel = s.is_self ? `repo (${RELEASE_TAG})` : "pinned source";
+            const linkLabel = s.is_self ? `repo (${relTag})` : "pinned source";
             const sourceTail = s.upstream_unavailable_utc
               ? `<span class="dialog-muted">upstream unavailable (HTTP 404 on ${escapeHtml(s.upstream_unavailable_utc)})</span>`
               : `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(linkLabel)}</a>`;
@@ -1222,7 +1321,7 @@
           .join("")}</ul>`
       : `<p class="dialog-muted">No ecosystem sources linked yet.</p>`;
 
-    const arxivLabel = DATA.source?.arxiv_id ? `arXiv:${DATA.source.arxiv_id}` : "Primary Source";
+    const arxivLabel = arxivId ? `arXiv:${arxivId}` : "Primary Source";
 
     dialogBody.innerHTML = `
       <div>
@@ -1283,16 +1382,75 @@
         dialogTitle.focus();
       });
     });
+    dialogBody.scrollTop = 0;
+  };
 
+  async function openClaimDialog(cid) {
+    if (!dialog || !cid) return;
+    const reqSeq = uiState.dialogRequestSeq + 1;
+    uiState.dialogRequestSeq = reqSeq;
+
+    const preview = dagClaimsById.get(cid);
+    dialogIdBadge.textContent = cid;
+    if (preview && preview.status) {
+      dialogStatusBadge.className = `badge badge-${preview.status}`;
+      dialogStatusBadge.textContent = formatStatusLabel(preview.status);
+    } else {
+      dialogStatusBadge.className = "badge badge-neutral";
+      dialogStatusBadge.textContent = "Loading";
+    }
+    if (dialogSubstatusBadge) {
+      dialogSubstatusBadge.textContent = "";
+      dialogSubstatusBadge.hidden = true;
+    }
+    if (dialogHorizonBadge) {
+      dialogHorizonBadge.textContent = "";
+      dialogHorizonBadge.hidden = true;
+    }
+    dialogTitle.textContent = `Loading ${cid}…`;
+    dialogBody.innerHTML = `<div class="dialog-state" role="status" aria-live="polite"><p class="dialog-muted">Loading full claim record from <code>${escapeHtml(
+      CLAIMS_API || "/api/claims.json"
+    )}</code>…</p></div>`;
     dialogBody.scrollTop = 0;
     if (!dialog.open) dialog.showModal();
+
+    try {
+      const fullData = await loadFullCampaignData(CLAIMS_API);
+      if (reqSeq !== uiState.dialogRequestSeq || !dialog.open) return;
+      const fullClaim = (fullData.claims || []).find((item) => item.id === cid);
+      if (!fullClaim) {
+        throw new Error(`Claim ${cid} not found in ${CLAIMS_API}`);
+      }
+      renderClaimModalBody(fullClaim, fullData);
+    } catch (err) {
+      if (reqSeq !== uiState.dialogRequestSeq || !dialog.open) return;
+      const errMsg = err instanceof Error ? err.message : "Network or fetch error";
+      dialogTitle.textContent = `Could not load ${cid}`;
+      const apiLink = isSafeApiPath(CLAIMS_API)
+        ? `<a class="btn" href="${escapeHtml(CLAIMS_API)}" target="_blank" rel="noopener noreferrer">Open raw JSON &nearr;</a>`
+        : "";
+      dialogBody.innerHTML = `
+        <div class="dialog-state dialog-state-error" role="alert">
+          <p class="dialog-p-gap"><strong>Failed to fetch claim details for <code>${escapeHtml(cid)}</code>.</strong></p>
+          <p class="dialog-muted">${escapeHtml(errMsg)}</p>
+          <div class="dialog-review-ctas">
+            <button type="button" class="btn btn-primary" data-retry-claim="${escapeHtml(cid)}">Retry loading ${escapeHtml(cid)}</button>
+            ${apiLink}
+          </div>
+        </div>
+      `;
+      const retryBtn = dialogBody.querySelector("[data-retry-claim]");
+      if (retryBtn) {
+        retryBtn.addEventListener("click", () => openClaimDialog(cid));
+      }
+    }
   }
 
   document.querySelectorAll("[data-inspect-claim]").forEach((btn) => {
     btn.addEventListener("click", () => openClaimDialog(btn.getAttribute("data-inspect-claim")));
   });
 
-  // 6. Wire Claim Ledger, External Index, Task Desk & Ledger Stream interactions through pure setState
+  // 6. Wire Claim Ledger, External Index, 5-Axis Task Desk & Hash Deep-Links through pure setState
   claimFilterBtns.forEach((btn) => {
     btn.addEventListener("click", () => setState({ claimFilter: btn.getAttribute("data-claim-filter") || "all" }));
   });
@@ -1306,13 +1464,37 @@
   });
 
   taskFilterBtns.forEach((btn) => {
-    btn.addEventListener("click", () => setState({ taskFilter: btn.getAttribute("data-task-filter") || "all" }));
+    btn.addEventListener("click", () => setState({ taskKind: btn.getAttribute("data-task-filter") || "all" }));
   });
+
+  if (taskSelCampaign) {
+    taskSelCampaign.addEventListener("change", () =>
+      setState({ taskCampaign: taskSelCampaign.value || "all" })
+    );
+  }
+  if (taskSelHorizon) {
+    taskSelHorizon.addEventListener("change", () =>
+      setState({ taskHorizon: taskSelHorizon.value || "all" })
+    );
+  }
+  if (taskSelContract) {
+    taskSelContract.addEventListener("change", () =>
+      setState({ taskContract: taskSelContract.value || "all" })
+    );
+  }
+  if (taskSelStatus) {
+    taskSelStatus.addEventListener("change", () =>
+      setState({ taskStatus: taskSelStatus.value || "all" })
+    );
+  }
+  if (tasksResetBtn) {
+    tasksResetBtn.addEventListener("click", resetTaskFilters);
+  }
 
   document.querySelectorAll("[data-focus-task]").forEach((link) => {
     link.addEventListener("click", (ev) => {
       const tid = link.getAttribute("data-focus-task");
-      if (tid) {
+      if (tid && document.getElementById(`task-${tid}`)) {
         ev.preventDefault();
         history.replaceState(null, "", `#task-${tid}`);
         focusTaskCard(tid);
@@ -1323,7 +1505,7 @@
   document.querySelectorAll("[data-focus-siphon]").forEach((link) => {
     link.addEventListener("click", (ev) => {
       const sid = link.getAttribute("data-focus-siphon");
-      if (sid) {
+      if (sid && document.getElementById(`siphon-${sid}`)) {
         ev.preventDefault();
         history.replaceState(null, "", `#siphon-${sid}`);
         focusSiphonCard(sid);
@@ -1332,21 +1514,38 @@
   });
 
   const syncHash = () => {
-    const mTask = window.location.hash.match(/^#task-([A-Za-z0-9_-]+)$/);
+    const rawHash = window.location.hash;
+    if (!rawHash) return;
+
+    const mClaim = rawHash.match(/^#claim-([A-Za-z0-9_-]+)$/);
+    if (mClaim) {
+      const cid = mClaim[1];
+      const row = document.getElementById(`claim-${cid}`);
+      if (row) {
+        if (row.hidden) setState({ claimFilter: "all" });
+        row.scrollIntoView({ behavior: reducedMotionMq.matches ? "auto" : "smooth", block: "center" });
+      }
+      if (dialog && (dagClaimsById.has(cid) || CLAIMS_API)) {
+        openClaimDialog(cid);
+      }
+      return;
+    }
+    const mTask = rawHash.match(/^#task-([A-Za-z0-9_-]+)$/);
     if (mTask) {
       focusTaskCard(mTask[1]);
       return;
     }
-    const mSiph = window.location.hash.match(/^#siphon-([A-Za-z0-9_-]+)$/);
+    const mSiph = rawHash.match(/^#siphon-([A-Za-z0-9_-]+)$/);
     if (mSiph) {
       focusSiphonCard(mSiph[1]);
       return;
     }
-    const mGrave = window.location.hash.match(/^#grave-([A-Za-z0-9_-]+)$/);
+    const mGrave = rawHash.match(/^#grave-([A-Za-z0-9_-]+)$/);
     if (mGrave) {
       focusGraveItem(mGrave[1]);
     }
   };
+
   window.addEventListener("hashchange", syncHash);
   renderState();
   syncHash();

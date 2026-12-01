@@ -3579,6 +3579,523 @@ dialog.claim-dialog::backdrop {
   min-block-size: 28px;
 }
 
+/* ---------- v0.8.0 Multi-Page Monograph Components (uses existing v0.7.6 tokens verbatim) ---------- */
+
+.menu-icon {
+  display: inline-block;
+  inline-size: 1rem;
+  block-size: 1rem;
+  flex-shrink: 0;
+  background-color: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 3.75A.75.75 0 0 1 2.75 3h10.5a.75.75 0 0 1 0 1.5H2.75A.75.75 0 0 1 2 3.75Zm0 4.25a.75.75 0 0 1 .75-.75h10.5a.75.75 0 0 1 0 1.5H2.75A.75.75 0 0 1 2 8Zm.75 3.5a.75.75 0 0 0 0 1.5h10.5a.75.75 0 0 0 0-1.5H2.75Z'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.45rem;
+  margin-block: 0 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+
+.breadcrumb a {
+  color: var(--ink-muted);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
+}
+
+.breadcrumb a:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+
+.breadcrumb-sep {
+  color: var(--ink-faint);
+}
+
+.breadcrumb [aria-current="page"] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.page-title {
+  font-size: clamp(1.75rem, 1.35rem + 1.5vw, 2.45rem);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+}
+
+.page-head-section {
+  margin-block-end: 2rem;
+}
+
+.home-hero {
+  padding-block: 0;
+  border-block-end: 0;
+  margin-block-end: 2.15rem;
+}
+
+.home-hero .hero-intro {
+  margin-block-end: 0;
+}
+
+.home-section {
+  margin-block-end: 2.5rem;
+}
+
+.workbench-overview {
+  margin-block-end: 2.75rem;
+}
+
+.jump-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.85rem;
+  padding: 0.58rem 0.85rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.jump-bar a {
+  color: var(--ink-muted);
+  text-decoration: none;
+  padding-block: 0.15rem;
+}
+
+.jump-bar a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.campaign-hub-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.campaign-hub-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-block-start: 2px solid var(--ink);
+  border-radius: var(--radius);
+  padding: 1.15rem 1.3rem;
+  display: grid;
+  gap: 0.85rem;
+  min-inline-size: 0;
+}
+
+.campaign-hub-head h2,
+.campaign-hub-head h3 {
+  font-size: clamp(1.22rem, 1.04rem + 0.65vw, 1.52rem);
+  line-height: 1.22;
+  margin-block-end: 0.25rem;
+}
+
+.campaign-hub-head h2 a,
+.campaign-hub-head h3 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.campaign-hub-head h2 a:hover,
+.campaign-hub-head h3 a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.campaign-hub-meta {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+  line-height: 1.52;
+}
+
+.campaign-mini-stats {
+  margin: 0;
+  padding-block: 0.65rem;
+  border-block: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.2rem, 1fr));
+  gap: 0.55rem 0.85rem;
+}
+
+.campaign-mini-stats > div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.12rem;
+  min-inline-size: 0;
+}
+
+.campaign-mini-stats dt {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  color: var(--ink-muted);
+}
+
+.campaign-mini-stats dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.campaign-hub-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+}
+
+.propose-strip {
+  margin-block-start: 0.85rem;
+  padding: 0.72rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem 1rem;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+
+.propose-strip strong {
+  color: var(--ink);
+}
+
+.propose-strip a {
+  font-family: var(--font-mono);
+  font-size: 0.77rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---------- 5-Axis Task Desk Filter Panel & Inline G* Dead-End Pills ---------- */
+
+.tasks-filter-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.9rem 1.05rem;
+  margin-block-end: 1.1rem;
+  display: grid;
+  gap: 0.75rem;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.tasks-filter-panel .filter-row {
+  margin-block-end: 0;
+}
+
+.tasks-select-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(11.5rem, 100%), 1fr));
+  gap: 0.55rem 0.8rem;
+  padding-block-start: 0.65rem;
+  border-block-start: 1px solid var(--border);
+  min-inline-size: 0;
+}
+
+.filter-select-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.24rem;
+  min-inline-size: 0;
+}
+
+.filter-select-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.filter-select {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 34px;
+  padding: 0.34rem 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.filter-select:hover {
+  border-color: var(--accent);
+}
+
+.tasks-filter-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-block-start: 0.55rem;
+  border-block-start: 1px solid var(--border);
+}
+
+.tasks-filter-foot .filter-status {
+  margin: 0;
+}
+
+#tasks-reset-filters {
+  color: var(--ink-muted);
+}
+
+#tasks-reset-filters[data-active="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.dead-end-pill,
+.scope-pill {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.12rem 0.44rem;
+  border-radius: var(--radius);
+  text-decoration: none;
+  line-height: 1.35;
+}
+
+.dead-end-pill {
+  color: var(--status-gap);
+  background: var(--status-gap-bg);
+  border: 1px solid var(--status-gap);
+}
+
+.dead-end-pill:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.scope-pill {
+  color: var(--status-partial);
+  background: var(--status-partial-bg);
+  border: 1px solid var(--status-partial);
+}
+
+.scope-pill:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.task-camp-badge {
+  text-decoration: none;
+}
+
+.task-camp-badge:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ---------- Generic Responsive Monograph Data Tables (/campaigns/, /participate/) ---------- */
+
+.data-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  text-align: start;
+  font-size: 0.85rem;
+  line-height: 1.48;
+  background: var(--surface);
+}
+
+.data-table-caption {
+  caption-side: top;
+  text-align: start;
+  padding: 0.65rem 0.9rem;
+  background: var(--surface-alt);
+  border-block-end: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  color: var(--ink-muted);
+}
+
+.data-table th,
+.data-table td {
+  padding: 0.62rem 0.8rem;
+  border-block-end: 1px solid var(--border);
+  vertical-align: top;
+  text-align: start;
+}
+
+.data-table thead th {
+  background: var(--surface-alt);
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.data-table tbody th {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.data-table tbody tr:last-child th,
+.data-table tbody tr:last-child td {
+  border-block-end: 0;
+}
+
+.data-table tbody tr:hover th,
+.data-table tbody tr:hover td {
+  background: var(--surface-alt);
+}
+
+/* ---------- Notes Index, Participate Rubric & Policy Cards ---------- */
+
+.track-card h2 {
+  font-size: 1.15rem;
+}
+
+.note-index-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-block-start: 2px solid var(--ink);
+  border-radius: var(--radius);
+  padding: 1.35rem 1.45rem;
+  display: grid;
+  gap: 0.72rem;
+}
+
+.note-index-card h2 {
+  font-size: clamp(1.35rem, 1.12rem + 0.8vw, 1.72rem);
+}
+
+.note-index-card h2 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.note-index-card h2 a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.note-index-abstract {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--ink-muted);
+  max-inline-size: 74ch;
+}
+
+.note-index-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-block-start: 0.25rem;
+}
+
+.horizon-legend-box {
+  margin-block-start: 1rem;
+  padding: 0.9rem 1.05rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.horizon-list {
+  margin: 0.35rem 0 0;
+  padding-inline-start: 1.15rem;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+}
+
+.horizon-list strong {
+  color: var(--ink);
+}
+
+.policy-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  gap: 0.9rem;
+}
+
+.policy-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.05rem 1.15rem;
+  display: grid;
+  gap: 0.42rem;
+  align-content: start;
+  min-inline-size: 0;
+}
+
+.policy-card h3 {
+  font-size: 1.12rem;
+}
+
+.policy-card p {
+  margin: 0;
+  font-size: 0.87rem;
+  line-height: 1.54;
+  color: var(--ink-muted);
+}
+
+.policy-card strong {
+  color: var(--ink);
+}
+
+.callout-heading {
+  font-size: 1.18rem;
+  margin-block-end: 0.3rem;
+}
+
+.callout-p {
+  margin: 0;
+}
+
+.dialog-state {
+  padding: 0.95rem 1.05rem;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  display: grid;
+  gap: 0.55rem;
+}
+
+.dialog-state-error {
+  border-color: var(--status-gap);
+  border-inline-start: 3px solid var(--status-gap);
+}
+
 /* ---------- Small Mobile Refinements (< 440px) ---------- */
 
 @media (max-width: 440px) {
@@ -3593,12 +4110,18 @@ dialog.claim-dialog::backdrop {
   .insight-panel,
   .survived-panel,
   .task-card,
-  .index-row {
+  .index-row,
+  .campaign-hub-card,
+  .tasks-filter-panel,
+  .note-index-card,
+  .policy-card {
     padding-inline: 0.9rem;
   }
   .filter-chip,
   .badge,
-  .substatus-pill {
+  .substatus-pill,
+  .dead-end-pill,
+  .scope-pill {
     white-space: normal;
     text-align: start;
   }
@@ -3618,11 +4141,20 @@ dialog.claim-dialog::backdrop {
     border-block-end-color: Highlight;
   }
   .filter-chip[aria-pressed="true"],
-  .ev-pill.on {
+  .ev-pill.on,
+  #tasks-reset-filters[data-active="true"] {
     background: Highlight;
     color: HighlightText;
     border-color: Highlight;
     forced-color-adjust: none;
+  }
+  .menu-icon {
+    background-color: ButtonText;
+    forced-color-adjust: none;
+  }
+  .dead-end-pill,
+  .scope-pill {
+    border: 1px solid LinkText;
   }
   .accordion summary::before,
   .survived-details summary::before {

@@ -1,9 +1,9 @@
 # solvequantumgravity.com
 
-**Live ledger & observatory:** [`https://solvequantumgravity.com`](https://solvequantumgravity.com)  
-**5-page Sec. 5.2 technical note:** [Read online (`solvequantumgravity.com/note/sec52/`)](https://solvequantumgravity.com/note/sec52/) · [Download 5-page PDF (`v0.7.4`)](https://github.com/PhantasticUniverse/solve-quantum-gravity/releases/download/v0.7.4/sec52-closed-cut-convergence-note.pdf) · [Markdown](notes/sec52-closed-cut-convergence-note/note.md) · [LaTeX](notes/sec52-closed-cut-convergence-note/note.tex)  
+**Live ledger & observatory:** [`https://solvequantumgravity.com`](https://solvequantumgravity.com) · [Campaign 001 Workbench (`/campaigns/001/`)](https://solvequantumgravity.com/campaigns/001/) · [Task Desk (`/tasks/`)](https://solvequantumgravity.com/tasks/) · [External & Flow (`/external/`)](https://solvequantumgravity.com/external/) · [Participate (`/participate/`)](https://solvequantumgravity.com/participate/)  
+**5-page Sec. 5.2 technical note:** [Read online (`solvequantumgravity.com/note/sec52/`)](https://solvequantumgravity.com/note/sec52/) · [All Notes (`/notes/`)](https://solvequantumgravity.com/notes/) · [Download 5-page PDF (`v0.7.4`)](https://github.com/PhantasticUniverse/solve-quantum-gravity/releases/download/v0.7.4/sec52-closed-cut-convergence-note.pdf) · [Markdown](notes/sec52-closed-cut-convergence-note/note.md) · [LaTeX](notes/sec52-closed-cut-convergence-note/note.tex)  
 **Direct specialist critique (no GitHub account required):** [`review@solvequantumgravity.com`](mailto:review@solvequantumgravity.com?subject=Campaign%20001%20Technical%20Review%20%28arXiv%3A2611.34924v1%29) *(public credit or off-record/anonymous at your choice)*  
-**Contributor & agent protocol:** [`https://solvequantumgravity.com/join.txt`](https://solvequantumgravity.com/join.txt) · [`/llms.txt`](https://solvequantumgravity.com/llms.txt) · [`/schemas/`](schemas/) · [`GOVERNANCE.md`](GOVERNANCE.md)
+**Contributor & agent protocol:** [`https://solvequantumgravity.com/join.txt`](https://solvequantumgravity.com/join.txt) · [`/llms.txt`](https://solvequantumgravity.com/llms.txt) · [`/api/campaigns.json`](https://solvequantumgravity.com/api/campaigns.json) · [`/schemas/`](schemas/) · [`GOVERNANCE.md`](GOVERNANCE.md)
 
 > **Open, machine-checked notes on quantum gravity.**  
 > **Campaign 001** maps **Venkatesa Chandrasekaran** (Leinweber Institute for Theoretical Physics, Stanford), *An algebraic quantization of gravity from the null cone*, [`arXiv:2611.34924v1`](https://arxiv.org/abs/2611.34924v1) ([PDF](https://arxiv.org/pdf/2611.34924v1), submitted 25 Nov 2026; 54 pages + appendices, 34 figures; paper acknowledgements credit collaboration with GPT-6 Astra).
@@ -132,7 +132,7 @@ export PATH="$HOME/.elan/bin:$PATH"
 ### A. Reproduce a Frozen Release
 
 ```bash
-git clone --branch v0.7.7 https://github.com/PhantasticUniverse/solve-quantum-gravity.git
+git clone --branch v0.8.0 https://github.com/PhantasticUniverse/solve-quantum-gravity.git
 cd solve-quantum-gravity
 python3.12 -m venv .venv && source .venv/bin/activate && python -m pip install --no-deps --only-binary=:all: -r requirements.txt
 PYTHONDONTWRITEBYTECODE=1 ./scripts/run_all_audits.sh
@@ -141,7 +141,7 @@ PYTHONDONTWRITEBYTECODE=1 ./scripts/run_all_audits.sh
 #   PYTHONDONTWRITEBYTECODE=1 ./scripts/run_all_audits.sh --python-only
 # Read-only local preflight brief for any task or claim (stdlib-only, zero side effects):
 #   PYTHONDONTWRITEBYTECODE=1 python3 scripts/preflight.py --list
-#   PYTHONDONTWRITEBYTECODE=1 python3 scripts/preflight.py T01
+#   PYTHONDONTWRITEBYTECODE=1 python3 scripts/preflight.py --campaign 001 T01
 ```
 
 ### B. Submit a Zero-Conflict Pull Request
@@ -161,7 +161,7 @@ python3 -m http.server 8000 --directory site
 
 ## Architecture, Security & Verification Internals
 
-1. **Sharded Single-Source Manifests & JSON Schemas (`scripts/load_campaign.py`, `schemas/`):** Campaign data is sharded under `campaigns/001-chandrasekaran-2611.34924/{campaign.json,claims/,siphon/,commentary/,tasks/,obstructions/,reviews/}` plus self-contained `audits/<suite>/audit.json` manifests (closed allowlists, machine-enforced `horizon` & `verification_contract` enums, duplicate-witness rejection, and Draft 2020-12 JSON schemas in `schemas/` checked 1:1 against `load_campaign.py`). Built `site/` artifacts (including `/note/sec52/`, `/llms.txt`, `/llms-full.txt`, `/tasks/<Tnn>/agent.txt`, `/schemas/*.json`, and CORS-enabled `/api/*.json` with `"license": "MIT"`) are gitignored on `main` and published linearly to `site-dist` by `.github/workflows/deploy-site.yml`.
+1. **Sharded Single-Source Manifests & Multi-Campaign Static Site (`scripts/load_campaign.py`, `schemas/`):** Campaign data is sharded under `campaigns/<nnn>-<slug>/{campaign.json,claims/,siphon/,commentary/,tasks/,obstructions/,reviews/}` plus self-contained `audits/<suite>/audit.json` manifests (closed allowlists, machine-enforced `horizon` & `verification_contract` enums, duplicate-witness and duplicate-campaign-code rejection, orphan-audit rejection, and Draft 2020-12 JSON schemas in `schemas/` checked 1:1 against `load_campaign.py`). Built `site/` artifacts (multi-page routes `/`, `/campaigns/`, `/campaigns/001/`, `/tasks/`, `/external/`, `/notes/`, `/note/sec52/`, `/participate/`, `/llms.txt`, `/llms-full.txt`, `/tasks/<code|primary>/<Tnn>/agent.txt`, `/schemas/*.json`, and CORS-enabled `/api/campaigns.json`, `/api/campaigns/<code>/*.json`, plus top-level `/api/*.json` with `"license": "MIT"`) are gitignored on `main` and published linearly to `site-dist` by `.github/workflows/deploy-site.yml`.
 2. **Layer 1 Machine Gate (`.github/workflows/verify.yml`):**
    * **Lean 4 (`scripts/check_lean_policy.py`):** Pinned `leanprover/lean4:v4.36.0`, zero `[[require]]`, `-DwarningAsError=true`, pre-build native CST allowlist, clean zero-warning rebuild, isolated `lean --stdin` kernel & extension-allowlist audit (`{propext, Classical.choice, Quot.sound}` only), official `leanchecker` replay, and unique compiled `.olean` `.thmInfo` witness resolution.
    * **Python / Symbolic / Numerical (`scripts/run_pytest_witnesses.py`):** Executes every `audits/*/` Python suite in a fresh isolated zero-skip `pytest` subprocess over an HMAC-authenticated anonymous pipe, verifying full `setup`/`call`/`teardown` execution for every collected test and registered Layer 1 witness.

@@ -4,8 +4,9 @@ Strictly read-only local preflight brief generator for Campaign tasks & claims.
 
 Usage:
   PYTHONDONTWRITEBYTECODE=1 python3 scripts/preflight.py --list
+  PYTHONDONTWRITEBYTECODE=1 python3 scripts/preflight.py --campaign 001 --list
   PYTHONDONTWRITEBYTECODE=1 python3 scripts/preflight.py T01
-  PYTHONDONTWRITEBYTECODE=1 python3 scripts/preflight.py C07
+  PYTHONDONTWRITEBYTECODE=1 python3 scripts/preflight.py --campaign 001 C07
 
 Zero external dependencies (Python 3.12 stdlib only). Strictly read-only:
 never writes files, never executes subprocesses, never makes network requests,
@@ -76,9 +77,11 @@ def _fence_untrusted(title: str, lines: list[str]) -> str:
     )
 
 
-def _format_list(compiled: dict) -> str:
+def _format_list(compiled: dict, *, multi_campaign: bool = False) -> str:
     claims_data = compiled["claims_data"]
     tasks_data = compiled["tasks_data"]
+    short_code = compiled["short_code"]
+    camp_label = compiled["campaign_label"]
     claims = claims_data["claims"]
     tasks = tasks_data["tasks"]
     audits = claims_data.get("audits", [])
@@ -86,12 +89,13 @@ def _format_list(compiled: dict) -> str:
     total_w = sum(len(c.get("layer1_witnesses", [])) for c in claims)
     n_lean = sum(1 for c in claims for w in c.get("layer1_witnesses", []) if w.get("kind") == "lean")
     n_py = total_w - n_lean
+    camp_flag = f"--campaign {short_code} " if multi_campaign else ""
 
     out = [
-        f"SOLVEQUANTUMGRAVITY.COM — READ-ONLY PREFLIGHT INDEX ({claims_data['campaign_id']}, v{claims_data['version']})",
+        f"SOLVEQUANTUMGRAVITY.COM — READ-ONLY PREFLIGHT INDEX ({camp_label}: {claims_data['campaign_id']}, v{claims_data['version']})",
         f"Updated: {claims_data.get('updated_utc', '')} | Audits: {len(audits)} suites ({total_w} witnesses: {n_lean} Lean 4 + {n_py} Python) | External archives: {len(ext_siphons)}",
         "",
-        "TASKS (use `python3 scripts/preflight.py <Tnn>`):",
+        f"TASKS (use `python3 scripts/preflight.py {camp_flag}<Tnn>`):",
     ]
     for t in tasks:
         ma = ", ".join(t.get("merged_audits", [])) or "none"
@@ -100,7 +104,7 @@ def _format_list(compiled: dict) -> str:
             f"contract={t['verification_contract']:24s} | merged=[{ma}] | {t['title']}"
         )
     out.append("")
-    out.append("CLAIMS (use `python3 scripts/preflight.py <Cnn>`):")
+    out.append(f"CLAIMS (use `python3 scripts/preflight.py {camp_flag}<Cnn>`):")
     for c in claims:
         nw = len(c.get("layer1_witnesses", []))
         out.append(
@@ -110,9 +114,12 @@ def _format_list(compiled: dict) -> str:
     return "\n".join(out)
 
 
-def _format_task_brief(compiled: dict, task: dict) -> str:
+def _format_task_brief(compiled: dict, task: dict, *, is_primary: bool = True) -> str:
     claims_data = compiled["claims_data"]
     graveyard_data = compiled["graveyard_data"]
+    short_code = compiled["short_code"]
+    camp_label = compiled["campaign_label"]
+    camp_id = claims_data["campaign_id"]
     claims_by_id = {c["id"]: c for c in claims_data["claims"]}
     audits_by_id = {a["audit_id"]: a for a in claims_data.get("audits", [])}
     cid = task["claim_id"]
@@ -120,6 +127,11 @@ def _format_task_brief(compiled: dict, task: dict) -> str:
     tid = task["id"]
     repo_url = str(claims_data.get("repo_url", "")).rstrip("/")
     res_url = f"{repo_url}/issues?q=is%3Aissue+is%3Aopen+label%3Atask-reservation"
+    brief_url = (
+        f"https://solvequantumgravity.com/tasks/{tid}/agent.txt (canonical: /tasks/{short_code}/{tid}/agent.txt)"
+        if is_primary
+        else f"https://solvequantumgravity.com/tasks/{short_code}/{tid}/agent.txt"
+    )
 
     linked_obs = [g for g in graveyard_data.get("entries", []) if g.get("claim_id") == cid]
     merged_ids = list(task.get("merged_audits", []))
@@ -134,11 +146,12 @@ def _format_task_brief(compiled: dict, task: dict) -> str:
     ]
 
     lines = [
-        f"SOLVEQUANTUMGRAVITY.COM — READ-ONLY TASK PREFLIGHT: {tid} (v{claims_data['version']}, {claims_data.get('updated_utc', '')})",
+        f"SOLVEQUANTUMGRAVITY.COM — READ-ONLY TASK PREFLIGHT: {tid} ({camp_label}, v{claims_data['version']}, {claims_data.get('updated_utc', '')})",
         "=" * 78,
         UNTRUSTED_BANNER,
         "",
         "1. TASK METADATA & VERIFICATION CONTRACT",
+        f"  Campaign             : {camp_label} ({camp_id})",
         f"  Task ID              : {tid}",
         f"  Title                : {task['title']}",
         f"  Target Claim         : {cid} ({claim['title']})",
@@ -147,7 +160,7 @@ def _format_task_brief(compiled: dict, task: dict) -> str:
         f"  Verification Contract: {task['verification_contract']}",
         f"  Contract Ceiling     : {CONTRACT_CEILINGS.get(task['verification_contract'], '')}",
         f"  Live Reservations    : {res_url}",
-        f"  Web Agent Brief      : https://solvequantumgravity.com/tasks/{tid}/agent.txt",
+        f"  Web Agent Brief      : {brief_url}",
         "",
         "2. TARGET CLAIM SUMMARY",
         f"  Primary Anchor       : {claim['location']}",
@@ -212,7 +225,7 @@ def _format_task_brief(compiled: dict, task: dict) -> str:
             f"  - Check open reservations first: {res_url}",
             f"  - Route A (in-repo): add ONLY `audits/{tid.lower()}-<slug>/` (with `audit.json`, `PROOF.md`, and `.lean` or `test_*.py`).",
             "    Validate manifest shape against `schemas/audit.schema.json` (optional `contract_tier`, `acknowledges`).",
-            "  - Route B (pinned external repo / Mathlib): add ONLY `campaigns/001-chandrasekaran-2611.34924/siphon/S<nn>.json`.",
+            f"  - Route B (pinned external repo / Mathlib): add ONLY `campaigns/{claims_data['campaign_id']}/siphon/S<nn>.json`.",
             "  - Fast metadata-only check: PYTHONDONTWRITEBYTECODE=1 ./scripts/run_all_audits.sh --metadata-only",
             "  - Fast Python-only check:   PYTHONDONTWRITEBYTECODE=1 ./scripts/run_all_audits.sh --python-only",
             "  - Full Layer 1 CI gate:     PYTHONDONTWRITEBYTECODE=1 ./scripts/run_all_audits.sh",
@@ -247,11 +260,12 @@ def _format_claim_brief(compiled: dict, claim: dict) -> str:
     l2 = claim.get("layer2_review", {})
 
     lines = [
-        f"SOLVEQUANTUMGRAVITY.COM — READ-ONLY CLAIM PREFLIGHT: {cid} (v{claims_data['version']}, {claims_data.get('updated_utc', '')})",
+        f"SOLVEQUANTUMGRAVITY.COM — READ-ONLY CLAIM PREFLIGHT: {cid} ({compiled['campaign_label']}, v{claims_data['version']}, {claims_data.get('updated_utc', '')})",
         "=" * 78,
         UNTRUSTED_BANNER,
         "",
         "1. CLAIM RECORD",
+        f"  Campaign             : {compiled['campaign_label']} ({claims_data['campaign_id']})",
         f"  Claim ID             : {cid}",
         f"  Title                : {claim['title']}",
         f"  Primary Anchor       : {claim['location']}",
@@ -314,6 +328,16 @@ def _format_claim_brief(compiled: dict, claim: dict) -> str:
     return "\n".join(lines)
 
 
+def _select_campaign(all_campaigns: list[dict], selector: str | None) -> dict | None:
+    if selector is None:
+        return all_campaigns[0]
+    raw = selector.strip()
+    for bundle in all_campaigns:
+        if raw in {bundle["short_code"], bundle["campaign_id"], bundle["slug"]}:
+            return bundle
+    return None
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Strictly read-only local preflight brief generator for solvequantumgravity.com tasks and claims."
@@ -324,9 +348,13 @@ def main(argv: list[str] | None = None) -> int:
         help="Task ID (e.g. T01) or Claim ID (e.g. C07) to inspect",
     )
     parser.add_argument(
+        "--campaign",
+        help="Select campaign by 3-digit code (e.g. 001) or full campaign_id (default: primary campaign for targets, all campaigns for --list)",
+    )
+    parser.add_argument(
         "--list",
         action="store_true",
-        help="List all tasks and claims in the active campaign",
+        help="List all tasks and claims across campaigns (or a single campaign with --campaign)",
     )
     args = parser.parse_args(argv)
 
@@ -338,29 +366,54 @@ def main(argv: list[str] | None = None) -> int:
 
     repo_root = Path(__file__).resolve().parent.parent
     load_campaign = _load_campaign_module()
-    campaign_dirs = load_campaign.discover_campaign_dirs(repo_root)
-    if not campaign_dirs:
+    try:
+        all_campaigns = load_campaign.compile_all_campaigns(repo_root)
+    except ValueError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+    if not all_campaigns:
         print("ERROR: No campaign found under campaigns/.", file=sys.stderr)
         return 1
 
-    compiled = load_campaign.compile_campaign(campaign_dirs[0], repo_root)
     if args.list:
-        print(_format_list(compiled))
+        if args.campaign is not None:
+            selected = _select_campaign(all_campaigns, args.campaign)
+            if selected is None:
+                avail = ", ".join(f"{b['short_code']} ({b['campaign_id']})" for b in all_campaigns)
+                print(f"ERROR: Unknown campaign {args.campaign!r}. Available: {avail}", file=sys.stderr)
+                return 1
+            print(_format_list(selected, multi_campaign=len(all_campaigns) > 1))
+            return 0
+        sections = [
+            _format_list(bundle, multi_campaign=len(all_campaigns) > 1)
+            for bundle in all_campaigns
+        ]
+        print(("\n\n" + "=" * 78 + "\n\n").join(sections))
         return 0
 
+    compiled = _select_campaign(all_campaigns, args.campaign)
+    if compiled is None:
+        avail = ", ".join(f"{b['short_code']} ({b['campaign_id']})" for b in all_campaigns)
+        print(f"ERROR: Unknown campaign {args.campaign!r}. Available: {avail}", file=sys.stderr)
+        return 1
+
+    is_primary = compiled["campaign_id"] == all_campaigns[0]["campaign_id"]
     needle = args.target.strip().upper()
     tasks_by_id = {t["id"].upper(): t for t in compiled["tasks_data"]["tasks"]}
     claims_by_id = {c["id"].upper(): c for c in compiled["claims_data"]["claims"]}
 
     if needle in tasks_by_id:
-        print(_format_task_brief(compiled, tasks_by_id[needle]))
+        print(_format_task_brief(compiled, tasks_by_id[needle], is_primary=is_primary))
         return 0
     if needle in claims_by_id:
         print(_format_claim_brief(compiled, claims_by_id[needle]))
         return 0
 
     valid_ids = ", ".join(sorted(tasks_by_id) + sorted(claims_by_id))
-    print(f"ERROR: Unknown task or claim ID {args.target!r}. Valid IDs: {valid_ids}", file=sys.stderr)
+    print(
+        f"ERROR: Unknown task or claim ID {args.target!r} in {compiled['campaign_label']} ({compiled['campaign_id']}). Valid IDs: {valid_ids}",
+        file=sys.stderr,
+    )
     return 1
 
 

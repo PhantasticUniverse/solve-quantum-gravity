@@ -588,8 +588,14 @@ echo "========================================================================"
 PYTHONSAFEPATH=1 "$PYTHON" -P -B -s "$ROOT_REAL/scripts/build_site.py"
 for f in \
   site/index.html \
-  site/404.html \
+  site/campaigns/index.html \
+  site/campaigns/001/index.html \
+  site/tasks/index.html \
+  site/external/index.html \
+  site/notes/index.html \
   site/note/sec52/index.html \
+  site/participate/index.html \
+  site/404.html \
   site/join.txt \
   site/llms.txt \
   site/llms-full.txt \
@@ -599,6 +605,11 @@ for f in \
   site/assets/favicon.svg \
   site/assets/styles.css \
   site/assets/app.js \
+  site/api/campaigns.json \
+  site/api/campaigns/001/claims.json \
+  site/api/campaigns/001/tasks.json \
+  site/api/campaigns/001/graveyard.json \
+  site/api/campaigns/001/obstructions.json \
   site/api/claims.json \
   site/api/tasks.json \
   site/api/graveyard.json \
@@ -613,15 +624,24 @@ for f in \
   [[ -s "$ROOT_REAL/$f" && ! -L "$ROOT_REAL/$f" ]] || { echo "Missing, empty, or symlinked build output: $f" >&2; exit 1; }
 done
 for tid in T01 T02 T03 T04 T05 T06 T07 T08; do
-  tf="site/tasks/${tid}/agent.txt"
-  [[ -s "$ROOT_REAL/$tf" && ! -L "$ROOT_REAL/$tf" ]] || { echo "Missing, empty, or symlinked task agent brief: $tf" >&2; exit 1; }
+  tf_alias="site/tasks/${tid}/agent.txt"
+  tf_scoped="site/tasks/001/${tid}/agent.txt"
+  [[ -s "$ROOT_REAL/$tf_alias" && ! -L "$ROOT_REAL/$tf_alias" ]] || { echo "Missing, empty, or symlinked task agent brief alias: $tf_alias" >&2; exit 1; }
+  [[ -s "$ROOT_REAL/$tf_scoped" && ! -L "$ROOT_REAL/$tf_scoped" ]] || { echo "Missing, empty, or symlinked scoped task agent brief: $tf_scoped" >&2; exit 1; }
+  command cmp -s "$ROOT_REAL/$tf_alias" "$ROOT_REAL/$tf_scoped" || { echo "Mismatched task agent brief alias vs scoped brief: $tid" >&2; exit 1; }
 done
 PYTHONSAFEPATH=1 "$PYTHON" -P -B -s - "$ROOT_REAL" <<'EOF'
 import json
+import re
 import sys
+from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urlsplit
 
 root = Path(sys.argv[1]).resolve()
+site_dir = root / "site"
+
+# 1. Verify mirrored audit files from all audits/*/audit.json manifests
 manifests = sorted((root / "audits").glob("*/audit.json"))
 if not manifests:
     raise SystemExit("ERROR: Zero audits/*/audit.json manifests discovered")
@@ -629,11 +649,92 @@ checked = 0
 for mp in manifests:
     data = json.loads(mp.read_text(encoding="utf-8"))
     for rf in data.get("files", []):
-        out_p = root / "site" / rf
+        out_p = site_dir / rf
         if out_p.is_symlink() or not out_p.is_file() or out_p.stat().st_size == 0:
             raise SystemExit(f"ERROR: Missing, empty, or symlinked mirrored audit file: site/{rf}")
         checked += 1
-print(f"Verified {len(manifests)} audit manifests ({checked} mirrored audit files) present and non-empty under site/audits/.")
+
+# 2. Verify Cloudflare _headers scoping (must scope /tasks/:task/agent.txt & /tasks/:campaign/:task/agent.txt, NEVER /tasks/*)
+headers_txt = (site_dir / "_headers").read_text(encoding="utf-8")
+header_routes = [ln.strip() for ln in headers_txt.splitlines() if ln and not ln.startswith(" ")]
+if "/tasks/*" in header_routes:
+    raise SystemExit("ERROR: Forbidden '/tasks/*' rule in site/_headers (breaks /tasks/index.html MIME/CSP on Cloudflare Pages).")
+for req_hdr in ("/tasks/:task/agent.txt", "/tasks/:campaign/:task/agent.txt"):
+    if req_hdr not in header_routes:
+        raise SystemExit(f"ERROR: Missing required scoped rule {req_hdr!r} in site/_headers.")
+
+# 3. Verify primary API alias byte parity with /api/campaigns/001/*
+for api_name in ("claims.json", "tasks.json", "obstructions.json", "graveyard.json"):
+    top_b = (site_dir / "api" / api_name).read_bytes()
+    sub_b = (site_dir / "api" / "campaigns" / "001" / api_name).read_bytes()
+    if top_b != sub_b:
+        raise SystemExit(f"ERROR: /api/{api_name} drifted from /api/campaigns/001/{api_name}")
+
+# 4. Verify homepage invariants (0 inline <svg>, 0 B inline #campaign-data)
+home_html = (site_dir / "index.html").read_text(encoding="utf-8")
+if re.search(r"<svg\b", home_html, flags=re.IGNORECASE):
+    raise SystemExit("ERROR: site/index.html must contain zero inline <svg> elements.")
+if 'id="campaign-data"' in home_html:
+    raise SystemExit("ERROR: site/index.html must contain zero inline #campaign-data JSON.")
+
+# 5. Automated internal root-relative link integrity checker across EVERY emitted HTML file
+class LinkCollector(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.refs: list[tuple[str, str, str]] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attr_map = dict(attrs)
+        if tag in ("a", "link") and "href" in attr_map and attr_map["href"]:
+            if tag == "link" and attr_map.get("rel") in {"canonical", "preconnect"}:
+                return
+            self.refs.append((tag, "href", attr_map["href"]))
+        elif tag in ("script", "img") and "src" in attr_map and attr_map["src"]:
+            self.refs.append((tag, "src", attr_map["src"]))
+
+html_files = sorted(site_dir.rglob("*.html"))
+if not html_files:
+    raise SystemExit("ERROR: Zero HTML files emitted under site/.")
+
+broken: list[str] = []
+total_internal_links = 0
+for hf in html_files:
+    rel_html = hf.relative_to(site_dir).as_posix()
+    parser = LinkCollector()
+    parser.feed(hf.read_text(encoding="utf-8"))
+    for tag, attr, raw_url in parser.refs:
+        if raw_url.startswith(("https://", "mailto:", "#", "data:")):
+            continue
+        if raw_url.startswith(("http://", "//", "javascript:")):
+            broken.append(f"{rel_html}: unsafe {tag} {attr}={raw_url!r}")
+            continue
+        if not raw_url.startswith("/"):
+            broken.append(f"{rel_html}: non-root-relative internal {tag} {attr}={raw_url!r}")
+            continue
+        total_internal_links += 1
+        parsed = urlsplit(raw_url)
+        clean_path = parsed.path
+        if clean_path == "/":
+            target = site_dir / "index.html"
+        elif clean_path.endswith("/"):
+            target = site_dir / clean_path.lstrip("/") / "index.html"
+        else:
+            target = site_dir / clean_path.lstrip("/")
+            if target.is_dir():
+                target = target / "index.html"
+        resolved = target.resolve()
+        if not resolved.is_relative_to(site_dir) or resolved.is_symlink() or not resolved.is_file() or resolved.stat().st_size == 0:
+            broken.append(f"{rel_html}: broken {tag} {attr}={raw_url!r} (expected {target.relative_to(site_dir).as_posix()})")
+
+if broken:
+    for b in broken:
+        print(f"ERROR (link-check): {b}", file=sys.stderr)
+    raise SystemExit(f"ERROR: {len(broken)} broken or non-root-relative internal link(s) detected across site/.")
+
+print(
+    f"Verified {len(manifests)} audit manifests ({checked} mirrored audit files), scoped _headers, "
+    f"and {total_internal_links} root-relative internal links across {len(html_files)} HTML pages (0 broken)."
+)
 EOF
 PYTHONSAFEPATH=1 "$PYTHON" -P -B -s "$ROOT_REAL/scripts/build_site.py" --check
 echo "All site artifacts, mirrored audits, and deterministic parity check passed."

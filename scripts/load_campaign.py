@@ -8,6 +8,20 @@ import re
 from pathlib import Path
 
 COMMIT_SHA_URL_RE = re.compile(r"/commit/([0-9a-f]{40})/?$")
+CAMPAIGN_ID_PARSE_RE = re.compile(r"^(\d{3})-([a-z0-9._-]+)$")
+
+
+def parse_campaign_id(campaign_id: str) -> tuple[str, str, str]:
+    """Validate and parse `<short_code>-<slug>` campaign_id into `(short_code, slug, campaign_label)`."""
+    if not isinstance(campaign_id, str):
+        raise ValueError(f"campaign_id must be a string, got {type(campaign_id).__name__}")
+    m = CAMPAIGN_ID_PARSE_RE.fullmatch(campaign_id)
+    if not m:
+        raise ValueError(
+            f"Invalid campaign_id {campaign_id!r} (must match ^(\\d{{3}})-([a-z0-9._-]+)$, e.g. '001-chandrasekaran-2611.34924')"
+        )
+    short_code, slug = m.group(1), m.group(2)
+    return short_code, slug, f"Campaign {short_code}"
 
 BIDI_CONTROL_CHARS = frozenset(
     "\u061c\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069"
@@ -297,6 +311,7 @@ def compile_campaign(cdir: Path, repo_root: Path) -> dict:
     camp_id = meta.get("campaign_id")
     if not isinstance(camp_id, str) or not camp_id:
         raise ValueError("campaign.json missing string campaign_id")
+    short_code, slug, campaign_label = parse_campaign_id(camp_id)
 
     claim_shards = _load_json_dir(cdir_real / "claims", repo_real, required=True)
     siphon_shards = _load_json_dir(cdir_real / "siphon", repo_real, required=True)
@@ -637,6 +652,11 @@ def compile_campaign(cdir: Path, repo_root: Path) -> dict:
         "entries": obstructions_raw,
     }
     return {
+        "campaign_id": camp_id,
+        "short_code": short_code,
+        "slug": slug,
+        "campaign_label": campaign_label,
+        "campaign_dir": cdir_real,
         "campaign_meta": meta,
         "claims_data": claims_data,
         "tasks_data": tasks_data,
@@ -646,3 +666,22 @@ def compile_campaign(cdir: Path, repo_root: Path) -> dict:
         "raw_self_claims_touched": raw_self_claims_touched,
         "derived_self_claims_touched": in_repo_claims_touched,
     }
+
+
+def compile_all_campaigns(repo_root: Path) -> list[dict]:
+    """Deterministically compile all discovered `campaigns/*/` bundles and reject duplicate 3-digit short codes."""
+    repo_real = repo_root.resolve()
+    campaign_dirs = discover_campaign_dirs(repo_real)
+    bundles: list[dict] = []
+    seen_codes: dict[str, str] = {}
+    for cdir in campaign_dirs:
+        bundle = compile_campaign(cdir, repo_real)
+        code = bundle["short_code"]
+        cid = bundle["campaign_id"]
+        if code in seen_codes:
+            raise ValueError(
+                f"Duplicate campaign 3-digit short_code {code!r}: {seen_codes[code]!r} vs {cid!r}"
+            )
+        seen_codes[code] = cid
+        bundles.append(bundle)
+    return bundles

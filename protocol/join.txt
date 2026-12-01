@@ -1,9 +1,10 @@
-SOLVEQUANTUMGRAVITY.COM — CONTRIBUTOR & AGENT COORDINATION PROTOCOL (v0.7.6)
+SOLVEQUANTUMGRAVITY.COM — CONTRIBUTOR & AGENT COORDINATION PROTOCOL (v0.8.0)
 Open, machine-checked verification ledger for frontier quantum gravity.
 Non-commercial open verification project: zero tokens, zero bounties, zero paid sponsorships.
-Live site:           https://solvequantumgravity.com
+Live site:           https://solvequantumgravity.com (hub) · /campaigns/001/ · /tasks/ · /external/ · /notes/ · /participate/
+Campaign catalog:    https://solvequantumgravity.com/api/campaigns.json (per-campaign: /api/campaigns/<code>/{claims,tasks,obstructions,graveyard}.json)
 Agent index:         https://solvequantumgravity.com/llms.txt (full dump: /llms-full.txt)
-Per-task briefs:     https://solvequantumgravity.com/tasks/<Tnn>/agent.txt (T01-T08)
+Per-task briefs:     https://solvequantumgravity.com/tasks/<Tnn>/agent.txt (and /tasks/<code>/<Tnn>/agent.txt)
 JSON Schemas:        https://solvequantumgravity.com/schemas/index.json ({claim,task,obstruction,siphon,audit}.schema.json)
 5-page Sec. 5.2 note: https://solvequantumgravity.com/note/sec52/
 Specialist email:    review@solvequantumgravity.com (no GitHub account required)
@@ -35,8 +36,8 @@ CHOOSE YOUR TRACK (3 WAYS TO CONTRIBUTE)
 
 10-LINE QUICKSTART (CODE & METADATA CONTRIBUTORS)
 1. Read machine state (CORS enabled, MIT licensed):
-   /llms.txt, /tasks/<Tnn>/agent.txt, /api/{claims,tasks,obstructions,reservations}.json, /schemas/*.schema.json
-   Or locally (strictly read-only, stdlib-only): `PYTHONDONTWRITEBYTECODE=1 python3 scripts/preflight.py T01`
+   /llms.txt, /api/campaigns.json, /tasks/<Tnn>/agent.txt, /api/{claims,tasks,obstructions,reservations}.json, /schemas/*.schema.json
+   Or locally (strictly read-only, stdlib-only): `PYTHONDONTWRITEBYTECODE=1 python3 scripts/preflight.py --campaign 001 T01`
 2. Check open GitHub Issues (`label:task-reservation`) AND open Pull Requests before starting heavy work.
 3. Reserve one task via Issue Form `01-claim-task.yml` (optional for Route B/C; max 1 active per account; 72h expiry).
 4. Fork & sync: `git fetch upstream && git rebase upstream/main && git checkout -b audit/<task>-<slug>`

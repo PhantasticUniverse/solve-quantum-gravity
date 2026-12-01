@@ -972,8 +972,13 @@ def validate_campaign(
     camp_id = claims_data["campaign_id"]
     if not isinstance(camp_id, str) or not CAMPAIGN_ID_RE.fullmatch(camp_id):
         errors.append(f"Invalid campaign_id in claims.json: {camp_id!r} (must match ^[A-Za-z0-9._-]+$)")
-    elif expected_campaign_id is not None and camp_id != expected_campaign_id:
-        errors.append(f"claims.json campaign_id {camp_id!r} does not match directory name {expected_campaign_id!r}")
+    else:
+        try:
+            load_campaign.parse_campaign_id(camp_id)
+        except ValueError as exc:
+            errors.append(str(exc))
+        if expected_campaign_id is not None and camp_id != expected_campaign_id:
+            errors.append(f"claims.json campaign_id {camp_id!r} does not match directory name {expected_campaign_id!r}")
     if not isinstance(claims_data["title"], str) or not claims_data["title"].strip():
         errors.append("claims.json field `title` must be a non-empty string")
 
@@ -2067,6 +2072,45 @@ def validate_schemas(repo_root: Path) -> list[str]:
     return errors
 
 
+def validate_cross_campaign(campaign_dirs: list[Path], repo_root: Path) -> list[str]:
+    """Enforce cross-campaign invariants: unique 3-digit short_code prefixes and zero orphan audits/*/audit.json manifests."""
+    errors: list[str] = []
+    repo_real = repo_root.resolve()
+    seen_codes: dict[str, str] = {}
+    valid_campaign_ids: set[str] = set()
+    for cdir in campaign_dirs:
+        cname = cdir.name
+        try:
+            short_code, _, _ = load_campaign.parse_campaign_id(cname)
+        except ValueError as exc:
+            errors.append(f"Invalid campaign directory name {cname!r}: {exc}")
+            continue
+        if short_code in seen_codes:
+            errors.append(
+                f"Duplicate 3-digit campaign short_code {short_code!r}: "
+                f"{seen_codes[short_code]!r} vs {cname!r}"
+            )
+        else:
+            seen_codes[short_code] = cname
+        valid_campaign_ids.add(cname)
+
+    try:
+        all_audits = load_campaign.discover_audit_manifests(repo_real, campaign_id=None)
+    except ValueError as exc:
+        errors.append(f"Failed to scan audits/*/audit.json manifests: {exc}")
+        return errors
+
+    for mp, aman in all_audits:
+        rel = mp.relative_to(repo_real).as_posix()
+        acamp = aman.get("campaign_id")
+        if not isinstance(acamp, str) or acamp not in valid_campaign_ids:
+            errors.append(
+                f"Orphan audit manifest {rel} references nonexistent campaign_id {acamp!r} "
+                f"(discovered campaigns: {sorted(valid_campaign_ids)})"
+            )
+    return errors
+
+
 def main() -> int:
     repo_root = Path(__file__).resolve().parent.parent
     tree_errors = validate_tracked_tree(repo_root)
@@ -2091,6 +2135,12 @@ def main() -> int:
         return 1
     if not campaign_dirs:
         print("No campaigns found under campaigns/*/campaign.json", file=sys.stderr)
+        return 1
+
+    cross_errors = validate_cross_campaign(campaign_dirs, repo_root)
+    if cross_errors:
+        for err in cross_errors:
+            print(f"ERROR (cross-campaign): {err}", file=sys.stderr)
         return 1
 
     for cdir in campaign_dirs:
