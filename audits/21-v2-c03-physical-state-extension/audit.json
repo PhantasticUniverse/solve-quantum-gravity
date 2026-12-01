@@ -1,0 +1,198 @@
+{
+  "audit_id": "21-v2-c03-physical-state-extension",
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "title": "Audit 21. Physical state extensions and reflected radiative overlaps",
+  "claim_ids": [
+    "C03"
+  ],
+  "task_id": "T06",
+  "contract_tier": "reproducible_computation",
+  "date": "2026-12-01T10:08Z",
+  "paper_version": "v2",
+  "revision_disposition": "Tests the overlap prescription added to §4.5 and Appendix F in v2. Audit 10 supplies the earlier abstract extension and central-support theorems for T06. The continuum identification and equivalence questions in footnote 25 and §7.2 remain open.",
+  "provenance": "Venkatesa Chandrasekaran introduced the v2 radiative state prescription. Team Astra (GPT-6.2 Astra) independently prepared these exact finite models and numerical witnesses, building on Team Opus’s merged Audit 10. Independent specialist review is pending.",
+  "summary": "Finite relative evolutions yield positive Gram forms. Resolved complex cross terms can constrain central weights while leaving inequivalent pure sectors indistinguishable; positivity, compatibility with source relations, purity and uniqueness are separate requirements. For the specified one-graviton packets and weighted transitions the audit checks the signed reflection law, area resolution and narrow-packet overlap. The radial shell of (F.12) is summable at fixed transverse data and smooth smearing. What remains to establish for the physical algebra includes uniform control of the other interaction contributions, compatibility of all prescribed products, and existence and equivalence of pure extensions satisfying them.",
+  "files": [
+    "audits/21-v2-c03-physical-state-extension/PROOF.md",
+    "audits/21-v2-c03-physical-state-extension/extension.py",
+    "audits/21-v2-c03-physical-state-extension/insertion.py",
+    "audits/21-v2-c03-physical-state-extension/overlap.py",
+    "audits/21-v2-c03-physical-state-extension/reflection.py",
+    "audits/21-v2-c03-physical-state-extension/shells.py",
+    "audits/21-v2-c03-physical-state-extension/test_extension.py",
+    "audits/21-v2-c03-physical-state-extension/test_insertion.py",
+    "audits/21-v2-c03-physical-state-extension/test_overlap.py",
+    "audits/21-v2-c03-physical-state-extension/test_reflection.py",
+    "audits/21-v2-c03-physical-state-extension/test_shells.py"
+  ],
+  "layer1_witnesses": [
+    {
+      "claim_id": "C03",
+      "kind": "symbolic",
+      "file": "audits/21-v2-c03-physical-state-extension/test_extension.py",
+      "symbol": "test_signed_boost_filter_and_coherent_partition_of_area",
+      "scope": "A four-point boost transform on a four-dimensional space isolates signed area gaps −1, 0, +1 in units of 8πGℏ. The two resolved compressions have opposite imaginary off-diagonal entries and sum to the incoming identity as in (4.23)–(4.26)."
+    },
+    {
+      "claim_id": "C03",
+      "kind": "symbolic",
+      "file": "audits/21-v2-c03-physical-state-extension/test_extension.py",
+      "symbol": "test_area_changing_grams_resolve_one_central_weight_and_leave_two_sectors",
+      "scope": "In three M4 summands, exact complex left/right source products in two final-area channels determine one central weight and the sum of the other two. Diagonal source norms alone have no sensitivity to these weights."
+    },
+    {
+      "claim_id": "C03",
+      "kind": "symbolic",
+      "file": "audits/21-v2-c03-physical-state-extension/test_extension.py",
+      "symbol": "test_central_support_intertwiners_and_fixed_clock_compression",
+      "scope": "Solves finite intertwining systems for common irreducible actions, unitary conjugates with distinct vector expectations, and actions separated by a central projection, including a common nonzero clock compression."
+    },
+    {
+      "claim_id": "C03",
+      "kind": "symbolic",
+      "file": "audits/21-v2-c03-physical-state-extension/test_extension.py",
+      "symbol": "test_saturation_identifies_a_pure_qubit_on_a_proper_measured_span",
+      "scope": "For a normalized qubit density with measured error probability d, the squared trace distance to the target projector equals d minus the determinant. Saturation at d=0 fixes the state on a proper measured span; explicit tilted pure states attain the square-root bound."
+    },
+    {
+      "claim_id": "C03",
+      "kind": "symbolic",
+      "file": "audits/21-v2-c03-physical-state-extension/test_extension.py",
+      "symbol": "test_strong_cutoff_approximation_and_separated_endpoint_characters",
+      "scope": "In the two-sequence diagonal model, computes a vanishing geometric-vector cutoff error, unit operator defect, and the limiting-value lower bound that puts the distinguishing central projection at distance 1/2 from the equal-limit subalgebra."
+    },
+    {
+      "claim_id": "C03",
+      "kind": "numerical",
+      "file": "audits/21-v2-c03-physical-state-extension/test_insertion.py",
+      "symbol": "test_linearized_shear_and_boosted_smearing_on_two_quadratures",
+      "scope": "Direct signed position-space integration on a one-sided gamma packet checks both sine and cosine source quadratures in (F.1) under dilation. A differentiated covariance gives the one-mode kω₁²/(8s_b) shear weight. Adjacent-mode tests distinguish the decay of the sum-frequency packet from its fixed difference-frequency weight."
+    },
+    {
+      "claim_id": "C03",
+      "kind": "numerical",
+      "file": "audits/21-v2-c03-physical-state-extension/test_insertion.py",
+      "symbol": "test_weyl_word_and_gaussian_boost_signed_phases",
+      "scope": "One-oscillator Weyl wavefunctions check the complex cross phase for a frame-dependent source and the Gaussian factorization of (F.2)–(F.3) for an area-preserving displacement, including both boost signs and area variance."
+    },
+    {
+      "claim_id": "C03",
+      "kind": "numerical",
+      "file": "audits/21-v2-c03-physical-state-extension/test_insertion.py",
+      "symbol": "test_abel_mellin_reflection_branches_and_boost_sign",
+      "scope": "For a real half-line packet and its reflection, compares Mellin amplitudes with affine-frequency and Abel-regulated integrals, resolving both the boost phase and the signed exponential reflection factor in (F.4)–(F.7)."
+    },
+    {
+      "claim_id": "C03",
+      "kind": "numerical",
+      "file": "audits/21-v2-c03-physical-state-extension/test_insertion.py",
+      "symbol": "test_characteristic_and_reflected_overlap_in_three_representations",
+      "scope": "At fixed packet and boost, checks Mellin normalization and compares position-, affine-frequency- and boost-frequency calculations of the reflected overlap. A separate Gaussian corner integral checks the normalized right/right characteristic."
+    },
+    {
+      "claim_id": "C03",
+      "kind": "numerical",
+      "file": "audits/21-v2-c03-physical-state-extension/test_insertion.py",
+      "symbol": "test_narrow_packet_quarter_fall_and_distinct_autocorrelation_scale",
+      "scope": "For four gamma packet widths at η=log 3, compares the finite-width reflected overlap and right/right norm, approaching the narrow-packet ratio 3/4 in (4.21) with an explicit first correction to the unnormalized kernel."
+    },
+    {
+      "claim_id": "C03",
+      "kind": "symbolic",
+      "file": "audits/21-v2-c03-physical-state-extension/test_overlap.py",
+      "symbol": "test_chronological_relative_operators_gram_and_gluing",
+      "scope": "A noncommuting finite pulse model computes relative evolutions in two time orders, complex source cross terms, the positive Gram quotient and Cauchy–Schwarz bounds, norm preservation under a common unitary, and a Born probability in (4.22), (4.27)–(4.30)."
+    },
+    {
+      "claim_id": "C03",
+      "kind": "symbolic",
+      "file": "audits/21-v2-c03-physical-state-extension/test_overlap.py",
+      "symbol": "test_central_boost_and_distinct_coherences_of_one_block_restriction",
+      "scope": "Computes the central-unitary variance of the finite-width boost characteristic (F.3) and distinguishes two pure finite states by a coherence invisible to their common area-preserving restriction."
+    },
+    {
+      "claim_id": "C03",
+      "kind": "symbolic",
+      "file": "audits/21-v2-c03-physical-state-extension/test_overlap.py",
+      "symbol": "test_compatible_positive_overlap_data_can_force_a_mixed_extension",
+      "scope": "A unitary Pauli preparation Gram realized on a purification fixes the hidden qubit density to I/2. On the specified tensor-product algebra with pure incoming marginal the full compatible density is mixed. Independent complex pure data check all Pauli signs."
+    },
+    {
+      "claim_id": "C03",
+      "kind": "symbolic",
+      "file": "audits/21-v2-c03-physical-state-extension/test_overlap.py",
+      "symbol": "test_fixed_local_overlaps_in_a_mixed_limit_of_pure_vector_states",
+      "scope": "For coherent cat vectors on two to four qubits, every proper initial subsystem has the same two-branch mixed restriction as at larger cutoffs; a global observable detects the finite-state phase."
+    },
+    {
+      "claim_id": "C03",
+      "kind": "symbolic",
+      "file": "audits/21-v2-c03-physical-state-extension/test_overlap.py",
+      "symbol": "test_gram_positive_word_assignment_must_descend_through_source_relations",
+      "scope": "A positive unit-diagonal Gram prescription on formal source words assigns a nonzero squared norm to a vanishing Pauli anticommutator. In this example positivity on labels alone fails the relation required of a state on the quotient algebra."
+    },
+    {
+      "claim_id": "C03",
+      "kind": "numerical",
+      "file": "audits/21-v2-c03-physical-state-extension/test_reflection.py",
+      "symbol": "test_purified_transition_vectors_and_finite_band_reflection_ratio",
+      "scope": "A three-area purification resolves left and right transitions, Gaussian band factors including the off-center term, both boost signs, a complex left superposition and a zero-gap shift in the unnormalized (F.9a,b) correlation."
+    },
+    {
+      "claim_id": "C03",
+      "kind": "numerical",
+      "file": "audits/21-v2-c03-physical-state-extension/test_reflection.py",
+      "symbol": "test_signed_detailed_balance_lines_and_finite_band_exception",
+      "scope": "Extracts all six nonzero signed Fourier lines of a three-area commutator with the boost weight alone (F.9c). A two-area finite Gaussian band gives zero weighted commutator and a nonzero reflected line."
+    },
+    {
+      "claim_id": "C03",
+      "kind": "numerical",
+      "file": "audits/21-v2-c03-physical-state-extension/test_reflection.py",
+      "symbol": "test_summable_new_channel_can_coexist_with_running_low_transition",
+      "scope": "At six dyadic cutoffs a fixed sequence of unitary rotations changes a low transition. A separate family of new reflected lines has exactly the zero-lag (F.12) shell increment. The total response oscillates on this positive boost-weighted cut."
+    },
+    {
+      "claim_id": "C03",
+      "kind": "numerical",
+      "file": "audits/21-v2-c03-physical-state-extension/test_shells.py",
+      "symbol": "test_transverse_coefficients_flux_and_coincident_frequency",
+      "scope": "Differentiates a polynomial trace-free tensor contraction and compares its integrated value with the two endpoint terms and bulk in (F.10)–(F.11). A smooth-expansion beat test includes positive, negative and coincident frequencies."
+    },
+    {
+      "claim_id": "C03",
+      "kind": "numerical",
+      "file": "audits/21-v2-c03-physical-state-extension/test_shells.py",
+      "symbol": "test_slow_expansion_transport_and_resonant_control",
+      "scope": "A scalar component transport equation with a specified initial condition exhibits an inverse-frequency correction at slowly varying expansion. A resonant varying expansion gives a term growing with frequency on the same interval."
+    },
+    {
+      "claim_id": "C03",
+      "kind": "symbolic",
+      "file": "audits/21-v2-c03-physical-state-extension/test_shells.py",
+      "symbol": "test_shell_literal_window_uniform_bound_and_fixed_lag_correction",
+      "scope": "Exact rational sums in the literal two-index (F.12) shell agree with an independent double-window count and pass two-sided fixed-lag error and finite-N correction checks over the stated cutoffs."
+    },
+    {
+      "claim_id": "C03",
+      "kind": "numerical",
+      "file": "audits/21-v2-c03-physical-state-extension/test_shells.py",
+      "symbol": "test_angular_wick_contraction_with_independent_gaussian_cubature",
+      "scope": "An eight-dimensional Gaussian quadrature evaluates the trace-free connected angular contraction for three lags at N=2, checking the 1/(2s_b k) variances and the loss of trace cancellation for anisotropic data."
+    },
+    {
+      "claim_id": "C03",
+      "kind": "numerical",
+      "file": "audits/21-v2-c03-physical-state-extension/test_shells.py",
+      "symbol": "test_lag_scaling_straddling_pairs_and_angular_multiplicity",
+      "scope": "Accounts for old/new straddling pairs in cutoff doubling, evaluates lags proportional to cutoff, and constructs an independent-channel multiplicity scaling for which the one-channel decay no longer holds."
+    },
+    {
+      "claim_id": "C03",
+      "kind": "numerical",
+      "file": "audits/21-v2-c03-physical-state-extension/test_shells.py",
+      "symbol": "test_smoothed_shell_fourier_locality_and_dyadic_majorant",
+      "scope": "Compares the position-space quadratic shell integrated against a fixed Poisson profile with its Fourier contraction, tests its local leading coefficient at five cutoffs, and checks the finite dyadic geometric majorant."
+    }
+  ]
+}
