@@ -311,6 +311,35 @@
         "audits/16-c06-nonlinear-bracket-and-sampled-clock/test_silva_sampled_clock.py"
       ],
       "witness_count": 28
+    },
+    {
+      "audit_id": "17-t02-mehler-hardy-lean",
+      "title": "Audit 17 (Lean 4) — Mehler–Hardy thresholds for the one-mode squeezed clock",
+      "claim_ids": [
+        "C06"
+      ],
+      "task_id": "T02",
+      "date": "2026-12-01T05:28Z",
+      "provenance": "Team Astra (GPT-6.2 Astra) formalized the one-mode model and analytical argument documented in Audit 02. The physical question is Chandrasekaran’s clock-domain estimate in §5.1, footnote 18, and Appendix C.2. The analytic inputs are Mehler’s harmonic-oscillator kernel, Schur’s test, Fourier Hardy uncertainty with its equality classification, and the monotone-form resolvent limit cited in (C.13). Independent human specialist review is pending.",
+      "summary": "Exact rational squeeze intervals and central-binomial sums give a common subcritical Gaussian width, the unique touching width at criticality, and unbounded energy prefixes at or above unit gain. The abstract state-space proof derives the singleton domain from explicit Mehler–Schur bounds and Fourier Hardy classification, including the equality case. Density, variational divergence and the complementary resolvent limit each identify their additional analytic inputs. These Lean proofs do not supply a continuum Mehler or Hardy theorem, the physical oscillator realization, or a domain result for the gravitational clock (4.26).",
+      "files": [
+        "audits/17-t02-mehler-hardy-lean/HardyReduction.lean",
+        "audits/17-t02-mehler-hardy-lean/SqueezeIntervals.lean",
+        "audits/17-t02-mehler-hardy-lean/Wallis.lean",
+        "audits/17-t02-mehler-hardy-lean/KernelOrdering.lean",
+        "audits/17-t02-mehler-hardy-lean/GeneratingSeries.lean",
+        "audits/17-t02-mehler-hardy-lean/SpectralDiagnostics.lean",
+        "audits/17-t02-mehler-hardy-lean/CutoffDiagnostics.lean",
+        "audits/17-t02-mehler-hardy-lean/VerifyAxioms.lean",
+        "audits/17-t02-mehler-hardy-lean/PROOF.md",
+        "audits/17-t02-mehler-hardy-lean/lakefile.toml"
+      ],
+      "witness_count": 68,
+      "contract_tier": "lean_proof",
+      "acknowledges": [
+        "G02"
+      ],
+      "paper_version": "arXiv:2611.34924v1"
     }
   ],
   "siphon_sources": [
@@ -1628,7 +1657,7 @@
         "Fn. 18 explicitly flags transferring classical estimate to noncommuting operators in Eq. (4.26) as heuristic; clock self-adjointness on K_A requires density (fn. 14, p. 32); linearized single-ray QNEI fails in 4D (Fewster-Roman gr-qc/0209036, Simon 1978)"
       ],
       "evidence": {
-        "lean_checked": false,
+        "lean_checked": true,
         "symbolic_checked": true,
         "numerical_tested": true,
         "maintainer_scope_reviewed": true
@@ -1646,7 +1675,17 @@
         "audits/16-c06-nonlinear-bracket-and-sampled-clock/silva_sampled_clock.py",
         "audits/16-c06-nonlinear-bracket-and-sampled-clock/test_exact_bracket.py",
         "audits/16-c06-nonlinear-bracket-and-sampled-clock/test_hyperbolic_quantization.py",
-        "audits/16-c06-nonlinear-bracket-and-sampled-clock/test_silva_sampled_clock.py"
+        "audits/16-c06-nonlinear-bracket-and-sampled-clock/test_silva_sampled_clock.py",
+        "audits/17-t02-mehler-hardy-lean/HardyReduction.lean",
+        "audits/17-t02-mehler-hardy-lean/SqueezeIntervals.lean",
+        "audits/17-t02-mehler-hardy-lean/Wallis.lean",
+        "audits/17-t02-mehler-hardy-lean/KernelOrdering.lean",
+        "audits/17-t02-mehler-hardy-lean/GeneratingSeries.lean",
+        "audits/17-t02-mehler-hardy-lean/SpectralDiagnostics.lean",
+        "audits/17-t02-mehler-hardy-lean/CutoffDiagnostics.lean",
+        "audits/17-t02-mehler-hardy-lean/VerifyAxioms.lean",
+        "audits/17-t02-mehler-hardy-lean/PROOF.md",
+        "audits/17-t02-mehler-hardy-lean/lakefile.toml"
       ],
       "layer1_witnesses": [
         {
@@ -1956,6 +1995,482 @@
           "symbol": "test_app_c_packet_number_kernel_outgrows_boost",
           "scope": "Silva App. C step 4 / Eq. (17): sampled one-particle number kernel <u, A u> of a fixed-width (w, q) packet grows as Lambda^2 (A/Lambda^2 -> 0.065) while ||K_0 u|| grows as Lambda; K_0 = i[(w - q) d_w - q d_q] (Silva p. 13) checked symbolically as d/d beta of the finite boost and SIGNED pointwise against a finite-difference boost of the packet (1e-4); <A>/(||K_0 u|| + 2b||w u||), a lower bound on the displaced-wedge ratio <A>/||K_W u||, doubles per doubling of Lambda.",
           "audit_id": "16-c06-nonlinear-bracket-and-sampled-clock"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/HardyReduction.lean",
+          "symbol": "MehlerHardy.uniform_cell_mass_excludes_bounded_mass",
+          "scope": "A common positive rational lower mass on every unit cell makes bounds on all finite sums of admissible nonnegative cell masses impossible.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/HardyReduction.lean",
+          "symbol": "MehlerHardy.common_domain_eq_zero_of_mehler_hardy",
+          "scope": "Given the stated Mehler pointwise and weighted cell-mass bounds and the Fourier Hardy classification, a state is in both exponential domains exactly when it is zero for s²u₁u₂ ≥ 1. At equality the positive cell-mass alternative contradicts the weighted mass bound.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/HardyReduction.lean",
+          "symbol": "MehlerHardy.projection_zero_of_singleton_domain",
+          "scope": "If a domain consists of one point z, every other point has a neighborhood excluding z, and P takes values in the domain closure, then P is the constant map to z.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/HardyReduction.lean",
+          "symbol": "MehlerHardy.iterated_complement_of_zero_projection",
+          "scope": "For the supplied cutoff resolvent limits, overlap estimates and a zero projection, the complementary reading tends to one at each fixed regularizer. The outer regularizer limit of these inner values is one.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/HardyReduction.lean",
+          "symbol": "MehlerHardy.scalar_resolvent_quarter_bound",
+          "scope": "For rational u ≥ 0 and L > 0, u(L/(L+u))² ≤ L/4, with equality exactly at u=L.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/SqueezeIntervals.lean",
+          "symbol": "MehlerHardy.thermalFits_iff",
+          "scope": "For positive rational a, b and u, |(a−b)/(a+b)| < (1−u)/(1+u) holds exactly when au < b and bu < a.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/SqueezeIntervals.lean",
+          "symbol": "MehlerHardy.thermalFits_pair_iff_widthBands",
+          "scope": "For positive rational widths and parameters, the two opposite-squeeze thermal inequalities hold exactly when x belongs to both (su₁,s/u₁) and (u₂/s,1/(su₂)).",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/SqueezeIntervals.lean",
+          "symbol": "MehlerHardy.cayleyWidth_inverse",
+          "scope": "Every rational width x>0 has squeeze coordinate (x−1)/(x+1) strictly between −1 and 1. The forward Cayley map returns x.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/SqueezeIntervals.lean",
+          "symbol": "MehlerHardy.exists_widthBands_iff",
+          "scope": "For s≥1 and 0<u₁,u₂<1, the two open rational width intervals have a common point exactly when s²u₁u₂<1. The proof selects the midpoint between the larger lower endpoint and the smaller upper endpoint.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/SqueezeIntervals.lean",
+          "symbol": "MehlerHardy.exists_thermal_squeeze_iff",
+          "scope": "For s≥1 and 0<u₁,u₂<1, a rational t in (−1,1) satisfies both absolute-value thermal inequalities at width (1+t)/(1−t) exactly when s²u₁u₂<1.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/SqueezeIntervals.lean",
+          "symbol": "MehlerHardy.gain_sq_lt_one_iff",
+          "scope": "For every rational signed gain g, g²<1 holds exactly when −1<g<1.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/SqueezeIntervals.lean",
+          "symbol": "MehlerHardy.thermalFits_iff_gain_sq_lt_one",
+          "scope": "For 0<u<1 the absolute thermal inequality for widths a,b is equivalent to the squared gain [((1+u)/(1−u)) squeezeTilt(a,b)]² being below one.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/SqueezeIntervals.lean",
+          "symbol": "MehlerHardy.symmetric_product_iff_gain_below_one",
+          "scope": "For s≥1 and 0<u<1 the symmetric product s²u² is below one exactly when ((1+u)/(1−u))((s−1)/(s+1)) is below one.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/SqueezeIntervals.lean",
+          "symbol": "MehlerHardy.critical_closed_widthBands_iff",
+          "scope": "At s²u₁u₂=1, with s≥1 and 0<u₁,u₂<1, a rational width belongs to both closed width intervals exactly when it equals su₁.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/SqueezeIntervals.lean",
+          "symbol": "MehlerHardy.symmetric_product_eq_one_iff_gain_eq_one",
+          "scope": "For s≥1 and 0<u<1, su=1 exactly when ((1+u)/(1−u))((s−1)/(s+1))=1.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/Wallis.lean",
+          "symbol": "MehlerHardy.wallis_weight_factorial",
+          "scope": "For every n, the recursively defined coefficient bₙ satisfies bₙ 4ⁿ(n!)²=(2n)!.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/Wallis.lean",
+          "symbol": "MehlerHardy.wallis_weight_positive",
+          "scope": "Every rational Wallis coefficient bₙ is strictly positive, including b₀.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/Wallis.lean",
+          "symbol": "MehlerHardy.wallis_weight_square_steps",
+          "scope": "For every n, n bₙ² < (n+1)bₙ₊₁² and (2n+3)bₙ₊₁² < (2n+1)bₙ².",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/Wallis.lean",
+          "symbol": "MehlerHardy.wallis_unit_sum_exact",
+          "scope": "The inclusive sum of the unit-gain coefficients from 0 through n is exactly (2n+1)bₙ.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/Wallis.lean",
+          "symbol": "MehlerHardy.wallis_unit_sum_squared_bounds",
+          "scope": "The square of the inclusive unit-gain sum lies between n+1 and 2n+1 at every cutoff n.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/Wallis.lean",
+          "symbol": "MehlerHardy.wallis_subunit_partial_bound",
+          "scope": "For 0≤q<1 the inclusive weighted prefix Sₙ=Σⱼ≤ₙ bⱼqʲ satisfies (1−q)Sₙ+qⁿ⁺¹≤1.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/Wallis.lean",
+          "symbol": "MehlerHardy.wallis_weighted_prefixes_bounded_iff",
+          "scope": "For rational q≥0, the inclusive sums of bⱼqʲ admit one rational upper bound for all cutoffs exactly when q<1.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/Wallis.lean",
+          "symbol": "MehlerHardy.wallis_superunit_geometric_lower",
+          "scope": "For any rational 1<r<q, some N makes bₙqⁿ at n=N+k at least b_N qᴺ rᵏ for every k≥0.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/Wallis.lean",
+          "symbol": "MehlerHardy.wallis_tail_envelope",
+          "scope": "For q≥0 the finite tail T=Σⱼ₌₁ᵏ bₙ₊ⱼqʲ is nonnegative and satisfies (1−q)T≤q bₙ₊₁ at every n and k.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/Wallis.lean",
+          "symbol": "MehlerHardy.wallis_tail_squared_bound",
+          "scope": "For 0≤q<1 every finite tail T=Σⱼ₌₁ᵏ bₙ₊ⱼqʲ satisfies (2n+3)((1−q)T)²≤q², uniformly in k.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/KernelOrdering.lean",
+          "symbol": "MehlerHardy.mehler_exponential_coordinates",
+          "scope": "For rational T>1, the positive rational numbers C=(T+1/T)/2 and S=(T−1/T)/2 satisfy C²−S²=1.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/KernelOrdering.lean",
+          "symbol": "MehlerHardy.mehler_complete_square",
+          "scope": "For positive C,S satisfying C²−S²=1, the Mehler exponent splits exactly as C(y−x/C)²/(2S)+Sx²/(2C).",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/KernelOrdering.lean",
+          "symbol": "MehlerHardy.mehler_schur_variance_factors",
+          "scope": "Rewriting C(y−x/C)²/(2S) in the other coordinate gives (x−Cy)²/(2SC). The two Gaussian variance factors divided by S are 1/C and C, whose product is one.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/KernelOrdering.lean",
+          "symbol": "MehlerHardy.mehler_positive_masses_product",
+          "scope": "Positive rational row and column masses with squares 1/C and C have product one. The normalized Gaussian masses are hypotheses.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/KernelOrdering.lean",
+          "symbol": "MehlerHardy.scaledEnergyDifference_eq",
+          "scope": "The diagonal quadratic expression (w₂−w₁s²)q²+(w₂s²−w₁)p² equals 2s times the difference of the two opposite-squeeze energy symbols for s>0.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/KernelOrdering.lean",
+          "symbol": "MehlerHardy.scaledEnergyDifference_positive_iff",
+          "scope": "For s≥1 and w₁>0, the scaled difference of quadratic energy symbols is positive in every nonzero rational phase-space direction exactly when w₂>w₁s².",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/KernelOrdering.lean",
+          "symbol": "MehlerHardy.ordered_critical_example",
+          "scope": "At s=2, E₁=9/5 and E₂=15 the exponential data obey E₁⁴<E₂ and product one. Width 4/7 gives both relative gains one, its squeeze coordinate is −3/11, and the second gain at width one is five.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/KernelOrdering.lean",
+          "symbol": "MehlerHardy.ordered_supercritical_example",
+          "scope": "At s=2, E₁=9/5 and E₂=16 the exponential data obey E₁⁴<E₂ and the rational threshold product equals 120/119>1.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/KernelOrdering.lean",
+          "symbol": "MehlerHardy.positive_ordered_squeezed_energies",
+          "scope": "For s≥1 and w₂>w₁s² with w₁>0, both the first squeezed energy and the difference to the opposite-squeeze second energy are strictly positive at every nonzero rational phase-space point.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/KernelOrdering.lean",
+          "symbol": "MehlerHardy.critical_width_unit_gains",
+          "scope": "With positive s, E₁,E₂>1 and critical product one, width x=s(E₁−1)/(E₁+1) makes both signed relative gains equal one.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/KernelOrdering.lean",
+          "symbol": "MehlerHardy.critical_even_spectral_cancellation",
+          "scope": "At the critical width the energy factor Eⱼ²ⁿ and the corresponding tilt raised to 2n have product exactly one for each oscillator and index n.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/KernelOrdering.lean",
+          "symbol": "MehlerHardy.capped_spectral_tail_bound",
+          "scope": "If b is decreasing and nonnegative, 0≤q<1, cap≥0, and cap qᴺ⁺¹≤K, every capped finite tail beginning just above N is at most K b(N+1)/(1−q).",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/KernelOrdering.lean",
+          "symbol": "MehlerHardy.slepian_two_projection_mass_le",
+          "scope": "For a,b,c≥0, the two inequalities t²≤c²ab and (a+b)²≤a+b+2t imply a+b≤1+c. The projection mass and overlap estimates enter as scalar hypotheses.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/KernelOrdering.lean",
+          "symbol": "MehlerHardy.slepian_cutoff_energy_lower_bound",
+          "scope": "Under the same scalar mass and overlap bounds, if two energies dominate cap(1−a) and cap(1−b) for a nonnegative cap, their sum is at least cap(1−c).",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/KernelOrdering.lean",
+          "symbol": "MehlerHardy.scalar_resolvent_norm_form_identity",
+          "scope": "For u≥0, L>0 and r=L/(L+u), the scalar norm and form contributions satisfy (1−r)²+ur²/L=1−r and ur²≤L/4.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/GeneratingSeries.lean",
+          "symbol": "MehlerHardy.wallis_cauchy_square_one",
+          "scope": "Every antidiagonal convolution coefficient Σⱼ₌₀ⁿ bⱼbₙ₋ⱼ equals one. This gives the formal coefficient identity for the square of the Wallis series.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/GeneratingSeries.lean",
+          "symbol": "MehlerHardy.unit_gain_squared_normalization",
+          "scope": "For rational E,d with Ed=1 the squared normalization factor satisfies E(1−d²)=E−1/E.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/SpectralDiagnostics.lean",
+          "symbol": "MehlerHardy.polynomial_geometric_pointwise",
+          "scope": "For any d and rational 0≤q<r<1, a nonnegative rational C bounds (n+1)ᵈqⁿ by Crⁿ simultaneously at every n.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/SpectralDiagnostics.lean",
+          "symbol": "MehlerHardy.polynomial_geometric_prefixes_bounded",
+          "scope": "For A≥0 and 0≤q<1 the finite prefixes of A(n+1)ᵈqⁿ have a common rational upper bound for each natural polynomial degree d.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/SpectralDiagnostics.lean",
+          "symbol": "MehlerHardy.spectral_majorant_bounds_expectation",
+          "scope": "A nonnegative spectral weight and gain have bounded weighted prefixes if the weight has finite support or is bounded by A(n+1)ᵈ tⁿ with gain times t strictly below one.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/SpectralDiagnostics.lean",
+          "symbol": "MehlerHardy.common_spectral_domain_dense_of_number_state_bounds",
+          "scope": "If the proposed number states have nonnegative spectral weights with the stated majorants in both expansions, finite expansions meet every neighborhood, and the common domain is closed under finite linear combinations and contains zero, then it meets every neighborhood.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/SpectralDiagnostics.lean",
+          "symbol": "MehlerHardy.resolvent_jet_term_scaled_bound",
+          "scope": "For rational L≥1 and u≥0, multiplying one specified local monomial cLᵈ/(L+u)ᵈ⁺¹⁺ᵉ by L gives a value in [−|c|,|c|] for every natural d,e.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/SpectralDiagnostics.lean",
+          "symbol": "MehlerHardy.resolvent_finite_jet_scaled_bound",
+          "scope": "For the same L,u, the absolute value of L times any finite sum of those local resolvent monomials is bounded by the sum of the absolute coefficients.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/SpectralDiagnostics.lean",
+          "symbol": "MehlerHardy.wick_pairings_enumerate_once",
+          "scope": "The recursively defined list of partner choices for pairings of 2m labels contains each element of the ranked pairing type exactly once.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/SpectralDiagnostics.lean",
+          "symbol": "MehlerHardy.wick_partner_count_succ",
+          "scope": "The cardinality of the ranked pairings on 2m+2 labels is (2m+1) times the cardinality on 2m labels.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/SpectralDiagnostics.lean",
+          "symbol": "MehlerHardy.wick_pair_count_factorial",
+          "scope": "For every m, the factorial (2m)! equals 2ᵐ m! times the number of recursively enumerated pairings on 2m labels.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/SpectralDiagnostics.lean",
+          "symbol": "MehlerHardy.squeezed_energy_tail_le_radial_tail",
+          "scope": "For s≥1 and 0≤w₁,w₂≤W with W>0, any monotone mass on rational phase space bounds the mass where either squeezed energy exceeds T by the mass where q²+p²>2T/(sW). The continuum Gaussian radial tail is external.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/CutoffDiagnostics.lean",
+          "symbol": "MehlerHardy.bounded_cutoff_sequence_has_bounded_unit_limit",
+          "scope": "For a unit sequence bounded by B at its moving cutoff, monotonicity, closed fixed-cut sublevels, a closed unit sphere and subsequential compactness give a single unit state bounded by B at every fixed cutoff.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/CutoffDiagnostics.lean",
+          "symbol": "MehlerHardy.cutoff_uniform_above_of_no_bounded_unit",
+          "scope": "Under those compactness, closedness and monotonicity premises, absence of any unit state bounded at all cutoffs implies that eventually every unit trial state exceeds each fixed rational energy bound.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/CutoffDiagnostics.lean",
+          "symbol": "MehlerHardy.escaping_basis_energy_separates_pointwise_uniform",
+          "scope": "On countably many basis labels, energies that switch from zero to n after the index is passed increase with cutoff and diverge at each fixed label, while the moving label i=n still has energy zero.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/CutoffDiagnostics.lean",
+          "symbol": "MehlerHardy.classical_fraction_bounds",
+          "scope": "For rational u≥0 and L>0 the scalar complement u/(L+u) belongs to [0,1) and is at most u/L.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/CutoffDiagnostics.lean",
+          "symbol": "MehlerHardy.classical_fraction_eventually_small",
+          "scope": "At fixed u≥0 and tolerance ε>0, all rational L≥u/ε+1 give 0≤u/(L+u)<ε.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/CutoffDiagnostics.lean",
+          "symbol": "MehlerHardy.classical_square_cut_fraction",
+          "scope": "For rational y>0, substituting L=y² and cutoff contribution 2y into the scalar complement gives exactly 2/(y+2).",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/CutoffDiagnostics.lean",
+          "symbol": "MehlerHardy.classical_cut_plus_tail_eventually_small",
+          "scope": "A nonnegative tail bounded by C/rate(y) for y≥1 with rate(y) eventually exceeding every rational bound makes the sum of the tail and 2y/(y²+2y) eventually smaller than any positive tolerance.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/CutoffDiagnostics.lean",
+          "symbol": "MehlerHardy.slepian_rate_sign",
+          "scope": "For rational α>0, the sign of 1−1/α is positive, zero, or negative precisely when α is above, equal to, or below one. This isolates the exponent in a supplied asymptotic rate.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/CutoffDiagnostics.lean",
+          "symbol": "MehlerHardy.reversal_fixes_inverse",
+          "scope": "In an associative product with unit and a unit-preserving product reversal, the reversal fixes a right inverse of a fixed denominator. Reversal supplies a left inverse.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/CutoffDiagnostics.lean",
+          "symbol": "MehlerHardy.odd_resolvent_coefficients_vanish",
+          "scope": "With that product reversal and a coefficient evaluation that negates odd coefficients upon reversal, all odd inverse coefficients vanish pointwise, as do their multiples by −L for the complement.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/CutoffDiagnostics.lean",
+          "symbol": "MehlerHardy.finite_derivative_sum_cutoff_bound",
+          "scope": "If each L-scaled scalar derivative value lies between −Cᵢ and Cᵢ, then L times a finite signed combination lies between plus and minus the sum of |aᵢ|Cᵢ.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/VerifyAxioms.lean",
+          "symbol": "MehlerHardy.boundedGaussianEnergy_iff",
+          "scope": "For 0<u<1 a rational upper bound on all normalized central-binomial energy prefixes exists exactly when the strict absolute thermal inequality holds.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/VerifyAxioms.lean",
+          "symbol": "MehlerHardy.exists_bounded_squeezed_expectations_iff",
+          "scope": "For s≥1 and 0<u₁,u₂<1, one rational squeeze t in (−1,1) bounds all normalized energy prefixes for both opposite oscillators exactly when s²u₁u₂<1.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/VerifyAxioms.lean",
+          "symbol": "MehlerHardy.nonzero_common_state_iff_subcritical",
+          "scope": "Given the Mehler–Schur and Fourier Hardy hypotheses and a nonzero Gaussian realization matching both rational spectral expansions to their respective domains, a nonzero common-domain state exists exactly when s²u₁u₂<1.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/VerifyAxioms.lean",
+          "symbol": "MehlerHardy.critical_squeezed_prefixes_and_vacuum_growth",
+          "scope": "At the asymmetric critical example with s=2, E₁=9/5, E₂=15 and x=4/7, the normalized prefixes are equal and their squares lie between n+1 and 2n+1. At x=1 the second oscillator's weighted terms eventually grow at least geometrically with base two.",
+          "audit_id": "17-t02-mehler-hardy-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/17-t02-mehler-hardy-lean/VerifyAxioms.lean",
+          "symbol": "MehlerHardy.collapsed_pair_resolvent_reading",
+          "scope": "At s²u₁u₂≥1, the Mehler and Hardy hypotheses, separation of the zero state, the closure-range hypothesis and the supplied resolvent limit imply a complementary reading of one in the order cutoff first, regularizer second.",
+          "audit_id": "17-t02-mehler-hardy-lean"
         }
       ],
       "layer2_review": {

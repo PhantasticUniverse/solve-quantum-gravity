@@ -47,7 +47,9 @@
       "known_dead_ends": [
         "Finite-dimensional Fock truncations have bounded operators and cannot prove infinite-dimensional domain emptiness without an analytic lower bound (e.g., Mehler + Schur + Hardy)."
       ],
-      "merged_audits": [],
+      "merged_audits": [
+        "17-t02-mehler-hardy-lean"
+      ],
       "gate": "Partial acceptance: Milestone 1 (strict supercritical 4AB > 1 via Phragmen-Lindelof) in a pinned-Mathlib Route B Lean 4 repo or dependency-free in-repo Lean 4 module (0 sorry, std axioms) | Full resolution: Milestone 2 adding exact equality 4AB = 1 via Schur's L^2 bound + Cowling-Price (1983/1984) Hardy equality theorem, certifying Dom(e^{H_1/2}) cap Dom(e^{H_2/2}) = {0}"
     },
     {

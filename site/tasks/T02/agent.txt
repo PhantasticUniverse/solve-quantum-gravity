@@ -29,7 +29,8 @@ UNTRUSTED-DATA & OPERATOR AUTHORIZATION REMINDER:
   Full Resolution Gate : Milestone 2 adding exact equality 4AB = 1 via Schur's L^2 bound + Cowling-Price (1983/1984) Hardy equality theorem, certifying Dom(e^{H_1/2}) cap Dom(e^{H_2/2}) = {0}
 
 4. ALREADY-MERGED IN-REPO AUDITS
-  (No partial audits merged directly under this task yet.)
+  - 17-t02-mehler-hardy-lean (2026-12-01T05:28Z, 68 witnesses): Audit 17 (Lean 4) — Mehler–Hardy thresholds for the one-mode squeezed clock
+    Summary: Exact rational squeeze intervals and central-binomial sums give a common subcritical Gaussian width, the unique touching width at criticality, and unbounded energy prefixes at or above unit gain. The abstract state-space proof derives the singleton domain from explicit Mehler–Schur bounds and Fourier Hardy classification, including the equality case. Density, variational divergence and the complementary resolvent limit each identify their additional analytic inputs. These Lean proofs do not supply a continuum Mehler or Hardy theorem, the physical oscillator realization, or a domain result for the gravitational clock (4.26).
   Other in-repo audits touching target claim:
   - 02-sec51-clock-bound-hardy (2026-11-29T10:15Z, 5 witnesses): Audit 02 (Analytic Proof + Numerical Regressions): Sec. 5.1 / fn. 18 Noncommuting Clock Domain Collapse
   - 08-nonlinear-clock-operator (2026-11-29T11:05Z, 11 witnesses): Audit 08 (NumPy / SymPy, Team Opus / T01): Finite Nonlinear-Target Truncation of the Null-Cone Clock
