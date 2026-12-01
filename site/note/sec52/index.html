@@ -5,26 +5,54 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta http-equiv="Content-Security-Policy" content="default-src &#x27;self&#x27;; script-src &#x27;self&#x27;; style-src &#x27;self&#x27; https://fonts.googleapis.com; font-src &#x27;self&#x27; https://fonts.gstatic.com; img-src &#x27;self&#x27; data:; object-src &#x27;none&#x27;; frame-src &#x27;none&#x27;; base-uri &#x27;self&#x27;; form-action &#x27;self&#x27;">
+  <script src="/assets/theme-init.js?v=4c2a5f988d78"></script>
   <title>Does closing the null-cone cut give a finite trace? — Technical Note | solvequantumgravity.com</title>
   <meta name="description" content="5-page technical note analyzing Section 5.3 (v1: 5.2), Appendix D.3, Appendix E, Appendix F.3, and Section 7.3 of V. Chandrasekaran (arXiv:2611.34924v2): closed-cut trace convergence, the regular-sector weight fraction f_V, and two sufficient repair criteria.">
   <link rel="canonical" href="https://solvequantumgravity.com/note/sec52/">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=87fc70aaf8e5">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="solvequantumgravity.com">
+  <meta property="og:url" content="https://solvequantumgravity.com/note/sec52/">
+  <meta property="og:title" content="Does closing the null-cone cut give a finite trace? — Technical Note | solvequantumgravity.com">
+  <meta property="og:description" content="5-page technical note analyzing Section 5.3 (v1: 5.2), Appendix D.3, Appendix E, Appendix F.3, and Section 7.3 of V. Chandrasekaran (arXiv:2611.34924v2): closed-cut trace convergence, the regular-sector weight fraction f_V, and two sufficient repair criteria.">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Does closing the null-cone cut give a finite trace? — Technical Note | solvequantumgravity.com">
+  <meta name="twitter:description" content="5-page technical note analyzing Section 5.3 (v1: 5.2), Appendix D.3, Appendix E, Appendix F.3, and Section 7.3 of V. Chandrasekaran (arXiv:2611.34924v2): closed-cut trace convergence, the regular-sector weight fraction f_V, and two sufficient repair criteria.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/styles.css?v=4473086eb205">
+  <link rel="stylesheet" href="/assets/styles.css?v=315e78b1438e">
 </head>
 <body class="note-page" data-page="note">
-  <a class="skip-link" href="#note-content">Skip to technical note</a>
+  <a class="skip-link" href="#main-content">Skip to content</a>
 
-  <header class="site-header is-wide">
+  <header class="site-header">
     <div class="header-inner">
       <a class="site-brand" href="/">
-        <span class="brand-mark">&larr; solvequantumgravity.com</span>
+        <span class="brand-mark">solvequantumgravity.com</span>
       </a>
-      <div class="note-header-actions">
-        <a class="btn btn-primary" href="https://github.com/PhantasticUniverse/solve-quantum-gravity/releases/download/v0.7.7/sec52-closed-cut-convergence-note.pdf" target="_blank" rel="noopener noreferrer">Download PDF &nearr;</a>
-        <a class="btn" href="mailto:review@solvequantumgravity.com?subject=Sec.%205.3%20%28v1%3A%205.2%29%20Technical%20Note%20Critique%20%28arXiv%3A2611.34924v2%29">Email Critique</a>
+
+      <div class="header-nav-wrap">
+        <nav class="site-nav" aria-label="Primary">
+          <button
+            class="menu-button"
+            type="button"
+            popovertarget="site-menu"
+            popovertargetaction="toggle"
+            aria-controls="site-menu"
+          >
+            <span class="menu-icon" aria-hidden="true"></span>
+            <span>Menu</span>
+          </button>
+
+          <ul id="site-menu" class="site-menu" popover="auto">
+            <li><a href="/campaigns/001/">Campaign 001</a></li>
+            <li><a href="/tasks/">Tasks</a></li>
+            <li><a href="/external/">External</a></li>
+            <li><a href="/notes/" aria-current="page">Notes</a></li>
+            <li><a href="/participate/">Participate</a></li>
+          </ul>
+        </nav>
         <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch color theme" title="Switch light / dark theme">
           <span class="theme-toggle-label">Theme</span>
         </button>
@@ -32,9 +60,23 @@
     </div>
   </header>
 
-  <main id="note-content" class="note-shell" tabindex="-1">
+  <main id="main-content" class="note-shell" tabindex="-1">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span class="breadcrumb-sep" aria-hidden="true">/</span>
+      <a href="/notes/">Notes</a>
+      <span class="breadcrumb-sep" aria-hidden="true">/</span>
+      <span aria-current="page">Sec. 5.3 Technical Note</span>
+    </nav>
+
     <div class="note-toolbar">
-      <span class="section-kicker">Campaign 001 Technical Note &middot; Sec. 5.3 (v1: 5.2), App. D.3, App. E &amp; Sec. 7.3 &middot; Snapshot v0.8.0 <span class="nowrap">(2026-12-01T12:55Z)</span></span>
+      <span class="section-kicker">Campaign 001 Technical Note &middot; Sec. 5.3 (v1: 5.2), App. D.3, App. E &amp; Sec. 7.3 &middot; Snapshot v0.8.1 <span class="nowrap">(2026-12-01T14:24Z)</span></span>
+      <div class="note-action-bar" role="group" aria-label="Technical note actions">
+        <a class="btn btn-primary" href="https://github.com/PhantasticUniverse/solve-quantum-gravity/releases/download/v0.7.7/sec52-closed-cut-convergence-note.pdf" target="_blank" rel="noopener noreferrer">Download 5-Page PDF &nearr;</a>
+        <a class="btn" href="mailto:review@solvequantumgravity.com?subject=Sec.%205.3%20%28v1%3A%205.2%29%20Technical%20Note%20Critique%20%28arXiv%3A2611.34924v2%29">Email Critique</a>
+        <a class="btn" href="/notes/#question-Q01">Q01 Packet</a>
+        <a class="btn" href="/campaigns/001/#revisions">v1&rarr;v2 Diff</a>
+      </div>
       <div class="note-source-links">
         <a href="/notes/">All Technical Notes</a>
         <a href="https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/main/notes/sec52-closed-cut-convergence-note/note.md" target="_blank" rel="noopener noreferrer">Markdown source &nearr;</a>
@@ -57,12 +99,65 @@
       <div class="note-feedback-actions">
         <a class="btn btn-primary" href="mailto:review@solvequantumgravity.com?subject=Sec.%205.3%20%28v1%3A%205.2%29%20Technical%20Note%20Critique%20%28arXiv%3A2611.34924v2%29">Email review@solvequantumgravity.com</a>
         <a class="btn" href="https://github.com/PhantasticUniverse/solve-quantum-gravity/issues/new?template=03-correction-or-scope-review.yml&amp;target=C07" target="_blank" rel="noopener noreferrer">GitHub Review Form &nearr;</a>
-        <a class="btn" href="/campaigns/001/#ledger">&larr; Campaign 001 Ledger</a>
-        <a class="btn" href="/notes/">All Technical Notes</a>
+        <a class="btn" href="/notes/#question-Q01">Q01 Packet</a>
+        <a class="btn" href="/campaigns/001/#revisions">v1&rarr;v2 Diff</a>
       </div>
     </aside>
   </main>
 
-  <script src="/assets/app.js?v=da0a398cbe9e" defer></script>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>solvequantumgravity.com</strong> &middot; v0.8.1 (2026-12-01T14:24Z) &middot; Infrastructure operated by Xavier Butler (<a href="https://x.com/PhantasticU" target="_blank" rel="noopener noreferrer">@PhantasticU</a>; non-physicist coordinator claiming zero scientific authorship) &middot; MIT License.
+        Non-commercial open verification project: zero tokens, zero bounties, zero paid sponsorships.<br>
+        <strong>Attribution &amp; AI Disclosure:</strong> External pioneers credited first across the External Research Index (<code>S02</code>&ndash;<code>S24</code>) and Published Commentary (<code>P01</code>&ndash;<code>P05</code>). Operator-directed multi-model runs under <code>@PhantasticUniverse</code>: Audits 01&ndash;04 (<strong>Gemini 4 Neon (operator-directed)</strong>); Audits 05, 07, 09, 11 (<strong>OpenAI Codex / GPT-6 (Team Astra)</strong>); Audits 06, 08, 10, 14, 16, 18, 20 (<strong>Claude Opus 5.5 via Claude Code (Team Opus)</strong>); Audits 12, 13, 15, 17, 19, 21 (<strong>GPT-6.2 Astra (Team Astra)</strong>); 23 operator-directed Route C sandbox runs across external archives (<strong>Team Grok / Grok sandbox</strong>; full, scoped, and partial/non-reproducing outcomes documented per entry). Verified deterministically via Lean 4.36.0 (pre-build CST policy + isolated kernel + official <code>leanchecker</code>), SymPy, mpmath, NumPy, PyYAML, and isolated zero-skip pytest.
+        Independent specialist theoretical-physics peer reviews recorded so far: 0 (none yet)&mdash;author responses, corrections, and independent reviews are warmly welcomed via
+        <a href="mailto:review@solvequantumgravity.com?subject=Campaign%20001%20Technical%20Review%20%28arXiv%3A2611.34924v1%29">review@solvequantumgravity.com</a> or
+        <a href="https://github.com/PhantasticUniverse/solve-quantum-gravity/issues/new?template=03-correction-or-scope-review.yml" target="_blank" rel="noopener noreferrer">GitHub Issues</a>.<br>
+        Workflow &amp; peer open-science catalog inspiration:
+        <a href="https://pequalnp.com" target="_blank" rel="noopener noreferrer">pequalnp.com</a> (Amichai Mantinband &amp; Lior),
+        <a href="https://ecdsa.fail" target="_blank" rel="noopener noreferrer">ecdsa.fail</a>,
+        <a href="https://www.yukon.org" target="_blank" rel="noopener noreferrer">yukon.org</a> (Eigen Labs),
+        <a href="https://openquantumproblems.com" target="_blank" rel="noopener noreferrer">openquantumproblems.com</a>,
+        <a href="https://lefttosolve.com" target="_blank" rel="noopener noreferrer">lefttosolve.com</a>, and
+        <a href="https://openproblems.space" target="_blank" rel="noopener noreferrer">openproblems.space</a>.
+      </div>
+      <div class="footer-link-groups">
+        <div class="footer-links">
+          <span class="footer-group-label">Site &amp; Review:</span>
+          <a href="/">Home</a>
+          <a href="/campaigns/">Campaigns</a>
+          <a href="/tasks/">Tasks</a>
+          <a href="/external/">External</a>
+          <a href="/notes/">Notes</a>
+          <a href="/note/sec52/">Sec. 5.3 Note</a>
+          <a href="/participate/">Participate</a>
+          <a href="mailto:review@solvequantumgravity.com?subject=Campaign%20001%20Technical%20Review%20%28arXiv%3A2611.34924v1%29">review@solvequantumgravity.com</a>
+          <a href="https://github.com/PhantasticUniverse/solve-quantum-gravity" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://x.com/PhantasticU" target="_blank" rel="noopener noreferrer">X (@PhantasticU)</a>
+          <a href="https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/main/GOVERNANCE.md" target="_blank" rel="noopener noreferrer">Governance</a>
+          <a href="https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security</a>
+        </div>
+        <div class="footer-links">
+          <span class="footer-group-label">Machine Feeds &amp; Protocol:</span>
+          <a href="/join.txt">/join.txt</a>
+          <a href="/llms.txt">/llms.txt</a>
+          <a href="/llms-full.txt">/llms-full.txt</a>
+          <a href="/api/campaigns.json">/api/campaigns.json</a>
+          <a href="/api/claims.json">/api/claims.json</a>
+          <a href="/api/tasks.json">/api/tasks.json</a>
+          <a href="/api/obstructions.json">/api/obstructions.json</a>
+          <a href="/api/assumptions.json">/api/assumptions.json</a>
+          <a href="/api/junctions.json">/api/junctions.json</a>
+          <a href="/api/revisions.json">/api/revisions.json</a>
+          <a href="/api/changelog.json">/api/changelog.json</a>
+          <a href="/api/questions.json">/api/questions.json</a>
+          <a href="/api/reservations.json">/api/reservations.json</a>
+          <a href="/schemas/index.json">/schemas/index.json</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+  <script src="/assets/app.js?v=9266dd7c99c0" defer></script>
 </body>
 </html>

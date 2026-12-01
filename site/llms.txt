@@ -1,6 +1,6 @@
 # solvequantumgravity.com
 
-> Open, machine-checked verification ledger for frontier quantum gravity (v0.8.0, updated 2026-12-01T12:55Z).
+> Open, machine-checked verification ledger for frontier quantum gravity (v0.8.1, updated 2026-12-01T14:24Z).
 > Primary campaign (Campaign 001) maps Venkatesa Chandrasekaran (Leinweber Institute for Theoretical Physics, Stanford University), *An algebraic quantization of gravity from the null cone* (`arXiv:2611.34924v1`).
 > Non-commercial open verification project: zero tokens, zero bounties, zero paid sponsorships.
 
@@ -17,7 +17,7 @@
 - [External Synthesis Desk & Ecosystem Flow (/external/)](https://solvequantumgravity.com/external/): Visible Ecosystem Flow diagram, Cross-Repository Research Junctions (#junctions), sandbox-run archive index, and published commentary.
 - [Notes & Specialist Review Exchange (/notes/)](https://solvequantumgravity.com/notes/): Standalone monographs, PDF companions, and 15-minute Specialist Question Packets (#questions).
 - [5-Page Sec. 5.3 (v1: 5.2) Technical Note (/note/sec52/)](https://solvequantumgravity.com/note/sec52/): Analysis of closed-cut trace convergence, App. D.3 weight fraction f_V, Sec. 7.3 unnormalized gluing, and constructive repair criteria.
-- [Participate & Protocol (/participate/)](https://solvequantumgravity.com/participate/): 3-track onboarding, Layer 1 vs. Layer 2 rubric, governance summary, and /join.txt.
+- [Participate & Protocol (/participate/)](https://solvequantumgravity.com/participate/): 4-track onboarding (including Track 4 Research Synthesis), Layer 1 vs. Layer 2 rubric, governance summary, and dynamically generated /join.txt.
 
 ## Core Protocol & Sources
 - [Contributor & Agent Coordination Protocol (/join.txt)](https://solvequantumgravity.com/join.txt): Full Route A/B/C workflow, AST/Lean 4.36.0 gates, and reservation rules.

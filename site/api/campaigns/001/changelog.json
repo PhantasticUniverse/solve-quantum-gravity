@@ -1,8 +1,8 @@
 {
   "campaign_id": "001-chandrasekaran-2611.34924",
   "license": "MIT",
-  "version": "0.8.0",
-  "updated_utc": "2026-12-01T12:55Z",
+  "version": "0.8.1",
+  "updated_utc": "2026-12-01T14:24Z",
   "schema_version": 6,
   "entries": [
     {
@@ -196,7 +196,7 @@
       "id": "E03",
       "date_utc": "2026-11-29T11:59Z",
       "transition_type": "gap_narrowed",
-      "headline": "Audits 07, 09, 12 & 13 isolate the minimal C07 sufficient disjunction (A01 OR A02 OR A03)",
+      "headline": "Audits 07, 09, 12 & 13 isolate three candidate sufficient routes for C07 (A01, A02, or A03)",
       "detail": "Machine-checked App. D.3 replica ratios (f_V lower bound), App. E Eq. (E.17) circularity, AdS thermal trace equivalence, and constructive repair targets R1–R3 establish three concrete, non-circular routes to dim H_D < ∞.",
       "claims": [
         "C07",

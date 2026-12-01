@@ -1,7 +1,7 @@
 {
   "license": "MIT",
-  "version": "0.8.0",
-  "updated_utc": "2026-12-01T12:55Z",
+  "version": "0.8.1",
+  "updated_utc": "2026-12-01T14:24Z",
   "schema_version": 6,
   "campaigns": [
     {
@@ -10,8 +10,8 @@
       "slug": "chandrasekaran-2611.34924",
       "campaign_label": "Campaign 001",
       "title": "Campaign 001: Audit of Chandrasekaran (arXiv:2611.34924v1)",
-      "version": "0.8.0",
-      "updated_utc": "2026-12-01T12:55Z",
+      "version": "0.8.1",
+      "updated_utc": "2026-12-01T14:24Z",
       "siphon_cutoff_utc": "2026-12-01T06:33Z",
       "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity",
       "source": {

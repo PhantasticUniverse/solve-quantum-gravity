@@ -1,8 +1,8 @@
 {
   "campaign_id": "001-chandrasekaran-2611.34924",
   "license": "MIT",
-  "version": "0.8.0",
-  "updated_utc": "2026-12-01T12:55Z",
+  "version": "0.8.1",
+  "updated_utc": "2026-12-01T14:24Z",
   "schema_version": 6,
   "questions": [
     {
@@ -17,7 +17,7 @@
         "A02",
         "A03"
       ],
-      "question": "Even when comparing unnormalized amplitudes (v2 Sec. 7.3), what establishes convergence of finite-cut cycle sums Z_P[X] → Z[X] along the (D.24)–(D.25) unions prior to Eq. (5.44c)—or equivalently, a uniform positive lower bound f_V ≥ f_0 > 0 lifting App. D.3 Eq. (D.49) to Eq. (D.47)?",
+      "question": "Even when comparing unnormalized amplitudes (v2 Sec. 7.3), what establishes convergence of finite-cut cycle sums Z_P[X] → Z[X] along the (D.24)–(D.25) unions prior to Eq. (5.44c)—or, as an alternative candidate repair route whose equivalence has not been established, a uniform positive lower bound f_V ≥ f_0 > 0 lifting App. D.3 Eq. (D.49) to Eq. (D.47)?",
       "v2_anchors": "v2 Sec. 5.3 Eqs. (5.35c), (5.43), (5.44c) pp. 48–50; Sec. 7.3 p. 62; App. D.3 Eqs. (D.47)–(D.49) p. 88; App. E Eqs. (E.15a), (E.17) p. 92; App. F.3 pp. 96–98",
       "minimal_witness_or_countermodel": "Take H_D = ℓ²(N) with C_b = c^{1/2} I: open-cut Cauchy–Schwarz (4.41)–(4.42) holds with norm 1 and uniform floor (5.35c) holds with c > 0, yet the closed diagonal sum Tr_{H_D}(C_b† C_b) = ∑ c = ∞ diverges, and Audit 01's Lean 4 Bool × Nat model exhibits exhaustion-dependent finite-cut partial sums.",
       "competing_interpretations": [
@@ -92,7 +92,7 @@
       "assumption_ids": [
         "A05"
       ],
-      "question": "Can fluctuating corner data or nonlinear H² parallel transport drive shrinking-packet shear commutator expectations to zero (P05 Thm. 4.2) so the unsubtracted continuum clock admits nonzero finite-reading states despite v2 fn. 18 vs. Eq. (5.21)?",
+      "question": "Can fluctuating corner data or nonlinear H² parallel transport drive shrinking-packet shear commutator expectations to zero (Mogni, P05 Thm. 4.2) so Chandrasekaran's proposed unsubtracted clock mechanism (Eq. 5.21 / App. C.2) admits nonzero continuum states despite the v2 fn. 18 limit-order split?",
       "v2_anchors": "v2 Sec. 5.1–5.2 Eqs. (5.4), (5.21), fn. 23 pp. 41–44; Sec. 4.6 fn. 18 p. 37; App. C.2 Eqs. (C.11)–(C.18) pp. 76–78",
       "minimal_witness_or_countermodel": "In linearized Fock quantizations, Audit 17's 68 Lean 4 theorems formalize one-mode Mehler–Hardy domain collapse, P05 Thm. 4.2 proves finite unsubtracted clock readings require vanishing shrinking-packet shear commutators, and Audit 19's separable Gaussian model realizes P(X_N ≤ X) → 0 as N → ∞ (fn. 18) while upper tails vanish as L_clock → ∞ at fixed N (Eq. 5.21).",
       "competing_interpretations": [
@@ -106,7 +106,7 @@
         }
       ],
       "consequence_if_yes": "A rigorous mechanism establishing nonzero continuum vectors in H_D = P_D H_ω resolves the paper's central author-flagged obligation (C06) and provides the non-trivial Hilbert space required by C07–C09 and C11.",
-      "consequence_if_no": "The unsubtracted clock requires a renormalized/smeared definition (e.g. P04's QEI-bounded variant), which in P05 Thm. 6.1 has infinite rank on (−∞, ℓ] unless a new compactness mechanism is supplied.",
+      "consequence_if_no": "Failure of Chandrasekaran's proposed unsubtracted clock mechanism (Eq. 5.21 / App. C.2) would block that construction as written—without proving that every possible unsubtracted construction fails—pushing C06 toward a renormalized/smeared clock (e.g. Silva, P04) whose bounded-reading sector has infinite rank under standard displacement identities (Mogni, P05 Thm. 6.1) unless a new compactness mechanism is supplied.",
       "audit_refs": [
         "02-sec51-clock-bound-hardy",
         "08-nonlinear-clock-operator",

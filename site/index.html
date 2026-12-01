@@ -5,29 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta http-equiv="Content-Security-Policy" content="default-src &#x27;self&#x27;; script-src &#x27;self&#x27;; style-src &#x27;self&#x27; https://fonts.googleapis.com; font-src &#x27;self&#x27; https://fonts.gstatic.com; img-src &#x27;self&#x27; data:; object-src &#x27;none&#x27;; frame-src &#x27;none&#x27;; base-uri &#x27;self&#x27;; form-action &#x27;self&#x27;">
+  <script src="/assets/theme-init.js?v=4c2a5f988d78"></script>
   <title>solvequantumgravity.com — Open, Machine-Checked Notes on Quantum Gravity</title>
-  <meta name="description" content="Open, machine-checked verification ledger for frontier quantum gravity (Campaign 001: arXiv:2611.34924v1): 5-page Sec. 5.2 technical note, 21 audit suites (218 Lean 4 + 206 SymPy/numerical tests), and 23 external archives inspected and sandbox-run.">
+  <meta name="description" content="Open, machine-checked verification ledger for frontier quantum gravity (Campaign 001: arXiv:2611.34924v1): 5-page Sec. 5.3 (v1: 5.2) technical note, 21 audit suites (218 Lean 4 + 206 SymPy/numerical tests), and 23 external archives inspected and sandbox-run.">
   <link rel="canonical" href="https://solvequantumgravity.com/">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=87fc70aaf8e5">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="solvequantumgravity.com">
   <meta property="og:url" content="https://solvequantumgravity.com/">
   <meta property="og:title" content="solvequantumgravity.com — Open, Machine-Checked Notes on Quantum Gravity">
-  <meta property="og:description" content="Open, machine-checked verification ledger for frontier quantum gravity (Campaign 001: arXiv:2611.34924v1): 5-page Sec. 5.2 technical note, 21 audit suites (218 Lean 4 + 206 SymPy/numerical tests), and 23 external archives inspected and sandbox-run.">
+  <meta property="og:description" content="Open, machine-checked verification ledger for frontier quantum gravity (Campaign 001: arXiv:2611.34924v1): 5-page Sec. 5.3 (v1: 5.2) technical note, 21 audit suites (218 Lean 4 + 206 SymPy/numerical tests), and 23 external archives inspected and sandbox-run.">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="solvequantumgravity.com — Open, Machine-Checked Notes on Quantum Gravity">
-  <meta name="twitter:description" content="Open, machine-checked verification ledger for frontier quantum gravity (Campaign 001: arXiv:2611.34924v1): 5-page Sec. 5.2 technical note, 21 audit suites (218 Lean 4 + 206 SymPy/numerical tests), and 23 external archives inspected and sandbox-run.">
+  <meta name="twitter:description" content="Open, machine-checked verification ledger for frontier quantum gravity (Campaign 001: arXiv:2611.34924v1): 5-page Sec. 5.3 (v1: 5.2) technical note, 21 audit suites (218 Lean 4 + 206 SymPy/numerical tests), and 23 external archives inspected and sandbox-run.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/styles.css?v=4473086eb205">
+  <link rel="stylesheet" href="/assets/styles.css?v=315e78b1438e">
 </head>
 <body data-page="home">
   <a class="skip-link" href="#main-content">Skip to content</a>
 
   <header class="site-header">
     <div class="header-inner">
-      <a class="site-brand" href="/">
+      <a class="site-brand" href="/" aria-current="page">
         <span class="brand-mark">solvequantumgravity.com</span>
       </a>
 
@@ -45,7 +46,7 @@
           </button>
 
           <ul id="site-menu" class="site-menu" popover="auto">
-            <li><a href="/campaigns/001/">Campaigns</a></li>
+            <li><a href="/campaigns/001/">Campaign 001</a></li>
             <li><a href="/tasks/">Tasks</a></li>
             <li><a href="/external/">External</a></li>
             <li><a href="/notes/">Notes</a></li>
@@ -60,16 +61,16 @@
   </header>
 
   <main id="main-content" class="container" tabindex="-1">
-    <div class="revision-banner" role="status"><strong>Upstream revision detected (v2 reanchored and audited):</strong> Campaign baseline audits <code>arXiv:2611.34924v1</code>, with anchors folded for <a href="https://arxiv.org/abs/2611.34924v2" target="_blank" rel="noopener noreferrer"><code>arXiv:2611.34924v2</code> &nearr;</a>. Inspect the <a href="/campaigns/001/#revisions">11-claim v1&rarr;v2 scientific diff</a> or <a href="https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/main/GOVERNANCE.md#5-48-hour-arxiv261134924v2-response-playbook" target="_blank" rel="noopener noreferrer">GOVERNANCE.md &sect;5</a>.</div>
     <section id="top" class="hero home-hero" tabindex="-1">
       <div class="hero-intro">
         <div class="hero-lead-col">
-          <p class="hero-eyebrow">Campaign 001 &middot; <span class="nowrap">arXiv:2611.34924v1 &rarr; v2</span> &middot; <span class="nowrap">Ledger v0.8.0</span></p>
+          <p class="hero-eyebrow">Campaign 001 &middot; <span class="nowrap">arXiv:2611.34924v1 &rarr; v2 re-anchored &amp; audited</span> &middot; <span class="nowrap">Ledger v0.8.1</span></p>
           <h1 class="hero-display">Open, machine-checked notes on quantum gravity.</h1>
           <p class="hero-sub">
             Formal proofs, symbolic checks, tracked assumptions, and cross-repository synthesis separated from physical judgment.
             Campaign 001 maps V. Chandrasekaran&rsquo;s null-cone quantization
-            (<a href="https://arxiv.org/abs/2611.34924v1" target="_blank" rel="noopener noreferrer">arXiv:2611.34924v1</a>);
+            (<a href="https://arxiv.org/abs/2611.34924v1" target="_blank" rel="noopener noreferrer">arXiv:2611.34924v1</a> &rarr;
+            <a href="/campaigns/001/#revisions">v2 diff</a>);
             specialist review is open.
           </p>
 
@@ -79,7 +80,7 @@
               <a class="btn btn-lg" href="/note/sec52/">Read Sec. 5.3 Technical Note &rarr;</a>
             </div>
             <nav class="hero-meta-links" aria-label="Quick resources">
-              <a href="https://github.com/PhantasticUniverse/solve-quantum-gravity/releases/download/v0.7.7/sec52-closed-cut-convergence-note.pdf" target="_blank" rel="noopener noreferrer">PDF (v0.7.7) &nearr;</a>
+              <a href="https://github.com/PhantasticUniverse/solve-quantum-gravity/releases/download/v0.7.7/sec52-closed-cut-convergence-note.pdf" target="_blank" rel="noopener noreferrer">5-Page PDF &nearr;</a>
               <span class="hero-cta-sep" aria-hidden="true">&middot;</span>
               <a href="/notes/#questions">4 Specialist Questions</a>
               <span class="hero-cta-sep" aria-hidden="true">&middot;</span>
@@ -117,25 +118,10 @@
             <strong>Bottom line:</strong> This site does not claim quantum gravity is solved. Several finite-model, one-loop, and toy checks held up, while the key finite-dimensionality step (v2 Sec. 5.3) still relies on an unestablished finite-trace premise (<code>A01</code>&ndash;<code>A03</code>) &mdash; leaving 4D quantum gravity open.
           </p>
           <p class="colophon-boundary">
-            Machine checks verify formal deductions and script replayability; specialist physicists judge physical scope. Non-commercial, volunteer-run (zero tokens, bounties, or sponsors).
+            Infrastructure is maintained by a non-physicist volunteer coordinator claiming zero scientific authorship; machine checks verify formal deductions and script replayability while specialist physicists judge physical scope (non-commercial, zero tokens, bounties, or sponsors).
           </p>
         </aside>
       </div>
-    </section>
-
-    <section class="home-section home-changelog" aria-labelledby="recent-transitions-heading">
-      <div class="section-header">
-        <div>
-          <span class="section-kicker">Recent Epistemic Transitions &middot; Campaign 001</span>
-          <h2 id="recent-transitions-heading">What Changed Recently</h2>
-        </div>
-        <div class="section-actions">
-          <a class="btn" href="/campaigns/001/#changelog">Full Changelog (12) &rarr;</a>
-        </div>
-      </div>
-      <ol class="home-cl-list">
-        <li class="home-cl-row"><div class="home-cl-meta"><time class="nowrap" datetime="2026-12-01T12:55Z">2026-12-01</time><span class="badge badge-partial">Gap narrowed</span></div><a class="home-cl-headline" href="/campaigns/001/#event-E12">Audit 20 checks v2 App. A.4 Darboux PDE &amp; Sec. 4.2 cocycle, isolating {Q, P} = −1 &amp; F/2 shift</a><span class="home-cl-claims"><code>C01</code> <code>C02</code></span></li><li class="home-cl-row"><div class="home-cl-meta"><time class="nowrap" datetime="2026-12-01T10:30Z">2026-12-01</time><span class="badge badge-partial">Gap narrowed</span></div><a class="home-cl-headline" href="/campaigns/001/#event-E11">Audit 21 checks v2 C03 physical overlaps &amp; (F.12) shells, separating positivity, purity &amp; uniqueness</a><span class="home-cl-claims"><code>C03</code></span></li><li class="home-cl-row"><div class="home-cl-meta"><time class="nowrap" datetime="2026-12-01T07:38Z">2026-12-01</time><span class="badge badge-gap">Counterexample</span></div><a class="home-cl-headline" href="/campaigns/001/#event-E10">Audit 19 isolates constant-mode Weyl counterexample (R/10) on v2 C05 &amp; fn. 18 limit split</a><span class="home-cl-claims"><code>C05</code> <code>C06</code></span></li><li class="home-cl-row"><div class="home-cl-meta"><time class="nowrap" datetime="2026-12-01T06:20Z">2026-12-01</time><span class="badge badge-verified">Reconciled</span></div><a class="home-cl-headline" href="/campaigns/001/#event-E09">Audit 18 reconciles 4 finite-cap rim derivations via d log(−n·ℓ) ∧ <i>d</i>&mu;<sub><i>C</i></sub> = 0</a><span class="home-cl-claims"><code>C01</code></span></li>
-      </ol>
     </section>
 
     <section class="home-section" aria-labelledby="active-campaigns-heading">
@@ -151,13 +137,28 @@
       </div>
 
       <div class="campaign-hub-list">
-        <article class="campaign-hub-card"><div class="campaign-hub-head"><span class="section-kicker">Campaign 001 &middot; <span class="nowrap">arXiv:2611.34924v1</span> &middot; v0.8.0</span><h3><a href="/campaigns/001/">Campaign 001: Audit of Chandrasekaran (arXiv:2611.34924v1)</a></h3><p class="campaign-hub-meta">Venkatesa Chandrasekaran (Leinweber Institute for Theoretical Physics, Stanford University), <em>An algebraic quantization of gravity from the null cone</em>.</p></div><dl class="campaign-mini-stats"><div><dt>Claims audited</dt><dd>11/11</dd></div><div><dt>Assumptions</dt><dd>10</dd></div><div><dt>Revision diff</dt><dd>v1 &rarr; v2</dd></div><div><dt>Active tasks</dt><dd>8</dd></div><div><dt>External</dt><dd>23</dd></div><div><dt>Specialist reviews</dt><dd>0</dd></div></dl><div class="campaign-hub-links"><a class="btn btn-primary" href="/campaigns/001/">Open Workbench &rarr;</a><a href="/campaigns/001/#map">DAG &amp; Frontier</a><span class="hero-cta-sep" aria-hidden="true">&middot;</span><a href="/campaigns/001/#assumptions">Assumptions</a><span class="hero-cta-sep" aria-hidden="true">&middot;</span><a href="/campaigns/001/#revisions">v1&rarr;v2 Diff</a><span class="hero-cta-sep" aria-hidden="true">&middot;</span><a href="/note/sec52/">Sec. 5.3 Note</a></div></article>
+        <article class="campaign-hub-card"><div class="campaign-hub-head"><span class="section-kicker">Campaign 001 &middot; <span class="nowrap">arXiv:2611.34924v1</span> &middot; v0.8.1</span><h3><a href="/campaigns/001/">Campaign 001: Audit of Chandrasekaran (arXiv:2611.34924v1)</a> <span class="inline-rev-badge">arXiv:2611.34924v1 &rarr; v2 re-anchored &amp; audited</span></h3><p class="campaign-hub-meta">Venkatesa Chandrasekaran (Leinweber Institute for Theoretical Physics, Stanford University), <em>An algebraic quantization of gravity from the null cone</em>.</p></div><dl class="campaign-mini-stats"><div><dt>Claims audited</dt><dd>11/11</dd></div><div><dt>Assumptions</dt><dd>10</dd></div><div><dt>Revision diff</dt><dd>v1 &rarr; v2</dd></div><div><dt>Active tasks</dt><dd>8</dd></div><div><dt>External</dt><dd>23</dd></div><div><dt>Specialist reviews</dt><dd>0</dd></div></dl><div class="campaign-hub-links"><a class="btn btn-primary" href="/campaigns/001/">Open Workbench &rarr;</a><a href="/campaigns/001/#map">DAG &amp; Frontier</a><span class="hero-cta-sep" aria-hidden="true">&middot;</span><a href="/campaigns/001/#assumptions">Assumptions</a><span class="hero-cta-sep" aria-hidden="true">&middot;</span><a href="/campaigns/001/#revisions">v1&rarr;v2 Diff</a><span class="hero-cta-sep" aria-hidden="true">&middot;</span><a href="/note/sec52/">Sec. 5.3 Note</a></div></article>
       </div>
 
       <div class="propose-strip">
         <span><strong>Propose Campaign 002:</strong> Suggest a frontier quantum-gravity paper or proof programme with concrete verifiable claims.</span>
         <a href="https://github.com/PhantasticUniverse/solve-quantum-gravity/issues/new?template=02-propose-direction.yml" target="_blank" rel="noopener noreferrer">Propose Campaign 002 &nearr;</a>
       </div>
+    </section>
+
+    <section class="home-section home-changelog" aria-labelledby="recent-transitions-heading">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">Recent Epistemic Transitions &middot; Campaign 001</span>
+          <h2 id="recent-transitions-heading">What Changed Recently</h2>
+        </div>
+        <div class="section-actions">
+          <a class="btn" href="/campaigns/001/#changelog">Full Changelog (12) &rarr;</a>
+        </div>
+      </div>
+      <ol class="home-cl-list">
+        <li class="home-cl-row"><div class="home-cl-meta"><time class="nowrap" datetime="2026-12-01T12:55Z">2026-12-01</time><span class="badge badge-partial">Gap narrowed</span></div><a class="home-cl-headline" href="/campaigns/001/#event-E12">Audit 20 checks v2 App. A.4 Darboux PDE &amp; Sec. 4.2 cocycle, isolating {Q, P} = −1 &amp; F/2 shift</a><span class="home-cl-claims"><code title="C01: Classical null-cone symplectic reduction &amp; edge-mode corner charges">C01</code> <code title="C02: Nontrivial universal C*-algebra A of source operators S_I(F)">C02</code></span></li><li class="home-cl-row"><div class="home-cl-meta"><time class="nowrap" datetime="2026-12-01T10:30Z">2026-12-01</time><span class="badge badge-partial">Gap narrowed</span></div><a class="home-cl-headline" href="/campaigns/001/#event-E11">Audit 21 checks v2 C03 physical overlaps &amp; (F.12) shells, separating positivity, purity &amp; uniqueness</a><span class="home-cl-claims"><code title="C03: GNS Hilbert space H_ω and Type I factor via pure extension ω">C03</code></span></li><li class="home-cl-row"><div class="home-cl-meta"><time class="nowrap" datetime="2026-12-01T07:38Z">2026-12-01</time><span class="badge badge-gap">Counterexample</span></div><a class="home-cl-headline" href="/campaigns/001/#event-E10">Audit 19 isolates constant-mode Weyl counterexample (R/10) on v2 C05 &amp; fn. 18 limit split</a><span class="home-cl-claims"><code title="C05: Gravitational-focusing UV bounds (v2 Sec. 4.4/4.6; supersedes v1 Li₂ pair overlap)">C05</code> <code title="C06: Existence of states in causal diamond Hilbert space H_D = P_D H_ω">C06</code></span></li><li class="home-cl-row"><div class="home-cl-meta"><time class="nowrap" datetime="2026-12-01T06:20Z">2026-12-01</time><span class="badge badge-verified">Reconciled</span></div><a class="home-cl-headline" href="/campaigns/001/#event-E09">Audit 18 reconciles 4 finite-cap rim derivations via d log(−n·ℓ) ∧ <i>d</i>&mu;<sub><i>C</i></sub> = 0</a><span class="home-cl-claims"><code title="C01: Classical null-cone symplectic reduction &amp; edge-mode corner charges">C01</code></span></li>
+      </ol>
     </section>
 
     <aside class="specialist-questions home-section" aria-labelledby="specialist-questions-heading">
@@ -171,7 +172,7 @@
         </div>
       </div>
       <div class="questions-grid">
-        <article class="question-item"><div class="question-tag"><code>Q01</code> &middot; ~15 min &middot; <code>C07</code> (<code>A01</code>, <code>A02</code>, <code>A03</code>)</div><h3 class="home-q-title"><a href="/notes/#question-Q01">Closed-cut trace convergence vs. App. D.3 uniform weight floor <i>f</i><sub>V</sub></a></h3><p>Even when comparing unnormalized amplitudes (v2 Sec. 7.3), what establishes convergence of finite-cut cycle sums <i>Z</i><sub><i>P</i></sub>[X] → Z[X] along the (D.24)–(D.25) unions prior to Eq.…</p><div class="question-links"><a href="/notes/#question-Q01">Open Q01 packet &rarr;</a></div></article><article class="question-item"><div class="question-tag"><code>Q02</code> &middot; ~15 min &middot; <code>C01</code> (<code>A08</code>)</div><h3 class="home-q-title"><a href="/notes/#question-Q02">Finite-cap admissibility d log(−n·ℓ) ∧ <i>d</i>&mu;<sub><i>C</i></sub> = 0 &amp; corner Dirac locus</a></h3><p>In the reduced null-cone symplectic form (v2 Eqs. 3.34, A.14, A.18), is fixed physical cap area C = A b² (or the general covariant condition d log(−<i>n</i><sub><i>C</i></sub>·ℓ) ∧ <i>d</i>&mu;<sub><i>C</i></sub> = 0) the…</p><div class="question-links"><a href="/notes/#question-Q02">Open Q02 packet &rarr;</a></div></article><article class="question-item"><div class="question-tag"><code>Q03</code> &middot; ~15 min &middot; <code>C06</code> (<code>A05</code>)</div><h3 class="home-q-title"><a href="/notes/#question-Q03">Continuum non-emptiness of the unsubtracted gravitational clock <i>H</i><sub>D</sub> = <i>P</i><sub>D</sub> <i>H</i><sub>&omega;</sub></a></h3><p>Can fluctuating corner data or nonlinear H² parallel transport drive shrinking-packet shear commutator expectations to zero (P05 Thm. 4.2) so the unsubtracted continuum clock…</p><div class="question-links"><a href="/notes/#question-Q03">Open Q03 packet &rarr;</a></div></article><article class="question-item"><div class="question-tag"><code>Q04</code> &middot; ~15 min &middot; <code>C09</code> (<code>A09</code>)</div><h3 class="home-q-title"><a href="/notes/#question-Q04">Blunt-cone vs. singular-cone de Donder spin-2 + ghost determinant for Sen&#x27;s −106/45</a></h3><p>Does applying Fursaev–Patrushev–Solodukhin&#x27;s blunt-cone curvature formula directly to the de Donder spin-2 + vector-ghost one-loop determinant (v2 Sec. 5.4) leave a…</p><div class="question-links"><a href="/notes/#question-Q04">Open Q04 packet &rarr;</a></div></article>
+        <article class="question-item"><div class="question-tag"><code>Q01</code> &middot; ~15 min &middot; <code title="C07: Finite-dimensionality of causal diamond Hilbert space dim H_D &lt; ∞ &amp; discrete area spectrum">C07</code> (<code title="A01: Finite ordinary closed trace Tr_{H_D}(C_b† C_b) &lt; ∞ &amp; signed cycle-sum convergence Z_P[X] → Z[X]">A01</code>, <code title="A02: Uniform regular-sector one-copy weight floor f_V ≥ f_0 &gt; 0 &amp; canonical App. D.3 closure identification">A02</code>, <code title="A03: Compact-resolvent clock comparison bound T ≥ a H_conf − b I on gauge-reduced H_ω">A03</code>)</div><h3 class="home-q-title"><a href="/notes/#question-Q01">Closed-cut trace convergence vs. App. D.3 uniform weight floor <i>f</i><sub>V</sub></a></h3><p>Even when comparing unnormalized amplitudes (v2 Sec. 7.3), what establishes convergence of finite-cut cycle sums <i>Z</i><sub><i>P</i></sub>[X] → Z[X] along the (D.24)–(D.25) unions prior to Eq. (5.44c)—or, as an alternative candidate repair route whose equivalence has not been established, a uniform positive lower bound <i>f</i><sub>V</sub> ≥ <i>f</i><sub>0</sub> &gt; 0 lifting App. D.3 Eq. (D.49) to Eq. (D.47)?</p><div class="question-links"><a href="/notes/#question-Q01">Open Q01 packet &rarr;</a></div></article><article class="question-item"><div class="question-tag"><code>Q02</code> &middot; ~15 min &middot; <code title="C01: Classical null-cone symplectic reduction &amp; edge-mode corner charges">C01</code> (<code title="A08: Admissible finite-cap rim condition d log(−n·ℓ) ∧ dμ_C = 0 &amp; regular corner Dirac locus (rank J = 12)">A08</code>)</div><h3 class="home-q-title"><a href="/notes/#question-Q02">Finite-cap admissibility d log(−n·ℓ) ∧ <i>d</i>&mu;<sub><i>C</i></sub> = 0 &amp; corner Dirac locus</a></h3><p>In the reduced null-cone symplectic form (v2 Eqs. 3.34, A.14, A.18), is fixed physical cap area C = A b² (or the general covariant condition d log(−<i>n</i><sub><i>C</i></sub>·ℓ) ∧ <i>d</i>&mu;<sub><i>C</i></sub> = 0) the intended rim admissibility condition, and does the regular corner Dirac locus (rank J = 12) cover all physical corner data?</p><div class="question-links"><a href="/notes/#question-Q02">Open Q02 packet &rarr;</a></div></article><article class="question-item"><div class="question-tag"><code>Q03</code> &middot; ~15 min &middot; <code title="C06: Existence of states in causal diamond Hilbert space H_D = P_D H_ω">C06</code> (<code title="A05: Continuum non-emptiness of bounded unsubtracted clock space H_D = P_D H_ω ≠ {0}">A05</code>)</div><h3 class="home-q-title"><a href="/notes/#question-Q03">Continuum non-emptiness of the unsubtracted gravitational clock <i>H</i><sub>D</sub> = <i>P</i><sub>D</sub> <i>H</i><sub>&omega;</sub></a></h3><p>Can fluctuating corner data or nonlinear H² parallel transport drive shrinking-packet shear commutator expectations to zero (Mogni, P05 Thm. 4.2) so Chandrasekaran&#x27;s proposed unsubtracted clock mechanism (Eq. 5.21 / App. C.2) admits nonzero continuum states despite the v2 fn. 18 limit-order split?</p><div class="question-links"><a href="/notes/#question-Q03">Open Q03 packet &rarr;</a></div></article><article class="question-item"><div class="question-tag"><code>Q04</code> &middot; ~15 min &middot; <code title="C09: Bekenstein-Hawking entropy and Sen&#x27;s one-loop logarithmic correction">C09</code> (<code title="A09: Applicability of blunt-cone heat-kernel formula to singular-cone de Donder spin-2 + ghost determinant">A09</code>)</div><h3 class="home-q-title"><a href="/notes/#question-Q04">Blunt-cone vs. singular-cone de Donder spin-2 + ghost determinant for Sen&#x27;s −106/45</a></h3><p>Does applying Fursaev–Patrushev–Solodukhin&#x27;s blunt-cone curvature formula directly to the de Donder spin-2 + vector-ghost one-loop determinant (v2 Sec. 5.4) leave a singular-cone vs. blunt-cone gap relative to Fursaev–Miele (hep-th/9605153)?</p><div class="question-links"><a href="/notes/#question-Q04">Open Q04 packet &rarr;</a></div></article>
       </div>
     </aside>
 
@@ -195,7 +196,7 @@
         <div class="track-card">
           <span class="track-kicker">Formalizers &amp; Numerical Auditors</span>
           <h3>Machine-Gated Task Desk</h3>
-          <p>Filter 8 open tasks by verifier stack, horizon, and contract ceiling, with inline <code>G*</code>, <code>A*</code>, and <code>J*</code> pointers.</p>
+          <p>Filter 8 open tasks by verifier stack, horizon, and contract ceiling, with linked <code>G*</code>, <code>A*</code>, and <code>J*</code> pointers.</p>
           <div class="track-actions">
             <a class="btn btn-primary" href="/tasks/">Open Task Desk &rarr;</a>
             <a class="btn" href="/participate/#track-2">Route A / B Guide</a>
@@ -203,11 +204,20 @@
         </div>
         <div class="track-card">
           <span class="track-kicker">External Authors &amp; AI Agents</span>
-          <h3>Research Junctions &amp; Machine APIs</h3>
-          <p>Inspect 4 cross-repo junctions, 23 sandbox-run external archives, and deterministic JSON feeds.</p>
+          <h3>External Archives &amp; Machine APIs</h3>
+          <p>Inspect 23 sandbox-run external archives, deterministic JSON feeds, and read-only agent specs.</p>
           <div class="track-actions">
-            <a class="btn btn-primary" href="/external/#junctions">Junctions &amp; Flow &rarr;</a>
+            <a class="btn btn-primary" href="/external/#external-index">External Index &rarr;</a>
             <a class="btn" href="/llms.txt">/llms.txt</a>
+          </div>
+        </div>
+        <div class="track-card">
+          <span class="track-kicker">Cross-Repository Synthesis (Track 4)</span>
+          <h3>Research Junctions</h3>
+          <p>Compose &ge;2 pinned results with typed provenance relationships and verified theorem/equation anchors (4 live).</p>
+          <div class="track-actions">
+            <a class="btn btn-primary" href="/external/#junctions">Browse Junctions &rarr;</a>
+            <a class="btn" href="https://github.com/PhantasticUniverse/solve-quantum-gravity/issues/new?template=05-propose-junction.yml" target="_blank" rel="noopener noreferrer">Propose Junction &nearr;</a>
           </div>
         </div>
       </div>
@@ -226,9 +236,9 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <div>
-        <strong>solvequantumgravity.com</strong> &middot; v0.8.0 (2026-12-01T12:55Z) &middot; Infrastructure operated by Xavier Butler (<a href="https://x.com/PhantasticU" target="_blank" rel="noopener noreferrer">@PhantasticU</a>; non-physicist coordinator claiming zero scientific authorship) &middot; MIT License.
+        <strong>solvequantumgravity.com</strong> &middot; v0.8.1 (2026-12-01T14:24Z) &middot; Infrastructure operated by Xavier Butler (<a href="https://x.com/PhantasticU" target="_blank" rel="noopener noreferrer">@PhantasticU</a>; non-physicist coordinator claiming zero scientific authorship) &middot; MIT License.
         Non-commercial open verification project: zero tokens, zero bounties, zero paid sponsorships.<br>
-        <strong>Attribution &amp; AI Disclosure:</strong> External pioneers credited first across the External Research Index (<code>S02</code>&ndash;<code>S24</code>) and Published Commentary (<code>P01</code>&ndash;<code>P05</code>). Operator-directed multi-model runs under <code>@PhantasticUniverse</code>: Audits 01&ndash;04 (<strong>Gemini 4 Neon (operator-directed)</strong>); Audits 05, 07, 09, 11, 20 (<strong>OpenAI Codex / GPT-6 (Team Astra)</strong>); Audits 06, 08, 10, 14, 16, 18 (<strong>Claude Opus 5.5 via Claude Code (Team Opus)</strong>); Audits 12, 13, 15, 17, 19, 21 (<strong>GPT-6.2 Astra (Team Astra)</strong>); 23 operator-directed Route C sandbox runs across external archives (<strong>Team Grok / Grok sandbox</strong>; full, scoped, and partial/non-reproducing outcomes documented per entry). Verified deterministically via Lean 4.36.0 (pre-build CST policy + isolated kernel + official <code>leanchecker</code>), SymPy, mpmath, NumPy, PyYAML, and isolated zero-skip pytest.
+        <strong>Attribution &amp; AI Disclosure:</strong> External pioneers credited first across the External Research Index (<code>S02</code>&ndash;<code>S24</code>) and Published Commentary (<code>P01</code>&ndash;<code>P05</code>). Operator-directed multi-model runs under <code>@PhantasticUniverse</code>: Audits 01&ndash;04 (<strong>Gemini 4 Neon (operator-directed)</strong>); Audits 05, 07, 09, 11 (<strong>OpenAI Codex / GPT-6 (Team Astra)</strong>); Audits 06, 08, 10, 14, 16, 18, 20 (<strong>Claude Opus 5.5 via Claude Code (Team Opus)</strong>); Audits 12, 13, 15, 17, 19, 21 (<strong>GPT-6.2 Astra (Team Astra)</strong>); 23 operator-directed Route C sandbox runs across external archives (<strong>Team Grok / Grok sandbox</strong>; full, scoped, and partial/non-reproducing outcomes documented per entry). Verified deterministically via Lean 4.36.0 (pre-build CST policy + isolated kernel + official <code>leanchecker</code>), SymPy, mpmath, NumPy, PyYAML, and isolated zero-skip pytest.
         Independent specialist theoretical-physics peer reviews recorded so far: 0 (none yet)&mdash;author responses, corrections, and independent reviews are warmly welcomed via
         <a href="mailto:review@solvequantumgravity.com?subject=Campaign%20001%20Technical%20Review%20%28arXiv%3A2611.34924v1%29">review@solvequantumgravity.com</a> or
         <a href="https://github.com/PhantasticUniverse/solve-quantum-gravity/issues/new?template=03-correction-or-scope-review.yml" target="_blank" rel="noopener noreferrer">GitHub Issues</a>.<br>
@@ -265,12 +275,17 @@
           <a href="/api/claims.json">/api/claims.json</a>
           <a href="/api/tasks.json">/api/tasks.json</a>
           <a href="/api/obstructions.json">/api/obstructions.json</a>
+          <a href="/api/assumptions.json">/api/assumptions.json</a>
+          <a href="/api/junctions.json">/api/junctions.json</a>
+          <a href="/api/revisions.json">/api/revisions.json</a>
+          <a href="/api/changelog.json">/api/changelog.json</a>
+          <a href="/api/questions.json">/api/questions.json</a>
           <a href="/api/reservations.json">/api/reservations.json</a>
           <a href="/schemas/index.json">/schemas/index.json</a>
         </div>
       </div>
     </div>
   </footer>
-  <script src="/assets/app.js?v=da0a398cbe9e" defer></script>
+  <script src="/assets/app.js?v=9266dd7c99c0" defer></script>
 </body>
 </html>

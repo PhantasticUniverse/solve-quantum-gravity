@@ -1,8 +1,8 @@
 {
   "campaign_id": "001-chandrasekaran-2611.34924",
   "license": "MIT",
-  "version": "0.8.0",
-  "updated_utc": "2026-12-01T12:55Z",
+  "version": "0.8.1",
+  "updated_utc": "2026-12-01T14:24Z",
   "schema_version": 6,
   "junctions": [
     {
@@ -20,27 +20,37 @@
         {
           "kind": "audit",
           "id": "05-finite-cap-rim",
-          "role": "Fixed-b shear rim vs. fixed physical cap area C = A b² cancellation and transverse-frame charge"
+          "role": "Fixed-b shear rim vs. fixed physical cap area C = A b² cancellation and transverse-frame charge",
+          "relationship": "replicates",
+          "result_anchor": "audits/05-finite-cap-rim/test_cap_pullback.py :: test_rim_changes_with_cap_boundary_condition; test_corner_gluing.py :: test_common_displacement_cancels_after_frame_pullback"
         },
         {
           "kind": "audit",
           "id": "18-t04-spacelike-cap-and-corner-dirac",
-          "role": "Dynamical cap Eq. (A.18) joint term, exact d log(−n_C·ℓ) ∧ dμ_C = 0 vanishing criterion, Θ(b²|log b|) rate & Audit 05 orientation reconciliation"
+          "role": "Dynamical cap Eq. (A.18) joint term, exact d log(−n_C·ℓ) ∧ dμ_C = 0 vanishing criterion, Θ(b²|log b|) rate & Audit 05 orientation reconciliation",
+          "relationship": "derived_from",
+          "result_anchor": "audits/18-t04-spacelike-cap-and-corner-dirac/PROOF.md §1 Eq. (A.18); test_spacelike_cap_dirac.py :: test_rim_remainder_is_the_A18_joint_term, test_A18_pair_vanishes_iff_dlog_boost_wedge_dmu_vanishes, test_A18_pair_is_opposite_to_audit05_closed_term_in_common_orientation"
         },
         {
           "kind": "audit",
           "id": "20-v2-c01-c02-darboux-pde-and-cocycle",
-          "role": "Traces the fixed-fraction rim defect R = (ε³/4) dK ∧ g(dz/dv, dz) into v2 App. A.4's fixed cuts v_j = ε, confirms {Q, P} = −1 orientation (p_j = mode of −P), and establishes the F/2 corner-angle shift on K = 2ρ"
+          "role": "Traces the fixed-fraction rim defect R = (ε³/4) dK ∧ g(dz/dv, dz) into v2 App. A.4's fixed cuts v_j = ε, confirms {Q, P} = −1 orientation (p_j = mode of −P), and establishes the F/2 corner-angle shift on K = 2ρ",
+          "relationship": "composes_with",
+          "result_anchor": "audits/20-v2-c01-c02-darboux-pde-and-cocycle/test_closure_shift.py :: test_a14_closure_depends_on_the_outer_cut_law, test_geodesic_homotopy_shift_equals_action_plus_shear_moment; test_canonical_line.py :: test_a36_dirac_kernel_gives_minus_canonical_bracket_on_the_line"
         },
         {
           "kind": "siphon",
           "id": "S06",
-          "role": "Independent +1/256 fixed-b finite-cap residual computation"
+          "role": "Independent +1/256 fixed-b finite-cap residual computation",
+          "relationship": "replicates",
+          "result_anchor": "S06 checks/03-3.py (b^3(1-b)^4/2 = 1/256 at b = 1/2)"
         },
         {
           "kind": "siphon",
           "id": "S05",
-          "role": "Independent Lean/symbolic F15 fixed-b finite-cap rim finding"
+          "role": "Independent Lean/symbolic F15 fixed-b finite-cap rim finding",
+          "relationship": "alternative_proof",
+          "result_anchor": "S05 F15 scripts/b6_*.py ((eps^3/4) dK ∧ g(z', dz) cap-edge term)"
         }
       ],
       "synthesis_statement": "Reconciles five independent computations of the finite-cap rim defect across v1 and v2 App. A.4 into the exact covariant criterion d log(−n_C·ℓ) ∧ dμ_C = 0 (showing fixed cap area C = A b² and fixed boost tilt τ = 2 e^{L(b)} are both sufficient, while fixed coordinate fraction leaves a Θ(b²|log b|) rim edge mode and fixed cuts v = ε in App. A.4 carry dΩ_literal = −dR repaired by F/2 on K = 2ρ) and aligns sign/orientation conventions across Audits 05, 18, and 20.",
@@ -49,7 +59,7 @@
     },
     {
       "id": "J02",
-      "title": "Four independent arguments converge on the minimal C07 sufficient disjunction (A01 OR A02 OR A03)",
+      "title": "Four independent arguments converge on three currently identified candidate sufficient routes for C07 (A01, A02, or A03)",
       "junction_type": "shared_bottleneck",
       "status": "open_synthesis_target",
       "claims_linked": [
@@ -67,60 +77,82 @@
         {
           "kind": "audit",
           "id": "01-sec52-finite-dim-lean",
-          "role": "Lean 4 separation of open-cut Cauchy–Schwarz from closed-cut diagonal trace & Bool × Nat exhaustion countermodel"
+          "role": "Lean 4 separation of open-cut Cauchy–Schwarz from closed-cut diagonal trace & Bool × Nat exhaustion countermodel",
+          "relationship": "alternative_proof",
+          "result_anchor": "audits/01-sec52-finite-dim-lean/Sec52Audit.lean :: three_exhaustions_same_basis, one_line_finiteness_from_trace_bound"
         },
         {
           "kind": "audit",
           "id": "07-app-d3-replica-ratio",
-          "role": "App. D.3 exact replica transfer ratio & unestablished uniform weight floor f_V ≥ f_0 > 0"
+          "role": "App. D.3 exact replica transfer ratio & unestablished uniform weight floor f_V ≥ f_0 > 0",
+          "relationship": "composes_with",
+          "result_anchor": "audits/07-app-d3-replica-ratio/test_replica_transfer.py :: test_identical_regular_block_requires_one_copy_weight_control"
         },
         {
           "kind": "audit",
           "id": "09-app-e-lorentzian-euclidean-lean",
-          "role": "Lean 4 App. E filtered vs. cylinder trace separation & Eq. (E.17) circularity with dim H_D < ∞"
+          "role": "Lean 4 App. E filtered vs. cylinder trace separation & Eq. (E.17) circularity with dim H_D < ∞",
+          "relationship": "composes_with",
+          "result_anchor": "audits/09-app-e-lorentzian-euclidean-lean/AppEAudit.lean :: AppEAudit.Cylinder.unit_weight_count, AppEAudit.Cylinder.zero_energy_filtered_trace"
         },
         {
           "kind": "audit",
           "id": "12-c07-constructive-repair-probe",
-          "role": "Constructive sufficient repair targets R1 (compact-resolvent comparator), R2 (replica capture) & R3 (signed-cycle restatement)"
+          "role": "Constructive sufficient repair targets R1 (compact-resolvent comparator), R2 (replica capture) & R3 (signed-cycle restatement)",
+          "relationship": "derived_from",
+          "result_anchor": "audits/12-c07-constructive-repair-probe/test_r1_comparison.py :: test_spectral_count_is_attained_and_the_heat_tail_is_certified; test_r2_capture.py :: test_feedback_capture_on_incomplete_and_gapped_shells; test_r3_cycle_gluing.py :: test_fixed_external_gluing_and_uniform_negative_cycle_margin_coexist"
         },
         {
           "kind": "audit",
           "id": "15-sec54-spatial-topology-null-states-lean",
-          "role": "Lean 4 two-boundary trace-gluing residual equivalence and countable-handle separation"
+          "role": "Lean 4 two-boundary trace-gluing residual equivalence and countable-handle separation",
+          "relationship": "composes_with",
+          "result_anchor": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean :: SpatialTopologyAudit.Gluing.Preparations.all_residual_norms_zero_iff_trace_gluing, SpatialTopologyAudit.Gram.countable_handles_no_finite_relation"
         },
         {
           "kind": "siphon",
           "id": "S02",
-          "role": "Independent Lean 4 verification isolating Sec. 5.3 (v1: 5.2) finite-trace premise"
+          "role": "Independent Lean 4 verification isolating Sec. 5.3 (v1: 5.2) finite-trace premise",
+          "relationship": "alternative_proof",
+          "result_anchor": "S02 v0.2.0 five-limit exhaustion counterexample; NullCone.Trace.open_matrix_elements"
         },
         {
           "kind": "siphon",
           "id": "S05",
-          "role": "Independent Lean 4 AxiomFive AreaBoundAt requirement and trace-convergence audit"
+          "role": "Independent Lean 4 AxiomFive AreaBoundAt requirement and trace-convergence audit",
+          "relationship": "replicates",
+          "result_anchor": "S05 QuantGrav/OperatorAlgebra/CutSums.lean; OrderOfExhaustion.lean :: tendsto_cut_amplitude_atBot; AxiomFive.lean (AreaBoundAt)"
         },
         {
           "kind": "siphon",
           "id": "S18",
-          "role": "Independent formalization of open vs. closed gluing and App. D.3 ratio checks"
+          "role": "Independent formalization of open vs. closed gluing and App. D.3 ratio checks",
+          "relationship": "replicates",
+          "result_anchor": "S18 NullCone.lean :: open_gluing_with_divergent_closed_trace, trace_bound_from_replica_limit"
         },
         {
           "kind": "commentary",
           "id": "P01",
-          "role": "Early theoretical-physics critique highlighting the finite-dimensionality & trace-gluing step"
+          "role": "Early theoretical-physics critique highlighting the finite-dimensionality & trace-gluing step",
+          "relationship": "contradicts",
+          "result_anchor": "P01 Post Quantum (2026-11-26) Sec. 5.2 finite-trace circularity critique"
         },
         {
           "kind": "commentary",
           "id": "P03",
-          "role": "Independent mathematical-physics note isolating closed-cut gluing convergence & constructive repair routes"
+          "role": "Independent mathematical-physics note isolating closed-cut gluing convergence & constructive repair routes",
+          "relationship": "composes_with",
+          "result_anchor": "P03 Zenodo 24572346 Eq. (5.38)/App. D convergence objection & 3 conditional repair criteria"
         },
         {
           "kind": "commentary",
           "id": "P05",
-          "role": "Proposition 5.1 & Corollary 5.2 proving c dim H_D ≤ Tr(C_b† C_b) ≤ dim H_D under Eq. (5.35c)"
+          "role": "Proposition 5.1 & Corollary 5.2 proving c dim H_D ≤ Tr(C_b† C_b) ≤ dim H_D under Eq. (5.35c)",
+          "relationship": "alternative_proof",
+          "result_anchor": "P05 arXiv:2611.40520v1 Sec. 5 Prop. 5.1 & Cor. 5.2"
         }
       ],
-      "synthesis_statement": "Composing five in-repo audits, three external Lean repositories, and three published commentaries demonstrates that all four proof routes to dim H_D < ∞ (Sec. 5.3 boost reductio, App. D.3 replica ratio, App. E CDMW reconstruction, and Mogni Prop. 5.1) hit the exact same bottleneck: open-cut Cauchy–Schwarz (A04) cannot supply closed trace convergence, reducing C07 to the minimal sufficient disjunction A01 OR A02 OR A03.",
+      "synthesis_statement": "Composing five in-repo audits, three external Lean repositories, and three published commentaries demonstrates that all four proof routes to dim H_D < ∞ (Sec. 5.3 boost reductio, App. D.3 replica ratio, App. E CDMW reconstruction, and Mogni Prop. 5.1) hit the exact same bottleneck: open-cut Cauchy–Schwarz (A04) cannot supply closed trace convergence, leaving C07 resting on three currently identified candidate sufficient routes—A01, A02, or A03 (not an exhaustive characterization of every conceivable proof).",
       "what_becomes_possible": "Focuses specialist review (Q01) and constructive follow-up (T03, T08) on three concrete, falsifiable sufficient hypotheses—eliminating circular invocations of App. E Eq. (E.17) or open-cut unitarity.",
       "target_task_id": "T03",
       "secondary_task_ids": [
@@ -142,55 +174,75 @@
         {
           "kind": "audit",
           "id": "02-sec51-clock-bound-hardy",
-          "role": "Analytic one-mode squeezed-clock Mehler–Hardy domain collapse & finite-grid regressions"
+          "role": "Analytic one-mode squeezed-clock Mehler–Hardy domain collapse & finite-grid regressions",
+          "relationship": "composes_with",
+          "result_anchor": "audits/02-sec51-clock-bound-hardy/PROOF.md Mehler–Hardy–Schur collapse; test_clock_domain_audit.py :: test_hardy_supercritical_diverges_against_deterministic_wigner"
         },
         {
           "kind": "audit",
           "id": "08-nonlinear-clock-operator",
-          "role": "Finite-cutoff SL(2,R)/SO(2) nonlinear-target clock truncation"
+          "role": "Finite-cutoff SL(2,R)/SO(2) nonlinear-target clock truncation",
+          "relationship": "composes_with",
+          "result_anchor": "audits/08-nonlinear-clock-operator/test_nonlinear_clock.py :: test_curved_target_factor_worsens_vacuum_growth, test_m2_flat_clock_hardy_threshold_and_lambda_min"
         },
         {
           "kind": "audit",
           "id": "16-c06-nonlinear-bracket-and-sampled-clock",
-          "role": "Exact nonlinear null-cone bracket Ω = ι*δΘ, H² parallel-propagator kernel & vertex-sampled clock windows"
+          "role": "Exact nonlinear null-cone bracket Ω = ι*δΘ, H² parallel-propagator kernel & vertex-sampled clock windows",
+          "relationship": "derived_from",
+          "result_anchor": "audits/16-c06-nonlinear-bracket-and-sampled-clock/PROOF.md Part I Eq. (A.36); test_exact_bracket.py :: test_galerkin_bracket_converges_to_parallel_propagator_closed_form, test_poisson_sign_canonical_pair_and_a36_kernel_on_admissible_smearings"
         },
         {
           "kind": "audit",
           "id": "17-t02-mehler-hardy-lean",
-          "role": "Lean 4 68-theorem formalization of Mehler–Hardy thresholds & conditional domain collapse"
+          "role": "Lean 4 68-theorem formalization of Mehler–Hardy thresholds & conditional domain collapse",
+          "relationship": "derived_from",
+          "result_anchor": "audits/17-t02-mehler-hardy-lean/HardyReduction.lean :: MehlerHardy.common_domain_eq_zero_of_mehler_hardy, MehlerHardy.projection_zero_of_singleton_domain"
         },
         {
           "kind": "audit",
           "id": "19-v2-c05-focusing-uv-finiteness",
-          "role": "Separable Gaussian model exhibiting the v2 fn. 18 (p. 37, N→∞ at fixed X) vs. Sec. 5.2 Eq. (5.21) (L_clock→∞ at fixed N) limit-order split"
+          "role": "Separable Gaussian model exhibiting the v2 fn. 18 (p. 37, N→∞ at fixed X) vs. Sec. 5.2 Eq. (5.21) (L_clock→∞ at fixed N) limit-order split",
+          "relationship": "composes_with",
+          "result_anchor": "audits/19-v2-c05-focusing-uv-finiteness/test_fullspace.py :: test_fixed_resolution_and_uv_tail_orders_separate"
         },
         {
           "kind": "siphon",
           "id": "S04",
-          "role": "Linearized null-cone clock UV divergence numerics"
+          "role": "Linearized null-cone clock UV divergence numerics",
+          "relationship": "alternative_proof",
+          "result_anchor": "S04 Theorems A–D (chiral-boson focusing divergence & non-closable Wick form); test_all.py"
         },
         {
           "kind": "siphon",
           "id": "S10",
-          "role": "Operator-ordering sensitivity study of the null-cone clock"
+          "role": "Operator-ordering sensitivity study of the null-cone clock",
+          "relationship": "composes_with",
+          "result_anchor": "S10 code/p3trunc_certify.py (K = 300, 400 ball-arithmetic negative slack; Props. 6 & 6a)"
         },
         {
           "kind": "siphon",
           "id": "S15",
-          "role": "Independent numerical clock obstruction replay"
+          "role": "Independent numerical clock obstruction replay",
+          "relationship": "replicates",
+          "result_anchor": "S15 partition_bound.py & spectrum.py (Lemma 1 pi/sqrt(10) asymptote; Thm. 1)"
         },
         {
           "kind": "commentary",
           "id": "P04",
-          "role": "Linearized Minkowski Fock clock analysis & Fewster vertex-averaging QEI bound"
+          "role": "Linearized Minkowski Fock clock analysis & Fewster vertex-averaging QEI bound",
+          "relationship": "composes_with",
+          "result_anchor": "P04 arXiv:2611.36695v1 Eqs. (1)–(17) & App. A–C Fewster vertex-averaging QEI bound"
         },
         {
           "kind": "commentary",
           "id": "P05",
-          "role": "Corollary 3.2 & Theorem 4.2 proving vanishing shrinking-packet shear commutator expectation is necessary for finite clock readings"
+          "role": "Corollary 3.2 & Theorem 4.2 proving vanishing shrinking-packet shear commutator expectation is necessary for finite clock readings",
+          "relationship": "composes_with",
+          "result_anchor": "P05 arXiv:2611.40520v1 Cor. 3.2, Sec. 4 Thm. 4.2 & App. A Eq. (19)"
         }
       ],
-      "synthesis_statement": "Composes Mogni's necessary condition (P05 Thm. 4.2: shrinking-packet shear commutator expectation must vanish), Audit 16's exact H² parallel-transport bracket, P04's vertex-averaging QEI, Audit 17's Lean 4 Mehler–Hardy threshold, and Audit 19's v2 fn. 18 vs. Eq. (5.21) limit-order separation into one quantitative continuum test for A05.",
+      "synthesis_statement": "Composes Mogni's necessary condition (Mogni, P05 Thm. 4.2: shrinking-packet shear commutator expectation must vanish), Audit 16's exact H² parallel-transport bracket, Silva's (P04) vertex-averaging QEI, Audit 17's Lean 4 Mehler–Hardy threshold, and Audit 19's v2 fn. 18 vs. Eq. (5.21) limit-order separation into one quantitative continuum test for A05.",
       "what_becomes_possible": "Replaces vague linearized vs. nonlinear debates on C06 with a concrete measurable criterion (Q03 / T01): test whether fluctuating corner data or nonlinear H² parallel transport actually drives shrinking-packet shear commutators to zero without evacuating the bounded-clock sector as N → ∞.",
       "target_task_id": "T01"
     },
@@ -211,32 +263,44 @@
         {
           "kind": "audit",
           "id": "10-sec42-pure-extension-inequivalence-lean",
-          "role": "Lean 4 proof of finite-dim Type I subfactor decoupling & inequivalent pure extensions (v1 fn. 20 / v2 fn. 25)"
+          "role": "Lean 4 proof of finite-dim Type I subfactor decoupling & inequivalent pure extensions (v1 fn. 20 / v2 fn. 25)",
+          "relationship": "composes_with",
+          "result_anchor": "audits/10-sec42-pure-extension-inequivalence-lean/PureExtensionAudit.lean :: incoming_vector_state_extensions_iff_relative_commutant_states, central_support_separation_kills_compressed_intertwiners"
         },
         {
           "kind": "audit",
           "id": "19-v2-c05-focusing-uv-finiteness",
-          "role": "Audit of v2 Sec. 4.4/App. C.4 & Sec. 4.6/App. F.4 isolating constant-mode Weyl control (a_R ~ R/10) and corner-law compatibility"
+          "role": "Audit of v2 Sec. 4.4/App. C.4 & Sec. 4.6/App. F.4 isolating constant-mode Weyl control (a_R ~ R/10) and corner-law compatibility",
+          "relationship": "composes_with",
+          "result_anchor": "audits/19-v2-c05-focusing-uv-finiteness/test_fock_bound.py :: test_constant_pair_weyl_envelope_needs_midpoint_control; test_fullspace.py :: test_gaussian_boost_area_law_and_positive_projection"
         },
         {
           "kind": "audit",
           "id": "21-v2-c03-physical-state-extension",
-          "role": "Audit of v2 Sec. 4.5/App. F.1–F.2 verifying positive finite-resolution Gram forms and radial (F.12) shell summability while separating positivity, source-relation descent, purity, and unitary uniqueness"
+          "role": "Audit of v2 Sec. 4.5/App. F.1–F.2 verifying positive finite-resolution Gram forms and radial (F.12) shell summability while separating positivity, source-relation descent, purity, and unitary uniqueness",
+          "relationship": "derived_from",
+          "result_anchor": "audits/21-v2-c03-physical-state-extension/test_overlap.py :: test_compatible_positive_overlap_data_can_force_a_mixed_extension, test_gram_positive_word_assignment_must_descend_through_source_relations; test_shells.py :: test_smoothed_shell_fourier_locality_and_dyadic_majorant"
         },
         {
           "kind": "siphon",
           "id": "S06",
-          "role": "Independent numerical checks touching C03 pure extensions & C05 overlap structure"
+          "role": "Independent numerical checks touching C03 pure extensions & C05 overlap structure",
+          "relationship": "replicates",
+          "result_anchor": "S06 checks/pair.py (v1 Eq. 4.33 pair sum to N = 10^5)"
         },
         {
           "kind": "siphon",
           "id": "S12",
-          "role": "Independent formalization touching C03 & C05 algebraic structure"
+          "role": "Independent formalization touching C03 & C05 algebraic structure",
+          "relationship": "alternative_proof",
+          "result_anchor": "S12 PhaseResummationLogGerm.lean & NonperturbativePhaseResummation.lean"
         },
         {
           "kind": "siphon",
           "id": "S21",
-          "role": "Independent Lean audit touching C03 extension assumptions"
+          "role": "Independent Lean audit touching C03 extension assumptions",
+          "relationship": "replicates",
+          "result_anchor": "S21 verification/OurQG_V1_NullCone_Gravity_And_Matter.lean"
         }
       ],
       "synthesis_statement": "Maps how arXiv:2611.34924v2 reshaped the central algebraic core: on C03, physical overlap Eq. (4.22)/(F.8d) narrows v1's arbitrary Hahn–Banach extension while explicitly keeping norm-density and unitary-equivalence uniqueness open (v2 fn. 25 p. 45, Sec. 7.2 p. 61; Audit 21 separates Gram positivity, source-relation descent, purity, and uniqueness even when radial (F.12) shells are summable); on C05, v1's Li_2 overlap (G04) is deleted and replaced by gravitational focusing, where Audit 19 isolates constant-mode Weyl-kernel control (A06) and positive-area corner-state compatibility.",
