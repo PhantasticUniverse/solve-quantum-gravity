@@ -1,7 +1,7 @@
 {
   "campaign_id": "001-chandrasekaran-2611.34924",
-  "version": "0.7.7",
-  "updated_utc": "2026-12-01T07:06Z",
+  "version": "0.8.0",
+  "updated_utc": "2026-12-01T12:55Z",
   "license": "MIT",
   "json_schema_draft": "https://json-schema.org/draft/2020-12/schema",
   "schemas": [
@@ -29,6 +29,31 @@
       "name": "audit.schema.json",
       "id": "https://solvequantumgravity.com/schemas/audit.schema.json",
       "url": "https://solvequantumgravity.com/schemas/audit.schema.json"
+    },
+    {
+      "name": "assumption.schema.json",
+      "id": "https://solvequantumgravity.com/schemas/assumption.schema.json",
+      "url": "https://solvequantumgravity.com/schemas/assumption.schema.json"
+    },
+    {
+      "name": "junction.schema.json",
+      "id": "https://solvequantumgravity.com/schemas/junction.schema.json",
+      "url": "https://solvequantumgravity.com/schemas/junction.schema.json"
+    },
+    {
+      "name": "revision.schema.json",
+      "id": "https://solvequantumgravity.com/schemas/revision.schema.json",
+      "url": "https://solvequantumgravity.com/schemas/revision.schema.json"
+    },
+    {
+      "name": "changelog.schema.json",
+      "id": "https://solvequantumgravity.com/schemas/changelog.schema.json",
+      "url": "https://solvequantumgravity.com/schemas/changelog.schema.json"
+    },
+    {
+      "name": "question.schema.json",
+      "id": "https://solvequantumgravity.com/schemas/question.schema.json",
+      "url": "https://solvequantumgravity.com/schemas/question.schema.json"
     }
   ]
 }

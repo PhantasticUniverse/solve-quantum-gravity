@@ -1,0 +1,272 @@
+{
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "license": "MIT",
+  "version": "0.8.0",
+  "updated_utc": "2026-12-01T12:55Z",
+  "schema_version": 6,
+  "entries": [
+    {
+      "id": "E12",
+      "date_utc": "2026-12-01T12:55Z",
+      "transition_type": "gap_narrowed",
+      "headline": "Audit 20 checks v2 App. A.4 Darboux PDE & Sec. 4.2 cocycle, isolating {Q, P} = −1 & F/2 shift",
+      "detail": "Completes 100% Layer 1 audit coverage of all +22 new pages in v2: verifies the App. A.4 triangle PDE, ε⁻² bound sharpness for ε ≤ 1/2, {Q, P} = −1 orientation (p_j = mode of −P), fixed-v = ε closure defect R = (ε³/4) dK ∧ g(dz/dv, dz) repaired by F/2 on K = 2ρ, fixed-chart Q(1)=1 cocycle cancellation, and (ℏ²/4)g″(q̂) cross-chart Weyl shift.",
+      "claims": [
+        "C01",
+        "C02"
+      ],
+      "assumptions": [
+        "A08",
+        "A10"
+      ],
+      "refs": [
+        "20-v2-c01-c02-darboux-pde-and-cocycle",
+        "J01",
+        "v2"
+      ]
+    },
+    {
+      "id": "E11",
+      "date_utc": "2026-12-01T10:30Z",
+      "transition_type": "gap_narrowed",
+      "headline": "Audit 21 checks v2 C03 physical overlaps & (F.12) shells, separating positivity, purity & uniqueness",
+      "detail": "Checks v2 Sec. 4.5 / App. F.1–F.2 across 24 finite-model & numerical witnesses (cross-audited clean-room): finite relative evolutions give positive Gram forms and radial (F.12) shells are summable, while positivity, source-relation descent, purity, and unitary equivalence remain strictly separate obligations.",
+      "claims": [
+        "C03"
+      ],
+      "assumptions": [
+        "A07"
+      ],
+      "refs": [
+        "21-v2-c03-physical-state-extension",
+        "10-sec42-pure-extension-inequivalence-lean",
+        "J04",
+        "v2"
+      ]
+    },
+    {
+      "id": "E10",
+      "date_utc": "2026-12-01T07:38Z",
+      "transition_type": "counterexample_found",
+      "headline": "Audit 19 isolates constant-mode Weyl counterexample (R/10) on v2 C05 & fn. 18 limit split",
+      "detail": "First v2-native audit checks Sec. 4.4/App. C.4 coercivity and Sec. 4.6/App. F.4 connected commutator (≤ π²/(3 s_b²)), proves a Gaussian momentum bound alone fails on the constant Weyl mode (a_R norm ~ R/10; Schur repair 2√(A_0 A_2)/π), and separates v2 fn. 18 (N → ∞) from Sec. 5.2 Eq. (5.21) (L_clock → ∞).",
+      "claims": [
+        "C05",
+        "C06"
+      ],
+      "assumptions": [
+        "A05",
+        "A06"
+      ],
+      "refs": [
+        "19-v2-c05-focusing-uv-finiteness",
+        "G04",
+        "J04",
+        "v2"
+      ]
+    },
+    {
+      "id": "E09",
+      "date_utc": "2026-12-01T06:20Z",
+      "transition_type": "reconciled",
+      "headline": "Audit 18 reconciles 4 finite-cap rim derivations via d log(−n·ℓ) ∧ dμ_C = 0",
+      "detail": "Dynamical spacelike-cap computation recovers Eq. (A.18) exactly with Θ(b²|log b|) cutoff scaling, aligns Audit 05/18 orientations against S05 & S06, verifies curved-cut Eq. (B.17)/(3.62a–d) gluing, and identifies the regular corner Dirac locus (rank J = 12).",
+      "claims": [
+        "C01"
+      ],
+      "assumptions": [
+        "A08"
+      ],
+      "refs": [
+        "18-t04-spacelike-cap-and-corner-dirac",
+        "05-finite-cap-rim",
+        "S05",
+        "S06",
+        "J01"
+      ]
+    },
+    {
+      "id": "E08",
+      "date_utc": "2026-12-01T05:28Z",
+      "transition_type": "gap_narrowed",
+      "headline": "Audit 17 formalizes one-mode Mehler–Hardy clock threshold in 68 Lean 4 theorems",
+      "detail": "Machine-verifies rational squeeze intervals, Wallis energy-prefix divergence, and conditional domain collapse over an explicit HardyAnalyticPackage interface (non-vacuity verified independently), narrowing T02 to continuum L²(R) Mehler/Hardy & gravitational clock realizations.",
+      "claims": [
+        "C06"
+      ],
+      "assumptions": [
+        "A05"
+      ],
+      "refs": [
+        "17-t02-mehler-hardy-lean",
+        "02-sec51-clock-bound-hardy",
+        "T02",
+        "G02"
+      ]
+    },
+    {
+      "id": "E07",
+      "date_utc": "2026-12-01T00:45Z",
+      "transition_type": "gap_narrowed",
+      "headline": "Audit 16 verifies exact SL(2,R)/SO(2) null-cone bracket & audits P04 Fock clock",
+      "detail": "Derives the exact nonlinear Ω = ι*δΘ bracket and H² parallel-propagator kernel (Eq. A.36), withdraws an n = 2 finite-mode floor at n = 6, and independently verifies A. M. Silva's (P04) linearized Minkowski Fock clock and Fewster density constant [1.022231, 1.022232].",
+      "claims": [
+        "C06"
+      ],
+      "assumptions": [
+        "A05"
+      ],
+      "refs": [
+        "16-c06-nonlinear-bracket-and-sampled-clock",
+        "P04",
+        "T01",
+        "J03"
+      ]
+    },
+    {
+      "id": "E06",
+      "date_utc": "2026-11-30T13:36Z",
+      "transition_type": "upstream_revision",
+      "headline": "arXiv:2611.34924v2 published (+22 pp.): deletes Li₂ C05, narrows C03, retains Sec. 5.3 gluing",
+      "detail": "Author revision deletes v1's Li₂ graviton-pair sum (G04), introduces gravitational-focusing UV bounds (Sec. 4.4/4.6), narrows C03 via physical overlap Eq. (4.22) while leaving unitary equivalence open (fn. 25, Sec. 7.2), adds App. A.4 Darboux & Sec. 4.2 cocycle, and reiterates unnormalized closed-cut gluing in Sec. 7.3.",
+      "claims": [
+        "C01",
+        "C02",
+        "C03",
+        "C05",
+        "C06",
+        "C07"
+      ],
+      "assumptions": [
+        "A01",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A10"
+      ],
+      "refs": [
+        "v2",
+        "G01",
+        "G04",
+        "J04"
+      ]
+    },
+    {
+      "id": "E05",
+      "date_utc": "2026-11-30T09:47Z",
+      "transition_type": "gap_isolated",
+      "headline": "Audit 15 proves two-boundary trace-gluing residual equivalence & countable-handle split",
+      "detail": "36 Lean 4 theorems formalize finite rational Gram null relations, countable-handle separation, and two-boundary trace-gluing countermodels, confirming that spatial topology gluing depends on the same closed-cut trace finiteness premise (A01).",
+      "claims": [
+        "C07",
+        "C11"
+      ],
+      "assumptions": [
+        "A01"
+      ],
+      "refs": [
+        "15-sec54-spatial-topology-null-states-lean",
+        "J02"
+      ]
+    },
+    {
+      "id": "E04",
+      "date_utc": "2026-11-30T06:01Z",
+      "transition_type": "independent_convergence",
+      "headline": "Independent commentary P05 converges on C07 trace equivalence & C06 shear-commutator test",
+      "detail": "Christopher J. Mogni (arXiv:2611.40520v1) proves c dim H_D ≤ Tr(C_b† C_b) ≤ dim H_D under Eq. (5.35c) (Prop. 5.1) and shows vanishing shrinking-packet shear commutator expectation is necessary for finite clock readings (Thm. 4.2).",
+      "claims": [
+        "C04",
+        "C06",
+        "C07"
+      ],
+      "assumptions": [
+        "A01",
+        "A04",
+        "A05"
+      ],
+      "refs": [
+        "P05",
+        "J02",
+        "J03"
+      ]
+    },
+    {
+      "id": "E03",
+      "date_utc": "2026-11-29T11:59Z",
+      "transition_type": "gap_narrowed",
+      "headline": "Audits 07, 09, 12 & 13 isolate the minimal C07 sufficient disjunction (A01 OR A02 OR A03)",
+      "detail": "Machine-checked App. D.3 replica ratios (f_V lower bound), App. E Eq. (E.17) circularity, AdS thermal trace equivalence, and constructive repair targets R1–R3 establish three concrete, non-circular routes to dim H_D < ∞.",
+      "claims": [
+        "C07",
+        "C08",
+        "C11"
+      ],
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03"
+      ],
+      "refs": [
+        "07-app-d3-replica-ratio",
+        "09-app-e-lorentzian-euclidean-lean",
+        "12-c07-constructive-repair-probe",
+        "13-sec52-ads-thermal-trace-lean",
+        "J02"
+      ]
+    },
+    {
+      "id": "E02",
+      "date_utc": "2026-11-29T10:15Z",
+      "transition_type": "counterexample_found",
+      "headline": "Audits 01–04 refute open-cut → closed-cut trace implication (A04) & flag clock collapse",
+      "detail": "Lean 4 Bool × Nat exhaustion model separates open-cut Cauchy–Schwarz (4.41)–(4.42) from closed-cut diagonal trace finiteness (G01), while Audit 02 isolates the linearized noncommuting Mehler–Hardy domain collapse obstruction (G02).",
+      "claims": [
+        "C04",
+        "C06",
+        "C07"
+      ],
+      "assumptions": [
+        "A01",
+        "A04",
+        "A05"
+      ],
+      "refs": [
+        "01-sec52-finite-dim-lean",
+        "02-sec51-clock-bound-hardy",
+        "04-sec44-open-cut-lean",
+        "G01",
+        "G02"
+      ]
+    },
+    {
+      "id": "E01",
+      "date_utc": "2026-11-26T22:42Z",
+      "transition_type": "independent_convergence",
+      "headline": "Early independent repos & commentaries converge on C01 rim, C06 clock & C07 gluing",
+      "detail": "First wave of sandbox-replayed external repositories (S02–S06) and commentaries (P01–P04) independently highlight the closed-cut trace premise (C07), unsubtracted clock UV divergence (C06), finite-cap rim term (C01), and blunt-cone spin-2 log (C09).",
+      "claims": [
+        "C01",
+        "C06",
+        "C07",
+        "C09"
+      ],
+      "assumptions": [
+        "A01",
+        "A05",
+        "A08",
+        "A09"
+      ],
+      "refs": [
+        "S02",
+        "S04",
+        "S05",
+        "S06",
+        "P01",
+        "P03",
+        "P04"
+      ]
+    }
+  ]
+}

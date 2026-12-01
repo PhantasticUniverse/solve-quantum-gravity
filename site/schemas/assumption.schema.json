@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://solvequantumgravity.com/schemas/assumption.schema.json",
+  "title": "Campaign Assumption Ledger Entry",
+  "description": "Single-source schema for campaigns/<campaign_id>/assumptions/A*.json shards in solvequantumgravity.com.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "statement",
+    "status",
+    "paper_anchors",
+    "required_by_claims",
+    "tested_by",
+    "obstruction_refs",
+    "task_refs"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^A\\d{2,}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "statement": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "discharged_continuum",
+        "discharged_finite_model",
+        "narrowed_in_v2",
+        "proposed_sufficient",
+        "refuted_in_general",
+        "unestablished"
+      ]
+    },
+    "paper_anchors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v1",
+        "v2"
+      ],
+      "properties": {
+        "v1": {
+          "type": "string",
+          "minLength": 1
+        },
+        "v2": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "required_by_claims": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]+$"
+      }
+    },
+    "tested_by": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "audits",
+        "siphons",
+        "commentaries"
+      ],
+      "properties": {
+        "audits": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]+$"
+          }
+        },
+        "siphons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^S\\d{2,}$"
+          }
+        },
+        "commentaries": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^P\\d{2,}$"
+          }
+        }
+      }
+    },
+    "obstruction_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^G\\d{2,}$"
+      }
+    },
+    "task_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^T\\d{2,}$"
+      }
+    }
+  }
+}

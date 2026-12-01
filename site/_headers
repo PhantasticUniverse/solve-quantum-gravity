@@ -33,7 +33,13 @@
   Access-Control-Allow-Origin: *
   Content-Security-Policy: default-src 'none'; sandbox; frame-ancestors 'none'
 
-/tasks/*
+/tasks/:task/agent.txt
+  ! Content-Security-Policy
+  Content-Type: text/plain; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Content-Security-Policy: default-src 'none'; sandbox; frame-ancestors 'none'
+
+/tasks/:campaign/:task/agent.txt
   ! Content-Security-Policy
   Content-Type: text/plain; charset=utf-8
   Access-Control-Allow-Origin: *

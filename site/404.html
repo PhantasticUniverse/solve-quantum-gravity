@@ -7,26 +7,30 @@
   <meta http-equiv="Content-Security-Policy" content="default-src &#x27;self&#x27;; script-src &#x27;self&#x27;; style-src &#x27;self&#x27; https://fonts.googleapis.com; font-src &#x27;self&#x27; https://fonts.gstatic.com; img-src &#x27;self&#x27; data:; object-src &#x27;none&#x27;; frame-src &#x27;none&#x27;; base-uri &#x27;self&#x27;; form-action &#x27;self&#x27;">
   <title>404 — Page Not Found | solvequantumgravity.com</title>
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=87fc70aaf8e5">
-  <link rel="stylesheet" href="/assets/styles.css?v=1d706db5698d">
+  <link rel="stylesheet" href="/assets/styles.css?v=4473086eb205">
 </head>
-<body>
+<body data-page="not-found">
   <main class="not-found-main">
     <div class="not-found-card">
       <p class="section-kicker">HTTP 404 &middot; solvequantumgravity.com</p>
       <h1>Page or artifact not found.</h1>
       <p>
-        The requested URL does not exist in the current static release (<code>v0.7.7</code>).
-        Machine clients should check <code>/llms.txt</code> or <code>/api/claims.json</code> for canonical paths.
+        The requested URL does not exist in the current static release (<code>v0.8.0</code>).
+        Machine clients should check <code>/llms.txt</code> or <code>/api/campaigns.json</code> for canonical paths.
       </p>
       <div class="not-found-actions">
-        <a class="btn btn-primary" href="/">Return to Observatory</a>
+        <a class="btn btn-primary" href="/">Home</a>
+        <a class="btn" href="/campaigns/001/">Campaign 001</a>
+        <a class="btn" href="/tasks/">Task Desk</a>
+        <a class="btn" href="/external/">External Index</a>
         <a class="btn" href="/note/sec52/">Sec. 5.2 Technical Note</a>
         <a class="btn" href="/join.txt">/join.txt</a>
         <a class="btn" href="/llms.txt">/llms.txt</a>
-        <a class="btn" href="/api/claims.json">/api/claims.json</a>
+        <a class="btn" href="/api/campaigns.json">/api/campaigns.json</a>
         <a class="btn" href="https://github.com/PhantasticUniverse/solve-quantum-gravity" target="_blank" rel="noopener noreferrer">GitHub &nearr;</a>
       </div>
     </div>
   </main>
+  <script src="/assets/app.js?v=da0a398cbe9e" defer></script>
 </body>
 </html>

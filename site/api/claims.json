@@ -3,8 +3,8 @@
   "title": "Campaign 001: Audit of Chandrasekaran (arXiv:2611.34924v1)",
   "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity",
   "license": "MIT",
-  "version": "0.7.7",
-  "updated_utc": "2026-12-01T07:06Z",
+  "version": "0.8.0",
+  "updated_utc": "2026-12-01T12:55Z",
   "siphon_cutoff_utc": "2026-12-01T06:33Z",
   "schema_version": 6,
   "source": {
@@ -459,13 +459,13 @@
       "id": "S01",
       "is_self": true,
       "name": "PhantasticUniverse/solve-quantum-gravity (this repo)",
-      "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity/tree/v0.7.7",
+      "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity/tree/v0.8.0",
       "license": "MIT",
-      "date": "2026-12-01T07:06Z",
+      "date": "2026-12-01T12:55Z",
       "replay_status": "in_repo_ci_verified",
-      "stack": "Lean 4.36.0 (core Init, leanchecker, std axioms only), SymPy, mpmath, NumPy, PyYAML, isolated zero-skip pytest (17 suites: 218 Lean 4 checks + 121 SymPy/numerical tests = 339 witnesses across 11/11 claims; full CI spec in GOVERNANCE.md)",
-      "model_provenance": "Operator-directed multi-model runs under @PhantasticUniverse (Xavier Butler maintains infrastructure only; claims zero scientific authorship): Audits 01-04 (Gemini 4 Neon); Audits 05, 07, 09, 11, 12, 13, 15 & 17 (OpenAI Codex / GPT-6.2, labeled Team Astra); Audits 06, 08, 10, 14 & 16 (Claude Opus 5.5 via Claude Code, labeled Team Opus). Independent specialist peer review: none yet.",
-      "summary": "In-repo CI suite (17 suites: 218 Lean 4 checks + 121 SymPy/numerical tests = 339 witnesses covering 11/11 campaign claims): Audit 01 (Lean 4) finite-list algebra & Bool x Nat Sec. 5.2 illustration; Audit 02 unreviewed analytic Mehler-Hardy proof + finite-grid regressions; Audit 03 (SymPy/rational) Eq. (4.21)-(4.22), 4-block Walsh replay & chosen-phase Eq. (4.33)-(4.34); Audit 04 (Lean 4) finite-list Int/Nat Cauchy-Schwarz; Audit 05 (SymPy) Eq. (A.14) fixed-area cap rim, Eq. (3.34) transverse-frame charge & curved-cut gluing; Audit 06 (SymPy/mpmath) first-principles Sec. 5.3 heat-kernel & Sen 106/45 audit; Audit 07 (SymPy/mpmath) App. D.3 replica transfer bound f_V, quartic focusing (691/630) & finite-cutoff models; Audit 08 (NumPy/SymPy) finite-cutoff SL(2,R)/SO(2) nonlinear-target clock truncation; Audit 09 (Lean 4) App. E filtered cylinder traces, finite grid reconstruction & CDMW integer gluing weights; Audit 10 (Lean 4) finite-dimensional Type I subfactor decoupling & inequivalent pure extensions (fn. 20); Audit 11 (Lean 4) constructive 2-site JT clock algebra obeying discrete Eqs. (4.2d)-(4.2e); Audit 12 (SymPy/NumPy) C07 constructive repair targets R1 (noncommuting heat comparator), R2 (coupled replica capture >= 264/409 & integer two-copy purity envelope), and R3 (signed-cycle normalized boost-response restatement, with S05 equivalence caveat); Audit 13 (Lean 4) C08 AdS joint-cut convergence equivalence with a uniform finite thermal budget, single-area / zero-Hamiltonian / geometric-ladder separations, and bounded-energy multiplicity count; Audit 14 (SymPy/mpmath/NumPy) C10 mechanism-level checks of Sec. 6 & App. D.1 (Eq. D.9 contact term, Eq. D.10-D.12 measure/Jacobian cancellation, 0+1D Schwinger-Keldysh O(hbar^2) backreaction about classical q0, and exact Kottler & TT plane-wave E^(2) conservation); Audit 15 (Lean 4) Sec. 5.4 (C07/C11) finite rational Gram rank & null relations (5.70), countable-handle separation, two-boundary trace-gluing residual equivalence & null quotient (5.71)-(5.74) with excess-alpha and restricted-algebra countermodels, fixed-area marginals, and finite-cutoff thermal pair-correlator error bounds (5.75); Audit 16 (SymPy/NumPy/mpmath, Team Opus, PR #32, cross-audited & approved by Team Astra, 28 witnesses, 81/81 mutants killed) C06/T01 Phase 2 exact nonlinear null-cone bracket Omega = iota^* dTheta on SL(2,R)/SO(2) (Eq. 3.42c = A.14 pointwise, explicit H^2 specialization of Eq. A.36 parallel-propagator kernel on admissible frame-mean-zero smearings, smooth global geodesic-element Darboux chart, n = 2 L^2(H^2) vertex-sampled & link-integrated clock windows with n^2/kappa^2 floor withdrawn at n = 6) and independent audit of P04 (A. M. Silva arXiv:2611.36695v1 linearized Minkowski Fock clock, exact J(Z), Fewster density constant [1.022231, 1.022232], finite-ladder infima & App. C boost ratio).; Audit 17 (Lean 4, Team Astra, PR #37, cross-audited & approved by Team Opus, 68 Init-only theorems) T02/C06 one-mode Mehler-Hardy threshold (e^(4r) tanh(w1/2) tanh(w2/2) >= 1) and conditional domain collapse over an explicit HardyAnalyticPackage interface (verified non-vacuous by Team Opus's clean-room satisfiability model).",
+      "stack": "Lean 4.36.0 (core Init, leanchecker, std axioms only), SymPy, mpmath, NumPy, PyYAML, isolated zero-skip pytest (21 suites: 218 Lean 4 checks + 206 SymPy/numerical tests = 424 witnesses across 11/11 claims; full CI spec in GOVERNANCE.md)",
+      "model_provenance": "Operator-directed multi-model runs under @PhantasticUniverse (Xavier Butler maintains infrastructure only; claims zero scientific authorship): Audits 01-04 (Gemini 4 Neon); Audits 05, 07, 09, 11, 12, 13, 15, 17, 19 & 21 (OpenAI Codex / GPT-6.2, labeled Team Astra); Audits 06, 08, 10, 14, 16, 18 & 20 (Claude Opus 5.5 via Claude Code, labeled Team Opus). Independent specialist peer review: none yet.",
+      "summary": "In-repo CI suite (21 suites: 218 Lean 4 checks + 206 SymPy/numerical tests = 424 witnesses covering 11/11 campaign claims): Audit 01 (Lean 4) finite-list algebra & Bool x Nat Sec. 5.3 (v1: 5.2) illustration; Audit 02 unreviewed analytic Mehler-Hardy proof + finite-grid regressions; Audit 03 (SymPy/rational) Eq. (4.21)-(4.22) (v2: 4.15-4.16), 4-block Walsh replay & v1 chosen-phase Eq. (4.33)-(4.34); Audit 04 (Lean 4) finite-list Int/Nat Cauchy-Schwarz; Audit 05 (SymPy) Eq. (A.14) fixed-area cap rim, Eq. (3.34) transverse-frame charge & curved-cut gluing; Audit 06 (SymPy/mpmath) first-principles Sec. 5.4 (v1: 5.3) heat-kernel & Sen 106/45 audit; Audit 07 (SymPy/mpmath) App. D.3 replica transfer bound f_V, quartic focusing (691/630) & finite-cutoff models; Audit 08 (NumPy/SymPy) finite-cutoff SL(2,R)/SO(2) nonlinear-target clock truncation; Audit 09 (Lean 4) App. E filtered cylinder traces, finite grid reconstruction & CDMW integer gluing weights; Audit 10 (Lean 4) finite-dimensional Type I subfactor decoupling & inequivalent pure extensions (v1 fn. 20 / v2 fn. 25); Audit 11 (Lean 4) constructive 2-site JT clock algebra obeying discrete Eqs. (4.2d)-(4.2e); Audit 12 (SymPy/NumPy) C07 constructive repair targets R1 (noncommuting heat comparator), R2 (coupled replica capture >= 264/409 & integer two-copy purity envelope), and R3 (signed-cycle normalized boost-response restatement, with S05 equivalence caveat); Audit 13 (Lean 4) C08 AdS joint-cut convergence equivalence with a uniform finite thermal budget, single-area / zero-Hamiltonian / geometric-ladder separations, and bounded-energy multiplicity count; Audit 14 (SymPy/mpmath/NumPy) C10 mechanism-level checks of Sec. 6 & App. D.1 (Eq. D.9 contact term, Eq. D.10-D.12 measure/Jacobian cancellation, 0+1D Schwinger-Keldysh O(hbar^2) backreaction about classical q0, and exact Kottler & TT plane-wave E^(2) conservation); Audit 15 (Lean 4) Sec. 5.5 (v1: 5.4, C07/C11) finite rational Gram rank & null relations, countable-handle separation, two-boundary trace-gluing residual equivalence & null quotient with excess-alpha and restricted-algebra countermodels, fixed-area marginals, and finite-cutoff thermal pair-correlator error bounds; Audit 16 (SymPy/NumPy/mpmath, Team Opus, PR #32, cross-audited by Team Astra, 28 witnesses) C06/T01 Phase 2 exact nonlinear null-cone bracket Omega = iota^* dTheta on SL(2,R)/SO(2) & independent audit of P04 (A. M. Silva arXiv:2611.36695v1); Audit 17 (Lean 4, Team Astra, PR #37, cross-audited by Team Opus, 68 Init-only theorems) T02/C06 one-mode Mehler-Hardy threshold and conditional domain collapse over an explicit HardyAnalyticPackage interface; Audit 18 (SymPy, Team Opus, PR #39, cross-audited by Team Astra, 20 witnesses) T04/C01 Phase 2 dynamical spacelike cap & exact Eq. (A.18) rim two-form d log(-n·l) ^ d mu_C = 0 criterion (Theta(b^2 |log b|) cutoff rate), general curved-cut Eq. (B.17)/(3.62a-d)/(3.64) gluing, and finite-mode corner Dirac brackets (rank J = 12 regular locus); Audit 19 (SymPy/NumPy/mpmath, Team Astra, PR #42, cross-audited by Team Opus, 24 witnesses) v2/C05 gravitational focusing UV bounds (Sec. 4.4/App. C.4 coercivity & constant-mode R/10 Weyl counterexample with Schur repair 2*sqrt(A0*A2)/pi; Sec. 4.6/App. F.4 full-space connected commutator <= pi^2/(3 s_b^2) & fn. 18 vs. Eq. 5.21 limit-order separation); Audit 20 (SymPy/NumPy, Team Opus, PR #46, cross-audited by Team Astra, 17 witnesses) v2/C01-C02 App. A.4 global H^2 Darboux canonical-pair PDE ({Q, P} = -1 orientation, fixed-v = eps rim defect R = (eps^3/4) dK ^ g(dz/dv, dz), F/2 corner shift on K = 2 rho, eps <= 1/2 sharpness) & Sec. 4.2 foliation cocycle (fixed-chart Q(1)=1 cancellation, (hbar^2/4) g''(q_hat) cross-chart Weyl shift, App. C.3 polynomial cutoff, dipole corner & Virasoro comparators); Audit 21 (SymPy/NumPy/mpmath, Team Astra, PR #45, cross-audited by Team Opus, 24 witnesses) v2/C03 physical state extensions & reflected radiative overlaps (Sec. 4.5 / App. F.1-F.2 positive finite-resolution Gram forms, signed reflection & radial (F.12) shell summability, separating positivity, source-relation descent, purity & unitary uniqueness).",
       "claims_touched": [
         "C01",
         "C02",
@@ -998,13 +998,13 @@
       "id": "C01",
       "title": "Classical null-cone symplectic reduction & edge-mode corner charges",
       "short_label": "Classical null-cone\nsymplectic reduction",
-      "location": "Sec. 3 (pp. 11-24), App. A-B (pp. 54-64); Eqs. (3.34)-(3.42), (3.66); conformal metric Eq. (4.21)-(4.22) in Sec. 4.3 (p. 30)",
+      "location": "v2 Sec. 3 Eqs. (3.34)–(3.42), (3.62)–(3.66), App. A.1–A.4 Eqs. (A.14), (A.18), (A.43)–(A.48b), App. B (B.17), Sec. 4.4 (4.15)–(4.16) (v1: Sec. 3 pp. 11–24, App. A–B, Eqs. 4.21–4.22)",
       "statement": "Solving the first-order gravitational constraints on intersecting null cones yields a reduced phase space at finite G_N whose symplectic form couples corner boost charge K(y) = ρ_S(y)²/(8π G_N) to radiative shear modes α = (1/4) ∫ v² (∂_v q̄)^{AB} δq̄_{AB} dv, with internal boundary terms canceling upon gluing.",
       "depends_on": [],
       "status": "open_or_blocked",
       "substatus": "partial_audit",
       "horizon": "incremental",
-      "epistemic_note": "Local vacuum finite-cap & tilted-cut checks passed (Audit 05); general dynamical-cap Eq. (3.66) & infinite-dim Dirac invertibility remain open.",
+      "epistemic_note": "Finite-cap rim (d log(−n_C·ℓ) ∧ dμ_C = 0) & v2 App. A.4 Darboux PDE/shift ({Q, P} = −1, F/2 on K = 2ρ) audited in Audits 05, 18 & 20; continuum function-space PDE, inverse-chart stability & angular Dirac invertibility remain open.",
       "conditional_assumptions": [
         "Caustic-free finite cap v = eps > 0",
         "Differentiated normal-data matching across internal cuts (Eq. 3.62)"
@@ -1392,13 +1392,23 @@
         "Checked subclaim vs. open parent: Audit 03 (S01) symbolically checks ONLY the classical 2×2 conformal metric parametrization Eq. (4.21a)-(4.21c), inverse-metric derivative sign, and classical 1/4 shear integrand of Eq. (4.22) (Sec. 4.3, p. 30). The ordered, radially weighted operator in Eq. (4.22) and full Sec. 3 / App. A-B constraint reduction remain open.",
         "External finite-cap & focusing checks (replayed): S06 (78/78 scripts replayed) verifies all 39 affine Ricci monomials (`checks/bulk_identity.py`) and flags a finite-cap two-form rim discrepancy in Eq. (A.14) (`1/256` at fixed cap fraction `b = 1/2` in `checks/03-3.py`); S16 (sandbox-replayed `code/01_verify_identities.py`) checks 28 classical identities; S05 (F15, SymPy-replayed AI derivation — not Lean) derives an extra cap-edge mixed term `(eps^3/4) dK ∧ g(z', dz)` at fixed cap position `v = eps`. Audit 05 (Team Astra, T04) reconciled both rim terms by showing exact cancellation under fixed physical cap area `C = Ab^2`, identified the closed transverse-frame Noether charge in Eq. (3.34), and verified local curved-wave cut cancellation. S11 (sandbox-replayed) separately proves a sharp classical focusing bound on conformal 2-metric excursion in the hyperbolic plane (Lean `NullCone.Core` checks the integrated core inequality with the two `(r_+, r_-)` equations supplied as explicit hypotheses; existence/uniqueness of `(alpha, beta)` and sharpness/non-attainment over smooth data are paper-only).",
         "Remaining open obligations in Task T04: general dynamical spacelike cap (Eq. A.18), arbitrary angular embeddings, common-frame quotient, and infinite-dimensional Dirac-bracket invertibility across second-class corner simplicity constraints (Freidel-Geiller-Pranzetti III arXiv:2007.12635, Ciambelli-Freidel-Leigh arXiv:2608.14449, Chandrasekaran-Speranza arXiv:2009.10739, Wieland arXiv:2401.17491)."
+      ],
+      "paper_version": "arXiv:2611.34924v2",
+      "revision_disposition": "substantially_revised",
+      "resolution_routes": [
+        {
+          "label": "Admissible finite-cap rim condition & continuum corner Dirac locus",
+          "requires": [
+            "A08"
+          ]
+        }
       ]
     },
     {
       "id": "C02",
       "title": "Nontrivial universal C*-algebra A of source operators S_I(F)",
       "short_label": "Universal C*-algebra A\nof source operators",
-      "location": "Sec. 4.1 (pp. 25-26); Eqs. (4.1)-(4.5); Sec. 2 JT model (pp. 5-11)",
+      "location": "v2 Sec. 2 (pp. 5–11), Sec. 4.1 Eqs. (4.1)–(4.5), NEW Sec. 4.2 Eqs. (4.7a)–(4.8c) (pp. 28–29), App. C.3, Sec. 7.4 (p. 62) (v1: Sec. 2, Sec. 4.1, App. C.1)",
       "statement": "Deformations of the reduced action generate unitary source operators S_I(F) (and relative S-matrices R_V(F) = S_I(V)⁻¹ S_I(V+F)) obeying field-shift invariance Eq. (4.2d) and causal factorization Eq. (4.2e), defining a C*-algebra A via the universal seminorm ‖x‖_u = sup_π ‖π(x)‖.",
       "depends_on": [
         "C01"
@@ -1406,7 +1416,7 @@
       "status": "open_or_blocked",
       "substatus": "partial_audit",
       "horizon": "programme",
-      "epistemic_note": "Finite 2-site JT clock representation obeying discrete Eqs. (4.2d)-(4.2e) formalized in Lean 4 (Audit 11, 39 checks); continuum JT & nonlinear 4D representation remain open (Task T05).",
+      "epistemic_note": "2-site JT clock algebra (Audit 11) & v2 Sec. 4.2 cocycle / App. C.3 cutoff (Audit 20: fixed-chart Q(1)=1 cancellation vs. (ℏ²/4)g″(q̂) cross-chart Weyl shift) verified; continuum JT & 4D representation remain open (T05).",
       "conditional_assumptions": [
         "Existence of faithful covariant representation of universal C*-algebra A in continuum 4D GR (Eqs. 4.2d-e)"
       ],
@@ -1766,13 +1776,23 @@
         "Merged partial milestone (Audit 11, OpenAI Codex / GPT-6, T05, 39 core Lean 4 checks): constructs a faithful 8-label signed Weyl representation and the full rational 2x2 twisted matrix algebra from a discrete 2-site first-order JT link sum, verifying compensated interior field shifts (discrete Eq. 4.2d), ordered relative sources in arbitrary backgrounds (discrete Eq. 4.2e), Hermitian unitarity, oriented corner charge projection, and filtered cylinder/spectator trace contrasts.",
         "External context (replayed): S08 (YonedaAI, sandbox-replayed) formalizes generic ring/matrix/Boolean/complex-phase scaffolding (`MarkedCut.lean` order-dependent probes; `ClassicalImage.lean` elementary commutative-to-noncommutative finite-matrix non-surjectivity) with no gravitational object formalized — not an obstruction to C02 representation existence.",
         "Remaining open obligations in Task T05: Audit 11 is a discrete 2-site periodic clock model (where unitaries on F_2 have no direct counterpart in L^2(R_+, du_*) of Eq. 2.13a). The continuum JT path integral, UV completion of JT+matter (CDMW arXiv:2310.02189 §5.3 / Saad-Shenker-Stanford arXiv:1903.11115), and existence of a nontrivial or faithful unitary representation satisfying the full nonlinear 4D GR shift relations Eq. (4.2d), causal factorization Eq. (4.2e), and boundary phase cocycles simultaneously remain open."
+      ],
+      "paper_version": "arXiv:2611.34924v2",
+      "revision_disposition": "substantially_revised",
+      "resolution_routes": [
+        {
+          "label": "Quantum ordering preservation of v2 Sec. 4.2 cocycle & nontrivial 4D representation",
+          "requires": [
+            "A10"
+          ]
+        }
       ]
     },
     {
       "id": "C03",
       "title": "GNS Hilbert space H_ω and Type I factor via pure extension ω",
       "short_label": "GNS Hilbert space H_ω\n& Type I factor",
-      "location": "Sec. 4.2 (pp. 26-29); Eqs. (4.7)-(4.19), fn. 20 (p. 38)",
+      "location": "v2 Sec. 4.3 (4.9)–(4.13), REVISED Sec. 4.5 (4.21)–(4.30) Fig. 18 (pp. 34–36), App. F.1–F.2 (pp. 93–96), fn. 25 (p. 45), Sec. 7.2 (p. 61) (v1: Sec. 4.2 Eqs. 4.7–4.19b, fn. 20)",
       "statement": "Extending the incoming fixed-area Gaussian state on the incoming C*-subalgebra (generating M_A = B(K_A)) to a pure state ω on A produces an irreducible GNS representation H_ω with π_ω(A)'' = B(H_ω) (a Type I factor); separately, cap-deformation conditions yield the algebra unitary U_M (before Eq. 4.18), which acts unitarily on H_ω.",
       "depends_on": [
         "C02"
@@ -1780,7 +1800,7 @@
       "status": "open_or_blocked",
       "substatus": "partial_audit",
       "horizon": "conditional",
-      "epistemic_note": "Finite-dim Type I subfactor decoupling & inequivalent pure extensions formalized in Lean 4 (Audit 10, 16 checks); paper's continuum algebra A & fn. 20 clock-range uniqueness remain open (Task T06).",
+      "epistemic_note": "Subfactor decoupling (Audit 10) & v2 Sec. 4.5/App. F physical overlap & (F.12) shells (Audit 21) verified while separating positivity, source-relation descent, purity & uniqueness; continuum fn. 25/Sec. 7.2 equivalence remains open (T06).",
       "conditional_assumptions": [
         "Kadison-Singer (1959) guarantees existence of a pure extension, not unitary equivalence when relative commutant M_A' cap A is nontrivial (cf. Marcus-Spielman-Srivastava arXiv:1306.3969 for abelian MASAs only)"
       ],
@@ -2106,13 +2126,23 @@
       "open_obligations": [
         "Merged partial milestone (Audit 10, Claude Opus 5.5, T06, 16 core Lean 4 checks): proves finite-dimensional decoupling showing positive extensions of a pure incoming vector state on M_n ⊗ 1 are parametrized exactly by states of the relative commutant 1 ⊗ B, proves an abstract central-support theorem killing all intertwiners (and all clock-compressed intertwiners), exhibits two irreducible mutually inequivalent pure extensions in M_2 ⊕ M_2 agreeing on the whole incoming algebra and clock projection, and proves simple-commutant conjugacy and diagonal-MASA uniqueness contrasts.",
         "Conditional Type I conclusion vs. paper's continuum fn. 20 obligation: assuming the incoming subalgebra embeds isometrically into A with the required Gaussian state, Hahn-Banach/Krein-Milman gives a pure extension ω and standard GNS irreducibility yields π_ω(A)'' = B(H_ω). Footnote 20 (p. 38) explicitly leaves open whether distinct choices of pure extension ω of the SAME fixed incoming Gaussian state yield unitarily equivalent representations over a shared range of clock readings — Audit 10 does not identify the paper's actual continuum algebra A, its relative commutant, or its clock range (Task T06 remains open; related finite/product comparators live in S12 `PureGNSExtensionSectors.lean` [outside Batch 4 scoped replay], S06, S08, and S13 NC-GATE-02)."
+      ],
+      "paper_version": "arXiv:2611.34924v2",
+      "revision_disposition": "substantially_revised",
+      "resolution_routes": [
+        {
+          "label": "Norm-density & unitary equivalence of v2 physical overlap extension ω",
+          "requires": [
+            "A07"
+          ]
+        }
       ]
     },
     {
       "id": "C04",
       "title": "Absolute convergence of open-cut vector transition amplitudes",
       "short_label": "Open-cut vector\namplitude convergence",
-      "location": "Sec. 4.4 (pp. 31-33); Eqs. (4.29)-(4.31)",
+      "location": "v2 Sec. 4.7 Eqs. (4.41)–(4.43) Figs. 22–23 (pp. 39–40) (v1: Sec. 4.4 Eqs. 4.29–4.31 pp. 31–33)",
       "statement": "For fixed normalizable external states |φ⟩, |ψ⟩ ∈ H_ω, inserting an orthonormal basis on an intermediate cut yields an absolutely convergent sum bounded by ‖φ‖ ‖ψ‖ via Cauchy-Schwarz.",
       "depends_on": [
         "C03"
@@ -2187,13 +2217,15 @@
       "open_obligations": [
         "Exact Lean vs. analytical scope: Audit 04 (in-repo Lean 4) checks arbitrary-length finite-list integer and natural-number Cauchy-Schwarz plus cleared-denominator partial-sum boundedness (`cauchy_schwarz_int_list`, `cauchy_schwarz_nat_list`, `open_cut_partial_sum_bounded`). In sandbox-replayed external Lean 4 + Mathlib repos (operator-directed Team Grok Route C, 29 Nov 2026): S05 (`QuantGrav/OperatorAlgebra/CutSums.lean:75-95`: `summable_norm_inner_cut`, `tsum_norm_inner_cut_le`, `tsum_norm_inner_cut_le_of_norm_le_one`, noting the norm <= 1 hypothesis in `FIDELITY.md:561`) provides the genuine infinite-dimensional bounded-operator arbitrary-Hilbert-basis Cauchy-Schwarz formalization of Eqs. (4.29)–(4.30); S02 (`phase3/NullCone/Trace.lean:139`: `open_matrix_elements`) and dual-prover replayed S18 (`open_gluing`, `multiple_cut_error_bound` for Eq. 4.31) formalize the identity-sewing (Parseval/Bessel–CS) form on Hilbert spaces; S03 (sandbox-replayed) proves 2-component integer `cauchy_schwarz_two`; S14 (`sewing.lean`, cross-version sandbox-replayed on Lean 4.35.0) also checks normalizable states under isometry hypotheses `‖U₁v‖ = ‖v‖`, `‖U₂†v‖ = ‖v‖` (Parseval + Cauchy–Schwarz, same form as S02; with exact-pin `pair_state_norm_diverges` showing the unweighted all-harmonic pair state lies outside Eq. 4.30's reach); S19's C04 discussion rests on prose only.",
         "Scope boundary (clarification G03, not an error in the paper): applies strictly to single-cut inner products between fixed normalizable external vectors |φ⟩, |ψ⟩ (and independently truncated projections in Eq. 4.31). Does NOT establish convergence of closed-cut traces (C07) or joint absolute summability of fully expanded multi-cut path weights (S02's infinite two-cut Walsh and uncentered-source counterexamples are paper arguments in `report/` paired with finite Python checks — exact Fraction Walsh dims 4–64 and Laplace test — not Lean; 4-block matrix replay dims 4–256 in Audit 03)."
-      ]
+      ],
+      "paper_version": "arXiv:2611.34924v2",
+      "revision_disposition": "re_anchored"
     },
     {
       "id": "C05",
-      "title": "Graviton-pair overlap Li₂(e^{-2i/s})/(2s²) vs perturbative log divergence",
-      "short_label": "Graviton-pair sum\nLi₂ vs log N",
-      "location": "Sec. 4.4 (pp. 33-34); Eqs. (4.32)-(4.34), fn. 17; scaling Eq. (D.41) (p. 74)",
+      "title": "Gravitational-focusing UV bounds (v2 Sec. 4.4/4.6; supersedes v1 Li₂ pair overlap)",
+      "short_label": "Gravitational-focusing\nUV bounds (v2)",
+      "location": "v2 NEW Sec. 4.4 Eqs. (4.14)–(4.20) + App. C.4 (C.24a)–(C.27) (pp. 79–81) & NEW Sec. 4.6 (4.31)–(4.40) + App. F.4 (pp. 98–99) (v1: Sec. 4.4 Li₂ Eqs. 4.32–4.34 deleted)",
       "statement": "With the specified Gaussian variance (Δq_k)² = 1/(2sk) and boundary mode-rotation unitary in Eq. (4.32), the centered mode sum yields Li₂(e^{-2i/s})/(2s²) at finite G_N while expanding inside the sum to O(G_N³) yields -i/s³ [log N + O(1)].",
       "depends_on": [
         "C03"
@@ -2201,7 +2233,7 @@
       "status": "open_or_blocked",
       "substatus": "partial_audit",
       "horizon": "sharp",
-      "epistemic_note": "Arithmetic/Clausen check of chosen-phase Eq. (4.33)-(4.34) (Audit 03); physical inputs & dynamical 4D UV finiteness unchecked (scope clarification G04).",
+      "epistemic_note": "v1 Li₂ sum deleted in v2 (Audit 03 archived as v1-only, G04); v2 Audit 19 checks focusing bounds & isolates constant-mode Weyl midpoint control (a_R ~ R/10).",
       "conditional_assumptions": [
         "Assumes chosen linear-in-k boundary phase unitary (p. 33), (Delta q_k)^2 = 1/(2sk), Eq. (4.9) pair amplitude, and Wick factor 2"
       ],
@@ -2434,13 +2466,23 @@
       "open_obligations": [
         "Chosen-source identity vs. check depth: On C05's stated hypotheses (chosen boundary unitary and Gaussian widths), the scalar series converges absolutely for all s > 0 and its per-mode cubic term is harmonic. Audit 03 (S01) proves the symbolic per-mode cubic coefficient and runs 40-digit numerical comparisons at s=10 and s=10^6; S05 (Michael Basala, sandbox-replayed `QuantGrav/Elementary/PairAmplitudeLog.lean` `abs_im_pair_amplitude_sub_le`) formally proves in Lean 4 + Mathlib the exact logarithmic asymptotic error bound on the imaginary part Im A(s) only: `|Im A(s) - (log 2 - 1 - log s)/s^3| <= 1/(6 s^5)` for s >= 2 (not full complex A(s)); S12 (`PhaseResummationLogGerm.lean` & `NonperturbativePhaseResummation.lean`, scoped sandbox-replayed in Lean 4.35.0) proves `|Im F(g) - g^3(log(2|g|) - 1)| <= |g|^5/15` for `|g| <= 1` with `F(g) = (g^2/2) Li_2(e^{-2ig})` — i.e., `|Im A(s) - (log 2 - 1 - log s)/s^3| <= 1/(15 s^5)` for `s >= 1` at `g = 1/s` — plus `F in C^2` near 0 with no third derivative at 0 and Eq. (4.34)'s exact `-i H_N` cubic coefficient; S02 (sandbox-replayed Lean 4 v0.3.0-rc.1) proves convergence of the quadratic quotient and divergence of the right cubic quotient; S03 (sandbox-replayed) proves certified rational enclosures on selected inputs, a uniform-in-m finite-tail bound (infinite tail follows on paper), and harmonic arithmetic; S13 NC-05 (sandbox-replayed) proves textbook telescoping tails & dyadic harmonic divergence; S06 (78/78 scripts replayed, `pair.py`) checks the scalar sum vs. closed form through N = 10^5; S07 (sandbox-replayed) derives on paper from the classical B_2 Fourier series exact higher-loop collapse of Re A(s) at O(G_N^5)+ for s >= 1/pi (Lean checks only the integer quadratic cores and Certificate C03 evaluates the closed form rather than the series; independently confirmed numerically to <= 4e-20 by Team Grok mpmath and S06 `pair.py`); S16 (sandbox-replayed) classifies Eq. (4.33) as a free Gaussian sum with coupling-dependent time shift; and S14 (`1828Z angular_sum.lean`, exact-pin sandbox-replayed, plus `1529Z closure_a–e`, cross-version replayed with `single_mode` on a 6-level `Fin 6` truncated Fock space) proves in Lean 4 + Mathlib that summing Eq. (4.33) identically across all radiative angular harmonics j >= 2 diverges while a harmonic-weighted width w_I/(2sk) converges iff Summable (w_I^2) (noting `weighted_sum_iff` ranges over all `(j, m, p) in Nat x Int x Fin 2`, and the harmonic-independent width is built into the definition `harmonicCorr`, not stated by the paper, and flagged by the author as the weakest unchecked step — with harmonic-dependent widths the limit can be finite, e.g. widths supported on j = 2 give `10 * Li_2(e^{-2i/s})/(2s^2)` for every cutoff L >= 2 per Team Grok probe W2).",
         "Separate dynamical extension (scope clarification G04 — not a defect in the stated chosen-source identity): while (Δq_k)² = 1/(2sk) reflects radiative symplectic scaling (p. 33, Eq. D.41), the author presents Eq. (4.32) as a chosen boundary unitary ('we choose this relative phase ... with a boundary unitary', p. 33, motivated by the O(1/s) clock shift and closed-string analogy in fn. 17) illustrating limit exchange on a single-polarization 1D radial connected correlator. Deriving an analogous unitary and UV cancellation directly from the interacting 4D reduced Hamiltonian H_c across all radiative angular modes remains a separate open dynamical problem (G04; S13 NC-GATE-03 also notes 4D angular multiplicity (L+1)^2 and 2-loop Goroff-Sagnotti; S02 notes uncentered quadratic sources diverge on every nonzero state)."
+      ],
+      "paper_version": "arXiv:2611.34924v2",
+      "revision_disposition": "superseded_v1_audit_archived",
+      "resolution_routes": [
+        {
+          "label": "Uniform gravitational Weyl-kernel midpoint control establishing Eq. (C.26)",
+          "requires": [
+            "A06"
+          ]
+        }
       ]
     },
     {
       "id": "C06",
       "title": "Existence of states in causal diamond Hilbert space H_D = P_D H_ω",
       "short_label": "Causal diamond\nclock-state existence",
-      "location": "Sec. 5.1 (pp. 35-38), App. C.2 (pp. 65-67); Eqs. (5.4)-(5.19), fn. 18 (p. 37)",
+      "location": "v2 Sec. 5.1–5.2 Eqs. (5.1)–(5.25), fn. 22–23 (pp. 41–44), App. C.2 (C.11)–(C.18) (pp. 76–78); tension with Sec. 4.6 fn. 18 (p. 37) (v1: Sec. 4.3/5.1, fn. 18)",
       "statement": "Taking Ξ_* → ∞ at fixed L > 0 yields |Ψ_L⟩ = L(L + U)⁻¹ P_M |Ω_A⟩ (Eq. C.13), and then taking L → ∞ yields lim_{L→∞} lim_{Ξ_*→∞} ⟨Ω_A | U(Ξ_*)(L + U(Ξ_*))⁻¹ | Ω_A⟩ = lim_{L→∞}(1 - ⟨Ω_A | Ψ_L⟩) = ‖(1 - P_M)|Ω_A⟩‖² (Eq. C.14 and the following sentence); Sec. 5.1 offers 'strong evidence' (p. 37) via the cutoff-plus-focusing-tail estimate Eq. (5.16) (flagged heuristic in fn. 18) that this limit vanishes so ‖P_D |Ω_A⟩‖² → 1 as ℓ(D) → ∞ and H_D is non-empty.",
       "depends_on": [
         "C03"
@@ -3300,13 +3342,23 @@
         "Author-acknowledged heuristic & exact two-stage limit: Footnote 18 (p. 37) notes that integrating (C.16c) against W_{Ω_A} bounds the change in the classical expectation value of ū_*/(L + ū_*) as Ξ_* increases from (1/2) log(L/b) to ∞ at fixed L, and states verbatim that 'using it to estimate the increase of the exact matrix element (5.7) is a heuristic for the noncommuting operators in (4.26)' (note: (C.16a) is an operator-monotonicity bound, not a classical Wigner integral, and p. 37 itself notes that order-by-order derivatives in (C.15e) do not suffice at finite ℏ while calling the overall estimate 'strong evidence'). By Eq. (C.13)-(C.14) and the following sentence (p. 66), taking Ξ_* → ∞ at fixed L > 0 gives |Ψ_L⟩ = L(L+U)⁻¹ P_M|Ω⟩, and then taking L → ∞ gives R = 1 - ⟨Ω|Ψ_L⟩ → ‖(1 - P_M)|Ω⟩‖²; when Dom(Q) = {0} (P_M = 0), the first limit already drives |Ψ_L⟩ → 0 and R → 1 for every fixed L > 0 (whereas for Eq. 5.19 it suffices that |Ω_A⟩ ∈ M, or even P_M|Ω_A⟩ ≠ 0 for a nonzero finite-reading projection; p. 67 treats full density M = K_A as a further argument).",
         "In-repo audits (Audits 02, 08 & 16) & replayed external repos: Audit 02 proves analytically via Mehler's kernel, Schur's L² test, Hardy's uncertainty principle (and Cowling-Price for the L² benchmark), and spectral-tail precompactness (paired with numerical finite-cutoff regression checks in pytest) that for noncommuting 1-mode U(Ξ_*) = exp(min(H_1, Ξ_*)) + exp(min(H_2, Ξ_*)) (including strictly monotone 0 < H_1 < H_2), Dom(Q) = {0} and lmin(U(Ξ_*)) → ∞ whenever e^{4r} tanh(w_1/2) tanh(w_2/2) ≥ 1 — a 1-mode countermodel to fn. 18's general heuristic transfer, while classical Wigner expectations (Eqs. 5.9/C.15b, C.16c–d) and fixed-order O(ℏ^n) diagnostics (Eq. C.15e) remain blind to the collapse. Audit 08 (Claude Opus 5.5, T01, 11 pytest witnesses) adds finite-cutoff (M radial sine modes, K Fock levels) nonlinear SL(2,R)/SO(2) target-space truncations quantized on linearized Ω₀: the curved e^{2z¹} factor worsens vacuum UV growth of ⟨Ξ⟩ at every tested ε, normal ordering loses positivity, the M=2 curved collapse window widens from s ≈ 50–100 to 200–400, the flat onset rises from M=2 to M=4, and the dropped first-order nonlinear cross-bracket {z¹, z²} has vacuum std/flat ratio O(1) throughout the collapse window. Audit 16 (Claude Opus 5.5, T01 Phase 2, PR #32, 28 pytest witnesses, 81/81 mutants killed, cross-audited & approved by Team Astra) confirms pointwise equality between the variation of Eq. (3.42c) and covariant Eq. (A.14), derives the explicit H² specialization of Eq. (A.36)'s parallel-propagator bracket on admissible frame-mean-zero smearings, constructs a smooth global geodesic-element Darboux chart through coincident vertices, and compares n = 2 L²(H²) vertex-sampled vs. link-integrated clock windows (flat and curved share the evaluated collapse window; n²/κ² floor withdrawn at n = 6), while Part II independently verifies P04 (A. M. Silva arXiv:2611.36695v1) linearized Minkowski Fock prefactors, exact J(Z), outward-rounded Fewster density constant [1.022231, 1.022232] (3.913x tighter), finite oscillator-ladder infima, and signed App. C boost ratio. Across external repos: S02 (replayed) gave a 3-axis Bargmann counterexample; S04 (numerics replayed) proved almost-sure Gaussian focusing divergence (Theorem A) plus regulator-free Weyl/normal/Wick UV obstructions in the linearized round-cone Fock sector (Theorems B–D, paper proofs); S15 (Baraiya, 2/2 scripts replayed) numerically reproduces Lemma 1's asymptotic constant pi/sqrt(10), N <= 10^4 partition sums, and Galerkin spectrum/K_11 values (while Lemma 1 as a general form inequality, Thm 1, Thm 2's almost-sure divergence, and Prop. 3 continuum persistence are paper-only); S10 (Perreault v1.1.0, numerics replayed) withdrew Conjectures 1–2 and disproved the full 1-mode Weyl-ordered operator inequality tau_hat >= F_eps(l_hat) via an analytic N=1 paper argument plus ball-arithmetic negative Fock entries at K=300, 400 (classical companion S11, sandbox-replayed, Lean-checks Theorem 1's core inequality with `(r_+, r_-)` equations as hypotheses; sharpness/non-attainment are paper-only); S16 (shankch, sandbox-replayed) analyzed N^2 J^2/s linearized clock UV growth across three subtractions; S12 (`GaussianFocusingPhaseTransition` / `NoncommutingClockSublevel`, outside Batch 4 scoped replay) formalized Gaussian focusing phase transitions; S13 (replayed) flagged caustic-free truncation in prose NC-GATE-04; S05/S06 (replayed) examined regulated clock divergences; and S19 (harness replayed) checked finite-window fits of an imported alpha formula (QEI slopes code-backed; meet collapse prose-only).",
         "Scope boundary: neither 1-mode models (S01 Audit 02, S02, S10), linearized frozen-corner analyses (S04, S15, S16, P04 / Audit 16 Part II), Audit 08's fixed finite-(M, K) truncations on linearized Ω₀, nor Audit 16 Part I's n = 2 exact-Ω L²(H²) truncation (every fixed finite truncation saturates above λ_max and multi-mode exact quantization / vacuum for exact Ω = ι*δΘ are not constructed) settle whether Chandrasekaran's full continuum nonlinear multi-mode 4D clock Eq. (4.26) (with fluctuating corner data, exact nonlinear Ω, angular couplings, or a non-Fock representation) avoids UV collapse or places |Ω_A⟩ (or a nonzero component of it) inside M = closure(Dom(Q)) (see Task T01)."
+      ],
+      "paper_version": "arXiv:2611.34924v2",
+      "revision_disposition": "re_anchored",
+      "resolution_routes": [
+        {
+          "label": "Continuum non-emptiness of bounded unsubtracted clock space H_D = P_D H_ω ≠ {0}",
+          "requires": [
+            "A05"
+          ]
+        }
       ]
     },
     {
       "id": "C07",
       "title": "Finite-dimensionality of causal diamond Hilbert space dim H_D < ∞ & discrete area spectrum",
       "short_label": "Finite dim H_D &\ndiscrete area",
-      "location": "Sec. 5.2 (pp. 38-45), Sec. 3.6, Fig. 28 (p. 42), App. D.2 (pp. 70-73), App. E Cond. 1; Eqs. (5.21)-(5.40), (D.22)-(D.25)",
+      "location": "v2 Sec. 5.3 Eqs. (5.26a)–(5.46) Figs. 29, 31 (pp. 45–50), App. D.2–D.3 (D.22)–(D.55) (p. 88), App. E Cond. 1, Sec. 7.3 (p. 62) & App. F.3 (v1: Sec. 5.2 Eqs. 5.21a–5.41, Figs. 28, 30)",
       "statement": "Assuming dim H_D = ∞ allows partitioning the basis into length-r cycles whose finite unions P satisfy Z_P[X] ≤ 0 < Z[X] (Eq. 5.38). Page 42 invokes cut-independence via diffeomorphism invariance ('closing this internal cut with C_b and both insertions fixed must reproduce the unnormalized amplitude on the uncut preparation (Section 3.6)', Fig. 28, App. E Cond. 1), and p. 43 implicitly treats the uncut preparation as having finite squared norm and cites Eq. (4.29) to require Z_P[X] → Z[X], concluding dim H_D < ∞.",
       "depends_on": [
         "C04",
@@ -3710,13 +3762,35 @@
         "Exact Lean 4 scope on Audit 01 (S01): Parts I-II verify cleared Nat-weighted finite-list variance/cycle algebra (taking squared boost and cycle-parameter inequalities as explicit hypotheses) and the finite-list rank bound L.length <= M / c (mapping continuum operators and real spectral moments in App. D.2 into those records is analytical Layer 2). Part III is a standalone abstract counterexample model on Bool × Nat: deriving cutAmplitude F = 4*pairCount F - F.length (`cutAmplitude_eq_formula`) from an explicit integer kernel representing (by hand calculation) O = -(S ⊗ S*) and proving three nested, duplicate-free, cofinal exhaustions of the same basis yield +2N -> +∞, exact +2 > 0, and <= -36N -> -∞ (`three_exhaustions_same_basis`, plus `cycleR_union_negative` for all m >= 4). The toy supplies no smeared shear energy (Eq. 5.36a), no gravitational dynamics, no diffeomorphism-invariance conditions, and no positive finite uncut amplitude Z[X] (omitting 0 < Z[X] in Eq. 5.38). S03 and S13 (NC-01–NC-03, both sandbox-replayed) separately prove conditional finite-cut boost and cycle variance inequalities in Lean 4; however, the `Z_P <= 0 < Z` conjuncts in both S03 `cycle_permutation_contradiction` and S13 NC-03 are sign arithmetic taking `avg_P <= delta/2` and `0 < Z[X]` as hypotheses (neither derives the omitted `0 < Z[X]` premise, and S13 NC-01 treats `4*pi` as a free positive rational parameter).",
         "Publication chronology & provenance across replayed external repos: S02 (SHIN09-git Python v0.2.0, 26 Nov 08:36Z, & sandbox-replayed Lean 4.24.0 v0.3.0-rc.1) was first among the indexed repos to publish the closed-cut exhaustion counterexample; Jonathan Oppenheim (P01) raised the finite-trace critique later that day; S01 published its distinct Lean 4 `Bool x Nat` implementation on 26 Nov; S05 (Michael Basala, sandbox-replayed `OrderOfExhaustion.lean:99-102`) simplifies and credits S02 while proving an explicit uniform-margin caveat (`tendsto_cut_amplitude_atBot`, `abs_flipCutResponse_le_iff`): uniform-margin cuts γ > 0 drive the closed amplitude to -∞ in every order, sharpening the gap squarely onto the missing closed-trace convergence premise; S06 (`checks/05-2.py`, 78/78 scripts replayed) evaluates three contrasts while citing S02; S16 (shankch, sandbox-replayed Lean 4.36.0 + Mathlib) proves one direction of the trace-summability criterion (`finiteDimensional_of_summable_diagonal_hilbertBasis`, not bidirectional) plus `range_not_finiteDimensional_of_commuting_orbit` taking an orthonormal commuting orbit as hypothesis; S17 (Candler / Nous Enterprises LLC, sandbox-replayed `TraceDim.lean` + Python) formalizes coercive T + uniform partial-trace bound `hN` => finite family / `finrank <= N/c` (`hN` is an explicit hypothesis equivalent to the missing trace premise, and the authors state the paper does not establish it; the gluing-bound follow-up is prose + finite exact-rational Python); S18 (konard issue-119, dual-prover sandbox-replayed Lean 4.35.0 + Rocq 9.0.1) formalizes genuine ell^2 countermodels (`open_gluing_with_divergent_closed_trace`, `no_normalizable_cap_with_uniform_weights`) and a Lean-only scalar real-net lemma `trace_bound_from_replica_limit` taking `Tr(T_P^2) <= Tr(T_P)` and an exact positive two-copy limit p > 0 as hypotheses (Rocq has only pointwise `trace_bound_from_purity`); S12 (`ClosedTraceFinitenessBoundary.lean`, scoped sandbox-replayed in Lean 4.35.0) proves a conditional finite-dimensionality bound taking `IsTraceClass W` and `W >= c` as hypotheses and a cycle-rearrangement sign-flip counterexample formulated as an explicit combinatorial kernel on Nat (finite-set sums, not an ell^2 operator statement in Lean); and S19's C07 notes are prose-only.",
         "Physical scope boundary, App. D.3 transfer bound & Audit 12 constructive repair targets: the step from Eq. (4.29) alone does not hold; the required premise is p. 42's diffeomorphism-invariance cut-independence argument (with p. 43 implicitly treating the uncut squared norm as finite), which is not derived from Eq. (4.29)/(4.30) and is already as strong as finite trace / finite rank via Eq. (5.30c). Audit 07 (OpenAI Codex / GPT-6, T03) establishes the exact Schatten-n compression bound R_V(n) >= f_V^n Tr(sigma_V^n) isolating the missing regular-sector weight fraction f_V in App. D.3, verifies a Planck-scale (s <= 5/2) 5,787-state toy saddle against Eq. (D.49), checks an exact quartic classical focusing example (691/630 > 1 vs. quadratic 9/10), and exhibits finite-cutoff plateaus. Audit 12 (OpenAI Codex / GPT-6, T03, 17 witnesses) specifies three concrete constructive repair targets and proves them on toy models: R1 (noncommuting heat comparator 0 <= W <= Q = 2^{-H_0} with exact spectral count 2m+1 and tail <= 3*2^{-K}), R2 (coupled radiation/corner/edge ladder with uniform one-copy capture f >= 264/409 and sharp integer two-copy purity envelope), and R3 (under uniform margin u_P - t <= -gamma < 0, establishing Re Z_P[X] >= -beta Z_P - b with 0 <= beta < gamma or a nuclear kernel forces bounded trace without requiring convergence to Z[X] or positivity of Z[X] — with the S05 equivalence caveat that under Eq. D.25's uniform margin, R3 restates the one-copy trace obligation on good cycles as the normalized boost-response bound u_P >= t - beta - b/Z_P rather than weakening it). Whether 4D null-cone gravity satisfies any of R1–R3, a uniform f_V >= f_0 > 0, or a compact-resolvent clock comparison (cf. Robert Sherwood Zenodo 24572346) remains open (Task T03)."
+      ],
+      "paper_version": "arXiv:2611.34924v2",
+      "revision_disposition": "re_anchored",
+      "resolution_routes": [
+        {
+          "label": "Direct unnormalized closed trace",
+          "requires": [
+            "A01"
+          ]
+        },
+        {
+          "label": "App. D.3 exact replica transfer",
+          "requires": [
+            "A02"
+          ]
+        },
+        {
+          "label": "Compact-resolvent clock comparison",
+          "requires": [
+            "A03"
+          ]
+        }
       ]
     },
     {
       "id": "C08",
       "title": "Finite AdS thermal partition function Z_β < ∞ & discrete boundary spectrum",
       "short_label": "Finite AdS thermal\npartition function",
-      "location": "Sec. 5.2 (pp. 44-45); Eqs. (5.41)-(5.49)",
+      "location": "v2 Sec. 5.3 Eqs. (5.47)–(5.54) (pp. 51–52) (v1: Sec. 5.2 Eqs. 5.42–5.49 pp. 44–45)",
       "statement": "Assuming unconditional closed-cut sum convergence to zero on the infinite AdS basis together with Eq. (5.41) (distinct area eigenvalues connected by a local insertion, supplying an area band with 0 < p < 1 and an out-of-band state |a_0⟩ with v_{a_0} > 0) and a finite-dimensional causal diamond H_D (C07), p. 44 argues that appending |i⟩ ⊗ |a_0⟩ terms shifts Eq. (5.44) by -p v_{a_0} ∑_{i∈J} w_i, forcing Z_β = Tr(C† C) = ∑_i w_i < ∞ (Eq. 5.45) and finite rank of bounded-energy spectral projections (Eq. 5.46).",
       "depends_on": [
         "C07"
@@ -3930,13 +4004,23 @@
         "In-repo Audit 13 (`13-sec52-ads-thermal-trace-lean`, 24 Lean 4 witnesses, clean-room cross-audited by Team Opus) formalizes the finite-profile rational joint-cut equivalence: for a nondegenerate area profile (0 < p < 1) and nonnegative boundary weights, signed joint-cut net convergence to zero over all finite pair sets holds if and only if finite boundary weight sums admit a uniform budget, while complete-row cancellation holds without that budget; explicit Lean examples separate the single-area model, two-area zero-Hamiltonian model, and geometric ladder, and derive the bounded-energy multiplicity count. Physical closed gluing, continuum spectral calculus, and the gravitational KMS state remain open outside Lean.",
         "Requires BOTH dim H_D < ∞ (C07) AND Eq. (5.41) (distinct area eigenvalues connected by an insertion, supplying an area band with 0 < p < 1 and out-of-band weight v_{a_0} > 0; finite dimension alone could have a single area eigenvalue) for p. 44's one-sided shift -p v_{a_0} ∑ w_i on Eq. (5.44) to force Z_β = ∑ w_i < ∞ in Eq. (5.45) (S02 separately reformulates this via the equivalent absolute sum 2p(1-p) Z_β; S03, sandbox-replayed, proves the natural-number arithmetic cancellation step `ads_energy_band_multiplicity_bound` for Eq. 5.46; S13 NC-04, sandbox-replayed, proves only a rational scalar scaling lemma `unconditional_sum_trace_finiteness` with a vacuous `∀ M : ℚ` hypothesis per Team Grok probe, so NC-04 is not evidence on Eqs. 5.44-5.45).",
         "Even assuming dim H_D < ∞ and Eq. (5.41), Eqs. (5.44)-(5.45) independently require unconditional closed-cut sum convergence on the infinite AdS basis |i⟩: Audit 13 (core Lean 4.36.0), S12 (`ClosedTraceFinitenessBoundary.disjoint_joint_cut_summable_iff`, scoped sandbox-replayed in Lean 4.35.0 + Mathlib), and S20 (`ads_544_unconditional_bounded_iff_weights_bounded`, sandbox-replayed in core Lean 4.36.0 with load-bearing `c a_0 < 0`) each formally establish that unconditional joint-cut convergence/boundedness is equivalent to weight summability/boundedness itself — so Eqs. (5.44)-(5.45) cannot establish `Z_beta < inf` without already assuming it; S06 (`audit/E.md:39`) separately gives an elementary prose H = 0 on ell^2 counterexample (not code-checked, now formalized in Audit 13)."
+      ],
+      "paper_version": "arXiv:2611.34924v2",
+      "revision_disposition": "re_anchored",
+      "resolution_routes": [
+        {
+          "label": "Uniform finite closed-cut / thermal trace budget",
+          "requires": [
+            "A01"
+          ]
+        }
       ]
     },
     {
       "id": "C09",
       "title": "Bekenstein-Hawking entropy and Sen's one-loop logarithmic correction",
       "short_label": "BH entropy &\nSen 1-loop log",
-      "location": "Sec. 5.3 (pp. 45-49); Eqs. (5.50)-(5.69)",
+      "location": "v2 Sec. 5.4 Eqs. (5.55)–(5.74), fn. 28–30 (pp. 52–56) (v1: Sec. 5.3 Eqs. 5.50–5.69, fn. 23–24 pp. 45–49)",
       "statement": "For 4D Schwarzschild causal diamonds, the clock-weighted one-loop graviton+ghost opening-angle calculation (Eqs. 5.65-5.69, with Eqs. 5.61 & 5.63 pinning l(D)/r_h = (1-eps)*sqrt(347/257) at one loop rather than leaving it free) yields q = 257/302 and matches Sen's mixed-ensemble (106/45) log A coefficient (arXiv:1205.0971v2 Eq. 1.4).",
       "depends_on": [
         "C07"
@@ -4060,13 +4144,23 @@
         "Ensemble precision: Eq. (5.68) gives q = 257/302, i.e., q/(2(1-q)) = 257/90 in Eq. (5.65); subtracting 1/2 for fixing mass while summing over angular momenta gives Sen's 106/45 in Eq. (5.69) (Sen, arXiv:1205.0971v2 Eqs. 1.2-1.4).",
         "Replayed external component checks: S05 (sandbox-replayed) verifies Eq. (5.66) area-resolved trace identities and compares Sen's three ensembles (S02 derives the mean-window-cost consequence 1/2 from Eq. 5.66); S03 (`fixed_mass_sen_recovery`) and S18 (`one_loop_coefficient`, both sandbox-replayed) check closed rational identities only; S06 (78/78 scripts replayed, `determinant.py`) checks the local 53/45 Riemann^2 density ratio (not a full heat-kernel derivation); S07 (sandbox-replayed) derives on paper via Karamata Tauberian arguments a conditional Beta(alpha, 1) clock law, phi^-5 ceiling, fixed-mass sign barrier (alpha = 2 c_mass + 1), and Theorem 3 bounds (Lean checks integer algebraic cores only); S04 (numerics replayed) analyzes cap-cost counting; S09 (cross-version replayed) formalizes conditional entropy bounds whose `OrderedScalar` / `all_models_nonvacuous` interface is satisfied by the one-point type `Unit` (0 = 1); S14 (`entropy_b.lean`, cross-version sandbox-replayed on Lean 4.35.0) checks coefficient arithmetic from the imported 53/45 input; S16 (sandbox-replayed) contrasts Type II_inf crossed-product and 2D JT clock-state counts; and S19 (harness replayed) numerically checks finite-window fits of imported alpha/Sen formulas across Schwarzschild, Kerr, and RN.",
         "Remaining open Layer 2 obligations in Task T07 (Audit 06 F1-F5 + primary literature): identifying the Lorentzian replica variation with log Tr(C_b† C_b) (F5) and auditing spin-2 singular-cone vs. blunt-cone contact terms (Fursaev-Miele hep-th/9605153 Sec. 5.1; Solodukhin arXiv:1502.03758 Secs. 6-7; Bastianelli-Bonezzi-Melis arXiv:2206.13287 off-shell R_{mn}^2/R^2 gauge dependence; non-umbilic Weyl shear in arXiv:1306.4000)."
+      ],
+      "paper_version": "arXiv:2611.34924v2",
+      "revision_disposition": "re_anchored",
+      "resolution_routes": [
+        {
+          "label": "Blunt-cone vs. singular-cone spin-2 + ghost determinant equivalence",
+          "requires": [
+            "A09"
+          ]
+        }
       ]
     },
     {
       "id": "C10",
       "title": "Semiclassical Einstein equations to one loop as low-energy limit",
       "short_label": "Semiclassical\nEinstein eqs (1-loop)",
-      "location": "Sec. 6 (pp. 51-54), App. D.1 (pp. 68-70); Eqs. (6.1)-(6.16), (D.1)-(D.12)",
+      "location": "v2 Sec. 6 Eqs. (6.1a)–(6.16) (pp. 58–60), App. D.1 (D.1a)–(D.12), App. C.2 Eq. (C.9) (v1: Sec. 6 pp. 51–54, Eq. 4.28)",
       "statement": "In an incoming coherent state, field-shift invariance Eq. (4.2d) yields classical stationarity in Eq. (6.3) and, through the one-loop Schwinger-Keldysh effective action, recovers E_{ab}[ḡ] + ⟨E^{(2)}_{ab}[h, h]⟩_G = O(ℏ²) with conserved quadratic graviton stress-energy source (Eqs. 6.13-6.15).",
       "depends_on": [
         "C01",
@@ -4248,13 +4342,15 @@
         "Dependency inputs: Eq. (6.3) uses field-shift invariance Eq. (4.2d) (inherited via C02 -> C03) directly, while Section 6's Schwinger-Keldysh effective action is evaluated between normalizable incoming coherent states using open-cut vector transition amplitudes (C04).",
         "In-repo Audit 14 (`14-sec6-semiclassical-einstein`, 19 SymPy/mpmath/NumPy witnesses, cross-audited clean-room by Team Astra) provides mechanism-level verification across exact finite Lorentzian saddle models (Eqs. 4.2d -> 6.3, D.10-D.12 two-loop remainders, Eq. D.9 contact term & Eq. 4.28 omission discrepancies, Eqs. D.7-D.8 on-shell Jacobian cancellation & dropped-measure O(ℏ) countermodels, Eq. 6.1a Weyl vs. standard ordering), a real-time 0+1D Schwinger-Keldysh anharmonic oscillator (Z[j,j]=1, Eqs. 6.9a, 6.10, 6.16, and Eq. 6.13 O(ℏ²) remainder with E^(2) evaluated about classical q_0 per Eq. 6.11), and exact second-order Einstein tensor checks (Eq. 6.12 on Kottler with symbolic M, Lambda; Eq. 6.15 conservation on Kottler and TT plane-wave pairs vs. off-shell TT violation proportional to omega^2 - k^2 and an off-shell Brinkmann counterexample with E^(2) = 0). External context: S06 (78/78 scripts replayed) checks a finite two-source Hessian vs. contact separation in `checks/determinant.py`; S19's C10 discussion in NCG-012 is prose-only with companion script absent; S14 (`semiclassical_c.lean`, cross-version Lean 4.35.0) proves only the finite-index algebraic contraction from `hvar` as hypothesis.",
         "Open continuum 4D obligations: construct and quantize the reduced Hamiltonian H_c in Sec. 6.1 (flagged in published commentary P01), justify the full 4D constrained gravitational measure and UV renormalization/covariant regularization of ⟨E^{(2)}_{ab}[h,h]⟩_G, and resolve upstream C01/C03/C04."
-      ]
+      ],
+      "paper_version": "arXiv:2611.34924v2",
+      "revision_disposition": "re_anchored"
     },
     {
       "id": "C11",
       "title": "Axiomatic Lorentzian-Euclidean reconstruction (E.1-E.14, partial Lean audit) & gravitational realization (E.17, blocked)",
       "short_label": "Axiomatic Lorentzian\nQG (Cond. 1-5)",
-      "location": "App. E (pp. 76-80); Eqs. (E.1)-(E.18)",
+      "location": "v2 App. E Eqs. (E.1)–(E.18) (pp. 89–93, CDMW [51] p. 101) & Sec. 5.5 Eqs. (5.75)–(5.82b) (v1: App. E pp. 76–80, Sec. 5.4)",
       "statement": "Two distinct parts: (1) Abstractly (Eqs. E.1-E.14, Task T08), Lorentzian Conditions 1-5 (where Condition 5 requires a lower spectral bound and finite contractions after smooth energy filtering, while App. E.2 separately requires finite cylinder trace to remove the filter in the Euclidean correspondence) yield an isometric Euclidean reconstruction with integer weights; (2) Gravitationally (App. E.2–E.3, Eq. E.17, blocked by upstream C07/C08), Chandrasekaran proposes that null-cone gravity realizes Condition 5 using dim H_D < ∞ (C07) and AdS trace finiteness (C08).",
       "depends_on": [
         "C07",
@@ -4659,9 +4755,19 @@
         "Merged partial milestone (Audit 09, OpenAI Codex / GPT-6, T08, 24 core Lean 4 checks): formalizes exact rational distinctions between bounded-energy filtered traces, positive-length cylinder traces (Type I_infinity ladder vs. doubling-shell vs. flat spectrum, crediting S06 `audit/E.md`), and zero-length identity traces; reconstructs a finite polynomial spectral grid and diagonal cylinder via Lagrange interpolation; and proves the CDMW rational integer-weight criterion (`Weights.factorized_positive_closures_force_integer`) requiring both disjoint factorization and alternating positivity across permutation-pairing closures (showing 2-boundary positivity passes any c > 0 and 4-boundary passes c = 3/2, failing at 6 boundaries) without any gravitational finiteness input.",
         "Remaining open obligations in Task T08: continuous Lorentzian evolution and analytic continuation, full Hilbert-algebra completion and normal semifinite trace, full CDMW operator-algebra classification (arXiv:2310.02189v3), and verifying Condition 5 / cylinder-trace premises directly for 4D gravity.",
         "Circularity of the gravitational realization (noted across sandbox-replayed S02, sandbox-replayed S05 `QuantGrav/Diamond/AxiomFive.lean` — requiring explicit `S.AreaBoundAt ℓ` — and S06 `audit/E.md:39`'s elementary prose H = 0 on ell^2 counterexample, not code-checked): App. E.2 (text following Eq. E.9) and App. E.3 (Eq. E.17 and text before Eq. E.18) explicitly invoke d_D = dim H_D < ∞ (Eq. 5.39c, C07) and AdS trace finiteness (Eqs. 5.45-5.46, C08) to verify Condition 5, so Condition 5 cannot be invoked retroactively to close C07."
+      ],
+      "paper_version": "arXiv:2611.34924v2",
+      "revision_disposition": "re_anchored",
+      "resolution_routes": [
+        {
+          "label": "Non-circular Condition 5 / finite cylinder-trace realization",
+          "requires": [
+            "A01"
+          ]
+        }
       ]
     }
   ],
   "latest_detected_arxiv_id": "2611.34924v2",
-  "revision_status": "v2_diff_and_reanchoring_underway"
+  "revision_status": "v2_reanchored_and_audited"
 }
