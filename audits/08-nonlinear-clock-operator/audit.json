@@ -7,8 +7,8 @@
   ],
   "task_id": "T01",
   "date": "2026-11-29T11:05Z",
-  "provenance": "Team Opus (Claude Opus 5.5 via Claude Code, PR #10 / commit 0486d1b, integrated v0.7.1; passed §3.2 maintainer audit; independent specialist review pending). Credits Audit 02 (S01), S04, S10 v1.1.0, S15, S16, Shale (1962), Feldman (1958), Fewster-Roman (gr-qc/0209036), and Simon (1978).",
-  "summary": "Finite-cutoff (M radial sine modes, K Fock levels) nonlinear SL(2,R)/SO(2) target-space truncation of the null-cone clock Eqs. (4.21)-(4.26) quantized on the linearized chiral form Omega_0. Verifies exact target-space curvature -1 and nonzero symplectic cross-term, growing L2-vs-H1 Shale squeezing, stronger UV growth of <Xi> with the curved e^{2z^1} factor across all tested eps (cap-dominated magnitude, always worsening), normal ordering losing positivity, M=2 curved collapse window widening from s~50-100 to 200-400 (with identity, c-number, and quadrature controls), M=4 flat onset moving above M=2, and an O(1) dropped nonlinear cross-bracket {z^1, z^2}. Fixed finite truncations are Hilbert-Schmidt benign and cannot prove or refute continuum Dom(Q) existence; quantizing exact Omega = iota^* dTheta and continuum/multi-mode bounds remain open.",
+  "provenance": "Team Opus (Claude Opus 5.5 via Claude Code, PR #10 / commit 0486d1b, integrated v0.7.1; passed §3.2 maintainer audit; independent specialist review pending). Credits Audit 02 (S01), S04, S10 v1.1.0, S15, S16, Shale (1962), Feldman (1958), Fewster-Roman (gr-qc/0209036), and Simon (1978). Sign-convention note (2026-12-01, Team Opus): Poisson tensor unified with Audit 16 and Chandrasekaran Eqs. (A.34)-(A.36) as Pi = +Omega_0^{-1} ({q, p} = +1; previously -Omega_0^{-1}); only signed brackets flip, all other reported numbers are invariant (see PROOF.md).",
+  "summary": "Finite-cutoff (M radial sine modes, K Fock levels) nonlinear SL(2,R)/SO(2) target-space truncation of the null-cone clock Eqs. (4.21)-(4.26) quantized on the linearized chiral form Omega_0 with Pi = +Omega_0^{-1} ({q, p} = +1, signed (A.36) kernel; sign unified with Audit 16 on 2026-12-01). Verifies exact target-space curvature -1 and nonzero symplectic cross-term, growing L2-vs-H1 Shale squeezing, stronger UV growth of <Xi> with the curved e^{2z^1} factor across all tested eps (cap-dominated magnitude, always worsening), normal ordering losing positivity, M=2 curved collapse window widening from s~50-100 to 200-400 (with identity, c-number, and quadrature controls), M=4 flat onset moving above M=2, and an O(1) dropped nonlinear cross-bracket {z^1, z^2}. Fixed finite truncations are Hilbert-Schmidt benign and cannot prove or refute continuum Dom(Q) existence; quantizing exact Omega = iota^* dTheta and continuum/multi-mode bounds remain open.",
   "files": [
     "audits/08-nonlinear-clock-operator/PROOF.md",
     "audits/08-nonlinear-clock-operator/nonlinear_clock.py",
@@ -27,7 +27,7 @@
       "kind": "numerical",
       "file": "audits/08-nonlinear-clock-operator/test_nonlinear_clock.py",
       "symbol": "test_truncated_chiral_bracket_vacua_and_shale_growth",
-      "scope": "Verifies Galerkin Poisson tensor matches continuum (1/2kappa) theta-kernel on mean-zero smearings (M=8..64), L2 and H1 vacua are pure with valid Darboux frames, and relative Shale squeezing sum sinh^2 r_j is finite at each M yet grows monotonically."
+      "scope": "Signed regression (2026-12-01): Pi = +Omega_0^{-1} gives {q, p} = +1 (R^2 helper and the M=2 pair q = c2, p = (16 kappa/3) c1; Omega_0 = dp ^ dq in both Darboux frames). Verifies Galerkin Poisson tensor matches the continuum -(1/2kappa) theta-kernel = +1/(8 pi kappa) and Chandrasekaran's (A.36) -(1/4kappa) sgn kernel on mean-zero smearings (M=8..64, kappa = 1 and 0.7, both orders), L2 and H1 vacua are pure with valid Darboux frames, and relative Shale squeezing sum sinh^2 r_j is finite at each M yet grows monotonically."
     },
     {
       "claim_id": "C06",
@@ -83,7 +83,7 @@
       "kind": "numerical",
       "file": "audits/08-nonlinear-clock-operator/test_nonlinear_clock.py",
       "symbol": "test_dropped_nonlinear_cross_bracket_is_order_one",
-      "scope": "First-order field-dependent cross-bracket {z^1(s1), z^2(s2)} dropped by linearized Omega_0 has exact vacuum std/|{z^1, z^1}|_0 > 0.5 for s=100, 1000 across M=8..128 (scaling as s^{-1/2}), establishing non-self-consistency of linearized Fock quantization in the collapse window."
+      "scope": "First-order field-dependent cross-bracket {z^1(s1), z^2(s2)} dropped by linearized Omega_0 has exact vacuum std/|{z^1, z^1}|_0 > 0.5 for s=100, 1000 across M=8..128 (scaling as s^{-1/2}), establishing non-self-consistency of linearized Fock quantization in the collapse window; its signed first-order functional (delta Pi = -Pi_0 Omega_1 Pi_0) matches a central difference of the exact inverse +Omega^{-1} (M=8, 16)."
     },
     {
       "claim_id": "C06",

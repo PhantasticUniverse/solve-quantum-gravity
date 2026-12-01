@@ -15,7 +15,9 @@ import sympy as sp
 from nonlinear_clock import (
     ChiralModel,
     bracket_vs_continuum,
+    canonical_pair_bracket,
     clock_lambda_min,
+    cross_bracket_first_order_fd,
     cross_bracket_ratio,
     flat_multimode_lambda_min,
     gaussian_xi_expectations,
@@ -52,14 +54,25 @@ def test_target_space_metric_curvature_and_symplectic_potential():
 
 
 def test_truncated_chiral_bracket_vacua_and_shale_growth():
-    """Truncated Poisson tensor reproduces the continuum (1/2kappa) theta-kernel on mean-zero smearings (both orders);
-    L2 and H1 vacua are pure with a valid Darboux frame; their relative squeezing sum sinh^2 r grows with M
-    (finite at each M: Shale-benign truncation, divergence signals continuum inequivalence)."""
-    br = bracket_vs_continuum()
-    assert abs(br["exact"]) > 1e-3
-    for val, rev in zip(br["galerkin"], br["galerkin_rev"]):
-        assert abs(val - br["exact"]) < 1e-10
-        assert abs(rev - br["exact_rev"]) < 1e-10
+    """Signed: Pi = +Omega_0^{-1}, so alpha = p dq gives {q, p} = +1 (R^2 and the M = 2 model), the sign of
+    Chandrasekaran (A.34)-(A.36) and Audit 16.  The truncated Poisson tensor reproduces the continuum
+    -(1/2kappa) theta-kernel, = +1/(8 pi kappa) here, and the (A.36) kernel -(1/4kappa) sgn on mean-zero smearings
+    (both orders, kappa = 1 and 0.7); L2 and H1 vacua are pure with a valid Darboux frame in which Omega_0 = dp ^ dq;
+    their relative squeezing sum sinh^2 r grows with M (finite at each M: Shale-benign truncation, divergence signals
+    continuum inequivalence).  Flipping Pi -> -Pi fails the signed assertions."""
+    assert canonical_pair_bracket() == 1.0
+    for kappa in (1.0, 0.7):
+        # M = 2: Omega_0 = (16 kappa/3) dc1 ^ dc2 = dp ^ dq with q = c2, p = (16 kappa/3) c1 (T_12 = 8/3)
+        assert abs(ChiralModel(2, kappa).t[0, 1] - 8 / 3) < 1e-14
+        assert abs(16 * kappa / 3 * ChiralModel(2, kappa).pi[1, 0] - 1) < 1e-12
+        br = bracket_vs_continuum(kappa=kappa)
+        assert abs(br["exact"] * 8 * math.pi * kappa - 1) < 1e-12
+        assert abs(br["exact_rev"] * 8 * math.pi * kappa + 1) < 1e-12
+        assert abs(br["a36_kernel"] / br["exact"] - 1) < 1e-12
+        assert abs(br["a36_kernel_rev"] / br["exact_rev"] - 1) < 1e-12
+        for val, rev in zip(br["galerkin"], br["galerkin_rev"]):
+            assert abs(val - br["exact"]) < 1e-10
+            assert abs(rev - br["exact_rev"]) < 1e-10
     mod = ChiralModel(16, 1.0)
     for cov in (mod.cov, mod.vacuum_covariance("H1")):
         assert np.allclose(mod.symplectic_eigenvalues(cov), 0.5, atol=1e-9)
@@ -67,6 +80,7 @@ def test_truncated_chiral_bracket_vacua_and_shale_growth():
         n = 8
         jmat = np.block([[np.zeros((n, n)), np.eye(n)], [-np.eye(n), np.zeros((n, n))]])
         assert np.allclose(s @ jmat @ s.T, mod.pi, atol=1e-9)
+        assert np.allclose(s.T @ mod.omega0 @ s, -jmat, atol=1e-9)  # dp ^ dq: the frame's (q, p) are canonical
         assert np.allclose(s @ s.T, 2 * cov, atol=1e-9)
     sh = [relative_squeezing(m)["sum_sinh2"] for m in (8, 16, 32, 64)]
     assert all(np.isfinite(sh))
@@ -222,7 +236,8 @@ def test_dropped_nonlinear_cross_bracket_is_order_one():
     """The exact Omega = iota^* dTheta has a field-dependent {z1, z2} bracket that the linearized (Fock) quantization drops.
     Its exact vacuum standard deviation relative to the flat {z1, z1} bracket is > 0.5 for s = 100 and 1000 at every
     M in 8..128 (quadrature error < 1e-10) and scales as s^{-1/2}: the linearization is not self-consistent in the
-    collapse window."""
+    collapse window.  The ratio is invariant under Pi -> -Pi; the signed first-order functional (delta Pi =
+    -Pi_0 Omega_1 Pi_0) is checked against a central difference of the exact inverse +Omega^{-1}."""
     for m in (8, 16, 32, 64, 128):
         a = cross_bracket_ratio(m, 100.0)
         b = cross_bracket_ratio(m, 1000.0)
@@ -230,6 +245,10 @@ def test_dropped_nonlinear_cross_bracket_is_order_one():
         assert a["ratio"] > 0.5 and b["ratio"] > 0.5
         assert abs(b["ratio"] - b2["ratio"]) < 1e-10
         assert abs(a["ratio"] / b["ratio"] - math.sqrt(10.0)) < 1e-6
+    for m in (8, 16):
+        c2 = np.cos(np.arange(1, m + 1))  # fixed deterministic c^2 (c^1 = 0)
+        fd = cross_bracket_first_order_fd(m, 100.0, c2)
+        assert abs(fd) > 0.1 and abs(cross_bracket_ratio(m, 100.0)["lvec"] @ c2 / fd - 1) < 1e-6
 
 
 def test_flat_onset_moves_up_with_radial_cutoff_m4_vs_m2():
