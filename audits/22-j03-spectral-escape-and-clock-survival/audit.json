@@ -1,0 +1,156 @@
+{
+  "audit_id": "22-j03-spectral-escape-and-clock-survival",
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "title": "Audit 22 (J03). Spectral escape versus survival of regulated bounded-clock projections, and a composition of Audit 16, Mogni P05, Audits 17, 19 and 21",
+  "claim_ids": [
+    "C06"
+  ],
+  "task_id": "T01",
+  "contract_tier": "reproducible_computation",
+  "date": "2026-12-01T16:25Z",
+  "paper_version": "arXiv:2611.34924v2",
+  "revision_disposition": "Composes v2-era audits (19: footnote 18 vs Eq. (5.21) limit split; 21: (F.12) shells) with v1-numbered Audit 16 and Mogni's comment P05 (arXiv:2611.40520v1), whose '[1]' equations use v1 numbering. Chandrasekaran numbers cited as v1: (A.36), (4.21), (3.42c) and the quantum clock (4.26)-(4.27). Checked against the text extracted from the v1 and v2 PDFs: (A.36) and (3.42c) keep their numbers in v2; v1 (4.21) is v2 (4.15); the v1 clock (4.26)-(4.27) is v2 (5.4)-(5.5) (Sec. 5.1); v2 Sec. 4.5 reuses (4.26) for the boost-filtered Gram partition sum_J <m|a^dag 1_J(A) a|n> = delta_mn and (4.27) for the GNS inner product, neither of which is the clock.",
+  "provenance": "Team Opus (Claude Opus 5.5 via Claude Code), Route A, junction J03. Primary sources were read before any code was written: J03.json; Audits 16, 17, 19 and 21 (PROOF.md, modules, Lean files); and the text extracted from the arXiv:2611.40520v1 PDF (C. J. Mogni, P05). No code was imported; Audit 16's loop coefficients and vacuum sampler, Audit 19's Laplace weights and Audit 21's angles and zero-lag shell weight were re-implemented and reproduced. Mogni proved Thm 3.1, Cor. 3.2, Cor. 4.1, Eq. (14), Thm 4.2 and Prop. A.1 (App. A.3). His Eq. (13) is displayed in Sec. 4 (p. 8) and derived in App. A.1 (Eqs. (16)-(24); (13) is (19) at alpha = beta = 1 with the rotation angle (21)), and App. A.1 also gives (23) and the HS bound with C_eps. These are cross-verified here, not claimed. Theorem I.2 is standard functional analysis (Reed-Simon; Simon 1978; Mosco 1994; Kuwae-Shioya 2003; Levitin-Shargorodsky 2004; Kakutani 1948; Shale 1962; theorem numbers not re-checked). Independent specialist review is pending.",
+  "summary": "Part I: rank P_N >= 1 with eigenvalue 0 at every cutoff does not prevent strong escape. This holds for the mode shift, for Audit 17's monotone basis, and for a dyadic Givens chain whose 1/k^2-weighted (F.12) shell increments are summable while its new-shell occupancy stays 1 - 2^-2lam. Audit 21's literal angles are square-summable and do not escape. Under generalised strong resolvent convergence, limsup ||P_N phi||^2 <= ||1_[0,l](T) phi||^2: overlap implies survival, survival implies overlap above l, weak limits are accepted, and all-l escape occurs iff the limit form domain is {0}. Each hypothesis is shown sharp (gap pollution; a weak-limit countermodel reading L/2 > l; an endpoint family). Multi-mode Gaussian clocks survive iff sum (1 - sech r_k) < inf, with exact Wallis laws (Audit 17), Borel-Cantelli escape at every threshold and the Audit 19 limit split. Audit 19's normalised low-focusing filter has vacuum fidelity Z(1/2)^2/Z(1), so it survives iff sum a_k^2 < inf, while the classical mass needs sum a_k < inf. Part II: Mogni's Eq. (13) is Audit 16's exact H^2 kernel, Eq. (23) follows symbolically, an independent exact Galerkin bracket converges to (13) (observed ~M^-4), and the HS bound holds on loops up to 38.9 rad. New results: (1) a cell-diagonal transport bound eps^-2 (4 + 8 tau* + 2 tau*^2) Xi2, uniform in N, which removes the sqrt(N/2) of Mogni's classical (24) and is attained per cell; (2) scale separation sum (1 - cos dtheta(I_k)) <= (2 delta/a) Xi2 with exact rate M D_M -> ((b-a)/2) int m^2, which reconciles Audit 16's <cos> = 0.12 (focusing growing x4-5 per doubling of M) with Mogni's short-distance non-cancellation; (3) a window-escape bound P A P <= ((beta l + r)/Lam) P giving ||P_N phi|| <= sqrt(eps) ||A^1/2 phi|| + ||(1-A) phi|| without a scalar floor, attained in an explicit positive-rank model, with rate N^-2 when c2 = 0. Classical transport only; Mogni's quantum Assumption 1 is untouched; the model clocks are not derived from Chandrasekaran's quantum clock, v1 (4.26)-(4.27) (v2 (5.4)-(5.5)).",
+  "files": [
+    "audits/22-j03-spectral-escape-and-clock-survival/PROOF.md",
+    "audits/22-j03-spectral-escape-and-clock-survival/bright_window.py",
+    "audits/22-j03-spectral-escape-and-clock-survival/fock_clock.py",
+    "audits/22-j03-spectral-escape-and-clock-survival/h2_transport.py",
+    "audits/22-j03-spectral-escape-and-clock-survival/spectral_escape.py",
+    "audits/22-j03-spectral-escape-and-clock-survival/test_bright_window.py",
+    "audits/22-j03-spectral-escape-and-clock-survival/test_fock_clock.py",
+    "audits/22-j03-spectral-escape-and-clock-survival/test_h2_transport.py",
+    "audits/22-j03-spectral-escape-and-clock-survival/test_scale_separation.py",
+    "audits/22-j03-spectral-escape-and-clock-survival/test_spectral_escape.py",
+    "audits/22-j03-spectral-escape-and-clock-survival/test_survival.py"
+  ],
+  "layer1_witnesses": [
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/22-j03-spectral-escape-and-clock-survival/test_spectral_escape.py",
+      "symbol": "test_mode_shift_and_audit17_basis_escape_with_rank_one_zero_eigenvalue",
+      "scope": "Theorem I.1(a), (a'). Mode shift T_N = I - |e_N><e_N|: rank P_N = 1 with eigenvalue exactly 0 at every N, ||P_N phi|| = |phi_N| -> 0, T_N -> I strongly. Audit 17's escapingBasisEnergy (CutoffDiagnostics.lean) as a clock: forms increase with N, the moving label has energy 0, ||P_N phi||^2 is the phi-tail, and the generalised resolvent is exactly diag(1/(N+1), ..., 1, ...), so monotonicity alone does not prevent escape."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "symbolic",
+      "file": "audits/22-j03-spectral-escape-and-clock-survival/test_spectral_escape.py",
+      "symbol": "test_dyadic_running_chain_escapes_with_summable_f12_shells",
+      "scope": "Theorem I.1(b), composed with Audit 21. psi_N = N^-lam sum sqrt(k^2lam - (k-1)^2lam) e_k (telescoping unit norm, SymPy at lam = 1/2, 1/4) equals the Givens product with cumulative log-fidelity lam log N. At N = 2^m: rank P_N = 1, eigenvalue 0, ||P_N e_j||^2 = N^-2lam (j^2lam - (j-1)^2lam) (geometric, x 2^-2lam per step). The zero-lag (F.12) shell weight S_N(0) = sum_{N<k<=2N} k^-2 is an exact rational equal to the trigamma difference, with S_N N in [1/4, 1] and dyadic sum < 1. It bounds the 1/k^2-weighted both-new increment (= S_N(0)/(2N) at lam = 1/2; at lam = 1/4 equal to its closed form (2N)^-1/2 sum_{N<k<=2N} (sqrt k - sqrt(k-1))/k^2), and S_N(0)/s_b^2 reproduces Audit 21's shell_weight, while the unweighted shell occupancy is the constant 1 - 2^-2lam."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/22-j03-spectral-escape-and-clock-survival/test_spectral_escape.py",
+      "symbol": "test_givens_chain_survival_iff_square_summable_angles",
+      "scope": "Theorem I.1(c). Givens chains survive iff sum sin^2 t_k < inf. Audit 21's literal increments t_k = lam log(k/(k-1)) (lam = pi/(4 log 2), cumulative angle m pi/4 at 2^m) are square-summable as mixing angles: psi_N is norm-Cauchy (||psi_2M - psi_M|| = lam/sqrt(2M) to 1%) and ||P_N e_1|| -> 0.51116 (rigorous lower bound 0.511). The log-cos schedule with the same lam log N running escapes exactly as N^-lam."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/22-j03-spectral-escape-and-clock-survival/test_survival.py",
+      "symbol": "test_strong_resolvent_portmanteau_bounds_and_gap_pollution",
+      "scope": "Theorem I.2 (a)-(b) under generalised strong resolvent convergence. Galerkin compressions of diag(0, 2, 0, 2, ...) carry a spurious gap eigenvalue 1 at every n with eigenvector (e_2n + e_2n+1)/sqrt 2. The compact-window mass (phi_2n + phi_2n+1)^2/2 -> 0 = ||1_F(T) phi||^2, the open-window liminf equals ||1_G(T) phi||^2, and the resolvent error falls below 0.01. A survival + escape hybrid diag(0.3, 2, ...) - 2|e_N><e_N| keeps exactly phi_1^2."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/22-j03-spectral-escape-and-clock-survival/test_survival.py",
+      "symbol": "test_weak_limit_without_lower_semicontinuity_reads_above_threshold",
+      "scope": "Sharpness of Theorem I.2 without lsc. psi_N = (e_1 + e_N)/sqrt 2 and T_N = L (I - |psi_N><psi_N|) give a uniform overlap ||P_N e_1||^2 = 1/2 and psi_N -> e_1/sqrt 2 weakly, but only weak convergence to T_w = L (I - |e_1><e_1|/2) (spectrum {L/2, L}, ||(T_N - T_w) e_1|| = L/2). The normalised weak limit reads L/2 > l (N/2 -> inf with L_N = N), and q_N(psi_N) = 0 < q_w = L/4. Contrast: under norm convergence the accepted vectors converge to an accepted vector."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/22-j03-spectral-escape-and-clock-survival/test_survival.py",
+      "symbol": "test_endpoint_threshold_and_finite_rank_reference_projection",
+      "scope": "Theorem I.2 (ii)-(iv). Endpoint T_N = (l + 1/N) I: P_N = 0 although 1_[0,l](l I) = I, and P_N = I at l' = l + 0.01 once 1/N <= 0.01. Finite-rank reference projection: Tr(Q P_N) = sum ||P_N q_i||^2 vanishes for the mode shift. Audit 17's basis escapes at l = 0.5, 5, 50 with the exact generalised resolvent (E + 1)^-1 (empty limiting form domain). On varying spaces H_N = span(e_1..e_2N) the generalised resolvent V_N (T_N + 1)^-1 V_N^* is identically zero on H_N^perp."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "symbolic",
+      "file": "audits/22-j03-spectral-escape-and-clock-survival/test_fock_clock.py",
+      "symbol": "test_squeezed_clock_wallis_law_and_exact_survival_amplitude",
+      "scope": "Theorem I.3 rows 1-2. The squeezed-number clock law of the vacuum, P(n = 2m) = sech r b_m tanh^2m r with Audit 17's Wallis weights, matches an independent truncated-Fock S(r)|0> (signed amplitudes), and sum b_m q^m = (1 - q)^-1/2 (SymPy). Audit 17's wallis_cauchy_square_one and wallis_unit_sum_exact hold exactly (n < 30). ||P_N Omega_0||^2 = prod sech r_k exactly for l < 2 min omega, and the exact dynamic programme matches brute-force enumeration above."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/22-j03-spectral-escape-and-clock-survival/test_fock_clock.py",
+      "symbol": "test_kakutani_phase_boundary_and_borel_cantelli_escape",
+      "scope": "Theorem I.3 rows 3-6. Survival iff sum Delta_k = sum (1 - sech r_k) < inf, with two-sided bounds exp(-sum r^2/2) <= prod sech <= exp(-sum(r^2/2 - r^4/12)). r_k = 0.8/k survives (> 0.59); r_k = 0.8/sqrt k escapes as N^-0.32. Finite-mode vectors escape at every threshold (Borel-Cantelli: at most l/2 excitations; tail < 1e-9 by N = 256 for r = 1/2). Limit-order split at N = 64 (l = 2, 40, 400: 0.0036, 0.9985, 1) versus fixed l = 40 (0.9985, 1.4e-10, < 1e-100). Squeezing migrated to mode N has the same vacuum overlap."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "symbolic",
+      "file": "audits/22-j03-spectral-escape-and-clock-survival/test_fock_clock.py",
+      "symbol": "test_audit19_filtered_vacuum_and_classical_quantum_boundaries",
+      "scope": "Theorem I.3 rows 7-8, composed with Audit 19. Z_N(1) sqrt((N+1)!) = 1 (SymPy, N <= 12), also at t = s_b = 3 (Z depends on t/s_b only); the float Laplace weight at t = 1/2 matches the exact product. The normalised filter e^-X_N/2 Omega_0 is the squeezed vacuum with e^2r = 1 + 2a, and its vacuum fidelity is Z(1/2)^2/Z(1) = prod sqrt(1+2a)/(1+a) = prod sech r (symbolic, and Gaussian quadrature to 1e-12). Bounds exp(-sum a^2/2) <= F_N <= exp(-sum min(a^2,1)/8), from h = log(1+a) - log(1+2a)/2 >= min(a^2,1)/8 (symbolic derivative factorisation + grid): survival iff sum a^2 < inf. The multiplication clock (A) survives iff sum a < inf. For a_k = 1/k the two clocks part: clock (A)'s mass Z_N = sqrt(2/((N+1)(N+2))) -> 0, while the clock (B) kernel (r_k ~ 1/k) keeps F > e^-pi^2/12; Audit 19's weights give F_64 < 1e-27."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "symbolic",
+      "file": "audits/22-j03-spectral-escape-and-clock-survival/test_h2_transport.py",
+      "symbol": "test_audit16_kernel_is_mogni_eq13_and_eq23_symbolic",
+      "scope": "SymPy. The frame dual to Audit 16's coframe is orthonormal and parallel iff theta' = -e^{z1} zdot2. Its kernel tensor has {z1,z1} factor cos(theta - theta') = cos Phi (Mogni Eq. 13, Phi = Theta(w) - Theta(w'), Theta = -theta) and Audit 16's cross factors. 1/(4 kappa) = 1/(2K) = gamma^lat/hbar per unit cell. d_w d_w' [cos Phi/(w w')] - 1/(w w')^2 = Mogni's four-term rho (Eq. 23) exactly. cos Phi - 1 is exactly second order at coincidence with first derivatives O(w - w') (delta', delta coefficients unchanged). sqrt(w w') rho splits into the four (a, d) terms, and eps^2 C_eps - (tau + 4 sqrt(2 tau) + 4) = log(1/eps)."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/22-j03-spectral-escape-and-clock-survival/test_h2_transport.py",
+      "symbol": "test_exact_galerkin_bracket_converges_to_eq13_on_admissible_z1_smearings",
+      "scope": "Independent exact Galerkin Omega = d alpha with Pi = +Omega^-1 on Audit 16's loops, for two z1 smearings projected to be frame-mean-zero (Mogni's k_d drops out). The bracket converges to Mogni Eq. (13), evaluated in separable form without quadrature across the sgn jump: relative errors 5.2e-4 -> 2.5e-6 (amplitude 0.5) and 2.4e-2 -> 8.3e-5 (amplitude 1, 8.93 rad) for M = 32..128, observed order ~4. Theta -> 0 in the kernel on the same smearings misses by x1.89 (amplitude 1). The bracket scales as 1/kappa."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/22-j03-spectral-escape-and-clock-survival/test_h2_transport.py",
+      "symbol": "test_mogni_hs_bound_and_four_terms_on_large_holonomy_loops",
+      "scope": "Mogni App. A on Audit 16's loops (holonomy 1.26, 8.93, 38.9 rad; max |Phi| 54.7): ||T||_HS from Eq. (23) equals the four-term sum, each term is within its bound, the per-term bounds add exactly to eps^-2 (tau + 4 sqrt(2 tau) + 4) Xi2, and that is <= C_eps Xi2 at v = 0.7, 1 (ratios 44-86; the d (x) d term dominates). Quadrature converged to 1e-10. The derivative-free integration-by-parts pairing matches the four-term kernel to 1e-7."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/22-j03-spectral-escape-and-clock-survival/test_h2_transport.py",
+      "symbol": "test_pair_sum_is_uniform_in_n_block_bound_versus_eq24",
+      "scope": "New Proposition II.1b. For one Mogni pair per disjoint cell of [0.2, 0.9] on the 8.93-rad loop, sum |<a_k, T b_k>| <= sum ||T_kk||_HS <= eps^-2 (4 + 8 tau* + 2 tau*^2) Xi2 uniformly in N. The pair sums 187, 559, 735, 744 (4..128 pairs) saturate while Mogni's (24) majorant sqrt(N/2) ||T||_HS grows as sqrt N. The per-cell lower-endpoint form l_k^-2 (4 + 8 tau_k + 2 tau_k^2) Xi2(I_k) is attained to 0.92-0.98 at 128 cells. The constant 4 + 8 tau + 2 tau^2 is re-derived symbolically from the proof's three per-block inputs and matched exactly at tau = 0.5, 2.0. This is a classical transport estimate only."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "symbolic",
+      "file": "audits/22-j03-spectral-escape-and-clock-survival/test_scale_separation.py",
+      "symbol": "test_scale_separation_inequality_symbolic_and_exact_rate",
+      "scope": "Theorem II.2. (theta')^2 = g(zdot, zdot) - (zdot1)^2 <= g(zdot, zdot); 1 - cos x <= x^2/2; Cauchy-Schwarz per cell; log(r/l) <= (r - l)/l; w g - a m^2 = (w - a) m^2 + w (zdot1)^2 >= 0, so D_M <= (1/2) sum (int w m^2) log(r/l) <= (2 delta/a) Xi2[a, b] <= (delta/(2 a^2)) int w^2 g (the eps-form). Exact rate M D_M -> ((b - a)/2) int m^2, checked to 1e-4 (50.815) on Audit 16's [0.45, 0.70]; the Cauchy-Schwarz step is asymptotically sharp. The eps-form agrees with an independent Gauss-Legendre quadrature to 1e-10 and, on a z1 = 0 curve, is within b/a of the Xi2 form (1.011 on [0.45, 0.46])."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/22-j03-spectral-escape-and-clock-survival/test_scale_separation.py",
+      "symbol": "test_large_holonomy_loop_and_bounded_focusing_ensemble",
+      "scope": "Theorem II.2 uniformity. On the 8.93-rad loop the macroscopic rotation over [0.45, 0.70] is 8.937 rad (cos -0.883) while D_1024 = 0.0496. A 64-member bounded-focusing family (Xi2 <= 605.4; unwrapped rotations 8.937-28.540 rad, increasing in amplitude, cross-checked against the single-loop holonomy and at 0.87-0.93 of the ceiling 2 sqrt(log(b/a) Xi2)) has <cos dtheta_macro> = -0.070, every member obeys D_M <= 2 delta Xi_max/a, and the ensemble-mean defect scales exactly as 1/M (0.446 at 512, 0.0558 at 4096)."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/22-j03-spectral-escape-and-clock-survival/test_scale_separation.py",
+      "symbol": "test_audit16_vacuum_dephasing_reconciled_by_divergent_focusing",
+      "scope": "Reconciliation with Audit 16. Its re-implemented L2 vacuum (seed 16, 1500 samples) reproduces <cos dtheta> = 0.47, 0.36, 0.23, 0.12 (M = 8..64, s = 100; rms 5.27) and > 0.85 at s = 1000. There is no focusing bound uniform in M (mean Xi2[0.45, 0.70] = 9.8, 39, 186, 889). D_M <= (2 delta/a) Xi2 holds sample by sample. The fine-cell defect rises with M at 256 cells (0.035 -> 2.84) and falls with the cell count at M = 64 (2.84 -> 0.20 at 4096): a limit-order split."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/22-j03-spectral-escape-and-clock-survival/test_bright_window.py",
+      "symbol": "test_window_escape_bound_abstract_saturation_and_cor32",
+      "scope": "Theorem II.3 on 40 random instances with (H1) built in: P A P <= eps P with eps = (beta l + r)/Lam, the compression equals ||A^1/2 P||^2, and ||P phi|| <= sqrt(eps) ||A^1/2 phi|| + ||(1 - A) phi||. Both are attained in 2D, (i) also with eps carried entirely by the remainder (X = Y = 0, l = 0, r = Lam |<p, b>|^2), and the dark term by P = |d><d|, phi = d. A = 1, R = 0 forces P = 0 below Lam/4 (the mechanism of Mogni Cor. 3.2, without corner averaging). Remainder control is necessary (X = Y = 0 cancellation, Mogni Prop. A.1)."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/22-j03-spectral-escape-and-clock-survival/test_bright_window.py",
+      "symbol": "test_positive_rank_bright_flag_model_rate_sharpness_and_dark_survival",
+      "scope": "Explicit positive-rank regulated clock: flag (x) oscillators with Mogni's leading pair strengths (Lam_N x4 per doubling) and levels checked against a truncated oscillator. At g = 1 there is one tilted-dark accepted state per level (rank 1 + N/2, ...); the bright window obeys ||P_N (b (x) 0)||^2 <= 4 l/Lam_N, and the dark window survives (dark term needed). With sin^2 alpha = l_0/E_0 (nominal window l_0 = 1, E_0 = Lam_N/4) and threshold l = mu_-(E_0) < l_0 (l_0 - l = l_0 (E_0 - l_0)/g + O(g^-2)), the overlap/eps ratio rises to >= 0.9998 as g -> inf (rate attained, rank 1). Exponents: -1.5 with Mogni's remainder r_N = c2 sqrt N (c2 = C_eps/sqrt 2, N = 2 x pairs), -2 with the block constant."
+    }
+  ]
+}
