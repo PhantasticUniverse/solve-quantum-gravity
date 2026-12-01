@@ -136,6 +136,20 @@ def test_audit19_filtered_vacuum_and_classical_quantum_boundaries():
     # fn. 18 order: P(X_N <= 2) <= e^2 Z_N -> 0 (here e^2 sqrt(2/((N+1)(N+2))) at N = 10^4)
     assert math.isclose(low_focusing_mass([1 / k for k in range(1, 10001)], 2.0),
                         math.exp(2) * math.sqrt(2 / (10001 * 10002)), rel_tol=1e-9)
+    # escape direction of the a^2 boundary: h(a) = log(1 + a) - log(1 + 2a)/2 >= min(a^2, 1)/8, so
+    # F_N <= exp(-sum min(a_k^2, 1)/8) -> 0 whenever sum a_k^2 = inf
+    a = sp.symbols("a", nonnegative=True)
+    hfun = sp.log(1 + a) - sp.log(1 + 2 * a) / 2
+    assert sp.simplify(sp.diff(hfun, a) - a / ((1 + a) * (1 + 2 * a))) == 0  # h increasing: h(a) >= h(1) for a >= 1
+    gfun = hfun - a**2 / 8
+    assert sp.simplify(sp.diff(gfun, a) * 4 * (1 + a) * (1 + 2 * a) - a * (3 - 3 * a - 2 * a**2)) == 0
+    assert gfun.subs(a, 0) == 0 and float(gfun.subs(a, 1)) > 0.018 and float(hfun.subs(a, 1)) > sp.Rational(1, 8)
+    grid = np.linspace(0, 1, 4001)  # g rises on [0, a*] and falls on [a*, 1]: positive at both ends => g >= 0
+    assert np.all(np.log1p(grid) - 0.5 * np.log1p(2 * grid) >= grid**2 / 8 - 1e-15)
+    for fam in ([1 / math.sqrt(k) for k in range(1, 4001)], [k / 2 for k in range(1, 33)],
+                [1 / k for k in range(1, 4001)], [0.3] * 200):
+        upper = math.exp(-sum(min(x * x, 1.0) for x in fam) / 8)
+        assert math.exp(-0.5 * sum(x * x for x in fam)) <= filtered_fidelity(fam) <= upper
     root = [1 / math.sqrt(k) for k in range(1, 4001)]
     assert filtered_fidelity(root) < 0.05 and laplace_weight(root) < 1e-20
     square = [1 / k**2 for k in range(1, 4001)]
