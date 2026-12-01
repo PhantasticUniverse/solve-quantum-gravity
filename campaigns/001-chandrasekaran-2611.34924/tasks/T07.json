@@ -5,6 +5,8 @@
   "kind": "symbolic",
   "difficulty": "solid",
   "status": "partial_evidence_merged",
+  "horizon": "conditional",
+  "verification_contract": "specialist_review",
   "route": "in_repo",
   "reviewer": "Operator / AI triage only (independent specialist physics review open)",
   "acceptance_gate": "First-principles SymPy/mpmath derivation computing Euclidean Schwarzschild Euler number, warped Gauss-Bonnet corner term, explicit graviton+ghost bundle traces, clock power counting, and Kerr ensemble shifts without hardcoding 53/45 or 106/45 (Audit 06 merged by Claude Opus 5.5)",

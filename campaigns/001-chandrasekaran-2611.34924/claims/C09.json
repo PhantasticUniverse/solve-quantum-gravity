@@ -9,6 +9,7 @@
   ],
   "status": "open_or_blocked",
   "substatus": "blocked_upstream",
+  "horizon": "conditional",
   "epistemic_note": "One-loop heat-kernel & Sen mixed-ensemble match verified structurally (Audit 06, Team Opus; l(D)/r_h pinned at one loop via Eqs. 5.61/5.63); blocked upstream on C07 & spin-2 singular-cone contact-term Layer 2 obligation.",
   "conditional_assumptions": [
     "Depends on C07; requires Layer 2 justification for Lorentzian-to-Euclidean identification (F5) and spin-2 singular-cone vs. blunt-cone contact terms (Fursaev-Miele hep-th/9605153, Solodukhin 1502.03758)"

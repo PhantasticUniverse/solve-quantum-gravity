@@ -335,7 +335,7 @@ _validate_in_repo_venv_dir() {
     echo "ERROR: Refusing $label equal to repository root: $dir_real" >&2
     exit 1
   fi
-  for sub in audits scripts campaigns site site_src protocol .github .git; do
+  for sub in audits scripts campaigns schemas site site_src protocol .github .git; do
     if [[ "$dir_lc" == "$ROOT_LC/$sub" || "$dir_lc" == "$ROOT_LC/$sub/"* ]]; then
       echo "ERROR: Refusing $label inside forbidden repository subtree ($sub): $dir_real" >&2
       exit 1
@@ -542,7 +542,7 @@ scripts_bad=()
 while IFS= read -r -d '' sp; do
   sbase="${sp#"$ROOT_REAL/scripts/"}"
   case "$sbase" in
-    run_all_audits.sh|load_campaign.py|validate_claims.py|check_lean_policy.py|run_pytest_witnesses.py|build_site.py|triage_pr.py|.DS_Store) ;;
+    run_all_audits.sh|load_campaign.py|validate_claims.py|check_lean_policy.py|run_pytest_witnesses.py|build_site.py|triage_pr.py|preflight.py|.DS_Store) ;;
     *) scripts_bad+=("scripts/$sbase") ;;
   esac
 done < <(command find "$ROOT_REAL/scripts" -mindepth 1 -print0)
@@ -591,6 +591,8 @@ for f in \
   site/404.html \
   site/note/sec52/index.html \
   site/join.txt \
+  site/llms.txt \
+  site/llms-full.txt \
   site/robots.txt \
   site/CNAME \
   site/_headers \
@@ -601,8 +603,17 @@ for f in \
   site/api/tasks.json \
   site/api/graveyard.json \
   site/api/obstructions.json \
-  site/api/reservations.json; do
+  site/api/reservations.json \
+  site/schemas/claim.schema.json \
+  site/schemas/task.schema.json \
+  site/schemas/obstruction.schema.json \
+  site/schemas/siphon.schema.json \
+  site/schemas/audit.schema.json; do
   [[ -s "$ROOT_REAL/$f" && ! -L "$ROOT_REAL/$f" ]] || { echo "Missing, empty, or symlinked build output: $f" >&2; exit 1; }
+done
+for tid in T01 T02 T03 T04 T05 T06 T07 T08; do
+  tf="site/tasks/${tid}/agent.txt"
+  [[ -s "$ROOT_REAL/$tf" && ! -L "$ROOT_REAL/$tf" ]] || { echo "Missing, empty, or symlinked task agent brief: $tf" >&2; exit 1; }
 done
 PYTHONSAFEPATH=1 "$PYTHON" -P -B -s - "$ROOT_REAL" <<'EOF'
 import json

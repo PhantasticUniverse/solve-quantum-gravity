@@ -68,7 +68,7 @@ jobs:
           for st, p in entries:
               statuses_by_file.setdefault(p, set()).add(st)
 
-          infra_prefixes = (".github/", "scripts/", "site_src/", "site/")
+          infra_prefixes = (".github/", "scripts/", "schemas/", "site_src/", "site/")
           infra_exact = {"requirements.txt", "GOVERNANCE.md", "SECURITY.md", ".gitignore"}
           infra_hits = [f for f in files if f.startswith(infra_prefixes) or f in infra_exact]
           audit_re = re.compile(r"^audits/([A-Za-z0-9_-]+)/.+$")
@@ -132,5 +132,14 @@ jobs:
 
       - name: Run full Layer 1 verification suite & deterministic site parity check
         run: |
+          set -euo pipefail
           export PYTHONDONTWRITEBYTECODE=1
+          STOP_TOKEN="$(python3 -c 'import secrets; print(secrets.token_hex(16))')"
+          restore_commands() {
+            local rc=$?
+            printf '::%s::\n' "$STOP_TOKEN"
+            exit "$rc"
+          }
+          trap restore_commands EXIT INT TERM
+          printf '::stop-commands::%s\n' "$STOP_TOKEN"
           ./scripts/run_all_audits.sh

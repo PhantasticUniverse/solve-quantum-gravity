@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://solvequantumgravity.com/schemas/task.schema.json",
+  "title": "Campaign Task Shard",
+  "description": "Single-source schema for campaigns/<campaign_id>/tasks/T*.json shards in solvequantumgravity.com.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "claim_id",
+    "title",
+    "kind",
+    "difficulty",
+    "status",
+    "horizon",
+    "verification_contract",
+    "acceptance_gate",
+    "resolution_gate",
+    "target"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "claim_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "analytical_or_numerical",
+        "lean",
+        "numerical",
+        "symbolic"
+      ]
+    },
+    "difficulty": {
+      "type": "string",
+      "enum": [
+        "hard",
+        "open_research",
+        "solid",
+        "warmup"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "claimed",
+        "closed",
+        "open",
+        "partial_evidence_merged",
+        "submitted_for_review",
+        "verified"
+      ]
+    },
+    "horizon": {
+      "type": "string",
+      "description": "Problem scope horizon distinguishing sharp formalizations from conditional or long-horizon continuum programmes.",
+      "enum": [
+        "conceptual",
+        "conditional",
+        "incremental",
+        "programme",
+        "sharp"
+      ]
+    },
+    "verification_contract": {
+      "type": "string",
+      "description": "Epistemic claim ceiling for what verifying this task establishes; machine checks never declare open continuum physics obligations solved alone.",
+      "enum": [
+        "certified_computation",
+        "lean_proof",
+        "reproducible_computation",
+        "specialist_review"
+      ]
+    },
+    "route": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reviewer": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "acceptance_gate": {
+      "type": "string",
+      "minLength": 1
+    },
+    "resolution_gate": {
+      "type": "string",
+      "minLength": 1
+    },
+    "gate": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target": {
+      "type": "string",
+      "minLength": 1
+    },
+    "known_dead_ends": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "merged_audits": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "claimed_by": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "issue_url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uri"
+    }
+  }
+}
