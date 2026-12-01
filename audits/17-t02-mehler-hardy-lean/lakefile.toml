@@ -1,0 +1,35 @@
+name = "mehler_hardy_audit"
+version = "0.1.0"
+defaultTargets = ["SqueezeIntervals", "Wallis", "KernelOrdering", "HardyReduction", "CutoffDiagnostics", "SpectralDiagnostics", "GeneratingSeries", "VerifyAxioms"]
+
+[[lean_lib]]
+name = "SqueezeIntervals"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "Wallis"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "KernelOrdering"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "HardyReduction"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "VerifyAxioms"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "CutoffDiagnostics"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "SpectralDiagnostics"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "GeneratingSeries"
+moreLeanArgs = ["-DwarningAsError=true"]
