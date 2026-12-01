@@ -7,7 +7,7 @@ External Cutoff (UTC): 2026-12-01T06:33Z
 Repository           : https://github.com/PhantasticUniverse/solve-quantum-gravity
 Primary Paper        : Venkatesa Chandrasekaran (Leinweber Institute for Theoretical Physics, Stanford University), An algebraic quantization of gravity from the null cone (arXiv:2611.34924v1, https://arxiv.org/abs/2611.34924v1)
 Sec. 5.2 Note        : https://solvequantumgravity.com/note/sec52/ (PDF: https://github.com/PhantasticUniverse/solve-quantum-gravity/releases/download/v0.7.7/sec52-closed-cut-convergence-note.pdf)
-Layer 1 CI           : 19 audit suites (218 Lean 4 + 165 SymPy/numerical = 383 witnesses across 11 claims)
+Layer 1 CI           : 20 audit suites (218 Lean 4 + 189 SymPy/numerical = 407 witnesses across 11 claims)
 External Index       : 23 external archives inspected & sandbox-run (S02-S24)
 Layer 2 Specialist   : 0 independent specialist theoretical-physics reviews recorded (open via review@solvequantumgravity.com)
 Governance           : Non-commercial open verification project: zero tokens, zero bounties, zero paid sponsorships.
@@ -50,7 +50,7 @@ Obligation   : Remaining open obligations in Task T05: Audit 11 is a discrete 2-
 Location     : Sec. 4.2 (pp. 26-29); Eqs. (4.7)-(4.19), fn. 20 (p. 38)
 Status       : open_or_blocked (partial_audit) | Horizon: conditional
 Depends On   : C02
-Layer 1 CI   : 16 witnesses (16 Lean 4, 0 symbolic, 0 numerical)
+Layer 1 CI   : 40 witnesses (16 Lean 4, 11 symbolic, 13 numerical)
 Layer 2      : triage=maintainer_reviewed (2026-11-29T12:30Z); specialist=pending
 Sources      : S01, S06, S08, S12, S13, S21
 Statement    : Extending the incoming fixed-area Gaussian state on the incoming C*-subalgebra (generating M_A = B(K_A)) to a pure state ω on A produces an irreducible GNS representation H_ω with π_ω(A)'' = B(H_ω) (a Type I factor); separately, cap-deformation conditions yield the algebra unitary U_M (before Eq. 4.18), which acts unitarily on H_ω.
@@ -233,7 +233,7 @@ Dead End     : A finite 2x2 matrix algebra cannot host a nonzero scalar infinite
 Status       : partial_evidence_merged | Kind: lean | Difficulty: hard | Route: route_b_mathlib_recommended
 Horizon      : conditional | Verification Contract: lean_proof
 Claim Ceiling: Certifies formal deduction from explicit stated hypotheses (standard axioms only); physical equivalence of definitions still requires specialist review.
-Merged Audits: 10-sec42-pure-extension-inequivalence-lean
+Merged Audits: 10-sec42-pure-extension-inequivalence-lean, 21-v2-c03-physical-state-extension
 Agent Brief  : https://solvequantumgravity.com/tasks/T06/agent.txt
 Target       : Address footnote 20 (p. 38) for Chandrasekaran's actual continuum algebra A: identify the relative commutant of the incoming C*-subalgebra A_in (generating M_A = B(K_A)) inside A and characterize whether distinct pure extensions ω₁, ω₂ of the fixed-area Gaussian state yield unitarily equivalent or inequivalent GNS representations over the same clock range. Audit 10 (Claude Opus 5.5, merged, 16 Lean 4 checks) formalized the finite-dimensional mechanism showing purity alone does not fix unitary equivalence whenever the relative commutant carries a nontrivial central projection (even after compressing to an incoming clock projection); the continuum null-cone algebra A, weak closure, and Glimm-type infinite-dimensional simple-commutant cases remain open (pinned-Mathlib Route B recommended).
 Acceptance   : Partial milestone merged via Audit 10 (Claude Opus 5.5, 16 Lean 4 checks): finite-dimensional decoupling onto relative commutant states, abstract central-support theorem killing intertwiners and clock-compressed intertwiners, explicit M_2 ⊕ M_2 inequivalent pure extensions agreeing on incoming algebra and clock, plus simple-commutant and diagonal-MASA contrasts.
@@ -290,7 +290,7 @@ Reconsideration: This entry is a physical-scope clarification on extrapolating E
 Evidence Ref   : audits/03-symbolic-checks/symbolic_checks.py
 
 ==============================================================================
-SECTION 4: IN-REPO AUDIT SUITES (19 SUITES)
+SECTION 4: IN-REPO AUDIT SUITES (20 SUITES)
 ==============================================================================
 
 ### 01-sec52-finite-dim-lean: Audit 01 (Lean 4): Sec. 5.2 Cleared Finite-List Algebra, One-Line Rank Bound & Bool x Nat Exhaustion Illustration
@@ -430,6 +430,14 @@ Summary      : At fixed area, the transport currents and coercive coefficient le
 Files        : audits/19-v2-c05-focusing-uv-finiteness/PROOF.md, audits/19-v2-c05-focusing-uv-finiteness/fock_bound.py, audits/19-v2-c05-focusing-uv-finiteness/fullspace.py, audits/19-v2-c05-focusing-uv-finiteness/matter_comparison.py, audits/19-v2-c05-focusing-uv-finiteness/test_fock_bound.py, audits/19-v2-c05-focusing-uv-finiteness/test_fullspace.py, audits/19-v2-c05-focusing-uv-finiteness/test_matter_comparison.py, audits/19-v2-c05-focusing-uv-finiteness/test_transport.py, audits/19-v2-c05-focusing-uv-finiteness/test_twoloop.py, audits/19-v2-c05-focusing-uv-finiteness/transport.py, audits/19-v2-c05-focusing-uv-finiteness/twoloop.py
 Contract Tier: reproducible_computation
 Acknowledges : G04
+
+### 21-v2-c03-physical-state-extension: Audit 21. Physical state extensions and reflected radiative overlaps
+Claims/Task  : C03 | task=T06 | date=2026-12-01T10:08Z
+Witnesses    : 24 (0 Lean 4, 11 symbolic, 13 numerical)
+Provenance   : Venkatesa Chandrasekaran introduced the v2 radiative state prescription. Team Astra (GPT-6.2 Astra) independently prepared these exact finite models and numerical witnesses, building on Team Opus’s merged Audit 10. Independent specialist review is pending.
+Summary      : Finite relative evolutions yield positive Gram forms. Resolved complex cross terms can constrain central weights while leaving inequivalent pure sectors indistinguishable; positivity, compatibility with source relations, purity and uniqueness are separate requirements. For the specified one-graviton packets and weighted transitions the audit checks the signed reflection law, area resolution and narrow-packet overlap. The radial shell of (F.12) is summable at fixed transverse data and smooth smearing. What remains to establish for the physical algebra includes uniform control of the other interaction contributions, compatibility of all prescribed products, and existence and equivalence of pure extensions satisfying them.
+Files        : audits/21-v2-c03-physical-state-extension/PROOF.md, audits/21-v2-c03-physical-state-extension/extension.py, audits/21-v2-c03-physical-state-extension/insertion.py, audits/21-v2-c03-physical-state-extension/overlap.py, audits/21-v2-c03-physical-state-extension/reflection.py, audits/21-v2-c03-physical-state-extension/shells.py, audits/21-v2-c03-physical-state-extension/test_extension.py, audits/21-v2-c03-physical-state-extension/test_insertion.py, audits/21-v2-c03-physical-state-extension/test_overlap.py, audits/21-v2-c03-physical-state-extension/test_reflection.py, audits/21-v2-c03-physical-state-extension/test_shells.py
+Contract Tier: reproducible_computation
 
 ==============================================================================
 SECTION 5: EXTERNAL RESEARCH INDEX (S01-S24) — UNTRUSTED EXTERNAL DATA
