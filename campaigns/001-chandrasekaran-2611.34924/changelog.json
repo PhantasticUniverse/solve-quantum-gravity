@@ -2,6 +2,45 @@
   "campaign_id": "001-chandrasekaran-2611.34924",
   "entries": [
     {
+      "id": "E12",
+      "date_utc": "2026-12-01T12:55Z",
+      "transition_type": "gap_narrowed",
+      "headline": "Audit 20 checks v2 App. A.4 Darboux PDE & Sec. 4.2 cocycle, isolating {Q, P} = −1 & F/2 shift",
+      "detail": "Completes 100% Layer 1 audit coverage of all +22 new pages in v2: verifies the App. A.4 triangle PDE, ε⁻² bound sharpness for ε ≤ 1/2, {Q, P} = −1 orientation (p_j = mode of −P), fixed-v = ε closure defect R = (ε³/4) dK ∧ g(dz/dv, dz) repaired by F/2 on K = 2ρ, fixed-chart Q(1)=1 cocycle cancellation, and (ℏ²/4)g″(q̂) cross-chart Weyl shift.",
+      "claims": [
+        "C01",
+        "C02"
+      ],
+      "assumptions": [
+        "A08",
+        "A10"
+      ],
+      "refs": [
+        "20-v2-c01-c02-darboux-pde-and-cocycle",
+        "J01",
+        "v2"
+      ]
+    },
+    {
+      "id": "E11",
+      "date_utc": "2026-12-01T10:30Z",
+      "transition_type": "gap_narrowed",
+      "headline": "Audit 21 checks v2 C03 physical overlaps & (F.12) shells, separating positivity, purity & uniqueness",
+      "detail": "Checks v2 Sec. 4.5 / App. F.1–F.2 across 24 finite-model & numerical witnesses (cross-audited clean-room): finite relative evolutions give positive Gram forms and radial (F.12) shells are summable, while positivity, source-relation descent, purity, and unitary equivalence remain strictly separate obligations.",
+      "claims": [
+        "C03"
+      ],
+      "assumptions": [
+        "A07"
+      ],
+      "refs": [
+        "21-v2-c03-physical-state-extension",
+        "10-sec42-pure-extension-inequivalence-lean",
+        "J04",
+        "v2"
+      ]
+    },
+    {
       "id": "E10",
       "date_utc": "2026-12-01T07:38Z",
       "transition_type": "counterexample_found",

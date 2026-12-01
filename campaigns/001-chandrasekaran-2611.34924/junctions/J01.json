@@ -1,6 +1,6 @@
 {
   "id": "J01",
-  "title": "Finite-cap symplectic rim reconciled across 4 independent derivations",
+  "title": "Finite-cap symplectic rim reconciled across 5 independent derivations (v1 & v2 App. A.4)",
   "junction_type": "reconciled_independently",
   "status": "verified_reconciliation",
   "claims_linked": [
@@ -21,6 +21,11 @@
       "role": "Dynamical cap Eq. (A.18) joint term, exact d log(−n_C·ℓ) ∧ dμ_C = 0 vanishing criterion, Θ(b²|log b|) rate & Audit 05 orientation reconciliation"
     },
     {
+      "kind": "audit",
+      "id": "20-v2-c01-c02-darboux-pde-and-cocycle",
+      "role": "Traces the fixed-fraction rim defect R = (ε³/4) dK ∧ g(dz/dv, dz) into v2 App. A.4's fixed cuts v_j = ε, confirms {Q, P} = −1 orientation (p_j = mode of −P), and establishes the F/2 corner-angle shift on K = 2ρ"
+    },
+    {
       "kind": "siphon",
       "id": "S06",
       "role": "Independent +1/256 fixed-b finite-cap residual computation"
@@ -31,7 +36,7 @@
       "role": "Independent Lean/symbolic F15 fixed-b finite-cap rim finding"
     }
   ],
-  "synthesis_statement": "Reconciles four independent computations of the finite-cap rim defect into the exact covariant criterion d log(−n_C·ℓ) ∧ dμ_C = 0 (showing fixed cap area C = A b² and fixed boost tilt τ = 2 e^{L(b)} are both sufficient, while fixed coordinate fraction leaves a Θ(b²|log b|) rim edge mode) and aligns the sign/orientation conventions between Audits 05 and 18.",
-  "what_becomes_possible": "Closes the finite-mode Rosen-sheet rim discrepancy cleanly and isolates the remaining C01 obligations to continuum Dirac invertibility and auditing v2's newly added App. A.4 global H² Darboux chart (Eqs. A.43–A.48b).",
+  "synthesis_statement": "Reconciles five independent computations of the finite-cap rim defect across v1 and v2 App. A.4 into the exact covariant criterion d log(−n_C·ℓ) ∧ dμ_C = 0 (showing fixed cap area C = A b² and fixed boost tilt τ = 2 e^{L(b)} are both sufficient, while fixed coordinate fraction leaves a Θ(b²|log b|) rim edge mode and fixed cuts v = ε in App. A.4 carry dΩ_literal = −dR repaired by F/2 on K = 2ρ) and aligns sign/orientation conventions across Audits 05, 18, and 20.",
+  "what_becomes_possible": "Closes the finite-mode Rosen-sheet and v2 App. A.4 rim/shift discrepancies cleanly and isolates the remaining C01 obligations to continuum function-space PDE well-posedness, inverse-chart stability, and angular-sector Dirac invertibility.",
   "target_task_id": "T04"
 }

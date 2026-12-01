@@ -1,7 +1,7 @@
 {
   "id": "A08",
   "title": "Admissible finite-cap rim condition d log(−n·ℓ) ∧ dμ_C = 0 & regular corner Dirac locus (rank J = 12)",
-  "statement": "At the finite null-cap rim, the radiative + ADM split eliminates the Eq. (A.18) rim two-form iff d log(−n_C·ℓ) ∧ dμ_C = 0 (satisfied by fixed physical cap area C = A b² or fixed boost tilt τ = 2 e^{L(b)}), while the corner second-class Dirac matrix stays on its regular on-shell locus (rank J = 12) and extends from finite-mode models to the continuum (dedicated v2 App. A.4 Darboux audit pending).",
+  "statement": "At the finite null-cap rim, the radiative + ADM split eliminates the Eq. (A.18) rim two-form iff d log(−n_C·ℓ) ∧ dμ_C = 0 (satisfied by fixed physical cap area C = A b² or fixed boost tilt τ = 2 e^{L(b)}), while the corner second-class Dirac matrix stays on its regular on-shell locus (rank J = 12) and v2 App. A.4's Darboux canonical-pair PDE (Audit 20: {Q, P} = −1 orientation, fixed-v = ε closure defect R = (ε³/4) dK ∧ g(dz/dv, dz), and F/2 corner shift on K = 2ρ) extends from finite-mode models to continuum function spaces.",
   "status": "discharged_finite_model",
   "paper_anchors": {
     "v1": "Sec. 3 Eqs. (3.34), (3.42a–d), (3.62)–(3.66) pp. 11–24; App. A–B Eqs. (A.14), (A.18), (B.17) pp. 54–63",
@@ -13,7 +13,8 @@
   "tested_by": {
     "audits": [
       "05-finite-cap-rim",
-      "18-t04-spacelike-cap-and-corner-dirac"
+      "18-t04-spacelike-cap-and-corner-dirac",
+      "20-v2-c01-c02-darboux-pde-and-cocycle"
     ],
     "siphons": [
       "S05",

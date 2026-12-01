@@ -10,7 +10,7 @@
   "status": "open_or_blocked",
   "substatus": "partial_audit",
   "horizon": "programme",
-  "epistemic_note": "Finite 2-site JT clock representation obeying discrete Eqs. (4.2d)-(4.2e) formalized in Lean 4 (Audit 11, 39 checks); continuum JT & nonlinear 4D representation remain open (Task T05).",
+  "epistemic_note": "2-site JT clock algebra (Audit 11) & v2 Sec. 4.2 cocycle / App. C.3 cutoff (Audit 20: fixed-chart Q(1)=1 cancellation vs. (ℏ²/4)g″(q̂) cross-chart Weyl shift) verified; continuum JT & 4D representation remain open (T05).",
   "conditional_assumptions": [
     "Existence of faithful covariant representation of universal C*-algebra A in continuum 4D GR (Eqs. 4.2d-e)"
   ],

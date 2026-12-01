@@ -10,7 +10,7 @@
   ],
   "question": "In the reduced null-cone symplectic form (v2 Eqs. 3.34, A.14, A.18), is fixed physical cap area C = A b² (or the general covariant condition d log(−n_C·ℓ) ∧ dμ_C = 0) the intended rim admissibility condition, and does the regular corner Dirac locus (rank J = 12) cover all physical corner data?",
   "v2_anchors": "v2 Sec. 3 Eqs. (3.15a–b), (3.18), (3.34), (3.42a–d), (3.62a–d), (3.64); App. A.1–A.3 Eqs. (A.14), (A.17)–(A.18); App. A.4 Eqs. (A.43)–(A.48b) pp. 68–70",
-  "minimal_witness_or_countermodel": "On Audit 18's vacuum Rosen sheet joined to a dynamical spacelike cap, the canonical radiative + ADM split leaves exactly −(1/8πG) d log(−n_C·ℓ) ∧ dμ_C at the rim, scaling as Θ(b²|log b|) (not O(b²)) at fixed coordinate fraction b, while the corner second-class matrix drops from rank 24 to 22 off shell at π = 3 P(e).",
+  "minimal_witness_or_countermodel": "On Audit 18's vacuum Rosen sheet joined to a dynamical spacelike cap, the canonical radiative + ADM split leaves exactly −(1/8πG) d log(−n_C·ℓ) ∧ dμ_C at the rim, scaling as Θ(b²|log b|) (not O(b²)) at fixed coordinate fraction b, while the corner second-class matrix drops from rank 24 to 22 off shell at π = 3 P(e). Audit 20 traces the same fixed-fraction defect R = (ε³/4) dK ∧ g(dz/dv, dz) into v2 App. A.4's fixed cuts v = ε and confirms the F/2 corner-angle shift on K = 2ρ.",
   "competing_interpretations": [
     {
       "stance": "paper_reading",
@@ -18,14 +18,15 @@
     },
     {
       "stance": "audit_concern",
-      "summary": "At any finite regulator cap b > 0, fixed coordinate fraction leaves a Θ(b²|log b|) rim edge mode unless d log(−n_C·ℓ) ∧ dμ_C = 0 is imposed explicitly, and continuum invertibility of the corner Dirac matrix plus odd-mode staggered zero modes needs verification beyond finite truncations."
+      "summary": "At any finite regulator cap b > 0, fixed coordinate fraction leaves a Θ(b²|log b|) rim edge mode (and dΩ_literal = −dR ≠ 0 on v2 App. A.4's fixed cuts v = ε) unless d log(−n_C·ℓ) ∧ dμ_C = 0 is imposed explicitly, and continuum invertibility of the corner Dirac matrix plus inverse-chart stability needs verification beyond finite truncations."
     }
   ],
-  "consequence_if_yes": "Confirming d log(−n_C·ℓ) ∧ dμ_C = 0 as the intended finite-cap condition and regular on-shell corner data closes the reconciled rim discrepancy (J01) and scopes remaining C01 work cleanly to continuum App. A.4.",
+  "consequence_if_yes": "Confirming d log(−n_C·ℓ) ∧ dμ_C = 0 as the intended finite-cap condition and regular on-shell corner data closes the reconciled rim discrepancy (J01) and scopes remaining C01 work cleanly to continuum function-space App. A.4 well-posedness and angular-sector Dirac invertibility.",
   "consequence_if_no": "An extra rim edge-mode pair (log(−n_C·ℓ), μ_C/(8πG)) or degenerate corner constraint locus must be tracked through the quantized source algebra (C02) and GNS representation (C03).",
   "audit_refs": [
     "05-finite-cap-rim",
-    "18-t04-spacelike-cap-and-corner-dirac"
+    "18-t04-spacelike-cap-and-corner-dirac",
+    "20-v2-c01-c02-darboux-pde-and-cocycle"
   ],
   "siphon_or_commentary_refs": [
     "S05",

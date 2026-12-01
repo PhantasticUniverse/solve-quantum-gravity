@@ -12,38 +12,44 @@
       "disposition": "substantially_revised",
       "v1_anchor": "Sec. 3 Eqs. (3.1)–(3.66) pp. 11–24; App. A–B pp. 54–64; conformal metric Eqs. (4.21)–(4.22) p. 30",
       "v2_anchor": "Sec. 3 Eqs. (3.1)–(3.66) (+1/+2 pp.); App. A.1–A.3 & B unchanged + NEW App. A.4 Eqs. (A.43)–(A.48b) Fig. 36 pp. 68–70; Eqs. (4.15)–(4.16)",
-      "what_changed": "Sec. 3, App. A.1–A.3, and App. B are mathematically unchanged (Audits 03, 05 & 18 remain valid with page shifts only), while NEW App. A.4 introduces a global H² Darboux canonical-pair PDE and geodesic-homotopy momentum shift decoupling K(y) from (Q, P) (dedicated v2 App. A.4 audit pending).",
+      "what_changed": "Sec. 3, App. A.1–A.3, and App. B are mathematically unchanged (Audits 03, 05 & 18 remain valid with page shifts only), while NEW App. A.4 introduces a global H² Darboux canonical-pair PDE and geodesic-homotopy momentum shift decoupling K(y) from (Q, P). Audited in Audit 20, which verifies the PDE, ε⁻² bound sharpness for ε ≤ 1/2, {Q, P} = −1 orientation (p_j = mode of −P), fixed-v = ε closure defect R = (ε³/4) dK ∧ g(dz/dv, dz), and F/2 corner-angle shift on K = 2ρ.",
       "carried_forward_audits": [
         "03-symbolic-checks",
         "05-finite-cap-rim",
         "18-t04-spacelike-cap-and-corner-dirac"
       ],
       "v1_only_audits": [],
-      "new_v2_audits": []
+      "new_v2_audits": [
+        "20-v2-c01-c02-darboux-pde-and-cocycle"
+      ]
     },
     {
       "claim_id": "C02",
       "disposition": "substantially_revised",
       "v1_anchor": "Sec. 2 pp. 5–11; Sec. 4.1 Eqs. (4.1)–(4.5) pp. 25–26; App. C.1",
       "v2_anchor": "Sec. 2 & Sec. 4.1 unchanged + NEW Sec. 4.2 Eqs. (4.7a)–(4.8c) pp. 28–29; App. C.3 chart cutoff; Sec. 7.4 p. 62",
-      "what_changed": "Adds NEW Sec. 4.2 asserting a vanishing classical bulk-diffeomorphism cocycle and App. C.3 chart-cutoff extension, while Sec. 7.4 (p. 62) concedes quantum operator-ordering ambiguity in H_c. Audit 11 (2-site JT Lean model) remains valid; dedicated v2 Sec. 4.2 cocycle audit pending.",
+      "what_changed": "Adds NEW Sec. 4.2 asserting a vanishing classical bulk-diffeomorphism cocycle and App. C.3 chart-cutoff extension, while Sec. 7.4 (p. 62) concedes quantum operator-ordering ambiguity in H_c. Audit 11 (2-site JT Lean model) remains valid; Audit 20 verifies fixed-chart c-number cancellation for linear Q(1)=1 orderings, shows independent Weyl reordering across a nonlinear chart leaves (ℏ²/4)g″(q̂), and checks App. C.3 polynomial-growth cutoff & Virasoro comparators.",
       "carried_forward_audits": [
         "11-sec2-jt-algebra-representation-lean"
       ],
       "v1_only_audits": [],
-      "new_v2_audits": []
+      "new_v2_audits": [
+        "20-v2-c01-c02-darboux-pde-and-cocycle"
+      ]
     },
     {
       "claim_id": "C03",
       "disposition": "substantially_revised",
       "v1_anchor": "Sec. 4.2 Eqs. (4.7)–(4.19b) pp. 26–29; fn. 20 p. 38",
       "v2_anchor": "Sec. 4.3 Eqs. (4.9)–(4.13) + REVISED Sec. 4.5 Eqs. (4.21)–(4.30) Fig. 18 pp. 34–36 + NEW App. F.1–F.2 pp. 93–96; fn. 25 p. 45; Sec. 7.2 p. 61",
-      "what_changed": "Replaces v1's arbitrary Hahn–Banach extension with the physical overlap condition Eq. (4.22)/(F.8d) and App. F.1–F.2 O(1/N) approximation, narrowing C03 without resolving it: both v2 fn. 25 (p. 45) and NEW Sec. 7.2 (p. 61) explicitly leave norm-density and unitary-equivalence uniqueness open (dedicated v2 C03 audit pending).",
+      "what_changed": "Replaces v1's arbitrary Hahn–Banach extension with the physical overlap condition Eq. (4.22)/(F.8d) and App. F.1–F.2 O(1/N) approximation, narrowing C03 without resolving it: both v2 fn. 25 (p. 45) and NEW Sec. 7.2 (p. 61) explicitly leave norm-density and unitary-equivalence uniqueness open. Audited in Audit 21, which verifies positive finite-resolution Gram forms, signed reflection laws, and radial (F.12) shell summability while separating positivity, source-relation descent, purity, and unitary uniqueness.",
       "carried_forward_audits": [
         "10-sec42-pure-extension-inequivalence-lean"
       ],
       "v1_only_audits": [],
-      "new_v2_audits": []
+      "new_v2_audits": [
+        "21-v2-c03-physical-state-extension"
+      ]
     },
     {
       "claim_id": "C04",

@@ -3,7 +3,7 @@
   "title": "Campaign 001: Audit of Chandrasekaran (arXiv:2611.34924v1)",
   "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity",
   "version": "0.8.0",
-  "updated_utc": "2026-12-01T10:25Z",
+  "updated_utc": "2026-12-01T12:55Z",
   "siphon_cutoff_utc": "2026-12-01T06:33Z",
   "schema_version": 6,
   "source": {
@@ -18,5 +18,5 @@
     "ai_disclosure": "Paper acknowledgements (p. 54) credit collaboration with GPT-6 Astra (OpenAI) on several calculations and proofs."
   },
   "latest_detected_arxiv_id": "2611.34924v2",
-  "revision_status": "v2_reanchored_and_partially_audited"
+  "revision_status": "v2_reanchored_and_audited"
 }

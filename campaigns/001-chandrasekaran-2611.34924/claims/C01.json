@@ -8,7 +8,7 @@
   "status": "open_or_blocked",
   "substatus": "partial_audit",
   "horizon": "incremental",
-  "epistemic_note": "Dynamical spacelike-cap Eq. (A.18) rim reconciled (d log(−n·ℓ) ∧ dμ_C = 0, Audits 05 & 18); continuum Dirac invertibility & v2 App. A.4 Darboux chart remain open.",
+  "epistemic_note": "Finite-cap rim (d log(−n_C·ℓ) ∧ dμ_C = 0) & v2 App. A.4 Darboux PDE/shift ({Q, P} = −1, F/2 on K = 2ρ) audited in Audits 05, 18 & 20; continuum function-space PDE, inverse-chart stability & angular Dirac invertibility remain open.",
   "conditional_assumptions": [
     "Caustic-free finite cap v = eps > 0",
     "Differentiated normal-data matching across internal cuts (Eq. 3.62)"
