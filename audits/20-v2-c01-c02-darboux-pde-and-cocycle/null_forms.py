@@ -114,22 +114,25 @@ def j_plus(zfun, s, eps):
     return float(0.5 * np.sum(wts * v**3 * hyp.inner(z[..., 0], zd, zd)))
 
 
-def profile_path(zfun, z_star):
-    """z_t(v) on the unique geodesic of (4.15c) from the shear-free z_* to z(v) (v2 p. 70)."""
+def profile_path(zfun, z_star, kind="geodesic"):
+    """z_t(v) from the shear-free z_* to z(v): the geodesic of (4.15c) (v2 p. 70) or the coordinate chord."""
     def path(v, c):
         zv = zfun(v)
-        return hyp.geodesic(np.broadcast_to(z_star, zv.shape), zv, np.full(np.shape(v), c[0]))
+        zs = np.broadcast_to(z_star, zv.shape)
+        if kind == "chord":
+            return zs + c[0] * (zv - zs)
+        return hyp.geodesic(zs, zv, np.full(np.shape(v), c[0]))
     return path
 
 
-def homotopy_shift(zL, zR, z_star, eps, n, rim=True, t_nodes=10, dt=1e-4):
+def homotopy_shift(zL, zR, z_star, eps, n, rim=True, t_nodes=10, dt=1e-4, kind="geodesic"):
     """A(z) - A(z_*) = ∫_0^1 R(∂_t z_t, ∂_ρ) dt with R = Ω - δλ∧δρ - ∫δP∧δQ (16πG_N = 1, per angle).
 
     R(X, ∂_ρ) = Ω_(A.14)(X, ∂_ρ) + ∫ P̂ · δ_X Q dr, where P̂ = P/ρ is the (A.45b) momentum at κ = 1.
     """
     h = (1 - eps) / n
     v = 1 - np.arange(n + 1) * h
-    paths = [profile_path(zf, z_star) for zf in (zL, zR)]
+    paths = [profile_path(zf, z_star, kind) for zf in (zL, zR)]
     tn, tw = np.polynomial.legendre.leggauss(t_nodes)
     total = 0.0
     for t, wt in zip(0.5 * (tn + 1), 0.5 * tw):

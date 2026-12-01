@@ -166,6 +166,24 @@ def test_a36_dirac_kernel_gives_minus_canonical_bracket_on_the_line():
     Pf, Pg = dk.smeared_p(f, eps, alpha, beta, kappa), dk.smeared_p(g, eps, alpha, beta, kappa)
     fg = sp.integrate(f * g, (u, alpha, beta))
     assert fg != 0
+    # The functionals are the line data of (A.45b) for the symmetric flat solution w Z = x(1-r) + x(1-l) - x(1).
+    r, l, v = sp.symbols("r l v", real=True)
+    xprof = v**2 * (2 - v) + 3 * v**4 / 5 - v / 7            # any profile, z = x/v
+    a = 1 - eps
+    w = 1 - r - l
+    Zs = (xprof.subs(v, 1 - r) + xprof.subs(v, 1 - l) - xprof.subs(v, 1)) / w
+    assert sp.simplify(sp.diff(Zs, r, l) - (sp.diff(Zs, r) + sp.diff(Zs, l)) / w) == 0     # flat (A.44)
+    assert sp.simplify(Zs.subs(l, 0) - xprof.subs(v, 1 - r) / (1 - r)) == 0               # z_L = z
+    q_line = Zs.subs(l, a - r).subs(r, u)
+    p_line = (eps**2 * kappa * (sp.diff(Zs, r) + sp.diff(Zs, l))).subs(l, a - r).subs(r, u)
+
+    def evaluate(functional):
+        dens, points = functional
+        return (sum(sp.integrate(d * xprof, (v, lo, hi)) for d, lo, hi in dens)
+                + sum(c * xprof.subs(v, pt) for pt, c in points.items()))
+
+    assert sp.simplify(evaluate(Qf) - sp.integrate(f * q_line, (u, alpha, beta))) == 0
+    assert sp.simplify(evaluate(Pg) - sp.integrate(g * p_line, (u, alpha, beta))) == 0
     assert sp.simplify(dk.bracket(Qf, Pg, kappa) + fg) == 0      # {Q_f, P_g} = -∫ f g
     assert dk.bracket(Qf, Qg, kappa) == 0
     assert dk.bracket(Pf, Pg, kappa) == 0

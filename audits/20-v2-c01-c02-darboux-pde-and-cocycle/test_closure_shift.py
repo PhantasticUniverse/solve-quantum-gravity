@@ -43,6 +43,9 @@ def test_a14_closure_depends_on_the_outer_cut_law():
     assert sp.simplify((e**3 / 2) * rho / (16 * sp.pi * G) - (e**3 / 4) * rho / (8 * sp.pi * G)) == 0
 
 
+EPS_PROBE = 0.35
+
+
 def _two_branch():
     z_star = np.array([0.3, -0.2])
 
@@ -64,10 +67,26 @@ def test_geodesic_homotopy_shift_equals_action_plus_shear_moment():
     hom = tr.richardson(nf.homotopy_shift(zL, zR, z_star, eps, 128), nf.homotopy_shift(zL, zR, z_star, eps, 256))
     literal = tr.richardson(nf.homotopy_shift(zL, zR, z_star, eps, 128, rim=False),
                             nf.homotopy_shift(zL, zR, z_star, eps, 256, rim=False))
+    chord = tr.richardson(nf.homotopy_shift(zL, zR, z_star, eps, 128, kind="chord"),
+                          nf.homotopy_shift(zL, zR, z_star, eps, 256, kind="chord"))
     jp = nf.j_plus(lambda v, s: zL(v), [0], eps) + nf.j_plus(lambda v, s: zR(v), [0], eps)
     assert abs(closed - jp) > 0.05 and jp > 1.0              # both pieces are present
     assert abs(hom - closed) < 2e-5 * abs(closed)             # A = S_on-shell + J_+
     assert abs(literal - closed) > 5e-3 * abs(closed)         # literal (A.14) at v = ε gives another A
+    # Path independence: once R is closed any contraction gives the same A, so the geodesic of
+    # (4.15c) is a convenient choice, not an essential one. The two paths really differ:
+    assert abs(chord - closed) < 2e-5 * abs(closed)
+    v = np.linspace(EPS_PROBE, 1, 7)
+    gpath, cpath = nf.profile_path(zL, z_star), nf.profile_path(zL, z_star, "chord")
+    assert np.max(np.abs(gpath(v, [0.5]) - cpath(v, [0.5]))) > 0.03     # measured 0.043
+    # The geodesic itself: d(z_*, z_t) = t d(z_*, z) and d(z_t, z) = (1 - t) d(z_*, z).
+    zv = zL(v)
+    zs = np.broadcast_to(z_star, zv.shape)
+    # (arccosh(1 + δ) has √δ conditioning: at v = 1, where z = z_*, distances are accurate to ~1e-8.)
+    for t in (0.2, 0.5, 0.9):
+        zt = hyp.geodesic(zs, zv, np.full(len(v), t))
+        assert np.allclose(hyp.distance(zs, zt), t * hyp.distance(zs, zv), atol=1e-7)
+        assert np.allclose(hyp.distance(zt, zv), (1 - t) * hyp.distance(zs, zv), atol=1e-7)
 
     # δA ∧ δρ = R also along a second direction c (amplitude of z_L), where only the rim-completed
     # form agrees; the literal remainder differs by -(ε³/2) g(ż, ∂_c z) at v = ε.
