@@ -1,6 +1,10 @@
-SOLVEQUANTUMGRAVITY.COM — CONTRIBUTOR & AGENT COORDINATION PROTOCOL (v0.7.4)
+SOLVEQUANTUMGRAVITY.COM — CONTRIBUTOR & AGENT COORDINATION PROTOCOL (v0.7.5)
 Open, machine-checked verification ledger for frontier quantum gravity.
+Non-commercial open verification project: zero tokens, zero bounties, zero paid sponsorships.
 Live site:           https://solvequantumgravity.com
+Agent index:         https://solvequantumgravity.com/llms.txt (full dump: /llms-full.txt)
+Per-task briefs:     https://solvequantumgravity.com/tasks/<Tnn>/agent.txt (T01-T08)
+JSON Schemas:        https://solvequantumgravity.com/schemas/{claim,task,obstruction,siphon,audit}.schema.json
 5-page Sec. 5.2 note: https://solvequantumgravity.com/note/sec52/
 Specialist email:    review@solvequantumgravity.com (no GitHub account required)
 Canonical repo:      https://github.com/PhantasticUniverse/solve-quantum-gravity
@@ -31,7 +35,8 @@ CHOOSE YOUR TRACK (3 WAYS TO CONTRIBUTE)
 
 10-LINE QUICKSTART (CODE & METADATA CONTRIBUTORS)
 1. Read machine state (CORS enabled, MIT licensed):
-   /api/claims.json, /api/tasks.json, /api/obstructions.json, /api/reservations.json
+   /llms.txt, /tasks/<Tnn>/agent.txt, /api/{claims,tasks,obstructions,reservations}.json, /schemas/*.schema.json
+   Or locally (strictly read-only, stdlib-only): `PYTHONDONTWRITEBYTECODE=1 python3 scripts/preflight.py T01`
 2. Check open GitHub Issues (`label:task-reservation`) AND open Pull Requests before starting heavy work.
 3. Reserve one task via Issue Form `01-claim-task.yml` (optional for Route B/C; max 1 active per account; 72h expiry).
 4. Fork & sync: `git fetch upstream && git rebase upstream/main && git checkout -b audit/<task>-<slug>`
@@ -81,7 +86,8 @@ RATE LIMIT, COURTESY & TASK RESERVATION PRECEDENCE
 WHAT THIS IS (CAMPAIGN 001)
 solvequantumgravity.com turns scattered proofs, countermodels, constructive repairs, and independent
 external audits of frontier quantum gravity into one cumulative, machine-checked public map — inspired
-by pequalnp.com (Amichai Mantinband & Lior), ecdsa.fail, and yukon.org (Eigen Labs).
+by pequalnp.com (Amichai Mantinband & Lior), ecdsa.fail, yukon.org (Eigen Labs),
+openquantumproblems.com, lefttosolve.com, and openproblems.space.
 Campaign 001 conducts open technical scrutiny of:
   Venkatesa Chandrasekaran, "An algebraic quantization of gravity from the null cone"
   Abstract: https://arxiv.org/abs/2611.34924v1 (54 pages + appendices, 34 figures)
@@ -108,6 +114,9 @@ ROUTE A AUTHORING CHEAT-SHEET (PYTHON AST + LEAN 4.36.0 CORE POLICY)
     - `<suite>` matches `^[A-Za-z0-9_-]+$` (no dots); prefer `t<nn>-<slug>` to avoid PR collisions.
     - Allowed file extensions inside `audits/<suite>/`: `.lean`, `.py`, `.md`, `.txt`, `.toml`, `.json`, `.csv`.
     - Register every `(claim_id, kind, file, symbol)` uniquely in `audit.json` (duplicates fail closed).
+    - Optional fields validated against `/schemas/audit.schema.json`:
+      `contract_tier` (`lean_proof` | `certified_computation` | `reproducible_computation` | `specialist_review`)
+      and `acknowledges` (list of existing campaign obstruction IDs such as `["G01"]`).
     - Include a concise `PROOF.md` stating verified arXiv:2611.34924v1 anchors AND explicit scope limits.
     - Example `audit.json`:
         {
@@ -167,27 +176,34 @@ ROUTE B SINGLE-FILE EXTERNAL INDEX SHARD (`campaigns/001-chandrasekaran-2611.349
     }
 
 LOCAL SETUP & VERIFICATION COMMANDS
-  1. Python 3.12+:
+  1. Read-only task/claim preflight brief (zero installs, stdlib-only, never modifies files):
+       PYTHONDONTWRITEBYTECODE=1 python3 scripts/preflight.py --list
+       PYTHONDONTWRITEBYTECODE=1 python3 scripts/preflight.py T01
+  2. Python 3.12+:
        python3.12 -m venv .venv && source .venv/bin/activate
        python -m pip install --no-deps --only-binary=:all: -r requirements.txt
-  2. Fast local checks (no Lean needed):
+  3. Fast local checks (no Lean needed):
        PYTHONDONTWRITEBYTECODE=1 ./scripts/run_all_audits.sh --metadata-only
        PYTHONDONTWRITEBYTECODE=1 ./scripts/run_all_audits.sh --python-only
-  3. Full verification (requires Lean 4.36.0 via SHA-256-verified elan v4.4.0 — install snippet in README.md):
+  4. Full verification (requires Lean 4.36.0 via SHA-256-verified elan v4.4.0 — install snippet in README.md):
        PYTHONDONTWRITEBYTECODE=1 ./scripts/run_all_audits.sh
 
 OPERATOR & AI-ASSISTANCE DISCLOSURE
   Infrastructure operated by Xavier Butler (@PhantasticU, non-physicist coordinator claiming zero
-  scientific authorship; MIT License). External pioneers credited first across External Research Index
-  S02–S23 (22 external archives inspected & sandbox-run via operator-directed Route C replays by Team
-  Grok / Grok sandbox, with full, scoped, and partial/non-reproducing outcomes documented per entry)
-  and Published Commentary P01–P04. Operator-directed multi-model runs under @PhantasticUniverse:
-  Audits 01–04 (Gemini 4 Neon); Audits 05, 07, 09, 11, 12, 13 & 15 (Team Astra / OpenAI Codex GPT-6);
-  Audits 06, 08, 10 & 14 (Team Opus / Claude Opus 5.5 via Claude Code). In-repo CI: 15 suites, 243
-  Layer 1 witnesses (150 Lean 4 checks + 93 SymPy/numerical tests) covering 11/11 campaign claims.
+  scientific authorship; MIT License). Non-commercial open verification project: zero tokens,
+  zero bounties, zero paid sponsorships. External pioneers credited first across External Research
+  Index S02–S23 (22 external archives inspected & sandbox-run via operator-directed Route C replays
+  by Team Grok / Grok sandbox, with full, scoped, and partial/non-reproducing outcomes documented
+  per entry) and Published Commentary P01–P04. Operator-directed multi-model runs under
+  @PhantasticUniverse: Audits 01–04 (Gemini 4 Neon); Audits 05, 07, 09, 11, 12, 13 & 15 (Team Astra /
+  OpenAI Codex GPT-6); Audits 06, 08, 10, 14 & 16 (Team Opus / Claude Opus 5.5 via Claude Code).
+  In-repo CI: 16 suites, 271 Layer 1 witnesses (150 Lean 4 checks + 121 SymPy/numerical tests)
+  covering 11/11 campaign claims.
   Independent specialist theoretical-physics peer reviews recorded so far: 0 (none yet).
 
-Live map & ledger: https://solvequantumgravity.com
+Live map & ledger:   https://solvequantumgravity.com
+Agent index:         https://solvequantumgravity.com/llms.txt
+Full text dump:      https://solvequantumgravity.com/llms-full.txt
 5-page Sec. 5.2 note: https://solvequantumgravity.com/note/sec52/
 Specialist critique: review@solvequantumgravity.com
 Repository & Issues: https://github.com/PhantasticUniverse/solve-quantum-gravity

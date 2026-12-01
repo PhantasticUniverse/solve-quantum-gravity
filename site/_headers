@@ -18,6 +18,31 @@
 /join.txt
   ! Content-Security-Policy
   Content-Type: text/plain; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Content-Security-Policy: default-src 'none'; sandbox; frame-ancestors 'none'
+
+/llms.txt
+  ! Content-Security-Policy
+  Content-Type: text/plain; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Content-Security-Policy: default-src 'none'; sandbox; frame-ancestors 'none'
+
+/llms-full.txt
+  ! Content-Security-Policy
+  Content-Type: text/plain; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Content-Security-Policy: default-src 'none'; sandbox; frame-ancestors 'none'
+
+/tasks/*
+  ! Content-Security-Policy
+  Content-Type: text/plain; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Content-Security-Policy: default-src 'none'; sandbox; frame-ancestors 'none'
+
+/schemas/*
+  ! Content-Security-Policy
+  Content-Type: application/schema+json; charset=utf-8
+  Access-Control-Allow-Origin: *
   Content-Security-Policy: default-src 'none'; sandbox; frame-ancestors 'none'
 
 /robots.txt
