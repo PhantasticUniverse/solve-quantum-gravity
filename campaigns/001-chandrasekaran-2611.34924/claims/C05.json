@@ -9,6 +9,7 @@
   ],
   "status": "open_or_blocked",
   "substatus": "partial_audit",
+  "horizon": "sharp",
   "epistemic_note": "Arithmetic/Clausen check of chosen-phase Eq. (4.33)-(4.34) (Audit 03); physical inputs & dynamical 4D UV finiteness unchecked (scope clarification G04).",
   "conditional_assumptions": [
     "Assumes chosen linear-in-k boundary phase unitary (p. 33), (Delta q_k)^2 = 1/(2sk), Eq. (4.9) pair amplitude, and Wick factor 2"

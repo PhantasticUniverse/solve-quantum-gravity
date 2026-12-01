@@ -5,6 +5,8 @@
   "kind": "analytical_or_numerical",
   "difficulty": "open_research",
   "status": "partial_evidence_merged",
+  "horizon": "conditional",
+  "verification_contract": "specialist_review",
   "route": "in_repo",
   "reviewer": "Operator / AI triage only (independent specialist physics review open)",
   "acceptance_gate": "Executable symbolic/numerical check quantifying regular-sector transfer bounds and constructive repair routes (Audits 07 & 12 merged by OpenAI Codex / GPT-6: Audit 07 isolates f_V transfer bound R_V(n) >= f_V^n Tr(sigma_V^n), quartic 691/630 focusing & finite-cutoff plateaus; Audit 12 verifies toy realizations of R1 spectral comparison, R2 replica capture >= 264/409, and R3 signed-cycle boost-response restatement)",

@@ -11,6 +11,7 @@
   ],
   "status": "open_or_blocked",
   "substatus": "blocked_upstream",
+  "horizon": "programme",
   "epistemic_note": "Blocked upstream on C01/C03/C04. In-repo Audit 14 (`14-sec6-semiclassical-einstein`, 19 SymPy/mpmath/NumPy witnesses) checks the Eq. (D.9) contact term, Eqs. (D.7)-(D.12) measure/Jacobian variations, 0+1D Schwinger-Keldysh O(ℏ²) backreaction about classical q_0 (Eq. 6.11), and exact Kottler & TT plane-wave E^(2) conservation; construction/quantization of H_c (cf. P01), the 4D reduced measure, and UV renormalization of ⟨E^(2)⟩_G remain open.",
   "conditional_assumptions": [
     "Depends on C01, C03, C04; external commentary (P01) also flags Sec. 6.1's reliance on an unconstructed reduced Hamiltonian H_c"

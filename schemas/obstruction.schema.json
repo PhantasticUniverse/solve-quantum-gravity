@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://solvequantumgravity.com/schemas/obstruction.schema.json",
+  "title": "Campaign Obstruction or Scope Clarification Shard",
+  "description": "Single-source schema for campaigns/<campaign_id>/obstructions/G*.json shards in solvequantumgravity.com.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "claim_id",
+    "title",
+    "verdict",
+    "summary",
+    "evidence_ref",
+    "date",
+    "reconsideration_criterion"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "claim_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "obstruction",
+        "scope_clarification"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "verdict": {
+      "type": "string",
+      "minLength": 1
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}(?:T\\d{2}:\\d{2}(?::\\d{2})?Z)?$"
+    },
+    "reconsideration_criterion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "paper_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision_disposition": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

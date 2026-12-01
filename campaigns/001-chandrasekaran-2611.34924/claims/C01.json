@@ -7,6 +7,7 @@
   "depends_on": [],
   "status": "open_or_blocked",
   "substatus": "partial_audit",
+  "horizon": "incremental",
   "epistemic_note": "Local vacuum finite-cap & tilted-cut checks passed (Audit 05); general dynamical-cap Eq. (3.66) & infinite-dim Dirac invertibility remain open.",
   "conditional_assumptions": [
     "Caustic-free finite cap v = eps > 0",

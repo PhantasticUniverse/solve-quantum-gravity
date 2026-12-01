@@ -9,6 +9,7 @@
   ],
   "status": "open_or_blocked",
   "substatus": "partial_audit",
+  "horizon": "programme",
   "epistemic_note": "Finite 2-site JT clock representation obeying discrete Eqs. (4.2d)-(4.2e) formalized in Lean 4 (Audit 11, 39 checks); continuum JT & nonlinear 4D representation remain open (Task T05).",
   "conditional_assumptions": [
     "Existence of faithful covariant representation of universal C*-algebra A in continuum 4D GR (Eqs. 4.2d-e)"

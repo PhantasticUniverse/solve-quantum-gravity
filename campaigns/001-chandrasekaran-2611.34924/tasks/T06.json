@@ -5,6 +5,8 @@
   "kind": "lean",
   "difficulty": "hard",
   "status": "partial_evidence_merged",
+  "horizon": "conditional",
+  "verification_contract": "lean_proof",
   "route": "route_b_mathlib_recommended",
   "merged_audits": [
     "10-sec42-pure-extension-inequivalence-lean"

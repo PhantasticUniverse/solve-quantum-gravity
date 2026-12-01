@@ -73,6 +73,19 @@ VALID_TASK_STATUSES = {
     "closed",
 }
 VALID_TASK_DIFFICULTIES = {"warmup", "solid", "hard", "open_research"}
+VALID_HORIZONS = {
+    "sharp",
+    "conditional",
+    "incremental",
+    "programme",
+    "conceptual",
+}
+VALID_VERIFICATION_CONTRACTS = {
+    "lean_proof",
+    "certified_computation",
+    "reproducible_computation",
+    "specialist_review",
+}
 VALID_WITNESS_KINDS = {"lean", "symbolic", "numerical"}
 VALID_LAYER2_STATUSES = {"maintainer_reviewed", "pending"}
 VALID_SPECIALIST_STATUSES = {"pending", "reviewed"}
@@ -151,6 +164,8 @@ ALLOWED_TASK_KEYS = {
     "kind",
     "difficulty",
     "status",
+    "horizon",
+    "verification_contract",
     "route",
     "reviewer",
     "acceptance_gate",
@@ -1104,12 +1119,12 @@ def validate_campaign(
         if not isinstance(claim, dict):
             errors.append("Every claims.json `claims` entry must be an object")
             continue
-        for req in ("id", "title", "short_label", "location", "statement", "depends_on", "status", "evidence", "layer2_review"):
+        for req in ("id", "title", "short_label", "location", "statement", "depends_on", "status", "horizon", "evidence", "layer2_review"):
             if req not in claim:
                 errors.append(f"Claim {claim.get('id', '?')} missing required field {req}")
         cid_raw = claim.get("id")
         cid = cid_raw if isinstance(cid_raw, str) else repr(cid_raw)
-        for req_str in ("id", "title", "short_label", "location", "statement", "status"):
+        for req_str in ("id", "title", "short_label", "location", "statement", "status", "horizon"):
             if req_str in claim and (not isinstance(claim[req_str], str) or not claim[req_str].strip()):
                 errors.append(f"Claim {cid} field {req_str} must be a non-empty string")
         if not isinstance(cid_raw, str) or not cid_raw:
@@ -1133,6 +1148,10 @@ def validate_campaign(
             errors.append(f"Claim {cid} substatus must be a string, got {substatus!r}")
         elif substatus and substatus not in VALID_SUBSTATUSES:
             errors.append(f"Invalid substatus on {cid}: {substatus!r} (allowed: {sorted(VALID_SUBSTATUSES)})")
+
+        horizon = claim.get("horizon")
+        if not isinstance(horizon, str) or horizon not in VALID_HORIZONS:
+            errors.append(f"Invalid horizon on {cid}: {horizon!r} (allowed: {sorted(VALID_HORIZONS)})")
 
         ev = claim.get("evidence", {})
         if not isinstance(ev, dict):
@@ -1347,12 +1366,17 @@ def validate_campaign(
                 if cid not in by_id:
                     errors.append(f"published_commentary {pcid!r} references unknown claim {cid!r}")
 
-    # Collect known task IDs upfront so audit.task_id can be cross-checked
+    # Collect known task IDs and obstruction IDs upfront so audit metadata can be cross-checked
     known_task_ids: set[str] = set()
     if tasks_data is not None and isinstance(tasks_data.get("tasks"), list):
         for t_item in tasks_data["tasks"]:
             if isinstance(t_item, dict) and isinstance(t_item.get("id"), str) and t_item["id"].strip():
                 known_task_ids.add(t_item["id"])
+    known_obstruction_ids: set[str] = set()
+    if graveyard_data is not None and isinstance(graveyard_data.get("entries"), list):
+        for g_item in graveyard_data["entries"]:
+            if isinstance(g_item, dict) and isinstance(g_item.get("id"), str) and g_item["id"].strip():
+                known_obstruction_ids.add(g_item["id"])
 
     # Validate audit manifests metadata compiled from audits/*/audit.json
     raw_audits = claims_data.get("audits", [])
@@ -1380,6 +1404,21 @@ def validate_campaign(
                 errors.append(f"Audit {aid!r} task_id must be null or a non-empty string, got {atask!r}")
             elif known_task_ids and atask not in known_task_ids:
                 errors.append(f"Audit {aid!r} task_id {atask!r} does not match any known task id")
+        if "contract_tier" in a and a["contract_tier"] is not None:
+            act = a["contract_tier"]
+            if not isinstance(act, str) or act not in VALID_VERIFICATION_CONTRACTS:
+                errors.append(
+                    f"Audit {aid!r} invalid contract_tier {act!r} "
+                    f"(allowed: {sorted(VALID_VERIFICATION_CONTRACTS)})"
+                )
+        if "acknowledges" in a:
+            acks = a["acknowledges"]
+            if not _is_str_list(acks) or any(not x.strip() for x in acks):
+                errors.append(f"Audit {aid!r} acknowledges must be a list of non-empty obstruction ID strings")
+            else:
+                for gid in acks:
+                    if gid not in known_obstruction_ids:
+                        errors.append(f"Audit {aid!r} acknowledges unknown obstruction id {gid!r}")
         if not is_valid_iso_date(a.get("date")):
             errors.append(
                 f"Audit {aid!r} invalid or future ISO date (YYYY-MM-DD or YYYY-MM-DDTHH:MMZ): {a.get('date')!r}"
@@ -1473,6 +1512,8 @@ def validate_campaign(
                 "kind",
                 "difficulty",
                 "status",
+                "horizon",
+                "verification_contract",
             ):
                 if not isinstance(t.get(req_t), str) or not t[req_t].strip():
                     errors.append(f"Task {tid} missing required field {req_t}")
@@ -1497,6 +1538,17 @@ def validate_campaign(
             tstatus = t.get("status")
             if not isinstance(tstatus, str) or tstatus not in VALID_TASK_STATUSES:
                 errors.append(f"Task {tid} has invalid status {tstatus!r}")
+            t_horizon = t.get("horizon")
+            if not isinstance(t_horizon, str) or t_horizon not in VALID_HORIZONS:
+                errors.append(
+                    f"Task {tid} has invalid horizon {t_horizon!r} (allowed: {sorted(VALID_HORIZONS)})"
+                )
+            t_contract = t.get("verification_contract")
+            if not isinstance(t_contract, str) or t_contract not in VALID_VERIFICATION_CONTRACTS:
+                errors.append(
+                    f"Task {tid} has invalid verification_contract {t_contract!r} "
+                    f"(allowed: {sorted(VALID_VERIFICATION_CONTRACTS)})"
+                )
             if t.get("claimed_by") is not None:
                 if tstatus == "open":
                     errors.append(f"Task {tid} has status='open' but sets non-null claimed_by={t['claimed_by']!r}")
@@ -1868,6 +1920,144 @@ def validate_workflow_supply_chain(repo_root: Path) -> list[str]:
     return errors
 
 
+def validate_schemas(repo_root: Path) -> list[str]:
+    """Verify Draft 2020-12 JSON Schemas under schemas/ stay 1:1 synced with load_campaign.ALLOWED_*_KEYS and enums."""
+    errors: list[str] = []
+    if load_campaign.VALID_HORIZONS != VALID_HORIZONS:
+        errors.append("load_campaign.VALID_HORIZONS drifted from validate_claims.VALID_HORIZONS")
+    if load_campaign.VALID_VERIFICATION_CONTRACTS != VALID_VERIFICATION_CONTRACTS:
+        errors.append("load_campaign.VALID_VERIFICATION_CONTRACTS drifted from validate_claims.VALID_VERIFICATION_CONTRACTS")
+    if load_campaign.ALLOWED_TASK_KEYS != ALLOWED_TASK_KEYS:
+        errors.append("load_campaign.ALLOWED_TASK_KEYS drifted from validate_claims.ALLOWED_TASK_KEYS")
+    if load_campaign.ALLOWED_SIPHON_KEYS != ALLOWED_SIPHON_KEYS:
+        errors.append("load_campaign.ALLOWED_SIPHON_KEYS drifted from validate_claims.ALLOWED_SIPHON_KEYS")
+    if load_campaign.ALLOWED_OBSTRUCTION_KEYS != ALLOWED_OBSTRUCTION_KEYS:
+        errors.append("load_campaign.ALLOWED_OBSTRUCTION_KEYS drifted from validate_claims.ALLOWED_OBSTRUCTION_KEYS")
+    if load_campaign.ALLOWED_COMMENTARY_KEYS != ALLOWED_COMMENTARY_KEYS:
+        errors.append("load_campaign.ALLOWED_COMMENTARY_KEYS drifted from validate_claims.ALLOWED_COMMENTARY_KEYS")
+
+    schemas_dir = repo_root / "schemas"
+    try:
+        schemas_real = load_campaign.require_regular_repo_entry(schemas_dir, repo_root, expect_dir=True)
+    except ValueError as exc:
+        return [f"Missing or invalid schemas/ directory: {exc}"]
+
+    expected_schemas: dict[str, tuple[set[str], dict[str, set[object]]]] = {
+        "claim.schema.json": (
+            load_campaign.ALLOWED_CLAIM_SHARD_KEYS,
+            {
+                "status": set(VALID_STATUSES),
+                "substatus": set(VALID_SUBSTATUSES),
+                "horizon": set(VALID_HORIZONS),
+            },
+        ),
+        "task.schema.json": (
+            load_campaign.ALLOWED_TASK_KEYS,
+            {
+                "kind": set(VALID_TASK_KINDS),
+                "difficulty": set(VALID_TASK_DIFFICULTIES),
+                "status": set(VALID_TASK_STATUSES),
+                "horizon": set(VALID_HORIZONS),
+                "verification_contract": set(VALID_VERIFICATION_CONTRACTS),
+            },
+        ),
+        "obstruction.schema.json": (
+            load_campaign.ALLOWED_OBSTRUCTION_KEYS,
+            {
+                "category": set(VALID_OBSTRUCTION_CATEGORIES),
+            },
+        ),
+        "siphon.schema.json": (
+            load_campaign.ALLOWED_SIPHON_KEYS,
+            {},
+        ),
+        "audit.schema.json": (
+            load_campaign.ALLOWED_AUDIT_MANIFEST_KEYS,
+            {
+                "contract_tier": set(VALID_VERIFICATION_CONTRACTS) | {None},
+            },
+        ),
+    }
+
+    actual_files: set[str] = set()
+    for entry in sorted(schemas_real.iterdir()):
+        if entry.name == ".DS_Store":
+            continue
+        if entry.is_symlink():
+            errors.append(f"Forbidden symlink in schemas/: {entry.name}")
+            continue
+        if not entry.is_file():
+            errors.append(f"Unexpected non-file entry in schemas/: {entry.name}")
+            continue
+        actual_files.add(entry.name)
+
+    missing_files = sorted(set(expected_schemas.keys()) - actual_files)
+    extra_files = sorted(actual_files - set(expected_schemas.keys()))
+    if missing_files:
+        errors.append(f"Missing required JSON Schema file(s) in schemas/: {missing_files}")
+    if extra_files:
+        errors.append(f"Unexpected extra file(s) in schemas/: {extra_files}")
+
+    for fname, (allowed_keys, expected_enums) in expected_schemas.items():
+        if fname not in actual_files:
+            continue
+        spath = schemas_real / fname
+        try:
+            schema = load_campaign.load_strict_json(spath, repo_root)
+        except ValueError as exc:
+            errors.append(f"Failed to parse schemas/{fname}: {exc}")
+            continue
+        if schema.get("$schema") != "https://json-schema.org/draft/2020-12/schema":
+            errors.append(f"schemas/{fname} must declare Draft 2020-12 $schema")
+        expected_id = f"https://solvequantumgravity.com/schemas/{fname}"
+        if schema.get("$id") != expected_id:
+            errors.append(f"schemas/{fname} $id must equal {expected_id!r}, got {schema.get('$id')!r}")
+        if schema.get("type") != "object" or schema.get("additionalProperties") is not False:
+            errors.append(f"schemas/{fname} must set type='object' and additionalProperties=false")
+        props = schema.get("properties")
+        if not isinstance(props, dict):
+            errors.append(f"schemas/{fname} missing object `properties`")
+            continue
+        prop_keys = set(props.keys())
+        if prop_keys != allowed_keys:
+            missing_k = sorted(allowed_keys - prop_keys)
+            extra_k = sorted(prop_keys - allowed_keys)
+            errors.append(
+                f"schemas/{fname} properties drifted from load_campaign.py allowlist "
+                f"(missing={missing_k}, extra={extra_k})"
+            )
+        for field_name, exp_enum in expected_enums.items():
+            fspec = props.get(field_name)
+            if not isinstance(fspec, dict) or not isinstance(fspec.get("enum"), list):
+                errors.append(f"schemas/{fname} property {field_name!r} missing `enum` list")
+                continue
+            if set(fspec["enum"]) != exp_enum:
+                errors.append(
+                    f"schemas/{fname} property {field_name!r} enum {sorted(map(str, fspec['enum']))} "
+                    f"drifted from {sorted(map(str, exp_enum))}"
+                )
+        if fname == "audit.schema.json":
+            w_items = (props.get("layer1_witnesses") or {}).get("items") if isinstance(props.get("layer1_witnesses"), dict) else None
+            if not isinstance(w_items, dict) or not isinstance(w_items.get("properties"), dict):
+                errors.append("schemas/audit.schema.json layer1_witnesses.items missing `properties`")
+            else:
+                w_keys = set(w_items["properties"].keys())
+                if w_keys != load_campaign.ALLOWED_WITNESS_KEYS:
+                    errors.append(
+                        f"schemas/audit.schema.json layer1_witnesses.items.properties drifted from "
+                        f"load_campaign.ALLOWED_WITNESS_KEYS ({sorted(w_keys)} vs {sorted(load_campaign.ALLOWED_WITNESS_KEYS)})"
+                    )
+                w_kind_spec = w_items["properties"].get("kind")
+                if not isinstance(w_kind_spec, dict) or set(w_kind_spec.get("enum", [])) != VALID_WITNESS_KINDS:
+                    errors.append("schemas/audit.schema.json layer1_witnesses.items.properties.kind enum drifted")
+        if fname == "claim.schema.json":
+            mn_spec = props.get("maintainer_note")
+            mn_st = ((mn_spec.get("properties") or {}).get("status") or {}).get("enum", []) if isinstance(mn_spec, dict) else []
+            if set(mn_st) != VALID_LAYER2_STATUSES:
+                errors.append("schemas/claim.schema.json maintainer_note.status enum drifted from VALID_LAYER2_STATUSES")
+    return errors
+
+
 def main() -> int:
     repo_root = Path(__file__).resolve().parent.parent
     tree_errors = validate_tracked_tree(repo_root)
@@ -1879,6 +2069,11 @@ def main() -> int:
     if wf_errors:
         for err in wf_errors:
             print(f"ERROR (workflow): {err}", file=sys.stderr)
+        return 1
+    schema_errors = validate_schemas(repo_root)
+    if schema_errors:
+        for err in schema_errors:
+            print(f"ERROR (schemas): {err}", file=sys.stderr)
         return 1
     try:
         campaign_dirs = load_campaign.discover_campaign_dirs(repo_root)

@@ -157,11 +157,11 @@
       }
     });
 
-    // ScrollSpy: sync aria-current with native scroll-target-group OR IntersectionObserver (threshold: 0 for tall sections)
+    // ScrollSpy: highlight active section only once it enters the viewport (never prematurely at scrollY = 0)
     const navLinks = [...menu.querySelectorAll('a[href^="#"]')];
     const setCurrentNav = (hash) => {
       for (const a of navLinks) {
-        if (a.getAttribute("href") === hash) a.setAttribute("aria-current", "page");
+        if (hash && a.getAttribute("href") === hash) a.setAttribute("aria-current", "page");
         else a.removeAttribute("aria-current");
       }
     };
@@ -171,64 +171,133 @@
     const sections = navLinks
       .map((a) => document.querySelector(a.getAttribute("href")))
       .filter(Boolean);
-    const hasNativeScrollSpy =
-      typeof CSS !== "undefined" &&
-      typeof CSS.supports === "function" &&
-      CSS.supports("scroll-target-group", "auto");
 
-    if (hasNativeScrollSpy) {
-      const syncAriaFromNative = () => {
-        for (const a of navLinks) {
-          try {
-            if (a.matches(":target-current")) a.setAttribute("aria-current", "page");
-            else a.removeAttribute("aria-current");
-          } catch (_) {}
+    const updateActiveNavFromScroll = () => {
+      if (!sections.length) return;
+      const threshold = Math.max(96, Math.round(window.innerHeight * 0.32));
+      const firstTop = sections[0].getBoundingClientRect().top;
+      if (firstTop > threshold) {
+        setCurrentNav(null);
+        return;
+      }
+      let activeId = sections[0].id;
+      for (const sec of sections) {
+        if (sec.getBoundingClientRect().top <= threshold) {
+          activeId = sec.id;
         }
-      };
-      document.addEventListener("scrollend", syncAriaFromNative, { passive: true });
-    }
+      }
+      setCurrentNav(activeId ? `#${activeId}` : null);
+    };
 
-    if ("IntersectionObserver" in window && sections.length) {
-      const io = new IntersectionObserver(
-        (entries) => {
-          const visible = entries.filter((e) => e.isIntersecting);
-          if (!visible.length) return;
-          visible.sort((a, b) => Math.abs(a.boundingClientRect.top) - Math.abs(b.boundingClientRect.top));
-          const topId = visible[0].target.id;
-          if (topId) setCurrentNav(`#${topId}`);
-        },
-        { rootMargin: "-18% 0px -74% 0px", threshold: 0 }
-      );
-      sections.forEach((s) => io.observe(s));
-    }
+    let spyRaf = 0;
+    const scheduleSpy = () => {
+      if (spyRaf) return;
+      spyRaf = requestAnimationFrame(() => {
+        spyRaf = 0;
+        updateActiveNavFromScroll();
+      });
+    };
+    window.addEventListener("scroll", scheduleSpy, { passive: true });
+    window.addEventListener("resize", scheduleSpy, { passive: true });
+    updateActiveNavFromScroll();
   }
 
-  // 2. Copy-to-clipboard buttons (supports literal data-copy OR data-copy-target selector)
-  document.querySelectorAll("[data-copy], [data-copy-target]").forEach((btn) => {
+  // 2. Copy-to-clipboard buttons (Invoker Commands `command="--copy"` + click fallback + legacy data-copy)
+  const copyTimers = new WeakMap();
+  let lastCopyAnnouncement = "";
+
+  const reportCopy = (btn, ok) => {
+    clearTimeout(copyTimers.get(btn));
+    btn.removeAttribute("data-copied");
+    btn.removeAttribute("data-failed");
+    const liveTip =
+      btn.nextElementSibling && btn.nextElementSibling.getAttribute("role") === "status"
+        ? btn.nextElementSibling
+        : null;
+    if (liveTip) {
+      let msg = ok ? "Copied" : "Copy failed";
+      if (msg === lastCopyAnnouncement) msg += "\u00A0";
+      lastCopyAnnouncement = msg;
+      liveTip.textContent = "";
+      void btn.offsetWidth;
+      btn.setAttribute(ok ? "data-copied" : "data-failed", "");
+      requestAnimationFrame(() => {
+        liveTip.textContent = msg;
+      });
+      copyTimers.set(
+        btn,
+        setTimeout(() => {
+          btn.removeAttribute("data-copied");
+          btn.removeAttribute("data-failed");
+          liveTip.textContent = "";
+        }, 2000)
+      );
+      return;
+    }
+    const original = btn.dataset.origLabel || "Copy";
+    btn.setAttribute(ok ? "data-copied" : "data-failed", "");
+    btn.textContent = ok ? "Copied" : "Select & copy";
+    copyTimers.set(
+      btn,
+      setTimeout(() => {
+        btn.removeAttribute("data-copied");
+        btn.removeAttribute("data-failed");
+        btn.textContent = original;
+      }, ok ? 1600 : 1800)
+    );
+  };
+
+  const performCopy = async (btn, text) => {
+    const clean = String(text || "").trim();
+    if (!clean) return;
+    try {
+      await navigator.clipboard.writeText(clean);
+      reportCopy(btn, true);
+    } catch (_) {
+      reportCopy(btn, false);
+    }
+  };
+
+  const extractCopySourceText = (target) => {
+    if (!target) return "";
+    if (target.matches("input, textarea")) return target.value || "";
+    return target.textContent || "";
+  };
+
+  // Native Invoker Commands (`command="--copy" commandfor="..."`) do not bubble; capture at document
+  document.addEventListener(
+    "command",
+    (ev) => {
+      if (ev.command === "--copy" && ev.source instanceof HTMLElement && ev.target instanceof Element) {
+        performCopy(ev.source, extractCopySourceText(ev.target));
+      }
+    },
+    true
+  );
+
+  // Progressive fallback strictly when native CommandEvent is absent (never double-copy)
+  if (!("CommandEvent" in window)) {
+    document.addEventListener("click", (ev) => {
+      if (ev.defaultPrevented || !(ev.target instanceof Element)) return;
+      const btn = ev.target.closest('button[command="--copy"]');
+      if (!(btn instanceof HTMLElement)) return;
+      const targetId = btn.getAttribute("commandfor");
+      const target = targetId ? document.getElementById(targetId) : null;
+      if (target) performCopy(btn, extractCopySourceText(target));
+    });
+  }
+
+  // Legacy data-copy / data-copy-target buttons (exclude Invoker Command buttons so they never double-fire)
+  document.querySelectorAll("[data-copy]:not([command]), [data-copy-target]:not([command])").forEach((btn) => {
     btn.dataset.origLabel = btn.textContent || "Copy";
-    btn.addEventListener("click", async () => {
+    btn.addEventListener("click", () => {
       let text = btn.getAttribute("data-copy") || "";
       const targetSel = btn.getAttribute("data-copy-target");
       if (targetSel) {
         const el = document.querySelector(targetSel);
-        if (el) text = el.textContent || "";
+        if (el) text = extractCopySourceText(el);
       }
-      const original = btn.dataset.origLabel || "Copy";
-      if (btn._copyTimer) clearTimeout(btn._copyTimer);
-      try {
-        await navigator.clipboard.writeText(text);
-        btn.textContent = "Copied";
-        btn._copyTimer = setTimeout(() => {
-          btn.textContent = original;
-          btn._copyTimer = null;
-        }, 1600);
-      } catch (_) {
-        btn.textContent = "Select & copy";
-        btn._copyTimer = setTimeout(() => {
-          btn.textContent = original;
-          btn._copyTimer = null;
-        }, 1800);
-      }
+      performCopy(btn, text);
     });
   });
 
@@ -238,7 +307,7 @@
   const DATA = JSON.parse(dataEl.textContent || "{}");
   const REPO_URL = String(DATA.repo_url || "").replace(/\/+$/, "");
   const REVIEW_EMAIL = String(DATA.review_email || "review@solvequantumgravity.com");
-  const RELEASE_TAG = `v${String(DATA.version || "0.7.4")}`;
+  const RELEASE_TAG = `v${String(DATA.version || "0.7.5")}`;
   const REVIEW_ISSUE_URL = REPO_URL
     ? `${REPO_URL}/issues/new?template=03-correction-or-scope-review.yml`
     : "#";
@@ -276,8 +345,17 @@
     ["closed", "closed"],
   ]);
 
+  const HORIZON_LABELS = new Map([
+    ["sharp", "Sharp"],
+    ["conditional", "Conditional"],
+    ["incremental", "Incremental"],
+    ["programme", "Programme"],
+    ["conceptual", "Conceptual"],
+  ]);
+
   const formatStatusLabel = (st) => STATUS_LABELS.get(st) || String(st || "").replaceAll("_", " ");
   const formatSubstatusLabel = (sub) => SUBSTATUS_LABELS.get(sub) || "";
+  const formatHorizonLabel = (h) => HORIZON_LABELS.get(h) || "";
 
   const claimsById = new Map((DATA.claims || []).map((c) => [c.id, c]));
   const siphonsById = new Map((DATA.siphon_sources || []).map((s) => [s.id, s]));
@@ -350,6 +428,11 @@
 
   const claimFilterBtns = [...document.querySelectorAll("[data-claim-filter]")];
   const claimRows = [...document.querySelectorAll(".claims-table tbody tr[data-status]")];
+  const extTrackBtns = [...document.querySelectorAll("[data-ext-track-filter]")];
+  const extClaimBtns = [...document.querySelectorAll("[data-ext-claim-filter]")];
+  const extRows = [...document.querySelectorAll(".index-row[data-ext-track]")];
+  const extFilterStatus = document.getElementById("ext-filter-status");
+  const extEmpty = document.getElementById("ext-empty");
   const taskFilterBtns = [...document.querySelectorAll("[data-task-filter]")];
   const taskCards = [...document.querySelectorAll("[data-task-kind]")];
   const tasksEmpty = document.getElementById("tasks-empty");
@@ -364,6 +447,8 @@
     dagFocus: null,
     dagSource: null,
     claimFilter: "all",
+    extTrack: "all",
+    extClaim: "all",
     taskFilter: "all",
   };
 
@@ -612,6 +697,27 @@
       row.hidden = !show;
     });
 
+    extTrackBtns.forEach((b) =>
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-ext-track-filter") === uiState.extTrack))
+    );
+    extClaimBtns.forEach((b) =>
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-ext-claim-filter") === uiState.extClaim))
+    );
+    let shownExt = 0;
+    extRows.forEach((row) => {
+      const trackMatch = uiState.extTrack === "all" || row.getAttribute("data-ext-track") === uiState.extTrack;
+      const claimsAttr = (row.getAttribute("data-ext-claims") || "").split(",").filter(Boolean);
+      const claimMatch = uiState.extClaim === "all" || claimsAttr.includes(uiState.extClaim);
+      const visible = trackMatch && claimMatch;
+      row.hidden = !visible;
+      if (visible) shownExt += 1;
+    });
+    if (extFilterStatus) {
+      const totalExt = Number(extFilterStatus.getAttribute("data-total") || extRows.length);
+      extFilterStatus.textContent = `Showing ${shownExt} of ${totalExt} external archives`;
+    }
+    if (extEmpty) extEmpty.hidden = shownExt > 0;
+
     taskFilterBtns.forEach((b) =>
       b.setAttribute("aria-pressed", String(b.getAttribute("data-task-filter") === uiState.taskFilter))
     );
@@ -728,6 +834,9 @@
   const focusSiphonCard = (sid) => {
     const el = document.getElementById(`siphon-${sid}`);
     if (el) {
+      if (el.hidden) {
+        setState({ extTrack: "all", extClaim: "all" });
+      }
       flashElement(el);
       return;
     }
@@ -869,6 +978,7 @@
   const dialogIdBadge = document.getElementById("dialog-claim-id");
   const dialogStatusBadge = document.getElementById("dialog-claim-status");
   const dialogSubstatusBadge = document.getElementById("dialog-claim-substatus");
+  const dialogHorizonBadge = document.getElementById("dialog-claim-horizon");
   const dialogTitle = document.getElementById("claim-dialog-title");
   const dialogBody = document.getElementById("dialog-claim-body");
 
@@ -985,6 +1095,11 @@
       const subText = formatSubstatusLabel(c.substatus);
       dialogSubstatusBadge.textContent = subText;
       dialogSubstatusBadge.hidden = !subText;
+    }
+    if (dialogHorizonBadge) {
+      const hLabel = formatHorizonLabel(c.horizon);
+      dialogHorizonBadge.textContent = hLabel ? `Horizon: ${hLabel}` : "";
+      dialogHorizonBadge.hidden = !hLabel;
     }
     dialogTitle.innerHTML = formatInlineMath(c.title);
 
@@ -1166,9 +1281,17 @@
     btn.addEventListener("click", () => openClaimDialog(btn.getAttribute("data-inspect-claim")));
   });
 
-  // 6. Wire Claim Ledger, Task Desk & Ledger Stream interactions through pure setState
+  // 6. Wire Claim Ledger, External Index, Task Desk & Ledger Stream interactions through pure setState
   claimFilterBtns.forEach((btn) => {
     btn.addEventListener("click", () => setState({ claimFilter: btn.getAttribute("data-claim-filter") || "all" }));
+  });
+
+  extTrackBtns.forEach((btn) => {
+    btn.addEventListener("click", () => setState({ extTrack: btn.getAttribute("data-ext-track-filter") || "all" }));
+  });
+
+  extClaimBtns.forEach((btn) => {
+    btn.addEventListener("click", () => setState({ extClaim: btn.getAttribute("data-ext-claim-filter") || "all" }));
   });
 
   taskFilterBtns.forEach((btn) => {

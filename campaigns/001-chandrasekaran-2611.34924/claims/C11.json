@@ -10,6 +10,7 @@
   ],
   "status": "open_or_blocked",
   "substatus": "mixed_open_and_blocked",
+  "horizon": "conditional",
   "epistemic_note": "Finite rational App. E cylinder traces & CDMW integer-weight criterion formalized in Lean 4 (Audit 09, 24 checks); continuum reconstruction & gravitational E.17 realization remain open/blocked (T08).",
   "conditional_assumptions": [
     "Abstract theorem requires Condition 5 energy filtering, finite cylinder-trace hypothesis to remove filter, and 4-boundary/n-boundary RP & factorization; gravitational realization imports dim H_D < infinity from C07"
