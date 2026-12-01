@@ -157,7 +157,11 @@ def uniform_density_constant_enclosure(lo: float = 3.0, hi: float = 9.0, tol: fl
     Outside [lo, hi] = [3, 9] analytic bounds suffice: for 0 < Z <= 3 the series of J alternates with terms
     decreasing in n (ratio (n+1) Z^2/(n (2n+3)(2n+4)) <= 27/112), so 0 <= 3J/Z^3 <= Z^2/15 <= 0.6; for Z >= 9,
     3J/Z^3 = 1 + 12 sin Z/Z^3 - 24 (1 - cos Z)/Z^4 <= 1 + 12/729.  On [3, 9]: branch-and-bound with outward-rounded
-    interval arithmetic (mpmath.iv) in the mean-value form f(m) + f'(X)(X - m)."""
+    interval arithmetic (mpmath.iv) in the mean-value form f(m) + f'(X)(X - m).  The search interval [lo, hi] must
+    contain [3, 9] (and lo > 0): a narrower one leaves part of [3, 9] covered by neither the search nor the analytic
+    bounds, so ValueError.  A wider one is still rigorous (the two analytic bounds hold on all of (0, 3] and [9, inf))."""
+    if not (0.0 < lo <= 3.0 and hi >= 9.0):
+        raise ValueError(f"search interval [{lo}, {hi}] must contain [3, 9] (with lo > 0) for the analytic tail bounds")
     iv = mp.iv
 
     def f(z):

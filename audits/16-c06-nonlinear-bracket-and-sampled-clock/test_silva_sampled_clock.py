@@ -12,6 +12,7 @@ import math
 
 import mpmath as mp
 import numpy as np
+import pytest
 import sympy as sp
 
 from silva_sampled_clock import (
@@ -78,7 +79,9 @@ def test_response_bounds_and_uniform_density_constant():
     """|H| <= 1/3 is sharp (z -> 0); Silva's |zH| <= 2 holds with sharp maximum 1.0631 at z = 5.487.
     c_J = sup_Z 3J(Z)/Z^3 is ENCLOSED in [1.022231, 1.022232] (outward-rounded interval branch-and-bound on [3, 9],
     analytic bounds 0.6 and 1 + 12/729 outside), attained near Z = 7.31; so rho_r <= 1.022232 (16/3pi) w^3 (1.0222 is
-    NOT an upper bound) and the (64/3pi) w^3 bound behind (11) is 3.913x loose."""
+    NOT an upper bound) and the (64/3pi) w^3 bound behind (11) is 3.913x loose.  The analytic tail bounds need the
+    search to cover [3, 9]: a narrower interval ((8, 9) would return 1.016476, (3, 8), (0, 9)) raises ValueError; a
+    wider one, (1, 12), returns the same enclosure."""
     b = response_bounds()
     assert abs(b["max_abs_H"] - 1 / 3) < 1e-9
     assert 1.0630 < b["max_abs_zH"] < 1.0632 and 5.48 < b["argmax_zH"] < 5.50
@@ -86,6 +89,11 @@ def test_response_bounds_and_uniform_density_constant():
     assert 1.022231 <= enc["lower"] <= enc["upper"] <= 1.022232 and enc["outside_bound"] < enc["lower"]
     assert 7.30 < enc["argmax"] < 7.33 and enc["lower"] <= b["c_J"] <= enc["upper"]
     assert b["c_J"] > 1.0222 and 3.913 < 4 / enc["upper"] < 4 / enc["lower"] < 3.914
+    for lo, hi in ((8.0, 9.0), (3.0, 8.0), (0.0, 9.0)):
+        with pytest.raises(ValueError, match=r"must contain \[3, 9\]"):
+            uniform_density_constant_enclosure(lo, hi)
+    wide = uniform_density_constant_enclosure(1.0, 12.0)
+    assert 1.022231 <= wide["lower"] <= wide["upper"] <= 1.022232
 
 
 def test_j_closed_form_is_stable_at_the_origin():
@@ -151,8 +159,9 @@ def test_generator_averaged_infimum_spin_weighted_sectors_and_sum_rule():
     """Sec. 3.2 / App. A 'average over generators' for the uniform weight on S^2, decomposed into spin-weight-2
     harmonic sectors truncated at j <= j_max: the averaged vacuum equals the single-generator vacuum (sum rule, 1e-7),
     the Wigner d^j_{2,-2} are orthogonal (1e-12) and the j-tail of the vacuum is negligible; the finite-system infimum
-    is -12.2, -48.9, -146.9 at Lambda = 10, 20, 40, between the single-generator value and 0, so averaging over
-    generators does not restore a lower bound on these truncations (corroborating Silva App. A)."""
+    is -12.2, -48.9, -146.9 at Lambda = 10, 20, 40, between the single-generator value and 0.  Each finite system has a
+    finite lower bound; the infimum DECREASES across the tested truncations, so averaging over generators does not stop
+    the decrease (corroborating Silva App. A)."""
     out = {lam: averaged_cone_infimum(lam) for lam in (10, 20, 40)}
     for lam, o in out.items():
         single = single_cone_infimum(lam)

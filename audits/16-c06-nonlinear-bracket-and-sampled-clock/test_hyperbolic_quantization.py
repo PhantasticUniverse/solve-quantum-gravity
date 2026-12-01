@@ -17,9 +17,12 @@ from hyperbolic_quantization import (
     chart_poisson_matrix,
     continuum_alpha_on_geodesic,
     darboux_chart,
+    darboux_inverse,
     darboux_inverse_roundtrip,
     darboux_pullback_error,
+    exp_from_covector,
     grad_S,
+    hyperboloid_differential,
     kappa_from_area,
     laplacian_ground,
     lattice_alpha_on_link,
@@ -79,7 +82,12 @@ def test_global_chart_is_smooth_at_coincident_vertices():
     psi d_z d_w t + psi' d_z t (x) d_w t: agree with the reference at generic points (1e-13) and with 50-digit mpmath
     derivatives at separations 1e-12 ... 2 (1e-14); vanish exactly at z = w, where d_z d_w S = -g(z).  At the spherical
     background (all vertices at o) the chart is finite with every momentum exactly 0 for n = 2, 4, 6, pulls back
-    Omega_lat (1e-8), round-trips, and keeps {Q, P} = +1; likewise with one repeated (zero-length) link."""
+    Omega_lat (1e-8), round-trips, and keeps {Q, P} = +1; likewise with one repeated (zero-length) link.
+    INVERSE chart: the exp map uses the analytic embedding differential dX (tangent and isometric, 1e-12; the
+    finite-difference tangent of the draft rounded to 0 for tiny links and returned NaN), exp_z(log_z w) = w (1e-12,
+    separations 1e-12 ... 1); full forward+inverse round trips (z -> (Q, P) -> z and (Q, P) -> z -> (Q, P), 1e-13
+    absolute) on Astra's repeated-first-link n = 6 configuration and, for n = 2, 4, 6, with EVERY link (including the
+    two links to o) of length 0 and of length 1e-12."""
     rng = np.random.default_rng(162)
     for _ in range(20):
         z, w = rng.uniform(-1.5, 1.5, 2), rng.uniform(-1.5, 1.5, 2)
@@ -123,11 +131,45 @@ def test_global_chart_is_smooth_at_coincident_vertices():
             assert darboux_inverse_roundtrip(zs, vs, kappa=1.3) < 1e-9
             assert np.abs(chart_poisson_matrix(zs, vs, kappa=1.3) - can).max() < 1e-8
 
+    def minkowski(a, b):
+        return a[0] * b[0] - a[1] * b[1] - a[2] * b[2]
+
+    for _ in range(8):
+        z, vel = rng.uniform(-1.5, 1.5, 2), rng.uniform(-1, 1, 2) * 10.0 ** rng.uniform(-14, 0)
+        x, y = z[1], np.exp(-z[0])
+        X = np.array([(x * x + y * y + 1) / (2 * y), x / y, (x * x + y * y - 1) / (2 * y)])
+        T = hyperboloid_differential(z, vel)
+        speed2 = vel[0] ** 2 + np.exp(2 * z[0]) * vel[1] ** 2
+        assert abs(minkowski(T, X)) < 1e-12 * np.sqrt(speed2) and abs(-minkowski(T, T) / speed2 - 1) < 1e-12
+        for sep in (1e-12, 1e-6, 1.0):
+            w = z + sep * rng.uniform(-1, 1, 2)
+            assert np.abs(exp_from_covector(z, -grad_S(z, w, 1)) - w).max() < 1e-12
+
+    def full_roundtrip(zs, vs):
+        qp = darboux_chart(zs, vs, kappa=1.3)
+        rec = darboux_inverse(qp, vs, len(zs), kappa=1.3)
+        assert np.isfinite(qp).all() and np.isfinite(rec).all()
+        return max(np.abs(rec - zs).max(), np.abs(darboux_chart(rec, vs, kappa=1.3) - qp).max())
+
+    za = 0.08 * np.array([(1, -2), (1, -2), (3, 1), (-1, 3), (-2, -1), (2, 1)], dtype=float)
+    va = np.linspace(0.1, 1.0, 8)
+    assert full_roundtrip(za, va) < 1e-13 and darboux_pullback_error(za, va, kappa=1.3)["relative"] < 1e-8
+    can6 = np.block([[np.zeros((6, 6)), np.eye(6)], [-np.eye(6), np.zeros((6, 6))]])
+    assert np.abs(chart_poisson_matrix(za, va, kappa=1.3) - can6).max() < 1e-8
+    for n in (2, 4, 6):
+        vs = np.linspace(0.1, 1.0, n + 2)
+        for sep in (0.0, 1e-12):
+            for link in range(n + 1):  # link i joins vertices i, i + 1 (vertices 0 and n + 1 are o)
+                full = np.vstack([np.zeros(2), rng.uniform(-0.8, 0.8, size=(n, 2)), np.zeros(2)])
+                moved, anchor = (link + 1, link) if link < n else (n, n + 1)  # place a free vertex at sep from its partner
+                full[moved] = full[anchor] + sep * np.array([0.6, -0.8])
+                assert full_roundtrip(full[1:-1], vs) < 1e-13
+
 
 def test_link_momentum_shifts_are_q_gradients_at_n4_but_not_at_n6():
     """In the chart, link (z_{j-1}, z_j) has length |P_k - p_j^-|/(kappa m), shifted by p_j^- = -kappa m_j d_1 S(z_j, z_{j+1}).
     For n = 4 that shift depends only on Q (z_3 is a chart coordinate), so e^{iG(Q)} removes it; for n = 6 the
-    shift of the first link depends on the chart momentum P_2 (|d p_2^- / d P| ~ 0.85) because z_3 is reconstructed
+    shift of the first link depends on the chart momentum P_2 (|d p_2^- / d P| = 0.64, 1.36) because z_3 is reconstructed
     from P_2: the one-factor -Delta floor argument does not extend beyond n = 4 without a multi-mode construction."""
     rng = np.random.default_rng(163)
     for _ in range(2):
@@ -159,7 +201,8 @@ def test_vertex_sampled_clock_flat_and_curved_share_the_window():
     lambda_min of u_*(Xi_*) = sum_k w_k exp(min(Xi(v_k), Xi_*)), flat versus EXACT curved (L^2(H^2),
     Laplace-Beltrami, geodesic-flow Egorov map).  s = 50: > 300x growth over Xi_* = 4..16 in both; s = 100: > 4x over
     4..20 in both, curved above flat at every cap (curved ell = 0 at Xi_* = 20: 50.31483); s = 200: < 0.2% change over
-    12..20 (curved/flat 1.12).  (R, N) = (12, 400) agrees to 1e-3; the double-precision floor is < 1e-6 lambda_min.
+    12..20 (curved/flat 1.12).  (R, N) = (12, 400) agrees to 1e-3 at s = 100, 200 (curved, ell = 0, Xi_* = 8, 20) but
+    NOT at s = 50, Xi_* = 20, where it moves lambda_min by -5.53%; the double-precision floor is < 1e-6 lambda_min.
     This is growth and a plateau within the window for these regulators, not a continuum statement: every finite matrix
     saturates for Xi_* > lambda_max(Xi(1)) (> 10^3 here), and the link-integrated clock differs (next witness)."""
     xs = (4, 8, 12, 16, 20)
@@ -186,6 +229,10 @@ def test_vertex_sampled_clock_flat_and_curved_share_the_window():
         a = link_clock_lambda_min(k, (8, 20), True, ells=(0,))["lambda_min"]
         b = link_clock_lambda_min(k, (8, 20), True, R=12.0, N=400, ells=(0,))["lambda_min"]
         assert all(abs(y / x - 1) < 1e-3 for x, y in zip(a, b))
+    k50 = kappa_from_area(50)
+    a50 = link_clock_lambda_min(k50, (20,), True, ells=(0,))["lambda_min"][0]
+    b50 = link_clock_lambda_min(k50, (20,), True, R=12.0, N=400, ells=(0,))["lambda_min"][0]
+    assert -0.060 < b50 / a50 - 1 < -0.050
 
 
 def test_link_integrated_clock_window_and_regulator_dependence():
@@ -195,7 +242,8 @@ def test_link_integrated_clock_window_and_regulator_dependence():
     23.23700 (16 nodes) against 50.31483 vertex-sampled; the 16-node growth over Xi_* = 4..20 is 3.10x, BELOW the
     vertex-sampled witness's 4x.  Table (8 nodes, ell <= 3): s = 50 grows > 150x over 4..16 in both models; s = 100
     keeps growing in both (2.5x - 3.5x over 4..20, curved above flat); s = 200 plateaus in both (curved/flat 1.11).
-    (R, N) = (12, 400) agrees to 1e-3; double-precision floor < 1e-6 lambda_min."""
+    (R, N) = (12, 400) agrees to 1e-3 at s = 100, 200 (curved, ell = 0, Xi_* = 8, 20) but NOT at s = 50, Xi_* = 20,
+    where it moves lambda_min by -0.581% (8 nodes) and -1.54% (16 nodes); double-precision floor < 1e-6 lambda_min."""
     k100 = kappa_from_area(100)
     g8 = link_clock_lambda_min(k100, (4, 20), True, ells=(0,), quadrature="gauss", nodes=8)["lambda_min"]
     g16 = link_clock_lambda_min(k100, (4, 20), True, ells=(0,), quadrature="gauss", nodes=16)["lambda_min"]
@@ -223,6 +271,12 @@ def test_link_integrated_clock_window_and_regulator_dependence():
         a = link_clock_lambda_min(k, (8, 20), True, ells=(0,), quadrature="gauss", nodes=8)["lambda_min"]
         b = link_clock_lambda_min(k, (8, 20), True, R=12.0, N=400, ells=(0,), quadrature="gauss", nodes=8)["lambda_min"]
         assert all(abs(y / x - 1) < 1e-3 for x, y in zip(a, b))
+    k50 = kappa_from_area(50)
+    for nodes, lo, hi in ((8, -0.0065, -0.0050), (16, -0.0170, -0.0140)):
+        a50 = link_clock_lambda_min(k50, (20,), True, ells=(0,), quadrature="gauss", nodes=nodes)["lambda_min"][0]
+        b50 = link_clock_lambda_min(k50, (20,), True, R=12.0, N=400, ells=(0,), quadrature="gauss",
+                                    nodes=nodes)["lambda_min"][0]
+        assert lo < b50 / a50 - 1 < hi
 
 
 def test_casimir_floor_of_the_exact_link_term():

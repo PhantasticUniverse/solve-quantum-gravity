@@ -146,22 +146,29 @@ def geodesic_point(z, w, t: float) -> np.ndarray:
     return _from_hyperboloid((math.sinh((1 - t) * d) * X + math.sinh(t * d) * Y) / math.sinh(d))
 
 
+def hyperboloid_differential(z, vel) -> np.ndarray:
+    """Analytic differential of the embedding z -> X(z) applied to a coordinate velocity: with x = z2, y = e^{-z1},
+    dx = vel_2 and dy = -y vel_1, dX = (x/y, 1/y, x/y) dx + ((y^2 - x^2 - 1)/(2y^2), -x/y^2, (y^2 - x^2 + 1)/(2y^2)) dy.
+    The embedding is isometric, so <dX, X> = 0 and -<dX, dX> = vel_1^2 + e^{2 z1} vel_2^2 (Minkowski) exactly."""
+    x, y = _uhp(z)
+    dx, dy = vel[1], -y * vel[0]
+    return np.array([x / y * dx + (y * y - x * x - 1) / (2 * y * y) * dy,
+                     dx / y - x / (y * y) * dy,
+                     x / y * dx + (y * y - x * x + 1) / (2 * y * y) * dy])
+
+
 def exp_from_covector(z, p, curved: bool = True) -> np.ndarray:
-    """exp_z(g^{-1} p): the point reached from z with initial velocity g^{-1}p in unit time."""
+    """exp_z(g^{-1} p): the point reached from z with initial velocity g^{-1}p in unit time, cosh(s) X + sinh(s)/s dX
+    on the hyperboloid with the analytic tangent dX (no renormalisation: |dX| = s by isometry, so tiny or repeated
+    links stay finite and exact to rounding)."""
     if not curved:
         return np.asarray(z) + np.asarray(p)
     vel = np.array([p[0], math.exp(-2 * z[0]) * p[1]])  # g^{-1} p, g = diag(1, e^{2 z1})
-    speed = math.sqrt(vel[0] ** 2 + math.exp(2 * z[0]) * vel[1] ** 2)
-    if speed < 1e-15:
+    speed = math.hypot(vel[0], math.exp(z[0]) * vel[1])
+    if speed == 0.0:
         return np.array(z, dtype=float)
-    X = _to_hyperboloid(z)
-    # push the coordinate velocity into the hyperboloid tangent space by a central difference of the embedding
-    h = 1e-6
-    T = (_to_hyperboloid(np.asarray(z) + h * vel) - _to_hyperboloid(np.asarray(z) - h * vel)) / (2 * h)
-    T = T - _minkowski(T, X) * X  # project (Minkowski) onto the tangent space
-    nrm = math.sqrt(-_minkowski(T, T))
-    T = T / nrm * speed
-    return _from_hyperboloid(math.cosh(speed) * X + math.sinh(speed) / speed * T)
+    return _from_hyperboloid(math.cosh(speed) * _to_hyperboloid(z)
+                             + math.sinh(speed) / speed * hyperboloid_differential(z, vel))
 
 
 # ---------------------------------------------------------------------------
