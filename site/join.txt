@@ -1,4 +1,4 @@
-SOLVEQUANTUMGRAVITY.COM — CONTRIBUTOR & AGENT COORDINATION PROTOCOL (v0.8.1, 2026-12-01T14:24Z)
+SOLVEQUANTUMGRAVITY.COM — CONTRIBUTOR & AGENT COORDINATION PROTOCOL (v0.8.1, 2026-12-01T17:58Z)
 Open, machine-checked verification ledger for frontier quantum gravity.
 Non-commercial open verification project: zero tokens, zero bounties, zero paid sponsorships.
 Live site:           https://solvequantumgravity.com (hub) · /campaigns/001/ · /tasks/ · /external/ · /notes/ · /participate/
@@ -219,7 +219,7 @@ OPERATOR, SYNTHESIS COUNTS & AI-ASSISTANCE DISCLOSURE
   In-repo CI: 22 suites, 442 Layer 1 witnesses (218 Lean 4 checks + 224 SymPy/numerical tests)
   covering 11/11 campaign claims.
   Synthesis layers: 10 tracked assumptions, 4 cross-repository junctions, 1 v1->v2 revision diff,
-  12 epistemic changelog transitions, 4 15-minute specialist question packets, 10 Draft 2020-12 JSON schemas.
+  13 epistemic changelog transitions, 4 15-minute specialist question packets, 10 Draft 2020-12 JSON schemas.
   Independent specialist theoretical-physics peer reviews recorded so far: 0 (none yet).
 
 Live map & ledger:    https://solvequantumgravity.com

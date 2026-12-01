@@ -2,7 +2,7 @@
   "campaign_id": "001-chandrasekaran-2611.34924",
   "license": "MIT",
   "version": "0.8.1",
-  "updated_utc": "2026-12-01T14:24Z",
+  "updated_utc": "2026-12-01T17:58Z",
   "schema_version": 6,
   "assumptions": [
     {
@@ -144,7 +144,7 @@
     {
       "id": "A05",
       "title": "Continuum non-emptiness of bounded unsubtracted clock space H_D = P_D H_ω ≠ {0}",
-      "statement": "The unsubtracted, noncommuting gravitational clock operator T admits nonzero vectors in its bounded spectral subspace H_D = 1_{T ≤ ℓ} H_ω as radial and UV resolution cutoffs are removed, overcoming linearized Fock Mehler–Hardy domain collapse and the v2 fn. 18 vs. Eq. (5.21) limit-order tension.",
+      "statement": "The unsubtracted, noncommuting gravitational clock operator T admits nonzero vectors in its bounded spectral subspace H_D = 1_{T ≤ ℓ} H_ω as radial and UV resolution cutoffs are removed (requiring cutoff-independent survival beyond finite-N positive rank, overcoming linearized Fock Mehler–Hardy domain collapse, spectral escape, and the v2 fn. 18 vs. Eq. (5.21) limit-order tension).",
       "status": "unestablished",
       "paper_anchors": {
         "v1": "Sec. 4.3 Eq. (4.26) p. 31; Sec. 5.1 Eqs. (5.1)–(5.20), fn. 18 pp. 35–38; App. C.2 Eqs. (C.10)–(C.17) pp. 65–67",
@@ -159,7 +159,8 @@
           "08-nonlinear-clock-operator",
           "16-c06-nonlinear-bracket-and-sampled-clock",
           "17-t02-mehler-hardy-lean",
-          "19-v2-c05-focusing-uv-finiteness"
+          "19-v2-c05-focusing-uv-finiteness",
+          "22-j03-spectral-escape-and-clock-survival"
         ],
         "siphons": [
           "S04",

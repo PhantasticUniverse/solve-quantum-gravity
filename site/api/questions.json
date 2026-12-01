@@ -2,7 +2,7 @@
   "campaign_id": "001-chandrasekaran-2611.34924",
   "license": "MIT",
   "version": "0.8.1",
-  "updated_utc": "2026-12-01T14:24Z",
+  "updated_utc": "2026-12-01T17:58Z",
   "schema_version": 6,
   "questions": [
     {
@@ -94,7 +94,7 @@
       ],
       "question": "Can fluctuating corner data or nonlinear H² parallel transport drive shrinking-packet shear commutator expectations to zero (Mogni, P05 Thm. 4.2) so Chandrasekaran's proposed unsubtracted clock mechanism (Eq. 5.21 / App. C.2) admits nonzero continuum states despite the v2 fn. 18 limit-order split?",
       "v2_anchors": "v2 Sec. 5.1–5.2 Eqs. (5.4), (5.21), fn. 23 pp. 41–44; Sec. 4.6 fn. 18 p. 37; App. C.2 Eqs. (C.11)–(C.18) pp. 76–78",
-      "minimal_witness_or_countermodel": "In linearized Fock quantizations, Audit 17's 68 Lean 4 theorems formalize one-mode Mehler–Hardy domain collapse, P05 Thm. 4.2 proves finite unsubtracted clock readings require vanishing shrinking-packet shear commutators, and Audit 19's separable Gaussian model realizes P(X_N ≤ X) → 0 as N → ∞ (fn. 18) while upper tails vanish as L_clock → ∞ at fixed N (Eq. 5.21).",
+      "minimal_witness_or_countermodel": "In linearized Fock quantizations, Audit 17's 68 Lean 4 theorems formalize one-mode Mehler–Hardy domain collapse, P05 Thm. 4.2 proves finite unsubtracted clock readings require vanishing shrinking-packet shear commutators, Audit 19's separable Gaussian model realizes P(X_N ≤ X) → 0 as N → ∞ (fn. 18) while upper tails vanish as L_clock → ∞ at fixed N (Eq. 5.21), and Audit 22 (J03 synthesis) proves finite-cutoff rank P_N ≥ 1 does not block strong spectral escape even with summable (F.12) shells, reconciles Audit 16's ⟨cos⟩ = 0.12 with Mogni via classical scale separation D_M ≤ (2δ/a)Ξ⁽²⁾, removes √(N/2) from Mogni's classical transport Eq. (24), and proves a positive-rank window-escape bound without a global scalar floor (leaving quantum Assumption 1 open).",
       "competing_interpretations": [
         {
           "stance": "paper_reading",
@@ -112,7 +112,8 @@
         "08-nonlinear-clock-operator",
         "16-c06-nonlinear-bracket-and-sampled-clock",
         "17-t02-mehler-hardy-lean",
-        "19-v2-c05-focusing-uv-finiteness"
+        "19-v2-c05-focusing-uv-finiteness",
+        "22-j03-spectral-escape-and-clock-survival"
       ],
       "siphon_or_commentary_refs": [
         "S04",

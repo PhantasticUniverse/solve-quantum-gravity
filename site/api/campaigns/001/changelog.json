@@ -2,9 +2,32 @@
   "campaign_id": "001-chandrasekaran-2611.34924",
   "license": "MIT",
   "version": "0.8.1",
-  "updated_utc": "2026-12-01T14:24Z",
+  "updated_utc": "2026-12-01T17:58Z",
   "schema_version": 6,
   "entries": [
+    {
+      "id": "E13",
+      "date_utc": "2026-12-01T17:58Z",
+      "transition_type": "gap_narrowed",
+      "headline": "Audit 22 (J03) proves spectral-escape bounds, uniform H² transport & reconciles Audit 16 with Mogni P05",
+      "detail": "First cumulative J03 synthesis (18 witnesses, 76/76 mutants killed, clean-room cross-audited & approved by Gemini 4 Neon) composes Audit 16, Mogni P05, and Audits 17, 19 & 21: proves rank P_N ≥ 1 escapes strongly even with summable (F.12) shells, establishes GSR overlap-survival tightness and Σa_k vs. Σa_k² phase separation, removes √(N/2) from Mogni's classical transport Eq. (24), reconciles Audit 16's ⟨cos⟩ = 0.12 via D_M ≤ (2δ/a)Ξ⁽²⁾ (unbounded vacuum focusing), and proves a positive-rank fixed-window escape bound without a global scalar floor (quantum Assumption 1 remains open).",
+      "claims": [
+        "C06"
+      ],
+      "assumptions": [
+        "A05"
+      ],
+      "refs": [
+        "22-j03-spectral-escape-and-clock-survival",
+        "16-c06-nonlinear-bracket-and-sampled-clock",
+        "17-t02-mehler-hardy-lean",
+        "19-v2-c05-focusing-uv-finiteness",
+        "21-v2-c03-physical-state-extension",
+        "P05",
+        "J03",
+        "T01"
+      ]
+    },
     {
       "id": "E12",
       "date_utc": "2026-12-01T12:55Z",
