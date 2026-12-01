@@ -72,6 +72,9 @@ def test_opposite_gram_weights_and_uniform_fourier_lower_bound():
         assert abs(shifted[1] - logs[1] + 1.22 * n) < 2e-11
         assert abs(logs[2] + 2 * (0.23 - (0.14 if n >= 3 else 0))) < 2e-12
         assert sum(logs[:2]) > logs[2]
+        neg = gram_logs(lambda t: -profile(t), n, x, w)
+        assert sum(neg[:2]) > neg[2] > 0
+        assert max(abs(v) for v in gram_logs(lambda t: 0 * t, n, x, w)[:2]) < 1e-12
         def extremizer(t):
             return sum(np.cos(2 * np.pi * j * t) / j**2 for j in range(1, n+1))
         trunc = sum(1 / j**2 for j in range(1, n+1))
