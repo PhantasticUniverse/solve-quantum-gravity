@@ -1212,9 +1212,12 @@
                 ? safeHttpsUrl(`${rawUrl.split("/releases/tag/")[0]}/commit/${s.resolved_commit}`)
                 : rawUrl;
             const linkLabel = s.is_self ? `repo (${RELEASE_TAG})` : "pinned source";
+            const sourceTail = s.upstream_unavailable_utc
+              ? `<span class="dialog-muted">upstream unavailable (HTTP 404 on ${escapeHtml(s.upstream_unavailable_utc)})</span>`
+              : `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(linkLabel)}</a>`;
             return `<li><strong>${escapeHtml(s.id)}: ${escapeHtml(s.name)}</strong> (${escapeHtml(
               formatReplayStatus(s.replay_status)
-            )}) &mdash; <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(linkLabel)}</a></li>`;
+            )}) &mdash; ${sourceTail}</li>`;
           })
           .join("")}</ul>`
       : `<p class="dialog-muted">No ecosystem sources linked yet.</p>`;
