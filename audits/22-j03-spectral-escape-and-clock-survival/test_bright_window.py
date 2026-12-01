@@ -1,0 +1,131 @@
+"""Part II.3: quantitative escape of fixed-window states in the regulated positive-rank regime."""
+
+import math
+
+import numpy as np
+
+from bright_window import (
+    accepted_vectors,
+    compression_ratio,
+    escape_bound_vector,
+    flag_block,
+    mogni_pair_strengths,
+    window_bound,
+    window_overlap,
+)
+from h2_transport import block_constant, mogni_c_eps
+from spectral_escape import spectral_projection
+
+
+def _psd_contraction(rng, dim):
+    q, _ = np.linalg.qr(rng.standard_normal((dim, dim)))
+    return (q * rng.uniform(0, 1, dim)) @ q.T
+
+
+def test_window_escape_bound_abstract_saturation_and_cor32():
+    """Theorem II.3 on random finite instances: T = (1/beta) sum_k (X_k^2 + Y_k^2) + S (so (H1) holds with beta = 4),
+    C = sum_k [X_k, Y_k]/i, any 0 <= A <= 1 and Lam > 0, R = C - Lam A, r = max |<psi, R psi>| on ran P: then
+    P A P <= eps P with eps = (beta l + r)/Lam and ||P phi|| <= sqrt(eps) ||A^{1/2} phi|| + ||(1 - A) phi||.  Both
+    inequalities are attained in the two-dimensional model P = |p><p|, A = |b><b|, |<p, b>|^2 = eps, phi = b.  With A = 1
+    and R = 0 the bound forces P = 0 once Lam > beta l (Mogni Cor. 3.2).  Remainder control is necessary: X = Y = 0,
+    T = 0 has C = 0 = Lam A + R with R = -Lam A, so r = Lam, eps = 1 and the window survives whatever Lam."""
+    rng = np.random.default_rng(2611)
+    dim, beta = 10, 4.0
+    worst = 0.0
+    for _ in range(40):
+        X = [(g + g.T) / 2 for g in rng.standard_normal((3, dim, dim))]
+        Y = [(g + g.T) / 2 for g in rng.standard_normal((3, dim, dim))]
+        S = _psd_contraction(rng, dim)
+        T = sum(x @ x + y @ y for x, y in zip(X, Y)) / beta + S
+        C = sum((x @ y - y @ x) / 1j for x, y in zip(X, Y))
+        A = _psd_contraction(rng, dim)
+        lam = float(rng.uniform(1, 20))
+        R = C - lam * A
+        ell = float(np.quantile(np.linalg.eigvalsh(T), 0.4))
+        P = spectral_projection(T, 0, ell)
+        w, u = np.linalg.eigh(P)
+        Bs = u[:, w > 0.5]
+        r = float(np.abs(np.linalg.eigvalsh(Bs.T @ R @ Bs)).max())
+        eps = window_bound(ell, lam, r, beta)
+        ratio = compression_ratio(P, A)
+        assert ratio <= eps * (1 + 1e-10)
+        worst = max(worst, ratio / eps)
+        aw, au = np.linalg.eigh(A)
+        a_half = (au * np.sqrt(np.clip(aw, 0, None))) @ au.T
+        for phi in rng.standard_normal((5, dim)):
+            lhs = float(np.linalg.norm(P @ phi))
+            rhs = escape_bound_vector(min(eps, 1.0), float(np.linalg.norm(a_half @ phi)),
+                                      float(np.linalg.norm((np.eye(dim) - A) @ phi)))
+            assert lhs <= rhs * (1 + 1e-10) + 1e-12
+    assert 0 < worst <= 1
+    for eps in (0.01, 0.2, 0.7):
+        p = np.array([math.sqrt(eps), math.sqrt(1 - eps)])
+        P, A, b = np.outer(p, p), np.diag([1.0, 0.0]), np.array([1.0, 0.0])
+        assert math.isclose(compression_ratio(P, A), eps, rel_tol=1e-12)
+        assert math.isclose(float(np.linalg.norm(P @ b)), escape_bound_vector(eps, 1.0, 0.0), rel_tol=1e-12)
+    # Cor. 3.2: bright sector only (flag frozen to b), H_osc >= Lam/4, so P = 0 for l < Lam/4
+    lams = mogni_pair_strengths(8)
+    lam_total = float(lams.sum())
+    for ell in (1.0, 10.0, lam_total / 4 - 1e-6):
+        assert window_bound(ell, lam_total) < 1
+        assert not [a for a in accepted_vectors(lams, 0.0, 0.0, ell, 1) if abs(a[0][0]) > 0.5]
+    assert [a for a in accepted_vectors(lams, 0.0, 0.0, lam_total / 4 + 1e-6, 0) if abs(a[0][0]) > 0.5]
+    # necessity of remainder control (Mogni Prop. A.1: cancellation of order Lam)
+    for lam in (1.0, 1e3, 1e9):
+        T0 = np.zeros((2, 2))
+        P0 = spectral_projection(T0, 0, 0.5)
+        r0 = lam  # R = -Lam A on ran P with A = 1
+        assert window_bound(0.5, lam, r0) >= 1 and float(np.linalg.norm(P0 @ np.array([1.0, 0.0]))) == 1.0
+
+
+def test_positive_rank_bright_flag_model_rate_sharpness_and_dark_survival():
+    """Explicit positive-rank regulated clock (flag (x) oscillators, Mogni's leading pair strengths lam_k = 2 gamma ||F'||
+    /(w_k h), Lam_N ~ N^2).  At g = 1 the projection keeps one tilted-dark accepted state per oscillator level (rank grows
+    with the levels retained), the bright window b (x) |0> escapes with ||P_N phi||^2 <= eps_N = 4 l / Lam_N, and the
+    dark window d (x) |0> survives (overlap -> 1): the dark term of the bound cannot be dropped.  With sin^2 alpha =
+    l/E_0, l = mu_-(E_0) and g -> inf the bright overlap / eps_N -> 1 (rank 1): the sqrt(l/Lam) rate is sharp.
+    With a Mogni Assumption-1 remainder r_N ~ c2 sqrt N the rate is N^{-3/2}; with the uniform classical block bound
+    of Part II.1 (c2 = 0 at leading classical order) it is N^{-2}."""
+    lams = {n: mogni_pair_strengths(n) for n in (4, 8, 16, 32, 64)}
+    totals = [float(v.sum()) for v in lams.values()]
+    for a, b in zip(totals, totals[1:]):
+        assert 3.9 < b / a < 4.1
+    g, alpha, ell = 1.0, 0.3, 1.0
+    dark_prev = 0.0
+    for n, lam_k in lams.items():
+        lam_total = float(lam_k.sum())
+        acc1 = accepted_vectors(lam_k, g, alpha, ell, max_quanta=1)
+        acc2 = accepted_vectors(lam_k, g, alpha, ell, max_quanta=2)
+        assert len(acc1) == 1 + n and len(acc2) == 1 + n + n * (n + 1) // 2  # one accepted state per level
+        bright = window_overlap(lam_k, g, alpha, ell, [1.0, 0.0])
+        dark = window_overlap(lam_k, g, alpha, ell, [0.0, 1.0])
+        eps = window_bound(ell, lam_total)
+        assert 0 < bright <= eps and bright < 1e-4
+        assert math.isclose(bright + dark, 1.0, rel_tol=1e-12) and dark > dark_prev
+        dark_prev = dark
+        mixed = np.array([1.0, 1.0]) / math.sqrt(2)
+        assert math.sqrt(window_overlap(lam_k, g, alpha, ell, mixed)) <= escape_bound_vector(eps, 1 / math.sqrt(2),
+                                                                                              1 / math.sqrt(2))
+    assert dark_prev > 1 - 1e-8
+    for n in (4, 16, 64):
+        lam_total = float(lams[n].sum())
+        e0 = lam_total / 4
+        alpha_s = math.asin(math.sqrt(1.0 / e0))
+        ratios = []
+        for g_big in (1e2, 1e4, 1e8):
+            mu = float(np.linalg.eigvalsh(flag_block(e0, g_big, alpha_s))[0])
+            assert len(accepted_vectors(lams[n], g_big, alpha_s, mu, max_quanta=1)) == 1
+            ratios.append(window_overlap(lams[n], g_big, alpha_s, mu, [1.0, 0.0]) / window_bound(mu, lam_total))
+        assert ratios[0] < ratios[1] < ratios[2] <= 1 and ratios[2] > 0.9998
+    # rates: Mogni's Assumption 1 remainder on accepted unit vectors (q <= l = 1, gamma = 1, c3 = B = 0,
+    # c2 = C_eps/sqrt 2) versus the uniform classical block constant of Part II.1
+    ns = np.array([2**10, 2**12, 2**14, 2**16], dtype=float)
+    lam_big = np.array([float(mogni_pair_strengths(int(n)).sum()) for n in ns])
+    c2 = mogni_c_eps(0.1) / math.sqrt(2)
+    eps_mogni = np.array([window_bound(1.0, t, c2 * math.sqrt(n)) for t, n in zip(lam_big, ns)])
+    tau_star = math.log(0.2 + 0.7 / 2**10) - math.log(0.2)
+    eps_block = np.array([window_bound(1.0, t, block_constant(0.1, tau_star)) for t in lam_big])
+    slope_m = np.polyfit(np.log(ns), np.log(eps_mogni), 1)[0]
+    slope_b = np.polyfit(np.log(ns), np.log(eps_block), 1)[0]
+    assert -1.55 < slope_m < -1.45 and -2.01 < slope_b < -1.99
+    assert np.all(eps_block < eps_mogni)
