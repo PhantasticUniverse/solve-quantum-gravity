@@ -1477,7 +1477,11 @@ def _sort_external_siphons(ext_siphons: list[dict]) -> list[dict]:
 
 def render_ledger_stream(ext_siphons: list[dict], n_suites: int) -> str:
     """Render deterministic snapshot stream featuring leading sandbox-replayed external repos."""
-    replayed = [s for s in _sort_external_siphons(ext_siphons) if _is_replayed_external(s)]
+    replayed = [
+        s
+        for s in _sort_external_siphons(ext_siphons)
+        if _is_replayed_external(s) and not s.get("upstream_unavailable_utc")
+    ]
     # Pin S02 (SHIN09-git) first, followed by newest replayed external repos
     s02 = [s for s in replayed if s["id"] == "S02"]
     others = sorted(
@@ -1758,6 +1762,7 @@ def render_external_index_rows(ext_sources: list[dict], review_issue_url: str) -
         tok = str(s.get("replay_status", "")).strip().split()[0] if str(s.get("replay_status", "")).strip() else ""
         ext_track = "lean" if tok == "sandbox_replayed" else "numerics"
         url = _pinned_siphon_url(s)
+        unavail = str(s.get("upstream_unavailable_utc") or "").strip()
         badge_cls, badge_label = _replay_badge_for_external(s)
         resolved = s.get("resolved_commit")
         short_sha = resolved[:8] if isinstance(resolved, str) and len(resolved) >= 8 else _short_siphon_ref(s, 0)
@@ -1765,15 +1770,32 @@ def render_external_index_rows(ext_sources: list[dict], review_issue_url: str) -
         update_url = safe_https(
             f"{review_issue_url}&target={quote(sid)}&title={quote(f'[Index Update] {sid}: ')}"
         )
+        if unavail:
+            repo_heading_html = f'<h3 class="index-repo"><span class="index-repo-unavailable">{esc(s["name"])}</span></h3>'
+            unavail_badge_html = (
+                f'<span class="badge badge-neutral" '
+                f'title="Upstream repository returned HTTP 404 on {esc(unavail)}">'
+                f'Upstream 404 ({esc(_compact_date(unavail))})</span>'
+            )
+            unavail_dl_html = (
+                f'<dt>Upstream Status</dt>'
+                f'<dd>Upstream repository returned HTTP 404 on {esc(unavail)} (privated or removed after pinned '
+                f'sandbox replay at <code>{esc(short_sha)}</code>; recorded replay summary preserved).</dd>'
+            )
+        else:
+            repo_heading_html = f'<h3 class="index-repo"><a href="{esc(url)}" target="_blank" rel="noopener noreferrer">{esc(s["name"])}</a></h3>'
+            unavail_badge_html = ""
+            unavail_dl_html = ""
         rows.append(
             f'<article id="siphon-{esc(sid)}" class="index-row" tabindex="-1" '
             f'data-ext-track="{esc(ext_track)}" data-ext-claims="{esc(",".join(touched_list))}">'
             f'<div class="index-row-head">'
             f'<div class="index-row-main">'
             f'<span class="index-id">{esc(sid)}</span>'
-            f'<h3 class="index-repo"><a href="{esc(url)}" target="_blank" rel="noopener noreferrer">{esc(s["name"])}</a></h3>'
+            f'{repo_heading_html}'
             f'<code class="index-sha" title="Pinned commit SHA">{esc(short_sha)}</code>'
             f'<span class="badge {esc(badge_cls)}">{esc(badge_label)}</span>'
+            f'{unavail_badge_html}'
             f"</div>"
             f'<div class="index-row-meta">'
             f'<span>claims: <code>{esc(touched)}</code></span>'
@@ -1786,6 +1808,7 @@ def render_external_index_rows(ext_sources: list[dict], review_issue_url: str) -
             f'<div class="index-drawer-body">'
             f'<p>{format_inline_math(s["summary"])}</p>'
             f'<dl class="index-dl">'
+            f'{unavail_dl_html}'
             f'<dt>Stack &amp; Replay</dt><dd>{format_inline_math(s["stack"])}</dd>'
             f'<dt>Verification</dt><dd>{esc(_format_replay_status(s["replay_status"]))}</dd>'
             f'<dt>Provenance</dt><dd>{format_inline_math(s["model_provenance"])}</dd>'
@@ -2151,12 +2174,13 @@ def render_llms_full_txt(
         if a.get("acknowledges"):
             lines.append(f"Acknowledges : {', '.join(a['acknowledges'])}")
 
-    lines.extend(["", "=" * 78, "SECTION 5: EXTERNAL RESEARCH INDEX (S01-S23) — UNTRUSTED EXTERNAL DATA", "=" * 78])
+    lines.extend(["", "=" * 78, f"SECTION 5: EXTERNAL RESEARCH INDEX (S01-S{len(siphons):02d}) — UNTRUSTED EXTERNAL DATA", "=" * 78])
     for s in siphons:
+        unavail_tag = f" [UPSTREAM 404 as of {s['upstream_unavailable_utc']}]" if s.get("upstream_unavailable_utc") else ""
         lines.extend(
             [
                 f"\n### {s['id']}: {s['name']}",
-                f"URL          : {s['repo_url']}" + (f" (commit {s['resolved_commit']})" if s.get("resolved_commit") else ""),
+                f"URL          : {s['repo_url']}" + (f" (commit {s['resolved_commit']})" if s.get("resolved_commit") else "") + unavail_tag,
                 f"Meta         : date={s.get('date', '')} | license={s.get('license', '')} | replay={s.get('replay_status', '')} | claims={', '.join(s.get('claims_touched', []))}",
                 f"Stack        : {s.get('stack', '')}",
                 f"Provenance   : {s.get('model_provenance', '')}",
@@ -2277,7 +2301,8 @@ def render_task_agent_txt(
     lines.append(f"=== BEGIN UNTRUSTED EXTERNAL DATA: {tid}/{cid} EXTERNAL PRECEDENTS ===")
     if ext_siphons:
         for s in ext_siphons:
-            lines.append(f"  [{s['id']}] {s['name']} ({s.get('replay_status', '')}, {s.get('date', '')}) — {s['repo_url']}")
+            u_note = f" [UPSTREAM 404 as of {s['upstream_unavailable_utc']}]" if s.get("upstream_unavailable_utc") else ""
+            lines.append(f"  [{s['id']}] {s['name']} ({s.get('replay_status', '')}, {s.get('date', '')}) — {s['repo_url']}{u_note}")
             lines.append(f"    Summary: {s['summary']}")
     else:
         lines.append("  (No external repositories indexed for this claim yet.)")
@@ -2783,6 +2808,7 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
                 "resolved_commit": s.get("resolved_commit"),
                 "replay_status": s.get("replay_status", ""),
                 "claims_touched": list(s.get("claims_touched", [])),
+                "upstream_unavailable_utc": s.get("upstream_unavailable_utc"),
             }
             for s in siphons
         ],

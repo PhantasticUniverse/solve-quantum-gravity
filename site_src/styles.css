@@ -2445,6 +2445,10 @@ h2 {
   text-decoration-color: var(--accent);
 }
 
+.index-repo-unavailable {
+  color: var(--ink-muted);
+}
+
 .index-sha {
   font-size: 0.71rem;
   color: var(--ink-muted);

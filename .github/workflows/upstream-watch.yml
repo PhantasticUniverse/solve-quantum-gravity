@@ -94,7 +94,7 @@ jobs:
           # Load currently indexed external repos, Zenodo records, and arXiv IDs from sharded manifests
           siphon_dir = Path("campaigns/001-chandrasekaran-2611.34924/siphon")
           commentary_dir = Path("campaigns/001-chandrasekaran-2611.34924/commentary")
-          tracked_repos: list[tuple[str, str, str]] = []
+          tracked_repos: list[tuple[str, str, str, str]] = []
           indexed_repo_names: set[str] = {repo_lc}
           known_zenodo_ids: set[str] = set()
           known_arxiv_ids: set[str] = {"2611.34924v1"}
@@ -115,7 +115,8 @@ jobs:
                   if not pin:
                       cm = re.search(r"/commit/([0-9a-f]{40})", str(rec.get("repo_url", "")))
                       pin = cm.group(1) if cm else ""
-                  tracked_repos.append((str(rec.get("id", sp.stem)), name, pin))
+                  unavail = str(rec.get("upstream_unavailable_utc") or "").strip()
+                  tracked_repos.append((str(rec.get("id", sp.stem)), name, pin, unavail))
 
           if commentary_dir.is_dir():
               for cp in sorted(commentary_dir.glob("P*.json")):
@@ -163,13 +164,21 @@ jobs:
               arxiv_lines.append("- No v2+ revision or unindexed arXiv preprints referencing `2611.34924` detected.")
           sections.append("## 1. arXiv (`id_list=2611.34924` & `all:2611.34924`)\n" + "\n".join(arxiv_lines))
 
-          # 2. Tracked External Research Index repos: check newer commits on default branch
+          # 2. Tracked External Research Index repos: check availability (404 link-health) and newer commits
           tracked_lines: list[str] = []
-          for sid, full_name, pinned_sha in tracked_repos:
+          for sid, full_name, pinned_sha, unavail_utc in tracked_repos:
               data, err = fetch_json(f"https://api.github.com/repos/{full_name}/commits?per_page=1", use_gh=True)
               if err:
-                  tracked_lines.append(f"- `{sid}` (`{sanitize(full_name)}`): check failed (`{err}`)")
+                  is_404 = "404" in err
+                  if is_404 and unavail_utc:
+                      continue
+                  tag = " [UPSTREAM 404 ALERT]" if is_404 else ""
+                  tracked_lines.append(f"- `{sid}` (`{sanitize(full_name)}`){tag}: check failed (`{err}`)")
                   continue
+              if unavail_utc:
+                  tracked_lines.append(
+                      f"- `{sid}` (`{sanitize(full_name)}`) [RESTORED]: previously marked unavailable on `{unavail_utc}` but now returns HTTP 200."
+                  )
               if isinstance(data, list) and data and isinstance(data[0], dict):
                   head_sha = str(data[0].get("sha", ""))
                   cdate = sanitize(((data[0].get("commit") or {}).get("committer") or {}).get("date", ""), 32)
@@ -178,8 +187,8 @@ jobs:
                           f"- `{sid}` (`{sanitize(full_name)}`): pinned `{pinned_sha[:8]}` -> newer HEAD `{head_sha[:8]}` ({cdate})"
                       )
           if not tracked_lines:
-              tracked_lines.append(f"- All {len(tracked_repos)} tracked external repos match their pinned commits.")
-          sections.append("## 2. Tracked External Index Commits\n" + "\n".join(tracked_lines))
+              tracked_lines.append(f"- All {len(tracked_repos)} tracked external repos match their pinned commits and availability status.")
+          sections.append("## 2. Tracked External Index Commits & Link Health\n" + "\n".join(tracked_lines))
 
           # 3. GitHub Search API: unindexed repos mentioning 2611.34924 or "null-cone" chandrasekaran
           gh_new_lines: list[str] = []
