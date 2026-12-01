@@ -1,0 +1,67 @@
+{
+  "id": "J03",
+  "title": "Sharpened continuum clock test composing Mogni Thm. 4.2, H² parallel transport, QEI & v2 fn. 18 limit split",
+  "junction_type": "composable_gap",
+  "status": "open_synthesis_target",
+  "claims_linked": [
+    "C06"
+  ],
+  "assumptions_linked": [
+    "A05"
+  ],
+  "sources": [
+    {
+      "kind": "audit",
+      "id": "02-sec51-clock-bound-hardy",
+      "role": "Analytic one-mode squeezed-clock Mehler–Hardy domain collapse & finite-grid regressions"
+    },
+    {
+      "kind": "audit",
+      "id": "08-nonlinear-clock-operator",
+      "role": "Finite-cutoff SL(2,R)/SO(2) nonlinear-target clock truncation"
+    },
+    {
+      "kind": "audit",
+      "id": "16-c06-nonlinear-bracket-and-sampled-clock",
+      "role": "Exact nonlinear null-cone bracket Ω = ι*δΘ, H² parallel-propagator kernel & vertex-sampled clock windows"
+    },
+    {
+      "kind": "audit",
+      "id": "17-t02-mehler-hardy-lean",
+      "role": "Lean 4 68-theorem formalization of Mehler–Hardy thresholds & conditional domain collapse"
+    },
+    {
+      "kind": "audit",
+      "id": "19-v2-c05-focusing-uv-finiteness",
+      "role": "Separable Gaussian model exhibiting the v2 fn. 18 (p. 37, N→∞ at fixed X) vs. Sec. 5.2 Eq. (5.21) (L_clock→∞ at fixed N) limit-order split"
+    },
+    {
+      "kind": "siphon",
+      "id": "S04",
+      "role": "Linearized null-cone clock UV divergence numerics"
+    },
+    {
+      "kind": "siphon",
+      "id": "S10",
+      "role": "Operator-ordering sensitivity study of the null-cone clock"
+    },
+    {
+      "kind": "siphon",
+      "id": "S15",
+      "role": "Independent numerical clock obstruction replay"
+    },
+    {
+      "kind": "commentary",
+      "id": "P04",
+      "role": "Linearized Minkowski Fock clock analysis & Fewster vertex-averaging QEI bound"
+    },
+    {
+      "kind": "commentary",
+      "id": "P05",
+      "role": "Corollary 3.2 & Theorem 4.2 proving vanishing shrinking-packet shear commutator expectation is necessary for finite clock readings"
+    }
+  ],
+  "synthesis_statement": "Composes Mogni's necessary condition (P05 Thm. 4.2: shrinking-packet shear commutator expectation must vanish), Audit 16's exact H² parallel-transport bracket, P04's vertex-averaging QEI, Audit 17's Lean 4 Mehler–Hardy threshold, and Audit 19's v2 fn. 18 vs. Eq. (5.21) limit-order separation into one quantitative continuum test for A05.",
+  "what_becomes_possible": "Replaces vague linearized vs. nonlinear debates on C06 with a concrete measurable criterion (Q03 / T01): test whether fluctuating corner data or nonlinear H² parallel transport actually drives shrinking-packet shear commutators to zero without evacuating the bounded-clock sector as N → ∞.",
+  "target_task_id": "T01"
+}

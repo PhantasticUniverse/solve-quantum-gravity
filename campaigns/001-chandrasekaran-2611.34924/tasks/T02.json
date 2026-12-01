@@ -4,14 +4,14 @@
   "title": "Formalize Mehler-Hardy domain-collapse theorem in Lean 4 (pinned Mathlib Route B recommended)",
   "kind": "lean",
   "difficulty": "hard",
-  "status": "open",
+  "status": "partial_evidence_merged",
   "horizon": "sharp",
   "verification_contract": "lean_proof",
   "route": "route_b_mathlib_recommended",
   "reviewer": "Operator / AI triage only (independent specialist physics review open)",
-  "acceptance_gate": "Milestone 1 (strict supercritical 4AB > 1 via Phragmen-Lindelof) in a pinned-Mathlib Route B Lean 4 repo or dependency-free in-repo Lean 4 module (0 sorry, std axioms)",
-  "resolution_gate": "Milestone 2 adding exact equality 4AB = 1 via Schur's L^2 bound + Cowling-Price (1983/1984) Hardy equality theorem, certifying Dom(e^{H_1/2}) cap Dom(e^{H_2/2}) = {0}",
-  "target": "Formalize the analytical derivation in `audits/02-sec51-clock-bound-hardy/PROOF.md` (unitary Fourier convention ℏ=1, limit order Ξ_* → ∞ before L → ∞) proving Dom(e^{H₁/2}) ∩ Dom(e^{H₂/2}) = {0} whenever e^{4r} tanh(w₁/2) tanh(w₂/2) ≥ 1. For the exact squeezed pair H₁ = (w₁/2)(e^{2r}q² + e^{-2r}p²), H₂ = (w₂/2)(e^{-2r}q² + e^{2r}p²) with r > 0, proving equality via Schur's L² bound + Cowling-Price (1984 SIAM J. Math. Anal. 15) forces P_M = 0 in Eq. (C.13). Because our in-repo Lean gate forbids external [[require]] dependencies, a reviewed pinned-Mathlib external repository linked via Route B (External Research Index) is the practical route for this analysis-heavy formalization.",
+  "acceptance_gate": "Partial milestone merged via Audit 17 (Team Astra / GPT-6.2 Astra, PR #37, 68 dependency-free Lean 4 checks): exact rational squeeze intervals, central-binomial / Wallis energy-prefix divergence, and abstract conditional Mehler-Schur + Fourier Hardy singleton-domain reduction. Remaining Milestone 1: continuum supercritical 4AB > 1 via Phragmen-Lindelof in a pinned-Mathlib Route B Lean 4 repo (0 sorry, std axioms).",
+  "resolution_gate": "Milestone 2 adding continuum exact equality 4AB = 1 via Schur's L^2 bound + Cowling-Price (1983/1984) Hardy equality theorem, certifying Dom(e^{H_1/2}) cap Dom(e^{H_2/2}) = {0} on L^2(R) without abstract analytic axioms",
+  "target": "Formalize the continuum analytical derivation in `audits/02-sec51-clock-bound-hardy/PROOF.md` (unitary Fourier convention ℏ=1, limit order Ξ_* → ∞ before L → ∞) proving Dom(e^{H₁/2}) ∩ Dom(e^{H₂/2}) = {0} whenever e^{4r} tanh(w₁/2) tanh(w₂/2) ≥ 1. Audit 17 (Team Astra / GPT-6.2 Astra, PR #37, merged, 68 dependency-free Lean 4 checks) formalized the exact rational squeeze intervals, central-binomial/Wallis energy-prefix divergence, and abstract conditional state-space reduction from explicit Mehler–Schur and Fourier Hardy hypotheses (including equality); continuum L²(ℝ) Mehler/Schur/Hardy-Cowling-Price formalization and the physical gravitational clock (4.26) remain open. Because our in-repo Lean gate forbids external [[require]] dependencies, a reviewed pinned-Mathlib external repository linked via Route B (External Research Index) is the practical route for the remaining continuum analysis.",
   "known_dead_ends": [
     "Finite-dimensional Fock truncations have bounded operators and cannot prove infinite-dimensional domain emptiness without an analytic lower bound (e.g., Mehler + Schur + Hardy)."
   ]

@@ -8,9 +8,6 @@
   "horizon": "conditional",
   "verification_contract": "lean_proof",
   "route": "route_b_mathlib_recommended",
-  "merged_audits": [
-    "09-app-e-lorentzian-euclidean-lean"
-  ],
   "reviewer": "Operator / AI triage only (independent specialist physics review open)",
   "acceptance_gate": "Partial milestone merged via Audit 09 (OpenAI Codex / GPT-6, 24 Lean 4 checks): exact rational spectral-cutoff vs. cylinder-trace distinctions, finite polynomial spectral-grid reconstruction by Lagrange interpolation, and the CDMW rational integer-weight criterion for explicit permutation-pairing closures without gravitational finiteness inputs.",
   "resolution_gate": "Full continuum formalization of Eqs. (E.1)-(E.14) covering continuous Lorentzian evolution, analytic continuation, Hilbert-algebra completion, normal semifinite trace, full CDMW operator-algebra classification (arXiv:2310.02189v3 Sec. 5.4; Klein-Landau 1981; Osterwalder-Schrader 1973/1975), and separating finite cylinder trace at s_0 > 0 (Type I_infinity, CDMW §3.5 Eq. 3.56 p. 29 allowing tr(1) = +∞) from s_0 -> 0",

@@ -2,7 +2,7 @@
   "id": "C08",
   "title": "Finite AdS thermal partition function Z_β < ∞ & discrete boundary spectrum",
   "short_label": "Finite AdS thermal\npartition function",
-  "location": "Sec. 5.2 (pp. 44-45); Eqs. (5.41)-(5.49)",
+  "location": "v2 Sec. 5.3 Eqs. (5.47)–(5.54) (pp. 51–52) (v1: Sec. 5.2 Eqs. 5.42–5.49 pp. 44–45)",
   "statement": "Assuming unconditional closed-cut sum convergence to zero on the infinite AdS basis together with Eq. (5.41) (distinct area eigenvalues connected by a local insertion, supplying an area band with 0 < p < 1 and an out-of-band state |a_0⟩ with v_{a_0} > 0) and a finite-dimensional causal diamond H_D (C07), p. 44 argues that appending |i⟩ ⊗ |a_0⟩ terms shifts Eq. (5.44) by -p v_{a_0} ∑_{i∈J} w_i, forcing Z_β = Tr(C† C) = ∑_i w_i < ∞ (Eq. 5.45) and finite rank of bounded-energy spectral projections (Eq. 5.46).",
   "depends_on": [
     "C07"
@@ -24,5 +24,15 @@
     "reviewer": "Operator / AI triage log (not physics review)",
     "date": "2026-11-30T01:35Z",
     "rationale": "Primary anchors located (Sec. 5.2 pp. 44-45, Eqs. 5.41-5.49); Audit 13 (`13-sec52-ads-thermal-trace-lean`, 24 Lean 4 witnesses, cross-audited clean-room by Team Opus) now covers the rational joint-cut equivalence, premise-separation examples, and bounded-energy multiplicity count. C08 remains `open_or_blocked` pending upstream C07, continuum physical closed gluing, and independent specialist physics review."
-  }
+  },
+  "paper_version": "arXiv:2611.34924v2",
+  "revision_disposition": "re_anchored",
+  "resolution_routes": [
+    {
+      "label": "Uniform finite closed-cut / thermal trace budget",
+      "requires": [
+        "A01"
+      ]
+    }
+  ]
 }

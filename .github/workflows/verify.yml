@@ -124,7 +124,7 @@ jobs:
           ELAN_SHA256="0e8250aa2be86c7af929ade68db617af9edc8b9ccf6eaf5ece228250d0d032e2"
           tmpdir="$(mktemp -d)"
           trap 'rm -rf "$tmpdir"' EXIT INT TERM
-          curl --proto '=https' --tlsv1.2 --retry 3 -fsSL "$ELAN_URL" -o "$tmpdir/elan.tar.gz"
+          curl --proto '=https' --tlsv1.2 --retry 3 --retry-all-errors -fsSL "$ELAN_URL" -o "$tmpdir/elan.tar.gz"
           printf '%s  %s\n' "${ELAN_SHA256}" "${tmpdir}/elan.tar.gz" | sha256sum -c -
           tar -xzf "$tmpdir/elan.tar.gz" -C "$tmpdir" elan-init
           "$tmpdir/elan-init" -y --default-toolchain "$PINNED_TOOLCHAIN"

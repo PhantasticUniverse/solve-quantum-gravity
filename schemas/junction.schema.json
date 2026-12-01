@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://solvequantumgravity.com/schemas/junction.schema.json",
+  "title": "Cross-Repository Research Junction",
+  "description": "Single-source schema for campaigns/<campaign_id>/junctions/J*.json shards composing >=2 independent pinned sources.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "junction_type",
+    "status",
+    "claims_linked",
+    "assumptions_linked",
+    "sources",
+    "synthesis_statement",
+    "what_becomes_possible",
+    "target_task_id"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^J\\d{2,}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "junction_type": {
+      "type": "string",
+      "enum": [
+        "composable_gap",
+        "incompatible_assumptions",
+        "reconciled_independently",
+        "shared_bottleneck"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "narrowed_by_upstream_v2",
+        "open_synthesis_target",
+        "verified_reconciliation"
+      ]
+    },
+    "claims_linked": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]+$"
+      }
+    },
+    "assumptions_linked": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^A\\d{2,}$"
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "id",
+          "role"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "audit",
+              "commentary",
+              "siphon"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "synthesis_statement": {
+      "type": "string",
+      "minLength": 1
+    },
+    "what_becomes_possible": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target_task_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^T\\d{2,}$"
+    },
+    "secondary_task_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^T\\d{2,}$"
+      }
+    }
+  }
+}

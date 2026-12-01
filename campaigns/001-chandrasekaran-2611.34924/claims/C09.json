@@ -2,7 +2,7 @@
   "id": "C09",
   "title": "Bekenstein-Hawking entropy and Sen's one-loop logarithmic correction",
   "short_label": "BH entropy &\nSen 1-loop log",
-  "location": "Sec. 5.3 (pp. 45-49); Eqs. (5.50)-(5.69)",
+  "location": "v2 Sec. 5.4 Eqs. (5.55)–(5.74), fn. 28–30 (pp. 52–56) (v1: Sec. 5.3 Eqs. 5.50–5.69, fn. 23–24 pp. 45–49)",
   "statement": "For 4D Schwarzschild causal diamonds, the clock-weighted one-loop graviton+ghost opening-angle calculation (Eqs. 5.65-5.69, with Eqs. 5.61 & 5.63 pinning l(D)/r_h = (1-eps)*sqrt(347/257) at one loop rather than leaving it free) yields q = 257/302 and matches Sen's mixed-ensemble (106/45) log A coefficient (arXiv:1205.0971v2 Eq. 1.4).",
   "depends_on": [
     "C07"
@@ -25,5 +25,15 @@
     "reviewer": "Operator / AI triage log (not physics review)",
     "date": "2026-11-29T12:30Z",
     "rationale": "Primary anchors located (Sec. 5.3 pp. 45-49); AI-assisted triage summary (not specialist physics review): Audit 06 (Claude Opus 5.5, T07) independently recomputed the Schwarzschild Euler number, warped Gauss-Bonnet corner term, graviton+ghost 212/180 bundle traces, clock power-counting chain (confirming Eqs. 5.61 & 5.63 pin ℓ(D)/r_h = (1-ε)√(347/257) at one loop), and Kerr ensemble shifts matching Sen's mixed ensemble (106/45). The agreement is structural (shared local coefficient + χ=2); C09 remains open_or_blocked (blocked upstream on C07 — Sec. 5.3 never invokes AdS/C08) plus Layer 2 Lorentzian replica-to-trace (F5) and spin-2 singular-cone contact-term obligations."
-  }
+  },
+  "paper_version": "arXiv:2611.34924v2",
+  "revision_disposition": "re_anchored",
+  "resolution_routes": [
+    {
+      "label": "Blunt-cone vs. singular-cone spin-2 + ghost determinant equivalence",
+      "requires": [
+        "A09"
+      ]
+    }
+  ]
 }

@@ -133,6 +133,32 @@
     "revision_disposition": {
       "type": "string",
       "minLength": 1
+    },
+    "resolution_routes": {
+      "type": "array",
+      "description": "Optional Disjunctive Normal Form (DNF) list of sufficient assumption-conjunction routes whose discharge clears this claim's direct local obligation (logical dependency model only; upstream DAG dependencies still apply).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "requires"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "requires": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^A\\d{2,}$"
+            }
+          }
+        }
+      }
     }
   }
 }

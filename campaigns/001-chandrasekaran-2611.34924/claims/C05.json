@@ -1,8 +1,8 @@
 {
   "id": "C05",
-  "title": "Graviton-pair overlap Li₂(e^{-2i/s})/(2s²) vs perturbative log divergence",
-  "short_label": "Graviton-pair sum\nLi₂ vs log N",
-  "location": "Sec. 4.4 (pp. 33-34); Eqs. (4.32)-(4.34), fn. 17; scaling Eq. (D.41) (p. 74)",
+  "title": "Gravitational-focusing UV bounds (v2 Sec. 4.4/4.6; supersedes v1 Li₂ pair overlap)",
+  "short_label": "Gravitational-focusing\nUV bounds (v2)",
+  "location": "v2 NEW Sec. 4.4 Eqs. (4.14)–(4.20) + App. C.4 (C.24a)–(C.27) (pp. 79–81) & NEW Sec. 4.6 (4.31)–(4.40) + App. F.4 (pp. 98–99) (v1: Sec. 4.4 Li₂ Eqs. 4.32–4.34 deleted)",
   "statement": "With the specified Gaussian variance (Δq_k)² = 1/(2sk) and boundary mode-rotation unitary in Eq. (4.32), the centered mode sum yields Li₂(e^{-2i/s})/(2s²) at finite G_N while expanding inside the sum to O(G_N³) yields -i/s³ [log N + O(1)].",
   "depends_on": [
     "C03"
@@ -10,7 +10,7 @@
   "status": "open_or_blocked",
   "substatus": "partial_audit",
   "horizon": "sharp",
-  "epistemic_note": "Arithmetic/Clausen check of chosen-phase Eq. (4.33)-(4.34) (Audit 03); physical inputs & dynamical 4D UV finiteness unchecked (scope clarification G04).",
+  "epistemic_note": "v1 Li₂ sum deleted in v2 (Audit 03 archived as v1-only, G04); v2 Audit 19 checks focusing bounds & isolates constant-mode Weyl midpoint control (a_R ~ R/10).",
   "conditional_assumptions": [
     "Assumes chosen linear-in-k boundary phase unitary (p. 33), (Delta q_k)^2 = 1/(2sk), Eq. (4.9) pair amplitude, and Wick factor 2"
   ],
@@ -23,5 +23,15 @@
     "reviewer": "Operator / AI triage log (not physics review)",
     "date": "2026-11-29T12:30Z",
     "rationale": "Primary anchors located (pp. 33-34, fn. 17, Eq. D.41); AI-assisted triage summary (not specialist physics review): On its stated terms (chosen boundary mode-rotation unitary and Gaussian widths (Δq_k)^2 = 1/(2sk)), the connected scalar series converges absolutely for every s > 0 by comparison with ∑ 1/k^2 and its per-mode O(G_N^3) term is -i/(s^3 k), checked across Audit 03 and sandbox-replayed external repos (including S05 bounding Im A(s) within 1/(6 s^5) for s >= 2 in Lean 4 + Mathlib, S06 `pair.py`, and S07). Kept at open_or_blocked (partial_audit) because in-repo CI checks the symbolic O(G_N^3) term plus numerical dilogarithm values at sampled s rather than proving the full analytic asymptotic in Lean, while deriving an analogous unitary from the interacting 4D reduced Hamiltonian H_c is tracked separately as a scope clarification (G04)."
-  }
+  },
+  "paper_version": "arXiv:2611.34924v2",
+  "revision_disposition": "superseded_v1_audit_archived",
+  "resolution_routes": [
+    {
+      "label": "Uniform gravitational Weyl-kernel midpoint control establishing Eq. (C.26)",
+      "requires": [
+        "A06"
+      ]
+    }
+  ]
 }

@@ -2,7 +2,7 @@
   "id": "C07",
   "title": "Finite-dimensionality of causal diamond Hilbert space dim H_D < ∞ & discrete area spectrum",
   "short_label": "Finite dim H_D &\ndiscrete area",
-  "location": "Sec. 5.2 (pp. 38-45), Sec. 3.6, Fig. 28 (p. 42), App. D.2 (pp. 70-73), App. E Cond. 1; Eqs. (5.21)-(5.40), (D.22)-(D.25)",
+  "location": "v2 Sec. 5.3 Eqs. (5.26a)–(5.46) Figs. 29, 31 (pp. 45–50), App. D.2–D.3 (D.22)–(D.55) (p. 88), App. E Cond. 1, Sec. 7.3 (p. 62) & App. F.3 (v1: Sec. 5.2 Eqs. 5.21a–5.41, Figs. 28, 30)",
   "statement": "Assuming dim H_D = ∞ allows partitioning the basis into length-r cycles whose finite unions P satisfy Z_P[X] ≤ 0 < Z[X] (Eq. 5.38). Page 42 invokes cut-independence via diffeomorphism invariance ('closing this internal cut with C_b and both insertions fixed must reproduce the unnormalized amplitude on the uncut preparation (Section 3.6)', Fig. 28, App. E Cond. 1), and p. 43 implicitly treats the uncut preparation as having finite squared norm and cites Eq. (4.29) to require Z_P[X] → Z[X], concluding dim H_D < ∞.",
   "depends_on": [
     "C04",
@@ -25,5 +25,27 @@
     "reviewer": "Operator / AI triage log (not physics review)",
     "date": "2026-11-29T12:45Z",
     "rationale": "Primary anchors located (pp. 38-45, 70-79); AI-assisted triage summary (not specialist physics review): Chandrasekaran's Sec. 5.2 is a valid conditional reductio resting on an unestablished finite-trace premise (App. E Condition 1 p. 77 / Eq. E.15a p. 79). SHIN09-git (S02, earlier on 26 Nov) and Jonathan Oppenheim (P01, later on 26 Nov 2026) first flagged this boundary; S02, S05, S12, S16, S17, S18 (all sandbox-replayed) and Audit 01 isolate the non-implication from Eq. (4.29). Audit 07 and Audit 12 (T03) plus the 5-page Sec. 5.2 technical note isolate the exact constructive targets (uniform f_V in App. D.3, or R1 spectral comparison / R2 coupled replica capture / R3 signed-cycle normalized boost-response restatement — noting R3 restates rather than weakens S05's one-copy trace obligation on good cuts). Physical 4D causal-diamond dimension is NOT settled by these audits."
-  }
+  },
+  "paper_version": "arXiv:2611.34924v2",
+  "revision_disposition": "re_anchored",
+  "resolution_routes": [
+    {
+      "label": "Direct unnormalized closed trace",
+      "requires": [
+        "A01"
+      ]
+    },
+    {
+      "label": "App. D.3 exact replica transfer",
+      "requires": [
+        "A02"
+      ]
+    },
+    {
+      "label": "Compact-resolvent clock comparison",
+      "requires": [
+        "A03"
+      ]
+    }
+  ]
 }

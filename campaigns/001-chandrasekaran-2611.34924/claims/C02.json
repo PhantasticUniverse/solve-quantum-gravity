@@ -2,7 +2,7 @@
   "id": "C02",
   "title": "Nontrivial universal C*-algebra A of source operators S_I(F)",
   "short_label": "Universal C*-algebra A\nof source operators",
-  "location": "Sec. 4.1 (pp. 25-26); Eqs. (4.1)-(4.5); Sec. 2 JT model (pp. 5-11)",
+  "location": "v2 Sec. 2 (pp. 5–11), Sec. 4.1 Eqs. (4.1)–(4.5), NEW Sec. 4.2 Eqs. (4.7a)–(4.8c) (pp. 28–29), App. C.3, Sec. 7.4 (p. 62) (v1: Sec. 2, Sec. 4.1, App. C.1)",
   "statement": "Deformations of the reduced action generate unitary source operators S_I(F) (and relative S-matrices R_V(F) = S_I(V)⁻¹ S_I(V+F)) obeying field-shift invariance Eq. (4.2d) and causal factorization Eq. (4.2e), defining a C*-algebra A via the universal seminorm ‖x‖_u = sup_π ‖π(x)‖.",
   "depends_on": [
     "C01"
@@ -10,7 +10,7 @@
   "status": "open_or_blocked",
   "substatus": "partial_audit",
   "horizon": "programme",
-  "epistemic_note": "Finite 2-site JT clock representation obeying discrete Eqs. (4.2d)-(4.2e) formalized in Lean 4 (Audit 11, 39 checks); continuum JT & nonlinear 4D representation remain open (Task T05).",
+  "epistemic_note": "2-site JT clock algebra (Audit 11) & v2 Sec. 4.2 cocycle / App. C.3 cutoff (Audit 20: fixed-chart Q(1)=1 cancellation vs. (ℏ²/4)g″(q̂) cross-chart Weyl shift) verified; continuum JT & 4D representation remain open (T05).",
   "conditional_assumptions": [
     "Existence of faithful covariant representation of universal C*-algebra A in continuum 4D GR (Eqs. 4.2d-e)"
   ],
@@ -24,5 +24,15 @@
     "reviewer": "Operator / AI triage log (not physics review)",
     "date": "2026-11-29T12:30Z",
     "rationale": "Primary anchors located (pp. 5-11, 25-26); AI-assisted triage summary (not specialist physics review): Audit 11 (OpenAI Codex / GPT-6, T05, 39 Lean 4 checks) supplies a constructive finite 2-site JT representation satisfying discrete field-shift invariance, ordered causal factorization, and matched corner charges while isolating how spectator spectra and collar weights behave separately from the canonical algebra. Continuum JT and nontrivial nonlinear 4D representations remain open."
-  }
+  },
+  "paper_version": "arXiv:2611.34924v2",
+  "revision_disposition": "substantially_revised",
+  "resolution_routes": [
+    {
+      "label": "Quantum ordering preservation of v2 Sec. 4.2 cocycle & nontrivial 4D representation",
+      "requires": [
+        "A10"
+      ]
+    }
+  ]
 }

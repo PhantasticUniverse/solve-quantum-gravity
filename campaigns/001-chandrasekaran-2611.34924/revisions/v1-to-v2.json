@@ -1,0 +1,161 @@
+{
+  "id": "v1-to-v2",
+  "from_arxiv_id": "2611.34924v1",
+  "to_arxiv_id": "2611.34924v2",
+  "from_date_utc": "2026-11-25T18:58:55Z",
+  "to_date_utc": "2026-11-30T13:36:58Z",
+  "page_delta": "83 pp. -> 105 pp. (+22 pp., 34 -> 36 figs, 84 -> 172 refs)",
+  "author_summary": "v2: 62 pages + appendices, 36 figures, role of gravitational focusing in UV finiteness made fully explicit, physical choice of state extension spelled out, and some technical details fleshed out; v1: 58 pages + appendices, 34 figures.",
+  "claims": [
+    {
+      "claim_id": "C01",
+      "disposition": "substantially_revised",
+      "v1_anchor": "Sec. 3 Eqs. (3.1)–(3.66) pp. 11–24; App. A–B pp. 54–64; conformal metric Eqs. (4.21)–(4.22) p. 30",
+      "v2_anchor": "Sec. 3 Eqs. (3.1)–(3.66) (+1/+2 pp.); App. A.1–A.3 & B unchanged + NEW App. A.4 Eqs. (A.43)–(A.48b) Fig. 36 pp. 68–70; Eqs. (4.15)–(4.16)",
+      "what_changed": "Sec. 3, App. A.1–A.3, and App. B are mathematically unchanged (Audits 03, 05 & 18 remain valid with page shifts only), while NEW App. A.4 introduces a global H² Darboux canonical-pair PDE and geodesic-homotopy momentum shift decoupling K(y) from (Q, P). Audited in Audit 20, which verifies the PDE, ε⁻² bound sharpness for ε ≤ 1/2, {Q, P} = −1 orientation (p_j = mode of −P), fixed-v = ε closure defect R = (ε³/4) dK ∧ g(dz/dv, dz), and F/2 corner-angle shift on K = 2ρ.",
+      "carried_forward_audits": [
+        "03-symbolic-checks",
+        "05-finite-cap-rim",
+        "18-t04-spacelike-cap-and-corner-dirac"
+      ],
+      "v1_only_audits": [],
+      "new_v2_audits": [
+        "20-v2-c01-c02-darboux-pde-and-cocycle"
+      ]
+    },
+    {
+      "claim_id": "C02",
+      "disposition": "substantially_revised",
+      "v1_anchor": "Sec. 2 pp. 5–11; Sec. 4.1 Eqs. (4.1)–(4.5) pp. 25–26; App. C.1",
+      "v2_anchor": "Sec. 2 & Sec. 4.1 unchanged + NEW Sec. 4.2 Eqs. (4.7a)–(4.8c) pp. 28–29; App. C.3 chart cutoff; Sec. 7.4 p. 62",
+      "what_changed": "Adds NEW Sec. 4.2 asserting a vanishing classical bulk-diffeomorphism cocycle and App. C.3 chart-cutoff extension, while Sec. 7.4 (p. 62) concedes quantum operator-ordering ambiguity in H_c. Audit 11 (2-site JT Lean model) remains valid; Audit 20 verifies fixed-chart c-number cancellation for linear Q(1)=1 orderings, shows independent Weyl reordering across a nonlinear chart leaves (ℏ²/4)g″(q̂), and checks App. C.3 polynomial-growth cutoff & Virasoro comparators.",
+      "carried_forward_audits": [
+        "11-sec2-jt-algebra-representation-lean"
+      ],
+      "v1_only_audits": [],
+      "new_v2_audits": [
+        "20-v2-c01-c02-darboux-pde-and-cocycle"
+      ]
+    },
+    {
+      "claim_id": "C03",
+      "disposition": "substantially_revised",
+      "v1_anchor": "Sec. 4.2 Eqs. (4.7)–(4.19b) pp. 26–29; fn. 20 p. 38",
+      "v2_anchor": "Sec. 4.3 Eqs. (4.9)–(4.13) + REVISED Sec. 4.5 Eqs. (4.21)–(4.30) Fig. 18 pp. 34–36 + NEW App. F.1–F.2 pp. 93–96; fn. 25 p. 45; Sec. 7.2 p. 61",
+      "what_changed": "Replaces v1's arbitrary Hahn–Banach extension with the physical overlap condition Eq. (4.22)/(F.8d) and App. F.1–F.2 O(1/N) approximation, narrowing C03 without resolving it: both v2 fn. 25 (p. 45) and NEW Sec. 7.2 (p. 61) explicitly leave norm-density and unitary-equivalence uniqueness open. Audited in Audit 21, which verifies positive finite-resolution Gram forms, signed reflection laws, and radial (F.12) shell summability while separating positivity, source-relation descent, purity, and unitary uniqueness.",
+      "carried_forward_audits": [
+        "10-sec42-pure-extension-inequivalence-lean"
+      ],
+      "v1_only_audits": [],
+      "new_v2_audits": [
+        "21-v2-c03-physical-state-extension"
+      ]
+    },
+    {
+      "claim_id": "C04",
+      "disposition": "re_anchored",
+      "v1_anchor": "Sec. 4.4 Eqs. (4.29)–(4.31) pp. 31–33",
+      "v2_anchor": "Sec. 4.7 Eqs. (4.41)–(4.43) Figs. 22–23 pp. 39–40",
+      "what_changed": "Mathematically identical verbatim; section and equation numbers shifted (+0.3 section, +12 equations). Audits 03 (4-block Walsh) and 04 (Lean 4 Cauchy–Schwarz) carry forward unchanged.",
+      "carried_forward_audits": [
+        "03-symbolic-checks",
+        "04-sec44-open-cut-lean"
+      ],
+      "v1_only_audits": [],
+      "new_v2_audits": []
+    },
+    {
+      "claim_id": "C05",
+      "disposition": "superseded_v1_audit_archived",
+      "v1_anchor": "Sec. 4.4 Eqs. (4.32)–(4.34), fn. 17, Figs. 20–22 pp. 33–34; Eq. (D.41) p. 74",
+      "v2_anchor": "v1 Li₂ deleted; replaced by NEW Sec. 4.4 Eqs. (4.14)–(4.20) + App. C.4 Eqs. (C.24a)–(C.27) pp. 79–81 & NEW Sec. 4.6 Eqs. (4.31)–(4.40) + App. F.4 pp. 98–99",
+      "what_changed": "Completely deletes v1's chosen-phase Li₂ graviton-pair overlap (Audit 03 archived as v1-only, responding to G04) and introduces two gravitational-focusing UV-finiteness constructions: fixed-area C_0(C_1/N)^N suppression vs. two-loop −c_{b,τ,L}N² (Sec. 4.4/App. C.4) and full-space connected area commutator ≤ π²/(3 s_b²) vs. i H_N/s_b³ (Sec. 4.6/App. F.4). Audited in Audit 19, which isolates constant-mode Weyl midpoint control (A06).",
+      "carried_forward_audits": [],
+      "v1_only_audits": [
+        "03-symbolic-checks"
+      ],
+      "new_v2_audits": [
+        "19-v2-c05-focusing-uv-finiteness"
+      ]
+    },
+    {
+      "claim_id": "C06",
+      "disposition": "re_anchored",
+      "v1_anchor": "Sec. 4.3 Eqs. (4.23)–(4.27) fn. 14; Sec. 5.1 Eqs. (5.1)–(5.20) fn. 18 pp. 35–38; App. C.2 Eqs. (C.10)–(C.17) pp. 65–67",
+      "v2_anchor": "Sec. 5.1 Eqs. (5.1)–(5.5) fn. 22; Sec. 5.2 Eqs. (5.6)–(5.25) fn. 23 (verbatim) pp. 41–44; App. C.2 Eqs. (C.11)–(C.18) pp. 76–78; tension with Sec. 4.6 fn. 18 p. 37",
+      "what_changed": "Core clock construction and author-flagged heuristic caveat (v1 fn. 18 -> v2 fn. 23) are mathematically verbatim, while v2 Sec. 4.6 fn. 18 (p. 37) introduces a new internal limit-order tension by entertaining P(Ξ_y(1) ≤ X) -> 0 as N -> ∞ at fixed X, whereas Sec. 5.2 Eq. (5.21) and App. C.2 Eq. (C.17d) still take L_clock -> ∞ at fixed resolution.",
+      "carried_forward_audits": [
+        "02-sec51-clock-bound-hardy",
+        "08-nonlinear-clock-operator",
+        "16-c06-nonlinear-bracket-and-sampled-clock",
+        "17-t02-mehler-hardy-lean"
+      ],
+      "v1_only_audits": [],
+      "new_v2_audits": []
+    },
+    {
+      "claim_id": "C07",
+      "disposition": "re_anchored",
+      "v1_anchor": "Sec. 5.2 Eqs. (5.21a)–(5.41) Figs. 28, 30 pp. 38–43; App. D.2–D.3 Eqs. (D.22)–(D.55); App. E Cond. 1",
+      "v2_anchor": "Sec. 5.3 Eqs. (5.26a)–(5.46) Figs. 29, 31 pp. 45–50; App. D.2–D.3 (+13 pp., p. 88); App. E (+13 pp.); NEW Sec. 7.3 p. 62 & App. F.3 pp. 96–98",
+      "what_changed": "Reductio text, Eqs. (5.35c)/(5.43)/(5.44c), and App. D.3 Eqs. (D.47)–(D.49) are mathematically verbatim (+5 eqs, +1 fig). NEW Sec. 7.3 (p. 62) explicitly reiterates comparing unnormalized amplitudes Z_P[X] ≤ 0 and NEW App. F.3 reinforces only the uncut Z[X] > 0 side, leaving closed-cut trace convergence (A01) and App. D.3 weight floor f_V (A02) open. Companion 5-page Technical Note re-anchored to v2 in v0.7.7.",
+      "carried_forward_audits": [
+        "01-sec52-finite-dim-lean",
+        "07-app-d3-replica-ratio",
+        "12-c07-constructive-repair-probe",
+        "15-sec54-spatial-topology-null-states-lean"
+      ],
+      "v1_only_audits": [],
+      "new_v2_audits": []
+    },
+    {
+      "claim_id": "C08",
+      "disposition": "re_anchored",
+      "v1_anchor": "Sec. 5.2 Eqs. (5.42)–(5.49) pp. 44–45",
+      "v2_anchor": "Sec. 5.3 Eqs. (5.47)–(5.54) pp. 51–52",
+      "what_changed": "Mathematically verbatim identical (+0.1 section, +5 equations, e.g. (5.44)–(5.45) -> (5.49)–(5.50)). Audit 13 (Lean 4) carries forward unchanged.",
+      "carried_forward_audits": [
+        "13-sec52-ads-thermal-trace-lean"
+      ],
+      "v1_only_audits": [],
+      "new_v2_audits": []
+    },
+    {
+      "claim_id": "C09",
+      "disposition": "re_anchored",
+      "v1_anchor": "Sec. 5.3 Eqs. (5.50)–(5.69), fn. 23–24 pp. 45–49",
+      "v2_anchor": "Sec. 5.4 Eqs. (5.55)–(5.74), fn. 28–30 pp. 52–56",
+      "what_changed": "Mathematically verbatim identical (Sen 106/45, q = 257/302, fn. 23 -> fn. 28 verbatim; adds fn. 30 on LQG −3/2). Audit 06 carries forward unchanged.",
+      "carried_forward_audits": [
+        "06-sec53-sen-log-heat-kernel"
+      ],
+      "v1_only_audits": [],
+      "new_v2_audits": []
+    },
+    {
+      "claim_id": "C10",
+      "disposition": "re_anchored",
+      "v1_anchor": "Sec. 6 Eqs. (6.1a)–(6.16) pp. 51–54; App. D.1 Eqs. (D.1a)–(D.12) pp. 68–70; Eq. (4.28)",
+      "v2_anchor": "Sec. 6 Eqs. (6.1a)–(6.16) pp. 58–60; App. D.1 Eqs. (D.1a)–(D.12) (+13 pp.); App. C.2 Eq. (C.9)",
+      "what_changed": "Mathematically identical verbatim (with v1 Eq. (4.28) relocated to App. C.2 Eq. (C.9) and page shifts). Audit 14 carries forward unchanged.",
+      "carried_forward_audits": [
+        "14-sec6-semiclassical-einstein"
+      ],
+      "v1_only_audits": [],
+      "new_v2_audits": []
+    },
+    {
+      "claim_id": "C11",
+      "disposition": "re_anchored",
+      "v1_anchor": "App. E Eqs. (E.1)–(E.18) pp. 76–80; Sec. 5.4 Eqs. (5.70)–(5.77b)",
+      "v2_anchor": "App. E Eqs. (E.1)–(E.18) pp. 89–93 (+ fn. 33); Sec. 5.5 Eqs. (5.75)–(5.82b); CDMW [51] p. 101",
+      "what_changed": "Mathematically identical verbatim (Eq. (E.17) circularity unchanged on p. 92; CDMW reference renumbered [36] -> [51]). Audits 09 and 15 carry forward unchanged.",
+      "carried_forward_audits": [
+        "09-app-e-lorentzian-euclidean-lean",
+        "15-sec54-spatial-topology-null-states-lean"
+      ],
+      "v1_only_audits": [],
+      "new_v2_audits": []
+    }
+  ]
+}

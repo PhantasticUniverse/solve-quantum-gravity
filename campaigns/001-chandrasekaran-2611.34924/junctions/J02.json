@@ -1,0 +1,80 @@
+{
+  "id": "J02",
+  "title": "Four independent arguments converge on the minimal C07 sufficient disjunction (A01 OR A02 OR A03)",
+  "junction_type": "shared_bottleneck",
+  "status": "open_synthesis_target",
+  "claims_linked": [
+    "C07",
+    "C08",
+    "C11"
+  ],
+  "assumptions_linked": [
+    "A01",
+    "A02",
+    "A03",
+    "A04"
+  ],
+  "sources": [
+    {
+      "kind": "audit",
+      "id": "01-sec52-finite-dim-lean",
+      "role": "Lean 4 separation of open-cut Cauchy–Schwarz from closed-cut diagonal trace & Bool × Nat exhaustion countermodel"
+    },
+    {
+      "kind": "audit",
+      "id": "07-app-d3-replica-ratio",
+      "role": "App. D.3 exact replica transfer ratio & unestablished uniform weight floor f_V ≥ f_0 > 0"
+    },
+    {
+      "kind": "audit",
+      "id": "09-app-e-lorentzian-euclidean-lean",
+      "role": "Lean 4 App. E filtered vs. cylinder trace separation & Eq. (E.17) circularity with dim H_D < ∞"
+    },
+    {
+      "kind": "audit",
+      "id": "12-c07-constructive-repair-probe",
+      "role": "Constructive sufficient repair targets R1 (compact-resolvent comparator), R2 (replica capture) & R3 (signed-cycle restatement)"
+    },
+    {
+      "kind": "audit",
+      "id": "15-sec54-spatial-topology-null-states-lean",
+      "role": "Lean 4 two-boundary trace-gluing residual equivalence and countable-handle separation"
+    },
+    {
+      "kind": "siphon",
+      "id": "S02",
+      "role": "Independent Lean 4 verification isolating Sec. 5.3 (v1: 5.2) finite-trace premise"
+    },
+    {
+      "kind": "siphon",
+      "id": "S05",
+      "role": "Independent Lean 4 AxiomFive AreaBoundAt requirement and trace-convergence audit"
+    },
+    {
+      "kind": "siphon",
+      "id": "S18",
+      "role": "Independent formalization of open vs. closed gluing and App. D.3 ratio checks"
+    },
+    {
+      "kind": "commentary",
+      "id": "P01",
+      "role": "Early theoretical-physics critique highlighting the finite-dimensionality & trace-gluing step"
+    },
+    {
+      "kind": "commentary",
+      "id": "P03",
+      "role": "Independent mathematical-physics note isolating closed-cut gluing convergence & constructive repair routes"
+    },
+    {
+      "kind": "commentary",
+      "id": "P05",
+      "role": "Proposition 5.1 & Corollary 5.2 proving c dim H_D ≤ Tr(C_b† C_b) ≤ dim H_D under Eq. (5.35c)"
+    }
+  ],
+  "synthesis_statement": "Composing five in-repo audits, three external Lean repositories, and three published commentaries demonstrates that all four proof routes to dim H_D < ∞ (Sec. 5.3 boost reductio, App. D.3 replica ratio, App. E CDMW reconstruction, and Mogni Prop. 5.1) hit the exact same bottleneck: open-cut Cauchy–Schwarz (A04) cannot supply closed trace convergence, reducing C07 to the minimal sufficient disjunction A01 OR A02 OR A03.",
+  "what_becomes_possible": "Focuses specialist review (Q01) and constructive follow-up (T03, T08) on three concrete, falsifiable sufficient hypotheses—eliminating circular invocations of App. E Eq. (E.17) or open-cut unitarity.",
+  "target_task_id": "T03",
+  "secondary_task_ids": [
+    "T08"
+  ]
+}

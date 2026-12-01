@@ -14,8 +14,8 @@ body:
     attributes:
       label: Task ID
       options:
-        - "T01 (C06 — nonlinear / non-Fock multi-mode clock; partial Audit 08 merged, continuum open)"
-        - "T02 (C06 — Lean 4 Mehler-Hardy formalization, Mathlib Route B recommended; open)"
+        - "T01 (C06 — nonlinear / non-Fock multi-mode clock; partial Audits 08 & 16 merged, continuum open)"
+        - "T02 (C06 — Lean 4 Mehler-Hardy formalization, Mathlib Route B recommended; partial Audit 17 merged, continuum open)"
         - "T03 (C07 — App. D.3 exact ratio & Sec. 5.2 repairs; partial Audits 07 & 12 merged, 4D open)"
         - "T04 (C01 — Sec. 3 / App. A-B constraints & Eq. A.14 rim; partial Audit 05 merged, dynamical cap open)"
         - "T05 (C02 — 2D JT / 3D toy rep of universal C*-algebra A; partial Audit 11 merged, continuum open)"

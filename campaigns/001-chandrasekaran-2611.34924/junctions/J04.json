@@ -1,0 +1,49 @@
+{
+  "id": "J04",
+  "title": "Upstream v2 narrows C03 (physical overlap replacing Hahn–Banach) & replaces C05 (Weyl-kernel focusing)",
+  "junction_type": "composable_gap",
+  "status": "narrowed_by_upstream_v2",
+  "claims_linked": [
+    "C03",
+    "C05"
+  ],
+  "assumptions_linked": [
+    "A06",
+    "A07"
+  ],
+  "sources": [
+    {
+      "kind": "audit",
+      "id": "10-sec42-pure-extension-inequivalence-lean",
+      "role": "Lean 4 proof of finite-dim Type I subfactor decoupling & inequivalent pure extensions (v1 fn. 20 / v2 fn. 25)"
+    },
+    {
+      "kind": "audit",
+      "id": "19-v2-c05-focusing-uv-finiteness",
+      "role": "Audit of v2 Sec. 4.4/App. C.4 & Sec. 4.6/App. F.4 isolating constant-mode Weyl control (a_R ~ R/10) and corner-law compatibility"
+    },
+    {
+      "kind": "audit",
+      "id": "21-v2-c03-physical-state-extension",
+      "role": "Audit of v2 Sec. 4.5/App. F.1–F.2 verifying positive finite-resolution Gram forms and radial (F.12) shell summability while separating positivity, source-relation descent, purity, and unitary uniqueness"
+    },
+    {
+      "kind": "siphon",
+      "id": "S06",
+      "role": "Independent numerical checks touching C03 pure extensions & C05 overlap structure"
+    },
+    {
+      "kind": "siphon",
+      "id": "S12",
+      "role": "Independent formalization touching C03 & C05 algebraic structure"
+    },
+    {
+      "kind": "siphon",
+      "id": "S21",
+      "role": "Independent Lean audit touching C03 extension assumptions"
+    }
+  ],
+  "synthesis_statement": "Maps how arXiv:2611.34924v2 reshaped the central algebraic core: on C03, physical overlap Eq. (4.22)/(F.8d) narrows v1's arbitrary Hahn–Banach extension while explicitly keeping norm-density and unitary-equivalence uniqueness open (v2 fn. 25 p. 45, Sec. 7.2 p. 61; Audit 21 separates Gram positivity, source-relation descent, purity, and uniqueness even when radial (F.12) shells are summable); on C05, v1's Li_2 overlap (G04) is deleted and replaced by gravitational focusing, where Audit 19 isolates constant-mode Weyl-kernel control (A06) and positive-area corner-state compatibility.",
+  "what_becomes_possible": "Scopes T06 cleanly to uniform control of multi-channel interaction terms, full compatibility across all prescribed source products, and existence/equivalence of pure extensions compatible with Audit 19's positive-area corner-law qualification — preventing obsolete v1 Hahn–Banach or Li_2 critiques from being repeated.",
+  "target_task_id": "T06"
+}

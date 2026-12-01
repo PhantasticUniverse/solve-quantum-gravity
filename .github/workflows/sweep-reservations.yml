@@ -182,14 +182,15 @@ jobs:
               linked_pr = has_linked_open_pr(num, author, task_id)
 
               if has_waiver:
-                  # A waived reservation still occupies task precedence (unless explicitly multi-team waived on an existing task)
-                  if task_id and (task_id not in authoritative_by_task) and not is_multi_waiver:
-                      authoritative_by_task[task_id] = num
-                  elif task_id and task_id not in authoritative_by_task:
-                      authoritative_by_task[task_id] = num
-                  if author_lc not in authoritative_by_user:
-                      authoritative_by_user[author_lc] = num
-                  summary_rows.append(f"- `#{num}` (`{task_id or '?'}` by `{author}`): waiver active ({age_hours:.1f}h)")
+                  # Single-team waivers still occupy task & user precedence; explicit multi-team waivers
+                  # neither overwrite authoritative_by_task nor consume the contributor's 1-reservation slot.
+                  if not is_multi_waiver:
+                      if task_id and task_id not in authoritative_by_task:
+                          authoritative_by_task[task_id] = num
+                      if author_lc not in authoritative_by_user:
+                          authoritative_by_user[author_lc] = num
+                  waiver_kind = "multi-team waiver" if is_multi_waiver else "waiver"
+                  summary_rows.append(f"- `#{num}` (`{task_id or '?'}` by `{author}`): {waiver_kind} active ({age_hours:.1f}h)")
                   continue
 
               try:

@@ -1,0 +1,29 @@
+{
+  "id": "A07",
+  "title": "Norm-density & unitary equivalence of the v2 physical overlap pure state extension ω on A",
+  "statement": "The v2 physical-overlap prescription Eq. (4.22)/(F.8d) yields a well-defined, compatible pure state extension ω on the full universal C*-algebra A whose GNS representation is norm-dense and unitarily unique across admissible extensions (both left explicitly open in v2 fn. 25 p. 45 and Sec. 7.2 p. 61; Audit 21 verifies positive finite-resolution Gram forms and radial (F.12) shell summability while separating positivity, source-relation descent, purity, and unitary uniqueness).",
+  "status": "narrowed_in_v2",
+  "paper_anchors": {
+    "v1": "Sec. 4.2 Eqs. (4.7)–(4.19b) pp. 26–29; fn. 20 p. 38",
+    "v2": "Sec. 4.3 Eqs. (4.9)–(4.13); Sec. 4.5 Eqs. (4.21)–(4.30) Fig. 18 pp. 34–36; fn. 25 p. 45; Sec. 7.2 p. 61; App. F.1–F.2 pp. 93–96"
+  },
+  "required_by_claims": [
+    "C03"
+  ],
+  "tested_by": {
+    "audits": [
+      "10-sec42-pure-extension-inequivalence-lean",
+      "21-v2-c03-physical-state-extension"
+    ],
+    "siphons": [
+      "S06",
+      "S12",
+      "S21"
+    ],
+    "commentaries": []
+  },
+  "obstruction_refs": [],
+  "task_refs": [
+    "T06"
+  ]
+}
