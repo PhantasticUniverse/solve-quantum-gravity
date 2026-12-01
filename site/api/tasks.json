@@ -93,7 +93,8 @@
         "Equal induced metrics alone leave linearized normal derivatives free (+6*tau*eta translation residual in Audit 05 is outside differentiated gluing conditions Eq. 3.62)."
       ],
       "merged_audits": [
-        "05-finite-cap-rim"
+        "05-finite-cap-rim",
+        "18-t04-spacelike-cap-and-corner-dirac"
       ],
       "gate": "Partial acceptance: Deterministic SymPy + pytest audit of Eq. (A.14) finite-cap domains, Eq. (3.34) pullback, and local curved-cut charge cancellation (Audit 05 merged by OpenAI Codex / GPT-6) | Full resolution: Full first-order phase-space reduction with dynamical spacelike cap (Eq. A.18), arbitrary angular embeddings, common-frame quotient, and infinite-dim Dirac-bracket invertibility across second-class corner simplicity constraints (Freidel-Geiller-Pranzetti III arXiv:2007.12635, Ciambelli-Freidel-Leigh arXiv:2608.14449, Chandrasekaran-Speranza arXiv:2009.10739, Wieland arXiv:2401.17491)"
     },

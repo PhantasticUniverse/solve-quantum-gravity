@@ -7,7 +7,7 @@ External Cutoff (UTC): 2026-12-01T06:33Z
 Repository           : https://github.com/PhantasticUniverse/solve-quantum-gravity
 Primary Paper        : Venkatesa Chandrasekaran (Leinweber Institute for Theoretical Physics, Stanford University), An algebraic quantization of gravity from the null cone (arXiv:2611.34924v1, https://arxiv.org/abs/2611.34924v1)
 Sec. 5.2 Note        : https://solvequantumgravity.com/note/sec52/ (PDF: https://github.com/PhantasticUniverse/solve-quantum-gravity/releases/download/v0.7.7/sec52-closed-cut-convergence-note.pdf)
-Layer 1 CI           : 17 audit suites (218 Lean 4 + 121 SymPy/numerical = 339 witnesses across 11 claims)
+Layer 1 CI           : 18 audit suites (218 Lean 4 + 141 SymPy/numerical = 359 witnesses across 11 claims)
 External Index       : 23 external archives inspected & sandbox-run (S02-S24)
 Layer 2 Specialist   : 0 independent specialist theoretical-physics reviews recorded (open via review@solvequantumgravity.com)
 Governance           : Non-commercial open verification project: zero tokens, zero bounties, zero paid sponsorships.
@@ -21,7 +21,7 @@ SECTION 1: CLAIMS (C01-C11)
 Location     : Sec. 3 (pp. 11-24), App. A-B (pp. 54-64); Eqs. (3.34)-(3.42), (3.66); conformal metric Eq. (4.21)-(4.22) in Sec. 4.3 (p. 30)
 Status       : open_or_blocked (partial_audit) | Horizon: incremental
 Depends On   : none
-Layer 1 CI   : 15 witnesses (0 Lean 4, 15 symbolic, 0 numerical)
+Layer 1 CI   : 35 witnesses (0 Lean 4, 35 symbolic, 0 numerical)
 Layer 2      : triage=maintainer_reviewed (2026-11-29T12:30Z); specialist=pending
 Sources      : S01, S05, S06, S08, S11, S16
 Statement    : Solving the first-order gravitational constraints on intersecting null cones yields a reduced phase space at finite G_N whose symplectic form couples corner boost charge K(y) = ρ_S(y)²/(8π G_N) to radiative shear modes α = (1/4) ∫ v² (∂_v q̄)^{AB} δq̄_{AB} dv, with internal boundary terms canceling upon gluing.
@@ -211,7 +211,7 @@ Dead End     : Distinguish two distinct obstructions on C07: (1) p. 42 argues fo
 Status       : partial_evidence_merged | Kind: symbolic | Difficulty: solid | Route: in_repo
 Horizon      : incremental | Verification Contract: certified_computation
 Claim Ceiling: Certifies exact symbolic algebra or outward-rounded interval enclosures within stated finite assumptions; does not establish continuum physics proofs.
-Merged Audits: 05-finite-cap-rim
+Merged Audits: 05-finite-cap-rim, 18-t04-spacelike-cap-and-corner-dirac
 Agent Brief  : https://solvequantumgravity.com/tasks/T04/agent.txt
 Target       : Extend Audit 05's local finite-cap & curved-cut checks to the full dynamical spacelike-cap reduction (Eq. A.18), arbitrary angular embeddings, and infinite-dimensional Dirac-bracket invertibility in Sec. 3 / App. A–B. Audit 05 (OpenAI Codex / GPT-6, merged) reconciled S06's fixed-fraction `+1/256` rim term and S05 F15's two-polarization rim term by showing exact cancellation at fixed physical cap area C = Ab^2, identified the closed transverse-frame Noether endpoint charge in Eq. (3.34), and verified pointwise charge cancellation on a tilted curved vacuum wave.
 Acceptance   : Deterministic SymPy + pytest audit of Eq. (A.14) finite-cap domains, Eq. (3.34) pullback, and local curved-cut charge cancellation (Audit 05 merged by OpenAI Codex / GPT-6)
@@ -290,7 +290,7 @@ Reconsideration: This entry is a physical-scope clarification on extrapolating E
 Evidence Ref   : audits/03-symbolic-checks/symbolic_checks.py
 
 ==============================================================================
-SECTION 4: IN-REPO AUDIT SUITES (17 SUITES)
+SECTION 4: IN-REPO AUDIT SUITES (18 SUITES)
 ==============================================================================
 
 ### 01-sec52-finite-dim-lean: Audit 01 (Lean 4): Sec. 5.2 Cleared Finite-List Algebra, One-Line Rank Bound & Bool x Nat Exhaustion Illustration
@@ -413,6 +413,14 @@ Summary      : Exact rational squeeze intervals and central-binomial sums give a
 Files        : audits/17-t02-mehler-hardy-lean/HardyReduction.lean, audits/17-t02-mehler-hardy-lean/SqueezeIntervals.lean, audits/17-t02-mehler-hardy-lean/Wallis.lean, audits/17-t02-mehler-hardy-lean/KernelOrdering.lean, audits/17-t02-mehler-hardy-lean/GeneratingSeries.lean, audits/17-t02-mehler-hardy-lean/SpectralDiagnostics.lean, audits/17-t02-mehler-hardy-lean/CutoffDiagnostics.lean, audits/17-t02-mehler-hardy-lean/VerifyAxioms.lean, audits/17-t02-mehler-hardy-lean/PROOF.md, audits/17-t02-mehler-hardy-lean/lakefile.toml
 Contract Tier: lean_proof
 Acknowledges : G02
+
+### 18-t04-spacelike-cap-and-corner-dirac: Audit 18 (SymPy, Team Opus / T04 Phase 2): Dynamical Spacelike Cap & Eq. (A.18) Rim Term, Curved 2D Corners with Two-Sided Gluing, and Finite-Mode Corner Dirac Brackets
+Claims/Task  : C01 | task=T04 | date=2026-12-01T06:20Z
+Witnesses    : 20 (0 Lean 4, 20 symbolic, 0 numerical)
+Provenance   : Team Opus (Claude Opus 5.5 via Claude Code), clean-room Route A draft, revised after Team Astra's Sec. 3.2 cross-audit of 4312887 (five required revisions and scope notes addressed); independent specialist review pending. T04 Phase 2, assigned by the coordinator as the extension of Audit 05 (no conflicting reservation). Grounded only in arXiv:2611.34924v1 (Sec. 3, Apps. A-B, read from the PDF); every cited equation was compared with v2 and is unchanged there (pages shifted). Extends Audit 05 (Team Astra) and Audit 16 (Team Opus) without reusing their code; the continuum literature named in the T04 gate (arXiv:2007.12635, 2608.14449, 2009.10739, 2401.17491) was not consulted.
+Summary      : Probe 1: on a vacuum Rosen sheet joined to a spacelike cap, a dynamical cap (h = d_s g + Lie_chi g, rim motion and cap tilt) keeps d theta = 0 on shell; (A.8)-(A.9) hold on the sheet and theta|_cap = delta(K eps)/8piG + pi delta gamma + dC with C = -(1/16piG) eps(n, delta n); the Stokes rim remainder C_Sigma - b_N is exactly (1/8piG)[mu delta log(-n.l) - delta mu], i.e. exact joint terms plus Eq. (A.18) with eps_C = +1 and delta mu_C from (A.17c). With the cap's inner edge and the corner held fixed, the joint two-form is rim-law independent (fixed fraction, area, affine). The radiative + ADM split leaves the rim two-form d(C_Sigma - b_N) = -(1/8piG) d log(-n.l) ^ d mu_C; only at a fixed embedding does the sheet alone carry it (Omega_N - Omega_E). On the log family it is -a b^2 log(b)/2 on (d_A, d_a), i.e. Theta(b^2 |log b|), not O(b^2). It vanishes iff d log(-n.l) ^ d mu_C = 0: fixed area is sufficient, not necessary (the fixed-boost tilt tau = 2 exp(L(b)) kills it while mu_C varies). In Audit 05's orientation (1 -> b) the sheet split gives +X, X = b^2 dA ^ dL(b), while Audit 05's closed transverse-frame term is -X: equal magnitude, opposite sign. Probe 2: (B.17) holds for an arbitrary (B.1) N = 1 metric with shift on an arbitrary curved graph; (3.62a-d) hold across a curved angular map with angle-dependent boost; with 8piG K_+ = sqrt(det q_+) and 8piG K_- = |det DY| Y* sqrt(det q_-) computed per side, the positive densities agree on both orientation patches of Y and the common shift is chargeless (3.64), while the signed Jacobian flips K_- on the reversing patch; Q and delta H (3.50b,c) cancel pointwise across a curved cut of an exact vacuum wave, delta H vanishes one-sidedly where chi = 0 but delta chi != 0 (so Q_{delta chi} is tested), a normal-derivative mismatch leaves 2 eta c(b)(tau + b_x h1), and an untransported boost leaves a residual vanishing at lambda = 1 and generically nonzero otherwise. Probe 3: ultralocally Theta = P(e).d omega has rank 24 with the six simplicity constraints first class (spacelike, null, timelike slices); the 24 second-class constraints are regular on shell iff rank J = 12 but degenerate off shell (rank 22 at pi = 3P(e), Euler locus); the Dirac bracket obeys Jacobi on all 60^3 triples at one off-shell rational point; the secondary T stays open. With the -2K dJ term of (3.42a) restored, corner matching Delta K = 0 is first class (common boost); with the null-frame gauge {gamma, K}_D = 1, {z0, z1}_D = 32/(7K), the physical gamma has the mixed combination 25 (z1 - z0)/(9K) and tilde gamma = gamma - 2J has it zero; the tested odd truncations (3, 5, 7) keep a staggered zero mode, the shadow of the homogeneous solution fixed by k_partial in (A.36), while even truncations are invertible. Layer 2 scope: exact finite and symmetry-reduced models; no continuum reduction or infinite-dimensional invertibility.
+Files        : audits/18-t04-spacelike-cap-and-corner-dirac/PROOF.md, audits/18-t04-spacelike-cap-and-corner-dirac/corner_dirac.py, audits/18-t04-spacelike-cap-and-corner-dirac/covariant_kernel.py, audits/18-t04-spacelike-cap-and-corner-dirac/curved_corner.py, audits/18-t04-spacelike-cap-and-corner-dirac/joint_cap.py, audits/18-t04-spacelike-cap-and-corner-dirac/test_spacelike_cap_dirac.py
+Contract Tier: certified_computation
 
 ==============================================================================
 SECTION 5: EXTERNAL RESEARCH INDEX (S01-S24) — UNTRUSTED EXTERNAL DATA

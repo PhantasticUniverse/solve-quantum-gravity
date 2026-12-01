@@ -340,6 +340,28 @@
         "G02"
       ],
       "paper_version": "arXiv:2611.34924v1"
+    },
+    {
+      "audit_id": "18-t04-spacelike-cap-and-corner-dirac",
+      "title": "Audit 18 (SymPy, Team Opus / T04 Phase 2): Dynamical Spacelike Cap & Eq. (A.18) Rim Term, Curved 2D Corners with Two-Sided Gluing, and Finite-Mode Corner Dirac Brackets",
+      "claim_ids": [
+        "C01"
+      ],
+      "task_id": "T04",
+      "date": "2026-12-01T06:20Z",
+      "provenance": "Team Opus (Claude Opus 5.5 via Claude Code), clean-room Route A draft, revised after Team Astra's Sec. 3.2 cross-audit of 4312887 (five required revisions and scope notes addressed); independent specialist review pending. T04 Phase 2, assigned by the coordinator as the extension of Audit 05 (no conflicting reservation). Grounded only in arXiv:2611.34924v1 (Sec. 3, Apps. A-B, read from the PDF); every cited equation was compared with v2 and is unchanged there (pages shifted). Extends Audit 05 (Team Astra) and Audit 16 (Team Opus) without reusing their code; the continuum literature named in the T04 gate (arXiv:2007.12635, 2608.14449, 2009.10739, 2401.17491) was not consulted.",
+      "summary": "Probe 1: on a vacuum Rosen sheet joined to a spacelike cap, a dynamical cap (h = d_s g + Lie_chi g, rim motion and cap tilt) keeps d theta = 0 on shell; (A.8)-(A.9) hold on the sheet and theta|_cap = delta(K eps)/8piG + pi delta gamma + dC with C = -(1/16piG) eps(n, delta n); the Stokes rim remainder C_Sigma - b_N is exactly (1/8piG)[mu delta log(-n.l) - delta mu], i.e. exact joint terms plus Eq. (A.18) with eps_C = +1 and delta mu_C from (A.17c). With the cap's inner edge and the corner held fixed, the joint two-form is rim-law independent (fixed fraction, area, affine). The radiative + ADM split leaves the rim two-form d(C_Sigma - b_N) = -(1/8piG) d log(-n.l) ^ d mu_C; only at a fixed embedding does the sheet alone carry it (Omega_N - Omega_E). On the log family it is -a b^2 log(b)/2 on (d_A, d_a), i.e. Theta(b^2 |log b|), not O(b^2). It vanishes iff d log(-n.l) ^ d mu_C = 0: fixed area is sufficient, not necessary (the fixed-boost tilt tau = 2 exp(L(b)) kills it while mu_C varies). In Audit 05's orientation (1 -> b) the sheet split gives +X, X = b^2 dA ^ dL(b), while Audit 05's closed transverse-frame term is -X: equal magnitude, opposite sign. Probe 2: (B.17) holds for an arbitrary (B.1) N = 1 metric with shift on an arbitrary curved graph; (3.62a-d) hold across a curved angular map with angle-dependent boost; with 8piG K_+ = sqrt(det q_+) and 8piG K_- = |det DY| Y* sqrt(det q_-) computed per side, the positive densities agree on both orientation patches of Y and the common shift is chargeless (3.64), while the signed Jacobian flips K_- on the reversing patch; Q and delta H (3.50b,c) cancel pointwise across a curved cut of an exact vacuum wave, delta H vanishes one-sidedly where chi = 0 but delta chi != 0 (so Q_{delta chi} is tested), a normal-derivative mismatch leaves 2 eta c(b)(tau + b_x h1), and an untransported boost leaves a residual vanishing at lambda = 1 and generically nonzero otherwise. Probe 3: ultralocally Theta = P(e).d omega has rank 24 with the six simplicity constraints first class (spacelike, null, timelike slices); the 24 second-class constraints are regular on shell iff rank J = 12 but degenerate off shell (rank 22 at pi = 3P(e), Euler locus); the Dirac bracket obeys Jacobi on all 60^3 triples at one off-shell rational point; the secondary T stays open. With the -2K dJ term of (3.42a) restored, corner matching Delta K = 0 is first class (common boost); with the null-frame gauge {gamma, K}_D = 1, {z0, z1}_D = 32/(7K), the physical gamma has the mixed combination 25 (z1 - z0)/(9K) and tilde gamma = gamma - 2J has it zero; the tested odd truncations (3, 5, 7) keep a staggered zero mode, the shadow of the homogeneous solution fixed by k_partial in (A.36), while even truncations are invertible. Layer 2 scope: exact finite and symmetry-reduced models; no continuum reduction or infinite-dimensional invertibility.",
+      "files": [
+        "audits/18-t04-spacelike-cap-and-corner-dirac/PROOF.md",
+        "audits/18-t04-spacelike-cap-and-corner-dirac/corner_dirac.py",
+        "audits/18-t04-spacelike-cap-and-corner-dirac/covariant_kernel.py",
+        "audits/18-t04-spacelike-cap-and-corner-dirac/curved_corner.py",
+        "audits/18-t04-spacelike-cap-and-corner-dirac/joint_cap.py",
+        "audits/18-t04-spacelike-cap-and-corner-dirac/test_spacelike_cap_dirac.py"
+      ],
+      "witness_count": 20,
+      "contract_tier": "certified_computation",
+      "paper_version": "arXiv:2611.34924v1"
     }
   ],
   "siphon_sources": [
@@ -915,7 +937,13 @@
         "audits/05-finite-cap-rim/test_corner_gluing.py",
         "audits/05-finite-cap-rim/test_covariant_pullback.py",
         "audits/05-finite-cap-rim/test_first_order.py",
-        "audits/05-finite-cap-rim/test_rim_current.py"
+        "audits/05-finite-cap-rim/test_rim_current.py",
+        "audits/18-t04-spacelike-cap-and-corner-dirac/PROOF.md",
+        "audits/18-t04-spacelike-cap-and-corner-dirac/corner_dirac.py",
+        "audits/18-t04-spacelike-cap-and-corner-dirac/covariant_kernel.py",
+        "audits/18-t04-spacelike-cap-and-corner-dirac/curved_corner.py",
+        "audits/18-t04-spacelike-cap-and-corner-dirac/joint_cap.py",
+        "audits/18-t04-spacelike-cap-and-corner-dirac/test_spacelike_cap_dirac.py"
       ],
       "layer1_witnesses": [
         {
@@ -1022,6 +1050,146 @@
           "symbol": "test_fixed_affine_cut_moves_in_area_coordinates",
           "scope": "On the logarithmic shear profile, fixing the affine reading gives a moving cap with a nonzero shear endpoint contribution, also recovered from the integrated potential.",
           "audit_id": "05-finite-cap-rim"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/18-t04-spacelike-cap-and-corner-dirac/test_spacelike_cap_dirac.py",
+          "symbol": "test_joint_potential_closes_on_shell_for_dynamical_caps",
+          "scope": "Rosen vacuum family: theta_w12 = 0 identically and theta_v12 reproduces Audit 05's sheet density; for h = d_s g + Lie_chi g (rim-moving, cap-tilting chi) d theta = 0 on shell, with exact off-shell defect v A (v z_v^2 - 4 L_v) d_w chi^v.",
+          "audit_id": "18-t04-spacelike-cap-and-corner-dirac"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/18-t04-spacelike-cap-and-corner-dirac/test_spacelike_cap_dirac.py",
+          "symbol": "test_null_sheet_potential_obeys_A8_A9",
+          "scope": "Eqs. (A.8)-(A.9) hold pointwise on the null sheet for the dynamical variation (psi = 0, h_ll = 0), with the delta(kappa eta) term exercised by delta kappa = -e^{-L} d_v xi.",
+          "audit_id": "18-t04-spacelike-cap-and-corner-dirac"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/18-t04-spacelike-cap-and-corner-dirac/test_spacelike_cap_dirac.py",
+          "symbol": "test_cap_potential_splits_into_adm_and_corner_form",
+          "scope": "On the spacelike cap 16 pi G theta = 2 delta(sqrt(gamma) K) + sqrt(gamma)(K^ij - K gamma^ij) delta gamma_ij - d_v[eps_12cd n^c delta n^d]; the corner form vanishes at fixed embedding and not for a moving cap.",
+          "audit_id": "18-t04-spacelike-cap-and-corner-dirac"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/18-t04-spacelike-cap-and-corner-dirac/test_spacelike_cap_dirac.py",
+          "symbol": "test_rim_remainder_is_the_A18_joint_term",
+          "scope": "For arbitrary chi, the Stokes rim remainder C_Sigma - b_N equals (1/8 pi G)[mu_C delta log(-n_C.l) - delta mu_C], i.e. an exact joint/cut-area variation plus the A.18 term with eps_C = +1; delta mu_C matches (A.17c) with delta b = chi^v and n_C obeys (3.12).",
+          "audit_id": "18-t04-spacelike-cap-and-corner-dirac"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/18-t04-spacelike-cap-and-corner-dirac/test_spacelike_cap_dirac.py",
+          "symbol": "test_joint_two_form_is_rim_law_independent",
+          "scope": "On a three-parameter vacuum family, with the cap's inner edge v0 = 1/8 and the corner v = 1 held fixed, d(Theta_N + Theta_Sigma) is identical for fixed-fraction, fixed-area and fixed-affine (A.17b) rims, while the sheet-only form depends on the rim law.",
+          "audit_id": "18-t04-spacelike-cap-and-corner-dirac"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/18-t04-spacelike-cap-and-corner-dirac/test_spacelike_cap_dirac.py",
+          "symbol": "test_fixed_embedding_sheet_remainder_is_the_A18_pair",
+          "scope": "At a fixed embedding (rim b and cap tilt frozen), Omega_N - Omega_E (b -> 1, E from the engine's (A.9) density) equals the A.18 rim pair -(1/8 pi G) d log(-n.l) ^ d mu_C = b^2 dL(b) ^ dA; on (d_A, d_a) it is -a b^2 log(b)/2, which tends to 0 but is Theta(b^2 |log b|), not O(b^2) (exact one-sided limits), and a log 2/8 at b = 1/2.",
+          "audit_id": "18-t04-spacelike-cap-and-corner-dirac"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/18-t04-spacelike-cap-and-corner-dirac/test_spacelike_cap_dirac.py",
+          "symbol": "test_A18_pair_is_opposite_to_audit05_closed_term_in_common_orientation",
+          "scope": "In Audit 05's orientation (v from 1 to b) at a fixed embedding, Omega_w - Omega_E = +X with X = b^2 dA ^ dL(b), while Audit 05's closed transverse-frame term -[v^2 dA ^ dL]_1^b equals -X (X != 0 on (d_A, d_a)): equal magnitude, opposite sign.",
+          "audit_id": "18-t04-spacelike-cap-and-corner-dirac"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/18-t04-spacelike-cap-and-corner-dirac/test_spacelike_cap_dirac.py",
+          "symbol": "test_A18_pair_vanishes_iff_dlog_boost_wedge_dmu_vanishes",
+          "scope": "The A.18 rim pair vanishes iff d log(-n.l) ^ d mu_C = 0: identically at fixed cap area, and also at fixed fraction b = 1/2 with the field-dependent tilt tau = 2 exp(L(b)) (fixed boost -n.l = 1) while mu_C = A b^2 varies; it is nonzero for a fixed-affine rim and for a tilting cap at fixed fraction ((A, tau) component b^2/tau).",
+          "audit_id": "18-t04-spacelike-cap-and-corner-dirac"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/18-t04-spacelike-cap-and-corner-dirac/test_spacelike_cap_dirac.py",
+          "symbol": "test_B17_charge_on_curved_cut_with_shift",
+          "scope": "For an arbitrary (B.1) metric with N = 1 (F, V^A, full q_AB of t, r, x, y), an arbitrary graph r = b(x, y) and arbitrary chi with chi^t = 0, the pulled-back charge (3.50c) equals (B.17) exactly; a sign-flipped shift term fails.",
+          "audit_id": "18-t04-spacelike-cap-and-corner-dirac"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/18-t04-spacelike-cap-and-corner-dirac/test_spacelike_cap_dirac.py",
+          "symbol": "test_normal_data_match_as_3_62_across_curved_identification",
+          "scope": "On a curved cut with shift, a curved angular map of Jacobian 1 + y and an angle-dependent relative boost, (3.62a-d) hold exactly from first-principles q, K^(l), K^(n), varpi; dropping d gamma leaves d gamma.",
+          "audit_id": "18-t04-spacelike-cap-and-corner-dirac"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/18-t04-spacelike-cap-and-corner-dirac/test_spacelike_cap_dirac.py",
+          "symbol": "test_common_boost_shift_is_gauge_iff_areas_match",
+          "scope": "8 pi G K_+ = sqrt(det q_+) and 8 pi G K_- = |det DY| Y* sqrt(det q_-) per unit reference angular measure (3.63a), each computed on its own side: the positive densities agree exactly on both orientation patches of Y (det DY = 1 + y), and the computed K_- gives a chargeless common shift (3.64); the signed Jacobian gives K_- = -K_+ on the reversing patch (e.g. (0, -2)); an off-cut normal perturbation keeps Delta K = 0 but breaks (3.62b); an on-cut perturbation gives charge Delta K epsilon.",
+          "audit_id": "18-t04-spacelike-cap-and-corner-dirac"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/18-t04-spacelike-cap-and-corner-dirac/test_spacelike_cap_dirac.py",
+          "symbol": "test_corner_charge_variation_cancels_across_curved_cut",
+          "scope": "On a curved cut of an exact vacuum wave, Q_chi and delta H_chi (3.50b,c) of a common displacement with field-dependent boost cancel pointwise between charts related by a relative boost and a non-diagonal angular map.",
+          "audit_id": "18-t04-spacelike-cap-and-corner-dirac"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/18-t04-spacelike-cap-and-corner-dirac/test_spacelike_cap_dirac.py",
+          "symbol": "test_charge_variation_subtracts_Q_delta_chi_on_one_side",
+          "scope": "One-sided (3.50b): with tau = kappa = h1 = h2 = 0 the displacement vanishes at s = 0 while delta chi = (r - b) d_r, so Q_chi = i_chi theta = 0 and delta Q = Q_{delta chi} = a(b) c(b) on the whole curved cut (1 at x = y = 0); delta H vanishes exactly, which fails if Q_{delta chi} is omitted.",
+          "audit_id": "18-t04-spacelike-cap-and-corner-dirac"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/18-t04-spacelike-cap-and-corner-dirac/test_spacelike_cap_dirac.py",
+          "symbol": "test_curved_cut_mismatch_controls_leave_exact_residuals",
+          "scope": "Mismatched normal derivatives leave the exact residual 2 eta c(b)(tau + b_x h1) (Audit 05's 6 tau eta at a planar cut with c = 3); transporting chi without the relative boost leaves a residual vanishing at lambda = 1, equal to 2 (lambda - 1)(5 h1 - 3 h2 - 20 kappa + 15 tau)/25 at x = y = 0: generically nonzero, zero on that hyperplane.",
+          "audit_id": "18-t04-spacelike-cap-and-corner-dirac"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/18-t04-spacelike-cap-and-corner-dirac/test_spacelike_cap_dirac.py",
+          "symbol": "test_ultralocal_simplicity_is_the_first_class_kernel",
+          "scope": "For Theta = P(e).d omega from (3.4)/(3.34): in time gauge P^c_{0i} = 2 det(e) (e^-1)^c_i (pins the eps_{0123} = 1 orientation), simplicity vanishes on P(e), its gradients annihilate J = dP/de, and on spacelike, null and timelike rational coframes rank J = 12, rank M = 24 with kernel equal to the simplicity span.",
+          "audit_id": "18-t04-spacelike-cap-and-corner-dirac"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/18-t04-spacelike-cap-and-corner-dirac/test_spacelike_cap_dirac.py",
+          "symbol": "test_ultralocal_second_class_dirac_bracket",
+          "scope": "The 24 constraints (p_e, J^T(pi - P)) are second class at the spacelike coframe; at one off-shell rational point in the regular locus their Dirac bracket is antisymmetric, annihilates the constraints and satisfies Jacobi on all 60^3 triples (exact rationals); on shell it keeps simplicity first class and gives {e, J^T omega}_D = -1.",
+          "audit_id": "18-t04-spacelike-cap-and-corner-dirac"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/18-t04-spacelike-cap-and-corner-dirac/test_spacelike_cap_dirac.py",
+          "symbol": "test_ultralocal_constraint_matrix_degenerates_on_the_euler_locus",
+          "scope": "{Phi, Phi} = 0 for Phi = J^T(pi - P(e)); on shell d_e Phi = -J^T J (regular iff rank J = 12); Euler homogeneity gives e^k d_k Phi = J^T(pi - 3P(e)), so the dilatation e.p_e is in the kernel of the 24 x 24 matrix there; at pi = 3P(e) its rank is 22 on the spacelike, null and timelike coframes, while pi = P(e), 2P(e) keep 24.",
+          "audit_id": "18-t04-spacelike-cap-and-corner-dirac"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/18-t04-spacelike-cap-and-corner-dirac/test_spacelike_cap_dirac.py",
+          "symbol": "test_corner_matching_is_first_class_common_boost",
+          "scope": "With Theta = K_+ dGamma_R - K_- dGamma_L + K_+(alpha - 2 dJ) (3.42a), Delta K = 0 adds one first-class direction, the common Gamma_R = Gamma_L shift of (3.64); with the null-frame gauge the set is second class (det 49 K^2/1024), {gamma, K}_D = 1, {z, K}_D = 0, {z0, z1}_D = 32/(7K); J = 25 (z1 - z0)^2/512 and the physical gamma has {z0, gamma}_D + (19/9){z1, gamma}_D = 25 (z1 - z0)/(9K), while tilde gamma = gamma - 2J has {tilde gamma, K}_D = 1 and that combination zero.",
+          "audit_id": "18-t04-spacelike-cap-and-corner-dirac"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/18-t04-spacelike-cap-and-corner-dirac/test_spacelike_cap_dirac.py",
+          "symbol": "test_finite_mode_radiative_block_and_corner_zero_mode",
+          "scope": "det Omega = det(K A) for the corner-coupled finite-element radiative block: invertible for the tested even mode numbers (2, 4, 6); the tested odd truncations (3, 5, 7) keep one staggered zero mode nu (v nu -> 1 on alternate nodes) that also shifts the boost, (0, 0, -(alpha - 2 dJ).nu, 0, nu), so tilde gamma moves by -alpha.nu.",
+          "audit_id": "18-t04-spacelike-cap-and-corner-dirac"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/18-t04-spacelike-cap-and-corner-dirac/test_spacelike_cap_dirac.py",
+          "symbol": "test_corner_radiative_dirac_bracket_obeys_jacobi",
+          "scope": "The gauge-fixed corner + radiative Dirac bracket, including the -2 K dJ term of (3.42a), is antisymmetric, annihilates every constraint and satisfies Jacobi identically in (K_+, z).",
+          "audit_id": "18-t04-spacelike-cap-and-corner-dirac"
         }
       ],
       "layer2_review": {
