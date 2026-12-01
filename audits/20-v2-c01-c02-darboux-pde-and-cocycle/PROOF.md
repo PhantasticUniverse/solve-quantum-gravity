@@ -86,6 +86,7 @@ These checks are symbolic.
 - The line data are εQ(r) = x(1 − r) + x(ε + r) − x(1) and P = κε[2Q − x′(1 − r) − x′(ε + r)]. The test re-derives these from the closed-form symmetric solution wZ = x(1 − r) + x(1 − l) − x(1).
 - Smear with polynomial bumps supported in (1/12, 1/4) ⊂ (0, a/2), at ε = 1/3.
 - Then {Q_f, P_g} = −∫fg (= −163/4469659729920), {Q_f, Q_g} = 0 and {P_f, P_g} = 0, all exactly, for symbolic κ.
+- The boundary completion k_∂ of (A.36) does not affect the sign. In this one-polarization model a homogeneous antisymmetric completion has the form c(w)/v = −c(v)/w, which forces it to vanish. The point term x(1) also cancels in all three brackets, which is why mutant D3 below survived round 1.
 
 **Why.** By Stokes on the triangle, the (A.45a) potential is ∫PδQ = δS_on-shell − θ₊, where θ₊ = κΣ_j∫_ε^1 v² g(∂_v z_j, δz_j) dv. That is the potential of (A.30a), and its Dirac reduction is (A.34)–(A.36). Hence Ω_PQ = −Ω₊.
 
@@ -224,7 +225,7 @@ The results:
 
 The right-hand side is Weyl of P³ in the chart (Q, P) = (q, p + g(q)). The difference is ℏ²q̂/2 for g = q³/3, the c-number ℏ²/2 for g = q², and 0 for linear g. For cubic g it does not commute with p̂.
 
-So two foliations quantized in charts related by a nonlinear canonical map differ by an O(ℏ²) operator, not a phase. The vanishing cocycle of Sec. 4.2 is relative to the chart φ. Whether gluing removes the chart ambiguity is the uniqueness question Sec. 7.4 leaves open. Groenewold–van Hove gives the general context: no quantization map is covariant under all polynomial canonical maps.
+So two foliations quantized in charts related by a nonlinear canonical map differ by an O(ℏ²) operator, not a phase. The vanishing cocycle of Sec. 4.2 is relative to the chart φ. Whether gluing removes the chart ambiguity is the uniqueness question Sec. 7.4 leaves open. The narrower fact tested here is that Weyl quantization intertwines canonical maps exactly only when they are affine (cf. Groenewold–van Hove).
 
 **Corner support (witness 16).** Suppose the foliation change reaches the corner, which footnote 14 and the hypothesis "agree near the source and the boundary" exclude. Then the generator difference contains ∫η(y)K(y)ε₀. On the fixed-area chart (A.48a) this equals ηA/(8πG_N), the c-number of Sec. 4.3, when η is uniform. For a dipole η it is a nonconstant function of the h modes: its spread over six random h is above 0.1. It then acts as an operator, not a phase.
 
@@ -261,7 +262,7 @@ The algebraic form of (A.48b) is therefore what makes C.3's cutoff argument work
 | 16 | `test_corner_support_gives_an_operator_unless_uniform_boost_at_fixed_area` | C02 | ∫ηK is a phase only for uniform η at fixed A |
 | 17 | `test_constraint_first_virasoro_cocycle_is_not_a_coboundary` | C02 | (m³ − m)/12 and non-triviality |
 
-The suite runs in about 16 s with `-W error`.
+The suite runs in about 16 s with `-W error`. Numerical tolerances are measured values with stated margins, annotated in the tests. None is a paper-derived bound. The content of the numerical witnesses is in the second-order convergence ratios, the exact symbolic identities and the two-sided controls.
 
 ## What this audit does not show
 
