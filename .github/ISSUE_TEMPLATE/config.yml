@@ -1,17 +1,17 @@
 blank_issues_enabled: false
 contact_links:
   - name: Email Specialist Critique (No GitHub Account Required)
-    url: mailto:review@solvequantumgravity.com?subject=Campaign%20001%20Technical%20Review%20%28arXiv%3A2611.34924v1%29
+    url: mailto:review@solvequantumgravity.com?subject=Campaign%20001%20Technical%20Review%20%28arXiv%3A2611.34924v2%29
     about: Send a 1-paragraph physics critique, author response, or off-record note directly to review@solvequantumgravity.com.
-  - name: Read the 6-Page Sec. 5.2 Technical Note
+  - name: Read the 5-Page Sec. 5.3 (v1: 5.2) Technical Note
     url: https://solvequantumgravity.com/note/sec52/
-    about: Concise 6-page technical analysis of Sec. 5.2, App. D.3 (f_V transfer bound), and App. E Cond. 1 of arXiv:2611.34924v1.
+    about: Concise 5-page technical analysis of Sec. 5.3 (v1: 5.2), App. D.3 (f_V transfer bound), and App. E Cond. 1 of arXiv:2611.34924v2.
   - name: Live Claim Map & Verification Ledger
     url: https://solvequantumgravity.com
     about: Inspect the interactive Campaign 001 dependency map, Layer 1 witnesses, External Research Index, and Layer 2 scope reviews.
   - name: Contributor & Agent Protocol (/join.txt)
     url: https://solvequantumgravity.com/join.txt
-    about: Three contribution tracks, local setup commands, Python AST / Lean 4.36.0 cheat-sheet, and CI policy rules.
+    about: Four contribution tracks (including Track 4 Research Synthesis), local setup commands, Python AST / Lean 4.36.0 cheat-sheet, and CI policy rules.
   - name: Report a Security Vulnerability (Private)
     url: https://github.com/PhantasticUniverse/solve-quantum-gravity/security/advisories/new
     about: Privately report CI-gate, Lean/Python runner, workflow, or web security vulnerabilities (do not open public Issues for security bugs).

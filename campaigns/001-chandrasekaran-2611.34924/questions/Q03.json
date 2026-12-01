@@ -8,7 +8,7 @@
   "assumption_ids": [
     "A05"
   ],
-  "question": "Can fluctuating corner data or nonlinear H² parallel transport drive shrinking-packet shear commutator expectations to zero (P05 Thm. 4.2) so the unsubtracted continuum clock admits nonzero finite-reading states despite v2 fn. 18 vs. Eq. (5.21)?",
+  "question": "Can fluctuating corner data or nonlinear H² parallel transport drive shrinking-packet shear commutator expectations to zero (Mogni, P05 Thm. 4.2) so Chandrasekaran's proposed unsubtracted clock mechanism (Eq. 5.21 / App. C.2) admits nonzero continuum states despite the v2 fn. 18 limit-order split?",
   "v2_anchors": "v2 Sec. 5.1–5.2 Eqs. (5.4), (5.21), fn. 23 pp. 41–44; Sec. 4.6 fn. 18 p. 37; App. C.2 Eqs. (C.11)–(C.18) pp. 76–78",
   "minimal_witness_or_countermodel": "In linearized Fock quantizations, Audit 17's 68 Lean 4 theorems formalize one-mode Mehler–Hardy domain collapse, P05 Thm. 4.2 proves finite unsubtracted clock readings require vanishing shrinking-packet shear commutators, and Audit 19's separable Gaussian model realizes P(X_N ≤ X) → 0 as N → ∞ (fn. 18) while upper tails vanish as L_clock → ∞ at fixed N (Eq. 5.21).",
   "competing_interpretations": [
@@ -22,7 +22,7 @@
     }
   ],
   "consequence_if_yes": "A rigorous mechanism establishing nonzero continuum vectors in H_D = P_D H_ω resolves the paper's central author-flagged obligation (C06) and provides the non-trivial Hilbert space required by C07–C09 and C11.",
-  "consequence_if_no": "The unsubtracted clock requires a renormalized/smeared definition (e.g. P04's QEI-bounded variant), which in P05 Thm. 6.1 has infinite rank on (−∞, ℓ] unless a new compactness mechanism is supplied.",
+  "consequence_if_no": "Failure of Chandrasekaran's proposed unsubtracted clock mechanism (Eq. 5.21 / App. C.2) would block that construction as written—without proving that every possible unsubtracted construction fails—pushing C06 toward a renormalized/smeared clock (e.g. Silva, P04) whose bounded-reading sector has infinite rank under standard displacement identities (Mogni, P05 Thm. 6.1) unless a new compactness mechanism is supplied.",
   "audit_refs": [
     "02-sec51-clock-bound-hardy",
     "08-nonlinear-clock-operator",

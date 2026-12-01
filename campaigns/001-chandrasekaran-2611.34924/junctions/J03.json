@@ -13,55 +13,75 @@
     {
       "kind": "audit",
       "id": "02-sec51-clock-bound-hardy",
-      "role": "Analytic one-mode squeezed-clock Mehler–Hardy domain collapse & finite-grid regressions"
+      "role": "Analytic one-mode squeezed-clock Mehler–Hardy domain collapse & finite-grid regressions",
+      "relationship": "composes_with",
+      "result_anchor": "audits/02-sec51-clock-bound-hardy/PROOF.md Mehler–Hardy–Schur collapse; test_clock_domain_audit.py :: test_hardy_supercritical_diverges_against_deterministic_wigner"
     },
     {
       "kind": "audit",
       "id": "08-nonlinear-clock-operator",
-      "role": "Finite-cutoff SL(2,R)/SO(2) nonlinear-target clock truncation"
+      "role": "Finite-cutoff SL(2,R)/SO(2) nonlinear-target clock truncation",
+      "relationship": "composes_with",
+      "result_anchor": "audits/08-nonlinear-clock-operator/test_nonlinear_clock.py :: test_curved_target_factor_worsens_vacuum_growth, test_m2_flat_clock_hardy_threshold_and_lambda_min"
     },
     {
       "kind": "audit",
       "id": "16-c06-nonlinear-bracket-and-sampled-clock",
-      "role": "Exact nonlinear null-cone bracket Ω = ι*δΘ, H² parallel-propagator kernel & vertex-sampled clock windows"
+      "role": "Exact nonlinear null-cone bracket Ω = ι*δΘ, H² parallel-propagator kernel & vertex-sampled clock windows",
+      "relationship": "derived_from",
+      "result_anchor": "audits/16-c06-nonlinear-bracket-and-sampled-clock/PROOF.md Part I Eq. (A.36); test_exact_bracket.py :: test_galerkin_bracket_converges_to_parallel_propagator_closed_form, test_poisson_sign_canonical_pair_and_a36_kernel_on_admissible_smearings"
     },
     {
       "kind": "audit",
       "id": "17-t02-mehler-hardy-lean",
-      "role": "Lean 4 68-theorem formalization of Mehler–Hardy thresholds & conditional domain collapse"
+      "role": "Lean 4 68-theorem formalization of Mehler–Hardy thresholds & conditional domain collapse",
+      "relationship": "derived_from",
+      "result_anchor": "audits/17-t02-mehler-hardy-lean/HardyReduction.lean :: MehlerHardy.common_domain_eq_zero_of_mehler_hardy, MehlerHardy.projection_zero_of_singleton_domain"
     },
     {
       "kind": "audit",
       "id": "19-v2-c05-focusing-uv-finiteness",
-      "role": "Separable Gaussian model exhibiting the v2 fn. 18 (p. 37, N→∞ at fixed X) vs. Sec. 5.2 Eq. (5.21) (L_clock→∞ at fixed N) limit-order split"
+      "role": "Separable Gaussian model exhibiting the v2 fn. 18 (p. 37, N→∞ at fixed X) vs. Sec. 5.2 Eq. (5.21) (L_clock→∞ at fixed N) limit-order split",
+      "relationship": "composes_with",
+      "result_anchor": "audits/19-v2-c05-focusing-uv-finiteness/test_fullspace.py :: test_fixed_resolution_and_uv_tail_orders_separate"
     },
     {
       "kind": "siphon",
       "id": "S04",
-      "role": "Linearized null-cone clock UV divergence numerics"
+      "role": "Linearized null-cone clock UV divergence numerics",
+      "relationship": "alternative_proof",
+      "result_anchor": "S04 Theorems A–D (chiral-boson focusing divergence & non-closable Wick form); test_all.py"
     },
     {
       "kind": "siphon",
       "id": "S10",
-      "role": "Operator-ordering sensitivity study of the null-cone clock"
+      "role": "Operator-ordering sensitivity study of the null-cone clock",
+      "relationship": "composes_with",
+      "result_anchor": "S10 code/p3trunc_certify.py (K = 300, 400 ball-arithmetic negative slack; Props. 6 & 6a)"
     },
     {
       "kind": "siphon",
       "id": "S15",
-      "role": "Independent numerical clock obstruction replay"
+      "role": "Independent numerical clock obstruction replay",
+      "relationship": "replicates",
+      "result_anchor": "S15 partition_bound.py & spectrum.py (Lemma 1 pi/sqrt(10) asymptote; Thm. 1)"
     },
     {
       "kind": "commentary",
       "id": "P04",
-      "role": "Linearized Minkowski Fock clock analysis & Fewster vertex-averaging QEI bound"
+      "role": "Linearized Minkowski Fock clock analysis & Fewster vertex-averaging QEI bound",
+      "relationship": "composes_with",
+      "result_anchor": "P04 arXiv:2611.36695v1 Eqs. (1)–(17) & App. A–C Fewster vertex-averaging QEI bound"
     },
     {
       "kind": "commentary",
       "id": "P05",
-      "role": "Corollary 3.2 & Theorem 4.2 proving vanishing shrinking-packet shear commutator expectation is necessary for finite clock readings"
+      "role": "Corollary 3.2 & Theorem 4.2 proving vanishing shrinking-packet shear commutator expectation is necessary for finite clock readings",
+      "relationship": "composes_with",
+      "result_anchor": "P05 arXiv:2611.40520v1 Cor. 3.2, Sec. 4 Thm. 4.2 & App. A Eq. (19)"
     }
   ],
-  "synthesis_statement": "Composes Mogni's necessary condition (P05 Thm. 4.2: shrinking-packet shear commutator expectation must vanish), Audit 16's exact H² parallel-transport bracket, P04's vertex-averaging QEI, Audit 17's Lean 4 Mehler–Hardy threshold, and Audit 19's v2 fn. 18 vs. Eq. (5.21) limit-order separation into one quantitative continuum test for A05.",
+  "synthesis_statement": "Composes Mogni's necessary condition (Mogni, P05 Thm. 4.2: shrinking-packet shear commutator expectation must vanish), Audit 16's exact H² parallel-transport bracket, Silva's (P04) vertex-averaging QEI, Audit 17's Lean 4 Mehler–Hardy threshold, and Audit 19's v2 fn. 18 vs. Eq. (5.21) limit-order separation into one quantitative continuum test for A05.",
   "what_becomes_possible": "Replaces vague linearized vs. nonlinear debates on C06 with a concrete measurable criterion (Q03 / T01): test whether fluctuating corner data or nonlinear H² parallel transport actually drives shrinking-packet shear commutators to zero without evacuating the bounded-clock sector as N → ∞.",
   "target_task_id": "T01"
 }

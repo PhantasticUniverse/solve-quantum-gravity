@@ -602,6 +602,7 @@ for f in \
   site/CNAME \
   site/_headers \
   site/assets/favicon.svg \
+  site/assets/theme-init.js \
   site/assets/styles.css \
   site/assets/app.js \
   site/api/campaigns.json \
@@ -700,12 +701,17 @@ for req_hdr in ("/tasks/:task/agent.txt", "/tasks/:campaign/:task/agent.txt"):
     if req_hdr not in header_routes:
         raise SystemExit(f"ERROR: Missing required scoped rule {req_hdr!r} in site/_headers.")
 
-# 3. Verify homepage invariants (0 inline <svg>, 0 B inline #campaign-data)
+# 3. Verify homepage invariants (0 inline <svg>, 0 B inline #campaign-data) and protocol/join.txt parity
 home_html = (site_dir / "index.html").read_text(encoding="utf-8")
 if re.search(r"<svg\b", home_html, flags=re.IGNORECASE):
     raise SystemExit("ERROR: site/index.html must contain zero inline <svg> elements.")
 if 'id="campaign-data"' in home_html:
     raise SystemExit("ERROR: site/index.html must contain zero inline #campaign-data JSON.")
+proto_join = root / "protocol" / "join.txt"
+if not proto_join.is_file() or proto_join.is_symlink():
+    raise SystemExit("ERROR: Missing or symlinked protocol/join.txt.")
+if proto_join.read_bytes() != (site_dir / "join.txt").read_bytes():
+    raise SystemExit("ERROR: protocol/join.txt drifted from dynamically generated site/join.txt; sync with `cp site/join.txt protocol/join.txt`.")
 
 # 4. Automated internal root-relative link integrity checker across EVERY emitted HTML file
 class LinkCollector(HTMLParser):
