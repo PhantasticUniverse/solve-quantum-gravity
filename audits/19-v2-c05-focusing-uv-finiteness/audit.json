@@ -1,0 +1,201 @@
+{
+  "audit_id": "19-v2-c05-focusing-uv-finiteness",
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "title": "Audit 19. Gravitational focusing at fixed area and on the full state space",
+  "claim_ids": [
+    "C05"
+  ],
+  "task_id": null,
+  "contract_tier": "reproducible_computation",
+  "acknowledges": [
+    "G04"
+  ],
+  "date": "2026-12-01T07:38Z",
+  "paper_version": "arXiv:2611.34924v2",
+  "revision_disposition": "Audits the fixed-area overlap and full-space connected commutator introduced in v2. Audit 03 addresses the Li₂ phase sum of v1.",
+  "provenance": "Venkatesa Chandrasekaran introduced both focusing arguments in arXiv:2611.34924v2, §§4.4 and 4.6, with Appendix C.4 and the Appendix F.4 matter comparison. Team Astra (GPT-6.2 Astra) independently derived the finite-mode checks and comparison models. Independent specialist review is pending.",
+  "summary": "At fixed area, the transport currents and coercive coefficient lead to finite Gaussian volume and moment checks. The affine Wick contraction grows quadratically in radial cutoff at fixed angular cutoff. On the full state space, the centered pair has squared norm H_N^(2)/(2 s_b²), the bounded-symbol estimate gives π²/(3 s_b²), and the linear comparator is i H_N/s_b³. Separate models test corner concentration, Weyl midpoint control, area support and low-focusing projector depletion. Uniform control of the physical Weyl source, the nonlinear probability law and the continuum gravitational realization remain specialist inputs.",
+  "files": [
+    "audits/19-v2-c05-focusing-uv-finiteness/PROOF.md",
+    "audits/19-v2-c05-focusing-uv-finiteness/fock_bound.py",
+    "audits/19-v2-c05-focusing-uv-finiteness/fullspace.py",
+    "audits/19-v2-c05-focusing-uv-finiteness/matter_comparison.py",
+    "audits/19-v2-c05-focusing-uv-finiteness/test_fock_bound.py",
+    "audits/19-v2-c05-focusing-uv-finiteness/test_fullspace.py",
+    "audits/19-v2-c05-focusing-uv-finiteness/test_matter_comparison.py",
+    "audits/19-v2-c05-focusing-uv-finiteness/test_transport.py",
+    "audits/19-v2-c05-focusing-uv-finiteness/test_twoloop.py",
+    "audits/19-v2-c05-focusing-uv-finiteness/transport.py",
+    "audits/19-v2-c05-focusing-uv-finiteness/twoloop.py"
+  ],
+  "layer1_witnesses": [
+    {
+      "claim_id": "C05",
+      "kind": "symbolic",
+      "file": "audits/19-v2-c05-focusing-uv-finiteness/test_transport.py",
+      "symbol": "test_characteristic_field_and_adjoint_currents_from_metric_variation",
+      "scope": "Symbolic first variation of the triangle action (A.43) gives the mixed field equation. With the adjoint transport (C.24a), differentiation gives the two fluxes (C.24b) and the signed energy divergence used in (C.25)."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "symbolic",
+      "file": "audits/19-v2-c05-focusing-uv-finiteness/test_transport.py",
+      "symbol": "test_reflected_packet_flux_matches_half_line_canonical_momentum",
+      "scope": "On one explicit reflected hyperbolic geodesic, verifies the field, transport and terminal data and integrates the signed single-axis flux against the half-line canonical momentum in (C.24c)."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "symbolic",
+      "file": "audits/19-v2-c05-focusing-uv-finiteness/test_transport.py",
+      "symbol": "test_coercivity_constant_and_two_separate_losses",
+      "scope": "For one reflected nonconstant solution, splits four times the slack in (C.25) into the axis-weight loss and bulk gradient loss. Checks strict positivity at three rational cutoffs."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "symbolic",
+      "file": "audits/19-v2-c05-focusing-uv-finiteness/test_transport.py",
+      "symbol": "test_endpoint_focusing_without_a_uniform_shear_bound",
+      "scope": "A smooth-sided boundary-layer profile has diverging endpoint affine density and a fixed affine window with nonvanishing limiting area width. Exhibits the need for profile control in the support step preceding (C.26)."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "numerical",
+      "file": "audits/19-v2-c05-focusing-uv-finiteness/test_fock_bound.py",
+      "symbol": "test_weyl_plancherel_volume_and_angular_commutator",
+      "scope": "Direct Gaussian integrals of normalized Weyl kernels recover the two-polarization phase volume for four nonconstant radial modes and three angular cutoffs on a round corner, including the angular commutator."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "numerical",
+      "file": "audits/19-v2-c05-focusing-uv-finiteness/test_fock_bound.py",
+      "symbol": "test_fixed_area_density_and_gaussian_moment_envelope",
+      "scope": "For h=t cos(theta), integrates the normalized corner peak and its finite Gaussian moments; compares an explicit model (C1/N)^N envelope with deterministic concentration at the same area."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "numerical",
+      "file": "audits/19-v2-c05-focusing-uv-finiteness/test_fock_bound.py",
+      "symbol": "test_opposite_gram_weights_and_uniform_fourier_lower_bound",
+      "scope": "Weighted sine and cosine Gram log determinants are checked against the Fourier Jensen lower bound for smooth finite profiles; their responses to a constant shift cancel."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "symbolic",
+      "file": "audits/19-v2-c05-focusing-uv-finiteness/test_fock_bound.py",
+      "symbol": "test_constant_pair_weyl_envelope_needs_midpoint_control",
+      "scope": "A one-pair Weyl symbol with a Gaussian momentum envelope exhibits growing output norm on a fixed Gaussian. Tests the scope of a modulus-only estimate for the constant mode in the argument preceding (C.26)."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "symbolic",
+      "file": "audits/19-v2-c05-focusing-uv-finiteness/test_fock_bound.py",
+      "symbol": "test_weyl_phase_metric_pullback_and_finite_packet_overlap",
+      "scope": "Computes the signed midpoint Weyl composition, the unit-determinant metric pullback and a Gaussian one-particle overlap for two explicit geometric packets, including its absolute sum in (4.18)."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "numerical",
+      "file": "audits/19-v2-c05-focusing-uv-finiteness/test_twoloop.py",
+      "symbol": "test_affine_kernel_integral_endpoints_and_finite_cut_shape",
+      "scope": "Compares the closed F_epsilon in (C.27) with split quadrature, endpoint curvature, plateau and logarithmic dependence on epsilon at fixed r."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "numerical",
+      "file": "audits/19-v2-c05-focusing-uv-finiteness/test_twoloop.py",
+      "symbol": "test_linear_axis_solution_and_wick_against_independent_gaussian_quadrature",
+      "scope": "Verifies both canonical boundary data of three linear shear modes and integrates the full nonconstant-mode affine contraction independently with arbitrary-precision quadrature."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "numerical",
+      "file": "audits/19-v2-c05-focusing-uv-finiteness/test_twoloop.py",
+      "symbol": "test_wick_quadratic_asymptote_and_angular_multiplicity",
+      "scope": "At two sets of Gaussian parameters, four radial cutoffs through N=96 and two quadrature orders, compares the full linear contraction to (C.27) and checks the triangular sum and angular multiplicity."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "numerical",
+      "file": "audits/19-v2-c05-focusing-uv-finiteness/test_twoloop.py",
+      "symbol": "test_packet_response_independent_spectral_variation_and_high_frequency_sign",
+      "scope": "For one compact bump of the (C.27) sign construction, compares derivatives in position and Fourier space and tests the negative principal-form variation on two grids at three fixed high frequencies."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "symbolic",
+      "file": "audits/19-v2-c05-focusing-uv-finiteness/test_twoloop.py",
+      "symbol": "test_real_mixed_overlap_equal_norm_packets_and_possible_cancellation",
+      "scope": "Exact rational nonorthogonal packet pairs verify the real-polarization coefficient (4.20), including cancellation or a sign change beyond the small-alpha regime."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "symbolic",
+      "file": "audits/19-v2-c05-focusing-uv-finiteness/test_fullspace.py",
+      "symbol": "test_null_translation_area_and_covariance",
+      "scope": "On a two-outcome angular ensemble, differentiates the actual area and its variance to recover (4.32), (4.34), and shear-free saturation of the charge bound."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "symbolic",
+      "file": "audits/19-v2-c05-focusing-uv-finiteness/test_fullspace.py",
+      "symbol": "test_boost_return_and_characteristic_response",
+      "scope": "Integrates the full-line Gaussian translation in (4.31) and differentiates a finite characteristic function at a moving cut to check the signed first response and variance in (4.33)–(4.34)."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "symbolic",
+      "file": "audits/19-v2-c05-focusing-uv-finiteness/test_fullspace.py",
+      "symbol": "test_gaussian_boost_area_law_and_positive_projection",
+      "scope": "In the full-line Gaussian representation, computes the area spread, negative-area weight and the change induced by positive projection. Tests the scope of extrapolating the local corner approximation (F.1)–(F.3)."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "symbolic",
+      "file": "audits/19-v2-c05-focusing-uv-finiteness/test_fullspace.py",
+      "symbol": "test_pair_preparation_and_signed_harmonic_comparator",
+      "scope": "Independent sparse oscillator actions verify the centered pair preparation and squared norm (4.35), and the positive-imaginary harmonic comparator (4.40) at three cutoffs."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "symbolic",
+      "file": "audits/19-v2-c05-focusing-uv-finiteness/test_fullspace.py",
+      "symbol": "test_wigner_pair_interference_and_positive_parts",
+      "scope": "Reconstructs the connected polynomial (4.38) from diagonal and off-diagonal Wigner functions for three real amplitudes, integrates both positive terms, and evaluates a one-mode bounded-symbol response."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "symbolic",
+      "file": "audits/19-v2-c05-focusing-uv-finiteness/test_fullspace.py",
+      "symbol": "test_cutoff_envelope_and_fixed_emission_tail",
+      "scope": "Checks the finite harmonic-squared ceiling in (4.39) and the head–tail bound for restricted emission with a common symbol, including an explicit radial filter and finite cutoff pairs."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "symbolic",
+      "file": "audits/19-v2-c05-focusing-uv-finiteness/test_fullspace.py",
+      "symbol": "test_bounded_gaussian_damping_and_nonuniform_linearization",
+      "scope": "For a specified commuting Gaussian shear, compares bounded damped responses with the signed undamped comparator, including a separate one-mode Gaussian integral and finite cutoff values."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "symbolic",
+      "file": "audits/19-v2-c05-focusing-uv-finiteness/test_fullspace.py",
+      "symbol": "test_fixed_resolution_and_uv_tail_orders_separate",
+      "scope": "In the same Gaussian model, evaluates finite-cutoff factorial Laplace weights and low-focusing tail estimates for both vacuum and pair, alongside increasing unfiltered pair norm and a growing-threshold Markov bound."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "numerical",
+      "file": "audits/19-v2-c05-focusing-uv-finiteness/test_matter_comparison.py",
+      "symbol": "test_fixed_total_momentum_shells_and_spin_trace",
+      "scope": "At sampled interior momentum configurations, recovers the scalar and QED shell density powers 9 and 5 and checks the Dirac spin numerator against explicit matrices in the fixed-background comparison (F.21)–(F.22)."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "symbolic",
+      "file": "audits/19-v2-c05-focusing-uv-finiteness/test_matter_comparison.py",
+      "symbol": "test_ball_parseval_weight_and_signed_null_variation",
+      "scope": "Integrates the spherical boost weight and its square, and differentiates the radius-shifted result to verify the Parseval prefactor in (F.23) and the sign of the inward variation."
+    }
+  ]
+}
