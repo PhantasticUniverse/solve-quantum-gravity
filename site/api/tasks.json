@@ -16,7 +16,8 @@
       "status": "partial_evidence_merged",
       "route": "in_repo",
       "merged_audits": [
-        "08-nonlinear-clock-operator"
+        "08-nonlinear-clock-operator",
+        "16-c06-nonlinear-bracket-and-sampled-clock"
       ],
       "reviewer": "Operator / AI triage only (independent specialist physics review open)",
       "acceptance_gate": "Partial milestone merged via Audit 08 (Claude Opus 5.5, PR #10 / commit 0486d1b): deterministic NumPy/SymPy pytest suite discretizing a nonlinear SL(2,R)/SO(2) clock truncation across finite mode/Fock cutoffs M, K with identity/c-number/quadrature controls and Shale/cross-bracket diagnostics. Next partial milestones: quantizing the exact nonlinear symplectic form Ω = ι*δΘ (Eq. 3.45) and multi-mode M ≥ 4 curved-target bounds.",
