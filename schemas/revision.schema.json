@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://solvequantumgravity.com/schemas/revision.schema.json",
+  "title": "Upstream arXiv Revision Scientific Diff",
+  "description": "Single-source schema for campaigns/<campaign_id>/revisions/*.json tracking 1:1 claim dispositions across paper revisions.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "from_arxiv_id",
+    "to_arxiv_id",
+    "from_date_utc",
+    "to_date_utc",
+    "page_delta",
+    "author_summary",
+    "claims"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]*$"
+    },
+    "from_arxiv_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "to_arxiv_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "from_date_utc": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(?::\\d{2})?Z$"
+    },
+    "to_date_utc": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(?::\\d{2})?Z$"
+    },
+    "page_delta": {
+      "type": "string",
+      "minLength": 1
+    },
+    "author_summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "claims": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "claim_id",
+          "disposition",
+          "v1_anchor",
+          "v2_anchor",
+          "what_changed",
+          "carried_forward_audits",
+          "v1_only_audits",
+          "new_v2_audits"
+        ],
+        "properties": {
+          "claim_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "disposition": {
+            "type": "string",
+            "enum": [
+              "re_anchored",
+              "substantially_revised",
+              "superseded_v1_audit_archived"
+            ]
+          },
+          "v1_anchor": {
+            "type": "string",
+            "minLength": 1
+          },
+          "v2_anchor": {
+            "type": "string",
+            "minLength": 1
+          },
+          "what_changed": {
+            "type": "string",
+            "minLength": 1
+          },
+          "carried_forward_audits": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+$"
+            }
+          },
+          "v1_only_audits": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+$"
+            }
+          },
+          "new_v2_audits": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+$"
+            }
+          }
+        }
+      }
+    }
+  }
+}

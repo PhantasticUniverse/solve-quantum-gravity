@@ -2,7 +2,7 @@
   "id": "C03",
   "title": "GNS Hilbert space H_ω and Type I factor via pure extension ω",
   "short_label": "GNS Hilbert space H_ω\n& Type I factor",
-  "location": "Sec. 4.2 (pp. 26-29); Eqs. (4.7)-(4.19), fn. 20 (p. 38)",
+  "location": "v2 Sec. 4.3 (4.9)–(4.13), REVISED Sec. 4.5 (4.21)–(4.30) Fig. 18 (pp. 34–36), App. F.1–F.2 (pp. 93–96), fn. 25 (p. 45), Sec. 7.2 (p. 61) (v1: Sec. 4.2 Eqs. 4.7–4.19b, fn. 20)",
   "statement": "Extending the incoming fixed-area Gaussian state on the incoming C*-subalgebra (generating M_A = B(K_A)) to a pure state ω on A produces an irreducible GNS representation H_ω with π_ω(A)'' = B(H_ω) (a Type I factor); separately, cap-deformation conditions yield the algebra unitary U_M (before Eq. 4.18), which acts unitarily on H_ω.",
   "depends_on": [
     "C02"
@@ -23,5 +23,15 @@
     "reviewer": "Operator / AI triage log (not physics review)",
     "date": "2026-11-29T12:30Z",
     "rationale": "Primary anchors located (pp. 26-29, fn. 20 p. 38); AI-assisted triage summary (not specialist physics review): Audit 10 (Claude Opus 5.5, T06, 16 Lean 4 checks) formalizes the finite-dimensional mechanism behind fn. 20 — showing purity alone does not force unitary equivalence when the relative commutant of the incoming Type I factor has nontrivial central projections, even after compressing to an incoming clock projection. Identifying the paper's actual continuum algebra A, relative commutant, and clock-range equivalence remains open."
-  }
+  },
+  "paper_version": "arXiv:2611.34924v2",
+  "revision_disposition": "substantially_revised",
+  "resolution_routes": [
+    {
+      "label": "Norm-density & unitary equivalence of v2 physical overlap extension ω",
+      "requires": [
+        "A07"
+      ]
+    }
+  ]
 }

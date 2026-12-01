@@ -1,0 +1,37 @@
+{
+  "id": "J01",
+  "title": "Finite-cap symplectic rim reconciled across 4 independent derivations",
+  "junction_type": "reconciled_independently",
+  "status": "verified_reconciliation",
+  "claims_linked": [
+    "C01"
+  ],
+  "assumptions_linked": [
+    "A08"
+  ],
+  "sources": [
+    {
+      "kind": "audit",
+      "id": "05-finite-cap-rim",
+      "role": "Fixed-b shear rim vs. fixed physical cap area C = A b² cancellation and transverse-frame charge"
+    },
+    {
+      "kind": "audit",
+      "id": "18-t04-spacelike-cap-and-corner-dirac",
+      "role": "Dynamical cap Eq. (A.18) joint term, exact d log(−n_C·ℓ) ∧ dμ_C = 0 vanishing criterion, Θ(b²|log b|) rate & Audit 05 orientation reconciliation"
+    },
+    {
+      "kind": "siphon",
+      "id": "S06",
+      "role": "Independent +1/256 fixed-b finite-cap residual computation"
+    },
+    {
+      "kind": "siphon",
+      "id": "S05",
+      "role": "Independent Lean/symbolic F15 fixed-b finite-cap rim finding"
+    }
+  ],
+  "synthesis_statement": "Reconciles four independent computations of the finite-cap rim defect into the exact covariant criterion d log(−n_C·ℓ) ∧ dμ_C = 0 (showing fixed cap area C = A b² and fixed boost tilt τ = 2 e^{L(b)} are both sufficient, while fixed coordinate fraction leaves a Θ(b²|log b|) rim edge mode) and aligns the sign/orientation conventions between Audits 05 and 18.",
+  "what_becomes_possible": "Closes the finite-mode Rosen-sheet rim discrepancy cleanly and isolates the remaining C01 obligations to continuum Dirac invertibility and auditing v2's newly added App. A.4 global H² Darboux chart (Eqs. A.43–A.48b).",
+  "target_task_id": "T04"
+}

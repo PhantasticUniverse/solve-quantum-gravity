@@ -1,0 +1,34 @@
+{
+  "id": "A04",
+  "title": "Open-cut Cauchy–Schwarz convergence (4.41)–(4.42) implies closed-cut diagonal trace convergence",
+  "statement": "The inference that uniform open-cut vector transition convergence ∑ |⟨ψ_f|e_k⟩⟨e_k|ψ_i⟩| ≤ ‖ψ_f‖‖ψ_i‖ automatically implies convergence of the closed-cut diagonal trace Tr_{H_D}(C_b† C_b) without a separate trace-class or finite-dimension premise. Refuted in general by infinite-dimensional countermodels (e.g. identity on ℓ² and Audit 01's Bool × Nat exhaustion).",
+  "status": "refuted_in_general",
+  "paper_anchors": {
+    "v1": "Sec. 4.4 Eqs. (4.29)–(4.30) p. 32; Sec. 5.2 pp. 42–43",
+    "v2": "Sec. 4.7 Eqs. (4.41)–(4.42) p. 40; Sec. 5.3 p. 50"
+  },
+  "required_by_claims": [
+    "C04",
+    "C07"
+  ],
+  "tested_by": {
+    "audits": [
+      "01-sec52-finite-dim-lean",
+      "04-sec44-open-cut-lean"
+    ],
+    "siphons": [
+      "S02",
+      "S05"
+    ],
+    "commentaries": [
+      "P03",
+      "P05"
+    ]
+  },
+  "obstruction_refs": [
+    "G01"
+  ],
+  "task_refs": [
+    "T03"
+  ]
+}

@@ -88,6 +88,8 @@ def _format_list(compiled: dict, *, multi_campaign: bool = False) -> str:
     tasks = tasks_data["tasks"]
     audits = claims_data.get("audits", [])
     ext_siphons = [s for s in claims_data.get("siphon_sources", []) if not s.get("is_self")]
+    assumptions = compiled.get("assumptions_data", {}).get("assumptions", [])
+    junctions = compiled.get("junctions_data", {}).get("junctions", [])
     total_w = sum(len(c.get("layer1_witnesses", [])) for c in claims)
     n_lean = sum(1 for c in claims for w in c.get("layer1_witnesses", []) if w.get("kind") == "lean")
     n_py = total_w - n_lean
@@ -95,7 +97,7 @@ def _format_list(compiled: dict, *, multi_campaign: bool = False) -> str:
 
     out = [
         f"SOLVEQUANTUMGRAVITY.COM — READ-ONLY PREFLIGHT INDEX ({camp_label}: {claims_data['campaign_id']}, v{claims_data['version']})",
-        f"Updated: {claims_data.get('updated_utc', '')} | Audits: {len(audits)} suites ({total_w} witnesses: {n_lean} Lean 4 + {n_py} Python) | External archives: {len(ext_siphons)}",
+        f"Updated: {claims_data.get('updated_utc', '')} | Audits: {len(audits)} suites ({total_w} witnesses: {n_lean} Lean 4 + {n_py} Python) | Assumptions: {len(assumptions)} | Junctions: {len(junctions)} | External archives: {len(ext_siphons)}",
         "",
         f"TASKS (use `python3 scripts/preflight.py {camp_flag}<Tnn>`):",
     ]
@@ -136,6 +138,18 @@ def _format_task_brief(compiled: dict, task: dict, *, is_primary: bool = True) -
     )
 
     linked_obs = [g for g in graveyard_data.get("entries", []) if g.get("claim_id") == cid]
+    linked_assumptions = [
+        a
+        for a in compiled.get("assumptions_data", {}).get("assumptions", [])
+        if tid in a.get("task_refs", []) or cid in a.get("required_by_claims", [])
+    ]
+    linked_junctions = [
+        j
+        for j in compiled.get("junctions_data", {}).get("junctions", [])
+        if j.get("target_task_id") == tid
+        or tid in j.get("secondary_task_ids", [])
+        or cid in j.get("claims_linked", [])
+    ]
     merged_ids = list(task.get("merged_audits", []))
     claim_audits = [a for a in claims_data.get("audits", []) if cid in a.get("claim_ids", [])]
     ext_siphons = [
@@ -217,6 +231,23 @@ def _format_task_brief(compiled: dict, task: dict, *, is_primary: bool = True) -
     lines.extend(
         [
             "",
+            "4B. TRACKED ASSUMPTIONS & RESEARCH JUNCTIONS",
+        ]
+    )
+    if linked_assumptions:
+        for a in linked_assumptions:
+            lines.append(f"  - [{a['id']} | {a['status']}] {a['title']}")
+    else:
+        lines.append("  (No tracked assumptions directly linked.)")
+    if linked_junctions:
+        for j in linked_junctions:
+            lines.append(f"  - [{j['id']} | {j['junction_type']} | {j['status']}] {j['title']}")
+    else:
+        lines.append("  (No research junctions directly linked.)")
+
+    lines.extend(
+        [
+            "",
             "5. LINKED OBSTRUCTIONS & KNOWN DEAD ENDS",
             _fence_untrusted(f"{tid}/{cid} OBSTRUCTIONS & DEAD ENDS", obs_lines),
             "",
@@ -249,6 +280,16 @@ def _format_claim_brief(compiled: dict, claim: dict, *, multi_campaign: bool = F
     linked_tasks = [t for t in tasks_data["tasks"] if t.get("claim_id") == cid]
     linked_audits = [a for a in claims_data.get("audits", []) if cid in a.get("claim_ids", [])]
     linked_obs = [g for g in graveyard_data.get("entries", []) if g.get("claim_id") == cid]
+    linked_assumptions = [
+        a
+        for a in compiled.get("assumptions_data", {}).get("assumptions", [])
+        if cid in a.get("required_by_claims", [])
+    ]
+    linked_junctions = [
+        j
+        for j in compiled.get("junctions_data", {}).get("junctions", [])
+        if cid in j.get("claims_linked", [])
+    ]
     ext_siphons = [
         s
         for s in claims_data.get("siphon_sources", [])
@@ -314,6 +355,16 @@ def _format_claim_brief(compiled: dict, claim: dict, *, multi_campaign: bool = F
         ext_lines.append(f"[{p['id']}] {p['author']} ({p.get('venue', '')}) — {p['url']}")
         ext_lines.append(f"  Summary: {p['summary']}")
 
+    lines.extend(["", "3B. LINKED ASSUMPTIONS & RESEARCH JUNCTIONS"])
+    if linked_assumptions:
+        for a in linked_assumptions:
+            lines.append(f"  - [{a['id']} | {a['status']}] {a['title']}")
+    else:
+        lines.append("  (none)")
+    if linked_junctions:
+        for j in linked_junctions:
+            lines.append(f"  - [{j['id']} | {j['junction_type']} | {j['status']}] {j['title']}")
+
     lines.extend(
         [
             "",
@@ -360,6 +411,9 @@ def _build_list_json(bundles: list[dict]) -> dict:
                     "python_checks": total_w - n_lean,
                     "external_archives": len(ext_siphons),
                     "tasks": len(tasks),
+                    "assumptions": len(compiled.get("assumptions_data", {}).get("assumptions", [])),
+                    "junctions": len(compiled.get("junctions_data", {}).get("junctions", [])),
+                    "questions": len(compiled.get("questions_data", {}).get("questions", [])),
                 },
                 "tasks": [
                     {
@@ -409,6 +463,18 @@ def _build_task_json(compiled: dict, task: dict, *, is_primary: bool = True) -> 
     merged_ids = list(task.get("merged_audits", []))
     claim_audits = [a for a in claims_data.get("audits", []) if cid in a.get("claim_ids", [])]
     linked_obs = [g for g in graveyard_data.get("entries", []) if g.get("claim_id") == cid]
+    linked_assumptions = [
+        a
+        for a in compiled.get("assumptions_data", {}).get("assumptions", [])
+        if tid in a.get("task_refs", []) or cid in a.get("required_by_claims", [])
+    ]
+    linked_junctions = [
+        j
+        for j in compiled.get("junctions_data", {}).get("junctions", [])
+        if j.get("target_task_id") == tid
+        or tid in j.get("secondary_task_ids", [])
+        or cid in j.get("claims_linked", [])
+    ]
     ext_siphons = [
         s
         for s in claims_data.get("siphon_sources", [])
@@ -444,6 +510,8 @@ def _build_task_json(compiled: dict, task: dict, *, is_primary: bool = True) -> 
         "merged_audits_detail": [audits_by_id[aid] for aid in merged_ids if aid in audits_by_id],
         "other_claim_audits": [a for a in claim_audits if a["audit_id"] not in merged_ids],
         "linked_obstructions": linked_obs,
+        "linked_assumptions": linked_assumptions,
+        "linked_junctions": linked_junctions,
         "external_precedents": ext_siphons,
         "commentary": commentaries,
         "route_a_dir_pattern": f"audits/{tid.lower()}-<slug>/",
@@ -460,6 +528,16 @@ def _build_claim_json(compiled: dict, claim: dict) -> dict:
     linked_tasks = [t for t in tasks_data["tasks"] if t.get("claim_id") == cid]
     linked_audits = [a for a in claims_data.get("audits", []) if cid in a.get("claim_ids", [])]
     linked_obs = [g for g in graveyard_data.get("entries", []) if g.get("claim_id") == cid]
+    linked_assumptions = [
+        a
+        for a in compiled.get("assumptions_data", {}).get("assumptions", [])
+        if cid in a.get("required_by_claims", [])
+    ]
+    linked_junctions = [
+        j
+        for j in compiled.get("junctions_data", {}).get("junctions", [])
+        if cid in j.get("claims_linked", [])
+    ]
     ext_siphons = [
         s
         for s in claims_data.get("siphon_sources", [])
@@ -482,6 +560,8 @@ def _build_claim_json(compiled: dict, claim: dict) -> dict:
         "linked_tasks": linked_tasks,
         "linked_audits": linked_audits,
         "linked_obstructions": linked_obs,
+        "linked_assumptions": linked_assumptions,
+        "linked_junctions": linked_junctions,
         "external_precedents": ext_siphons,
         "commentary": commentaries,
     }

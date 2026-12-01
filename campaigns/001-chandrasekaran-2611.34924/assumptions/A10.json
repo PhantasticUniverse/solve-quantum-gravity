@@ -1,0 +1,29 @@
+{
+  "id": "A10",
+  "title": "Quantum operator-ordering preservation of v2 Sec. 4.2's vanishing bulk-diffeomorphism cocycle",
+  "statement": "The classical vanishing bulk-diffeomorphism cocycle introduced in v2 Sec. 4.2 Eqs. (4.7a)–(4.8c) survives quantum operator ordering in H_c (flagged in v2 Sec. 7.4 p. 62) and admits a nontrivial 4D representation of the universal C*-algebra A of source operators S_I(F) beyond the 2-site JT toy model (Audit 11).",
+  "status": "unestablished",
+  "paper_anchors": {
+    "v1": "Sec. 2 pp. 5–11; Sec. 4.1 Eqs. (4.1)–(4.5) pp. 25–26; App. C.1",
+    "v2": "Sec. 2 & Sec. 4.1 unchanged + Sec. 4.2 Eqs. (4.7a)–(4.8c) pp. 28–29; App. C.3; Sec. 7.4 p. 62"
+  },
+  "required_by_claims": [
+    "C02"
+  ],
+  "tested_by": {
+    "audits": [
+      "11-sec2-jt-algebra-representation-lean"
+    ],
+    "siphons": [
+      "S08"
+    ],
+    "commentaries": [
+      "P01",
+      "P02"
+    ]
+  },
+  "obstruction_refs": [],
+  "task_refs": [
+    "T05"
+  ]
+}

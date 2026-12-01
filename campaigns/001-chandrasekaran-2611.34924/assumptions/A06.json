@@ -1,0 +1,24 @@
+{
+  "id": "A06",
+  "title": "Gravitational Weyl-kernel midpoint control establishing uniform (C.26) norm suppression",
+  "statement": "For the v2 fixed-area gravitational focusing estimate, the reduced constant-mode Weyl symbol obeys a uniform midpoint/Schur operator bound (beyond a modulus-only Gaussian momentum envelope, which Audit 19 refutes via a_R with norm ~ R/10), establishing uniform C_0 (C_1/N)^N suppression in Eq. (C.26) alongside controlled higher nonlinear contractions.",
+  "status": "unestablished",
+  "paper_anchors": {
+    "v1": "Not present in v1 (v1 Sec. 4.4 Eqs. 4.32–4.34 used a Li_2 graviton-pair overlap, deleted in v2)",
+    "v2": "Sec. 4.4 Eqs. (4.14)–(4.20) pp. 31–33; App. C.4 Eqs. (C.24a)–(C.27) pp. 79–81; Sec. 4.6 Eqs. (4.31)–(4.40) pp. 37–39"
+  },
+  "required_by_claims": [
+    "C05"
+  ],
+  "tested_by": {
+    "audits": [
+      "19-v2-c05-focusing-uv-finiteness"
+    ],
+    "siphons": [],
+    "commentaries": []
+  },
+  "obstruction_refs": [
+    "G04"
+  ],
+  "task_refs": []
+}

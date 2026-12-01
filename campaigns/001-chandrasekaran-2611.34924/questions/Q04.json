@@ -1,0 +1,36 @@
+{
+  "id": "Q04",
+  "title": "Blunt-cone vs. singular-cone de Donder spin-2 + ghost determinant for Sen's −106/45",
+  "estimated_minutes": 15,
+  "claim_ids": [
+    "C09"
+  ],
+  "assumption_ids": [
+    "A09"
+  ],
+  "question": "Does applying Fursaev–Patrushev–Solodukhin's blunt-cone curvature formula directly to the de Donder spin-2 + vector-ghost one-loop determinant (v2 Sec. 5.4) leave a singular-cone vs. blunt-cone gap relative to Fursaev–Miele (hep-th/9605153)?",
+  "v2_anchors": "v2 Sec. 5.4 Eqs. (5.55)–(5.74), fn. 28–30 pp. 52–56 (v1: Sec. 5.3 Eqs. 5.50–5.69, fn. 23–24)",
+  "minimal_witness_or_countermodel": "Audit 06's first-principles heat-kernel evaluation reproduces Sen's −106/45 (q = 257/302) algebraically under the blunt-cone curvature prescription, while isolating the known singular-cone non-minimal / boundary contact discrepancy for spin-2 fields noted in Fursaev–Miele and v2 fn. 28.",
+  "competing_interpretations": [
+    {
+      "stance": "paper_reading",
+      "summary": "Treating the conical opening-angle regulator via the Fursaev–Patrushev–Solodukhin blunt-cone formula captures the universal logarithmic coefficient −(106/45) log(A/G_N) in agreement with Sen's Euclidean black-hole entropy result."
+    },
+    {
+      "stance": "audit_concern",
+      "summary": "For higher-spin (spin-2) fields on a singular cone, naive blunt-cone vs. exact singular-cone heat kernels can differ by contact/edge-mode terms (Fursaev–Miele), so deriving −106/45 directly from the null-cone Lorentzian opening-angle determinant requires justifying the regulator equivalence."
+    }
+  ],
+  "consequence_if_yes": "Closing the blunt-cone vs. singular-cone contact-term equivalence puts the Sec. 5.4 logarithmic entropy coefficient on firm one-loop footing (still conditional on upstream C07).",
+  "consequence_if_no": "The Sec. 5.4 spin-2 determinant requires an explicit singular-cone contact/edge-mode accounting before matching Sen's −106/45 coefficient.",
+  "audit_refs": [
+    "06-sec53-sen-log-heat-kernel"
+  ],
+  "siphon_or_commentary_refs": [
+    "S03",
+    "S06",
+    "S09",
+    "S23",
+    "P01"
+  ]
+}

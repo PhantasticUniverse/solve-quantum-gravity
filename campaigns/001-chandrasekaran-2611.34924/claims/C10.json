@@ -2,7 +2,7 @@
   "id": "C10",
   "title": "Semiclassical Einstein equations to one loop as low-energy limit",
   "short_label": "Semiclassical\nEinstein eqs (1-loop)",
-  "location": "Sec. 6 (pp. 51-54), App. D.1 (pp. 68-70); Eqs. (6.1)-(6.16), (D.1)-(D.12)",
+  "location": "v2 Sec. 6 Eqs. (6.1a)–(6.16) (pp. 58–60), App. D.1 (D.1a)–(D.12), App. C.2 Eq. (C.9) (v1: Sec. 6 pp. 51–54, Eq. 4.28)",
   "statement": "In an incoming coherent state, field-shift invariance Eq. (4.2d) yields classical stationarity in Eq. (6.3) and, through the one-loop Schwinger-Keldysh effective action, recovers E_{ab}[ḡ] + ⟨E^{(2)}_{ab}[h, h]⟩_G = O(ℏ²) with conserved quadratic graviton stress-energy source (Eqs. 6.13-6.15).",
   "depends_on": [
     "C01",
@@ -26,5 +26,7 @@
     "reviewer": "Operator / AI triage log (not physics review)",
     "date": "2026-11-30T01:35Z",
     "rationale": "Primary anchors (pp. 51-54, 68-70) located; Audit 14 (`14-sec6-semiclassical-einstein`, 19 SymPy/mpmath/NumPy witnesses, cross-audited clean-room by Team Astra) now covers the finite-model contact term (Eq. D.9), measure/Jacobian cancellation (Eqs. D.7-D.12), real-time 0+1D Schwinger-Keldysh O(ℏ²) backreaction (Eqs. 6.9a-6.16), and exact Kottler/TT plane-wave E^(2) checks. C10 remains `open_or_blocked` pending Sec. 6.1 H_c construction/quantization (P01), 4D reduced measure & UV renormalization, upstream C01/C03/C04, and independent specialist physics review."
-  }
+  },
+  "paper_version": "arXiv:2611.34924v2",
+  "revision_disposition": "re_anchored"
 }

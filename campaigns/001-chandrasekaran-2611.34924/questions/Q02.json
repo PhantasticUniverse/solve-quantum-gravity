@@ -1,0 +1,34 @@
+{
+  "id": "Q02",
+  "title": "Finite-cap admissibility d log(−n·ℓ) ∧ dμ_C = 0 & corner Dirac locus",
+  "estimated_minutes": 15,
+  "claim_ids": [
+    "C01"
+  ],
+  "assumption_ids": [
+    "A08"
+  ],
+  "question": "In the reduced null-cone symplectic form (v2 Eqs. 3.34, A.14, A.18), is fixed physical cap area C = A b² (or the general covariant condition d log(−n_C·ℓ) ∧ dμ_C = 0) the intended rim admissibility condition, and does the regular corner Dirac locus (rank J = 12) cover all physical corner data?",
+  "v2_anchors": "v2 Sec. 3 Eqs. (3.15a–b), (3.18), (3.34), (3.42a–d), (3.62a–d), (3.64); App. A.1–A.3 Eqs. (A.14), (A.17)–(A.18); App. A.4 Eqs. (A.43)–(A.48b) pp. 68–70",
+  "minimal_witness_or_countermodel": "On Audit 18's vacuum Rosen sheet joined to a dynamical spacelike cap, the canonical radiative + ADM split leaves exactly −(1/8πG) d log(−n_C·ℓ) ∧ dμ_C at the rim, scaling as Θ(b²|log b|) (not O(b²)) at fixed coordinate fraction b, while the corner second-class matrix drops from rank 24 to 22 off shell at π = 3 P(e).",
+  "competing_interpretations": [
+    {
+      "stance": "paper_reading",
+      "summary": "The cap and joint integrals shrink to zero as ε → 0 (text after Eq. 3.16), and on shell the simplicity/second-class constraints reduce cleanly to the corner boost-area pair (K, γ) decoupled from radiative shear in App. A.4."
+    },
+    {
+      "stance": "audit_concern",
+      "summary": "At any finite regulator cap b > 0, fixed coordinate fraction leaves a Θ(b²|log b|) rim edge mode unless d log(−n_C·ℓ) ∧ dμ_C = 0 is imposed explicitly, and continuum invertibility of the corner Dirac matrix plus odd-mode staggered zero modes needs verification beyond finite truncations."
+    }
+  ],
+  "consequence_if_yes": "Confirming d log(−n_C·ℓ) ∧ dμ_C = 0 as the intended finite-cap condition and regular on-shell corner data closes the reconciled rim discrepancy (J01) and scopes remaining C01 work cleanly to continuum App. A.4.",
+  "consequence_if_no": "An extra rim edge-mode pair (log(−n_C·ℓ), μ_C/(8πG)) or degenerate corner constraint locus must be tracked through the quantized source algebra (C02) and GNS representation (C03).",
+  "audit_refs": [
+    "05-finite-cap-rim",
+    "18-t04-spacelike-cap-and-corner-dirac"
+  ],
+  "siphon_or_commentary_refs": [
+    "S05",
+    "S06"
+  ]
+}

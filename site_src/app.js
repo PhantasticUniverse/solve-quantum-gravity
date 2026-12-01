@@ -461,6 +461,15 @@
     ["conceptual", "Conceptual"],
   ]);
 
+  const ASSUMPTION_STATUS_LABELS = new Map([
+    ["unestablished", "Unestablished"],
+    ["proposed_sufficient", "Proposed sufficient"],
+    ["narrowed_in_v2", "Narrowed in v2"],
+    ["refuted_in_general", "Refuted in general"],
+    ["discharged_finite_model", "Finite model checked"],
+    ["discharged_continuum", "Discharged (continuum)"],
+  ]);
+
   const formatStatusLabel = (st) => STATUS_LABELS.get(st) || String(st || "").replaceAll("_", " ");
   const formatSubstatusLabel = (sub) => SUBSTATUS_LABELS.get(sub) || "";
   const formatHorizonLabel = (h) => HORIZON_LABELS.get(h) || "";
@@ -539,6 +548,13 @@
 
   const claimFilterBtns = [...document.querySelectorAll("[data-claim-filter]")];
   const claimRows = [...document.querySelectorAll(".claims-table tbody tr[data-status]")];
+  const frontierPanel = document.getElementById("frontier");
+  const frontierToggleBtn = document.getElementById("frontier-toggle-btn");
+  const frontierBody = document.getElementById("frontier-body");
+  const frontierResetBtn = document.getElementById("frontier-reset-btn");
+  const frontierReadout = document.getElementById("frontier-readout");
+  const frontierPills = [...document.querySelectorAll("[data-frontier-assumption]")];
+  const HAS_FRONTIER = Boolean(frontierPanel && frontierPills.length > 0);
   const extTrackBtns = [...document.querySelectorAll("[data-ext-track-filter]")];
   const extClaimBtns = [...document.querySelectorAll("[data-ext-claim-filter]")];
   const extRows = [...document.querySelectorAll(".index-row[data-ext-track]")];
@@ -582,6 +598,8 @@
     dialogRequestSeq: 0,
     lastTriggerEl: null,
     highlightedTargetId: null,
+    frontierOpen: true,
+    frontierDischarged: new Set(),
   };
 
   const validTaskKinds = new Set(
@@ -735,6 +753,44 @@
     return `${c.id} (${formatStatusLabel(c.status)}): ${plural(ancestors.size, "upstream dependency", "upstream dependencies")}, ${plural(descendants.size, "downstream dependent")}. Click to inspect.`;
   };
 
+  const computeFrontierState = (dischargedSet) => {
+    const localCleared = new Set();
+    const matchedRouteByClaim = new Map();
+    for (const c of lightClaims) {
+      if (c.status === "checked_narrow_algebra") {
+        localCleared.add(c.id);
+        continue;
+      }
+      const routes = Array.isArray(c.resolution_routes) ? c.resolution_routes : [];
+      const hit = routes.find(
+        (r) =>
+          Array.isArray(r.requires) &&
+          r.requires.length > 0 &&
+          r.requires.every((a) => dischargedSet.has(a))
+      );
+      if (hit) {
+        localCleared.add(c.id);
+        matchedRouteByClaim.set(c.id, hit.label);
+      }
+    }
+    const fullyCleared = new Set();
+    const locallyClearedBlocked = new Map();
+    const stillOpen = [];
+    for (const c of lightClaims) {
+      if (!localCleared.has(c.id)) {
+        stillOpen.push(c.id);
+        continue;
+      }
+      const blockers = [...walk(c.id, parentsMap)].filter((anc) => !localCleared.has(anc)).sort();
+      if (blockers.length === 0) {
+        fullyCleared.add(c.id);
+      } else {
+        locallyClearedBlocked.set(c.id, blockers);
+      }
+    }
+    return { localCleared, matchedRouteByClaim, fullyCleared, locallyClearedBlocked, stillOpen };
+  };
+
   let reducedFlashTimer = 0;
 
   const renderState = () => {
@@ -882,6 +938,74 @@
         if (isFocusedDag) node.setAttribute("aria-describedby", "obs-focus-desc");
         else node.removeAttribute("aria-describedby");
       });
+    }
+
+    // Interactive Hypothetical Frontier Explorer (pure reducer derived from uiState.frontierDischarged)
+    if (HAS_FRONTIER) {
+      const discharged = uiState.frontierDischarged;
+      const hasAny = discharged.size > 0;
+      if (frontierToggleBtn && frontierBody) {
+        frontierToggleBtn.setAttribute("aria-expanded", String(uiState.frontierOpen));
+        frontierToggleBtn.textContent = uiState.frontierOpen
+          ? "Hide Explorer"
+          : "Explore Hypothetical Frontier";
+        frontierBody.hidden = !uiState.frontierOpen;
+      }
+      if (frontierResetBtn) {
+        frontierResetBtn.disabled = !hasAny;
+      }
+      frontierPills.forEach((btn) => {
+        const aid = btn.getAttribute("data-frontier-assumption");
+        const on = Boolean(aid && discharged.has(aid));
+        btn.setAttribute("aria-pressed", String(on));
+        const mark = btn.querySelector(".frontier-pill-mark");
+        if (mark) mark.textContent = on ? "✓" : "○";
+      });
+      if (!hasAny) {
+        dagNodes.forEach((n) =>
+          n.classList.remove("is-frontier-cleared", "is-frontier-local", "is-frontier-open")
+        );
+        if (frontierReadout) {
+          frontierReadout.innerHTML =
+            "Select one or more assumptions above (e.g. <code>A02</code> or <code>A05</code> + <code>A07</code> + <code>A08</code>) to simulate which claims clear locally vs. remain blocked upstream.";
+        }
+      } else {
+        const fState = computeFrontierState(discharged);
+        dagNodes.forEach((n) => {
+          const cid = n.getAttribute("data-claim-id");
+          n.classList.toggle("is-frontier-cleared", fState.fullyCleared.has(cid));
+          n.classList.toggle("is-frontier-local", fState.locallyClearedBlocked.has(cid));
+          n.classList.toggle(
+            "is-frontier-open",
+            !fState.fullyCleared.has(cid) && !fState.locallyClearedBlocked.has(cid)
+          );
+        });
+        if (frontierReadout) {
+          const activeList = [...discharged].sort().map((a) => `<code>${escapeHtml(a)}</code>`).join(", ");
+          const fullIds = [...fState.fullyCleared].sort();
+          const localPairs = [...fState.locallyClearedBlocked.entries()]
+            .sort((a, b) => a[0].localeCompare(b[0]))
+            .map(([cid, blockers]) => {
+              const rLbl = fState.matchedRouteByClaim.get(cid);
+              const routeNote = rLbl ? ` (${escapeHtml(rLbl)})` : "";
+              return `<code>${escapeHtml(cid)}</code>${routeNote} &larr; upstream open: ${blockers.map((b) => `<code>${escapeHtml(b)}</code>`).join(", ")}`;
+            });
+          const fullHtml = fullIds.length
+            ? fullIds.map((c) => `<code>${escapeHtml(c)}</code>`).join(", ")
+            : "none yet";
+          const localHtml = localPairs.length ? localPairs.join("; ") : "none";
+          const openHtml = fState.stillOpen.length
+            ? fState.stillOpen.map((c) => `<code>${escapeHtml(c)}</code>`).join(", ")
+            : "none";
+          frontierReadout.innerHTML =
+            `<div class="frontier-readout-row"><strong>Simulated discharge (${discharged.size}):</strong> ${activeList}</div>` +
+            `<div class="frontier-readout-grid">` +
+            `<span class="frontier-stat frontier-stat-full"><strong>✓ Fully cleared (${fullIds.length}):</strong> ${fullHtml}</span>` +
+            `<span class="frontier-stat frontier-stat-local"><strong>◐ Local obligation cleared, upstream blocked (${localPairs.length}):</strong> ${localHtml}</span>` +
+            `<span class="frontier-stat frontier-stat-open"><strong>○ Locally open (${fState.stillOpen.length}):</strong> ${openHtml}</span>` +
+            `</div>`;
+        }
+      }
     }
 
     // Claim Ledger status filters (/campaigns/<code>/)
@@ -1748,7 +1872,30 @@
     );
   });
 
-  // 6. Wire Claim Ledger, External Index, 5-Axis Task Desk & Hash Deep-Links through pure setState
+  // 6. Wire Claim Ledger, Frontier Explorer, External Index, 5-Axis Task Desk & Hash Deep-Links through pure setState
+  if (HAS_FRONTIER) {
+    if (frontierToggleBtn) {
+      frontierToggleBtn.addEventListener("click", () =>
+        setState({ frontierOpen: !uiState.frontierOpen })
+      );
+    }
+    if (frontierResetBtn) {
+      frontierResetBtn.addEventListener("click", () =>
+        setState({ frontierDischarged: new Set() })
+      );
+    }
+    frontierPills.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const aid = btn.getAttribute("data-frontier-assumption");
+        if (!aid) return;
+        const next = new Set(uiState.frontierDischarged);
+        if (next.has(aid)) next.delete(aid);
+        else next.add(aid);
+        setState({ frontierDischarged: next });
+      });
+    });
+  }
+
   claimFilterBtns.forEach((btn) => {
     btn.addEventListener("click", () => setState({ claimFilter: btn.getAttribute("data-claim-filter") || "all" }));
   });
@@ -1837,6 +1984,16 @@
     const mGrave = rawHash.match(/^#grave-([A-Za-z0-9_-]+)$/);
     if (mGrave) {
       focusGraveItem(mGrave[1]);
+      return;
+    }
+    const mSynth = rawHash.match(/^#(assumption|junction|event|question)-([A-Za-z0-9_-]+)$/);
+    if (mSynth) {
+      const targetEl = document.getElementById(`${mSynth[1]}-${mSynth[2]}`);
+      if (targetEl) {
+        const innerDetails = targetEl.querySelector("details");
+        if (mSynth[1] === "assumption" && innerDetails) innerDetails.open = true;
+        flashElement(targetEl);
+      }
     }
   };
 

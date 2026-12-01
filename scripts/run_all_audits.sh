@@ -609,13 +609,23 @@ for f in \
   site/api/tasks.json \
   site/api/graveyard.json \
   site/api/obstructions.json \
+  site/api/assumptions.json \
+  site/api/junctions.json \
+  site/api/revisions.json \
+  site/api/changelog.json \
+  site/api/questions.json \
   site/api/reservations.json \
   site/schemas/index.json \
   site/schemas/claim.schema.json \
   site/schemas/task.schema.json \
   site/schemas/obstruction.schema.json \
   site/schemas/siphon.schema.json \
-  site/schemas/audit.schema.json; do
+  site/schemas/audit.schema.json \
+  site/schemas/assumption.schema.json \
+  site/schemas/junction.schema.json \
+  site/schemas/revision.schema.json \
+  site/schemas/changelog.schema.json \
+  site/schemas/question.schema.json; do
   [[ -s "$ROOT_REAL/$f" && ! -L "$ROOT_REAL/$f" ]] || { echo "Missing, empty, or symlinked build output: $f" >&2; exit 1; }
 done
 PYTHONSAFEPATH=1 "$PYTHON" -P -B -s - "$ROOT_REAL" <<'EOF'
@@ -649,7 +659,7 @@ for idx, camp in enumerate(campaigns):
     if camp.get("agent_brief_template") != f"/tasks/{sc}/{{task_id}}/agent.txt":
         raise SystemExit(f"ERROR: Missing or invalid agent_brief_template for campaign {sc!r}")
     require_nonempty_regular(f"campaigns/{sc}/index.html")
-    for api_name in ("claims.json", "tasks.json", "obstructions.json", "graveyard.json"):
+    for api_name in ("claims.json", "tasks.json", "obstructions.json", "graveyard.json", "assumptions.json", "junctions.json", "revisions.json", "changelog.json", "questions.json"):
         sub_p = require_nonempty_regular(f"api/campaigns/{sc}/{api_name}")
         if idx == 0:
             top_p = require_nonempty_regular(f"api/{api_name}")

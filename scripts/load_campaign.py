@@ -42,6 +42,55 @@ VALID_VERIFICATION_CONTRACTS = {
     "specialist_review",
 }
 
+VALID_ASSUMPTION_STATUSES = {
+    "unestablished",
+    "proposed_sufficient",
+    "narrowed_in_v2",
+    "refuted_in_general",
+    "discharged_finite_model",
+    "discharged_continuum",
+}
+
+VALID_JUNCTION_TYPES = {
+    "reconciled_independently",
+    "shared_bottleneck",
+    "composable_gap",
+    "incompatible_assumptions",
+}
+
+VALID_JUNCTION_STATUSES = {
+    "verified_reconciliation",
+    "open_synthesis_target",
+    "narrowed_by_upstream_v2",
+}
+
+VALID_JUNCTION_SOURCE_KINDS = {
+    "audit",
+    "siphon",
+    "commentary",
+}
+
+VALID_REVISION_DISPOSITIONS = {
+    "re_anchored",
+    "substantially_revised",
+    "superseded_v1_audit_archived",
+}
+
+VALID_TRANSITION_TYPES = {
+    "gap_isolated",
+    "gap_narrowed",
+    "reconciled",
+    "counterexample_found",
+    "upstream_revision",
+    "independent_convergence",
+    "specialist_review",
+}
+
+VALID_QUESTION_STANCES = {
+    "paper_reading",
+    "audit_concern",
+}
+
 ALLOWED_AUDIT_MANIFEST_KEYS = {
     "audit_id",
     "campaign_id",
@@ -97,6 +146,93 @@ ALLOWED_CLAIM_SHARD_KEYS = {
     "maintainer_note",
     "paper_version",
     "revision_disposition",
+    "resolution_routes",
+}
+
+ALLOWED_ASSUMPTION_KEYS = {
+    "id",
+    "title",
+    "statement",
+    "status",
+    "paper_anchors",
+    "required_by_claims",
+    "tested_by",
+    "obstruction_refs",
+    "task_refs",
+}
+
+ALLOWED_JUNCTION_KEYS = {
+    "id",
+    "title",
+    "junction_type",
+    "status",
+    "claims_linked",
+    "assumptions_linked",
+    "sources",
+    "synthesis_statement",
+    "what_becomes_possible",
+    "target_task_id",
+    "secondary_task_ids",
+}
+
+ALLOWED_JUNCTION_SOURCE_KEYS = {
+    "kind",
+    "id",
+    "role",
+}
+
+ALLOWED_REVISION_KEYS = {
+    "id",
+    "from_arxiv_id",
+    "to_arxiv_id",
+    "from_date_utc",
+    "to_date_utc",
+    "page_delta",
+    "author_summary",
+    "claims",
+}
+
+ALLOWED_REVISION_CLAIM_KEYS = {
+    "claim_id",
+    "disposition",
+    "v1_anchor",
+    "v2_anchor",
+    "what_changed",
+    "carried_forward_audits",
+    "v1_only_audits",
+    "new_v2_audits",
+}
+
+ALLOWED_CHANGELOG_KEYS = {
+    "campaign_id",
+    "entries",
+}
+
+ALLOWED_CHANGELOG_ENTRY_KEYS = {
+    "id",
+    "date_utc",
+    "transition_type",
+    "headline",
+    "detail",
+    "claims",
+    "assumptions",
+    "refs",
+}
+
+ALLOWED_QUESTION_KEYS = {
+    "id",
+    "title",
+    "estimated_minutes",
+    "claim_ids",
+    "assumption_ids",
+    "question",
+    "v2_anchors",
+    "minimal_witness_or_countermodel",
+    "competing_interpretations",
+    "consequence_if_yes",
+    "consequence_if_no",
+    "audit_refs",
+    "siphon_or_commentary_refs",
 }
 
 ALLOWED_SIPHON_KEYS = {
@@ -341,6 +477,14 @@ def compile_campaign(cdir: Path, repo_root: Path) -> dict:
     task_shards = _load_json_dir(cdir_real / "tasks", repo_real, required=True)
     obstruction_shards = _load_json_dir(cdir_real / "obstructions", repo_real, required=True)
     review_shards = _load_json_dir(cdir_real / "reviews", repo_real, required=False)
+    assumption_shards = _load_json_dir(cdir_real / "assumptions", repo_real, required=False)
+    junction_shards = _load_json_dir(cdir_real / "junctions", repo_real, required=False)
+    revision_shards = _load_json_dir(cdir_real / "revisions", repo_real, required=False)
+    question_shards = _load_json_dir(cdir_real / "questions", repo_real, required=False)
+    changelog_path = cdir_real / "changelog.json"
+    changelog_raw: dict | None = None
+    if changelog_path.is_symlink() or changelog_path.exists():
+        changelog_raw = load_strict_json(changelog_path, repo_real)
     audit_shards = discover_audit_manifests(repo_real, campaign_id=camp_id)
 
     # Validate shard filename <-> id parity, required fields (fail-fast), and closed key allowlists
@@ -458,6 +602,185 @@ def compile_campaign(cdir: Path, repo_root: Path) -> dict:
         for req_r in ("id", "claim_id", "reviewer", "affiliation", "date", "verdict", "scope", "url", "rationale"):
             _require_nonempty_str(rec, req_r, rel_p)
         reviews_raw.append(rec)
+
+    assumptions_raw: list[dict] = []
+    for p, rec in assumption_shards:
+        rel_p = p.relative_to(repo_real).as_posix()
+        extra = set(rec.keys()) - ALLOWED_ASSUMPTION_KEYS
+        if extra:
+            raise ValueError(f"Disallowed key(s) in {rel_p}: {sorted(extra)}")
+        if rec.get("id") != p.stem:
+            raise ValueError(f"Assumption shard filename {p.name} does not match id {rec.get('id')!r}")
+        for req_a in ("id", "title", "statement", "status"):
+            _require_nonempty_str(rec, req_a, rel_p)
+        if rec["status"] not in VALID_ASSUMPTION_STATUSES:
+            raise ValueError(
+                f"Assumption shard {rel_p} invalid status {rec['status']!r} "
+                f"(allowed: {sorted(VALID_ASSUMPTION_STATUSES)})"
+            )
+        pa = rec.get("paper_anchors")
+        if not isinstance(pa, dict) or set(pa.keys()) != {"v1", "v2"}:
+            raise ValueError(f"Assumption shard {rel_p} paper_anchors must be an object with exact keys ['v1', 'v2']")
+        for ak in ("v1", "v2"):
+            _require_nonempty_str(pa, ak, f"{rel_p}.paper_anchors")
+        _require_str_list(rec, "required_by_claims", rel_p, allow_empty=False)
+        tb = rec.get("tested_by")
+        if not isinstance(tb, dict) or set(tb.keys()) != {"audits", "siphons", "commentaries"}:
+            raise ValueError(
+                f"Assumption shard {rel_p} tested_by must be an object with exact keys ['audits', 'siphons', 'commentaries']"
+            )
+        for tk in ("audits", "siphons", "commentaries"):
+            _require_str_list(tb, tk, f"{rel_p}.tested_by", allow_empty=True)
+        _require_str_list(rec, "obstruction_refs", rel_p, allow_empty=True)
+        _require_str_list(rec, "task_refs", rel_p, allow_empty=True)
+        assumptions_raw.append(rec)
+
+    junctions_raw: list[dict] = []
+    for p, rec in junction_shards:
+        rel_p = p.relative_to(repo_real).as_posix()
+        extra = set(rec.keys()) - ALLOWED_JUNCTION_KEYS
+        if extra:
+            raise ValueError(f"Disallowed key(s) in {rel_p}: {sorted(extra)}")
+        if rec.get("id") != p.stem:
+            raise ValueError(f"Junction shard filename {p.name} does not match id {rec.get('id')!r}")
+        for req_j in ("id", "title", "junction_type", "status", "synthesis_statement", "what_becomes_possible"):
+            _require_nonempty_str(rec, req_j, rel_p)
+        if rec["junction_type"] not in VALID_JUNCTION_TYPES:
+            raise ValueError(
+                f"Junction shard {rel_p} invalid junction_type {rec['junction_type']!r} "
+                f"(allowed: {sorted(VALID_JUNCTION_TYPES)})"
+            )
+        if rec["status"] not in VALID_JUNCTION_STATUSES:
+            raise ValueError(
+                f"Junction shard {rel_p} invalid status {rec['status']!r} "
+                f"(allowed: {sorted(VALID_JUNCTION_STATUSES)})"
+            )
+        _require_str_list(rec, "claims_linked", rel_p, allow_empty=False)
+        _require_str_list(rec, "assumptions_linked", rel_p, allow_empty=False)
+        if "target_task_id" not in rec:
+            raise ValueError(f"Junction shard {rel_p} missing required field 'target_task_id'")
+        ttid = rec.get("target_task_id")
+        if ttid is not None and (not isinstance(ttid, str) or not ttid.strip()):
+            raise ValueError(f"Junction shard {rel_p} target_task_id must be null or a non-empty string")
+        if "secondary_task_ids" in rec:
+            _require_str_list(rec, "secondary_task_ids", rel_p, allow_empty=True)
+        srcs = rec.get("sources")
+        if not isinstance(srcs, list) or len(srcs) < 2:
+            raise ValueError(f"Junction shard {rel_p} sources must be a list of at least 2 source objects")
+        for s_idx, src_obj in enumerate(srcs):
+            s_ctx = f"{rel_p}.sources[{s_idx}]"
+            if not isinstance(src_obj, dict):
+                raise ValueError(f"{s_ctx} must be an object")
+            extra_s = set(src_obj.keys()) - ALLOWED_JUNCTION_SOURCE_KEYS
+            if extra_s:
+                raise ValueError(f"Disallowed key(s) in {s_ctx}: {sorted(extra_s)}")
+            for rk in ("kind", "id", "role"):
+                _require_nonempty_str(src_obj, rk, s_ctx)
+            if src_obj["kind"] not in VALID_JUNCTION_SOURCE_KINDS:
+                raise ValueError(
+                    f"{s_ctx} invalid kind {src_obj['kind']!r} (allowed: {sorted(VALID_JUNCTION_SOURCE_KINDS)})"
+                )
+        junctions_raw.append(rec)
+
+    revisions_raw: list[dict] = []
+    for p, rec in revision_shards:
+        rel_p = p.relative_to(repo_real).as_posix()
+        extra = set(rec.keys()) - ALLOWED_REVISION_KEYS
+        if extra:
+            raise ValueError(f"Disallowed key(s) in {rel_p}: {sorted(extra)}")
+        if rec.get("id") != p.stem:
+            raise ValueError(f"Revision shard filename {p.name} does not match id {rec.get('id')!r}")
+        for req_rv in ("id", "from_arxiv_id", "to_arxiv_id", "from_date_utc", "to_date_utc", "page_delta", "author_summary"):
+            _require_nonempty_str(rec, req_rv, rel_p)
+        rv_claims = rec.get("claims")
+        if not isinstance(rv_claims, list) or not rv_claims:
+            raise ValueError(f"Revision shard {rel_p} claims must be a non-empty list")
+        for r_idx, r_item in enumerate(rv_claims):
+            r_ctx = f"{rel_p}.claims[{r_idx}]"
+            if not isinstance(r_item, dict):
+                raise ValueError(f"{r_ctx} must be an object")
+            extra_rc = set(r_item.keys()) - ALLOWED_REVISION_CLAIM_KEYS
+            if extra_rc:
+                raise ValueError(f"Disallowed key(s) in {r_ctx}: {sorted(extra_rc)}")
+            for rck in ("claim_id", "disposition", "v1_anchor", "v2_anchor", "what_changed"):
+                _require_nonempty_str(r_item, rck, r_ctx)
+            if r_item["disposition"] not in VALID_REVISION_DISPOSITIONS:
+                raise ValueError(
+                    f"{r_ctx} invalid disposition {r_item['disposition']!r} "
+                    f"(allowed: {sorted(VALID_REVISION_DISPOSITIONS)})"
+                )
+            for ak in ("carried_forward_audits", "v1_only_audits", "new_v2_audits"):
+                _require_str_list(r_item, ak, r_ctx, allow_empty=True)
+        revisions_raw.append(rec)
+
+    changelog_entries_raw: list[dict] = []
+    if changelog_raw is not None:
+        cl_rel = changelog_path.relative_to(repo_real).as_posix()
+        extra_cl = set(changelog_raw.keys()) - ALLOWED_CHANGELOG_KEYS
+        if extra_cl:
+            raise ValueError(f"Disallowed key(s) in {cl_rel}: {sorted(extra_cl)}")
+        _require_nonempty_str(changelog_raw, "campaign_id", cl_rel)
+        if changelog_raw["campaign_id"] != camp_id:
+            raise ValueError(f"{cl_rel} campaign_id {changelog_raw['campaign_id']!r} != {camp_id!r}")
+        raw_ents = changelog_raw.get("entries")
+        if not isinstance(raw_ents, list) or not raw_ents:
+            raise ValueError(f"{cl_rel} entries must be a non-empty list")
+        for e_idx, ent in enumerate(raw_ents):
+            e_ctx = f"{cl_rel}.entries[{e_idx}]"
+            if not isinstance(ent, dict):
+                raise ValueError(f"{e_ctx} must be an object")
+            extra_e = set(ent.keys()) - ALLOWED_CHANGELOG_ENTRY_KEYS
+            if extra_e:
+                raise ValueError(f"Disallowed key(s) in {e_ctx}: {sorted(extra_e)}")
+            for rek in ("id", "date_utc", "transition_type", "headline", "detail"):
+                _require_nonempty_str(ent, rek, e_ctx)
+            if ent["transition_type"] not in VALID_TRANSITION_TYPES:
+                raise ValueError(
+                    f"{e_ctx} invalid transition_type {ent['transition_type']!r} "
+                    f"(allowed: {sorted(VALID_TRANSITION_TYPES)})"
+                )
+            _require_str_list(ent, "claims", e_ctx, allow_empty=True)
+            _require_str_list(ent, "assumptions", e_ctx, allow_empty=True)
+            _require_str_list(ent, "refs", e_ctx, allow_empty=False)
+            changelog_entries_raw.append(ent)
+
+    questions_raw: list[dict] = []
+    for p, rec in question_shards:
+        rel_p = p.relative_to(repo_real).as_posix()
+        extra = set(rec.keys()) - ALLOWED_QUESTION_KEYS
+        if extra:
+            raise ValueError(f"Disallowed key(s) in {rel_p}: {sorted(extra)}")
+        if rec.get("id") != p.stem:
+            raise ValueError(f"Question shard filename {p.name} does not match id {rec.get('id')!r}")
+        for req_q in (
+            "id",
+            "title",
+            "question",
+            "v2_anchors",
+            "minimal_witness_or_countermodel",
+            "consequence_if_yes",
+            "consequence_if_no",
+        ):
+            _require_nonempty_str(rec, req_q, rel_p)
+        em = rec.get("estimated_minutes")
+        if not isinstance(em, int) or isinstance(em, bool) or not (1 <= em <= 60):
+            raise ValueError(f"Question shard {rel_p} estimated_minutes must be an integer in [1, 60], got {em!r}")
+        _require_str_list(rec, "claim_ids", rel_p, allow_empty=False)
+        _require_str_list(rec, "assumption_ids", rel_p, allow_empty=False)
+        _require_str_list(rec, "audit_refs", rel_p, allow_empty=False)
+        _require_str_list(rec, "siphon_or_commentary_refs", rel_p, allow_empty=True)
+        ci = rec.get("competing_interpretations")
+        if not isinstance(ci, list) or len(ci) != 2:
+            raise ValueError(f"Question shard {rel_p} competing_interpretations must contain exactly 2 entries")
+        for c_idx, c_obj in enumerate(ci):
+            c_ctx = f"{rel_p}.competing_interpretations[{c_idx}]"
+            if not isinstance(c_obj, dict) or set(c_obj.keys()) != {"stance", "summary"}:
+                raise ValueError(f"{c_ctx} must be an object with exact keys ['stance', 'summary']")
+            _require_nonempty_str(c_obj, "stance", c_ctx)
+            _require_nonempty_str(c_obj, "summary", c_ctx)
+            if c_obj["stance"] not in VALID_QUESTION_STANCES:
+                raise ValueError(f"{c_ctx} invalid stance {c_obj['stance']!r}")
+        questions_raw.append(rec)
 
     # Index audits by claim_id and task_id; reject duplicate witnesses across & within manifests
     audits_meta: list[dict] = []
@@ -651,6 +974,12 @@ def compile_campaign(cdir: Path, repo_root: Path) -> dict:
         for opt_k in ("paper_version", "revision_disposition"):
             if opt_k in c:
                 claim_entry[opt_k] = c[opt_k]
+        if "resolution_routes" in c:
+            claim_entry["resolution_routes"] = [
+                {"label": r["label"], "requires": list(r["requires"])}
+                for r in c["resolution_routes"]
+                if isinstance(r, dict) and isinstance(r.get("label"), str) and isinstance(r.get("requires"), list)
+            ] if isinstance(c["resolution_routes"], list) else c["resolution_routes"]
         compiled_claims.append(claim_entry)
 
     compiled_tasks: list[dict] = []
@@ -706,6 +1035,46 @@ def compile_campaign(cdir: Path, repo_root: Path) -> dict:
         "schema_version": meta["schema_version"],
         "entries": obstructions_raw,
     }
+    assumptions_data = {
+        "campaign_id": camp_id,
+        "license": "MIT",
+        "version": meta["version"],
+        "updated_utc": meta["updated_utc"],
+        "schema_version": meta["schema_version"],
+        "assumptions": assumptions_raw,
+    }
+    junctions_data = {
+        "campaign_id": camp_id,
+        "license": "MIT",
+        "version": meta["version"],
+        "updated_utc": meta["updated_utc"],
+        "schema_version": meta["schema_version"],
+        "junctions": junctions_raw,
+    }
+    revisions_data = {
+        "campaign_id": camp_id,
+        "license": "MIT",
+        "version": meta["version"],
+        "updated_utc": meta["updated_utc"],
+        "schema_version": meta["schema_version"],
+        "revisions": revisions_raw,
+    }
+    changelog_data = {
+        "campaign_id": camp_id,
+        "license": "MIT",
+        "version": meta["version"],
+        "updated_utc": meta["updated_utc"],
+        "schema_version": meta["schema_version"],
+        "entries": changelog_entries_raw,
+    }
+    questions_data = {
+        "campaign_id": camp_id,
+        "license": "MIT",
+        "version": meta["version"],
+        "updated_utc": meta["updated_utc"],
+        "schema_version": meta["schema_version"],
+        "questions": questions_raw,
+    }
     return {
         "campaign_id": camp_id,
         "short_code": short_code,
@@ -716,6 +1085,11 @@ def compile_campaign(cdir: Path, repo_root: Path) -> dict:
         "claims_data": claims_data,
         "tasks_data": tasks_data,
         "graveyard_data": graveyard_data,
+        "assumptions_data": assumptions_data,
+        "junctions_data": junctions_data,
+        "revisions_data": revisions_data,
+        "changelog_data": changelog_data,
+        "questions_data": questions_data,
         "audit_manifests": [m for _, m in audit_shards],
         "specialist_reviews": reviews_sorted,
         "raw_self_claims_touched": raw_self_claims_touched,

@@ -1,0 +1,29 @@
+{
+  "id": "A03",
+  "title": "Compact-resolvent clock comparison bound T ≥ a H_conf − b I on gauge-reduced H_ω",
+  "statement": "A proposed constructive sufficient repair criterion (not claimed in the paper): if the clock operator T dominates a confining operator H_conf with compact resolvent on the gauge-reduced physical Hilbert space, then every bounded-clock spectral projection P_D = 1_{T ≤ ℓ} has finite rank without invoking closed-cut gluing.",
+  "status": "proposed_sufficient",
+  "paper_anchors": {
+    "v1": "Not claimed in v1; proposed sufficient criterion replacing Sec. 5.2 closed-cut gluing (Technical Note §'Two sufficient repairs')",
+    "v2": "Not claimed in v2; proposed sufficient criterion replacing Sec. 5.3 closed-cut gluing (Technical Note §'Two sufficient repairs')"
+  },
+  "required_by_claims": [
+    "C07"
+  ],
+  "tested_by": {
+    "audits": [
+      "07-app-d3-replica-ratio",
+      "12-c07-constructive-repair-probe"
+    ],
+    "siphons": [],
+    "commentaries": [
+      "P03"
+    ]
+  },
+  "obstruction_refs": [
+    "G01"
+  ],
+  "task_refs": [
+    "T03"
+  ]
+}

@@ -93,6 +93,48 @@ VALID_VERIFICATION_CONTRACTS = {
     "reproducible_computation",
     "specialist_review",
 }
+VALID_ASSUMPTION_STATUSES = {
+    "unestablished",
+    "proposed_sufficient",
+    "narrowed_in_v2",
+    "refuted_in_general",
+    "discharged_finite_model",
+    "discharged_continuum",
+}
+VALID_JUNCTION_TYPES = {
+    "reconciled_independently",
+    "shared_bottleneck",
+    "composable_gap",
+    "incompatible_assumptions",
+}
+VALID_JUNCTION_STATUSES = {
+    "verified_reconciliation",
+    "open_synthesis_target",
+    "narrowed_by_upstream_v2",
+}
+VALID_JUNCTION_SOURCE_KINDS = {
+    "audit",
+    "siphon",
+    "commentary",
+}
+VALID_REVISION_DISPOSITIONS = {
+    "re_anchored",
+    "substantially_revised",
+    "superseded_v1_audit_archived",
+}
+VALID_TRANSITION_TYPES = {
+    "gap_isolated",
+    "gap_narrowed",
+    "reconciled",
+    "counterexample_found",
+    "upstream_revision",
+    "independent_convergence",
+    "specialist_review",
+}
+VALID_QUESTION_STANCES = {
+    "paper_reading",
+    "audit_concern",
+}
 VALID_WITNESS_KINDS = {"lean", "symbolic", "numerical"}
 VALID_LAYER2_STATUSES = {"maintainer_reviewed", "pending"}
 VALID_SPECIALIST_STATUSES = {"pending", "reviewed"}
@@ -957,6 +999,11 @@ def validate_campaign(
     *,
     raw_self_claims_touched: object = None,
     derived_self_claims_touched: list[str] | None = None,
+    assumptions_data: dict | None = None,
+    junctions_data: dict | None = None,
+    revisions_data: dict | None = None,
+    changelog_data: dict | None = None,
+    questions_data: dict | None = None,
 ) -> tuple[list[str], dict[str, set[str]]]:
     errors: list[str] = []
 
@@ -1677,6 +1724,365 @@ def validate_campaign(
                     if perr:
                         errors.append(f"Graveyard entry {gid} evidence_ref error: {perr}")
 
+    # Validate synthesis layers (optional per campaign; fail-closed when present)
+    audits_by_id: dict[str, dict] = {
+        a["audit_id"]: a for a in raw_audits if isinstance(a, dict) and isinstance(a.get("audit_id"), str)
+    }
+    assumptions_by_id: dict[str, dict] = {}
+    if assumptions_data is not None:
+        raw_assumptions = assumptions_data.get("assumptions", [])
+        if not isinstance(raw_assumptions, list):
+            errors.append("assumptions_data field `assumptions` must be a list")
+            raw_assumptions = []
+        for a_item in raw_assumptions:
+            if not isinstance(a_item, dict):
+                errors.append("Every assumption entry must be an object")
+                continue
+            extra_ak = set(a_item.keys()) - load_campaign.ALLOWED_ASSUMPTION_KEYS
+            if extra_ak:
+                errors.append(f"Assumption {a_item.get('id', '?')} contains disallowed key(s): {sorted(extra_ak)}")
+            aid_raw = a_item.get("id")
+            if not isinstance(aid_raw, str) or not re.fullmatch(r"^A\d{2,}$", aid_raw):
+                errors.append(f"Invalid assumption id {aid_raw!r} (must match ^A\\d{{2,}}$)")
+                continue
+            if aid_raw in assumptions_by_id:
+                errors.append(f"Duplicate assumption id: {aid_raw}")
+            assumptions_by_id[aid_raw] = a_item
+            for req_a in ("title", "statement", "status"):
+                if not isinstance(a_item.get(req_a), str) or not a_item[req_a].strip():
+                    errors.append(f"Assumption {aid_raw} missing required field {req_a}")
+            astat = a_item.get("status")
+            if not isinstance(astat, str) or astat not in VALID_ASSUMPTION_STATUSES:
+                errors.append(
+                    f"Assumption {aid_raw} invalid status {astat!r} (allowed: {sorted(VALID_ASSUMPTION_STATUSES)})"
+                )
+            pa = a_item.get("paper_anchors")
+            if not isinstance(pa, dict) or set(pa.keys()) != {"v1", "v2"}:
+                errors.append(f"Assumption {aid_raw} paper_anchors must be an object with exact keys ['v1', 'v2']")
+            else:
+                for pv in ("v1", "v2"):
+                    if not isinstance(pa.get(pv), str) or not pa[pv].strip():
+                        errors.append(f"Assumption {aid_raw} paper_anchors.{pv} must be a non-empty string")
+            req_claims = a_item.get("required_by_claims", [])
+            if not _is_str_list(req_claims) or not req_claims:
+                errors.append(f"Assumption {aid_raw} required_by_claims must be a non-empty list of claim IDs")
+            else:
+                if len(set(req_claims)) != len(req_claims):
+                    errors.append(f"Assumption {aid_raw} required_by_claims contains duplicate claim IDs")
+                for rc in req_claims:
+                    if rc not in by_id:
+                        errors.append(f"Assumption {aid_raw} required_by_claims references unknown claim {rc!r}")
+            tb = a_item.get("tested_by")
+            if not isinstance(tb, dict) or set(tb.keys()) != {"audits", "siphons", "commentaries"}:
+                errors.append(f"Assumption {aid_raw} tested_by must have exact keys ['audits', 'siphons', 'commentaries']")
+            else:
+                for t_aid in (tb.get("audits", []) if _is_str_list(tb.get("audits", [])) else []):
+                    if t_aid not in seen_audits:
+                        errors.append(f"Assumption {aid_raw} tested_by.audits references unknown audit {t_aid!r}")
+                for t_sid in (tb.get("siphons", []) if _is_str_list(tb.get("siphons", [])) else []):
+                    if t_sid not in siphons:
+                        errors.append(f"Assumption {aid_raw} tested_by.siphons references unknown siphon {t_sid!r}")
+                for t_pid in (tb.get("commentaries", []) if _is_str_list(tb.get("commentaries", [])) else []):
+                    if t_pid not in seen_pc:
+                        errors.append(f"Assumption {aid_raw} tested_by.commentaries references unknown commentary {t_pid!r}")
+            for g_ref in (a_item.get("obstruction_refs", []) if _is_str_list(a_item.get("obstruction_refs", [])) else []):
+                if g_ref not in known_obstruction_ids:
+                    errors.append(f"Assumption {aid_raw} obstruction_refs references unknown obstruction {g_ref!r}")
+            for t_ref in (a_item.get("task_refs", []) if _is_str_list(a_item.get("task_refs", [])) else []):
+                if t_ref not in known_task_ids:
+                    errors.append(f"Assumption {aid_raw} task_refs references unknown task {t_ref!r}")
+
+    # Validate claim resolution_routes DNF invariants against assumptions_by_id
+    for cid, claim in by_id.items():
+        if "resolution_routes" not in claim:
+            continue
+        routes = claim.get("resolution_routes")
+        if not isinstance(routes, list):
+            errors.append(f"Claim {cid} resolution_routes must be a list")
+            continue
+        for r_idx, route in enumerate(routes):
+            if not isinstance(route, dict) or set(route.keys()) != {"label", "requires"}:
+                errors.append(f"Claim {cid} resolution_routes[{r_idx}] must be an object with exact keys ['label', 'requires']")
+                continue
+            if not isinstance(route.get("label"), str) or not route["label"].strip():
+                errors.append(f"Claim {cid} resolution_routes[{r_idx}].label must be a non-empty string")
+            reqs = route.get("requires")
+            if not _is_str_list(reqs) or not reqs:
+                errors.append(f"Claim {cid} resolution_routes[{r_idx}].requires must be a non-empty list of assumption IDs")
+                continue
+            for aid in reqs:
+                if aid not in assumptions_by_id:
+                    errors.append(f"Claim {cid} resolution_routes[{r_idx}] references unknown assumption {aid!r}")
+                    continue
+                a_rec = assumptions_by_id[aid]
+                if a_rec.get("status") == "refuted_in_general":
+                    errors.append(
+                        f"Claim {cid} resolution_routes[{r_idx}] forbids refuted_in_general assumption {aid!r}"
+                    )
+                if cid not in a_rec.get("required_by_claims", []):
+                    errors.append(
+                        f"Asymmetry: Claim {cid} resolution_routes references {aid}, "
+                        f"but {aid}.required_by_claims lacks {cid}"
+                    )
+
+    # Validate cross-repository research junctions (strict anti-slop invariants)
+    seen_junctions: set[str] = set()
+    if junctions_data is not None:
+        raw_junctions = junctions_data.get("junctions", [])
+        if not isinstance(raw_junctions, list):
+            errors.append("junctions_data field `junctions` must be a list")
+            raw_junctions = []
+        for j_item in raw_junctions:
+            if not isinstance(j_item, dict):
+                errors.append("Every junction entry must be an object")
+                continue
+            extra_jk = set(j_item.keys()) - load_campaign.ALLOWED_JUNCTION_KEYS
+            if extra_jk:
+                errors.append(f"Junction {j_item.get('id', '?')} contains disallowed key(s): {sorted(extra_jk)}")
+            jid = j_item.get("id")
+            if not isinstance(jid, str) or not re.fullmatch(r"^J\d{2,}$", jid):
+                errors.append(f"Invalid junction id {jid!r} (must match ^J\\d{{2,}}$)")
+                continue
+            if jid in seen_junctions:
+                errors.append(f"Duplicate junction id: {jid}")
+            seen_junctions.add(jid)
+            jtype = j_item.get("junction_type")
+            if not isinstance(jtype, str) or jtype not in VALID_JUNCTION_TYPES:
+                errors.append(f"Junction {jid} invalid junction_type {jtype!r}")
+            jstat = j_item.get("status")
+            if not isinstance(jstat, str) or jstat not in VALID_JUNCTION_STATUSES:
+                errors.append(f"Junction {jid} invalid status {jstat!r}")
+            for req_js in ("title", "synthesis_statement", "what_becomes_possible"):
+                if not isinstance(j_item.get(req_js), str) or not j_item[req_js].strip():
+                    errors.append(f"Junction {jid} missing required non-empty field {req_js}")
+            j_claims = j_item.get("claims_linked", [])
+            if not _is_str_list(j_claims) or not j_claims:
+                errors.append(f"Junction {jid} claims_linked must be a non-empty list")
+            else:
+                for jc in j_claims:
+                    if jc not in by_id:
+                        errors.append(f"Junction {jid} claims_linked references unknown claim {jc!r}")
+            j_assumps = j_item.get("assumptions_linked", [])
+            if not _is_str_list(j_assumps) or not j_assumps:
+                errors.append(f"Junction {jid} assumptions_linked must be a non-empty list")
+            else:
+                for ja in j_assumps:
+                    if ja not in assumptions_by_id:
+                        errors.append(f"Junction {jid} assumptions_linked references unknown assumption {ja!r}")
+            srcs = j_item.get("sources")
+            if not isinstance(srcs, list) or len(srcs) < 2:
+                errors.append(f"Junction {jid} must compose at least 2 distinct sources (got {len(srcs) if isinstance(srcs, list) else type(srcs).__name__})")
+            else:
+                seen_src_pairs: set[tuple[str, str]] = set()
+                for s_idx, src_obj in enumerate(srcs):
+                    if not isinstance(src_obj, dict):
+                        errors.append(f"Junction {jid} sources[{s_idx}] must be an object")
+                        continue
+                    skind = src_obj.get("kind")
+                    sid_ref = src_obj.get("id")
+                    srole = src_obj.get("role")
+                    if skind not in VALID_JUNCTION_SOURCE_KINDS:
+                        errors.append(f"Junction {jid} sources[{s_idx}] invalid kind {skind!r}")
+                        continue
+                    if not isinstance(sid_ref, str) or not sid_ref.strip() or not isinstance(srole, str) or not srole.strip():
+                        errors.append(f"Junction {jid} sources[{s_idx}] requires non-empty id and role")
+                        continue
+                    if (skind, sid_ref) in seen_src_pairs:
+                        errors.append(f"Junction {jid} lists duplicate source ({skind}, {sid_ref})")
+                    seen_src_pairs.add((skind, sid_ref))
+                    if skind == "audit" and sid_ref not in seen_audits:
+                        errors.append(f"Junction {jid} references unknown audit source {sid_ref!r}")
+                    elif skind == "siphon" and sid_ref not in siphons:
+                        errors.append(f"Junction {jid} references unknown siphon source {sid_ref!r}")
+                    elif skind == "commentary" and sid_ref not in seen_pc:
+                        errors.append(f"Junction {jid} references unknown commentary source {sid_ref!r}")
+                if len(seen_src_pairs) < 2:
+                    errors.append(f"Junction {jid} must span at least 2 distinct validated sources")
+            ttid = j_item.get("target_task_id")
+            if jstat == "open_synthesis_target":
+                if not isinstance(ttid, str) or ttid not in known_task_ids:
+                    errors.append(
+                        f"Junction {jid} with status='open_synthesis_target' requires valid target_task_id, got {ttid!r}"
+                    )
+            elif ttid is not None:
+                if not isinstance(ttid, str) or ttid not in known_task_ids:
+                    errors.append(f"Junction {jid} target_task_id references unknown task {ttid!r}")
+            sec_tids = j_item.get("secondary_task_ids", [])
+            if "secondary_task_ids" in j_item:
+                if not _is_str_list(sec_tids):
+                    errors.append(f"Junction {jid} secondary_task_ids must be a list of task IDs")
+                else:
+                    for stid in sec_tids:
+                        if stid not in known_task_ids:
+                            errors.append(f"Junction {jid} secondary_task_ids references unknown task {stid!r}")
+                        elif stid == ttid:
+                            errors.append(f"Junction {jid} secondary_task_ids duplicates target_task_id {stid!r}")
+
+    # Validate revisions/*.json (1:1 exhaustive claim diff coverage)
+    if revisions_data is not None:
+        raw_revs = revisions_data.get("revisions", [])
+        if not isinstance(raw_revs, list):
+            errors.append("revisions_data field `revisions` must be a list")
+            raw_revs = []
+        seen_rev_ids: set[str] = set()
+        for rv in raw_revs:
+            if not isinstance(rv, dict):
+                errors.append("Every revision diff entry must be an object")
+                continue
+            rvid = rv.get("id")
+            if not isinstance(rvid, str) or not rvid.strip():
+                errors.append("Revision diff missing string id")
+                continue
+            if rvid in seen_rev_ids:
+                errors.append(f"Duplicate revision diff id: {rvid}")
+            seen_rev_ids.add(rvid)
+            for dt_k in ("from_date_utc", "to_date_utc"):
+                if not is_valid_iso_date(rv.get(dt_k), require_time=True):
+                    errors.append(f"Revision {rvid} {dt_k} must be a valid ISO-8601 UTC timestamp, got {rv.get(dt_k)!r}")
+            rv_claims = rv.get("claims")
+            if not isinstance(rv_claims, list):
+                errors.append(f"Revision {rvid} claims must be a list")
+                continue
+            covered_cids: list[str] = []
+            for r_idx, rc_obj in enumerate(rv_claims):
+                if not isinstance(rc_obj, dict):
+                    errors.append(f"Revision {rvid} claims[{r_idx}] must be an object")
+                    continue
+                rcid = rc_obj.get("claim_id")
+                if not isinstance(rcid, str) or rcid not in by_id:
+                    errors.append(f"Revision {rvid} claims[{r_idx}] references unknown claim {rcid!r}")
+                    continue
+                covered_cids.append(rcid)
+                rdisp = rc_obj.get("disposition")
+                if rdisp not in VALID_REVISION_DISPOSITIONS:
+                    errors.append(f"Revision {rvid} claim {rcid} invalid disposition {rdisp!r}")
+                claim_disp = by_id[rcid].get("revision_disposition")
+                if claim_disp is not None and claim_disp != rdisp:
+                    errors.append(
+                        f"Revision {rvid} claim {rcid} disposition {rdisp!r} disagrees with claim shard revision_disposition {claim_disp!r}"
+                    )
+                seen_claim_audits: set[str] = set()
+                for bucket_k in ("carried_forward_audits", "v1_only_audits", "new_v2_audits"):
+                    alist = rc_obj.get(bucket_k, [])
+                    if not _is_str_list(alist):
+                        errors.append(f"Revision {rvid} claim {rcid} {bucket_k} must be a list of audit IDs")
+                        continue
+                    for a_ref in alist:
+                        if a_ref not in audits_by_id:
+                            errors.append(f"Revision {rvid} claim {rcid} {bucket_k} references unknown audit {a_ref!r}")
+                            continue
+                        if a_ref in seen_claim_audits:
+                            errors.append(f"Revision {rvid} claim {rcid} lists audit {a_ref!r} in multiple buckets")
+                        seen_claim_audits.add(a_ref)
+                        if rcid not in audits_by_id[a_ref].get("claim_ids", []):
+                            errors.append(
+                                f"Revision {rvid} claim {rcid} {bucket_k} audit {a_ref!r} does not target {rcid}"
+                            )
+            if len(covered_cids) != len(set(covered_cids)):
+                errors.append(f"Revision {rvid} contains duplicate claim_id entries")
+            missing_rc = sorted(set(by_id.keys()) - set(covered_cids))
+            if missing_rc:
+                errors.append(f"Revision {rvid} must cover all campaign claims 1:1; missing: {missing_rc}")
+
+    # Validate changelog.json (reverse-chronological ISO UTC epistemic transitions)
+    if changelog_data is not None:
+        raw_cl = changelog_data.get("entries", [])
+        if not isinstance(raw_cl, list):
+            errors.append("changelog_data field `entries` must be a list")
+            raw_cl = []
+        valid_cl_refs = (
+            seen_audits
+            | set(siphons.keys())
+            | seen_pc
+            | known_obstruction_ids
+            | seen_junctions
+            | known_task_ids
+            | {"v2", "2611.34924v2"}
+        )
+        seen_eids: set[str] = set()
+        prev_ts: str | None = None
+        for idx_e, ent in enumerate(raw_cl):
+            if not isinstance(ent, dict):
+                errors.append(f"Changelog entry[{idx_e}] must be an object")
+                continue
+            eid = ent.get("id")
+            if not isinstance(eid, str) or not re.fullmatch(r"^E\d{2,}$", eid):
+                errors.append(f"Invalid changelog entry id {eid!r} (must match ^E\\d{{2,}}$)")
+                continue
+            if eid in seen_eids:
+                errors.append(f"Duplicate changelog entry id: {eid}")
+            seen_eids.add(eid)
+            dts = ent.get("date_utc")
+            if not is_valid_iso_date(dts, require_time=True):
+                errors.append(
+                    f"Changelog entry {eid} date_utc must be a valid non-future YYYY-MM-DDTHH:MM[:SS]Z timestamp, got {dts!r}"
+                )
+            else:
+                if prev_ts is not None and dts > prev_ts:
+                    errors.append(
+                        f"Changelog entries must be reverse-chronological: {eid} ({dts}) appears after older entry ({prev_ts})"
+                    )
+                prev_ts = dts
+            ttype = ent.get("transition_type")
+            if ttype not in VALID_TRANSITION_TYPES:
+                errors.append(f"Changelog entry {eid} invalid transition_type {ttype!r}")
+            hl = ent.get("headline", "")
+            if not isinstance(hl, str) or not hl.strip() or len(hl) > 110:
+                errors.append(f"Changelog entry {eid} headline must be 1..110 chars (got {len(hl) if isinstance(hl, str) else type(hl).__name__})")
+            for ec in (ent.get("claims", []) if _is_str_list(ent.get("claims", [])) else []):
+                if ec not in by_id:
+                    errors.append(f"Changelog entry {eid} references unknown claim {ec!r}")
+            for ea in (ent.get("assumptions", []) if _is_str_list(ent.get("assumptions", [])) else []):
+                if ea not in assumptions_by_id:
+                    errors.append(f"Changelog entry {eid} references unknown assumption {ea!r}")
+            erefs = ent.get("refs", [])
+            if not _is_str_list(erefs) or not erefs:
+                errors.append(f"Changelog entry {eid} refs must be a non-empty list")
+            else:
+                for er in erefs:
+                    if er not in valid_cl_refs:
+                        errors.append(f"Changelog entry {eid} references unknown ref {er!r}")
+
+    # Validate specialist review question packets (questions/Q*.json)
+    if questions_data is not None:
+        raw_qs = questions_data.get("questions", [])
+        if not isinstance(raw_qs, list):
+            errors.append("questions_data field `questions` must be a list")
+            raw_qs = []
+        seen_qids: set[str] = set()
+        for q_item in raw_qs:
+            if not isinstance(q_item, dict):
+                errors.append("Every question entry must be an object")
+                continue
+            qid = q_item.get("id")
+            if not isinstance(qid, str) or not re.fullmatch(r"^Q\d{2,}$", qid):
+                errors.append(f"Invalid question id {qid!r} (must match ^Q\\d{{2,}}$)")
+                continue
+            if qid in seen_qids:
+                errors.append(f"Duplicate question id: {qid}")
+            seen_qids.add(qid)
+            for qc in (q_item.get("claim_ids", []) if _is_str_list(q_item.get("claim_ids", [])) else []):
+                if qc not in by_id:
+                    errors.append(f"Question {qid} claim_ids references unknown claim {qc!r}")
+            for qa in (q_item.get("assumption_ids", []) if _is_str_list(q_item.get("assumption_ids", [])) else []):
+                if qa not in assumptions_by_id:
+                    errors.append(f"Question {qid} assumption_ids references unknown assumption {qa!r}")
+            for qaud in (q_item.get("audit_refs", []) if _is_str_list(q_item.get("audit_refs", [])) else []):
+                if qaud not in seen_audits:
+                    errors.append(f"Question {qid} audit_refs references unknown audit {qaud!r}")
+            for qsc in (q_item.get("siphon_or_commentary_refs", []) if _is_str_list(q_item.get("siphon_or_commentary_refs", [])) else []):
+                if qsc not in siphons and qsc not in seen_pc:
+                    errors.append(f"Question {qid} siphon_or_commentary_refs references unknown id {qsc!r}")
+            ci = q_item.get("competing_interpretations", [])
+            if not isinstance(ci, list) or len(ci) != 2:
+                errors.append(f"Question {qid} competing_interpretations must contain exactly 2 items")
+            else:
+                stances = {c_obj.get("stance") for c_obj in ci if isinstance(c_obj, dict)}
+                if stances != VALID_QUESTION_STANCES:
+                    errors.append(
+                        f"Question {qid} competing_interpretations must contain both 'paper_reading' and 'audit_concern', got {sorted(map(str, stances))}"
+                    )
+
     # Compute transitive upstream risk/gap ancestors for every claim
     upstream_issues: dict[str, set[str]] = {}
     for cid in by_id:
@@ -1992,6 +2398,20 @@ def validate_schemas(repo_root: Path) -> list[str]:
         errors.append("load_campaign.ALLOWED_OBSTRUCTION_KEYS drifted from validate_claims.ALLOWED_OBSTRUCTION_KEYS")
     if load_campaign.ALLOWED_COMMENTARY_KEYS != ALLOWED_COMMENTARY_KEYS:
         errors.append("load_campaign.ALLOWED_COMMENTARY_KEYS drifted from validate_claims.ALLOWED_COMMENTARY_KEYS")
+    if load_campaign.VALID_ASSUMPTION_STATUSES != VALID_ASSUMPTION_STATUSES:
+        errors.append("load_campaign.VALID_ASSUMPTION_STATUSES drifted from validate_claims.VALID_ASSUMPTION_STATUSES")
+    if load_campaign.VALID_JUNCTION_TYPES != VALID_JUNCTION_TYPES:
+        errors.append("load_campaign.VALID_JUNCTION_TYPES drifted from validate_claims.VALID_JUNCTION_TYPES")
+    if load_campaign.VALID_JUNCTION_STATUSES != VALID_JUNCTION_STATUSES:
+        errors.append("load_campaign.VALID_JUNCTION_STATUSES drifted from validate_claims.VALID_JUNCTION_STATUSES")
+    if load_campaign.VALID_JUNCTION_SOURCE_KINDS != VALID_JUNCTION_SOURCE_KINDS:
+        errors.append("load_campaign.VALID_JUNCTION_SOURCE_KINDS drifted from validate_claims.VALID_JUNCTION_SOURCE_KINDS")
+    if load_campaign.VALID_REVISION_DISPOSITIONS != VALID_REVISION_DISPOSITIONS:
+        errors.append("load_campaign.VALID_REVISION_DISPOSITIONS drifted from validate_claims.VALID_REVISION_DISPOSITIONS")
+    if load_campaign.VALID_TRANSITION_TYPES != VALID_TRANSITION_TYPES:
+        errors.append("load_campaign.VALID_TRANSITION_TYPES drifted from validate_claims.VALID_TRANSITION_TYPES")
+    if load_campaign.VALID_QUESTION_STANCES != VALID_QUESTION_STANCES:
+        errors.append("load_campaign.VALID_QUESTION_STANCES drifted from validate_claims.VALID_QUESTION_STANCES")
 
     schemas_dir = repo_root / "schemas"
     try:
@@ -2033,6 +2453,31 @@ def validate_schemas(repo_root: Path) -> list[str]:
             {
                 "contract_tier": set(VALID_VERIFICATION_CONTRACTS) | {None},
             },
+        ),
+        "assumption.schema.json": (
+            load_campaign.ALLOWED_ASSUMPTION_KEYS,
+            {
+                "status": set(VALID_ASSUMPTION_STATUSES),
+            },
+        ),
+        "junction.schema.json": (
+            load_campaign.ALLOWED_JUNCTION_KEYS,
+            {
+                "junction_type": set(VALID_JUNCTION_TYPES),
+                "status": set(VALID_JUNCTION_STATUSES),
+            },
+        ),
+        "revision.schema.json": (
+            load_campaign.ALLOWED_REVISION_KEYS,
+            {},
+        ),
+        "changelog.schema.json": (
+            load_campaign.ALLOWED_CHANGELOG_KEYS,
+            {},
+        ),
+        "question.schema.json": (
+            load_campaign.ALLOWED_QUESTION_KEYS,
+            {},
         ),
     }
 
@@ -2112,6 +2557,26 @@ def validate_schemas(repo_root: Path) -> list[str]:
             mn_st = ((mn_spec.get("properties") or {}).get("status") or {}).get("enum", []) if isinstance(mn_spec, dict) else []
             if set(mn_st) != VALID_LAYER2_STATUSES:
                 errors.append("schemas/claim.schema.json maintainer_note.status enum drifted from VALID_LAYER2_STATUSES")
+        if fname == "junction.schema.json":
+            s_items = (props.get("sources") or {}).get("items") if isinstance(props.get("sources"), dict) else None
+            s_kind = ((s_items.get("properties") or {}).get("kind") or {}).get("enum", []) if isinstance(s_items, dict) else []
+            if set(s_kind) != VALID_JUNCTION_SOURCE_KINDS:
+                errors.append("schemas/junction.schema.json sources.items.properties.kind enum drifted")
+        if fname == "revision.schema.json":
+            rc_items = (props.get("claims") or {}).get("items") if isinstance(props.get("claims"), dict) else None
+            rc_disp = ((rc_items.get("properties") or {}).get("disposition") or {}).get("enum", []) if isinstance(rc_items, dict) else []
+            if set(rc_disp) != VALID_REVISION_DISPOSITIONS:
+                errors.append("schemas/revision.schema.json claims.items.properties.disposition enum drifted")
+        if fname == "changelog.schema.json":
+            ce_items = (props.get("entries") or {}).get("items") if isinstance(props.get("entries"), dict) else None
+            ce_type = ((ce_items.get("properties") or {}).get("transition_type") or {}).get("enum", []) if isinstance(ce_items, dict) else []
+            if set(ce_type) != VALID_TRANSITION_TYPES:
+                errors.append("schemas/changelog.schema.json entries.items.properties.transition_type enum drifted")
+        if fname == "question.schema.json":
+            ci_items = (props.get("competing_interpretations") or {}).get("items") if isinstance(props.get("competing_interpretations"), dict) else None
+            ci_st = ((ci_items.get("properties") or {}).get("stance") or {}).get("enum", []) if isinstance(ci_items, dict) else []
+            if set(ci_st) != VALID_QUESTION_STANCES:
+                errors.append("schemas/question.schema.json competing_interpretations.items.properties.stance enum drifted")
 
     # Cross-registry parity gate: verify scripts/build_site.py, scripts/preflight.py, and site_src/app.js
     # keep their enum label registries 1:1 synchronized with schemas/*.schema.json
@@ -2153,6 +2618,11 @@ def validate_schemas(repo_root: Path) -> list[str]:
             "KIND_LABELS": VALID_TASK_KINDS,
             "DIFFICULTY_LABELS": VALID_TASK_DIFFICULTIES,
             "TASK_STATUS_LABELS": VALID_TASK_STATUSES,
+            "ASSUMPTION_STATUS_LABELS": VALID_ASSUMPTION_STATUSES,
+            "JUNCTION_TYPE_LABELS": VALID_JUNCTION_TYPES,
+            "JUNCTION_STATUS_LABELS": VALID_JUNCTION_STATUSES,
+            "REVISION_DISPOSITION_LABELS": VALID_REVISION_DISPOSITIONS,
+            "TRANSITION_TYPE_LABELS": VALID_TRANSITION_TYPES,
         }
         for name, exp_keys in bs_expected.items():
             actual = bs_dicts.get(name)
@@ -2192,6 +2662,7 @@ def validate_schemas(repo_root: Path) -> list[str]:
             "TASK_STATUS_LABELS": VALID_TASK_STATUSES,
             "TASK_KIND_LABELS": VALID_TASK_KINDS,
             "HORIZON_LABELS": VALID_HORIZONS,
+            "ASSUMPTION_STATUS_LABELS": VALID_ASSUMPTION_STATUSES,
         }
         for name, exp_keys in js_expected.items():
             actual = _extract_js_map_keys(js_text, name)
@@ -2288,6 +2759,11 @@ def main() -> int:
         claims_data = compiled["claims_data"]
         tasks_data = compiled["tasks_data"]
         graveyard_data = compiled["graveyard_data"]
+        assumptions_data = compiled["assumptions_data"]
+        junctions_data = compiled["junctions_data"]
+        revisions_data = compiled["revisions_data"]
+        changelog_data = compiled["changelog_data"]
+        questions_data = compiled["questions_data"]
 
         errors, upstream = validate_campaign(
             claims_data,
@@ -2297,6 +2773,11 @@ def main() -> int:
             expected_campaign_id=cdir.name,
             raw_self_claims_touched=compiled.get("raw_self_claims_touched"),
             derived_self_claims_touched=compiled.get("derived_self_claims_touched"),
+            assumptions_data=assumptions_data,
+            junctions_data=junctions_data,
+            revisions_data=revisions_data,
+            changelog_data=changelog_data,
+            questions_data=questions_data,
         )
         if errors:
             for err in errors:
@@ -2310,11 +2791,17 @@ def main() -> int:
         n_tasks = len(tasks_data.get("tasks", [])) if tasks_data else 0
         n_graves = len(graveyard_data.get("entries", [])) if graveyard_data else 0
         n_revs = len(claims_data.get("specialist_reviews", []))
+        n_assumps = len(assumptions_data.get("assumptions", []))
+        n_juncs = len(junctions_data.get("junctions", []))
+        n_revdiffs = len(revisions_data.get("revisions", []))
+        n_cl = len(changelog_data.get("entries", []))
+        n_qs = len(questions_data.get("questions", []))
         print(
             f"\nValidated {cdir.name}: {len(claims_data['claims'])} claims, {n_audits} audit suites ({n_wits} witnesses), "
-            f"{n_ext_siphon} external repos, {n_tasks} desk tasks, {n_graves} obstructions, {n_revs} specialist reviews "
+            f"{n_ext_siphon} external repos, {n_tasks} desk tasks, {n_graves} obstructions, {n_revs} specialist reviews, "
+            f"{n_assumps} assumptions, {n_juncs} junctions, {n_revdiffs} revision diffs, {n_cl} changelog transitions, {n_qs} specialist questions "
             "(acyclic DAG, symmetric refs, AST/comment-stripped Layer 1 witnesses, separated Layer 2 reviews, "
-            "strict audits/<suite>/<file> allowlist, non-future dates & pinned https URLs verified)."
+            "strict audits/<suite>/<file> allowlist, synthesis invariants, non-future dates & pinned https URLs verified)."
         )
     return 0
 

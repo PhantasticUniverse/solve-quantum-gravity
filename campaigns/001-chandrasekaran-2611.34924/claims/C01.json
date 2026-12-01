@@ -2,13 +2,13 @@
   "id": "C01",
   "title": "Classical null-cone symplectic reduction & edge-mode corner charges",
   "short_label": "Classical null-cone\nsymplectic reduction",
-  "location": "Sec. 3 (pp. 11-24), App. A-B (pp. 54-64); Eqs. (3.34)-(3.42), (3.66); conformal metric Eq. (4.21)-(4.22) in Sec. 4.3 (p. 30)",
+  "location": "v2 Sec. 3 Eqs. (3.34)–(3.42), (3.62)–(3.66), App. A.1–A.4 Eqs. (A.14), (A.18), (A.43)–(A.48b), App. B (B.17), Sec. 4.4 (4.15)–(4.16) (v1: Sec. 3 pp. 11–24, App. A–B, Eqs. 4.21–4.22)",
   "statement": "Solving the first-order gravitational constraints on intersecting null cones yields a reduced phase space at finite G_N whose symplectic form couples corner boost charge K(y) = ρ_S(y)²/(8π G_N) to radiative shear modes α = (1/4) ∫ v² (∂_v q̄)^{AB} δq̄_{AB} dv, with internal boundary terms canceling upon gluing.",
   "depends_on": [],
   "status": "open_or_blocked",
   "substatus": "partial_audit",
   "horizon": "incremental",
-  "epistemic_note": "Local vacuum finite-cap & tilted-cut checks passed (Audit 05); general dynamical-cap Eq. (3.66) & infinite-dim Dirac invertibility remain open.",
+  "epistemic_note": "Dynamical spacelike-cap Eq. (A.18) rim reconciled (d log(−n·ℓ) ∧ dμ_C = 0, Audits 05 & 18); continuum Dirac invertibility & v2 App. A.4 Darboux chart remain open.",
   "conditional_assumptions": [
     "Caustic-free finite cap v = eps > 0",
     "Differentiated normal-data matching across internal cuts (Eq. 3.62)"
@@ -23,5 +23,15 @@
     "reviewer": "Operator / AI triage log (not physics review)",
     "date": "2026-11-29T12:30Z",
     "rationale": "Primary anchors located; AI-assisted triage summary (not specialist physics review): Audit 05 (OpenAI Codex / GPT-6, T04) reconciled S06's 1/256 fixed-ratio rim discrepancy and S05 F15's two-polarization rim term (showing exact cancellation at fixed physical cap area Ab^2), identified the closed transverse-frame Noether endpoint charge in Eq. (3.34), and verified pointwise charge cancellation on a tilted curved-wave cut. General dynamical spacelike-cap reduction (Eq. 3.66 / A.18) and infinite-dim Dirac invertibility remain open."
-  }
+  },
+  "paper_version": "arXiv:2611.34924v2",
+  "revision_disposition": "substantially_revised",
+  "resolution_routes": [
+    {
+      "label": "Admissible finite-cap rim condition & continuum corner Dirac locus",
+      "requires": [
+        "A08"
+      ]
+    }
+  ]
 }
