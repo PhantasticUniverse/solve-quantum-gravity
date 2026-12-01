@@ -133,7 +133,6 @@ ALLOWED_TASK_KEYS = {
     "gate",
     "target",
     "known_dead_ends",
-    "merged_audits",
     "claimed_by",
     "issue_url",
 }
@@ -292,25 +291,48 @@ def discover_audit_manifests(repo_root: Path, campaign_id: str | None = None) ->
     return found
 
 
+def _require_nonempty_str(obj: dict, key: str, ctx: str) -> str:
+    val = obj.get(key)
+    if not isinstance(val, str) or not val.strip():
+        raise ValueError(f"{ctx} missing required non-empty string field {key!r}")
+    return val
+
+
+def _require_str_list(obj: dict, key: str, ctx: str, *, allow_empty: bool = True) -> list[str]:
+    if key not in obj:
+        raise ValueError(f"{ctx} missing required list field {key!r}")
+    val = obj[key]
+    if not isinstance(val, list) or not all(isinstance(x, str) for x in val):
+        raise ValueError(f"{ctx} field {key!r} must be a list of strings")
+    if not allow_empty and len(val) == 0:
+        raise ValueError(f"{ctx} field {key!r} must be a non-empty list")
+    return list(val)
+
+
 def compile_campaign(cdir: Path, repo_root: Path) -> dict:
     """
     Deterministically compile sharded campaign files + audits/*/audit.json into unified
     `claims_data`, `tasks_data`, `graveyard_data`, `audit_manifests`, and `specialist_reviews`.
 
     Single source of truth:
-      - `audits/<suite>/audit.json` owns audit files & Layer 1 witnesses (no manual claim edits).
-      - `siphon/S*.json` owns external repo -> claim links (`S01` claims_touched is checked for parity).
+      - `audits/<suite>/audit.json` owns audit files, Layer 1 witnesses, and task `merged_audits`.
+      - `siphon/S*.json` owns external repo -> claim links (`S01` claims_touched is derived canonically).
       - `reviews/R*.json` owns signed independent specialist Layer 2 reviews (sorted chronologically by date).
     """
     repo_real = repo_root.resolve()
     cdir_real = require_regular_repo_entry(cdir, repo_real, expect_dir=True)
+    meta_rel = (cdir_real / "campaign.json").relative_to(repo_real).as_posix()
     meta = load_strict_json(cdir_real / "campaign.json", repo_real)
     extra_meta = set(meta.keys()) - ALLOWED_CAMPAIGN_META_KEYS
     if extra_meta:
-        raise ValueError(f"Disallowed key(s) in campaign.json: {sorted(extra_meta)}")
-    camp_id = meta.get("campaign_id")
-    if not isinstance(camp_id, str) or not camp_id:
-        raise ValueError("campaign.json missing string campaign_id")
+        raise ValueError(f"Disallowed key(s) in {meta_rel}: {sorted(extra_meta)}")
+    for req_meta in ("campaign_id", "title", "repo_url", "version", "updated_utc", "siphon_cutoff_utc"):
+        _require_nonempty_str(meta, req_meta, meta_rel)
+    if not isinstance(meta.get("schema_version"), int) or isinstance(meta.get("schema_version"), bool):
+        raise ValueError(f"{meta_rel} missing required integer field 'schema_version'")
+    if not isinstance(meta.get("source"), dict):
+        raise ValueError(f"{meta_rel} missing required object field 'source'")
+    camp_id = meta["campaign_id"]
     short_code, slug, campaign_label = parse_campaign_id(camp_id)
 
     claim_shards = _load_json_dir(cdir_real / "claims", repo_real, required=True)
@@ -321,83 +343,120 @@ def compile_campaign(cdir: Path, repo_root: Path) -> dict:
     review_shards = _load_json_dir(cdir_real / "reviews", repo_real, required=False)
     audit_shards = discover_audit_manifests(repo_real, campaign_id=camp_id)
 
-    # Validate shard filename <-> id parity and closed key allowlists
+    # Validate shard filename <-> id parity, required fields (fail-fast), and closed key allowlists
     claims_raw: list[dict] = []
     for p, rec in claim_shards:
+        rel_p = p.relative_to(repo_real).as_posix()
         extra = set(rec.keys()) - ALLOWED_CLAIM_SHARD_KEYS
         if extra:
-            raise ValueError(f"Disallowed key(s) in {p.relative_to(repo_real).as_posix()}: {sorted(extra)}")
+            raise ValueError(f"Disallowed key(s) in {rel_p}: {sorted(extra)}")
         if rec.get("id") != p.stem:
             raise ValueError(f"Claim shard filename {p.name} does not match id {rec.get('id')!r}")
-        c_horizon = rec.get("horizon")
-        if not isinstance(c_horizon, str) or c_horizon not in VALID_HORIZONS:
+        for req_c in ("id", "title", "short_label", "location", "statement", "status", "horizon"):
+            _require_nonempty_str(rec, req_c, rel_p)
+        _require_str_list(rec, "depends_on", rel_p, allow_empty=True)
+        c_horizon = rec["horizon"]
+        if c_horizon not in VALID_HORIZONS:
             raise ValueError(
-                f"Claim shard {p.relative_to(repo_real).as_posix()} invalid or missing horizon {c_horizon!r} "
-                f"(allowed: {sorted(VALID_HORIZONS)})"
+                f"Claim shard {rel_p} invalid horizon {c_horizon!r} (allowed: {sorted(VALID_HORIZONS)})"
             )
+        mn = rec.get("maintainer_note")
+        if not isinstance(mn, dict):
+            raise ValueError(f"Claim shard {rel_p} missing required object field 'maintainer_note'")
+        for req_mn in ("status", "reviewer", "date", "rationale"):
+            if req_mn not in mn:
+                raise ValueError(f"Claim shard {rel_p} maintainer_note missing required key {req_mn!r}")
+        _require_nonempty_str(mn, "status", f"{rel_p}.maintainer_note")
+        _require_nonempty_str(mn, "rationale", f"{rel_p}.maintainer_note")
         claims_raw.append(rec)
 
     siphons_raw: list[dict] = []
     for p, rec in siphon_shards:
+        rel_p = p.relative_to(repo_real).as_posix()
         extra = set(rec.keys()) - ALLOWED_SIPHON_KEYS
         if extra:
-            raise ValueError(f"Disallowed key(s) in {p.relative_to(repo_real).as_posix()}: {sorted(extra)}")
+            raise ValueError(f"Disallowed key(s) in {rel_p}: {sorted(extra)}")
         if rec.get("id") != p.stem:
             raise ValueError(f"Siphon shard filename {p.name} does not match id {rec.get('id')!r}")
+        if not isinstance(rec.get("is_self"), bool):
+            raise ValueError(f"Siphon shard {rel_p} missing required boolean field 'is_self'")
+        for req_s in ("id", "name", "repo_url", "license", "date", "replay_status", "stack", "model_provenance", "summary"):
+            _require_nonempty_str(rec, req_s, rel_p)
         siphons_raw.append(rec)
 
     commentary_raw: list[dict] = []
     for p, rec in commentary_shards:
+        rel_p = p.relative_to(repo_real).as_posix()
         extra = set(rec.keys()) - ALLOWED_COMMENTARY_KEYS
         if extra:
-            raise ValueError(f"Disallowed key(s) in {p.relative_to(repo_real).as_posix()}: {sorted(extra)}")
+            raise ValueError(f"Disallowed key(s) in {rel_p}: {sorted(extra)}")
         if rec.get("id") != p.stem:
             raise ValueError(f"Commentary shard filename {p.name} does not match id {rec.get('id')!r}")
+        for req_pc in ("id", "author", "affiliation", "title", "venue", "date", "url", "summary"):
+            _require_nonempty_str(rec, req_pc, rel_p)
         commentary_raw.append(rec)
 
     tasks_raw: list[dict] = []
     for p, rec in task_shards:
+        rel_p = p.relative_to(repo_real).as_posix()
+        if "merged_audits" in rec:
+            raise ValueError(
+                f"Task shard {rel_p} must omit 'merged_audits' (derived canonically from audits/*/audit.json task_id)"
+            )
         extra = set(rec.keys()) - ALLOWED_TASK_KEYS
         if extra:
-            raise ValueError(f"Disallowed key(s) in {p.relative_to(repo_real).as_posix()}: {sorted(extra)}")
+            raise ValueError(f"Disallowed key(s) in {rel_p}: {sorted(extra)}")
         if rec.get("id") != p.stem:
             raise ValueError(f"Task shard filename {p.name} does not match id {rec.get('id')!r}")
-        t_horizon = rec.get("horizon")
-        if not isinstance(t_horizon, str) or t_horizon not in VALID_HORIZONS:
+        for req_t in (
+            "id",
+            "claim_id",
+            "title",
+            "kind",
+            "difficulty",
+            "status",
+            "horizon",
+            "verification_contract",
+            "acceptance_gate",
+            "resolution_gate",
+            "target",
+        ):
+            _require_nonempty_str(rec, req_t, rel_p)
+        t_horizon = rec["horizon"]
+        if t_horizon not in VALID_HORIZONS:
             raise ValueError(
-                f"Task shard {p.relative_to(repo_real).as_posix()} invalid or missing horizon {t_horizon!r} "
-                f"(allowed: {sorted(VALID_HORIZONS)})"
+                f"Task shard {rel_p} invalid horizon {t_horizon!r} (allowed: {sorted(VALID_HORIZONS)})"
             )
-        t_contract = rec.get("verification_contract")
-        if not isinstance(t_contract, str) or t_contract not in VALID_VERIFICATION_CONTRACTS:
+        t_contract = rec["verification_contract"]
+        if t_contract not in VALID_VERIFICATION_CONTRACTS:
             raise ValueError(
-                f"Task shard {p.relative_to(repo_real).as_posix()} invalid or missing verification_contract "
-                f"{t_contract!r} (allowed: {sorted(VALID_VERIFICATION_CONTRACTS)})"
+                f"Task shard {rel_p} invalid verification_contract {t_contract!r} "
+                f"(allowed: {sorted(VALID_VERIFICATION_CONTRACTS)})"
             )
-        if "merged_audits" in rec:
-            raw_ma = rec["merged_audits"]
-            if not isinstance(raw_ma, list) or not all(isinstance(x, str) and x.strip() for x in raw_ma):
-                raise ValueError(
-                    f"Task shard {p.relative_to(repo_real).as_posix()} merged_audits must be a list of non-empty strings"
-                )
         tasks_raw.append(rec)
 
     obstructions_raw: list[dict] = []
     for p, rec in obstruction_shards:
+        rel_p = p.relative_to(repo_real).as_posix()
         extra = set(rec.keys()) - ALLOWED_OBSTRUCTION_KEYS
         if extra:
-            raise ValueError(f"Disallowed key(s) in {p.relative_to(repo_real).as_posix()}: {sorted(extra)}")
+            raise ValueError(f"Disallowed key(s) in {rel_p}: {sorted(extra)}")
         if rec.get("id") != p.stem:
             raise ValueError(f"Obstruction shard filename {p.name} does not match id {rec.get('id')!r}")
+        for req_g in ("id", "claim_id", "title", "verdict", "summary", "evidence_ref", "date", "reconsideration_criterion"):
+            _require_nonempty_str(rec, req_g, rel_p)
         obstructions_raw.append(rec)
 
     reviews_raw: list[dict] = []
     for p, rec in review_shards:
+        rel_p = p.relative_to(repo_real).as_posix()
         extra = set(rec.keys()) - ALLOWED_REVIEW_KEYS
         if extra:
-            raise ValueError(f"Disallowed key(s) in {p.relative_to(repo_real).as_posix()}: {sorted(extra)}")
+            raise ValueError(f"Disallowed key(s) in {rel_p}: {sorted(extra)}")
         if rec.get("id") != p.stem:
             raise ValueError(f"Review shard filename {p.name} does not match id {rec.get('id')!r}")
+        for req_r in ("id", "claim_id", "reviewer", "affiliation", "date", "verdict", "scope", "url", "rationale"):
+            _require_nonempty_str(rec, req_r, rel_p)
         reviews_raw.append(rec)
 
     # Index audits by claim_id and task_id; reject duplicate witnesses across & within manifests
@@ -408,63 +467,61 @@ def compile_campaign(cdir: Path, repo_root: Path) -> dict:
     seen_witness_tuples: dict[tuple[str, str, str, str], str] = {}
 
     for p, aman in audit_shards:
+        rel_p = p.relative_to(repo_real).as_posix()
         extra = set(aman.keys()) - ALLOWED_AUDIT_MANIFEST_KEYS
         if extra:
-            raise ValueError(f"Disallowed key(s) in {p.relative_to(repo_real).as_posix()}: {sorted(extra)}")
+            raise ValueError(f"Disallowed key(s) in {rel_p}: {sorted(extra)}")
         suite_name = p.parent.name
         if aman.get("audit_id") != suite_name:
-            raise ValueError(f"Audit manifest {p.relative_to(repo_real).as_posix()} audit_id {aman.get('audit_id')!r} != folder {suite_name!r}")
-        rel_files = aman.get("files", [])
-        if not isinstance(rel_files, list) or not all(isinstance(x, str) for x in rel_files):
-            raise ValueError(f"Audit manifest {suite_name} files must be a list of strings")
+            raise ValueError(f"Audit manifest {rel_p} audit_id {aman.get('audit_id')!r} != folder {suite_name!r}")
+        for req_a in ("audit_id", "campaign_id", "title", "date", "provenance", "summary"):
+            _require_nonempty_str(aman, req_a, rel_p)
+        rel_files = _require_str_list(aman, "files", rel_p, allow_empty=False)
         expected_prefix = f"audits/{suite_name}/"
         for rf in rel_files:
             if not rf.startswith(expected_prefix):
                 raise ValueError(f"Audit manifest {suite_name} file {rf!r} must live under {expected_prefix!r}")
-        raw_wits = aman.get("layer1_witnesses", [])
-        if not isinstance(raw_wits, list):
-            raise ValueError(f"Audit manifest {suite_name} layer1_witnesses must be a list")
-        cids = aman.get("claim_ids", [])
-        if not isinstance(cids, list) or not all(isinstance(x, str) for x in cids):
-            raise ValueError(f"Audit manifest {suite_name} claim_ids must be a list of strings")
+        if "layer1_witnesses" not in aman or not isinstance(aman["layer1_witnesses"], list):
+            raise ValueError(f"Audit manifest {suite_name} missing required list field 'layer1_witnesses'")
+        raw_wits = aman["layer1_witnesses"]
+        cids = _require_str_list(aman, "claim_ids", rel_p, allow_empty=False)
         for cid in cids:
             bucket = audit_refs_by_claim.setdefault(cid, [])
             for rf in rel_files:
                 if rf not in bucket:
                     bucket.append(rf)
         for idx_w, w in enumerate(raw_wits):
+            w_ctx = f"{rel_p} layer1_witnesses[{idx_w}]"
             if not isinstance(w, dict):
-                raise ValueError(f"Audit manifest {suite_name} witness[{idx_w}] must be an object")
+                raise ValueError(f"{w_ctx} must be an object")
             extra_w = set(w.keys()) - ALLOWED_WITNESS_KEYS
             if extra_w:
-                raise ValueError(
-                    f"Disallowed key(s) in {p.relative_to(repo_real).as_posix()} layer1_witnesses[{idx_w}]: {sorted(extra_w)}"
-                )
-            wcid = w.get("claim_id")
-            if not isinstance(wcid, str) or wcid not in cids:
+                raise ValueError(f"Disallowed key(s) in {w_ctx}: {sorted(extra_w)}")
+            wcid = _require_nonempty_str(w, "claim_id", w_ctx)
+            if wcid not in cids:
                 raise ValueError(f"Audit manifest {suite_name} witness claim_id {wcid!r} not in audit claim_ids {cids!r}")
-            wkind = w.get("kind")
-            wfile = w.get("file", "")
-            wsym = w.get("symbol")
-            if not isinstance(wfile, str) or not wfile.startswith(expected_prefix):
+            wkind = _require_nonempty_str(w, "kind", w_ctx)
+            wfile = _require_nonempty_str(w, "file", w_ctx)
+            wsym = _require_nonempty_str(w, "symbol", w_ctx)
+            wscope = _require_nonempty_str(w, "scope", w_ctx)
+            if not wfile.startswith(expected_prefix):
                 raise ValueError(f"Audit manifest {suite_name} witness file {wfile!r} must live under {expected_prefix!r}")
             if wfile not in rel_files:
                 raise ValueError(f"Audit manifest {suite_name} witness file {wfile!r} must be listed in audit.json `files`")
-            if isinstance(wkind, str) and isinstance(wsym, str):
-                wtuple = (wcid, wkind, wfile, wsym)
-                if wtuple in seen_witness_tuples:
-                    prev_suite = seen_witness_tuples[wtuple]
-                    raise ValueError(
-                        f"Duplicate Layer 1 witness ({wcid}, {wkind}, {wfile}, {wsym}) "
-                        f"in audit {suite_name!r} (already registered in {prev_suite!r})"
-                    )
-                seen_witness_tuples[wtuple] = suite_name
+            wtuple = (wcid, wkind, wfile, wsym)
+            if wtuple in seen_witness_tuples:
+                prev_suite = seen_witness_tuples[wtuple]
+                raise ValueError(
+                    f"Duplicate Layer 1 witness ({wcid}, {wkind}, {wfile}, {wsym}) "
+                    f"in audit {suite_name!r} (already registered in {prev_suite!r})"
+                )
+            seen_witness_tuples[wtuple] = suite_name
             witnesses_by_claim.setdefault(wcid, []).append(
                 {
                     "kind": wkind,
                     "file": wfile,
                     "symbol": wsym,
-                    "scope": w.get("scope"),
+                    "scope": wscope,
                     "audit_id": suite_name,
                 }
             )
@@ -486,7 +543,7 @@ def compile_campaign(cdir: Path, repo_root: Path) -> dict:
                 raise ValueError(
                     f"Audit manifest {suite_name} acknowledges must be a list of non-empty obstruction ID strings"
                 )
-            known_obs = {str(o.get("id")) for o in obstructions_raw if isinstance(o.get("id"), str)}
+            known_obs = {str(o["id"]) for o in obstructions_raw}
             unknown_acks = [x for x in acks if x not in known_obs]
             if unknown_acks:
                 raise ValueError(
@@ -494,12 +551,12 @@ def compile_campaign(cdir: Path, repo_root: Path) -> dict:
                 )
         audit_entry: dict[str, object] = {
             "audit_id": suite_name,
-            "title": aman.get("title", ""),
+            "title": aman["title"],
             "claim_ids": list(cids),
             "task_id": tid,
-            "date": aman.get("date", ""),
-            "provenance": aman.get("provenance", ""),
-            "summary": aman.get("summary", ""),
+            "date": aman["date"],
+            "provenance": aman["provenance"],
+            "summary": aman["summary"],
             "files": list(rel_files),
             "witness_count": len(raw_wits),
         }
@@ -520,11 +577,11 @@ def compile_campaign(cdir: Path, repo_root: Path) -> dict:
     siphon_refs_by_claim: dict[str, list[str]] = {}
     for s in siphons_raw:
         s_copy = dict(s)
-        if s_copy.get("is_self") is True:
+        if s_copy["is_self"] is True:
             if "claims_touched" in s:
                 raw_self_claims_touched = s.get("claims_touched")
             s_copy["claims_touched"] = list(in_repo_claims_touched)
-        elif not s_copy.get("resolved_commit") and isinstance(s_copy.get("repo_url"), str):
+        elif not s_copy.get("resolved_commit"):
             m_sha = COMMIT_SHA_URL_RE.search(s_copy["repo_url"])
             if m_sha:
                 s_copy["resolved_commit"] = m_sha.group(1)
@@ -537,13 +594,11 @@ def compile_campaign(cdir: Path, repo_root: Path) -> dict:
     # Sort specialist reviews chronologically by date (with id tie-breaker) so latest is deterministic
     reviews_sorted = sorted(
         (dict(r) for r in reviews_raw),
-        key=lambda r: (str(r.get("date", "")), str(r.get("id", ""))),
+        key=lambda r: (str(r["date"]), str(r["id"])),
     )
     reviews_by_claim: dict[str, list[dict]] = {}
     for rev in reviews_sorted:
-        cid = rev.get("claim_id")
-        if isinstance(cid, str):
-            reviews_by_claim.setdefault(cid, []).append(dict(rev))
+        reviews_by_claim.setdefault(rev["claim_id"], []).append(dict(rev))
 
     compiled_claims: list[dict] = []
     for c in claims_raw:
@@ -552,25 +607,25 @@ def compile_campaign(cdir: Path, repo_root: Path) -> dict:
         arefs = audit_refs_by_claim.get(cid, [])
         srefs = siphon_refs_by_claim.get(cid, [])
         spec_revs = reviews_by_claim.get(cid, [])
-        mnote = dict(c.get("maintainer_note", {}))
-        mn_status = mnote.get("status", "pending")
+        mnote = dict(c["maintainer_note"])
+        mn_status = mnote["status"]
         l2_obj = {
             "status": mn_status,
-            "reviewer": mnote.get("reviewer"),
-            "date": mnote.get("date"),
-            "rationale": mnote.get("rationale", ""),
+            "reviewer": mnote["reviewer"],
+            "date": mnote["date"],
+            "rationale": mnote["rationale"],
             "specialist_peer_review": "reviewed" if spec_revs else "pending",
         }
         if spec_revs:
             latest = spec_revs[-1]
-            l2_obj["specialist_reviewer"] = latest.get("reviewer")
-            l2_obj["specialist_date"] = latest.get("date")
-            l2_obj["specialist_scope"] = latest.get("scope")
-            l2_obj["specialist_review_url"] = latest.get("url")
+            l2_obj["specialist_reviewer"] = latest["reviewer"]
+            l2_obj["specialist_date"] = latest["date"]
+            l2_obj["specialist_scope"] = latest["scope"]
+            l2_obj["specialist_review_url"] = latest["url"]
         ev = {
-            "lean_checked": any(w.get("kind") == "lean" for w in wits),
-            "symbolic_checked": any(w.get("kind") == "symbolic" for w in wits),
-            "numerical_tested": any(w.get("kind") == "numerical" for w in wits),
+            "lean_checked": any(w["kind"] == "lean" for w in wits),
+            "symbolic_checked": any(w["kind"] == "symbolic" for w in wits),
+            "numerical_tested": any(w["kind"] == "numerical" for w in wits),
             "maintainer_scope_reviewed": mn_status == "maintainer_reviewed",
         }
         claim_entry: dict[str, object] = {
@@ -602,11 +657,11 @@ def compile_campaign(cdir: Path, repo_root: Path) -> dict:
     for t in tasks_raw:
         t_copy = dict(t)
         tid = t_copy["id"]
-        t_copy["merged_audits"] = sorted(
-            set(t_copy.get("merged_audits", []) + merged_audits_by_task.get(tid, []))
-        )
+        # Single source of truth: derive merged_audits strictly from audits/*/audit.json task_id
+        t_copy["merged_audits"] = sorted(set(merged_audits_by_task.get(tid, [])))
+        t_copy["agent_brief_url"] = f"/tasks/{short_code}/{tid}/agent.txt"
         # Preserve backwards-compatible `gate` string derived cleanly from acceptance_gate + resolution_gate
-        if "gate" not in t_copy and t_copy.get("acceptance_gate") and t_copy.get("resolution_gate"):
+        if "gate" not in t_copy:
             t_copy["gate"] = (
                 f"Partial acceptance: {t_copy['acceptance_gate']} | "
                 f"Full resolution: {t_copy['resolution_gate']}"

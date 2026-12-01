@@ -8,9 +8,6 @@
   "horizon": "programme",
   "verification_contract": "lean_proof",
   "route": "route_b_mathlib_recommended",
-  "merged_audits": [
-    "11-sec2-jt-algebra-representation-lean"
-  ],
   "reviewer": "Operator / AI triage only (independent specialist physics review open)",
   "acceptance_gate": "Partial milestone merged via Audit 11 (OpenAI Codex / GPT-6, 39 Lean 4 checks): faithful 2-site periodic JT clock algebra obeying discrete Eqs. (4.2d)-(4.2e), Hermitian unitarity, oriented corner charges, and spectator/collar trace contrasts. Next milestone: continuum half-line L^2(R_+, du_*) clock algebra or 3D/4D nonlinear covariant representation.",
   "resolution_gate": "Constructing (or obstructing) a faithful covariant continuum representation beyond discrete/topological pure JT — distinguishing pure JT from JT+matter (which fails Euclidean Axiom 1 finiteness without UV completion per CDMW arXiv:2310.02189 Sec. 5.3 / Saad-Shenker-Stanford 1903.11115) and isolating what changes in 4D",

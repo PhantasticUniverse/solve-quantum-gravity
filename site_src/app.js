@@ -47,7 +47,7 @@
 
   const hasNativePopover = Object.hasOwn(HTMLElement.prototype, "popover");
 
-  // 0. Two-state Theme toggle synced with <meta name="color-scheme">, data-theme, localStorage & cross-tab storage events
+  // 0. Two-state Theme toggle synced with <meta name="color-scheme">, data-theme, localStorage, storage & pageshow (bfcache)
   const themeBtn = document.getElementById("theme-toggle");
   const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
   const darkMq = window.matchMedia("(prefers-color-scheme: dark)");
@@ -117,77 +117,156 @@
     }
   });
 
-  // 1. Responsive Navbar layout sync (ResizeObserver + setAttribute/removeAttribute; server-rendered aria-current="page" preserved)
+  // 1. Responsive Navbar layout sync (ResizeObserver + setAttribute/removeAttribute; server-rendered aria-current="page")
   const header = document.querySelector(".site-header");
   const inner = header?.querySelector(".header-inner");
   const menu = document.getElementById("site-menu");
   const menuBtn = header?.querySelector(".menu-button");
 
   if (header && inner && menu) {
-    let lastWidth = 0;
+    let lastHeaderWidth = 0;
+    let measureRequiredWidth = 0;
 
-    if (!hasNativePopover && menuBtn) {
-      menuBtn.addEventListener("click", () => {
+    const isMenuOpen = () => {
+      if (header.classList.contains("is-wide")) return false;
+      if (hasNativePopover) {
+        try {
+          return menu.matches(":popover-open");
+        } catch (_) {
+          return false;
+        }
+      }
+      return menu.classList.contains("is-open-fallback");
+    };
+
+    const setFallbackMenuOpen = (open, { restoreFocus = false } = {}) => {
+      menu.classList.toggle("is-open-fallback", open);
+      if (menuBtn) {
+        menuBtn.setAttribute("aria-expanded", String(open));
+        if (!open && restoreFocus && !header.classList.contains("is-wide")) {
+          menuBtn.focus({ preventScroll: true });
+        }
+      }
+    };
+
+    if (menuBtn) {
+      menuBtn.setAttribute("aria-expanded", "false");
+    }
+
+    if (hasNativePopover) {
+      menu.addEventListener("toggle", (ev) => {
+        if (menuBtn) menuBtn.setAttribute("aria-expanded", String(ev.newState === "open"));
+      });
+    } else if (menuBtn) {
+      menuBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
         if (!header.classList.contains("is-wide")) {
-          menu.classList.toggle("is-open-fallback");
+          setFallbackMenuOpen(!menu.classList.contains("is-open-fallback"));
+        }
+      });
+      document.addEventListener("click", (ev) => {
+        if (
+          !header.classList.contains("is-wide") &&
+          menu.classList.contains("is-open-fallback") &&
+          ev.target instanceof Node &&
+          !menu.contains(ev.target) &&
+          !menuBtn.contains(ev.target)
+        ) {
+          setFallbackMenuOpen(false);
         }
       });
       document.addEventListener("keydown", (ev) => {
-        if (ev.key === "Escape") menu.classList.remove("is-open-fallback");
+        if (ev.key === "Escape" && menu.classList.contains("is-open-fallback")) {
+          const focusInside = menu.contains(document.activeElement);
+          setFallbackMenuOpen(false, { restoreFocus: focusInside });
+        }
       });
     }
 
-    const syncNavbar = (force = false) => {
+    const syncNavbar = (source = "force") => {
       const currentWidth = header.clientWidth;
       const isCurrentlyWide = header.classList.contains("is-wide");
-      if (!force && !isCurrentlyWide && currentWidth <= lastWidth) {
-        return;
-      }
-      lastWidth = currentWidth;
+      const wasOpen = isMenuOpen();
 
-      const wasPopoverOpen =
-        !isCurrentlyWide &&
-        ((hasNativePopover && menu.matches(":popover-open")) ||
-          menu.classList.contains("is-open-fallback"));
+      // Avoid churning an open popover while remaining narrow below the measured inline threshold
+      if (source !== "force" && !isCurrentlyWide) {
+        if (source === "header" && currentWidth <= lastHeaderWidth) return;
+        if (wasOpen && measureRequiredWidth > 0 && currentWidth < measureRequiredWidth - 1) {
+          lastHeaderWidth = currentWidth;
+          return;
+        }
+      }
+      lastHeaderWidth = currentWidth;
+
+      const hadFocusInsideMenu = wasOpen && menu.contains(document.activeElement);
 
       header.classList.add("is-measuring", "is-wide");
       menu.removeAttribute("popover");
-      const fitsInline = inner.scrollWidth <= inner.clientWidth + 1;
+      const neededWidth = inner.scrollWidth;
+      const fitsInline = neededWidth <= inner.clientWidth + 1;
+      measureRequiredWidth = neededWidth;
 
       if (fitsInline) {
         header.classList.add("is-wide");
         menu.removeAttribute("popover");
         menu.classList.remove("is-open-fallback");
+        if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
+        if (hadFocusInsideMenu) {
+          const activeTarget =
+            menu.querySelector('a[aria-current="page"]') || menu.querySelector("a");
+          if (activeTarget instanceof HTMLElement) {
+            activeTarget.focus({ preventScroll: true });
+          }
+        }
       } else {
         header.classList.remove("is-wide");
         menu.setAttribute("popover", "auto");
-        if (wasPopoverOpen) {
+        if (wasOpen) {
           if (hasNativePopover && typeof menu.showPopover === "function") {
             try {
               menu.showPopover();
             } catch (_) {}
           } else {
-            menu.classList.add("is-open-fallback");
+            setFallbackMenuOpen(true);
           }
+        } else if (menuBtn) {
+          menuBtn.setAttribute("aria-expanded", "false");
         }
       }
 
       requestAnimationFrame(() => header.classList.remove("is-measuring"));
     };
 
-    let rafId = 0;
-    const scheduleSync = () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(() => {
-        rafId = 0;
-        syncNavbar(false);
+    let navRafId = 0;
+    let pendingNavSource = "header";
+    const scheduleSync = (source) => {
+      if (source === "force" || (source === "menu" && pendingNavSource !== "force")) {
+        pendingNavSource = source;
+      }
+      if (navRafId) cancelAnimationFrame(navRafId);
+      navRafId = requestAnimationFrame(() => {
+        const src = pendingNavSource;
+        navRafId = 0;
+        pendingNavSource = "header";
+        syncNavbar(src);
       });
     };
 
-    const ro = new ResizeObserver(scheduleSync);
-    ro.observe(header);
-    ro.observe(menu);
-    syncNavbar(true);
+    const roHeader = new ResizeObserver(() => scheduleSync("header"));
+    roHeader.observe(header);
+    const roMenu = new ResizeObserver(() => {
+      // Only re-measure on menu size changes when inline or collapsed-and-closed (never churn open popover)
+      if (header.classList.contains("is-wide") || !isMenuOpen()) {
+        scheduleSync("menu");
+      }
+    });
+    roMenu.observe(menu);
+    if (document.fonts && typeof document.fonts.ready?.then === "function") {
+      document.fonts.ready.then(() => {
+        if (!isMenuOpen()) scheduleSync("force");
+      });
+    }
+    syncNavbar("force");
 
     menu.addEventListener("click", (ev) => {
       if (!header.classList.contains("is-wide") && ev.target instanceof Element && ev.target.closest("a")) {
@@ -196,18 +275,40 @@
             menu.hidePopover();
           } catch (_) {}
         } else {
-          menu.classList.remove("is-open-fallback");
+          setFallbackMenuOpen(false);
         }
       }
     });
   }
 
-  // 2. Copy-to-clipboard buttons (Invoker Commands `command="--copy"` + click fallback + legacy data-copy)
-  const copyTimers = new WeakMap();
+  // 2. Copy-to-clipboard buttons (Invoker Commands `command="--copy"` + click fallback; race-safe per-button seq)
+  const copyEntries = new WeakMap();
   let lastCopyAnnouncement = "";
 
-  const reportCopy = (btn, ok) => {
-    clearTimeout(copyTimers.get(btn));
+  const getCopyEntry = (btn) => {
+    let entry = copyEntries.get(btn);
+    if (!entry) {
+      entry = { timerId: 0, rafId: 0, seq: 0 };
+      copyEntries.set(btn, entry);
+    }
+    return entry;
+  };
+
+  const cancelCopyPending = (entry) => {
+    if (entry.timerId) {
+      clearTimeout(entry.timerId);
+      entry.timerId = 0;
+    }
+    if (entry.rafId) {
+      cancelAnimationFrame(entry.rafId);
+      entry.rafId = 0;
+    }
+  };
+
+  const reportCopy = (btn, ok, reqSeq) => {
+    const entry = getCopyEntry(btn);
+    if (entry.seq !== reqSeq) return;
+    cancelCopyPending(entry);
     btn.removeAttribute("data-copied");
     btn.removeAttribute("data-failed");
     const liveTip =
@@ -221,40 +322,44 @@
       liveTip.textContent = "";
       void btn.offsetWidth;
       btn.setAttribute(ok ? "data-copied" : "data-failed", "");
-      requestAnimationFrame(() => {
+      entry.rafId = requestAnimationFrame(() => {
+        entry.rafId = 0;
+        if (entry.seq !== reqSeq) return;
         liveTip.textContent = msg;
       });
-      copyTimers.set(
-        btn,
-        setTimeout(() => {
-          btn.removeAttribute("data-copied");
-          btn.removeAttribute("data-failed");
-          liveTip.textContent = "";
-        }, 2000)
-      );
-      return;
-    }
-    const original = btn.dataset.origLabel || "Copy";
-    btn.setAttribute(ok ? "data-copied" : "data-failed", "");
-    btn.textContent = ok ? "Copied" : "Select & copy";
-    copyTimers.set(
-      btn,
-      setTimeout(() => {
+      entry.timerId = setTimeout(() => {
+        entry.timerId = 0;
+        if (entry.seq !== reqSeq) return;
         btn.removeAttribute("data-copied");
         btn.removeAttribute("data-failed");
-        btn.textContent = original;
-      }, ok ? 1600 : 1800)
-    );
+        liveTip.textContent = "";
+      }, 2000);
+      return;
+    }
+    const original = btn.dataset.origLabel || (btn.dataset.origLabel = btn.textContent || "Copy");
+    btn.setAttribute(ok ? "data-copied" : "data-failed", "");
+    btn.textContent = ok ? "Copied" : "Select & copy";
+    entry.timerId = setTimeout(() => {
+      entry.timerId = 0;
+      if (entry.seq !== reqSeq) return;
+      btn.removeAttribute("data-copied");
+      btn.removeAttribute("data-failed");
+      btn.textContent = original;
+    }, ok ? 1600 : 1800);
   };
 
   const performCopy = async (btn, text) => {
     const clean = String(text || "").trim();
     if (!clean) return;
+    const entry = getCopyEntry(btn);
+    entry.seq += 1;
+    const reqSeq = entry.seq;
+    cancelCopyPending(entry);
     try {
       await navigator.clipboard.writeText(clean);
-      reportCopy(btn, true);
+      reportCopy(btn, true, reqSeq);
     } catch (_) {
-      reportCopy(btn, false);
+      reportCopy(btn, false, reqSeq);
     }
   };
 
@@ -286,20 +391,6 @@
       if (target) performCopy(btn, extractCopySourceText(target));
     });
   }
-
-  // Legacy data-copy / data-copy-target buttons (exclude Invoker Command buttons so they never double-fire)
-  document.querySelectorAll("[data-copy]:not([command]), [data-copy-target]:not([command])").forEach((btn) => {
-    btn.dataset.origLabel = btn.textContent || "Copy";
-    btn.addEventListener("click", () => {
-      let text = btn.getAttribute("data-copy") || "";
-      const targetSel = btn.getAttribute("data-copy-target");
-      if (targetSel) {
-        const el = document.querySelector(targetSel);
-        if (el) text = extractCopySourceText(el);
-      }
-      performCopy(btn, text);
-    });
-  });
 
   // 3. Optional lightweight page dataset parsing (feature-detect every page controller without early return)
   const dataEl = document.getElementById("campaign-data");
@@ -347,12 +438,12 @@
   ]);
 
   const TASK_STATUS_LABELS = new Map([
-    ["open", "open"],
-    ["claimed", "claimed"],
-    ["submitted_for_review", "submitted for review"],
-    ["partial_evidence_merged", "partial evidence merged"],
-    ["verified", "verified"],
-    ["closed", "closed"],
+    ["open", "Open"],
+    ["claimed", "Claimed"],
+    ["submitted_for_review", "Submitted for review"],
+    ["partial_evidence_merged", "Partial evidence merged"],
+    ["verified", "Verified"],
+    ["closed", "Closed"],
   ]);
 
   const TASK_KIND_LABELS = new Map([
@@ -427,7 +518,6 @@
   };
 
   // 4. Explicit single state store + pure setState(patch) reducer across all page controllers
-  const obsShell = document.getElementById("observatory-shell");
   const readoutBox = document.getElementById("obs-readout");
   const readoutEl = document.getElementById("obs-readout-text");
   const focusDescEl = document.getElementById("obs-focus-desc");
@@ -436,6 +526,8 @@
   const flowEdges = [...document.querySelectorAll(".flow-edge")];
   const dagNodes = [...document.querySelectorAll(".dag-node")];
   const dagEdges = [...document.querySelectorAll(".dag-edge")];
+  const HAS_FLOW = flowNodes.length > 0;
+  const HAS_DAG = dagNodes.length > 0;
 
   const defaultDagReadout =
     (readoutBox && readoutBox.getAttribute("data-dag-readout")) ||
@@ -464,12 +556,13 @@
   const tasksEmpty = document.getElementById("tasks-empty");
   const reducedMotionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  const initialView =
-    (obsShell && obsShell.getAttribute("data-active-view")) ||
-    (flowNodes.length && !dagNodes.length ? "flow" : "dag");
+  const HAS_TASK_DESK =
+    PAGE === "tasks" ||
+    taskCards.length > 0 ||
+    taskFilterBtns.length > 0 ||
+    Boolean(taskSelHorizon || taskSelContract || taskSelStatus || taskSelCampaign);
 
   const uiState = {
-    obsView: initialView,
     flowHover: null,
     flowFocus: null,
     flowSource: null,
@@ -484,17 +577,66 @@
     taskHorizon: "all",
     taskContract: "all",
     taskStatus: "all",
+    openClaimId: null,
+    modalPhase: "idle",
     dialogRequestSeq: 0,
+    lastTriggerEl: null,
+    highlightedTargetId: null,
   };
 
-  // Support optional ?campaign=<code> pre-filter on /tasks/ when multi-campaign selector exists
-  if (taskSelCampaign && window.location.search) {
+  const validTaskKinds = new Set(
+    taskFilterBtns.map((b) => b.getAttribute("data-task-filter")).filter(Boolean)
+  );
+  const selectHasValue = (sel, val) =>
+    Boolean(sel && val && [...sel.options].some((o) => o.value === val));
+
+  const readTaskFiltersFromSearch = () => {
+    const out = {
+      taskKind: "all",
+      taskCampaign: "all",
+      taskHorizon: "all",
+      taskContract: "all",
+      taskStatus: "all",
+    };
+    if (!HAS_TASK_DESK || !window.location.search) return out;
     try {
-      const qCamp = new URLSearchParams(window.location.search).get("campaign");
-      if (qCamp && [...taskSelCampaign.options].some((o) => o.value === qCamp)) {
-        uiState.taskCampaign = qCamp;
-      }
+      const qs = new URLSearchParams(window.location.search);
+      const kind = qs.get("kind");
+      if (kind && validTaskKinds.has(kind)) out.taskKind = kind;
+      const camp = qs.get("campaign");
+      if (camp && selectHasValue(taskSelCampaign, camp)) out.taskCampaign = camp;
+      const horizon = qs.get("horizon");
+      if (horizon && selectHasValue(taskSelHorizon, horizon)) out.taskHorizon = horizon;
+      const contract = qs.get("contract");
+      if (contract && selectHasValue(taskSelContract, contract)) out.taskContract = contract;
+      const status = qs.get("status");
+      if (status && selectHasValue(taskSelStatus, status)) out.taskStatus = status;
     } catch (_) {}
+    return out;
+  };
+
+  const syncTaskFiltersToUrl = () => {
+    if (PAGE !== "tasks") return;
+    const params = new URLSearchParams();
+    if (uiState.taskKind !== "all") params.set("kind", uiState.taskKind);
+    if (uiState.taskCampaign !== "all" && taskSelCampaign) {
+      params.set("campaign", uiState.taskCampaign);
+    }
+    if (uiState.taskHorizon !== "all") params.set("horizon", uiState.taskHorizon);
+    if (uiState.taskContract !== "all") params.set("contract", uiState.taskContract);
+    if (uiState.taskStatus !== "all") params.set("status", uiState.taskStatus);
+    const queryStr = params.toString();
+    const nextUrl = `${window.location.pathname}${queryStr ? `?${queryStr}` : ""}${window.location.hash}`;
+    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (nextUrl !== currentUrl) {
+      try {
+        history.replaceState(null, "", nextUrl);
+      } catch (_) {}
+    }
+  };
+
+  if (HAS_TASK_DESK) {
+    Object.assign(uiState, readTaskFiltersFromSearch());
   }
 
   const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -593,10 +735,19 @@
     return `${c.id} (${formatStatusLabel(c.status)}): ${plural(ancestors.size, "upstream dependency", "upstream dependencies")}, ${plural(descendants.size, "downstream dependent")}. Click to inspect.`;
   };
 
+  let reducedFlashTimer = 0;
+
   const renderState = () => {
+    // Clear any stale target highlight whose id != uiState.highlightedTargetId
+    document.querySelectorAll(".is-target-flash").forEach((el) => {
+      if (el.id !== uiState.highlightedTargetId) {
+        el.classList.remove("is-target-flash");
+      }
+    });
+
     // Flow SVG highlight derived cleanly from state (/external/)
     let flowHi = null;
-    if (flowNodes.length) {
+    if (HAS_FLOW) {
       const activeFlowTarget =
         uiState.flowSource === "focus"
           ? uiState.flowFocus || uiState.flowHover
@@ -647,7 +798,7 @@
 
     // DAG SVG highlight derived cleanly from state (/campaigns/<code>/)
     let dagSummary = defaultDagReadout;
-    if (dagNodes.length) {
+    if (HAS_DAG) {
       const activeDagCid =
         uiState.dagSource === "focus"
           ? uiState.dagFocus || uiState.dagHover
@@ -688,20 +839,23 @@
 
     if (readoutBox || readoutEl || focusDescEl) {
       const keyboardFocusOwnsReadout =
-        (uiState.obsView === "flow" && uiState.flowSource === "focus" && Boolean(uiState.flowFocus)) ||
-        (uiState.obsView === "dag" && uiState.dagSource === "focus" && Boolean(uiState.dagFocus));
+        (HAS_FLOW && uiState.flowSource === "focus" && Boolean(uiState.flowFocus)) ||
+        (HAS_DAG && uiState.dagSource === "focus" && Boolean(uiState.dagFocus));
       if (readoutBox) {
         readoutBox.setAttribute("aria-live", keyboardFocusOwnsReadout ? "off" : "polite");
       }
       if (readoutEl) {
-        readoutEl.textContent =
-          uiState.obsView === "flow" ? (flowHi ? flowHi.summary : defaultFlowReadout) : dagSummary;
+        readoutEl.textContent = HAS_FLOW
+          ? flowHi
+            ? flowHi.summary
+            : defaultFlowReadout
+          : dagSummary;
       }
 
       let focusDescText = "";
-      if (uiState.obsView === "flow" && uiState.flowFocus) {
+      if (HAS_FLOW && uiState.flowFocus) {
         focusDescText = computeFlowHighlight(uiState.flowFocus)?.summary || "";
-      } else if (uiState.obsView === "dag" && uiState.dagFocus) {
+      } else if (HAS_DAG && uiState.dagFocus) {
         focusDescText = computeDagSummary(uiState.dagFocus);
       }
       if (focusDescEl) {
@@ -710,7 +864,7 @@
 
       flowNodes.forEach((node) => {
         const isFocusedFlow =
-          uiState.obsView === "flow" &&
+          HAS_FLOW &&
           Boolean(uiState.flowFocus) &&
           Boolean(focusDescText) &&
           node.getAttribute("data-flow-kind") === uiState.flowFocus.kind &&
@@ -721,7 +875,7 @@
 
       dagNodes.forEach((node) => {
         const isFocusedDag =
-          uiState.obsView === "dag" &&
+          HAS_DAG &&
           Boolean(uiState.dagFocus) &&
           Boolean(focusDescText) &&
           node.getAttribute("data-claim-id") === uiState.dagFocus;
@@ -767,7 +921,7 @@
     }
 
     // 5-Axis Task Desk filter reducer (/tasks/)
-    if (taskCards.length || taskFilterBtns.length || taskSelHorizon || taskSelContract || taskSelStatus || taskSelCampaign) {
+    if (HAS_TASK_DESK) {
       taskFilterBtns.forEach((b) =>
         b.setAttribute("aria-pressed", String(b.getAttribute("data-task-filter") === uiState.taskKind))
       );
@@ -812,6 +966,7 @@
         else tasksResetBtn.removeAttribute("data-active");
       }
       if (tasksEmpty) tasksEmpty.hidden = shownTasks > 0;
+      syncTaskFiltersToUrl();
     }
   };
 
@@ -822,6 +977,13 @@
 
   const flashElement = (el, focusTarget = el) => {
     if (!el) return;
+    if (reducedFlashTimer) {
+      clearTimeout(reducedFlashTimer);
+      reducedFlashTimer = 0;
+    }
+    const targetId = el.id || null;
+    setState({ highlightedTargetId: targetId });
+
     const target = focusTarget || el;
     if (target.tagName !== "DETAILS" && !target.hasAttribute("tabindex") && target.tabIndex < 0) {
       target.setAttribute("tabindex", "-1");
@@ -833,9 +995,34 @@
       inline: "nearest",
     });
     if (target.tagName !== "DETAILS") target.focus({ preventScroll: true });
+
     el.classList.remove("is-target-flash");
     void el.offsetWidth;
     el.classList.add("is-target-flash");
+
+    if (reducedMotionMq.matches) {
+      reducedFlashTimer = setTimeout(() => {
+        reducedFlashTimer = 0;
+        if (uiState.highlightedTargetId === targetId) {
+          setState({ highlightedTargetId: null });
+        } else {
+          el.classList.remove("is-target-flash");
+        }
+      }, 1800);
+    } else {
+      el.addEventListener(
+        "animationend",
+        (ev) => {
+          if (ev.target !== el) return;
+          if (uiState.highlightedTargetId === targetId) {
+            setState({ highlightedTargetId: null });
+          } else {
+            el.classList.remove("is-target-flash");
+          }
+        },
+        { once: true }
+      );
+    }
   };
 
   const ensureSvgNodeVisible = (node) => {
@@ -908,9 +1095,9 @@
     flashElement(el, summary || el);
   };
 
-  const activateFlowNode = (kind, id) => {
+  const activateFlowNode = (kind, id, triggerEl = null) => {
     if (kind === "claim") {
-      openClaimDialog(id);
+      openClaimDialog(id, { triggerEl });
     } else if (kind === "siphon") {
       if (id === "S01") {
         window.location.assign(`/campaigns/${SHORT_CODE}/#ledger`);
@@ -929,7 +1116,14 @@
   let pointerPressed = false;
   let pointerClearTimer = null;
 
-  if (flowNodes.length || dagNodes.length) {
+  if (HAS_FLOW || HAS_DAG) {
+    const clearPointerImmediate = () => {
+      if (pointerClearTimer) {
+        clearTimeout(pointerClearTimer);
+        pointerClearTimer = null;
+      }
+      pointerPressed = false;
+    };
     const markPointerDown = () => {
       if (pointerClearTimer) {
         clearTimeout(pointerClearTimer);
@@ -952,17 +1146,8 @@
     document.addEventListener("mouseup", schedulePointerClear, true);
     document.addEventListener("touchend", schedulePointerClear, { capture: true, passive: true });
     document.addEventListener("touchcancel", schedulePointerClear, { capture: true, passive: true });
-    document.addEventListener(
-      "keydown",
-      () => {
-        if (pointerClearTimer) {
-          clearTimeout(pointerClearTimer);
-          pointerClearTimer = null;
-        }
-        pointerPressed = false;
-      },
-      true
-    );
+    document.addEventListener("keydown", clearPointerImmediate, true);
+    window.addEventListener("blur", clearPointerImmediate);
   }
 
   flowNodes.forEach((node) => {
@@ -980,11 +1165,11 @@
       if (spaceKeyOwner === node) spaceKeyOwner = null;
       setState({ flowFocus: null, flowSource: uiState.flowHover ? "hover" : null });
     });
-    node.addEventListener("click", () => activateFlowNode(kind, id));
+    node.addEventListener("click", () => activateFlowNode(kind, id, node));
     node.addEventListener("keydown", (ev) => {
       if (ev.key === "Enter") {
         ev.preventDefault();
-        activateFlowNode(kind, id);
+        activateFlowNode(kind, id, node);
       } else if (ev.key === " ") {
         ev.preventDefault();
         spaceKeyOwner = node;
@@ -994,7 +1179,7 @@
       if (ev.key === " " && spaceKeyOwner === node) {
         ev.preventDefault();
         spaceKeyOwner = null;
-        activateFlowNode(kind, id);
+        activateFlowNode(kind, id, node);
       }
     });
   });
@@ -1013,11 +1198,11 @@
       if (spaceKeyOwner === node) spaceKeyOwner = null;
       setState({ dagFocus: null, dagSource: uiState.dagHover ? "hover" : null });
     });
-    node.addEventListener("click", () => openClaimDialog(cid));
+    node.addEventListener("click", () => openClaimDialog(cid, { triggerEl: node }));
     node.addEventListener("keydown", (ev) => {
       if (ev.key === "Enter") {
         ev.preventDefault();
-        openClaimDialog(cid);
+        openClaimDialog(cid, { triggerEl: node });
       } else if (ev.key === " ") {
         ev.preventDefault();
         spaceKeyOwner = node;
@@ -1027,7 +1212,7 @@
       if (ev.key === " " && spaceKeyOwner === node) {
         ev.preventDefault();
         spaceKeyOwner = null;
-        openClaimDialog(cid);
+        openClaimDialog(cid, { triggerEl: node });
       }
     });
   });
@@ -1041,10 +1226,47 @@
   const dialogTitle = document.getElementById("claim-dialog-title");
   const dialogBody = document.getElementById("dialog-claim-body");
 
+  const clearClaimHashIfPresent = () => {
+    if (/^#claim-[A-Za-z0-9_-]+$/.test(window.location.hash)) {
+      try {
+        history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+      } catch (_) {}
+    }
+  };
+
+  const findFallbackClaimTrigger = (cid) => {
+    if (!cid) return null;
+    const escId = typeof CSS !== "undefined" && typeof CSS.escape === "function" ? CSS.escape(cid) : cid;
+    return (
+      document.querySelector(`#claim-${escId} [data-inspect-claim]`) ||
+      document.querySelector(`[data-claim-id="${escId}"]`) ||
+      document.querySelector(`[data-flow-kind="claim"][data-flow-id="${escId}"]`) ||
+      document.querySelector(`[data-inspect-claim="${escId}"]`)
+    );
+  };
+
+  let pressedOutside = false;
+
   if (dialog) {
     dialog.addEventListener("close", () => {
       dialog.returnValue = "";
-      uiState.dialogRequestSeq += 1;
+      pressedOutside = false;
+      const prevClaimId = uiState.openClaimId;
+      const restoreEl = uiState.lastTriggerEl;
+      setState({
+        openClaimId: null,
+        modalPhase: "idle",
+        dialogRequestSeq: uiState.dialogRequestSeq + 1,
+        lastTriggerEl: null,
+      });
+      clearClaimHashIfPresent();
+      const targetFocus =
+        restoreEl && restoreEl.isConnected && restoreEl !== document.body
+          ? restoreEl
+          : findFallbackClaimTrigger(prevClaimId);
+      if (targetFocus && typeof targetFocus.focus === "function") {
+        targetFocus.focus({ preventScroll: true });
+      }
     });
 
     if (!("closedBy" in HTMLDialogElement.prototype)) {
@@ -1052,12 +1274,16 @@
         const r = el.getBoundingClientRect();
         return ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom;
       };
-      let pressedOutside = false;
       dialog.addEventListener("pointerdown", (ev) => {
         pressedOutside = outside(ev, dialog);
       });
+      dialog.addEventListener("pointercancel", () => {
+        pressedOutside = false;
+      });
       dialog.addEventListener("pointerup", (ev) => {
-        if (pressedOutside && outside(ev, dialog)) dialog.close();
+        const wasOutside = pressedOutside;
+        pressedOutside = false;
+        if (wasOutside && outside(ev, dialog)) dialog.close();
       });
     }
   }
@@ -1103,18 +1329,73 @@
       .replaceAll('"', "&quot;")
       .replaceAll("'", "&#39;");
 
+  const safeHttpsUrl = (url) => {
+    const s = String(url || "");
+    if (!s || !s.startsWith("https://") || /[\s\x00-\x1f\x7f-\x9f\\<>"']/.test(s)) return "#";
+    const authority = s.slice(8).split(/[/?#]/, 1)[0];
+    if (!authority || authority.includes("@") || authority.endsWith(":")) return "#";
+    try {
+      const parsed = new URL(s);
+      if (parsed.protocol !== "https:" || !parsed.hostname || parsed.username || parsed.password || parsed.port === "0") {
+        return "#";
+      }
+      return parsed.href;
+    } catch (_) {
+      return "#";
+    }
+  };
+
+  // Unified inline math typography aligned with scripts/build_site.py
   const formatInlineMath = (raw) => {
-    const parts = String(raw || "").split(/(`[^`]+`)/g);
+    const parts = String(raw || "").split(/(`[^`]+`|https:\/\/[^\s),;"'<>]+)/g);
     return parts
       .map((part) => {
-        if (part.startsWith("`") && part.endsWith("`")) {
+        if (!part) return "";
+        if (part.startsWith("`") && part.endsWith("`") && part.length >= 2) {
           return `<code>${escapeHtml(part.slice(1, -1))}</code>`;
         }
+        if (part.startsWith("https://")) {
+          const trail = part.endsWith(".") ? "." : "";
+          const clean = safeHttpsUrl(trail ? part.slice(0, -1) : part);
+          if (clean !== "#") {
+            return `<a href="${escapeHtml(clean)}" target="_blank" rel="noopener noreferrer">${escapeHtml(clean)}</a>${trail}`;
+          }
+          return escapeHtml(part);
+        }
         let s = escapeHtml(part);
-        s = s.replace(/\^\{([^{}]+)\}/g, "<sup>$1</sup>");
+        // LaTeX-style symbols & common math typography
+        s = s
+          .replaceAll("\\hbar", "&hbar;")
+          .replaceAll("\\ell", "&#8467;")
+          .replaceAll("\\leq", "&le;")
+          .replaceAll("\\geq", "&ge;")
+          .replaceAll("\\le", "&le;")
+          .replaceAll("\\ge", "&ge;")
+          .replaceAll("\\to", "&rarr;")
+          .replaceAll("O(hbar^2)", "<i>O</i>(&hbar;<sup>2</sup>)")
+          .replaceAll("O(ℏ²)", "<i>O</i>(&hbar;<sup>2</sup>)")
+          .replaceAll("O(ℏ^n)", "<i>O</i>(&hbar;<sup><i>n</i></sup>)")
+          .replaceAll("ell^2", "&#8467;<sup>2</sup>")
+          .replaceAll("ℓ_P", "&#8467;<sub>P</sub>")
+          .replaceAll("Li_2", "Li<sub>2</sub>")
+          .replaceAll("Li₂", "Li<sub>2</sub>")
+          .replaceAll("4^{-m}", "4<sup>&minus;<i>m</i></sup>")
+          .replaceAll("phi^-5", "&phi;<sup>&minus;5</sup>");
+        // General braced exponents/subscripts (normalizing leading ASCII minus to Unicode minus)
+        s = s.replace(/\^\{([^{}]+)\}/g, (_, innerExpr) => `<sup>${innerExpr.replace(/^-/, "&minus;")}</sup>`);
         s = s.replace(/_\{([^{}]+)\}/g, "<sub>$1</sub>");
-        s = s.replace(/(?<![A-Za-z0-9_])([A-Za-zΩωΨψΦφσρλθΞ])_([A-Za-z0-9ωβDVA012]{1,4})\b/g, "$1<sub>$2</sub>");
-        s = s.replace(/(?<![A-Za-z0-9])([A-Za-z0-9)‖])\^([0-9n*†]+)\b/g, "$1<sup>$2</sup>");
+        s = s.replace(/(?<![A-Za-z0-9_])([A-Za-zΩωΨψΦφσρλθΞ])_([A-Za-z0-9ωβDVA012*]{1,4})\b/g, "$1<sub>$2</sub>");
+        s = s.replace(/(?<![A-Za-z0-9])([A-Za-z0-9)‖])\^(-?[0-9n*†]+)\b/g, (_, base, exp) => `${base}<sup>${exp.replace(/^-/, "&minus;")}</sup>`);
+        // Clean ASCII arrows & comparisons outside tags
+        s = s
+          .replaceAll("&lt;=&gt;", "&hArr;")
+          .replaceAll("=&gt;", "&rArr;")
+          .replaceAll("-&gt;", "&rarr;")
+          .replaceAll(" &lt;= ", " &le; ")
+          .replaceAll(" &gt;= ", " &ge; ")
+          .replaceAll(" != ", " &ne; ")
+          .replaceAll("(&lt;=", "(&le;")
+          .replaceAll("(&gt;=", "(&ge;");
         return s;
       })
       .join("");
@@ -1130,22 +1411,6 @@
       formatted = `in-repo CI ${formatted.slice("in repo ci ".length)}`;
     }
     return formatted;
-  };
-
-  const safeHttpsUrl = (url) => {
-    const s = String(url || "");
-    if (!s || !s.startsWith("https://") || /[\s\x00-\x1f\x7f-\x9f\\<>"']/.test(s)) return "#";
-    const authority = s.slice(8).split(/[/?#]/, 1)[0];
-    if (!authority || authority.includes("@") || authority.endsWith(":")) return "#";
-    try {
-      const parsed = new URL(s);
-      if (parsed.protocol !== "https:" || !parsed.hostname || parsed.username || parsed.password || parsed.port === "0") {
-        return "#";
-      }
-      return parsed.href;
-    } catch (_) {
-      return "#";
-    }
   };
 
   const safeAuditRef = (ref) => {
@@ -1378,17 +1643,37 @@
 
     dialogBody.querySelectorAll("[data-jump-claim]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        openClaimDialog(btn.getAttribute("data-jump-claim"));
-        dialogTitle.focus();
+        const nextCid = btn.getAttribute("data-jump-claim");
+        if (!nextCid) return;
+        if (/^#claim-[A-Za-z0-9_-]+$/.test(window.location.hash)) {
+          try {
+            history.replaceState(null, "", `#claim-${nextCid}`);
+          } catch (_) {}
+        }
+        openClaimDialog(nextCid, { focusTitleOnResolve: true });
       });
     });
     dialogBody.scrollTop = 0;
   };
 
-  async function openClaimDialog(cid) {
+  async function openClaimDialog(cid, { triggerEl = null, focusTitleOnResolve = false } = {}) {
     if (!dialog || !cid) return;
+    const wasOpen = dialog.open;
+    const savedTrigger = !wasOpen
+      ? triggerEl ||
+        (document.activeElement &&
+        document.activeElement !== document.body &&
+        !dialog.contains(document.activeElement)
+          ? document.activeElement
+          : null)
+      : uiState.lastTriggerEl;
     const reqSeq = uiState.dialogRequestSeq + 1;
-    uiState.dialogRequestSeq = reqSeq;
+    setState({
+      openClaimId: cid,
+      modalPhase: "loading",
+      dialogRequestSeq: reqSeq,
+      lastTriggerEl: savedTrigger,
+    });
 
     const preview = dagClaimsById.get(cid);
     dialogIdBadge.textContent = cid;
@@ -1413,6 +1698,9 @@
     )}</code>…</p></div>`;
     dialogBody.scrollTop = 0;
     if (!dialog.open) dialog.showModal();
+    if (focusTitleOnResolve || !dialog.contains(document.activeElement)) {
+      dialogTitle.focus({ preventScroll: true });
+    }
 
     try {
       const fullData = await loadFullCampaignData(CLAIMS_API);
@@ -1421,10 +1709,15 @@
       if (!fullClaim) {
         throw new Error(`Claim ${cid} not found in ${CLAIMS_API}`);
       }
+      setState({ openClaimId: cid, modalPhase: "ready" });
       renderClaimModalBody(fullClaim, fullData);
+      if (focusTitleOnResolve || !dialog.contains(document.activeElement)) {
+        dialogTitle.focus({ preventScroll: true });
+      }
     } catch (err) {
       if (reqSeq !== uiState.dialogRequestSeq || !dialog.open) return;
       const errMsg = err instanceof Error ? err.message : "Network or fetch error";
+      setState({ openClaimId: cid, modalPhase: "error" });
       dialogTitle.textContent = `Could not load ${cid}`;
       const apiLink = isSafeApiPath(CLAIMS_API)
         ? `<a class="btn" href="${escapeHtml(CLAIMS_API)}" target="_blank" rel="noopener noreferrer">Open raw JSON &nearr;</a>`
@@ -1441,13 +1734,18 @@
       `;
       const retryBtn = dialogBody.querySelector("[data-retry-claim]");
       if (retryBtn) {
-        retryBtn.addEventListener("click", () => openClaimDialog(cid));
+        retryBtn.addEventListener("click", () =>
+          openClaimDialog(cid, { focusTitleOnResolve: true })
+        );
       }
+      dialogTitle.focus({ preventScroll: true });
     }
   }
 
   document.querySelectorAll("[data-inspect-claim]").forEach((btn) => {
-    btn.addEventListener("click", () => openClaimDialog(btn.getAttribute("data-inspect-claim")));
+    btn.addEventListener("click", () =>
+      openClaimDialog(btn.getAttribute("data-inspect-claim"), { triggerEl: btn })
+    );
   });
 
   // 6. Wire Claim Ledger, External Index, 5-Axis Task Desk & Hash Deep-Links through pure setState
@@ -1491,17 +1789,6 @@
     tasksResetBtn.addEventListener("click", resetTaskFilters);
   }
 
-  document.querySelectorAll("[data-focus-task]").forEach((link) => {
-    link.addEventListener("click", (ev) => {
-      const tid = link.getAttribute("data-focus-task");
-      if (tid && document.getElementById(`task-${tid}`)) {
-        ev.preventDefault();
-        history.replaceState(null, "", `#task-${tid}`);
-        focusTaskCard(tid);
-      }
-    });
-  });
-
   document.querySelectorAll("[data-focus-siphon]").forEach((link) => {
     link.addEventListener("click", (ev) => {
       const sid = link.getAttribute("data-focus-siphon");
@@ -1515,9 +1802,7 @@
 
   const syncHash = () => {
     const rawHash = window.location.hash;
-    if (!rawHash) return;
-
-    const mClaim = rawHash.match(/^#claim-([A-Za-z0-9_-]+)$/);
+    const mClaim = rawHash ? rawHash.match(/^#claim-([A-Za-z0-9_-]+)$/) : null;
     if (mClaim) {
       const cid = mClaim[1];
       const row = document.getElementById(`claim-${cid}`);
@@ -1526,10 +1811,19 @@
         row.scrollIntoView({ behavior: reducedMotionMq.matches ? "auto" : "smooth", block: "center" });
       }
       if (dialog && (dagClaimsById.has(cid) || CLAIMS_API)) {
-        openClaimDialog(cid);
+        if (!dialog.open || uiState.openClaimId !== cid) {
+          openClaimDialog(cid, { triggerEl: findFallbackClaimTrigger(cid) });
+        }
       }
       return;
     }
+
+    // Leaving #claim-* via Back/Forward or another anchor closes any open claim modal cleanly
+    if (dialog && dialog.open) {
+      dialog.close();
+    }
+    if (!rawHash) return;
+
     const mTask = rawHash.match(/^#task-([A-Za-z0-9_-]+)$/);
     if (mTask) {
       focusTaskCard(mTask[1]);
@@ -1547,6 +1841,18 @@
   };
 
   window.addEventListener("hashchange", syncHash);
+
+  // Sync theme, query-param filters, and modal state cleanly on bfcache back/forward restore
+  window.addEventListener("pageshow", (ev) => {
+    applyTheme(readStoredTheme(), false);
+    if (ev.persisted) {
+      if (HAS_TASK_DESK) {
+        setState(readTaskFiltersFromSearch());
+      }
+      syncHash();
+    }
+  });
+
   renderState();
   syncHash();
 })();

@@ -8,9 +8,6 @@
   "horizon": "conditional",
   "verification_contract": "lean_proof",
   "route": "route_b_mathlib_recommended",
-  "merged_audits": [
-    "10-sec42-pure-extension-inequivalence-lean"
-  ],
   "reviewer": "Operator / AI triage only (independent specialist physics review open)",
   "acceptance_gate": "Partial milestone merged via Audit 10 (Claude Opus 5.5, 16 Lean 4 checks): finite-dimensional decoupling onto relative commutant states, abstract central-support theorem killing intertwiners and clock-compressed intertwiners, explicit M_2 ⊕ M_2 inequivalent pure extensions agreeing on incoming algebra and clock, plus simple-commutant and diagonal-MASA contrasts.",
   "resolution_gate": "Exact characterization of when pure extensions of the fixed-area Gaussian state on Chandrasekaran's continuum incoming subalgebra A_in yield unique vs. inequivalent GNS representations over a fixed clock range (identifying the relative commutant M_A' ∩ A and continuum GNS/weak-closure completions; noting Marcus-Spielman-Srivastava arXiv:1306.3969 settles uniqueness only for abelian atomic MASAs)",

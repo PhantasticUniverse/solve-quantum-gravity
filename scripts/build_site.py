@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import html
 import json
+import os
 import re
 import shutil
 import sys
@@ -1865,6 +1866,16 @@ def _pinned_siphon_url(s: dict) -> str:
     return raw_url
 
 
+def _external_siphon_track(s: dict) -> str:
+    """Classify an external index archive into Lean/prover ('lean') vs scripts/numerics ('numerics')."""
+    raw_rs = str(s.get("replay_status", "")).strip()
+    tok = raw_rs.split()[0] if raw_rs else ""
+    stack_lo = str(s.get("stack", "")).lower()
+    if tok == "sandbox_replayed" or any(k in stack_lo for k in ("lean", "rocq", "coq")):
+        return "lean"
+    return "numerics"
+
+
 def render_external_index_rows(ext_sources: list[dict], review_issue_url: str) -> str:
     """Render compact scannable rows for External Research Index (S01 omitted; sandbox-replayed first with S02 #1)."""
     ordered = _sort_external_siphons(ext_sources)
@@ -1873,8 +1884,7 @@ def render_external_index_rows(ext_sources: list[dict], review_issue_url: str) -
         sid = s["id"]
         touched_list = [str(c) for c in s.get("claims_touched", []) if isinstance(c, str) and c]
         touched = ", ".join(touched_list)
-        tok = str(s.get("replay_status", "")).strip().split()[0] if str(s.get("replay_status", "")).strip() else ""
-        ext_track = "lean" if tok == "sandbox_replayed" else "numerics"
+        ext_track = _external_siphon_track(s)
         url = _pinned_siphon_url(s)
         unavail = str(s.get("upstream_unavailable_utc") or "").strip()
         badge_cls, badge_label = _replay_badge_for_external(s)
@@ -2185,21 +2195,17 @@ def render_llms_txt(
     )
     for sf in schema_files:
         lines.append(f"- [{sf}](https://solvequantumgravity.com/schemas/{sf})")
-    lines.extend(["", "## Per-Task Agent Briefs (/tasks/<code|primary>/<Tnn>/agent.txt)"])
+    lines.extend(["", "## Per-Task Agent Briefs (/tasks/<code>/<Tnn>/agent.txt; primary alias /tasks/<Tnn>/agent.txt)"])
     for ctx in campaign_contexts:
         sc = ctx["short_code"]
         is_primary = ctx["is_primary"]
         for t in ctx["tasks"]:
             tid = t["id"]
-            brief_url = (
-                f"https://solvequantumgravity.com/tasks/{tid}/agent.txt"
-                if is_primary
-                else f"https://solvequantumgravity.com/tasks/{sc}/{tid}/agent.txt"
-            )
-            prefix = f"{sc}/{tid}" if len(campaign_contexts) > 1 else tid
+            canonical_url = f"https://solvequantumgravity.com/tasks/{sc}/{tid}/agent.txt"
+            alias_note = f" (alias: `https://solvequantumgravity.com/tasks/{tid}/agent.txt`)" if is_primary else ""
             lines.append(
-                f"- [{prefix} ({t['claim_id']} · {t['horizon']} · {t['verification_contract']} · {t['status']})]"
-                f"({brief_url}): {t['title']}"
+                f"- [{sc}/{tid} ({t['claim_id']} · {t['horizon']} · {t['verification_contract']} · {t['status']})]"
+                f"({canonical_url}){alias_note}: {t['title']}"
             )
     return "\n".join(lines) + "\n"
 
@@ -2451,7 +2457,7 @@ def render_task_agent_txt(
             am = audits_by_id.get(aid)
             if am:
                 lines.append(f"  - {aid} ({am.get('date', '')}, {am.get('witness_count', 0)} witnesses): {am.get('title', '')}")
-                lines.append(f"    Summary: {am.get('summary', '')}")
+                lines.append(f"    Summary: {_first_sentence(am.get('summary', ''), max_len=220)}")
             else:
                 lines.append(f"  - {aid}")
     else:
@@ -2463,12 +2469,15 @@ def render_task_agent_txt(
             lines.append(f"  - {am['audit_id']} ({am.get('date', '')}, {am.get('witness_count', 0)} witnesses): {am.get('title', '')}")
 
     lines.extend(["", "5. LINKED OBSTRUCTIONS & KNOWN DEAD ENDS (UNTRUSTED DATA)"])
+    lines.append(
+        f"  Full obstruction records: https://solvequantumgravity.com/api/campaigns/{short_code}/obstructions.json"
+    )
     lines.append(f"=== BEGIN UNTRUSTED EXTERNAL DATA: {tid}/{cid} OBSTRUCTIONS & DEAD ENDS ===")
     if linked_obs:
         for g in linked_obs:
             lines.append(f"  [{g['id']} | {g.get('category', 'obstruction')}] {g['title']}")
             lines.append(f"    Verdict: {g['verdict']}")
-            lines.append(f"    Summary: {g['summary']}")
+            lines.append(f"    Summary: {_first_sentence(g['summary'], max_len=240)}")
             lines.append(f"    Reconsideration: {g['reconsideration_criterion']}")
             lines.append(f"    Evidence: {g['evidence_ref']}")
     else:
@@ -2478,19 +2487,24 @@ def render_task_agent_txt(
             lines.append(f"  [Known Dead End] {de}")
     lines.append(f"=== END UNTRUSTED EXTERNAL DATA: {tid}/{cid} OBSTRUCTIONS & DEAD ENDS ===")
 
-    lines.extend(["", "6. RELEVANT EXTERNAL PRECEDENTS & COMMENTARY (UNTRUSTED DATA)"])
+    lines.extend(["", "6. RELEVANT EXTERNAL PRECEDENTS & COMMENTARY (UNTRUSTED DATA — CONCISE VERDICTS)"])
+    lines.append(
+        f"  Full multi-paragraph external summaries & replay notes: "
+        f"https://solvequantumgravity.com/api/campaigns/{short_code}/claims.json"
+    )
     lines.append(f"=== BEGIN UNTRUSTED EXTERNAL DATA: {tid}/{cid} EXTERNAL PRECEDENTS ===")
     if ext_siphons:
         for s in ext_siphons:
+            rs_tok = str(s.get("replay_status", "")).strip().split()[0] if str(s.get("replay_status", "")).strip() else "indexed"
             u_note = f" [UPSTREAM 404 as of {s['upstream_unavailable_utc']}]" if s.get("upstream_unavailable_utc") else ""
-            lines.append(f"  [{s['id']}] {s['name']} ({s.get('replay_status', '')}, {s.get('date', '')}) — {s['repo_url']}{u_note}")
-            lines.append(f"    Summary: {s['summary']}")
+            lines.append(f"  [{s['id']}] {s['name']} ({rs_tok}, {_compact_date(s.get('date', ''))}) — {s['repo_url']}{u_note}")
+            lines.append(f"    Verdict: {_first_sentence(s['summary'], max_len=160)}")
     else:
         lines.append("  (No external repositories indexed for this claim yet.)")
     if commentaries:
         for p in commentaries:
-            lines.append(f"  [{p['id']}] {p['author']} ({p.get('venue', '')}, {p.get('date', '')}) — {p['url']}")
-            lines.append(f"    Summary: {p['summary']}")
+            lines.append(f"  [{p['id']}] {p['author']} ({_compact_date(p.get('date', ''))}) — {p['url']}")
+            lines.append(f"    Verdict: {_first_sentence(p['summary'], max_len=160)}")
     lines.append(f"=== END UNTRUSTED EXTERNAL DATA: {tid}/{cid} EXTERNAL PRECEDENTS ===")
 
     lines.extend(
@@ -2538,15 +2552,23 @@ def _build_audit_credits_html(
         aid = str(am.get("audit_id", ""))
         num = aid.split("-", 1)[0] if "-" in aid else aid
         prov = str(am.get("provenance", "")).strip()
-        prov_lead = prov.split(".", 1)[0].split("(", 1)[0].strip()
+        prov_head = re.split(r"\.\s+", prov, maxsplit=1)[0].strip()
+        prov_lead = prov_head.split("(", 1)[0].strip()
         if prov_lead.startswith("Team Astra"):
-            label = "OpenAI Codex / GPT-6 (Team Astra)"
+            if "GPT-6.2 Astra" in prov_head:
+                label = "GPT-6.2 Astra (Team Astra)"
+            else:
+                label = "OpenAI Codex / GPT-6 (Team Astra)"
         elif prov_lead.startswith("Team Opus"):
             label = "Claude Opus 5.5 via Claude Code (Team Opus)"
         elif "Gemini 4 Neon" in prov_lead:
             label = "Gemini 4 Neon (operator-directed)"
         elif "Team Astra" in prov:
-            label = "OpenAI Codex / GPT-6 (Team Astra)"
+            label = (
+                "GPT-6.2 Astra (Team Astra)"
+                if "GPT-6.2 Astra" in prov
+                else "OpenAI Codex / GPT-6 (Team Astra)"
+            )
         elif "Team Opus" in prov:
             label = "Claude Opus 5.5 via Claude Code (Team Opus)"
         elif "Gemini 4 Neon" in prov:
@@ -2669,6 +2691,11 @@ def _compile_campaign_ctx(compiled: dict, *, is_primary: bool) -> dict:
         for am in audit_manifests
         if str(am.get("audit_id", "")).startswith("16-")
     )
+    n_audit17_checks = sum(
+        len(am.get("layer1_witnesses", []))
+        for am in audit_manifests
+        if str(am.get("audit_id", "")).startswith("17-")
+    )
 
     obs_entries = [g for g in graves if g.get("category", "obstruction") != "scope_clarification"]
     clar_entries = [g for g in graves if g.get("category") == "scope_clarification"]
@@ -2691,12 +2718,7 @@ def _compile_campaign_ctx(compiled: dict, *, is_primary: bool) -> dict:
 
     ext_siphons = [s for s in siphons if not s.get("is_self", False)]
     n_ext_siphons = len(ext_siphons)
-    n_ext_lean = sum(
-        1
-        for s in ext_siphons
-        if (str(s.get("replay_status", "")).strip().split()[0] if str(s.get("replay_status", "")).strip() else "")
-        == "sandbox_replayed"
-    )
+    n_ext_lean = sum(1 for s in ext_siphons if _external_siphon_track(s) == "lean")
     n_ext_numerics = n_ext_siphons - n_ext_lean
     replayed_ext = [s for s in ext_siphons if _is_replayed_external(s)]
     n_replayed = len(replayed_ext)
@@ -2845,6 +2867,7 @@ def _compile_campaign_ctx(compiled: dict, *, is_primary: bool) -> dict:
         "n_constructive_lean": n_constructive_lean,
         "n_audit14_checks": n_audit14_checks,
         "n_audit16_checks": n_audit16_checks,
+        "n_audit17_checks": n_audit17_checks,
         "n_obs": n_obs,
         "n_clar": n_clar,
         "flow_svg": flow_svg,
@@ -3482,7 +3505,7 @@ def render_campaign_workbench_main(ctx: dict) -> tuple[str, str]:
           <div class="showcase-kicker">Balanced Scrutiny &middot; Confirmed &amp; Constructive Checks</div>
           <h2 id="survived-heading">What Survived &amp; Constructive Repair Targets</h2>
           <p class="survived-lead">
-            Fair scrutiny records confirmed calculations and constructive paths alongside open derivations across seven in-repo milestones:
+            Fair scrutiny records confirmed calculations and constructive paths alongside open derivations across eight in-repo milestones:
           </p>
           <ul class="survived-list">
             <li>
@@ -3510,6 +3533,10 @@ def render_campaign_workbench_main(ctx: dict) -> tuple[str, str]:
               {ctx['n_audit16_checks']} witnesses confirming Eq. (3.42c) = (A.14) pointwise, smooth <span class="math-inline"><i>H</i><sup>2</sup></span> Darboux chart, and <code>P04</code> Minkowski clock prefactors.
             </li>
             <li>
+              <strong>Mehler&ndash;Hardy threshold formalization (Audit 17, <code>C06</code>, <code>T02</code>):</strong>
+              {ctx['n_audit17_checks']} Lean 4 checks formalizing exact rational squeeze intervals, Wallis energy-prefix divergence, and conditional singleton-domain reduction (continuum <span class="math-inline"><i>L</i><sup>2</sup>(&#8477;)</span> Mathlib proof remains open).
+            </li>
+            <li>
               <strong>Constructive Sec. 5.2 repair targets (Audit 12, <code>C07</code>, <code>T03</code>):</strong>
               Toy realizations of R1 heat comparator, R2 coupled replica capture (<span class="math-inline"><i>f</i> &ge; 264/409</span>), and R3 signed-cycle boost restatement.
             </li>
@@ -3523,6 +3550,7 @@ def render_campaign_workbench_main(ctx: dict) -> tuple[str, str]:
               <li><strong>Audits 09&ndash;11, 13 &amp; 15 (<code>C11</code>, <code>C03</code>, <code>C02</code>, <code>C08</code>, <code>C07</code>):</strong> App. E filtered cylinder traces &amp; CDMW integer gluing weights; finite Type I subfactor decoupling &amp; inequivalent pure extensions (fn. 20); faithful 2-site JT clock obeying discrete Eqs. (4.2d)&ndash;(4.2e); AdS joint-cut convergence / uniform-thermal-budget equivalence &amp; bounded-energy multiplicity; Sec. 5.4 finite rational Gram null relations, two-boundary trace-gluing quotient/countermodels &amp; thermal pair-correlator convergence.</li>
               <li><strong>Audit 14 (<code>C10</code>):</strong> SymPy/mpmath/NumPy witnesses for Eqs. (D.9) contact-term separation, (D.10)&ndash;(D.12) Jacobian cancellation, Eq. (6.11) backreaction about classical <span class="math-inline"><i>q</i><sub>0</sub></span>, and <span class="math-inline"><i>E</i><sup>(2)</sup></span> conservation (caveat: <span class="math-inline"><i>H</i><sub>c</sub></span> construction, 4D reduced measure, and UV renormalization remain open).</li>
               <li><strong>Audit 16 (<code>C06</code>, <code>T01</code>):</strong> 81/81 mutants killed (cross-audited by Team Astra); explicit <span class="math-inline"><i>H</i><sup>2</sup></span> specialization of Eq. (A.36) on frame-mean-zero smearings; independent check of <code>P04</code> (A. M. Silva <code>arXiv:2611.36695v1</code>) with tighter Fewster density constant [1.022231, 1.022232] (caveat: <span class="math-inline"><i>n</i> = 2</span> <span class="math-inline"><i>L</i><sup>2</sup>(<i>H</i><sup>2</sup>)</span> shares the collapse window, the <span class="math-inline"><i>n</i><sup>2</sup>/&kappa;<sup>2</sup></span> floor is withdrawn at <span class="math-inline"><i>n</i> = 6</span>, and continuum multi-mode nonlinear <span class="math-inline">&Omega;</span> remains open).</li>
+              <li><strong>Audit 17 (<code>C06</code>, <code>T02</code>):</strong> {ctx['n_audit17_checks']} Lean 4 checks (Team Astra / GPT-6.2 Astra, PR #37) proving exact rational squeeze intervals, central-binomial / Wallis energy-prefix divergence at or above unit gain, and abstract conditional singleton-domain reduction &amp; complementary resolvent limit from explicit Mehler&ndash;Schur and Fourier Hardy hypotheses (caveat: continuum <span class="math-inline"><i>L</i><sup>2</sup>(&#8477;)</span> Mehler/Hardy theorems and the physical gravitational clock (4.26) remain open).</li>
               <li><strong>Audit 12 (<code>C07</code>, <code>T03</code>):</strong> R1 noncommuting heat comparator (<span class="math-inline">0 &le; <i>W</i> &le; 2<sup>&minus;<i>H</i><sub>0</sub></sup></span>), R2 sharp integer two-copy purity envelope, and R3 <code>S05</code> equivalence caveat (under Eq. D.25&rsquo;s uniform margin, R3 restates the one-copy trace obligation on good cycles rather than weakening it, removing the need for convergence to <span class="math-inline"><i>Z</i>[<i>X</i>]</span> or positivity of <span class="math-inline"><i>Z</i>[<i>X</i>]</span>).</li>
             </ul>
           </details>
@@ -4386,9 +4414,10 @@ def render_not_found_doc(
     *,
     primary_ctx: dict,
     css_hash: str,
+    js_hash: str,
     fav_hash: str,
 ) -> str:
-    """Render root-relative /404.html recovery page."""
+    """Render root-relative /404.html recovery page honoring stored sqg-theme via app.js."""
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -4422,6 +4451,7 @@ def render_not_found_doc(
       </div>
     </div>
   </main>
+  <script src="/assets/app.js?v={js_hash}" defer></script>
 </body>
 </html>
 """
@@ -4429,17 +4459,11 @@ def render_not_found_doc(
 
 def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, int]:
     repo_root = Path(__file__).resolve().parent.parent
-    site_dir = repo_root / "site" if output_dir is None else output_dir
-    api_dir = site_dir / "api"
-    assets_dir = site_dir / "assets"
-    note_dir = site_dir / "note" / "sec52"
+    target_dir = repo_root / "site" if output_dir is None else output_dir
+    target_dir.parent.mkdir(parents=True, exist_ok=True)
 
-    if site_dir.exists():
-        shutil.rmtree(site_dir)
-    api_dir.mkdir(parents=True, exist_ok=True)
-    assets_dir.mkdir(parents=True, exist_ok=True)
-    note_dir.mkdir(parents=True, exist_ok=True)
-
+    # Read & compile all inputs BEFORE touching target_dir, then emit into a sibling staging dir
+    # and swap atomically so a mid-build crash never leaves site/ deleted or half-written.
     all_compiled = load_campaign.compile_all_campaigns(repo_root)
     if not all_compiled:
         raise ValueError("No campaigns discovered under campaigns/*/")
@@ -4469,6 +4493,94 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
     css_hash = hashlib.sha256(css_bytes).hexdigest()[:12]
     js_hash = hashlib.sha256(js_bytes).hexdigest()[:12]
     fav_hash = hashlib.sha256(fav_bytes).hexdigest()[:12]
+
+    stage_dir = target_dir.parent / f".site-staging-{os.getpid()}"
+    if stage_dir.exists():
+        shutil.rmtree(stage_dir)
+    site_dir = stage_dir
+    api_dir = site_dir / "api"
+    assets_dir = site_dir / "assets"
+    note_dir = site_dir / "note" / "sec52"
+
+    try:
+        api_dir.mkdir(parents=True, exist_ok=True)
+        assets_dir.mkdir(parents=True, exist_ok=True)
+        note_dir.mkdir(parents=True, exist_ok=True)
+        home_len, n_suites_mirrored, emitted_routes = _emit_site_tree(
+            repo_root=repo_root,
+            site_dir=site_dir,
+            api_dir=api_dir,
+            assets_dir=assets_dir,
+            note_dir=note_dir,
+            campaign_contexts=campaign_contexts,
+            primary_ctx=primary_ctx,
+            campaigns_nav_href=campaigns_nav_href,
+            join_src=join_src,
+            join_txt=join_txt,
+            note_md_txt=note_md_txt,
+            css_bytes=css_bytes,
+            js_bytes=js_bytes,
+            fav_bytes=fav_bytes,
+            css_hash=css_hash,
+            js_hash=js_hash,
+            fav_hash=fav_hash,
+        )
+
+        # Atomic swap: move old target aside, promote stage_dir -> target_dir, then remove backup
+        backup_dir = target_dir.parent / f".site-prev-{os.getpid()}"
+        if backup_dir.exists():
+            shutil.rmtree(backup_dir)
+        had_existing = target_dir.exists() or target_dir.is_symlink()
+        if had_existing:
+            target_dir.rename(backup_dir)
+        try:
+            stage_dir.rename(target_dir)
+        except Exception:
+            if had_existing and backup_dir.exists() and not target_dir.exists():
+                backup_dir.rename(target_dir)
+            raise
+        finally:
+            if backup_dir.exists():
+                shutil.rmtree(backup_dir, ignore_errors=True)
+    except Exception:
+        if stage_dir.exists():
+            shutil.rmtree(stage_dir, ignore_errors=True)
+        raise
+
+    if not quiet:
+        label = (
+            f"{target_dir.relative_to(repo_root)}/"
+            if target_dir.is_relative_to(repo_root)
+            else f"{target_dir}/"
+        )
+        route_summary = ", ".join(f"{r} ({sz:,} B)" for r, sz in emitted_routes)
+        print(
+            f"Built static site into {label} ({len(campaign_contexts)} campaign(s), "
+            f"{n_suites_mirrored} audit suites mirrored): {route_summary}"
+        )
+    return home_len, n_suites_mirrored
+
+
+def _emit_site_tree(
+    *,
+    repo_root: Path,
+    site_dir: Path,
+    api_dir: Path,
+    assets_dir: Path,
+    note_dir: Path,
+    campaign_contexts: list[dict],
+    primary_ctx: dict,
+    campaigns_nav_href: str,
+    join_src: Path,
+    join_txt: str,
+    note_md_txt: str,
+    css_bytes: bytes,
+    js_bytes: bytes,
+    fav_bytes: bytes,
+    css_hash: str,
+    js_hash: str,
+    fav_hash: str,
+) -> tuple[int, int, list[tuple[str, int]]]:
 
     all_claims: list[dict] = []
     all_graves: list[dict] = []
@@ -4534,6 +4646,7 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
                 "repo_url": ctx["claims_data"]["repo_url"],
                 "source": dict(ctx["source_meta"]),
                 "url": f"/campaigns/{sc}/",
+                "agent_brief_template": f"/tasks/{sc}/{{task_id}}/agent.txt",
                 "api": {
                     "claims": f"/api/campaigns/{sc}/claims.json",
                     "tasks": f"/api/campaigns/{sc}/tasks.json",
@@ -4910,23 +5023,13 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
     not_found_bytes = render_not_found_doc(
         primary_ctx=primary_ctx,
         css_hash=css_hash,
+        js_hash=js_hash,
         fav_hash=fav_hash,
     ).encode("utf-8")
     (site_dir / "404.html").write_bytes(not_found_bytes)
     emitted_routes.append(("404.html", len(not_found_bytes)))
 
-    if not quiet:
-        label = (
-            f"{site_dir.relative_to(repo_root)}/"
-            if site_dir.is_relative_to(repo_root)
-            else f"{site_dir}/"
-        )
-        route_summary = ", ".join(f"{r} ({sz:,} B)" for r, sz in emitted_routes)
-        print(
-            f"Built static site into {label} ({len(campaign_contexts)} campaign(s), "
-            f"{n_suites_mirrored} audit suites mirrored): {route_summary}"
-        )
-    return len(home_bytes), n_suites_mirrored
+    return len(home_bytes), n_suites_mirrored, emitted_routes
 
 
 def check_site() -> int:

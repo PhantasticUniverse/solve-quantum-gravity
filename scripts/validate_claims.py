@@ -57,6 +57,13 @@ VALID_SUBSTATUSES = {
     "mixed_open_and_blocked",
 }
 
+VALID_STATUS_SUBSTATUS_MAP = {
+    "checked_narrow_algebra": {"narrow_algebra_only"},
+    "acknowledged_obligation": {"author_flagged_heuristic", "open_obligation", "partial_audit"},
+    "candidate_derivation_gap": {"unestablished_premise", "partial_audit"},
+    "open_or_blocked": {"partial_audit", "open_obligation", "blocked_upstream", "mixed_open_and_blocked"},
+}
+
 PROPAGATING_STATUSES = {
     "acknowledged_obligation",
     "candidate_derivation_gap",
@@ -174,10 +181,10 @@ ALLOWED_TASK_KEYS = {
     "gate",
     "target",
     "known_dead_ends",
-    "merged_audits",
     "claimed_by",
     "issue_url",
 }
+ALLOWED_TASK_COMPILED_KEYS = ALLOWED_TASK_KEYS | {"merged_audits", "agent_brief_url"}
 ALLOWED_OBSTRUCTION_KEYS = {
     "id",
     "claim_id",
@@ -1162,6 +1169,13 @@ def validate_campaign(
             errors.append(f"Claim {cid} substatus must be a string, got {substatus!r}")
         elif substatus and substatus not in VALID_SUBSTATUSES:
             errors.append(f"Invalid substatus on {cid}: {substatus!r} (allowed: {sorted(VALID_SUBSTATUSES)})")
+        elif substatus and isinstance(status, str) and status in VALID_STATUS_SUBSTATUS_MAP:
+            allowed_subs = VALID_STATUS_SUBSTATUS_MAP[status]
+            if substatus not in allowed_subs:
+                errors.append(
+                    f"Claim {cid} illegal status x substatus pair ({status!r}, {substatus!r}); "
+                    f"allowed substatuses for {status!r}: {sorted(allowed_subs)}"
+                )
 
         horizon = claim.get("horizon")
         if not isinstance(horizon, str) or horizon not in VALID_HORIZONS:
@@ -1392,6 +1406,17 @@ def validate_campaign(
             if isinstance(g_item, dict) and isinstance(g_item.get("id"), str) and g_item["id"].strip():
                 known_obstruction_ids.add(g_item["id"])
 
+    # Collect witness kinds per audit_id from compiled claims so contract_tier can be verified against actual witnesses
+    witness_kinds_by_audit: dict[str, set[str]] = {}
+    for c_item in claims:
+        if isinstance(c_item, dict) and isinstance(c_item.get("layer1_witnesses"), list):
+            for w_item in c_item["layer1_witnesses"]:
+                if isinstance(w_item, dict):
+                    waid = w_item.get("audit_id")
+                    wk = w_item.get("kind")
+                    if isinstance(waid, str) and isinstance(wk, str):
+                        witness_kinds_by_audit.setdefault(waid, set()).add(wk)
+
     # Validate audit manifests metadata compiled from audits/*/audit.json
     raw_audits = claims_data.get("audits", [])
     if not isinstance(raw_audits, list):
@@ -1416,7 +1441,7 @@ def validate_campaign(
         if atask is not None:
             if not isinstance(atask, str) or not atask.strip():
                 errors.append(f"Audit {aid!r} task_id must be null or a non-empty string, got {atask!r}")
-            elif known_task_ids and atask not in known_task_ids:
+            elif tasks_data is not None and atask not in known_task_ids:
                 errors.append(f"Audit {aid!r} task_id {atask!r} does not match any known task id")
         if "contract_tier" in a and a["contract_tier"] is not None:
             act = a["contract_tier"]
@@ -1425,6 +1450,20 @@ def validate_campaign(
                     f"Audit {aid!r} invalid contract_tier {act!r} "
                     f"(allowed: {sorted(VALID_VERIFICATION_CONTRACTS)})"
                 )
+            elif isinstance(aid, str):
+                wkinds = witness_kinds_by_audit.get(aid, set())
+                if act == "lean_proof" and "lean" not in wkinds:
+                    errors.append(
+                        f"Audit {aid!r} declares contract_tier='lean_proof' without any 'lean' Layer 1 witness (found: {sorted(wkinds)})"
+                    )
+                elif act == "certified_computation" and not (wkinds & {"symbolic", "numerical"}):
+                    errors.append(
+                        f"Audit {aid!r} declares contract_tier='certified_computation' without symbolic/numerical Layer 1 witnesses (found: {sorted(wkinds)})"
+                    )
+                elif act == "reproducible_computation" and not wkinds:
+                    errors.append(
+                        f"Audit {aid!r} declares contract_tier='reproducible_computation' without any Layer 1 witnesses"
+                    )
         if "acknowledges" in a:
             acks = a["acknowledges"]
             if not _is_str_list(acks) or any(not x.strip() for x in acks):
@@ -1504,7 +1543,7 @@ def validate_campaign(
             if not isinstance(t, dict):
                 errors.append("Every tasks entry must be an object")
                 continue
-            extra_tk = set(t.keys()) - ALLOWED_TASK_KEYS
+            extra_tk = set(t.keys()) - ALLOWED_TASK_COMPILED_KEYS
             if extra_tk:
                 errors.append(f"Task {t.get('id', '?')} contains disallowed key(s): {sorted(extra_tk)}")
             tid_raw = t.get("id")
@@ -1538,8 +1577,12 @@ def validate_campaign(
                     errors.append(f"Task {tid} merged_audits must be a list of strings")
                 else:
                     for ma in t["merged_audits"]:
-                        if seen_audits and ma not in seen_audits:
+                        if ma not in seen_audits:
                             errors.append(f"Task {tid} merged_audits references unknown audit {ma!r}")
+            if "agent_brief_url" in t:
+                abu = t["agent_brief_url"]
+                if not isinstance(abu, str) or not re.fullmatch(r"/tasks/\d{3}/[A-Za-z0-9_-]+/agent\.txt", abu):
+                    errors.append(f"Task {tid} invalid agent_brief_url: {abu!r}")
             t_claim_id = t.get("claim_id")
             if not isinstance(t_claim_id, str) or t_claim_id not in by_id:
                 errors.append(f"Task {tid} targets unknown claim {t_claim_id!r}")
@@ -2069,6 +2112,98 @@ def validate_schemas(repo_root: Path) -> list[str]:
             mn_st = ((mn_spec.get("properties") or {}).get("status") or {}).get("enum", []) if isinstance(mn_spec, dict) else []
             if set(mn_st) != VALID_LAYER2_STATUSES:
                 errors.append("schemas/claim.schema.json maintainer_note.status enum drifted from VALID_LAYER2_STATUSES")
+
+    # Cross-registry parity gate: verify scripts/build_site.py, scripts/preflight.py, and site_src/app.js
+    # keep their enum label registries 1:1 synchronized with schemas/*.schema.json
+    def _extract_py_dict_keys(py_path: Path) -> dict[str, set[str]]:
+        tree = ast.parse(py_path.read_text(encoding="utf-8"), filename=str(py_path))
+        found: dict[str, set[str]] = {}
+        for node in tree.body:
+            if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+                if isinstance(node.value, ast.Dict):
+                    keys: set[str] = set()
+                    ok_all = True
+                    for k in node.value.keys:
+                        if isinstance(k, ast.Constant) and isinstance(k.value, str):
+                            keys.add(k.value)
+                        else:
+                            ok_all = False
+                            break
+                    if ok_all:
+                        found[node.targets[0].id] = keys
+        return found
+
+    def _extract_js_map_keys(js_text: str, const_name: str) -> set[str] | None:
+        m = re.search(rf"const\s+{re.escape(const_name)}\s*=\s*new\s+Map\(\s*\[(.*?)\]\s*\);", js_text, flags=re.S)
+        if not m:
+            return None
+        return set(re.findall(r'\[\s*"([^"]+)"\s*,', m.group(1)))
+
+    try:
+        bs_path = load_campaign.require_regular_repo_entry(repo_root / "scripts" / "build_site.py", repo_root)
+        bs_dicts = _extract_py_dict_keys(bs_path)
+        bs_expected = {
+            "HORIZON_LABELS": VALID_HORIZONS,
+            "HORIZON_DESCRIPTIONS": VALID_HORIZONS,
+            "VERIFICATION_CONTRACT_LABELS": VALID_VERIFICATION_CONTRACTS,
+            "VERIFICATION_CONTRACT_CEILINGS": VALID_VERIFICATION_CONTRACTS,
+            "STATUS_LABELS": VALID_STATUSES,
+            "SUBSTATUS_LABELS": VALID_SUBSTATUSES,
+            "SUBSTATUS_KPI_SHORT": VALID_SUBSTATUSES,
+            "KIND_LABELS": VALID_TASK_KINDS,
+            "DIFFICULTY_LABELS": VALID_TASK_DIFFICULTIES,
+            "TASK_STATUS_LABELS": VALID_TASK_STATUSES,
+        }
+        for name, exp_keys in bs_expected.items():
+            actual = bs_dicts.get(name)
+            if actual is None:
+                errors.append(f"scripts/build_site.py missing expected enum registry dict {name}")
+            elif actual != exp_keys:
+                errors.append(
+                    f"scripts/build_site.py {name} keys {sorted(actual)} drifted from schema enum {sorted(exp_keys)}"
+                )
+    except Exception as exc:
+        errors.append(f"Failed cross-registry check on scripts/build_site.py: {exc}")
+
+    try:
+        pf_path = load_campaign.require_regular_repo_entry(repo_root / "scripts" / "preflight.py", repo_root)
+        pf_dicts = _extract_py_dict_keys(pf_path)
+        pf_expected = {
+            "HORIZON_DESCRIPTIONS": VALID_HORIZONS,
+            "CONTRACT_CEILINGS": VALID_VERIFICATION_CONTRACTS,
+        }
+        for name, exp_keys in pf_expected.items():
+            actual = pf_dicts.get(name)
+            if actual is None:
+                errors.append(f"scripts/preflight.py missing expected enum registry dict {name}")
+            elif actual != exp_keys:
+                errors.append(
+                    f"scripts/preflight.py {name} keys {sorted(actual)} drifted from schema enum {sorted(exp_keys)}"
+                )
+    except Exception as exc:
+        errors.append(f"Failed cross-registry check on scripts/preflight.py: {exc}")
+
+    try:
+        js_path = load_campaign.require_regular_repo_entry(repo_root / "site_src" / "app.js", repo_root)
+        js_text = js_path.read_text(encoding="utf-8")
+        js_expected = {
+            "STATUS_LABELS": VALID_STATUSES,
+            "SUBSTATUS_LABELS": VALID_SUBSTATUSES,
+            "TASK_STATUS_LABELS": VALID_TASK_STATUSES,
+            "TASK_KIND_LABELS": VALID_TASK_KINDS,
+            "HORIZON_LABELS": VALID_HORIZONS,
+        }
+        for name, exp_keys in js_expected.items():
+            actual = _extract_js_map_keys(js_text, name)
+            if actual is None:
+                errors.append(f"site_src/app.js missing expected enum registry Map {name}")
+            elif actual != exp_keys:
+                errors.append(
+                    f"site_src/app.js {name} keys {sorted(actual)} drifted from schema enum {sorted(exp_keys)}"
+                )
+    except Exception as exc:
+        errors.append(f"Failed cross-registry check on site_src/app.js: {exc}")
+
     return errors
 
 
