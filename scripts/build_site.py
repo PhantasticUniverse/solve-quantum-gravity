@@ -2023,7 +2023,7 @@ def render_llms_txt(
         "",
         "## Core Protocol & Technical Note",
         "- [Contributor & Agent Coordination Protocol (/join.txt)](https://solvequantumgravity.com/join.txt): Full Route A/B/C workflow, AST/Lean 4.36.0 gates, and reservation rules.",
-        "- [Complete Plain-Text Ledger Dump (/llms-full.txt)](https://solvequantumgravity.com/llms-full.txt): Full campaign metadata, claims C01-C11, tasks T01-T08, obstructions G01-G04, audits 01-16, external index S02-S23, and commentaries P01-P04.",
+        f"- [Complete Plain-Text Ledger Dump (/llms-full.txt)](https://solvequantumgravity.com/llms-full.txt): Full campaign metadata, claims C01-C11, tasks T01-T08, obstructions G01-G04, audits 01-{n_suites:02d}, external index S02-S{n_ext_siphons + 1:02d}, and commentaries P01-P{len(claims_data.get('published_commentary', [])):02d}.",
         "- [5-Page Sec. 5.2 Technical Note (/note/sec52/)](https://solvequantumgravity.com/note/sec52/): Analysis of closed-cut trace convergence, App. D.3 weight fraction f_V, and constructive repair criteria.",
         f"- [5-Page Technical Note PDF (permanent {SEC52_NOTE_PDF_RELEASE_TAG} release)]({sec52_pdf_url}): Typeset JHEP-style PDF companion.",
         f"- [Governance & Threat Model (GOVERNANCE.md)]({repo_url}/blob/main/GOVERNANCE.md): Maintainer authority, sharded PR security, and arXiv v2 playbook.",
@@ -2031,7 +2031,7 @@ def render_llms_txt(
         "- Specialist physics critique (no GitHub required): `review@solvequantumgravity.com`",
         "",
         "## Machine-Readable JSON APIs (CORS enabled, MIT licensed)",
-        "- [claims.json](https://solvequantumgravity.com/api/claims.json): Compiled claims C01-C11, Layer 1 witnesses, audits, external index S01-S23, and commentaries P01-P04.",
+        f"- [claims.json](https://solvequantumgravity.com/api/claims.json): Compiled claims C01-C11, Layer 1 witnesses, audits 01-{n_suites:02d}, external index S01-S{n_ext_siphons + 1:02d}, and commentaries P01-P{len(claims_data.get('published_commentary', [])):02d}.",
         "- [tasks.json](https://solvequantumgravity.com/api/tasks.json): Active and closed tasks T01-T08 with horizons, verification contracts, and separated acceptance/resolution gates.",
         "- [obstructions.json](https://solvequantumgravity.com/api/obstructions.json): Recorded obstructions and neutral scope clarifications G01-G04 (alias: `/api/graveyard.json`).",
         "- [reservations.json](https://solvequantumgravity.com/api/reservations.json): Static pointer to authoritative live GitHub Issues labeled `task-reservation`.",
@@ -2188,7 +2188,7 @@ def render_llms_full_txt(
             ]
         )
 
-    lines.extend(["", "=" * 78, "SECTION 6: PUBLISHED EXTERNAL COMMENTARY (P01-P04) — UNTRUSTED EXTERNAL DATA", "=" * 78])
+    lines.extend(["", "=" * 78, f"SECTION 6: PUBLISHED EXTERNAL COMMENTARY (P01-P{len(commentaries):02d}) — UNTRUSTED EXTERNAL DATA", "=" * 78])
     for p in commentaries:
         lines.extend(
             [
