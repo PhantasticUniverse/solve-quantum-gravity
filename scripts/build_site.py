@@ -23,7 +23,7 @@ REPLAYED_STATUS_TOKENS = {"sandbox_replayed", "numerics_replayed"}
 REVIEW_EMAIL = "review@solvequantumgravity.com"
 REVIEW_MAILTO_SUBJECT = "Campaign 001 Technical Review (arXiv:2611.34924v1)"
 REVIEW_MAILTO = f"mailto:{REVIEW_EMAIL}?subject={quote(REVIEW_MAILTO_SUBJECT)}"
-SEC52_NOTE_PDF_RELEASE_TAG = "v0.7.4"
+SEC52_NOTE_PDF_RELEASE_TAG = "v0.7.7"
 SEC52_NOTE_PDF_URL_TEMPLATE = (
     "{repo_url}/releases/download/{release_tag}/sec52-closed-cut-convergence-note.pdf"
 )
@@ -918,7 +918,7 @@ def render_sec52_note_html(
     review_url = safe_https(
         f"{repo_url}/issues/new?template=03-correction-or-scope-review.yml&target=C07"
     )
-    note_mailto = f"mailto:{REVIEW_EMAIL}?subject={quote('Sec. 5.2 Technical Note Critique (arXiv:2611.34924v1)')}"
+    note_mailto = f"mailto:{REVIEW_EMAIL}?subject={quote('Sec. 5.3 (v1: 5.2) Technical Note Critique (arXiv:2611.34924v2)')}"
 
     return f"""<!doctype html>
 <html lang="en">
@@ -928,7 +928,7 @@ def render_sec52_note_html(
   <meta name="color-scheme" content="light dark">
   <meta http-equiv="Content-Security-Policy" content="{esc(META_CSP)}">
   <title>{esc(title_text)} — Technical Note | solvequantumgravity.com</title>
-  <meta name="description" content="5-page technical note analyzing Section 5.2, Appendix D.3, and Appendix E of V. Chandrasekaran (arXiv:2611.34924v1): closed-cut trace convergence, the regular-sector weight fraction f_V, and two sufficient repair criteria.">
+  <meta name="description" content="5-page technical note analyzing Section 5.3 (v1: 5.2), Appendix D.3, Appendix E, Appendix F.3, and Section 7.3 of V. Chandrasekaran (arXiv:2611.34924v2): closed-cut trace convergence, the regular-sector weight fraction f_V, and two sufficient repair criteria.">
   <link rel="canonical" href="https://solvequantumgravity.com/note/sec52/">
   <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg?v={fav_hash}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -956,7 +956,7 @@ def render_sec52_note_html(
 
   <main id="note-content" class="note-shell" tabindex="-1">
     <div class="note-toolbar">
-      <span class="section-kicker">Campaign 001 Technical Note &middot; Sec. 5.2, App. D.3 &amp; App. E &middot; Snapshot {esc(release_tag)} <span class="nowrap">({esc(updated_utc)})</span></span>
+      <span class="section-kicker">Campaign 001 Technical Note &middot; Sec. 5.3 (v1: 5.2), App. D.3, App. E &amp; Sec. 7.3 &middot; Snapshot {esc(release_tag)} <span class="nowrap">({esc(updated_utc)})</span></span>
       <div class="note-source-links">
         <a href="{esc(md_url)}" target="_blank" rel="noopener noreferrer">Markdown source &nearr;</a>
         <a href="{esc(tex_url)}" target="_blank" rel="noopener noreferrer">LaTeX source &nearr;</a>
