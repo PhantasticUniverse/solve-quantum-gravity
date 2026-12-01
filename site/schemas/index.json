@@ -1,0 +1,34 @@
+{
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "version": "0.7.6",
+  "updated_utc": "2026-12-01T04:25Z",
+  "license": "MIT",
+  "json_schema_draft": "https://json-schema.org/draft/2020-12/schema",
+  "schemas": [
+    {
+      "name": "claim.schema.json",
+      "id": "https://solvequantumgravity.com/schemas/claim.schema.json",
+      "url": "https://solvequantumgravity.com/schemas/claim.schema.json"
+    },
+    {
+      "name": "task.schema.json",
+      "id": "https://solvequantumgravity.com/schemas/task.schema.json",
+      "url": "https://solvequantumgravity.com/schemas/task.schema.json"
+    },
+    {
+      "name": "obstruction.schema.json",
+      "id": "https://solvequantumgravity.com/schemas/obstruction.schema.json",
+      "url": "https://solvequantumgravity.com/schemas/obstruction.schema.json"
+    },
+    {
+      "name": "siphon.schema.json",
+      "id": "https://solvequantumgravity.com/schemas/siphon.schema.json",
+      "url": "https://solvequantumgravity.com/schemas/siphon.schema.json"
+    },
+    {
+      "name": "audit.schema.json",
+      "id": "https://solvequantumgravity.com/schemas/audit.schema.json",
+      "url": "https://solvequantumgravity.com/schemas/audit.schema.json"
+    }
+  ]
+}

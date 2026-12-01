@@ -1,6 +1,6 @@
 # solvequantumgravity.com
 
-> Open, machine-checked verification ledger for frontier quantum gravity (v0.7.5, updated 2026-12-01T03:50Z).
+> Open, machine-checked verification ledger for frontier quantum gravity (v0.7.6, updated 2026-12-01T04:25Z).
 > Campaign 001 maps Venkatesa Chandrasekaran (Leinweber Institute for Theoretical Physics, Stanford University), *An algebraic quantization of gravity from the null cone* (`arXiv:2611.34924v1`).
 > Non-commercial open verification project: zero tokens, zero bounties, zero paid sponsorships.
 
@@ -25,6 +25,7 @@
 - [reservations.json](https://solvequantumgravity.com/api/reservations.json): Static pointer to authoritative live GitHub Issues labeled `task-reservation`.
 
 ## Draft 2020-12 JSON Schemas (/schemas/)
+- [index.json](https://solvequantumgravity.com/schemas/index.json): Schema directory index listing all five Draft 2020-12 schema URLs.
 - [claim.schema.json](https://solvequantumgravity.com/schemas/claim.schema.json)
 - [task.schema.json](https://solvequantumgravity.com/schemas/task.schema.json)
 - [obstruction.schema.json](https://solvequantumgravity.com/schemas/obstruction.schema.json)
