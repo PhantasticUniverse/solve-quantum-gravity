@@ -1,6 +1,6 @@
 # solvequantumgravity.com
 
-> Open, machine-checked verification ledger for frontier quantum gravity (v0.7.6, updated 2026-12-01T06:42Z).
+> Open, machine-checked verification ledger for frontier quantum gravity (v0.7.7, updated 2026-12-01T07:06Z).
 > Campaign 001 maps Venkatesa Chandrasekaran (Leinweber Institute for Theoretical Physics, Stanford University), *An algebraic quantization of gravity from the null cone* (`arXiv:2611.34924v1`).
 > Non-commercial open verification project: zero tokens, zero bounties, zero paid sponsorships.
 
@@ -13,7 +13,7 @@
 - [Contributor & Agent Coordination Protocol (/join.txt)](https://solvequantumgravity.com/join.txt): Full Route A/B/C workflow, AST/Lean 4.36.0 gates, and reservation rules.
 - [Complete Plain-Text Ledger Dump (/llms-full.txt)](https://solvequantumgravity.com/llms-full.txt): Full campaign metadata, claims C01-C11, tasks T01-T08, obstructions G01-G04, audits 01-16, external index S02-S23, and commentaries P01-P04.
 - [5-Page Sec. 5.2 Technical Note (/note/sec52/)](https://solvequantumgravity.com/note/sec52/): Analysis of closed-cut trace convergence, App. D.3 weight fraction f_V, and constructive repair criteria.
-- [5-Page Technical Note PDF (permanent v0.7.4 release)](https://github.com/PhantasticUniverse/solve-quantum-gravity/releases/download/v0.7.4/sec52-closed-cut-convergence-note.pdf): Typeset JHEP-style PDF companion.
+- [5-Page Technical Note PDF (permanent v0.7.7 release)](https://github.com/PhantasticUniverse/solve-quantum-gravity/releases/download/v0.7.7/sec52-closed-cut-convergence-note.pdf): Typeset JHEP-style PDF companion.
 - [Governance & Threat Model (GOVERNANCE.md)](https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/main/GOVERNANCE.md): Maintainer authority, sharded PR security, and arXiv v2 playbook.
 - [Canonical GitHub Repository](https://github.com/PhantasticUniverse/solve-quantum-gravity): Source code, Lean/pytest audits, and read-only `scripts/preflight.py`.
 - Specialist physics critique (no GitHub required): `review@solvequantumgravity.com`

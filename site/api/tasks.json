@@ -1,8 +1,8 @@
 {
   "campaign_id": "001-chandrasekaran-2611.34924",
   "license": "MIT",
-  "version": "0.7.6",
-  "updated_utc": "2026-12-01T06:42Z",
+  "version": "0.7.7",
+  "updated_utc": "2026-12-01T07:06Z",
   "schema_version": 6,
   "reservations_source": "https://github.com/PhantasticUniverse/solve-quantum-gravity/issues?q=is%3Aissue+is%3Aopen+label%3Atask-reservation",
   "reservations_feed": "/api/reservations.json",
