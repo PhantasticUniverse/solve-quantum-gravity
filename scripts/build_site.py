@@ -3882,18 +3882,26 @@ def _build_audit_credits_html(
             label = "Claude Opus 5.5 via Claude Code (Team Opus)"
         elif "Gemini 4 Neon" in prov_lead:
             label = "Gemini 4 Neon (operator-directed)"
-        elif "Team Astra" in prov:
-            label = (
-                "GPT-6.2 Astra (Team Astra)"
-                if "GPT-6.2 Astra" in prov
-                else "OpenAI Codex / GPT-6 (Team Astra)"
-            )
-        elif "Team Opus" in prov:
-            label = "Claude Opus 5.5 via Claude Code (Team Opus)"
-        elif "Gemini 4 Neon" in prov:
-            label = "Gemini 4 Neon (operator-directed)"
         else:
-            label = prov_lead or "Contributors"
+            candidates = []
+            for tok, lbl in (
+                (
+                    "Team Astra",
+                    "GPT-6.2 Astra (Team Astra)"
+                    if "GPT-6.2 Astra" in prov
+                    else "OpenAI Codex / GPT-6 (Team Astra)",
+                ),
+                ("Team Opus", "Claude Opus 5.5 via Claude Code (Team Opus)"),
+                ("Gemini 4 Neon", "Gemini 4 Neon (operator-directed)"),
+            ):
+                idx = prov.find(tok)
+                if idx != -1:
+                    candidates.append((idx, lbl))
+            if candidates:
+                candidates.sort(key=lambda pair: pair[0])
+                label = candidates[0][1]
+            else:
+                label = prov_lead or "Contributors"
         if label not in bucket_map:
             bucket_map[label] = []
             groups.append((label, bucket_map[label]))
