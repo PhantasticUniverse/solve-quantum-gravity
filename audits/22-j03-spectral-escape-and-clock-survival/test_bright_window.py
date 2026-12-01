@@ -6,6 +6,7 @@ import numpy as np
 
 from bright_window import (
     accepted_vectors,
+    oscillator_levels,
     compression_ratio,
     escape_bound_vector,
     flag_block,
@@ -52,6 +53,7 @@ def test_window_escape_bound_abstract_saturation_and_cor32():
         worst = max(worst, ratio / eps)
         aw, au = np.linalg.eigh(A)
         a_half = (au * np.sqrt(np.clip(aw, 0, None))) @ au.T
+        assert math.isclose(ratio, float(np.linalg.norm(a_half @ P, 2)) ** 2, rel_tol=1e-9)  # ||A^{1/2} P||^2
         for phi in rng.standard_normal((5, dim)):
             lhs = float(np.linalg.norm(P @ phi))
             rhs = escape_bound_vector(min(eps, 1.0), float(np.linalg.norm(a_half @ phi)),
@@ -86,6 +88,16 @@ def test_positive_rank_bright_flag_model_rate_sharpness_and_dark_survival():
     l/E_0, l = mu_-(E_0) and g -> inf the bright overlap / eps_N -> 1 (rank 1): the sqrt(l/Lam) rate is sharp.
     With a Mogni Assumption-1 remainder r_N ~ c2 sqrt N the rate is N^{-3/2}; with the uniform classical block bound
     of Part II.1 (c2 = 0 at leading classical order) it is N^{-2}."""
+    # H_osc = (1/4)(x^2 + p^2) with [x, p] = i lam: levels (lam/2)(n + 1/2), checked against a truncated oscillator
+    for lam in (0.7, 3.0):
+        a = np.diag(np.sqrt(np.arange(1, 40)), 1)
+        x, p = math.sqrt(lam / 2) * (a + a.T), 1j * math.sqrt(lam / 2) * (a.T - a)
+        low = np.linalg.eigvalsh(0.25 * (x @ x + p @ p))[:5]
+        levels = sorted(e for e, _ in oscillator_levels([lam], max_quanta=4))
+        assert np.allclose(low, levels, rtol=1e-10)
+        assert np.allclose(np.diag(x @ p - p @ x)[:30], 1j * lam)
+    lev = dict((n, e) for e, n in oscillator_levels([1.0, 2.0], max_quanta=2))
+    assert math.isclose(lev[(1, 0)] - lev[(0, 0)], 0.5) and math.isclose(lev[(0, 1)] - lev[(0, 0)], 1.0)
     lams = {n: mogni_pair_strengths(n) for n in (4, 8, 16, 32, 64)}
     totals = [float(v.sum()) for v in lams.values()]
     for a, b in zip(totals, totals[1:]):

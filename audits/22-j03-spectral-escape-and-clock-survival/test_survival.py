@@ -136,7 +136,9 @@ def test_endpoint_threshold_and_finite_rank_reference_projection():
             E = escaping_basis_clock(n, dim)
             masses.append(float(phi @ spectral_projection(E, 0, thr) @ phi))
             R = generalized_resolvent(E, dim)
-            assert float(np.linalg.norm(R @ phi)) <= 1 / (n + 1) + math.sqrt(float(np.sum(phi[n:] ** 2))) + 1e-15
+            exact = math.sqrt(float(np.sum(phi[:n] ** 2)) / (n + 1) ** 2 + float(np.sum(phi[n:] ** 2)))
+            assert math.isclose(float(np.linalg.norm(R @ phi)), exact, rel_tol=1e-12)
+            assert np.allclose(R @ (E + np.eye(dim)), np.eye(dim), atol=1e-12)  # (E + 1)^{-1}, no other shift
         assert masses[-1] < masses[1] and masses[-1] < 0.06
         if thr < 16:
             assert all(b < a for a, b in zip(masses, masses[1:]))

@@ -136,6 +136,7 @@ def test_mogni_hs_bound_and_four_terms_on_large_holonomy_loops():
             for t, b in zip(r["terms"], term_bounds(eps, v, xi2)):
                 assert t <= b
             bound = mogni_hs_bound(eps, v, xi2)
+            assert math.isclose(sum(term_bounds(eps, v, xi2)), bound, rel_tol=1e-12)  # App. A arithmetic
             assert r["hs"] <= bound <= mogni_c_eps(eps) * xi2
             assert 40 < bound / r["hs"] < 120
             assert r["terms"][3] == max(r["terms"])
@@ -172,6 +173,12 @@ def test_pair_sum_is_uniform_in_n_block_bound_versus_eq24():
         blocks.append(sum(bl))
         mogni.append(math.sqrt(npairs) * hs)
     assert abs(sums[-1] / sums[-2] - 1) < 0.02 and 700 < sums[-1] < 760
+    # per-cell form with the cell's own lower end l_k: ||T_kk||_HS <= l_k^-2 (4 + 8 tau_k + 2 tau_k^2) Xi2(I_k),
+    # asymptotically attained (the d (x) d term, cos Phi -> 1 on shrinking cells)
+    cells, _ = cell_pairs(lo, hi, 128)
+    ratios = np.array([block_hs(c, (a_, b_)) / (block_constant(a_, math.log(b_ / a_)) * focusing2(c, a_, b_, 16))
+                       for a_, b_ in cells])
+    assert ratios.max() <= 1 and ratios.min() > 0.9 and np.median(ratios) > 0.95
     assert max(blocks) < 1700 and blocks[-1] / blocks[0] < 1.4
     assert math.isclose(mogni[-1] / mogni[0], math.sqrt(32), rel_tol=1e-12)
     assert mogni[-1] / sums[-1] > 17
