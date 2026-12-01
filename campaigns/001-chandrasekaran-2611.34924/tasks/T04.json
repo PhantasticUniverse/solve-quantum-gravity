@@ -5,6 +5,8 @@
   "kind": "symbolic",
   "difficulty": "solid",
   "status": "partial_evidence_merged",
+  "horizon": "incremental",
+  "verification_contract": "certified_computation",
   "route": "in_repo",
   "reviewer": "Operator / AI triage only (independent specialist physics review open)",
   "acceptance_gate": "Deterministic SymPy + pytest audit of Eq. (A.14) finite-cap domains, Eq. (3.34) pullback, and local curved-cut charge cancellation (Audit 05 merged by OpenAI Codex / GPT-6)",

@@ -20,7 +20,7 @@ import sys
 DEFAULT_REPO = "PhantasticUniverse/solve-quantum-gravity"
 REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 
-INFRA_PREFIXES = (".github/", "scripts/", "site_src/", "site/")
+INFRA_PREFIXES = (".github/", "scripts/", "schemas/", "site_src/", "site/")
 INFRA_EXACT = {"requirements.txt", "GOVERNANCE.md", "SECURITY.md", ".gitignore"}
 AUDIT_PATH_RE = re.compile(r"^audits/([A-Za-z0-9_-]+)/(.+)$")
 AUDIT_JSON_RE = re.compile(r"^audits/[A-Za-z0-9_-]+/audit\.json$")

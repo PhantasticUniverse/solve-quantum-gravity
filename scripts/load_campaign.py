@@ -13,6 +13,21 @@ BIDI_CONTROL_CHARS = frozenset(
     "\u061c\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069"
 )
 
+VALID_HORIZONS = {
+    "sharp",
+    "conditional",
+    "incremental",
+    "programme",
+    "conceptual",
+}
+
+VALID_VERIFICATION_CONTRACTS = {
+    "lean_proof",
+    "certified_computation",
+    "reproducible_computation",
+    "specialist_review",
+}
+
 ALLOWED_AUDIT_MANIFEST_KEYS = {
     "audit_id",
     "campaign_id",
@@ -24,6 +39,8 @@ ALLOWED_AUDIT_MANIFEST_KEYS = {
     "summary",
     "files",
     "layer1_witnesses",
+    "contract_tier",
+    "acknowledges",
     "paper_version",
     "revision_disposition",
 }
@@ -59,6 +76,7 @@ ALLOWED_CLAIM_SHARD_KEYS = {
     "depends_on",
     "status",
     "substatus",
+    "horizon",
     "epistemic_note",
     "conditional_assumptions",
     "open_obligations",
@@ -91,6 +109,8 @@ ALLOWED_TASK_KEYS = {
     "kind",
     "difficulty",
     "status",
+    "horizon",
+    "verification_contract",
     "route",
     "reviewer",
     "acceptance_gate",
@@ -293,6 +313,12 @@ def compile_campaign(cdir: Path, repo_root: Path) -> dict:
             raise ValueError(f"Disallowed key(s) in {p.relative_to(repo_real).as_posix()}: {sorted(extra)}")
         if rec.get("id") != p.stem:
             raise ValueError(f"Claim shard filename {p.name} does not match id {rec.get('id')!r}")
+        c_horizon = rec.get("horizon")
+        if not isinstance(c_horizon, str) or c_horizon not in VALID_HORIZONS:
+            raise ValueError(
+                f"Claim shard {p.relative_to(repo_real).as_posix()} invalid or missing horizon {c_horizon!r} "
+                f"(allowed: {sorted(VALID_HORIZONS)})"
+            )
         claims_raw.append(rec)
 
     siphons_raw: list[dict] = []
@@ -320,6 +346,18 @@ def compile_campaign(cdir: Path, repo_root: Path) -> dict:
             raise ValueError(f"Disallowed key(s) in {p.relative_to(repo_real).as_posix()}: {sorted(extra)}")
         if rec.get("id") != p.stem:
             raise ValueError(f"Task shard filename {p.name} does not match id {rec.get('id')!r}")
+        t_horizon = rec.get("horizon")
+        if not isinstance(t_horizon, str) or t_horizon not in VALID_HORIZONS:
+            raise ValueError(
+                f"Task shard {p.relative_to(repo_real).as_posix()} invalid or missing horizon {t_horizon!r} "
+                f"(allowed: {sorted(VALID_HORIZONS)})"
+            )
+        t_contract = rec.get("verification_contract")
+        if not isinstance(t_contract, str) or t_contract not in VALID_VERIFICATION_CONTRACTS:
+            raise ValueError(
+                f"Task shard {p.relative_to(repo_real).as_posix()} invalid or missing verification_contract "
+                f"{t_contract!r} (allowed: {sorted(VALID_VERIFICATION_CONTRACTS)})"
+            )
         if "merged_audits" in rec:
             raw_ma = rec["merged_audits"]
             if not isinstance(raw_ma, list) or not all(isinstance(x, str) and x.strip() for x in raw_ma):
@@ -419,6 +457,25 @@ def compile_campaign(cdir: Path, repo_root: Path) -> dict:
             raise ValueError(f"Audit manifest {suite_name} task_id must be null or a non-empty string, got {tid!r}")
         if isinstance(tid, str) and tid:
             merged_audits_by_task.setdefault(tid, []).append(suite_name)
+        if "contract_tier" in aman and aman["contract_tier"] is not None:
+            ct = aman["contract_tier"]
+            if not isinstance(ct, str) or ct not in VALID_VERIFICATION_CONTRACTS:
+                raise ValueError(
+                    f"Audit manifest {suite_name} invalid contract_tier {ct!r} "
+                    f"(allowed: {sorted(VALID_VERIFICATION_CONTRACTS)})"
+                )
+        if "acknowledges" in aman:
+            acks = aman["acknowledges"]
+            if not isinstance(acks, list) or not all(isinstance(x, str) and x.strip() for x in acks):
+                raise ValueError(
+                    f"Audit manifest {suite_name} acknowledges must be a list of non-empty obstruction ID strings"
+                )
+            known_obs = {str(o.get("id")) for o in obstructions_raw if isinstance(o.get("id"), str)}
+            unknown_acks = [x for x in acks if x not in known_obs]
+            if unknown_acks:
+                raise ValueError(
+                    f"Audit manifest {suite_name} acknowledges unknown obstruction ID(s): {unknown_acks}"
+                )
         audit_entry: dict[str, object] = {
             "audit_id": suite_name,
             "title": aman.get("title", ""),
@@ -430,9 +487,9 @@ def compile_campaign(cdir: Path, repo_root: Path) -> dict:
             "files": list(rel_files),
             "witness_count": len(raw_wits),
         }
-        for opt_k in ("paper_version", "revision_disposition"):
+        for opt_k in ("contract_tier", "acknowledges", "paper_version", "revision_disposition"):
             if opt_k in aman:
-                audit_entry[opt_k] = aman[opt_k]
+                audit_entry[opt_k] = list(aman[opt_k]) if opt_k == "acknowledges" else aman[opt_k]
         audits_meta.append(audit_entry)
 
     # Derive S01.claims_touched canonically from all claims with >=1 Layer 1 witness.
@@ -509,6 +566,7 @@ def compile_campaign(cdir: Path, repo_root: Path) -> dict:
             "depends_on": list(c["depends_on"]),
             "status": c["status"],
             "substatus": c.get("substatus", ""),
+            "horizon": c["horizon"],
             "epistemic_note": c.get("epistemic_note", ""),
             "conditional_assumptions": list(c.get("conditional_assumptions", [])),
             "evidence": ev,

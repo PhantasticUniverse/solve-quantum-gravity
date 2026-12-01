@@ -10,6 +10,7 @@
   ],
   "status": "candidate_derivation_gap",
   "substatus": "unestablished_premise",
+  "horizon": "conditional",
   "epistemic_note": "Valid conditional reductio resting on an unestablished finite-trace premise (App. E Cond. 1 p. 77 / Eq. E.15a p. 79); SHIN09-git (S02) & Audit 01 refute Eq. (4.29) => closed-cut convergence, while Audits 07 & 12 isolate App. D.3's f_V transfer bound and three constructive repair targets (R1-R3).",
   "conditional_assumptions": [
     "Requires independent nonperturbative proof of finite closed trace or uniform regular-sector weight fraction f_V in Eq. (D.47) ruling out Type II_1 mimicry (CLPW 2206.10780, Jensen-Sorce-Speranza 2306.01837) and Type I_infinity (CDMW arXiv:2310.02189v3 §3.5, Eq. 3.56, p. 29)"

@@ -9,6 +9,7 @@
   ],
   "status": "open_or_blocked",
   "substatus": "blocked_upstream",
+  "horizon": "conditional",
   "epistemic_note": "Blocked by upstream C07. In-repo Audit 13 (`13-sec52-ads-thermal-trace-lean`, 24 Lean 4 witnesses) formally proves on rational finite-profile models that signed joint-cut convergence to zero over all finite pair sets is equivalent to a uniform finite thermal budget (separating single-area, zero-Hamiltonian, and geometric-ladder models); note also CDMW arXiv:2310.02189v3 §3.5, Eq. 3.56, p. 29 yields Type I_infinity discrete spectrum allowing tr(1) = +∞ without finite total dimension.",
   "conditional_assumptions": [
     "Depends on C06 and C07"

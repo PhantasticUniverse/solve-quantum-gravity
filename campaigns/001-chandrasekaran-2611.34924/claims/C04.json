@@ -9,6 +9,7 @@
   ],
   "status": "checked_narrow_algebra",
   "substatus": "narrow_algebra_only",
+  "horizon": "sharp",
   "epistemic_note": "Finite-list Int/Nat Cauchy-Schwarz checked in-repo in Lean (Audit 04, importing Bessel/norm bounds); infinite-dimensional bounded-operator Hilbert-space proofs are sandbox-replayed in S05 (CutSums.lean) and S02/S18 (identity-sewing form), and remain conditional on C03.",
   "conditional_assumptions": [
     "Depends on C03 (open_or_blocked) and Eq. (4.18) Bessel/norm bounds imported as hypotheses in OpenCutAudit.lean:185-188"

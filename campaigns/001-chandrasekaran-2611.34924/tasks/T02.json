@@ -5,6 +5,8 @@
   "kind": "lean",
   "difficulty": "hard",
   "status": "open",
+  "horizon": "sharp",
+  "verification_contract": "lean_proof",
   "route": "route_b_mathlib_recommended",
   "reviewer": "Operator / AI triage only (independent specialist physics review open)",
   "acceptance_gate": "Milestone 1 (strict supercritical 4AB > 1 via Phragmen-Lindelof) in a pinned-Mathlib Route B Lean 4 repo or dependency-free in-repo Lean 4 module (0 sorry, std axioms)",

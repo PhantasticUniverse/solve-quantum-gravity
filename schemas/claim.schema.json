@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://solvequantumgravity.com/schemas/claim.schema.json",
+  "title": "Campaign Claim Shard",
+  "description": "Single-source schema for campaigns/<campaign_id>/claims/C*.json shards in solvequantumgravity.com.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "short_label",
+    "location",
+    "statement",
+    "depends_on",
+    "status",
+    "horizon",
+    "maintainer_note"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "short_label": {
+      "type": "string",
+      "minLength": 1
+    },
+    "location": {
+      "type": "string",
+      "minLength": 1
+    },
+    "statement": {
+      "type": "string",
+      "minLength": 1
+    },
+    "depends_on": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]+$"
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "acknowledged_obligation",
+        "candidate_derivation_gap",
+        "checked_narrow_algebra",
+        "open_or_blocked"
+      ]
+    },
+    "substatus": {
+      "type": "string",
+      "enum": [
+        "author_flagged_heuristic",
+        "blocked_upstream",
+        "mixed_open_and_blocked",
+        "narrow_algebra_only",
+        "open_obligation",
+        "partial_audit",
+        "unestablished_premise"
+      ]
+    },
+    "horizon": {
+      "type": "string",
+      "description": "Problem scope horizon distinguishing sharp mathematical identities from conditional obligations and long-horizon continuum programmes.",
+      "enum": [
+        "conceptual",
+        "conditional",
+        "incremental",
+        "programme",
+        "sharp"
+      ]
+    },
+    "epistemic_note": {
+      "type": "string"
+    },
+    "conditional_assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "open_obligations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "maintainer_note": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "reviewer",
+        "date",
+        "rationale"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "maintainer_reviewed",
+            "pending"
+          ]
+        },
+        "reviewer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "paper_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision_disposition": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}
