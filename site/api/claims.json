@@ -4,7 +4,7 @@
   "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity",
   "license": "MIT",
   "version": "0.7.6",
-  "updated_utc": "2026-12-01T04:25Z",
+  "updated_utc": "2026-12-01T06:32Z",
   "siphon_cutoff_utc": "2026-11-30T10:45Z",
   "schema_version": 6,
   "source": {
@@ -3861,5 +3861,7 @@
         "Circularity of the gravitational realization (noted across sandbox-replayed S02, sandbox-replayed S05 `QuantGrav/Diamond/AxiomFive.lean` — requiring explicit `S.AreaBoundAt ℓ` — and S06 `audit/E.md:39`'s elementary prose H = 0 on ell^2 counterexample, not code-checked): App. E.2 (text following Eq. E.9) and App. E.3 (Eq. E.17 and text before Eq. E.18) explicitly invoke d_D = dim H_D < ∞ (Eq. 5.39c, C07) and AdS trace finiteness (Eqs. 5.45-5.46, C08) to verify Condition 5, so Condition 5 cannot be invoked retroactively to close C07."
       ]
     }
-  ]
+  ],
+  "latest_detected_arxiv_id": "2611.34924v2",
+  "revision_status": "v2_diff_and_reanchoring_underway"
 }
