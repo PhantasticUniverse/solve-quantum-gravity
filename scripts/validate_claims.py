@@ -117,6 +117,13 @@ VALID_JUNCTION_SOURCE_KINDS = {
     "siphon",
     "commentary",
 }
+VALID_JUNCTION_SOURCE_RELATIONSHIPS = {
+    "derived_from",
+    "replicates",
+    "alternative_proof",
+    "contradicts",
+    "composes_with",
+}
 VALID_REVISION_DISPOSITIONS = {
     "re_anchored",
     "substantially_revised",
@@ -1764,14 +1771,40 @@ def validate_campaign(
                     if not isinstance(pa.get(pv), str) or not pa[pv].strip():
                         errors.append(f"Assumption {aid_raw} paper_anchors.{pv} must be a non-empty string")
             req_claims = a_item.get("required_by_claims", [])
-            if not _is_str_list(req_claims) or not req_claims:
-                errors.append(f"Assumption {aid_raw} required_by_claims must be a non-empty list of claim IDs")
+            disp_claims = a_item.get("disputed_in_claims")
+            if astat == "refuted_in_general":
+                if not isinstance(req_claims, list) or len(req_claims) != 0:
+                    errors.append(
+                        f"Assumption {aid_raw} has status='refuted_in_general' and must have required_by_claims == []"
+                    )
+                if not _is_str_list(disp_claims) or not disp_claims:
+                    errors.append(
+                        f"Assumption {aid_raw} has status='refuted_in_general' and must declare non-empty disputed_in_claims"
+                    )
+                else:
+                    if len(set(disp_claims)) != len(disp_claims):
+                        errors.append(f"Assumption {aid_raw} disputed_in_claims contains duplicate claim IDs")
+                    for dc in disp_claims:
+                        if dc not in by_id:
+                            errors.append(f"Assumption {aid_raw} disputed_in_claims references unknown claim {dc!r}")
             else:
-                if len(set(req_claims)) != len(req_claims):
-                    errors.append(f"Assumption {aid_raw} required_by_claims contains duplicate claim IDs")
-                for rc in req_claims:
-                    if rc not in by_id:
-                        errors.append(f"Assumption {aid_raw} required_by_claims references unknown claim {rc!r}")
+                if not _is_str_list(req_claims) or not req_claims:
+                    errors.append(f"Assumption {aid_raw} required_by_claims must be a non-empty list of claim IDs")
+                else:
+                    if len(set(req_claims)) != len(req_claims):
+                        errors.append(f"Assumption {aid_raw} required_by_claims contains duplicate claim IDs")
+                    for rc in req_claims:
+                        if rc not in by_id:
+                            errors.append(f"Assumption {aid_raw} required_by_claims references unknown claim {rc!r}")
+                if disp_claims is not None:
+                    if not _is_str_list(disp_claims):
+                        errors.append(f"Assumption {aid_raw} disputed_in_claims must be a list of claim IDs")
+                    else:
+                        if len(set(disp_claims)) != len(disp_claims):
+                            errors.append(f"Assumption {aid_raw} disputed_in_claims contains duplicate claim IDs")
+                        for dc in disp_claims:
+                            if dc not in by_id:
+                                errors.append(f"Assumption {aid_raw} disputed_in_claims references unknown claim {dc!r}")
             tb = a_item.get("tested_by")
             if not isinstance(tb, dict) or set(tb.keys()) != {"audits", "siphons", "commentaries"}:
                 errors.append(f"Assumption {aid_raw} tested_by must have exact keys ['audits', 'siphons', 'commentaries']")
@@ -1878,15 +1911,27 @@ def validate_campaign(
                     if not isinstance(src_obj, dict):
                         errors.append(f"Junction {jid} sources[{s_idx}] must be an object")
                         continue
+                    extra_sk = set(src_obj.keys()) - load_campaign.ALLOWED_JUNCTION_SOURCE_KEYS
+                    if extra_sk:
+                        errors.append(f"Junction {jid} sources[{s_idx}] contains disallowed key(s): {sorted(extra_sk)}")
                     skind = src_obj.get("kind")
                     sid_ref = src_obj.get("id")
                     srole = src_obj.get("role")
+                    srel = src_obj.get("relationship")
+                    sanchor = src_obj.get("result_anchor")
                     if skind not in VALID_JUNCTION_SOURCE_KINDS:
                         errors.append(f"Junction {jid} sources[{s_idx}] invalid kind {skind!r}")
                         continue
                     if not isinstance(sid_ref, str) or not sid_ref.strip() or not isinstance(srole, str) or not srole.strip():
                         errors.append(f"Junction {jid} sources[{s_idx}] requires non-empty id and role")
                         continue
+                    if not isinstance(srel, str) or srel not in VALID_JUNCTION_SOURCE_RELATIONSHIPS:
+                        errors.append(
+                            f"Junction {jid} sources[{s_idx}] invalid relationship {srel!r} "
+                            f"(allowed: {sorted(VALID_JUNCTION_SOURCE_RELATIONSHIPS)})"
+                        )
+                    if not isinstance(sanchor, str) or not sanchor.strip():
+                        errors.append(f"Junction {jid} sources[{s_idx}] requires non-empty result_anchor")
                     if (skind, sid_ref) in seen_src_pairs:
                         errors.append(f"Junction {jid} lists duplicate source ({skind}, {sid_ref})")
                     seen_src_pairs.add((skind, sid_ref))
@@ -2406,6 +2451,10 @@ def validate_schemas(repo_root: Path) -> list[str]:
         errors.append("load_campaign.VALID_JUNCTION_STATUSES drifted from validate_claims.VALID_JUNCTION_STATUSES")
     if load_campaign.VALID_JUNCTION_SOURCE_KINDS != VALID_JUNCTION_SOURCE_KINDS:
         errors.append("load_campaign.VALID_JUNCTION_SOURCE_KINDS drifted from validate_claims.VALID_JUNCTION_SOURCE_KINDS")
+    if load_campaign.VALID_JUNCTION_SOURCE_RELATIONSHIPS != VALID_JUNCTION_SOURCE_RELATIONSHIPS:
+        errors.append(
+            "load_campaign.VALID_JUNCTION_SOURCE_RELATIONSHIPS drifted from validate_claims.VALID_JUNCTION_SOURCE_RELATIONSHIPS"
+        )
     if load_campaign.VALID_REVISION_DISPOSITIONS != VALID_REVISION_DISPOSITIONS:
         errors.append("load_campaign.VALID_REVISION_DISPOSITIONS drifted from validate_claims.VALID_REVISION_DISPOSITIONS")
     if load_campaign.VALID_TRANSITION_TYPES != VALID_TRANSITION_TYPES:
@@ -2559,9 +2608,20 @@ def validate_schemas(repo_root: Path) -> list[str]:
                 errors.append("schemas/claim.schema.json maintainer_note.status enum drifted from VALID_LAYER2_STATUSES")
         if fname == "junction.schema.json":
             s_items = (props.get("sources") or {}).get("items") if isinstance(props.get("sources"), dict) else None
-            s_kind = ((s_items.get("properties") or {}).get("kind") or {}).get("enum", []) if isinstance(s_items, dict) else []
+            s_props = s_items.get("properties") if isinstance(s_items, dict) and isinstance(s_items.get("properties"), dict) else {}
+            if set(s_props.keys()) != load_campaign.ALLOWED_JUNCTION_SOURCE_KEYS:
+                errors.append(
+                    f"schemas/junction.schema.json sources.items.properties drifted from "
+                    f"load_campaign.ALLOWED_JUNCTION_SOURCE_KEYS ({sorted(s_props.keys())} vs {sorted(load_campaign.ALLOWED_JUNCTION_SOURCE_KEYS)})"
+                )
+            s_kind = (s_props.get("kind") or {}).get("enum", []) if isinstance(s_props.get("kind"), dict) else []
             if set(s_kind) != VALID_JUNCTION_SOURCE_KINDS:
                 errors.append("schemas/junction.schema.json sources.items.properties.kind enum drifted")
+            s_rel = (s_props.get("relationship") or {}).get("enum", []) if isinstance(s_props.get("relationship"), dict) else []
+            if set(s_rel) != VALID_JUNCTION_SOURCE_RELATIONSHIPS:
+                errors.append("schemas/junction.schema.json sources.items.properties.relationship enum drifted")
+            if set(s_items.get("required", []) if isinstance(s_items, dict) else []) != load_campaign.ALLOWED_JUNCTION_SOURCE_KEYS:
+                errors.append("schemas/junction.schema.json sources.items.required drifted from ALLOWED_JUNCTION_SOURCE_KEYS")
         if fname == "revision.schema.json":
             rc_items = (props.get("claims") or {}).get("items") if isinstance(props.get("claims"), dict) else None
             rc_disp = ((rc_items.get("properties") or {}).get("disposition") or {}).get("enum", []) if isinstance(rc_items, dict) else []
@@ -2621,6 +2681,7 @@ def validate_schemas(repo_root: Path) -> list[str]:
             "ASSUMPTION_STATUS_LABELS": VALID_ASSUMPTION_STATUSES,
             "JUNCTION_TYPE_LABELS": VALID_JUNCTION_TYPES,
             "JUNCTION_STATUS_LABELS": VALID_JUNCTION_STATUSES,
+            "JUNCTION_RELATIONSHIP_LABELS": VALID_JUNCTION_SOURCE_RELATIONSHIPS,
             "REVISION_DISPOSITION_LABELS": VALID_REVISION_DISPOSITIONS,
             "TRANSITION_TYPE_LABELS": VALID_TRANSITION_TYPES,
         }

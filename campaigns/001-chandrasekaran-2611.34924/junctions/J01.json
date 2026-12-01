@@ -13,27 +13,37 @@
     {
       "kind": "audit",
       "id": "05-finite-cap-rim",
-      "role": "Fixed-b shear rim vs. fixed physical cap area C = A b² cancellation and transverse-frame charge"
+      "role": "Fixed-b shear rim vs. fixed physical cap area C = A b² cancellation and transverse-frame charge",
+      "relationship": "replicates",
+      "result_anchor": "audits/05-finite-cap-rim/test_cap_pullback.py :: test_rim_changes_with_cap_boundary_condition; test_corner_gluing.py :: test_common_displacement_cancels_after_frame_pullback"
     },
     {
       "kind": "audit",
       "id": "18-t04-spacelike-cap-and-corner-dirac",
-      "role": "Dynamical cap Eq. (A.18) joint term, exact d log(−n_C·ℓ) ∧ dμ_C = 0 vanishing criterion, Θ(b²|log b|) rate & Audit 05 orientation reconciliation"
+      "role": "Dynamical cap Eq. (A.18) joint term, exact d log(−n_C·ℓ) ∧ dμ_C = 0 vanishing criterion, Θ(b²|log b|) rate & Audit 05 orientation reconciliation",
+      "relationship": "derived_from",
+      "result_anchor": "audits/18-t04-spacelike-cap-and-corner-dirac/PROOF.md §1 Eq. (A.18); test_spacelike_cap_dirac.py :: test_rim_remainder_is_the_A18_joint_term, test_A18_pair_vanishes_iff_dlog_boost_wedge_dmu_vanishes, test_A18_pair_is_opposite_to_audit05_closed_term_in_common_orientation"
     },
     {
       "kind": "audit",
       "id": "20-v2-c01-c02-darboux-pde-and-cocycle",
-      "role": "Traces the fixed-fraction rim defect R = (ε³/4) dK ∧ g(dz/dv, dz) into v2 App. A.4's fixed cuts v_j = ε, confirms {Q, P} = −1 orientation (p_j = mode of −P), and establishes the F/2 corner-angle shift on K = 2ρ"
+      "role": "Traces the fixed-fraction rim defect R = (ε³/4) dK ∧ g(dz/dv, dz) into v2 App. A.4's fixed cuts v_j = ε, confirms {Q, P} = −1 orientation (p_j = mode of −P), and establishes the F/2 corner-angle shift on K = 2ρ",
+      "relationship": "composes_with",
+      "result_anchor": "audits/20-v2-c01-c02-darboux-pde-and-cocycle/test_closure_shift.py :: test_a14_closure_depends_on_the_outer_cut_law, test_geodesic_homotopy_shift_equals_action_plus_shear_moment; test_canonical_line.py :: test_a36_dirac_kernel_gives_minus_canonical_bracket_on_the_line"
     },
     {
       "kind": "siphon",
       "id": "S06",
-      "role": "Independent +1/256 fixed-b finite-cap residual computation"
+      "role": "Independent +1/256 fixed-b finite-cap residual computation",
+      "relationship": "replicates",
+      "result_anchor": "S06 checks/03-3.py (b^3(1-b)^4/2 = 1/256 at b = 1/2)"
     },
     {
       "kind": "siphon",
       "id": "S05",
-      "role": "Independent Lean/symbolic F15 fixed-b finite-cap rim finding"
+      "role": "Independent Lean/symbolic F15 fixed-b finite-cap rim finding",
+      "relationship": "alternative_proof",
+      "result_anchor": "S05 F15 scripts/b6_*.py ((eps^3/4) dK ∧ g(z', dz) cap-edge term)"
     }
   ],
   "synthesis_statement": "Reconciles five independent computations of the finite-cap rim defect across v1 and v2 App. A.4 into the exact covariant criterion d log(−n_C·ℓ) ∧ dμ_C = 0 (showing fixed cap area C = A b² and fixed boost tilt τ = 2 e^{L(b)} are both sufficient, while fixed coordinate fraction leaves a Θ(b²|log b|) rim edge mode and fixed cuts v = ε in App. A.4 carry dΩ_literal = −dR repaired by F/2 on K = 2ρ) and aligns sign/orientation conventions across Audits 05, 18, and 20.",

@@ -141,7 +141,9 @@ def _format_task_brief(compiled: dict, task: dict, *, is_primary: bool = True) -
     linked_assumptions = [
         a
         for a in compiled.get("assumptions_data", {}).get("assumptions", [])
-        if tid in a.get("task_refs", []) or cid in a.get("required_by_claims", [])
+        if tid in a.get("task_refs", [])
+        or cid in a.get("required_by_claims", [])
+        or cid in a.get("disputed_in_claims", [])
     ]
     linked_junctions = [
         j
@@ -283,7 +285,7 @@ def _format_claim_brief(compiled: dict, claim: dict, *, multi_campaign: bool = F
     linked_assumptions = [
         a
         for a in compiled.get("assumptions_data", {}).get("assumptions", [])
-        if cid in a.get("required_by_claims", [])
+        if cid in a.get("required_by_claims", []) or cid in a.get("disputed_in_claims", [])
     ]
     linked_junctions = [
         j
@@ -466,7 +468,9 @@ def _build_task_json(compiled: dict, task: dict, *, is_primary: bool = True) -> 
     linked_assumptions = [
         a
         for a in compiled.get("assumptions_data", {}).get("assumptions", [])
-        if tid in a.get("task_refs", []) or cid in a.get("required_by_claims", [])
+        if tid in a.get("task_refs", [])
+        or cid in a.get("required_by_claims", [])
+        or cid in a.get("disputed_in_claims", [])
     ]
     linked_junctions = [
         j
@@ -531,7 +535,7 @@ def _build_claim_json(compiled: dict, claim: dict) -> dict:
     linked_assumptions = [
         a
         for a in compiled.get("assumptions_data", {}).get("assumptions", [])
-        if cid in a.get("required_by_claims", [])
+        if cid in a.get("required_by_claims", []) or cid in a.get("disputed_in_claims", [])
     ]
     linked_junctions = [
         j

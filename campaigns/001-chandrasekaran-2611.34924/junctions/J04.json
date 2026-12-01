@@ -15,32 +15,44 @@
     {
       "kind": "audit",
       "id": "10-sec42-pure-extension-inequivalence-lean",
-      "role": "Lean 4 proof of finite-dim Type I subfactor decoupling & inequivalent pure extensions (v1 fn. 20 / v2 fn. 25)"
+      "role": "Lean 4 proof of finite-dim Type I subfactor decoupling & inequivalent pure extensions (v1 fn. 20 / v2 fn. 25)",
+      "relationship": "composes_with",
+      "result_anchor": "audits/10-sec42-pure-extension-inequivalence-lean/PureExtensionAudit.lean :: incoming_vector_state_extensions_iff_relative_commutant_states, central_support_separation_kills_compressed_intertwiners"
     },
     {
       "kind": "audit",
       "id": "19-v2-c05-focusing-uv-finiteness",
-      "role": "Audit of v2 Sec. 4.4/App. C.4 & Sec. 4.6/App. F.4 isolating constant-mode Weyl control (a_R ~ R/10) and corner-law compatibility"
+      "role": "Audit of v2 Sec. 4.4/App. C.4 & Sec. 4.6/App. F.4 isolating constant-mode Weyl control (a_R ~ R/10) and corner-law compatibility",
+      "relationship": "composes_with",
+      "result_anchor": "audits/19-v2-c05-focusing-uv-finiteness/test_fock_bound.py :: test_constant_pair_weyl_envelope_needs_midpoint_control; test_fullspace.py :: test_gaussian_boost_area_law_and_positive_projection"
     },
     {
       "kind": "audit",
       "id": "21-v2-c03-physical-state-extension",
-      "role": "Audit of v2 Sec. 4.5/App. F.1–F.2 verifying positive finite-resolution Gram forms and radial (F.12) shell summability while separating positivity, source-relation descent, purity, and unitary uniqueness"
+      "role": "Audit of v2 Sec. 4.5/App. F.1–F.2 verifying positive finite-resolution Gram forms and radial (F.12) shell summability while separating positivity, source-relation descent, purity, and unitary uniqueness",
+      "relationship": "derived_from",
+      "result_anchor": "audits/21-v2-c03-physical-state-extension/test_overlap.py :: test_compatible_positive_overlap_data_can_force_a_mixed_extension, test_gram_positive_word_assignment_must_descend_through_source_relations; test_shells.py :: test_smoothed_shell_fourier_locality_and_dyadic_majorant"
     },
     {
       "kind": "siphon",
       "id": "S06",
-      "role": "Independent numerical checks touching C03 pure extensions & C05 overlap structure"
+      "role": "Independent numerical checks touching C03 pure extensions & C05 overlap structure",
+      "relationship": "replicates",
+      "result_anchor": "S06 checks/pair.py (v1 Eq. 4.33 pair sum to N = 10^5)"
     },
     {
       "kind": "siphon",
       "id": "S12",
-      "role": "Independent formalization touching C03 & C05 algebraic structure"
+      "role": "Independent formalization touching C03 & C05 algebraic structure",
+      "relationship": "alternative_proof",
+      "result_anchor": "S12 PhaseResummationLogGerm.lean & NonperturbativePhaseResummation.lean"
     },
     {
       "kind": "siphon",
       "id": "S21",
-      "role": "Independent Lean audit touching C03 extension assumptions"
+      "role": "Independent Lean audit touching C03 extension assumptions",
+      "relationship": "replicates",
+      "result_anchor": "S21 verification/OurQG_V1_NullCone_Gravity_And_Matter.lean"
     }
   ],
   "synthesis_statement": "Maps how arXiv:2611.34924v2 reshaped the central algebraic core: on C03, physical overlap Eq. (4.22)/(F.8d) narrows v1's arbitrary Hahn–Banach extension while explicitly keeping norm-density and unitary-equivalence uniqueness open (v2 fn. 25 p. 45, Sec. 7.2 p. 61; Audit 21 separates Gram positivity, source-relation descent, purity, and uniqueness even when radial (F.12) shells are summable); on C05, v1's Li_2 overlap (G04) is deleted and replaced by gravitational focusing, where Audit 19 isolates constant-mode Weyl-kernel control (A06) and positive-area corner-state compatibility.",

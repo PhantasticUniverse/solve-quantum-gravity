@@ -1,0 +1,66 @@
+name: "Propose a Research Junction (Track 4 — Cross-Repository Synthesis)"
+description: "Propose a structured cross-repository synthesis composing >=2 pinned results with explicit relationship types and theorem/equation anchors."
+title: "[Research Junction] "
+labels: ["research-junction"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for **Track 4 — Research Synthesis**: propose a candidate cross-repository junction (`campaigns/001-chandrasekaran-2611.34924/junctions/J<nn>.json`) that composes **at least two independent pinned results** (in-repo audits, indexed external repositories `S*`, or published commentaries `P*`) into a sharper falsifiable test, verified reconciliation, or shared bottleneck.
+        **Provenance contract:** Every source must specify a typed `relationship` (`derived_from`, `replicates`, `alternative_proof`, `contradicts`, or `composes_with`) and a primary-source-verified `result_anchor` (exact theorem symbol, equation range, or executable test name).
+  - type: dropdown
+    id: junction_type
+    attributes:
+      label: Junction Type
+      options:
+        - "composable_gap (two or more results combine into a sharper quantitative test or reduced sub-problem)"
+        - "reconciled_independently (independent derivations agree or align under an exact criterion)"
+        - "shared_bottleneck (multiple independent proof routes reduce to the same explicit premise)"
+        - "incompatible_assumptions (two results conflict under overlapping stated hypotheses)"
+    validations:
+      required: true
+  - type: input
+    id: claims_and_assumptions
+    attributes:
+      label: Target Claim IDs (C01-C11) & Assumption IDs (A01-A10)
+      placeholder: "e.g., Claims: C06; Assumptions: A05"
+    validations:
+      required: true
+  - type: input
+    id: target_task
+    attributes:
+      label: Linked Task ID (T01-T08, optional if reconciled)
+      placeholder: "e.g., T01 (or None if verified_reconciliation)"
+    validations:
+      required: false
+  - type: textarea
+    id: sources
+    attributes:
+      label: Source Results (>=2), Relationship Types & Exact Result Anchors
+      description: List each source with kind (`audit`, `siphon`, or `commentary`), ID, `relationship` (`derived_from` | `replicates` | `alternative_proof` | `contradicts` | `composes_with`), and verified `result_anchor` (file/symbol, theorem, or equation range).
+      placeholder: |
+        1. audit:16-c06-nonlinear-bracket-and-sampled-clock | relationship: composes_with | result_anchor: audits/16-c06-nonlinear-bracket-and-sampled-clock/test_exact_bracket.py :: test_galerkin_bracket_converges_to_parallel_propagator_closed_form
+        2. commentary:P05 | relationship: composes_with | result_anchor: P05 arXiv:2611.40520v1 Sec. 4 Thm. 4.2 & App. A Eq. (19)
+    validations:
+      required: true
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Compatibility Conditions & Scope Caveats
+      description: Verify that the composed sources share compatible conventions (signs, cutoffs, regulators, Hilbert spaces, v1 vs. v2 anchors) or state the exact bridge hypothesis required.
+    validations:
+      required: true
+  - type: textarea
+    id: implication
+    attributes:
+      label: Proposed Synthesis Statement & What Becomes Possible
+      description: State cleanly what composing these sources establishes (avoiding overclaiming exhaustiveness or continuum generality beyond what is proved) and what new calculation or review step it unlocks.
+    validations:
+      required: true
+  - type: textarea
+    id: falsification
+    attributes:
+      label: Falsification / Machine-Verification Method
+      description: How can an independent contributor or audit suite falsify or machine-check this junction (Lean theorem, SymPy/numerical script, or specific counterexample class)?
+    validations:
+      required: true

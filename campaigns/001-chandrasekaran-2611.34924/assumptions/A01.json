@@ -1,7 +1,7 @@
 {
   "id": "A01",
-  "title": "Finite ordinary closed trace Tr_{H_D}(C_b† C_b) < ∞ independently of (5.44c)",
-  "statement": "The unnormalized diagonal sum Tr_{H_D}(C_b† C_b) over an exhausting basis of H_D is finite—equivalently, signed finite-cut cycle sums Z_P[X] converge to Z[X] independently of exhaustion order—established prior to invoking dim H_D < ∞.",
+  "title": "Finite ordinary closed trace Tr_{H_D}(C_b† C_b) < ∞ & signed cycle-sum convergence Z_P[X] → Z[X]",
+  "statement": "Two distinct non-circular premises enter Sec. 5.3 prior to invoking dim H_D < ∞: (i) finiteness of the ordinary closed diagonal trace Tr_{H_D}(W) < ∞ (with W = C_b† C_b), and (ii) exhaustion-independent convergence of signed finite-cut cycle sums Z_P[X] → Z[X] along the (D.24)–(D.25) unions. Connecting (i) and (ii) is not automatic; it requires additional operator hypotheses (uniform lower weight c > 0 in Eq. (5.35c) and trace-norm/nuclearity control) together with closed-gluing hypotheses (compatibility of finite-cut signed sums with the uncut amplitude Z[X] and uniform negative cycle margins).",
   "status": "unestablished",
   "paper_anchors": {
     "v1": "Sec. 5.2 Eqs. (5.30c), (5.38), (5.39c) pp. 41–43; App. E Cond. 1 & 5, Eqs. (E.15a), (E.17) pp. 76–79",

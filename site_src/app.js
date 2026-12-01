@@ -92,7 +92,7 @@
       const labelEl = themeBtn.querySelector(".theme-toggle-label");
       if (labelEl) labelEl.textContent = nextLabel;
       else themeBtn.textContent = nextLabel;
-      themeBtn.setAttribute("aria-pressed", String(effective === "dark"));
+      themeBtn.removeAttribute("aria-pressed");
       themeBtn.setAttribute("aria-label", `Switch to ${nextLabel.toLowerCase()} color theme`);
     }
   };
@@ -598,7 +598,7 @@
     dialogRequestSeq: 0,
     lastTriggerEl: null,
     highlightedTargetId: null,
-    frontierOpen: true,
+    frontierOpen: false,
     frontierDischarged: new Set(),
   };
 
@@ -755,10 +755,11 @@
 
   const computeFrontierState = (dischargedSet) => {
     const localCleared = new Set();
+    const narrowChecked = new Set();
     const matchedRouteByClaim = new Map();
     for (const c of lightClaims) {
       if (c.status === "checked_narrow_algebra") {
-        localCleared.add(c.id);
+        narrowChecked.add(c.id);
         continue;
       }
       const routes = Array.isArray(c.resolution_routes) ? c.resolution_routes : [];
@@ -777,18 +778,23 @@
     const locallyClearedBlocked = new Map();
     const stillOpen = [];
     for (const c of lightClaims) {
+      if (narrowChecked.has(c.id)) {
+        continue;
+      }
       if (!localCleared.has(c.id)) {
         stillOpen.push(c.id);
         continue;
       }
-      const blockers = [...walk(c.id, parentsMap)].filter((anc) => !localCleared.has(anc)).sort();
+      const blockers = [...walk(c.id, parentsMap)]
+        .filter((anc) => !localCleared.has(anc) && !narrowChecked.has(anc))
+        .sort();
       if (blockers.length === 0) {
         fullyCleared.add(c.id);
       } else {
         locallyClearedBlocked.set(c.id, blockers);
       }
     }
-    return { localCleared, matchedRouteByClaim, fullyCleared, locallyClearedBlocked, stillOpen };
+    return { localCleared, narrowChecked, matchedRouteByClaim, fullyCleared, locallyClearedBlocked, stillOpen };
   };
 
   let reducedFlashTimer = 0;
@@ -967,22 +973,25 @@
         );
         if (frontierReadout) {
           frontierReadout.innerHTML =
-            "Select one or more assumptions above (e.g. <code>A02</code> or <code>A05</code> + <code>A07</code> + <code>A08</code>) to simulate which claims clear locally vs. remain blocked upstream.";
+            "Select one or more assumptions above (e.g. <code>A02</code> or <code>A05</code> + <code>A07</code> + <code>A08</code>) to simulate which claims clear locally vs. remain blocked upstream." +
+            `<div class="frontier-narrow-note"><strong>Scope note:</strong> <code>C04</code> (narrow algebraic identity checked conditional on <code>C03</code>) is tracked separately and never counted as full physical claim clearance.</div>`;
         }
       } else {
         const fState = computeFrontierState(discharged);
         dagNodes.forEach((n) => {
           const cid = n.getAttribute("data-claim-id");
-          n.classList.toggle("is-frontier-cleared", fState.fullyCleared.has(cid));
-          n.classList.toggle("is-frontier-local", fState.locallyClearedBlocked.has(cid));
+          const isNarrow = fState.narrowChecked.has(cid);
+          n.classList.toggle("is-frontier-cleared", !isNarrow && fState.fullyCleared.has(cid));
+          n.classList.toggle("is-frontier-local", !isNarrow && fState.locallyClearedBlocked.has(cid));
           n.classList.toggle(
             "is-frontier-open",
-            !fState.fullyCleared.has(cid) && !fState.locallyClearedBlocked.has(cid)
+            !isNarrow && !fState.fullyCleared.has(cid) && !fState.locallyClearedBlocked.has(cid)
           );
         });
         if (frontierReadout) {
           const activeList = [...discharged].sort().map((a) => `<code>${escapeHtml(a)}</code>`).join(", ");
           const fullIds = [...fState.fullyCleared].sort();
+          const narrowIds = [...fState.narrowChecked].sort();
           const localPairs = [...fState.locallyClearedBlocked.entries()]
             .sort((a, b) => a[0].localeCompare(b[0]))
             .map(([cid, blockers]) => {
@@ -997,11 +1006,17 @@
           const openHtml = fState.stillOpen.length
             ? fState.stillOpen.map((c) => `<code>${escapeHtml(c)}</code>`).join(", ")
             : "none";
+          const narrowHtml = narrowIds.length
+            ? `<span class="frontier-stat frontier-stat-narrow"><strong>&#9671; Narrow algebra checked only (${narrowIds.length}):</strong> ${narrowIds
+                .map((c) => `<code>${escapeHtml(c)}</code>`)
+                .join(", ")} (finite-list / operator Cauchy&ndash;Schwarz conditional on <code>C03</code> &mdash; not full physical claim clearance)</span>`
+            : "";
           frontierReadout.innerHTML =
             `<div class="frontier-readout-row"><strong>Simulated discharge (${discharged.size}):</strong> ${activeList}</div>` +
             `<div class="frontier-readout-grid">` +
             `<span class="frontier-stat frontier-stat-full"><strong>✓ Fully cleared (${fullIds.length}):</strong> ${fullHtml}</span>` +
             `<span class="frontier-stat frontier-stat-local"><strong>◐ Local obligation cleared, upstream blocked (${localPairs.length}):</strong> ${localHtml}</span>` +
+            narrowHtml +
             `<span class="frontier-stat frontier-stat-open"><strong>○ Locally open (${fState.stillOpen.length}):</strong> ${openHtml}</span>` +
             `</div>`;
         }
@@ -1346,6 +1361,7 @@
   const dialogIdBadge = document.getElementById("dialog-claim-id");
   const dialogStatusBadge = document.getElementById("dialog-claim-status");
   const dialogSubstatusBadge = document.getElementById("dialog-claim-substatus");
+  const dialogBadgeSep = document.getElementById("dialog-badge-sep");
   const dialogHorizonBadge = document.getElementById("dialog-claim-horizon");
   const dialogTitle = document.getElementById("claim-dialog-title");
   const dialogBody = document.getElementById("dialog-claim-body");
@@ -1580,6 +1596,8 @@
     dialogIdBadge.textContent = c.id;
     dialogStatusBadge.className = `badge badge-${c.status}`;
     dialogStatusBadge.textContent = formatStatusLabel(c.status);
+    let hasSub = false;
+    let hasHorizon = false;
     if (dialogSubstatusBadge) {
       const redundantSub =
         (c.status === "checked_narrow_algebra" && c.substatus === "narrow_algebra_only") ||
@@ -1587,11 +1605,16 @@
       const subText = redundantSub ? "" : formatSubstatusLabel(c.substatus);
       dialogSubstatusBadge.textContent = subText;
       dialogSubstatusBadge.hidden = !subText;
+      hasSub = Boolean(subText);
     }
     if (dialogHorizonBadge) {
       const hLabel = formatHorizonLabel(c.horizon);
       dialogHorizonBadge.textContent = hLabel ? `Horizon: ${hLabel}` : "";
       dialogHorizonBadge.hidden = !hLabel;
+      hasHorizon = Boolean(hLabel);
+    }
+    if (dialogBadgeSep) {
+      dialogBadgeSep.hidden = !(hasSub && hasHorizon);
     }
     dialogTitle.innerHTML = formatInlineMath(c.title);
 
@@ -1628,7 +1651,7 @@
         ? `Operator / AI triage log (${escapeHtml(l2.date || "")} — non-physicist coordination note, not specialist peer review)`
         : "Pending operator / AI triage";
 
-    const arxivId = fullData.source?.arxiv_id || DATA.source?.arxiv_id || "2611.34924v1";
+    const arxivId = fullData.latest_detected_arxiv_id || DATA.latest_detected_arxiv_id || fullData.source?.arxiv_id || DATA.source?.arxiv_id || "2611.34924v2";
     const targetReviewUrl = safeHttpsUrl(`${revIssueBase}&target=${encodeURIComponent(c.id)}`);
     const targetMailto = `mailto:${REVIEW_EMAIL}?subject=${encodeURIComponent(
       `${CAMPAIGN_LABEL} Review — ${c.id} (arXiv:${arxivId})`
@@ -1710,7 +1733,64 @@
           .join("")}</ul>`
       : `<p class="dialog-muted">No ecosystem sources linked yet.</p>`;
 
-    const arxivLabel = arxivId ? `arXiv:${arxivId}` : "Primary Source";
+    const baseArxiv = fullData.source?.arxiv_id || DATA.source?.arxiv_id || "2611.34924v1";
+    const latestArxiv = fullData.latest_detected_arxiv_id || DATA.latest_detected_arxiv_id || "";
+    const arxivLabel =
+      latestArxiv && latestArxiv !== baseArxiv
+        ? `v2 · v1 baseline: arXiv:${baseArxiv} → ${latestArxiv}`
+        : baseArxiv
+        ? `arXiv:${baseArxiv}`
+        : "Primary Source";
+
+    const linksForClaim = (DATA.claim_links && DATA.claim_links[c.id]) || null;
+    const renderModalLinkChip = (item, cls, href) => {
+      const lbl = item.title ? `${item.id}: ${item.title}` : item.id;
+      return `<a class="${cls}" href="${escapeHtml(href)}" title="${escapeHtml(lbl)}" aria-label="${escapeHtml(lbl)}" data-dialog-nav="1">${escapeHtml(item.id)}</a>`;
+    };
+    let linkedSynthHtml = "";
+    if (linksForClaim) {
+      const rows = [];
+      const campBase = PAGE === "campaign" ? "" : `/campaigns/${SHORT_CODE}/`;
+      const aItems = linksForClaim.assumptions || [];
+      const dispItems = linksForClaim.disputed_assumptions || [];
+      if (aItems.length || dispItems.length) {
+        const chips = [
+          ...aItems.map((it) => renderModalLinkChip(it, "assumption-pill-link", `${campBase}#assumption-${it.id}`)),
+          ...dispItems.map((it) =>
+            `<span class="disputed-label">Disputed:</span>${renderModalLinkChip(it, "dead-end-pill", `${campBase}#assumption-${it.id}`)}`
+          ),
+        ].join(" ");
+        rows.push(`<div class="dialog-links-row"><strong>Assumptions:</strong> ${chips}</div>`);
+      }
+      const jItems = linksForClaim.junctions || [];
+      if (jItems.length) {
+        const chips = jItems
+          .map((it) => renderModalLinkChip(it, "junction-pill-link", `/external/#junction-${it.id}`))
+          .join(" ");
+        rows.push(`<div class="dialog-links-row"><strong>Junctions:</strong> ${chips}</div>`);
+      }
+      const qItems = linksForClaim.questions || [];
+      if (qItems.length) {
+        const chips = qItems
+          .map((it) => renderModalLinkChip(it, "rev-audit-chip", `/notes/#question-${it.id}`))
+          .join(" ");
+        rows.push(`<div class="dialog-links-row"><strong>Specialist Questions:</strong> ${chips}</div>`);
+      }
+      const tItems = linksForClaim.tasks || [];
+      if (tItems.length) {
+        const chips = tItems
+          .map((it) => renderModalLinkChip(it, "rev-audit-chip", `/tasks/#task-${it.id}`))
+          .join(" ");
+        rows.push(`<div class="dialog-links-row"><strong>Tasks:</strong> ${chips}</div>`);
+      }
+      if (rows.length) {
+        linkedSynthHtml = `
+      <div>
+        <p class="dialog-section-label">Linked Assumptions, Junctions, Questions &amp; Tasks</p>
+        <div class="dialog-links-grid">${rows.join("")}</div>
+      </div>`;
+      }
+    }
 
     dialogBody.innerHTML = `
       <div>
@@ -1723,6 +1803,7 @@
       </div>
       ${epistemicHtml}
       ${condHtml}
+      ${linkedSynthHtml}
       <div>
         <p class="dialog-section-label">Layer 2 &middot; Operator / AI Triage Log &amp; Independent Specialist Review</p>
         <div class="dialog-layer2-box">
@@ -1777,6 +1858,20 @@
         openClaimDialog(nextCid, { focusTitleOnResolve: true });
       });
     });
+    dialogBody.querySelectorAll("[data-dialog-nav]").forEach((link) => {
+      link.addEventListener("click", (ev) => {
+        const href = link.getAttribute("href") || "";
+        if (href.startsWith("#") && dialog.open) {
+          ev.preventDefault();
+          dialog.close();
+          if (window.location.hash !== href) {
+            window.location.hash = href;
+          } else {
+            syncHash();
+          }
+        }
+      });
+    });
     dialogBody.scrollTop = 0;
   };
 
@@ -1811,6 +1906,9 @@
     if (dialogSubstatusBadge) {
       dialogSubstatusBadge.textContent = "";
       dialogSubstatusBadge.hidden = true;
+    }
+    if (dialogBadgeSep) {
+      dialogBadgeSep.hidden = true;
     }
     if (dialogHorizonBadge) {
       dialogHorizonBadge.textContent = "";
@@ -1986,16 +2084,92 @@
       focusGraveItem(mGrave[1]);
       return;
     }
-    const mSynth = rawHash.match(/^#(assumption|junction|event|question)-([A-Za-z0-9_-]+)$/);
+    const mSynth = rawHash.match(/^#(assumption|junction|event|question|commentary)-([A-Za-z0-9_-]+)$/);
     if (mSynth) {
       const targetEl = document.getElementById(`${mSynth[1]}-${mSynth[2]}`);
       if (targetEl) {
+        let ancestor = targetEl.parentElement;
+        while (ancestor) {
+          if (ancestor.tagName === "DETAILS") ancestor.open = true;
+          ancestor = ancestor.parentElement;
+        }
         const innerDetails = targetEl.querySelector("details");
         if (mSynth[1] === "assumption" && innerDetails) innerDetails.open = true;
         flashElement(targetEl);
       }
     }
   };
+
+  // 7. Sticky jump-bar scrollspy (native CSS scroll-target-group + aria-current sync + IntersectionObserver fallback)
+  const jumpBar = document.querySelector(".jump-bar");
+  if (jumpBar) {
+    const jumpLinks = [...jumpBar.querySelectorAll('a[href^="#"]')];
+    const pairs = jumpLinks
+      .map((link) => {
+        const id = (link.getAttribute("href") || "").slice(1);
+        const sec = id ? document.getElementById(id) : null;
+        if (sec && !sec.hasAttribute("tabindex")) sec.setAttribute("tabindex", "-1");
+        return sec ? { link, sec, id } : null;
+      })
+      .filter(Boolean);
+
+    if (pairs.length) {
+      const setActiveJump = (activeLink) => {
+        jumpLinks.forEach((l) => {
+          const on = l === activeLink;
+          l.classList.toggle("is-active", on);
+          if (on) l.setAttribute("aria-current", "location");
+          else l.removeAttribute("aria-current");
+        });
+      };
+
+      const supportsScrollTargetGroup =
+        typeof CSS !== "undefined" &&
+        typeof CSS.supports === "function" &&
+        CSS.supports("scroll-target-group: auto");
+
+      if (supportsScrollTargetGroup) {
+        const syncNativeCurrent = () => {
+          let current = null;
+          try {
+            current = jumpBar.querySelector("a:target-current");
+          } catch (_) {}
+          if (current) {
+            jumpLinks.forEach((l) => {
+              l.classList.remove("is-active");
+              if (l === current) l.setAttribute("aria-current", "location");
+              else l.removeAttribute("aria-current");
+            });
+          } else {
+            // Fallback before first scroll settles
+            const y = window.scrollY + 140;
+            let best = pairs[0].link;
+            for (const p of pairs) {
+              if (p.sec.getBoundingClientRect().top + window.scrollY <= y) best = p.link;
+            }
+            setActiveJump(best);
+          }
+        };
+        syncNativeCurrent();
+        document.addEventListener("scrollend", syncNativeCurrent, { passive: true });
+      } else if ("IntersectionObserver" in window) {
+        const visibleIds = new Set();
+        const obs = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) visibleIds.add(entry.target.id);
+              else visibleIds.delete(entry.target.id);
+            });
+            const firstVisible = pairs.find((p) => visibleIds.has(p.id));
+            if (firstVisible) setActiveJump(firstVisible.link);
+          },
+          { rootMargin: "-22% 0px -65% 0px", threshold: 0 }
+        );
+        pairs.forEach((p) => obs.observe(p.sec));
+        setActiveJump(pairs[0].link);
+      }
+    }
+  }
 
   window.addEventListener("hashchange", syncHash);
 

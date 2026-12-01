@@ -70,6 +70,14 @@ VALID_JUNCTION_SOURCE_KINDS = {
     "commentary",
 }
 
+VALID_JUNCTION_SOURCE_RELATIONSHIPS = {
+    "derived_from",
+    "replicates",
+    "alternative_proof",
+    "contradicts",
+    "composes_with",
+}
+
 VALID_REVISION_DISPOSITIONS = {
     "re_anchored",
     "substantially_revised",
@@ -156,6 +164,7 @@ ALLOWED_ASSUMPTION_KEYS = {
     "status",
     "paper_anchors",
     "required_by_claims",
+    "disputed_in_claims",
     "tested_by",
     "obstruction_refs",
     "task_refs",
@@ -179,6 +188,8 @@ ALLOWED_JUNCTION_SOURCE_KEYS = {
     "kind",
     "id",
     "role",
+    "relationship",
+    "result_anchor",
 }
 
 ALLOWED_REVISION_KEYS = {
@@ -623,7 +634,17 @@ def compile_campaign(cdir: Path, repo_root: Path) -> dict:
             raise ValueError(f"Assumption shard {rel_p} paper_anchors must be an object with exact keys ['v1', 'v2']")
         for ak in ("v1", "v2"):
             _require_nonempty_str(pa, ak, f"{rel_p}.paper_anchors")
-        _require_str_list(rec, "required_by_claims", rel_p, allow_empty=False)
+        if rec["status"] == "refuted_in_general":
+            req_list = _require_str_list(rec, "required_by_claims", rel_p, allow_empty=True)
+            if req_list:
+                raise ValueError(
+                    f"Assumption shard {rel_p} with status='refuted_in_general' must have empty required_by_claims"
+                )
+            _require_str_list(rec, "disputed_in_claims", rel_p, allow_empty=False)
+        else:
+            _require_str_list(rec, "required_by_claims", rel_p, allow_empty=False)
+            if "disputed_in_claims" in rec:
+                _require_str_list(rec, "disputed_in_claims", rel_p, allow_empty=True)
         tb = rec.get("tested_by")
         if not isinstance(tb, dict) or set(tb.keys()) != {"audits", "siphons", "commentaries"}:
             raise ValueError(
@@ -674,11 +695,16 @@ def compile_campaign(cdir: Path, repo_root: Path) -> dict:
             extra_s = set(src_obj.keys()) - ALLOWED_JUNCTION_SOURCE_KEYS
             if extra_s:
                 raise ValueError(f"Disallowed key(s) in {s_ctx}: {sorted(extra_s)}")
-            for rk in ("kind", "id", "role"):
+            for rk in ("kind", "id", "role", "relationship", "result_anchor"):
                 _require_nonempty_str(src_obj, rk, s_ctx)
             if src_obj["kind"] not in VALID_JUNCTION_SOURCE_KINDS:
                 raise ValueError(
                     f"{s_ctx} invalid kind {src_obj['kind']!r} (allowed: {sorted(VALID_JUNCTION_SOURCE_KINDS)})"
+                )
+            if src_obj["relationship"] not in VALID_JUNCTION_SOURCE_RELATIONSHIPS:
+                raise ValueError(
+                    f"{s_ctx} invalid relationship {src_obj['relationship']!r} "
+                    f"(allowed: {sorted(VALID_JUNCTION_SOURCE_RELATIONSHIPS)})"
                 )
         junctions_raw.append(rec)
 
