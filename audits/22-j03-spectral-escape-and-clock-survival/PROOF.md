@@ -42,7 +42,7 @@
   - the ladder against a truncated-oscillator diagonalisation;
   - the compression against ‖A^{1/2}P‖².
 - **Round 2 killed 65/65.**
-- **Round 3 (external review).** The reviewer reported 11 further non-equivalent survivors, under their IDs M01–M07, M09, M10, M12 and M15 (the gaps in the numbering are their equivalent mutants). We re-ran all 11 on an untouched copy of `40374ba` and **all 11 survived**. Each was a parameter or branch that no witness exercised:
+- **Round 3 (external review).** The reviewer reported 11 further non-equivalent survivors, under their IDs M01–M07, M09, M10, M12 and M15 (the gaps in the numbering—M08, M11, M13, M14 and M16—were non-equivalent mutants already killed on `40374ba`). We re-ran all 11 on an untouched copy of `40374ba` and **all 11 survived**. Each was a parameter or branch that no witness exercised:
   - M01: s_b ≠ 1 in the (F.12) weight;
   - M02: the old-shell half at λ = ½, where ψ is uniform;
   - M03: the embedding's orthogonal complement;

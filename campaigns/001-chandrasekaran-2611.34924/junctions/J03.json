@@ -46,6 +46,13 @@
       "result_anchor": "audits/19-v2-c05-focusing-uv-finiteness/test_fullspace.py :: test_fixed_resolution_and_uv_tail_orders_separate"
     },
     {
+      "kind": "audit",
+      "id": "22-j03-spectral-escape-and-clock-survival",
+      "role": "Cross-lineage J03 synthesis composing Audit 16 H² parallel transport, Mogni P05 Secs. 3–4 & App. A, Audit 17 Wallis/cutoff diagnostics, Audit 19 Gaussian filter/limit split, and Audit 21 (F.12) shells: proves rank ≥ 1 spectral escape, GSR overlap-survival tightness, Σa_k vs. Σa_k² phase separation, uniform-in-N cell-diagonal transport bound, scale separation reconciling Audit 16's ⟨cos⟩ = 0.12 with Mogni, and positive-rank window-escape bound",
+      "relationship": "composes_with",
+      "result_anchor": "audits/22-j03-spectral-escape-and-clock-survival/PROOF.md Thms. I.1–I.3, Prop. II.1b, Thms. II.2–II.3; test_spectral_escape.py :: test_dyadic_running_chain_escapes_with_summable_f12_shells; test_survival.py :: test_strong_resolvent_portmanteau_bounds_and_gap_pollution; test_fock_clock.py :: test_audit19_filtered_vacuum_and_classical_quantum_boundaries; test_h2_transport.py :: test_pair_sum_is_uniform_in_n_block_bound_versus_eq24; test_scale_separation.py :: test_audit16_vacuum_dephasing_reconciled_by_divergent_focusing; test_bright_window.py :: test_positive_rank_bright_flag_model_rate_sharpness_and_dark_survival"
+    },
+    {
       "kind": "siphon",
       "id": "S04",
       "role": "Linearized null-cone clock UV divergence numerics",
@@ -81,7 +88,7 @@
       "result_anchor": "P05 arXiv:2611.40520v1 Cor. 3.2, Sec. 4 Thm. 4.2 & App. A Eq. (19)"
     }
   ],
-  "synthesis_statement": "Composes Mogni's necessary condition (Mogni, P05 Thm. 4.2: shrinking-packet shear commutator expectation must vanish), Audit 16's exact H² parallel-transport bracket, Silva's (P04) vertex-averaging QEI, Audit 17's Lean 4 Mehler–Hardy threshold, and Audit 19's v2 fn. 18 vs. Eq. (5.21) limit-order separation into one quantitative continuum test for A05.",
-  "what_becomes_possible": "Replaces vague linearized vs. nonlinear debates on C06 with a concrete measurable criterion (Q03 / T01): test whether fluctuating corner data or nonlinear H² parallel transport actually drives shrinking-packet shear commutators to zero without evacuating the bounded-clock sector as N → ∞.",
+  "synthesis_statement": "Composes Mogni's necessary condition (P05 Thm. 4.2 & App. A Eqs. 13/23), Audit 16's exact H² parallel-transport bracket, Silva's (P04) vertex-averaging QEI, Audit 17's Lean 4 Mehler–Hardy threshold, Audit 19's v2 fn. 18 vs. Eq. (5.21) limit split, and Audit 21's (F.12) shells. Audit 22 executes this cross-lineage composition: verifying Audit 16's kernel equals Mogni's Eq. (13), reconciling Audit 16's ⟨cos⟩ = 0.12 with Mogni via scale separation D_M ≤ (2δ/a)Ξ⁽²⁾ (Audit 16's vacuum focusing grows ×4–5 per M-doubling), removing the √(N/2) factor from Mogni's classical transport estimate (24) via a uniform-in-N cell-diagonal block bound, proving rank P_N ≥ 1 does not block strong escape even with summable (F.12) shells, separating classical Σa_k mass from filtered-vacuum Σa_k² survival, and proving a positive-rank fixed-window escape bound P_N A_N P_N ≤ ((βℓ + r_N)/Λ_N) P_N without a global scalar floor.",
+  "what_becomes_possible": "Sharpens Q03 / T01 beyond whether finite-cutoff P_N has positive rank to two precise continuum obligations: (1) establish generalized strong resolvent convergence (or Mosco lower semicontinuity) together with a cutoff-independent nonzero overlap limsup ‖P_N φ‖ > 0 (since rank P_N ≥ 1 and summable (F.12) shells do not prevent strong escape), and (2) test whether quantum operator ordering, boundary/edge-mode terms, or fluctuating local area density violate Audit 22's (H2) no-Ω(Λ_N)-cancellation hypothesis (Mogni's quantum Assumption 1 remains open for the coupled gravitational clock).",
   "target_task_id": "T01"
 }

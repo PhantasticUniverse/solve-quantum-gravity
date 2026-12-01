@@ -83,7 +83,7 @@
       "disposition": "re_anchored",
       "v1_anchor": "Sec. 4.3 Eqs. (4.23)–(4.27) fn. 14; Sec. 5.1 Eqs. (5.1)–(5.20) fn. 18 pp. 35–38; App. C.2 Eqs. (C.10)–(C.17) pp. 65–67",
       "v2_anchor": "Sec. 5.1 Eqs. (5.1)–(5.5) fn. 22; Sec. 5.2 Eqs. (5.6)–(5.25) fn. 23 (verbatim) pp. 41–44; App. C.2 Eqs. (C.11)–(C.18) pp. 76–78; tension with Sec. 4.6 fn. 18 p. 37",
-      "what_changed": "Core clock construction and author-flagged heuristic caveat (v1 fn. 18 -> v2 fn. 23) are mathematically verbatim, while v2 Sec. 4.6 fn. 18 (p. 37) introduces a new internal limit-order tension by entertaining P(Ξ_y(1) ≤ X) -> 0 as N -> ∞ at fixed X, whereas Sec. 5.2 Eq. (5.21) and App. C.2 Eq. (C.17d) still take L_clock -> ∞ at fixed resolution.",
+      "what_changed": "Core clock construction and author-flagged heuristic caveat (v1 fn. 18 -> v2 fn. 23) are mathematically verbatim, while v2 Sec. 4.6 fn. 18 (p. 37) introduces a new internal limit-order tension by entertaining P(Ξ_y(1) ≤ X) -> 0 as N -> ∞ at fixed X, whereas Sec. 5.2 Eq. (5.21) and App. C.2 Eq. (C.17d) still take L_clock -> ∞ at fixed resolution. Audit 22 (J03) composes this v2 fn. 18 split and v2 (F.12) shells with Audit 16's H² parallel transport and Mogni P05, separating classical Σa_k mass from filtered-vacuum Σa_k² survival, proving rank ≥ 1 spectral escape, and reconciling Audit 16's ⟨cos⟩ = 0.12 with Mogni via classical scale separation.",
       "carried_forward_audits": [
         "02-sec51-clock-bound-hardy",
         "08-nonlinear-clock-operator",
@@ -91,7 +91,9 @@
         "17-t02-mehler-hardy-lean"
       ],
       "v1_only_audits": [],
-      "new_v2_audits": []
+      "new_v2_audits": [
+        "22-j03-spectral-escape-and-clock-survival"
+      ]
     },
     {
       "claim_id": "C07",
