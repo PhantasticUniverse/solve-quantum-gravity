@@ -156,6 +156,7 @@ ALLOWED_SIPHON_KEYS = {
     "summary",
     "paper_version",
     "revision_disposition",
+    "upstream_unavailable_utc",
 }
 ALLOWED_TASK_KEYS = {
     "id",
@@ -1063,6 +1064,14 @@ def validate_campaign(
             errors.append(
                 f"Siphon {sid} date must be a valid YYYY-MM-DD or YYYY-MM-DDTHH:MMZ timestamp, got {s['date']!r}"
             )
+        if "upstream_unavailable_utc" in s:
+            u_ts = s["upstream_unavailable_utc"]
+            if not isinstance(u_ts, str) or not is_valid_iso_date(u_ts):
+                errors.append(
+                    f"Siphon {sid} upstream_unavailable_utc must be a valid YYYY-MM-DD or YYYY-MM-DDTHH:MMZ timestamp, got {u_ts!r}"
+                )
+            elif s.get("is_self"):
+                errors.append(f"Self siphon {sid} must not set upstream_unavailable_utc")
         if not _is_str_list(s.get("claims_touched", [])):
             errors.append(f"Siphon {sid} claims_touched must be a list of strings")
         rurl = s.get("repo_url", "")

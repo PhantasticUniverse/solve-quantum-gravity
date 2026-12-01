@@ -100,6 +100,7 @@ ALLOWED_SIPHON_KEYS = {
     "summary",
     "paper_version",
     "revision_disposition",
+    "upstream_unavailable_utc",
 }
 
 ALLOWED_TASK_KEYS = {
