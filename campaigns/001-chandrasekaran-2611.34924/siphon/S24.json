@@ -1,0 +1,19 @@
+{
+  "id": "S24",
+  "is_self": false,
+  "name": "walkthroughwonder/wolfram-nullcone-qg-2611.34924",
+  "repo_url": "https://github.com/walkthroughwonder/wolfram-nullcone-qg-2611.34924/commit/f2e4ff6a91344bc98709457e50f7809ef7b75e98",
+  "resolved_commit": "f2e4ff6a91344bc98709457e50f7809ef7b75e98",
+  "license": "MIT",
+  "date": "2026-11-30T17:43Z",
+  "replay_status": "sandbox_replayed",
+  "stack": "Core Lean 4.36.0 (Init-only, 32 source / 90 walker theorems, std-3 axioms only, 0 sorry, NegCtl caught, leanchecker + leanchecker-paranoid 12/12 pass; VerifyAxioms 28 = 11/13/4 reproduced, verify_axioms binary prints hard-coded string) + Python/C++ (`exp11b_s4_christensen_duff.py` exit 0 in 216.9s via x86 `-mcpu->-march` clang++ shim reproducing README −13.29497 / −13.00192 / −12.82723 [1.090%]; `exp17a_17b` exit 0; `test_hubble` & `run_all` exit 0 with 0 asserts; 10 other C++ engines out of scope)",
+  "model_provenance": "Edwin Rosero (walkthroughwonder, MIT + CC-BY-4.0, v17.0.0+2, documented collaboration with Google Gemini 4; companion Zenodo 24689351; operator-directed Route C sandbox replays by Team Grok / Grok sandbox on 2026-12-01 across Batches 7–7b; unrefereed)",
+  "claims_touched": [
+    "C06",
+    "C07",
+    "C09",
+    "C11"
+  ],
+  "summary": "Large LLM-assisted (Gemini) multi-phase repository embedding Chandrasekaran's null-cone quantization in Wolfram-model / simplicial-Regge framing (`f2e4ff6a`, `v17.0.0+2`, `sha256_manifest.txt` 157/157 verified). Operator-directed Route C sandbox replays (Team Grok Batches 7 & 7b, 1 Dec 2026): (1) Lean 4.36.0 (`lean4_proofs/`, Init-only): builds cleanly (32 source / 90 walker theorems, std-3 axioms only, 0 project axioms, 0 sorry, NegCtl caught, 12/12 `leanchecker`/`-paranoid` pass). Non-tautology probes confirm the proofs are elementary finite arithmetic, abstract involutive-monoid identities (`AxiomsDaggerSMC` holds in the 1-element `Unit` model; `axiom5_*` checks unitary closure, v1 Condition 4, not Condition 5 spectrum/finiteness), hypothesis pass-through (`5*N <= C -> N <= C/5` in `CompactResolventFiniteness`, caller-supplied Nyquist bound in `FocusingClockUV`), and closed-numeral `decide` facts; no theorem formalizes a continuum statement of `arXiv:2611.34924` (which the README scope note candidly concedes). (2) Christensen–Duff `S^4` heat-kernel & estimator-bias audit: `exp11b` compiled and ran live (216.9 s with x86 `-mcpu=native -> -march=native` shim), reproducing all three README values (`-13.29497`, `-13.00192`, `-12.82723` = `1.090%` vs `-571/45`), though `exp11b_s4_christensen_duff_results.json` is not shipped. Independently deriving exact unit-`S^4` Mellin/Hurwitz coefficients (`29/90` scalar, `-31/45` Maxwell, `-571/45` de Donder graviton minus 2 ghosts) and applying `exp11b`'s own estimators directly to the exact continuum spectrum reveals `0.60%–10.98%` systematic bias (`shift+4`: `1.06%` untruncated / `1.87%` at 2200/1000 modes), placing the `1.090%` mesh headline inside the estimator's own bias band. (3) Stale shipped artifacts & citations: `exp17b` JSON is stale on LQG `c_log` (`-1.4671` shipped vs `-1.4696` rerun), and `phase3_pachner_results.json` retains retracted pre-WL-fix `100%` confluence. Citations of App. E, `(4.33)`, `(5.67c)`, and `(5.68)` match v1; `'§6'` for ER=EPR should be `§5.4`, while `'QES island'`, `'pentachoron clock ratios'`, and `x^2 = 257/347` are S24's own constructs attributed to Chandrasekaran (`0` occurrences of Wolfram/multiway/Pachner/pentachoron in v1)."
+}
