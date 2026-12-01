@@ -123,24 +123,41 @@ TASK_STATUS_LABELS = {
 
 ACTIVE_TASK_STATUSES = ("open", "claimed", "submitted_for_review", "partial_evidence_merged")
 
-# Strictly left-to-right 7-column topological DAG layout (1240 x 448 viewBox):
-# Zero same-column edges, zero backward cuts or overlaps through nodes.
+# Zero-crossing 7-column planar DAG layout (1288 x 434 viewBox):
+# Straight horizontal critical proof spine along y = 164 (C01 -> C02 -> C03 -> C06 -> C07 -> C11).
+# Column 4 ordered C05 (top, leaf) / C06 (middle) / C04 (bottom) to eliminate all edge crossings.
+NODE_W = 158
+NODE_H = 78
+
 DAG_POSITIONS = {
-    "C01": (16, 178),
-    "C02": (192, 178),
-    "C03": (368, 178),
-    "C04": (544, 34),
-    "C05": (544, 148),
-    "C06": (544, 262),
-    "C07": (720, 148),
-    "C10": (720, 346),
-    "C08": (896, 44),
-    "C09": (896, 232),
-    "C11": (1072, 138),
+    "C01": (19, 164),
+    "C02": (201, 164),
+    "C03": (383, 164),
+    "C05": (565, 58),
+    "C06": (565, 164),
+    "C04": (565, 270),
+    "C07": (747, 164),
+    "C10": (747, 338),
+    "C08": (929, 102),
+    "C09": (929, 226),
+    "C11": (1111, 164),
 }
 
-NODE_W = 152
-NODE_H = 72
+DAG_SPINE_EDGES = {
+    ("C01", "C02"),
+    ("C02", "C03"),
+    ("C03", "C06"),
+    ("C06", "C07"),
+    ("C07", "C11"),
+}
+
+DAG_PHASE_HEADERS = (
+    ("I. FOUNDATIONS", 19, 541),
+    ("II. DYNAMICS & CLOCK", 565, 723),
+    ("III. BOTTLENECK & CLASSICAL", 747, 905),
+    ("IV. THERMODYNAMICS", 929, 1087),
+    ("V. RECONSTRUCTION", 1111, 1269),
+)
 
 FAVICON_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <rect width="64" height="64" rx="4" fill="#121210"/>
@@ -1164,10 +1181,10 @@ def _truncate(text: str, max_len: int) -> str:
 def _format_svg_math_tspan(line: str) -> str:
     """Format H_D, H_ω, Li_2 with clean SVG <tspan> subscripts inside DAG node labels."""
     escaped = esc(line)
-    escaped = escaped.replace("H_D", 'H<tspan baseline-shift="sub" font-size="7.5">D</tspan>')
-    escaped = escaped.replace("H_ω", 'H<tspan baseline-shift="sub" font-size="7.5">&omega;</tspan>')
-    escaped = escaped.replace("Li₂", 'Li<tspan baseline-shift="sub" font-size="7.5">2</tspan>')
-    escaped = escaped.replace("Li_2", 'Li<tspan baseline-shift="sub" font-size="7.5">2</tspan>')
+    escaped = escaped.replace("H_D", 'H<tspan baseline-shift="sub" font-size="8.2">D</tspan>')
+    escaped = escaped.replace("H_ω", 'H<tspan baseline-shift="sub" font-size="8.2">&omega;</tspan>')
+    escaped = escaped.replace("Li₂", 'Li<tspan baseline-shift="sub" font-size="8.2">2</tspan>')
+    escaped = escaped.replace("Li_2", 'Li<tspan baseline-shift="sub" font-size="8.2">2</tspan>')
     return escaped
 
 
@@ -1383,7 +1400,9 @@ def render_ecosystem_flow_svg(
     return svg, edge_count
 
 
-def _compute_kahn_dag_layout(claims: list[dict]) -> tuple[dict[str, tuple[int, int]], dict[str, int], int, int]:
+def _compute_kahn_dag_layout(
+    claims: list[dict],
+) -> tuple[dict[str, tuple[int, int]], dict[str, int], list[tuple[str, int, int]], int, int]:
     """Deterministic Kahn longest-path topological layer auto-layout for Campaign 002+ (or extended graphs)."""
     order_idx = {c["id"]: idx for idx, c in enumerate(claims)}
     indegree: dict[str, int] = {c["id"]: 0 for c in claims}
@@ -1419,24 +1438,34 @@ def _compute_kahn_dag_layout(claims: list[dict]) -> tuple[dict[str, tuple[int, i
     for col_nodes in cols.values():
         col_nodes.sort(key=lambda x: (order_idx[x], x))
 
+    margin_x = 19
+    header_band = 58
     col_gap = 24
-    row_gap = 34
+    row_gap = 30
     col_stride = NODE_W + col_gap
     row_stride = NODE_H + row_gap
     max_layer = max(cols.keys(), default=0)
     max_col_len = max((len(v) for v in cols.values()), default=1)
-    vb_w = max(860, 16 + (max_layer + 1) * col_stride - col_gap + 16)
-    vb_h = max(320, 34 + max_col_len * row_stride + 24)
+    vb_w = max(860, margin_x + (max_layer + 1) * col_stride - col_gap + margin_x)
+    content_h = max_col_len * NODE_H + max(0, max_col_len - 1) * row_gap
+    vb_h = max(340, header_band + content_h + 26)
 
     positions: dict[str, tuple[int, int]] = {}
+    phase_headers: list[tuple[str, int, int]] = []
     for l_idx in sorted(cols):
         nodes = cols[l_idx]
         col_h = len(nodes) * NODE_H + max(0, len(nodes) - 1) * row_gap
-        start_y = max(24, round((vb_h - col_h) / 2))
-        x = 16 + l_idx * col_stride
+        avail_h = vb_h - header_band - 22
+        start_y = header_band + max(0, round((avail_h - col_h) / 2))
+        x = margin_x + l_idx * col_stride
+        phase_headers.append((f"STAGE {l_idx + 1}", x, x + NODE_W))
         for r_idx, cid in enumerate(nodes):
             positions[cid] = (x, start_y + r_idx * row_stride)
-    return positions, layer, vb_w, vb_h
+    return positions, layer, phase_headers, vb_w, vb_h
+
+
+def _safe_svg_id_token(raw: str) -> str:
+    return re.sub(r"[^A-Za-z0-9_-]", "_", str(raw))
 
 
 def render_dag_svg(
@@ -1452,94 +1481,169 @@ def render_dag_svg(
     if use_curated_001:
         positions = DAG_POSITIONS
         layers: dict[str, int] = {}
-        vb_w, vb_h = 1240, 448
+        phase_headers = list(DAG_PHASE_HEADERS)
+        vb_w, vb_h = 1288, 434
     else:
-        positions, layers, vb_w, vb_h = _compute_kahn_dag_layout(claims)
+        positions, layers, phase_headers, vb_w, vb_h = _compute_kahn_dag_layout(claims)
 
     edges_svg: list[str] = []
     dag_edge_count = 0
     for c in claims:
         to_id = c["id"]
         x2, y2 = positions[to_id]
-        tx, ty = x2, y2 + NODE_H / 2
+        tx, ty = x2 - 1.5, y2 + NODE_H / 2
         for dep in c.get("depends_on", []):
             x1, y1 = positions[dep]
-            sx, sy = x1 + NODE_W, y1 + NODE_H / 2
+            sx, sy = x1 + NODE_W + 0.5, y1 + NODE_H / 2
+            edge_classes = ["dag-edge"]
+            if use_curated_001 and (dep, to_id) in DAG_SPINE_EDGES:
+                edge_classes.append("is-spine")
             if use_curated_001 and dep == "C01" and to_id == "C10":
-                d = f"M {x1 + NODE_W / 2:.1f} {y1 + NODE_H:.1f} C {x1 + NODE_W / 2:.1f} 432.0, {tx - 98:.1f} 432.0, {tx:.1f} {ty + 18:.1f}"
+                bx, by = x1 + NODE_W / 2, y1 + NODE_H + 0.5
+                ry = ty + 18.0
+                r = 28.0
+                d = f"M {bx:.1f} {by:.1f} L {bx:.1f} {ry - r:.1f} Q {bx:.1f} {ry:.1f} {bx + r:.1f} {ry:.1f} L {tx:.1f} {ry:.1f}"
             elif use_curated_001 and dep == "C03" and to_id == "C10":
-                d = f"M {x1 + NODE_W / 2:.1f} {y1 + NODE_H:.1f} C {x1 + NODE_W / 2:.1f} 390.0, {tx - 98:.1f} 390.0, {tx:.1f} {ty + 4:.1f}"
+                bx, by = x1 + NODE_W / 2, y1 + NODE_H + 0.5
+                ry = ty + 6.0
+                r = 24.0
+                d = f"M {bx:.1f} {by:.1f} L {bx:.1f} {ry - r:.1f} Q {bx:.1f} {ry:.1f} {bx + r:.1f} {ry:.1f} L {tx:.1f} {ry:.1f}"
+            elif use_curated_001 and dep == "C04" and to_id == "C07":
+                sy_o, ty_o = sy - 8.0, ty + 14.0
+                mx = (sx + tx) / 2
+                d = f"M {sx:.1f} {sy_o:.1f} C {mx:.1f} {sy_o:.1f}, {mx:.1f} {ty_o:.1f}, {tx:.1f} {ty_o:.1f}"
+            elif use_curated_001 and dep == "C04" and to_id == "C10":
+                sy_o, ty_o = sy + 8.0, ty - 10.0
+                mx = (sx + tx) / 2
+                d = f"M {sx:.1f} {sy_o:.1f} C {mx:.1f} {sy_o:.1f}, {mx:.1f} {ty_o:.1f}, {tx:.1f} {ty_o:.1f}"
+            elif use_curated_001 and dep == "C08" and to_id == "C11":
+                ty_o = ty - 14.0
+                mx = (sx + tx) / 2
+                d = f"M {sx:.1f} {sy:.1f} C {mx:.1f} {sy:.1f}, {mx:.1f} {ty_o:.1f}, {tx:.1f} {ty_o:.1f}"
+            elif use_curated_001 and dep == "C07" and to_id == "C08":
+                sy_o = sy - 10.0
+                mx = (sx + tx) / 2
+                d = f"M {sx:.1f} {sy_o:.1f} C {mx:.1f} {sy_o:.1f}, {mx:.1f} {ty:.1f}, {tx:.1f} {ty:.1f}"
+            elif use_curated_001 and dep == "C07" and to_id == "C09":
+                sy_o = sy + 10.0
+                mx = (sx + tx) / 2
+                d = f"M {sx:.1f} {sy_o:.1f} C {mx:.1f} {sy_o:.1f}, {mx:.1f} {ty:.1f}, {tx:.1f} {ty:.1f}"
+            elif use_curated_001 and dep == "C03" and to_id == "C05":
+                sy_o = sy - 10.0
+                mx = (sx + tx) / 2
+                d = f"M {sx:.1f} {sy_o:.1f} C {mx:.1f} {sy_o:.1f}, {mx:.1f} {ty:.1f}, {tx:.1f} {ty:.1f}"
+            elif use_curated_001 and dep == "C03" and to_id == "C04":
+                sy_o = sy + 10.0
+                mx = (sx + tx) / 2
+                d = f"M {sx:.1f} {sy_o:.1f} C {mx:.1f} {sy_o:.1f}, {mx:.1f} {ty:.1f}, {tx:.1f} {ty:.1f}"
+            elif use_curated_001 and abs(sy - ty) < 0.5:
+                d = f"M {sx:.1f} {sy:.1f} L {tx:.1f} {ty:.1f}"
             elif (not use_curated_001) and (layers.get(to_id, 0) - layers.get(dep, 0) > 1) and abs(sy - ty) < NODE_H * 0.6:
                 mx = (sx + tx) / 2
                 bend = min(vb_h - 14.0, max(sy, ty) + NODE_H * 0.85)
                 d = f"M {sx:.1f} {sy:.1f} C {mx:.1f} {bend:.1f}, {mx:.1f} {bend:.1f}, {tx:.1f} {ty:.1f}"
+            elif abs(sy - ty) < 0.5:
+                d = f"M {sx:.1f} {sy:.1f} L {tx:.1f} {ty:.1f}"
             else:
                 mx = (sx + tx) / 2
                 d = f"M {sx:.1f} {sy:.1f} C {mx:.1f} {sy:.1f}, {mx:.1f} {ty:.1f}, {tx:.1f} {ty:.1f}"
             edges_svg.append(
-                f'<path class="dag-edge" data-from="{esc(dep)}" data-to="{esc(to_id)}" '
+                f'<path class="{" ".join(edge_classes)}" data-from="{esc(dep)}" data-to="{esc(to_id)}" '
                 f'd="{d}" marker-end="url(#arrow)" />'
             )
             dag_edge_count += 1
 
+    clip_defs: list[str] = []
     nodes_svg: list[str] = []
     for c in claims:
         cid = c["id"]
+        status = c["status"]
         x, y = positions[cid]
-        col = _claim_status_var(c["status"])
+        clip_id = f"dag-clip-{_safe_svg_id_token(cid)}"
+        clip_defs.append(
+            f'    <clipPath id="{clip_id}">'
+            f'<rect x="{x + 0.5:.1f}" y="{y + 0.5:.1f}" width="{NODE_W - 1}" height="{NODE_H - 1}" rx="6.5" />'
+            f"</clipPath>"
+        )
         lines = [ln.strip() for ln in c["short_label"].splitlines() if ln.strip()][:2]
         ev = c["evidence"]
-        ev_tag = "".join(
-            ch if ev[k] else "·"
-            for ch, k in (
-                ("L", "lean_checked"),
-                ("S", "symbolic_checked"),
-                ("N", "numerical_tested"),
-            )
+        ev_specs = (
+            ("L", "Lean 4", bool(ev.get("lean_checked"))),
+            ("S", "SymPy", bool(ev.get("symbolic_checked"))),
+            ("N", "Numerical", bool(ev.get("numerical_tested"))),
         )
+        chips_parts: list[str] = []
+        chip_y = y + 10.5
+        for c_idx, (ch, _full_lbl, is_on) in enumerate(ev_specs):
+            chip_x = x + 68.0 + c_idx * 16.5
+            chip_cls = "dag-chip is-on" if is_on else "dag-chip is-off"
+            chips_parts.append(
+                f'<g class="{chip_cls}">'
+                f'<rect class="dag-chip-box" x="{chip_x:.1f}" y="{chip_y:.1f}" width="14" height="14" rx="3" />'
+                f'<text class="dag-chip-lbl" x="{chip_x + 7:.1f}" y="{chip_y + 10.2:.1f}" text-anchor="middle">{ch}</text>'
+                f"</g>"
+            )
+        checked_names = [full_lbl for _ch, full_lbl, is_on in ev_specs if is_on]
+        ev_spoken = f"{', '.join(checked_names)} checked" if checked_names else "no Layer 1 checks yet"
         n_wit = len(c.get("layer1_witnesses", []))
-        meta = f"{ev_tag} · {n_wit}w" if n_wit else f"{ev_tag} · 0w"
+        wit_label = f"{n_wit}w"
+        wit_spoken = f"{n_wit} {'witness' if n_wit == 1 else 'witnesses'}"
         box_classes = ["dag-node-box"]
         if n_wit == 0:
             box_classes.append("is-unchecked")
-        if c["status"] == "candidate_derivation_gap":
+        if status == "candidate_derivation_gap":
             box_classes.append("is-gap")
         box_cls = " ".join(box_classes)
+        status_cls = f"dag-status-{_safe_svg_id_token(status)}"
         tspans = " ".join(
-            f'<tspan x="{x + 9}" dy="{15 if idx == 0 else 14}">{_format_svg_math_tspan(line)}</tspan>'
+            f'<tspan x="{x + 11.5:.1f}" dy="{16 if idx == 0 else 16}">{_format_svg_math_tspan(line)}</tspan>'
             for idx, line in enumerate(lines)
         )
-        vis_dag = f"{cid} {meta} {' '.join(lines)}"
+        status_spoken = STATUS_LABELS.get(status, status)
+        aria_label = f"{cid} {' '.join(lines)} — {status_spoken}; {ev_spoken}; {wit_spoken}. Inspect claim {c['title']}"
         nodes_svg.append(
-            f'<g class="dag-node" role="button" tabindex="0" data-claim-id="{esc(cid)}" '
-            f'aria-label="{esc(vis_dag)} — Inspect claim {esc(c["title"])}">'
-            f'<rect class="{box_cls}" x="{x}" y="{y}" width="{NODE_W}" height="{NODE_H}" stroke="{col}" />'
-            f'<text class="dag-node-id" x="{x + 9}" y="{y + 18}" fill="{col}">{esc(cid)}</text> '
-            f'<text class="dag-node-meta" x="{x + NODE_W - 9}" y="{y + 18}" text-anchor="end">{esc(meta)}</text> '
-            f'<text class="dag-node-title" x="{x + 9}" y="{y + 25}">{tspans}</text>'
+            f'<g class="dag-node {status_cls}" role="button" tabindex="0" '
+            f'data-claim-id="{esc(cid)}" data-status="{esc(status)}" '
+            f'aria-label="{esc(aria_label)}">'
+            f'<rect class="{box_cls}" x="{x}" y="{y}" width="{NODE_W}" height="{NODE_H}" rx="7" />'
+            f'<rect class="dag-node-rail" x="{x + 0.5:.1f}" y="{y + 0.5:.1f}" width="3.5" height="{NODE_H - 1}" clip-path="url(#{clip_id})" aria-hidden="true" />'
+            f'<text class="dag-node-id" x="{x + 11.5:.1f}" y="{y + 21.5:.1f}">{esc(cid)}</text>'
+            f'<g class="dag-chips" aria-hidden="true">{"".join(chips_parts)}</g>'
+            f'<text class="dag-node-meta" x="{x + NODE_W - 9}" y="{y + 21.0:.1f}" text-anchor="end">{esc(wit_label)}</text>'
+            f'<text class="dag-node-title" x="{x + 11.5:.1f}" y="{y + 29}">{tspans}</text>'
             f"</g>"
         )
 
-    bg_x1 = round(vb_w * 0.16)
-    bg_x2 = round(vb_w * 0.84)
+    phase_parts: list[str] = []
+    for ph_label, px1, px2 in phase_headers:
+        cx = (px1 + px2) / 2
+        phase_parts.append(
+            f'    <text class="dag-phase-label" x="{cx:.1f}" y="25" text-anchor="middle">{esc(ph_label)}</text>'
+            f'\n    <line class="dag-phase-rule" x1="{px1 + 2}" y1="34" x2="{px2 - 2}" y2="34" />'
+        )
+
     svg = f"""<svg class="dag-svg" viewBox="0 0 {vb_w} {vb_h}" role="group" aria-label="Interactive {esc(campaign_label)} claim dependency graph with {len(claims)} claims and {dag_edge_count} directed dependency edges">
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--obs-edge-marker)" />
+    <pattern id="dag-dot-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="0.85" fill="var(--dag-grid-dot)" />
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="7.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.4 L 8.5 5 L 0 8.6 z" fill="var(--obs-edge-marker)" />
     </marker>
-    <marker id="arrow-up" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--accent)" />
+    <marker id="arrow-up" viewBox="0 0 10 10" refX="7.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.4 L 8.5 5 L 0 8.6 z" fill="var(--accent)" />
     </marker>
-    <marker id="arrow-down" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--status-gap)" />
+    <marker id="arrow-down" viewBox="0 0 10 10" refX="7.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.4 L 8.5 5 L 0 8.6 z" fill="var(--status-gap)" />
     </marker>
+{chr(10).join(clip_defs)}
   </defs>
-  <g class="obs-null-cone-bg" aria-hidden="true">
-    <line x1="{bg_x1}" y1="12" x2="{bg_x2}" y2="{vb_h - 12}" stroke="var(--accent)" stroke-opacity="0.06" stroke-width="1" stroke-dasharray="4 6" />
-    <line x1="{bg_x2}" y1="12" x2="{bg_x1}" y2="{vb_h - 12}" stroke="var(--accent)" stroke-opacity="0.06" stroke-width="1" stroke-dasharray="4 6" />
+  <rect class="dag-grid-bg" x="0" y="0" width="{vb_w}" height="{vb_h}" fill="url(#dag-dot-grid)" aria-hidden="true" />
+  <g class="dag-phase-headers" aria-hidden="true">
+{chr(10).join(phase_parts)}
   </g>
-  {''.join(edges_svg)}
-  {''.join(nodes_svg)}
+  <g class="dag-edges-layer">{''.join(edges_svg)}</g>
+  <g class="dag-nodes-layer">{''.join(nodes_svg)}</g>
 </svg>"""
     return svg, dag_edge_count
 
@@ -2809,8 +2913,8 @@ def _compile_campaign_ctx(compiled: dict, *, is_primary: bool) -> dict:
 
     claim_range = f"{claims[0]['id']}–{claims[-1]['id']}" if len(claims) >= 2 else (claims[0]["id"] if claims else "—")
     dag_default_readout = (
-        f"{n_claims} claims linked by {n_dag_edges} directed dependency edges ({claim_range}). "
-        "Hover or focus any claim to trace upstream dependencies and downstream impact; click to inspect."
+        f"{n_claims} claims · {n_dag_edges} directed dependency edges ({claim_range}). "
+        "Hover or focus any node to trace upstream & downstream paths; click to inspect."
     )
     flow_default_readout = (
         f"{n_total_repos} repos (1 in-repo CI + {n_ext_siphons} external, {n_replayed} sandbox-run) → {n_flow_links} links "
@@ -3699,25 +3803,39 @@ def render_campaign_workbench_main(ctx: dict) -> tuple[str, str]:
           </p>
         </div>
         <div class="section-actions">
-          <a class="btn" href="/external/#flow">Ecosystem Flow Map &rarr;</a>
           <a class="btn" href="/api/campaigns/{esc(sc)}/claims.json">claims.json</a>
         </div>
       </div>
 
       <div id="observatory-shell" class="map-shell" data-active-view="dag">
         <div class="map-toolbar">
-          <div class="map-legend">
-            <span class="legend-item"><span class="legend-swatch swatch-partial"></span>Narrow check</span>
-            <span class="legend-item"><span class="legend-swatch swatch-open"></span>Acknowledged obligation</span>
-            <span class="legend-item"><span class="legend-swatch swatch-gap"></span>Candidate gap</span>
-            <span class="legend-item"><span class="legend-swatch swatch-blocked"></span>Open / Blocked</span>
+          <div class="obs-bar-row">
+            <div class="obs-switch" role="group" aria-label="Observatory views">
+              <span class="obs-switch-pill is-active" aria-current="page">Claim DAG ({esc(ctx['claim_range'])})</span>
+              <a class="obs-switch-pill" href="/external/#flow">Ecosystem Flow</a>
+            </div>
+            <span class="obs-cue">Hover to trace &middot; Click to inspect</span>
           </div>
-          <span class="map-hint">L=Lean 4 &middot; S=SymPy &middot; N=Numerical &middot; w=witness count</span>
+          <div class="obs-bar-meta">
+            <div class="map-legend">
+              <span class="legend-item"><span class="legend-rail rail-partial" aria-hidden="true"></span>Narrow check</span>
+              <span class="legend-item"><span class="legend-rail rail-open" aria-hidden="true"></span>Acknowledged obligation</span>
+              <span class="legend-item"><span class="legend-rail rail-gap" aria-hidden="true"></span>Candidate gap</span>
+              <span class="legend-item"><span class="legend-rail rail-blocked" aria-hidden="true"></span>Open / Blocked</span>
+            </div>
+            <div class="obs-chip-key" aria-label="Verification micro-chip key">
+              <span class="obs-key-pair"><span class="obs-key-chip" aria-hidden="true">L</span>Lean 4</span>
+              <span class="obs-key-pair"><span class="obs-key-chip" aria-hidden="true">S</span>SymPy</span>
+              <span class="obs-key-pair"><span class="obs-key-chip" aria-hidden="true">N</span>Numerical</span>
+              <span class="obs-key-sep" aria-hidden="true">&middot;</span>
+              <span class="obs-key-w"><code>w</code> witnesses</span>
+            </div>
+          </div>
         </div>
 
         <p class="map-pan-cue" aria-hidden="true">Swipe horizontally to pan the diagram &harr;</p>
         <div id="panel-dag">
-          <div class="map-scroll">
+          <div class="map-scroll dag-stage">
             {ctx['dag_svg']}
           </div>
         </div>
@@ -4055,26 +4173,33 @@ def render_external_main(primary_ctx: dict) -> tuple[str, str]:
           </p>
         </div>
         <div class="section-actions">
-          <a class="btn" href="/campaigns/{esc(sc)}/#map">Claim DAG &amp; Ledger &rarr;</a>
           <a class="btn btn-primary" href="{esc(p['siphon_issue_url'])}" target="_blank" rel="noopener noreferrer">Submit / federate repo &nearr;</a>
         </div>
       </div>
 
       <div id="observatory-shell" class="map-shell" data-active-view="flow">
         <div class="map-toolbar">
-          <div class="map-legend">
-            <span class="legend-item"><span class="legend-swatch swatch-verified"></span>In-repo CI / Replayed Lean</span>
-            <span class="legend-item"><span class="legend-swatch swatch-partial"></span>Narrow check / Clarification / Scripts</span>
-            <span class="legend-item"><span class="legend-swatch swatch-open"></span>Acknowledged obligation / Open task</span>
-            <span class="legend-item"><span class="legend-swatch swatch-gap"></span>Candidate gap / Obstruction</span>
-            <span class="legend-item"><span class="legend-swatch swatch-blocked"></span>Open / Blocked</span>
+          <div class="obs-bar-row">
+            <div class="obs-switch" role="group" aria-label="Observatory views">
+              <a class="obs-switch-pill" href="/campaigns/{esc(sc)}/#map">Claim DAG ({esc(p['claim_range'])})</a>
+              <span class="obs-switch-pill is-active" aria-current="page">Ecosystem Flow</span>
+            </div>
+            <span class="obs-cue">Cutoff <time class="nowrap" datetime="{esc(p['siphon_cutoff'])}">{esc(p['siphon_cutoff'])}</time> &middot; Hover to trace &middot; Click to inspect</span>
           </div>
-          <span class="map-hint">Cutoff <time class="nowrap" datetime="{esc(p['siphon_cutoff'])}">{esc(p['siphon_cutoff'])}</time></span>
+          <div class="obs-bar-meta">
+            <div class="map-legend">
+              <span class="legend-item"><span class="legend-swatch swatch-verified" aria-hidden="true"></span>In-repo CI / Replayed Lean</span>
+              <span class="legend-item"><span class="legend-swatch swatch-partial" aria-hidden="true"></span>Narrow check / Clarification / Scripts</span>
+              <span class="legend-item"><span class="legend-swatch swatch-open" aria-hidden="true"></span>Acknowledged obligation / Open task</span>
+              <span class="legend-item"><span class="legend-swatch swatch-gap" aria-hidden="true"></span>Candidate gap / Obstruction</span>
+              <span class="legend-item"><span class="legend-swatch swatch-blocked" aria-hidden="true"></span>Open / Blocked</span>
+            </div>
+          </div>
         </div>
 
         <p class="map-pan-cue" aria-hidden="true">Swipe horizontally to pan the diagram &harr;</p>
         <div id="panel-flow">
-          <div class="map-scroll">
+          <div class="map-scroll dag-stage">
             {p['flow_svg']}
           </div>
         </div>

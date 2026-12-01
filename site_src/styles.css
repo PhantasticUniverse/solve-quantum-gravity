@@ -90,6 +90,60 @@
   --obs-node-dim-meta-light: #66625a;
   --obs-node-dim-meta-dark: #948f84;
 
+  /* Observatory Claim DAG archival monograph tokens */
+  --dag-stage-bg-light: #f6f3ec;
+  --dag-stage-bg-dark: #131310;
+  --dag-stage-border-light: #e2dcd0;
+  --dag-stage-border-dark: #282722;
+  --dag-grid-dot-light: #cfc8ba;
+  --dag-grid-dot-dark: #323029;
+  --dag-phase-ink-light: #5c5850;
+  --dag-phase-ink-dark: #9e998e;
+  --dag-phase-rule-light: #d7d0c3;
+  --dag-phase-rule-dark: #2d2c26;
+  --dag-node-fill-light: #fdfcfa;
+  --dag-node-fill-dark: #1c1b18;
+  --dag-node-border-light: #cfc8ba;
+  --dag-node-border-dark: #33312b;
+  --dag-gap-fill-light: #fbf1ef;
+  --dag-gap-fill-dark: #2b1917;
+  --dag-gap-border-light: #bf4d43;
+  --dag-gap-border-dark: #cf675d;
+  --dag-partial-rail-light: #194b66;
+  --dag-partial-rail-dark: #6bb6d4;
+  --dag-open-rail-light: #9e5d0c;
+  --dag-open-rail-dark: #dfa94e;
+  --dag-gap-rail-light: #a32a20;
+  --dag-gap-rail-dark: #e87a70;
+  --dag-blocked-rail-light: #7c7084;
+  --dag-blocked-rail-dark: #857894;
+  --dag-blocked-id-light: #544a5c;
+  --dag-blocked-id-dark: #b6adc2;
+  --dag-chip-on-bg-light: #164b5f;
+  --dag-chip-on-bg-dark: #1d3c44;
+  --dag-chip-on-border-light: #114b5f;
+  --dag-chip-on-border-dark: #4f9aa8;
+  --dag-chip-on-ink-light: #fdfcfa;
+  --dag-chip-on-ink-dark: #cdeef3;
+  --dag-chip-off-bg-light: #f3f0e9;
+  --dag-chip-off-bg-dark: #161512;
+  --dag-chip-off-border-light: #d2cbbd;
+  --dag-chip-off-border-dark: #312f29;
+  --dag-chip-off-ink-light: #5c5850;
+  --dag-chip-off-ink-dark: #8d887d;
+  --dag-switch-bg-light: #f0ece3;
+  --dag-switch-bg-dark: #131310;
+  --dag-switch-active-bg-light: #fdfcfa;
+  --dag-switch-active-bg-dark: #24231f;
+  --dag-switch-active-ink-light: #181715;
+  --dag-switch-active-ink-dark: #ebe8e1;
+  --dag-switch-active-border-light: #cfc8ba;
+  --dag-switch-active-border-dark: #3d3b34;
+  --dag-edge-light: #7a746a;
+  --dag-edge-dark: #757168;
+  --dag-edge-spine-light: #5f5a51;
+  --dag-edge-spine-dark: #969186;
+
   --pre-bg-light: #f7f5f0;
   --pre-bg-dark: #141411;
   --pre-ink-light: #181715;
@@ -145,6 +199,33 @@
   --obs-node-hover-fill: var(--obs-node-hover-fill-light);
   --obs-node-dim-label: var(--obs-node-dim-label-light);
   --obs-node-dim-meta: var(--obs-node-dim-meta-light);
+
+  --dag-stage-bg: var(--dag-stage-bg-light);
+  --dag-stage-border: var(--dag-stage-border-light);
+  --dag-grid-dot: var(--dag-grid-dot-light);
+  --dag-phase-ink: var(--dag-phase-ink-light);
+  --dag-phase-rule: var(--dag-phase-rule-light);
+  --dag-node-fill: var(--dag-node-fill-light);
+  --dag-node-border: var(--dag-node-border-light);
+  --dag-gap-fill: var(--dag-gap-fill-light);
+  --dag-gap-border: var(--dag-gap-border-light);
+  --dag-partial-rail: var(--dag-partial-rail-light);
+  --dag-open-rail: var(--dag-open-rail-light);
+  --dag-gap-rail: var(--dag-gap-rail-light);
+  --dag-blocked-rail: var(--dag-blocked-rail-light);
+  --dag-blocked-id: var(--dag-blocked-id-light);
+  --dag-chip-on-bg: var(--dag-chip-on-bg-light);
+  --dag-chip-on-border: var(--dag-chip-on-border-light);
+  --dag-chip-on-ink: var(--dag-chip-on-ink-light);
+  --dag-chip-off-bg: var(--dag-chip-off-bg-light);
+  --dag-chip-off-border: var(--dag-chip-off-border-light);
+  --dag-chip-off-ink: var(--dag-chip-off-ink-light);
+  --dag-switch-bg: var(--dag-switch-bg-light);
+  --dag-switch-active-bg: var(--dag-switch-active-bg-light);
+  --dag-switch-active-ink: var(--dag-switch-active-ink-light);
+  --dag-switch-active-border: var(--dag-switch-active-border-light);
+  --dag-edge: var(--dag-edge-light);
+  --dag-edge-spine: var(--dag-edge-spine-light);
 
   --pre-bg: var(--pre-bg-light);
   --pre-ink: var(--pre-ink-light);
@@ -212,6 +293,33 @@
     --obs-node-dim-label: var(--obs-node-dim-label-dark);
     --obs-node-dim-meta: var(--obs-node-dim-meta-dark);
 
+    --dag-stage-bg: var(--dag-stage-bg-dark);
+    --dag-stage-border: var(--dag-stage-border-dark);
+    --dag-grid-dot: var(--dag-grid-dot-dark);
+    --dag-phase-ink: var(--dag-phase-ink-dark);
+    --dag-phase-rule: var(--dag-phase-rule-dark);
+    --dag-node-fill: var(--dag-node-fill-dark);
+    --dag-node-border: var(--dag-node-border-dark);
+    --dag-gap-fill: var(--dag-gap-fill-dark);
+    --dag-gap-border: var(--dag-gap-border-dark);
+    --dag-partial-rail: var(--dag-partial-rail-dark);
+    --dag-open-rail: var(--dag-open-rail-dark);
+    --dag-gap-rail: var(--dag-gap-rail-dark);
+    --dag-blocked-rail: var(--dag-blocked-rail-dark);
+    --dag-blocked-id: var(--dag-blocked-id-dark);
+    --dag-chip-on-bg: var(--dag-chip-on-bg-dark);
+    --dag-chip-on-border: var(--dag-chip-on-border-dark);
+    --dag-chip-on-ink: var(--dag-chip-on-ink-dark);
+    --dag-chip-off-bg: var(--dag-chip-off-bg-dark);
+    --dag-chip-off-border: var(--dag-chip-off-border-dark);
+    --dag-chip-off-ink: var(--dag-chip-off-ink-dark);
+    --dag-switch-bg: var(--dag-switch-bg-dark);
+    --dag-switch-active-bg: var(--dag-switch-active-bg-dark);
+    --dag-switch-active-ink: var(--dag-switch-active-ink-dark);
+    --dag-switch-active-border: var(--dag-switch-active-border-dark);
+    --dag-edge: var(--dag-edge-dark);
+    --dag-edge-spine: var(--dag-edge-spine-dark);
+
     --pre-bg: var(--pre-bg-dark);
     --pre-ink: var(--pre-ink-dark);
     --pre-border: var(--pre-border-dark);
@@ -264,6 +372,33 @@
     --obs-node-hover-fill: light-dark(var(--obs-node-hover-fill-light), var(--obs-node-hover-fill-dark));
     --obs-node-dim-label: light-dark(var(--obs-node-dim-label-light), var(--obs-node-dim-label-dark));
     --obs-node-dim-meta: light-dark(var(--obs-node-dim-meta-light), var(--obs-node-dim-meta-dark));
+
+    --dag-stage-bg: light-dark(var(--dag-stage-bg-light), var(--dag-stage-bg-dark));
+    --dag-stage-border: light-dark(var(--dag-stage-border-light), var(--dag-stage-border-dark));
+    --dag-grid-dot: light-dark(var(--dag-grid-dot-light), var(--dag-grid-dot-dark));
+    --dag-phase-ink: light-dark(var(--dag-phase-ink-light), var(--dag-phase-ink-dark));
+    --dag-phase-rule: light-dark(var(--dag-phase-rule-light), var(--dag-phase-rule-dark));
+    --dag-node-fill: light-dark(var(--dag-node-fill-light), var(--dag-node-fill-dark));
+    --dag-node-border: light-dark(var(--dag-node-border-light), var(--dag-node-border-dark));
+    --dag-gap-fill: light-dark(var(--dag-gap-fill-light), var(--dag-gap-fill-dark));
+    --dag-gap-border: light-dark(var(--dag-gap-border-light), var(--dag-gap-border-dark));
+    --dag-partial-rail: light-dark(var(--dag-partial-rail-light), var(--dag-partial-rail-dark));
+    --dag-open-rail: light-dark(var(--dag-open-rail-light), var(--dag-open-rail-dark));
+    --dag-gap-rail: light-dark(var(--dag-gap-rail-light), var(--dag-gap-rail-dark));
+    --dag-blocked-rail: light-dark(var(--dag-blocked-rail-light), var(--dag-blocked-rail-dark));
+    --dag-blocked-id: light-dark(var(--dag-blocked-id-light), var(--dag-blocked-id-dark));
+    --dag-chip-on-bg: light-dark(var(--dag-chip-on-bg-light), var(--dag-chip-on-bg-dark));
+    --dag-chip-on-border: light-dark(var(--dag-chip-on-border-light), var(--dag-chip-on-border-dark));
+    --dag-chip-on-ink: light-dark(var(--dag-chip-on-ink-light), var(--dag-chip-on-ink-dark));
+    --dag-chip-off-bg: light-dark(var(--dag-chip-off-bg-light), var(--dag-chip-off-bg-dark));
+    --dag-chip-off-border: light-dark(var(--dag-chip-off-border-light), var(--dag-chip-off-border-dark));
+    --dag-chip-off-ink: light-dark(var(--dag-chip-off-ink-light), var(--dag-chip-off-ink-dark));
+    --dag-switch-bg: light-dark(var(--dag-switch-bg-light), var(--dag-switch-bg-dark));
+    --dag-switch-active-bg: light-dark(var(--dag-switch-active-bg-light), var(--dag-switch-active-bg-dark));
+    --dag-switch-active-ink: light-dark(var(--dag-switch-active-ink-light), var(--dag-switch-active-ink-dark));
+    --dag-switch-active-border: light-dark(var(--dag-switch-active-border-light), var(--dag-switch-active-border-dark));
+    --dag-edge: light-dark(var(--dag-edge-light), var(--dag-edge-dark));
+    --dag-edge-spine: light-dark(var(--dag-edge-spine-light), var(--dag-edge-spine-dark));
 
     --pre-bg: light-dark(var(--pre-bg-light), var(--pre-bg-dark));
     --pre-ink: light-dark(var(--pre-ink-light), var(--pre-ink-dark));
@@ -322,6 +457,32 @@
   --obs-node-hover-fill: var(--obs-node-hover-fill-dark);
   --obs-node-dim-label: var(--obs-node-dim-label-dark);
   --obs-node-dim-meta: var(--obs-node-dim-meta-dark);
+  --dag-stage-bg: var(--dag-stage-bg-dark);
+  --dag-stage-border: var(--dag-stage-border-dark);
+  --dag-grid-dot: var(--dag-grid-dot-dark);
+  --dag-phase-ink: var(--dag-phase-ink-dark);
+  --dag-phase-rule: var(--dag-phase-rule-dark);
+  --dag-node-fill: var(--dag-node-fill-dark);
+  --dag-node-border: var(--dag-node-border-dark);
+  --dag-gap-fill: var(--dag-gap-fill-dark);
+  --dag-gap-border: var(--dag-gap-border-dark);
+  --dag-partial-rail: var(--dag-partial-rail-dark);
+  --dag-open-rail: var(--dag-open-rail-dark);
+  --dag-gap-rail: var(--dag-gap-rail-dark);
+  --dag-blocked-rail: var(--dag-blocked-rail-dark);
+  --dag-blocked-id: var(--dag-blocked-id-dark);
+  --dag-chip-on-bg: var(--dag-chip-on-bg-dark);
+  --dag-chip-on-border: var(--dag-chip-on-border-dark);
+  --dag-chip-on-ink: var(--dag-chip-on-ink-dark);
+  --dag-chip-off-bg: var(--dag-chip-off-bg-dark);
+  --dag-chip-off-border: var(--dag-chip-off-border-dark);
+  --dag-chip-off-ink: var(--dag-chip-off-ink-dark);
+  --dag-switch-bg: var(--dag-switch-bg-dark);
+  --dag-switch-active-bg: var(--dag-switch-active-bg-dark);
+  --dag-switch-active-ink: var(--dag-switch-active-ink-dark);
+  --dag-switch-active-border: var(--dag-switch-active-border-dark);
+  --dag-edge: var(--dag-edge-dark);
+  --dag-edge-spine: var(--dag-edge-spine-dark);
   --pre-bg: var(--pre-bg-dark);
   --pre-ink: var(--pre-ink-dark);
   --pre-border: var(--pre-border-dark);
@@ -1438,54 +1599,107 @@ h2 {
   color: var(--ink);
 }
 
-/* ---------- Verification Observatory (Flat Paper-and-Ink, Zero Shadows) ---------- */
+/* ---------- Verification Observatory (Archival Monograph, Zero Drop Shadows) ---------- */
 
 .map-shell {
   background: var(--obs-bg);
   color: var(--obs-ink);
   border: 1px solid var(--obs-border);
-  border-radius: var(--radius);
-  padding: 1.15rem 1.25rem 1.2rem;
+  border-radius: 6px;
+  padding: 1rem 1.15rem 1.1rem;
   box-shadow: none;
-  min-inline-size: 0;
-  max-inline-size: 100%;
-}
-
-.obs-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.65rem 1rem;
-  padding-block-end: 0.72rem;
-  margin-block-end: 0.72rem;
-  border-block-end: 1px solid var(--obs-border);
-  max-inline-size: 100%;
-}
-
-.obs-controls > * {
   min-inline-size: 0;
   max-inline-size: 100%;
 }
 
 .map-toolbar {
   display: flex;
+  flex-direction: column;
+  gap: 0.58rem;
+  margin-block-end: 0.72rem;
+  font-size: 0.82rem;
+}
+
+.obs-bar-row {
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.6rem 1.25rem;
-  padding-block-end: 0.7rem;
-  margin-block-end: 0.65rem;
-  border-block-end: 1px solid var(--obs-border);
-  font-size: 0.82rem;
+  gap: 0.5rem 1rem;
+}
+
+.obs-switch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: var(--dag-switch-bg);
+  border: 1px solid var(--obs-border);
+  border-radius: 999px;
+  max-inline-size: 100%;
+}
+
+.obs-switch-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 30px;
+  padding: 0.24rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--obs-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.14s ease-out, color 0.14s ease-out, border-color 0.14s ease-out;
+}
+
+a.obs-switch-pill:hover {
+  color: var(--obs-ink);
+  background: var(--obs-surface-alt);
+}
+
+a.obs-switch-pill:active {
+  background: var(--obs-border);
+}
+
+a.obs-switch-pill:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.obs-switch-pill.is-active {
+  background: var(--dag-switch-active-bg);
+  color: var(--dag-switch-active-ink);
+  border-color: var(--dag-switch-active-border);
+  font-weight: 600;
+}
+
+.obs-cue {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--obs-muted);
+}
+
+.obs-bar-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem 1.15rem;
 }
 
 .map-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem 0.9rem;
+  align-items: center;
+  gap: 0.45rem 0.95rem;
   font-family: var(--font-mono);
-  font-size: 0.71rem;
+  font-size: 0.7rem;
   color: var(--obs-muted);
 }
 
@@ -1496,16 +1710,74 @@ h2 {
 }
 
 .legend-swatch {
-  inline-size: 0.62rem;
-  block-size: 0.62rem;
+  inline-size: 0.56rem;
+  block-size: 0.56rem;
   border-radius: 50%;
+  flex-shrink: 0;
 }
+
+.legend-rail {
+  inline-size: 3.5px;
+  block-size: 0.74rem;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.rail-partial { background: var(--dag-partial-rail); }
+.rail-open { background: var(--dag-open-rail); }
+.rail-gap { background: var(--dag-gap-rail); }
+.rail-blocked { background: var(--dag-blocked-rail); }
 
 .swatch-verified { background: var(--status-verified); }
 .swatch-partial { background: var(--status-partial); }
 .swatch-open { background: var(--status-open); }
 .swatch-gap { background: var(--status-gap); }
 .swatch-blocked { background: var(--status-blocked); }
+
+.obs-chip-key {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.62rem;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  color: var(--obs-muted);
+}
+
+.obs-key-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+}
+
+.obs-key-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.05rem;
+  block-size: 1.05rem;
+  border-radius: 3px;
+  background: var(--dag-chip-on-bg);
+  border: 1px solid var(--dag-chip-on-border);
+  color: var(--dag-chip-on-ink);
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.obs-key-sep {
+  color: var(--border-strong);
+}
+
+.obs-key-w code {
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  font-weight: 600;
+  color: var(--obs-ink);
+  background: none;
+  padding: 0;
+  border: 0;
+}
 
 .map-hint {
   font-family: var(--font-mono);
@@ -1527,10 +1799,11 @@ h2 {
   }
 }
 
-.obs-panels,
-.obs-panels > [role="tabpanel"] {
-  min-inline-size: 0;
-  max-inline-size: 100%;
+@media (pointer: coarse) {
+  .obs-switch-pill {
+    min-block-size: 36px;
+    padding-inline: 0.85rem;
+  }
 }
 
 .map-scroll {
@@ -1539,12 +1812,23 @@ h2 {
   max-inline-size: 100%;
 }
 
+.map-scroll.dag-stage {
+  background: var(--dag-stage-bg);
+  border: 1px solid var(--dag-stage-border);
+  border-radius: 8px;
+  padding: 0.45rem 0.45rem 0.5rem;
+}
+
 .flow-svg,
 .dag-svg {
   display: block;
   inline-size: 100%;
   min-inline-size: 860px;
   block-size: auto;
+}
+
+.dag-svg {
+  min-inline-size: 920px;
 }
 
 .flow-col-hdr {
@@ -1670,101 +1954,210 @@ h2 {
   fill: var(--obs-muted);
 }
 
-/* Claim Dependency DAG */
+/* Claim Dependency DAG (Archival Monograph Cards + Straight Proof Spine) */
+.dag-phase-label {
+  font-family: var(--font-mono);
+  font-size: 8.6px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  fill: var(--dag-phase-ink);
+}
+
+.dag-phase-rule {
+  stroke: var(--dag-phase-rule);
+  stroke-width: 1;
+}
+
 .dag-edge {
   fill: none;
-  stroke: var(--obs-edge);
-  stroke-width: 1.5;
-  stroke-opacity: 0.72;
-  transition: stroke 0.16s, stroke-width 0.16s, opacity 0.16s;
+  stroke: var(--dag-edge);
+  stroke-width: 1.4;
+  stroke-opacity: 0.78;
+  stroke-linecap: round;
+  transition: stroke 0.16s ease-out, stroke-width 0.16s ease-out, stroke-opacity 0.16s ease-out, opacity 0.16s ease-out;
+}
+
+.dag-edge.is-spine {
+  stroke: var(--dag-edge-spine);
+  stroke-width: 1.75;
+  stroke-opacity: 0.92;
 }
 
 .dag-edge.is-upstream {
   stroke: var(--accent);
-  stroke-width: 2.4;
+  stroke-width: 2.35;
   stroke-opacity: 1;
+  opacity: 1;
 }
 
 .dag-edge.is-downstream {
   stroke: var(--status-gap);
-  stroke-width: 2.4;
+  stroke-width: 2.35;
   stroke-opacity: 1;
+  opacity: 1;
 }
 
 .dag-edge.is-dim {
-  opacity: 0.16;
+  opacity: 0.15;
 }
 
 .dag-node {
   cursor: pointer;
+  transition: opacity 0.16s ease-out;
+}
+
+.dag-node:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .dag-node-box {
-  fill: var(--obs-node-fill);
-  stroke-width: 1.45;
-  rx: 2;
-  transition: fill 0.16s, stroke-width 0.16s, stroke-opacity 0.16s;
-}
-
-.dag-node-box.is-gap {
-  fill: var(--status-gap-bg);
-  stroke-width: 2;
+  fill: var(--dag-node-fill);
+  stroke: var(--dag-node-border);
+  stroke-width: 1;
+  transition: fill 0.16s ease-out, stroke 0.16s ease-out, stroke-width 0.16s ease-out;
 }
 
 .dag-node-box.is-unchecked {
   stroke-dasharray: 4 3;
-  stroke-opacity: 0.72;
 }
 
-.dag-node.is-dim .dag-node-box {
-  fill: var(--obs-node-dim-fill);
-  stroke-opacity: 0.4;
+.dag-node-rail {
+  fill: var(--dag-blocked-rail);
+  pointer-events: none;
 }
 
-.dag-node.is-dim .dag-node-title {
-  fill: var(--obs-node-dim-label);
+/* Status hierarchy: C07 bottleneck pops; C06 amber; C04 Prussian teal; open/blocked quiet muted slate-plum */
+.dag-status-candidate_derivation_gap .dag-node-box {
+  fill: var(--dag-gap-fill);
+  stroke: var(--dag-gap-border);
+  stroke-width: 1.35;
 }
 
-.dag-node.is-dim .dag-node-meta {
-  fill: var(--obs-node-dim-meta);
+.dag-status-candidate_derivation_gap .dag-node-rail {
+  fill: var(--dag-gap-rail);
+}
+
+.dag-status-candidate_derivation_gap .dag-node-id {
+  fill: var(--status-gap);
+}
+
+.dag-status-acknowledged_obligation .dag-node-rail {
+  fill: var(--dag-open-rail);
+}
+
+.dag-status-acknowledged_obligation .dag-node-id {
+  fill: var(--status-open);
+}
+
+.dag-status-checked_narrow_algebra .dag-node-rail {
+  fill: var(--dag-partial-rail);
+}
+
+.dag-status-checked_narrow_algebra .dag-node-id {
+  fill: var(--status-partial);
+}
+
+.dag-status-open_or_blocked .dag-node-rail {
+  fill: var(--dag-blocked-rail);
+}
+
+.dag-status-open_or_blocked .dag-node-id {
+  fill: var(--dag-blocked-id);
+}
+
+/* Causal-cone focus/hover spotlight states */
+.dag-node.is-dim {
+  opacity: 0.34;
 }
 
 .dag-node.is-active .dag-node-box {
   fill: var(--obs-node-active-fill);
-  stroke-width: 2.05;
-  stroke-opacity: 1;
+  stroke: var(--border-strong);
+  stroke-width: 1.35;
 }
 
-.dag-node.is-active .dag-node-box.is-gap {
-  fill: var(--status-gap-bg);
-  stroke-width: 2.3;
+.dag-status-candidate_derivation_gap.is-active .dag-node-box {
+  fill: var(--dag-gap-fill);
+  stroke: var(--dag-gap-border);
+  stroke-width: 1.65;
 }
 
 .dag-node:hover .dag-node-box,
 .dag-node:focus-visible .dag-node-box,
 .dag-node.is-primary .dag-node-box {
   fill: var(--obs-node-hover-fill);
-  stroke-width: 2.4;
-  stroke-opacity: 1;
+  stroke: var(--accent);
+  stroke-width: 1.85;
   stroke-dasharray: none;
+}
+
+.dag-status-candidate_derivation_gap:hover .dag-node-box,
+.dag-status-candidate_derivation_gap:focus-visible .dag-node-box,
+.dag-status-candidate_derivation_gap.is-primary .dag-node-box {
+  fill: var(--dag-gap-fill);
+  stroke: var(--status-gap);
+  stroke-width: 2;
 }
 
 .dag-node-id {
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
+  letter-spacing: 0.01em;
+  fill: var(--dag-blocked-id);
+}
+
+.dag-chip-box {
+  stroke-width: 0.85;
+}
+
+.dag-chip.is-on .dag-chip-box {
+  fill: var(--dag-chip-on-bg);
+  stroke: var(--dag-chip-on-border);
+}
+
+.dag-chip.is-off .dag-chip-box {
+  fill: var(--dag-chip-off-bg);
+  stroke: var(--dag-chip-off-border);
+}
+
+.dag-chip-lbl {
+  font-family: var(--font-mono);
+  font-size: 8.4px;
+}
+
+.dag-chip.is-on .dag-chip-lbl {
+  fill: var(--dag-chip-on-ink);
+  font-weight: 700;
+}
+
+.dag-chip.is-off .dag-chip-lbl {
+  fill: var(--dag-chip-off-ink);
+  font-weight: 500;
 }
 
 .dag-node-title {
   font-family: var(--font-sans);
-  font-size: 11.5px;
+  font-size: 11.6px;
+  font-weight: 500;
   fill: var(--obs-ink);
 }
 
 .dag-node-meta {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 9.4px;
+  font-variant-numeric: tabular-nums;
   fill: var(--obs-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dag-edge,
+  .dag-node,
+  .dag-node-box,
+  .obs-switch-pill {
+    transition: none;
+  }
 }
 
 .obs-readout {
@@ -4112,11 +4505,31 @@ dialog.claim-dialog::backdrop {
     background-color: CanvasText;
     forced-color-adjust: none;
   }
-  .legend-swatch {
+  .legend-swatch,
+  .legend-rail {
     border: 1px solid CanvasText;
+  }
+  .obs-switch-pill.is-active {
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+    forced-color-adjust: none;
+  }
+  .obs-key-chip {
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+    forced-color-adjust: none;
+  }
+  .dag-grid-bg {
+    display: none;
+  }
+  .dag-node.is-dim {
+    opacity: 1;
   }
   .dag-node-box,
   .dag-node-box.is-gap,
+  .dag-status-candidate_derivation_gap .dag-node-box,
   .flow-box,
   .flow-box-claim,
   .flow-box-grave,
@@ -4125,8 +4538,32 @@ dialog.claim-dialog::backdrop {
     stroke: CanvasText;
     stroke-opacity: 1;
   }
-  .dag-node-box.is-gap {
+  .dag-node-box.is-gap,
+  .dag-status-candidate_derivation_gap .dag-node-box {
     stroke-width: 2.5;
+  }
+  .dag-node-rail {
+    fill: CanvasText;
+  }
+  .dag-chip.is-on .dag-chip-box {
+    fill: Highlight;
+    stroke: Highlight;
+  }
+  .dag-chip.is-on .dag-chip-lbl {
+    fill: HighlightText;
+  }
+  .dag-chip.is-off .dag-chip-box {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+  .dag-chip.is-off .dag-chip-lbl {
+    fill: CanvasText;
+  }
+  .dag-phase-label {
+    fill: CanvasText;
+  }
+  .dag-phase-rule {
+    stroke: CanvasText;
   }
   .flow-node.is-dim .flow-box,
   .dag-node.is-dim .dag-node-box {
