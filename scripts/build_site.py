@@ -1491,7 +1491,8 @@ def render_dag_svg(
     for c in claims:
         to_id = c["id"]
         x2, y2 = positions[to_id]
-        tx, ty = x2 - 1.5, y2 + NODE_H / 2
+        tx, ty = x2 - 2.5, y2 + NODE_H / 2
+        lead = 7.0
         for dep in c.get("depends_on", []):
             x1, y1 = positions[dep]
             sx, sy = x1 + NODE_W + 0.5, y1 + NODE_H / 2
@@ -1510,43 +1511,52 @@ def render_dag_svg(
                 d = f"M {bx:.1f} {by:.1f} L {bx:.1f} {ry - r:.1f} Q {bx:.1f} {ry:.1f} {bx + r:.1f} {ry:.1f} L {tx:.1f} {ry:.1f}"
             elif use_curated_001 and dep == "C04" and to_id == "C07":
                 sy_o, ty_o = sy - 8.0, ty + 14.0
-                mx = (sx + tx) / 2
-                d = f"M {sx:.1f} {sy_o:.1f} C {mx:.1f} {sy_o:.1f}, {mx:.1f} {ty_o:.1f}, {tx:.1f} {ty_o:.1f}"
+                lx = tx - lead
+                mx = (sx + lx) / 2
+                d = f"M {sx:.1f} {sy_o:.1f} C {mx:.1f} {sy_o:.1f}, {mx:.1f} {ty_o:.1f}, {lx:.1f} {ty_o:.1f} L {tx:.1f} {ty_o:.1f}"
             elif use_curated_001 and dep == "C04" and to_id == "C10":
                 sy_o, ty_o = sy + 8.0, ty - 10.0
-                mx = (sx + tx) / 2
-                d = f"M {sx:.1f} {sy_o:.1f} C {mx:.1f} {sy_o:.1f}, {mx:.1f} {ty_o:.1f}, {tx:.1f} {ty_o:.1f}"
+                lx = tx - lead
+                mx = (sx + lx) / 2
+                d = f"M {sx:.1f} {sy_o:.1f} C {mx:.1f} {sy_o:.1f}, {mx:.1f} {ty_o:.1f}, {lx:.1f} {ty_o:.1f} L {tx:.1f} {ty_o:.1f}"
             elif use_curated_001 and dep == "C08" and to_id == "C11":
                 ty_o = ty - 14.0
-                mx = (sx + tx) / 2
-                d = f"M {sx:.1f} {sy:.1f} C {mx:.1f} {sy:.1f}, {mx:.1f} {ty_o:.1f}, {tx:.1f} {ty_o:.1f}"
+                lx = tx - lead
+                mx = (sx + lx) / 2
+                d = f"M {sx:.1f} {sy:.1f} C {mx:.1f} {sy:.1f}, {mx:.1f} {ty_o:.1f}, {lx:.1f} {ty_o:.1f} L {tx:.1f} {ty_o:.1f}"
             elif use_curated_001 and dep == "C07" and to_id == "C08":
                 sy_o = sy - 10.0
-                mx = (sx + tx) / 2
-                d = f"M {sx:.1f} {sy_o:.1f} C {mx:.1f} {sy_o:.1f}, {mx:.1f} {ty:.1f}, {tx:.1f} {ty:.1f}"
+                lx = tx - lead
+                mx = (sx + lx) / 2
+                d = f"M {sx:.1f} {sy_o:.1f} C {mx:.1f} {sy_o:.1f}, {mx:.1f} {ty:.1f}, {lx:.1f} {ty:.1f} L {tx:.1f} {ty:.1f}"
             elif use_curated_001 and dep == "C07" and to_id == "C09":
                 sy_o = sy + 10.0
-                mx = (sx + tx) / 2
-                d = f"M {sx:.1f} {sy_o:.1f} C {mx:.1f} {sy_o:.1f}, {mx:.1f} {ty:.1f}, {tx:.1f} {ty:.1f}"
+                lx = tx - lead
+                mx = (sx + lx) / 2
+                d = f"M {sx:.1f} {sy_o:.1f} C {mx:.1f} {sy_o:.1f}, {mx:.1f} {ty:.1f}, {lx:.1f} {ty:.1f} L {tx:.1f} {ty:.1f}"
             elif use_curated_001 and dep == "C03" and to_id == "C05":
                 sy_o = sy - 10.0
-                mx = (sx + tx) / 2
-                d = f"M {sx:.1f} {sy_o:.1f} C {mx:.1f} {sy_o:.1f}, {mx:.1f} {ty:.1f}, {tx:.1f} {ty:.1f}"
+                lx = tx - lead
+                mx = (sx + lx) / 2
+                d = f"M {sx:.1f} {sy_o:.1f} C {mx:.1f} {sy_o:.1f}, {mx:.1f} {ty:.1f}, {lx:.1f} {ty:.1f} L {tx:.1f} {ty:.1f}"
             elif use_curated_001 and dep == "C03" and to_id == "C04":
                 sy_o = sy + 10.0
-                mx = (sx + tx) / 2
-                d = f"M {sx:.1f} {sy_o:.1f} C {mx:.1f} {sy_o:.1f}, {mx:.1f} {ty:.1f}, {tx:.1f} {ty:.1f}"
+                lx = tx - lead
+                mx = (sx + lx) / 2
+                d = f"M {sx:.1f} {sy_o:.1f} C {mx:.1f} {sy_o:.1f}, {mx:.1f} {ty:.1f}, {lx:.1f} {ty:.1f} L {tx:.1f} {ty:.1f}"
             elif use_curated_001 and abs(sy - ty) < 0.5:
                 d = f"M {sx:.1f} {sy:.1f} L {tx:.1f} {ty:.1f}"
             elif (not use_curated_001) and (layers.get(to_id, 0) - layers.get(dep, 0) > 1) and abs(sy - ty) < NODE_H * 0.6:
-                mx = (sx + tx) / 2
+                lx = tx - lead
+                mx = (sx + lx) / 2
                 bend = min(vb_h - 14.0, max(sy, ty) + NODE_H * 0.85)
-                d = f"M {sx:.1f} {sy:.1f} C {mx:.1f} {bend:.1f}, {mx:.1f} {bend:.1f}, {tx:.1f} {ty:.1f}"
+                d = f"M {sx:.1f} {sy:.1f} C {mx:.1f} {bend:.1f}, {mx:.1f} {bend:.1f}, {lx:.1f} {ty:.1f} L {tx:.1f} {ty:.1f}"
             elif abs(sy - ty) < 0.5:
                 d = f"M {sx:.1f} {sy:.1f} L {tx:.1f} {ty:.1f}"
             else:
-                mx = (sx + tx) / 2
-                d = f"M {sx:.1f} {sy:.1f} C {mx:.1f} {sy:.1f}, {mx:.1f} {ty:.1f}, {tx:.1f} {ty:.1f}"
+                lx = tx - lead
+                mx = (sx + lx) / 2
+                d = f"M {sx:.1f} {sy:.1f} C {mx:.1f} {sy:.1f}, {mx:.1f} {ty:.1f}, {lx:.1f} {ty:.1f} L {tx:.1f} {ty:.1f}"
             edges_svg.append(
                 f'<path class="{" ".join(edge_classes)}" data-from="{esc(dep)}" data-to="{esc(to_id)}" '
                 f'd="{d}" marker-end="url(#arrow)" />'
@@ -1627,14 +1637,14 @@ def render_dag_svg(
     <pattern id="dag-dot-grid" width="20" height="20" patternUnits="userSpaceOnUse">
       <circle cx="10" cy="10" r="0.85" fill="var(--dag-grid-dot)" />
     </pattern>
-    <marker id="arrow" viewBox="0 0 10 10" refX="7.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 0 1.4 L 8.5 5 L 0 8.6 z" fill="var(--obs-edge-marker)" />
+    <marker id="arrow" viewBox="0 0 10 10" refX="7.2" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M 2.2 1.8 L 7.2 5 L 2.2 8.2" fill="none" stroke="var(--obs-edge-marker)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
     </marker>
-    <marker id="arrow-up" viewBox="0 0 10 10" refX="7.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 0 1.4 L 8.5 5 L 0 8.6 z" fill="var(--accent)" />
+    <marker id="arrow-up" viewBox="0 0 10 10" refX="7.2" refY="5" markerWidth="9.5" markerHeight="9.5" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M 2.2 1.8 L 7.2 5 L 2.2 8.2" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
     </marker>
-    <marker id="arrow-down" viewBox="0 0 10 10" refX="7.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 0 1.4 L 8.5 5 L 0 8.6 z" fill="var(--status-gap)" />
+    <marker id="arrow-down" viewBox="0 0 10 10" refX="7.2" refY="5" markerWidth="9.5" markerHeight="9.5" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M 2.2 1.8 L 7.2 5 L 2.2 8.2" fill="none" stroke="var(--status-gap)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
     </marker>
 {chr(10).join(clip_defs)}
   </defs>

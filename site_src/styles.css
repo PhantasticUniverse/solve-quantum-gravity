@@ -4578,9 +4578,12 @@ dialog.claim-dialog::backdrop {
   .dag-node-title,
   .dag-node-meta,
   .flow-node circle,
-  .flow-node-claim rect:nth-of-type(2),
-  .dag-svg marker path {
+  .flow-node-claim rect:nth-of-type(2) {
     fill: CanvasText;
+  }
+  .dag-svg marker path {
+    fill: none;
+    stroke: CanvasText;
   }
   .flow-edge,
   .dag-edge {
