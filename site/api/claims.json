@@ -863,6 +863,21 @@
         "C06"
       ],
       "summary": "Unrefereed arXiv preprint (gr-qc / math-ph, submitted 2026-11-26T22:28Z, announced 2026-11-30; theoretical derivation with no shipped code; author's declaration discloses Claude and OpenAI Codex assistance with derivations, calculations, numerical checks, and drafting). Analyzes renormalization of the null-cone gravitational clock for free gravitons in Minkowski spacetime: without subtraction, vacuum focusing diverges as ℓ_P² Λ⁴ b²; after normal ordering, single-cone focusing remains unbounded below even after generator averaging because gravitons nearly parallel to a generator keep fixed null frequency at arbitrarily high energy. Constructively, averaging the cone's vertex over a short time window ηb yields a uniform quantum energy inequality (QEI) lower bound, making the linearized second-order clock self-adjoint and bounded below by L(b − a/b) (L < 1 geometric, a ∝ ℓ_P²/η⁴), giving a nonzero bounded-reading projection for Lb < ℓ and confining the corner area below a cap exceeding the classical value by +8πa to first order. By the Reeh–Schlieder theorem its bounded-reading sector is generated from the projected vacuum by operations spacelike to the diamond, whereas the vacuum expectation value of the full exponential clock is shown to be infinite at every coupling."
+    },
+    {
+      "id": "P05",
+      "author": "Christopher J. Mogni",
+      "affiliation": "Affiliation not listed on preprint",
+      "title": "Comment on \"An algebraic quantization of gravity from the null cone\"",
+      "venue": "arXiv:2611.40520v1 [hep-th] (unrefereed preprint)",
+      "date": "2026-11-30T06:01Z",
+      "url": "https://arxiv.org/abs/2611.40520",
+      "claims_touched": [
+        "C04",
+        "C06",
+        "C07"
+      ],
+      "summary": "Unrefereed 21-page hep-th comment on arXiv:2611.34924v1 (submitted 2026-11-30T06:01Z, prior to Chandrasekaran's v2; theoretical derivation with no shipped code and no institutional affiliation listed on the preprint). Independently analyzes both continuum clock-state existence (C06) and causal-diamond finite-dimensionality (C07): (1) Corollary 3.2 proves that on a round background of fixed positive area, the spectral infimum of the positive unsubtracted linearized clock diverges as radial resolution is refined (noting App. C.2 operates only at fixed finite resolution); (2) Section 4, Theorem 4.2, and Appendix A (Eq. 19) show that at fixed local area density, classical nonlinear H² parallel transport of the two polarizations preserves the leading short-distance shear-bracket singularity, implying that any nonlinear quantization admitting finite positive focusing must drive the shear-commutator expectation to zero on shrinking radial packets; (3) Section 5 (Proposition 5.1 & Corollary 5.2) proves c dim H_D <= Tr(C_b† C_b) <= dim H_D under Eq. (5.30c), showing that a finite closed preparation norm is equivalent to dim H_D < ∞, distinguishing Eq. (4.30) open Cauchy–Schwarz bounds from closed diagonal traces via the ℓ² identity operator, and showing normalized cut probabilities vanish on every fixed finite-rank measurement when dim H_D = ∞; and (4) Section 6 (Theorem 6.1) proves infinite rank on (-∞, ℓ] for any lower-bounded vacuum-subtracted quadratic clock obeying standard displacement identities, while Appendix C.2 (Eqs. 30–31) verifies that the same near-corner packets yield divergent exact nonlinear classical readings (>= R exp(-7L + c α_L² e^(2L)/L)) at fixed nonzero amplitude."
     }
   ],
   "specialist_reviews": [],
