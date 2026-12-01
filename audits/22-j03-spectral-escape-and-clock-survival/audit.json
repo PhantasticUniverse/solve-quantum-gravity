@@ -108,7 +108,7 @@
       "kind": "numerical",
       "file": "audits/22-j03-spectral-escape-and-clock-survival/test_h2_transport.py",
       "symbol": "test_mogni_hs_bound_and_four_terms_on_large_holonomy_loops",
-      "scope": "Mogni App. A on Audit 16's loops (holonomy 1.26, 8.93, 38.9 rad; max |Phi| 55): ||T||_HS from Eq. (23) equals the four-term sum, each term is within its bound, the per-term bounds add exactly to eps^-2 (tau + 4 sqrt(2 tau) + 4) Xi2, and that is <= C_eps Xi2 at v = 0.7, 1 (ratios 44-86; the d (x) d term dominates). Quadrature converged to 1e-10. The derivative-free integration-by-parts pairing matches the four-term kernel to 1e-7."
+      "scope": "Mogni App. A on Audit 16's loops (holonomy 1.26, 8.93, 38.9 rad; max |Phi| 54.7): ||T||_HS from Eq. (23) equals the four-term sum, each term is within its bound, the per-term bounds add exactly to eps^-2 (tau + 4 sqrt(2 tau) + 4) Xi2, and that is <= C_eps Xi2 at v = 0.7, 1 (ratios 44-86; the d (x) d term dominates). Quadrature converged to 1e-10. The derivative-free integration-by-parts pairing matches the four-term kernel to 1e-7."
     },
     {
       "claim_id": "C06",

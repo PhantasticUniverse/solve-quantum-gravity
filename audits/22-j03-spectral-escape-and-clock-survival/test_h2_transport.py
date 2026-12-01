@@ -119,7 +119,7 @@ def test_exact_galerkin_bracket_converges_to_eq13_on_admissible_z1_smearings():
 
 
 def test_mogni_hs_bound_and_four_terms_on_large_holonomy_loops():
-    """Mogni App. A on Audit 16's loops (amplitudes 0.5, 1, 1.5: holonomy 1.26, 8.93, 38.9 rad; max |Phi| up to 55 rad):
+    """Mogni App. A on Audit 16's loops (amplitudes 0.5, 1, 1.5: holonomy 1.26, 8.93, 38.9 rad; max |Phi| up to 54.7 rad):
     ||T||_HS from Eq. (23) literally equals the four-term (a, d) sum, every term obeys its App. A bound, and
     ||T||_HS <= eps^-2 (tau + 4 sqrt(2 tau) + 4) Xi2 <= C_eps Xi2 on [eps, v] for v = 0.7, 1.  The bound holds with
     room (ratio 44-86 here; the d (x) d term dominates).  Quadrature converged (48 vs 96 panels).  The derivative-free
