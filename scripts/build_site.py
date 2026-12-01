@@ -82,6 +82,11 @@ SUBSTATUS_LABELS = {
     "unestablished_premise": "Unestablished premise",
 }
 
+REDUNDANT_STATUS_SUBSTATUS_PAIRS = {
+    ("checked_narrow_algebra", "narrow_algebra_only"),
+    ("acknowledged_obligation", "open_obligation"),
+}
+
 SUBSTATUS_KPI_SHORT = {
     "author_flagged_heuristic": "heuristic",
     "unestablished_premise": "premise",
@@ -117,29 +122,29 @@ TASK_STATUS_LABELS = {
 
 ACTIVE_TASK_STATUSES = ("open", "claimed", "submitted_for_review", "partial_evidence_merged")
 
-# Strictly left-to-right 7-column topological DAG layout (1132 x 436 viewBox):
+# Strictly left-to-right 7-column topological DAG layout (1240 x 448 viewBox):
 # Zero same-column edges, zero backward cuts or overlaps through nodes.
 DAG_POSITIONS = {
-    "C01": (16, 175),
-    "C02": (176, 175),
-    "C03": (336, 175),
-    "C04": (496, 36),
-    "C05": (496, 146),
-    "C06": (496, 256),
-    "C07": (656, 146),
-    "C10": (656, 336),
-    "C08": (818, 46),
-    "C09": (818, 226),
-    "C11": (980, 136),
+    "C01": (16, 178),
+    "C02": (192, 178),
+    "C03": (368, 178),
+    "C04": (544, 34),
+    "C05": (544, 148),
+    "C06": (544, 262),
+    "C07": (720, 148),
+    "C10": (720, 346),
+    "C08": (896, 44),
+    "C09": (896, 232),
+    "C11": (1072, 138),
 }
 
-NODE_W = 136
-NODE_H = 68
+NODE_W = 152
+NODE_H = 72
 
 FAVICON_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="4" fill="#141414"/>
-  <path d="M16 14 L32 32 L48 14 M16 50 L32 32 L48 50" stroke="#eceef2" stroke-width="3.6" fill="none" stroke-linecap="square" stroke-linejoin="miter"/>
-  <circle cx="32" cy="32" r="4.5" fill="#7aa7ff"/>
+  <rect width="64" height="64" rx="4" fill="#121210"/>
+  <path d="M16 14 L32 32 L48 14 M16 50 L32 32 L48 50" stroke="#ebe8e1" stroke-width="3.6" fill="none" stroke-linecap="square" stroke-linejoin="miter"/>
+  <circle cx="32" cy="32" r="4.5" fill="#75c4cf"/>
 </svg>
 """
 
@@ -1384,9 +1389,9 @@ def render_dag_svg(claims: list[dict]) -> tuple[str, int]:
             x1, y1 = DAG_POSITIONS[dep]
             sx, sy = x1 + NODE_W, y1 + NODE_H / 2
             if dep == "C01" and to_id == "C10":
-                d = f"M {x1 + NODE_W / 2:.1f} {y1 + NODE_H:.1f} C {x1 + NODE_W / 2:.1f} 418.0, {tx - 95:.1f} 418.0, {tx:.1f} {ty + 18:.1f}"
+                d = f"M {x1 + NODE_W / 2:.1f} {y1 + NODE_H:.1f} C {x1 + NODE_W / 2:.1f} 432.0, {tx - 98:.1f} 432.0, {tx:.1f} {ty + 18:.1f}"
             elif dep == "C03" and to_id == "C10":
-                d = f"M {x1 + NODE_W / 2:.1f} {y1 + NODE_H:.1f} C {x1 + NODE_W / 2:.1f} 376.0, {tx - 96:.1f} 376.0, {tx:.1f} {ty + 4:.1f}"
+                d = f"M {x1 + NODE_W / 2:.1f} {y1 + NODE_H:.1f} C {x1 + NODE_W / 2:.1f} 390.0, {tx - 98:.1f} 390.0, {tx:.1f} {ty + 4:.1f}"
             else:
                 mx = (sx + tx) / 2
                 d = f"M {sx:.1f} {sy:.1f} C {mx:.1f} {sy:.1f}, {mx:.1f} {ty:.1f}, {tx:.1f} {ty:.1f}"
@@ -1413,9 +1418,14 @@ def render_dag_svg(claims: list[dict]) -> tuple[str, int]:
         )
         n_wit = len(c.get("layer1_witnesses", []))
         meta = f"{ev_tag} · {n_wit}w" if n_wit else f"{ev_tag} · 0w"
-        box_cls = "dag-node-box is-unchecked" if n_wit == 0 else "dag-node-box"
+        box_classes = ["dag-node-box"]
+        if n_wit == 0:
+            box_classes.append("is-unchecked")
+        if c["status"] == "candidate_derivation_gap":
+            box_classes.append("is-gap")
+        box_cls = " ".join(box_classes)
         tspans = " ".join(
-            f'<tspan x="{x + 9}" dy="{14 if idx == 0 else 13}">{_format_svg_math_tspan(line)}</tspan>'
+            f'<tspan x="{x + 9}" dy="{15 if idx == 0 else 14}">{_format_svg_math_tspan(line)}</tspan>'
             for idx, line in enumerate(lines)
         )
         vis_dag = f"{cid} {meta} {' '.join(lines)}"
@@ -1423,13 +1433,13 @@ def render_dag_svg(claims: list[dict]) -> tuple[str, int]:
             f'<g class="dag-node" role="button" tabindex="0" data-claim-id="{esc(cid)}" '
             f'aria-label="{esc(vis_dag)} — Inspect claim {esc(c["title"])}">'
             f'<rect class="{box_cls}" x="{x}" y="{y}" width="{NODE_W}" height="{NODE_H}" stroke="{col}" />'
-            f'<text class="dag-node-id" x="{x + 9}" y="{y + 17}" fill="{col}">{esc(cid)}</text> '
-            f'<text class="dag-node-meta" x="{x + NODE_W - 9}" y="{y + 17}" text-anchor="end">{esc(meta)}</text> '
-            f'<text class="dag-node-title" x="{x + 9}" y="{y + 23}">{tspans}</text>'
+            f'<text class="dag-node-id" x="{x + 9}" y="{y + 18}" fill="{col}">{esc(cid)}</text> '
+            f'<text class="dag-node-meta" x="{x + NODE_W - 9}" y="{y + 18}" text-anchor="end">{esc(meta)}</text> '
+            f'<text class="dag-node-title" x="{x + 9}" y="{y + 25}">{tspans}</text>'
             f"</g>"
         )
 
-    svg = f"""<svg class="dag-svg" viewBox="0 0 1132 436" role="group" aria-label="Interactive Campaign 001 claim dependency graph with {len(claims)} claims and {dag_edge_count} directed dependency edges">
+    svg = f"""<svg class="dag-svg" viewBox="0 0 1240 448" role="group" aria-label="Interactive Campaign 001 claim dependency graph with {len(claims)} claims and {dag_edge_count} directed dependency edges">
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--obs-edge-marker)" />
@@ -1442,8 +1452,8 @@ def render_dag_svg(claims: list[dict]) -> tuple[str, int]:
     </marker>
   </defs>
   <g class="obs-null-cone-bg" aria-hidden="true">
-    <line x1="180" y1="12" x2="950" y2="424" stroke="var(--accent)" stroke-opacity="0.06" stroke-width="1" stroke-dasharray="4 6" />
-    <line x1="950" y1="12" x2="180" y2="424" stroke="var(--accent)" stroke-opacity="0.06" stroke-width="1" stroke-dasharray="4 6" />
+    <line x1="195" y1="12" x2="1045" y2="436" stroke="var(--accent)" stroke-opacity="0.06" stroke-width="1" stroke-dasharray="4 6" />
+    <line x1="1045" y1="12" x2="195" y2="436" stroke="var(--accent)" stroke-opacity="0.06" stroke-width="1" stroke-dasharray="4 6" />
   </g>
   {''.join(edges_svg)}
   {''.join(nodes_svg)}
@@ -1529,17 +1539,7 @@ def render_claim_rows(claims: list[dict]) -> str:
             f'<span class="ev-sub">{wit_sub}</span>'
         )
         l2 = c.get("layer2_review", {})
-        if l2.get("status") == "maintainer_reviewed":
-            maint_date = str(l2.get("date", "") or "")
-            short_date = _compact_date(maint_date)
-            maint_html = (
-                '<span class="scope-tag scope-maintainer">AI triage log</span>'
-                f'<span class="ev-sub"><time datetime="{esc(maint_date)}" title="{esc(maint_date)}">{esc(short_date)}</time></span>'
-                '<span class="ev-sub">not physics review</span>'
-            )
-        else:
-            maint_html = '<span class="scope-tag scope-pending">Pending</span>'
-
+        maint_date = str(l2.get("date", "") or "")
         spec_revs = sorted(
             c.get("specialist_reviews", []),
             key=lambda r: (str(r.get("date", "")), str(r.get("id", ""))),
@@ -1547,13 +1547,25 @@ def render_claim_rows(claims: list[dict]) -> str:
         if spec_revs:
             latest = spec_revs[-1]
             spec_url = safe_https(latest["url"])
+            count_tag = f"{len(spec_revs)} spec."
             more_note = f" &middot; +{len(spec_revs) - 1} more" if len(spec_revs) > 1 else ""
-            spec_html = (
-                f'<span class="scope-tag scope-specialist">{esc(latest["verdict"].replace("_", " "))}</span>'
-                f'<span class="ev-sub"><a href="{esc(spec_url)}" target="_blank" rel="noopener noreferrer">{esc(latest["reviewer"])}</a> ({esc(_compact_date(latest["date"]))}){more_note}</span>'
+            review_html = (
+                f'<span class="scope-tag scope-specialist">{esc(count_tag)} &middot; {esc(latest["verdict"].replace("_", " "))}</span>'
+                f'<span class="ev-sub"><a href="{esc(spec_url)}" target="_blank" rel="noopener noreferrer">{esc(latest["reviewer"])}</a> '
+                f'({esc(_compact_date(latest["date"]))}){more_note}</span>'
             )
+        elif l2.get("status") == "maintainer_reviewed":
+            triage_tip = (
+                f"Operator / AI triage logged {maint_date} (not physics review); 0 independent specialist reviews recorded"
+                if maint_date
+                else "Operator / AI triage logged (not physics review); 0 independent specialist reviews recorded"
+            )
+            review_html = f'<span class="review-quiet" title="{esc(triage_tip)}">Triage only &middot; 0 spec.</span>'
         else:
-            spec_html = '<span class="scope-tag scope-none">None yet</span>'
+            review_html = (
+                '<span class="review-quiet" title="Operator / AI triage pending; 0 independent specialist reviews recorded">'
+                "Pending &middot; 0 spec.</span>"
+            )
 
         srefs = c.get("siphon_refs", [])
         if len(srefs) > 5:
@@ -1566,7 +1578,8 @@ def render_claim_rows(claims: list[dict]) -> str:
 
         st_label = STATUS_LABELS.get(c["status"], c["status"].replace("_", " "))
         sub_key = str(c.get("substatus", "") or "").strip()
-        sub_label = SUBSTATUS_LABELS.get(sub_key, "")
+        is_redundant_sub = (c["status"], sub_key) in REDUNDANT_STATUS_SUBSTATUS_PAIRS
+        sub_label = "" if is_redundant_sub else SUBSTATUS_LABELS.get(sub_key, "")
         sub_html = f'<span class="substatus-pill">{esc(sub_label)}</span>' if sub_label else ""
         epistemic_note = c.get("epistemic_note", "")
         epistemic_html = (
@@ -1581,8 +1594,7 @@ def render_claim_rows(claims: list[dict]) -> str:
             f'<span class="claim-loc">{esc(c["location"])}</span>{epistemic_html}</td>'
             f'<td><div class="status-cell"><span class="badge badge-{esc(c["status"])}">{esc(st_label)}</span>{sub_html}</div></td>'
             f"<td>{ev_html}</td>"
-            f"<td>{maint_html}</td>"
-            f"<td>{spec_html}</td>"
+            f"<td>{review_html}</td>"
             f"<td>{siph_html}</td>"
             f'<td><button type="button" class="btn" data-inspect-claim="{esc(c["id"])}" aria-label="Inspect {esc(c["id"])}">Inspect</button></td>'
             f"</tr>"
@@ -1909,8 +1921,15 @@ def mirror_audit_files(
     return len(suites)
 
 
-def mirror_schemas(repo_root: Path, site_dir: Path) -> list[str]:
-    """Deterministically mirror Draft 2020-12 JSON Schemas from schemas/ into site/schemas/."""
+def mirror_schemas(
+    repo_root: Path,
+    site_dir: Path,
+    *,
+    campaign_id: str,
+    version: str,
+    updated_utc: str,
+) -> list[str]:
+    """Deterministically mirror Draft 2020-12 JSON Schemas from schemas/ into site/schemas/ and emit index.json."""
     schemas_src = repo_root / "schemas"
     if not schemas_src.is_dir() or schemas_src.is_symlink():
         raise FileNotFoundError("Missing or symlinked schemas/ directory")
@@ -1919,11 +1938,31 @@ def mirror_schemas(repo_root: Path, site_dir: Path) -> list[str]:
         shutil.rmtree(out_schemas)
     out_schemas.mkdir(parents=True, exist_ok=True)
     copied: list[str] = []
+    entries: list[dict[str, str]] = []
     for fname in SCHEMA_FILES:
         src = _require_regular_repo_file(schemas_src / fname, repo_root)
         dst = out_schemas / fname
         shutil.copyfile(src, dst)
         copied.append(fname)
+        schema_url = f"https://solvequantumgravity.com/schemas/{fname}"
+        entries.append(
+            {
+                "name": fname,
+                "id": schema_url,
+                "url": schema_url,
+            }
+        )
+    index_obj = {
+        "campaign_id": campaign_id,
+        "version": version,
+        "updated_utc": updated_utc,
+        "license": "MIT",
+        "json_schema_draft": "https://json-schema.org/draft/2020-12/schema",
+        "schemas": entries,
+    }
+    (out_schemas / "index.json").write_text(
+        _dump_deterministic_json(index_obj), encoding="utf-8", newline="\n"
+    )
     return copied
 
 
@@ -1942,7 +1981,7 @@ def render_llms_txt(
     schema_files: list[str],
 ) -> str:
     """Render deterministic concise Markdown agent discovery index at site/llms.txt."""
-    version = str(claims_data.get("version", "0.7.5"))
+    version = str(claims_data.get("version", "0.7.6"))
     updated_utc = str(claims_data.get("updated_utc", ""))
     src = claims_data["source"]
     claims = claims_data["claims"]
@@ -1975,6 +2014,7 @@ def render_llms_txt(
         "- [reservations.json](https://solvequantumgravity.com/api/reservations.json): Static pointer to authoritative live GitHub Issues labeled `task-reservation`.",
         "",
         "## Draft 2020-12 JSON Schemas (/schemas/)",
+        "- [index.json](https://solvequantumgravity.com/schemas/index.json): Schema directory index listing all five Draft 2020-12 schema URLs.",
     ]
     for sf in schema_files:
         lines.append(f"- [{sf}](https://solvequantumgravity.com/schemas/{sf})")
@@ -2003,7 +2043,7 @@ def render_llms_full_txt(
     sec52_pdf_url: str,
 ) -> str:
     """Render deterministic full plain-text ledger dump at site/llms-full.txt."""
-    version = str(claims_data.get("version", "0.7.5"))
+    version = str(claims_data.get("version", "0.7.6"))
     updated_utc = str(claims_data.get("updated_utc", ""))
     src = claims_data["source"]
     claims = claims_data["claims"]
@@ -2148,7 +2188,7 @@ def render_task_agent_txt(
     """Render deterministic self-contained per-task agent brief at site/tasks/<Tnn>/agent.txt."""
     tid = task["id"]
     cid = task["claim_id"]
-    version = str(claims_data.get("version", "0.7.5"))
+    version = str(claims_data.get("version", "0.7.6"))
     updated_utc = str(claims_data.get("updated_utc", ""))
     claims_by_id = {c["id"]: c for c in claims_data["claims"]}
     audits_by_id = {a["audit_id"]: a for a in claims_data.get("audits", [])}
@@ -2370,7 +2410,7 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
     if tasks_data.get("campaign_id") != camp_id or graveyard_data.get("campaign_id") != camp_id:
         raise ValueError("Mismatched campaign_id across compiled campaign artifacts")
 
-    version = str(claims_data.get("version", "0.7.5"))
+    version = str(claims_data.get("version", "0.7.6"))
     if not SEMVER_RE.fullmatch(version):
         raise ValueError(f"Invalid semantic version in campaign.json: {version!r}")
     release_tag = f"v{version}"
@@ -2489,6 +2529,9 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
         "  Content-Type: application/schema+json; charset=utf-8\n"
         "  Access-Control-Allow-Origin: *\n"
         "  Content-Security-Policy: default-src 'none'; sandbox; frame-ancestors 'none'\n\n"
+        "/schemas/index.json\n"
+        "  ! Content-Type\n"
+        "  Content-Type: application/json; charset=utf-8\n\n"
         "/robots.txt\n"
         "  ! Content-Security-Policy\n"
         "  Content-Type: text/plain; charset=utf-8\n"
@@ -2504,7 +2547,13 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
     graves = graveyard_data["entries"]
 
     n_suites = mirror_audit_files(repo_root, site_dir, claims, graves, audit_manifests)
-    schema_files = mirror_schemas(repo_root, site_dir)
+    schema_files = mirror_schemas(
+        repo_root,
+        site_dir,
+        campaign_id=str(camp_id),
+        version=version,
+        updated_utc=updated_utc,
+    )
     n_witnesses = sum(len(c.get("layer1_witnesses", [])) for c in claims)
     n_lean_checks = sum(
         1 for c in claims for w in c.get("layer1_witnesses", []) if w.get("kind") == "lean"
@@ -2590,14 +2639,22 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
         map_coverage_note = f"{n_covered_claims}/{n_claims} claims have in-repo CI checks; dashed borders mark claims without in-repo CI checks yet"
 
     n_spec_reviewed = sum(1 for c in claims if len(c.get("specialist_reviews", [])) > 0)
+    triage_dates = sorted(
+        str(c.get("layer2_review", {}).get("date", "") or "")
+        for c in claims
+        if c.get("layer2_review", {}).get("status") == "maintainer_reviewed"
+        and str(c.get("layer2_review", {}).get("date", "") or "")
+    )
+    latest_triage_iso = triage_dates[-1] if triage_dates else updated_utc
+    latest_triage_date = _compact_date(latest_triage_iso)
     if n_spec_reviewed == 0:
-        spec_caption_note = "independent specialist peer review: none yet"
+        spec_banner_text = "0 recorded (open)"
         spec_footer_note = "Independent specialist theoretical-physics peer reviews recorded so far: 0 (none yet)"
     elif n_spec_reviewed == n_claims:
-        spec_caption_note = f"all {n_claims}/{n_claims} claims specialist-reviewed"
+        spec_banner_text = f"all {n_claims}/{n_claims} claims recorded"
         spec_footer_note = f"All {n_claims} claims carry a signed external specialist theoretical-physics review record"
     else:
-        spec_caption_note = f"{n_spec_reviewed}/{n_claims} claims specialist-reviewed; remainder pending"
+        spec_banner_text = f"{n_spec_reviewed}/{n_claims} claims recorded (open)"
         spec_footer_note = (
             f"{n_spec_reviewed} of {n_claims} claims carry a signed external specialist theoretical-physics "
             "review record (remaining claims pending)"
@@ -2823,13 +2880,11 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
           </button>
 
           <ul id="site-menu" class="site-menu" popover="auto">
-            <li><a href="#map">Observatory</a></li>
             <li><a href="#ledger">Ledger</a></li>
-            <li><a href="#external-index">External Index</a></li>
-            <li><a href="#desk">Task Desk</a></li>
-            <li><a href="#obstructions">Obstructions</a></li>
+            <li><a href="#map">Observatory</a></li>
+            <li><a href="#desk">Tasks</a></li>
+            <li><a href="#external-index">External</a></li>
             <li><a href="note/sec52/">Sec. 5.2 Note</a></li>
-            <li><a href="{esc(repo_url)}" target="_blank" rel="noopener noreferrer">GitHub</a></li>
             <li><a href="#join">Participate</a></li>
           </ul>
         </nav>
@@ -2844,36 +2899,59 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
     {revision_banner_html}
     <section id="top" class="hero" tabindex="-1">
       <div class="hero-intro">
-        <h1 class="hero-display">Open, machine-checked notes on quantum gravity.</h1>
-        <p class="hero-sub">
-          Formal proofs, symbolic checks, and reproducible sandbox runs separated from physical judgment.
-          Campaign 001 maps V. Chandrasekaran&rsquo;s null-cone quantization
-          (<a href="{esc(paper_url)}" target="_blank" rel="noopener noreferrer">arXiv:{esc(arxiv_id)}</a>);
-          specialist review is open.
-        </p>
-
-        <div class="hero-cta-block">
-          <div class="hero-cta-row">
-            <a class="btn btn-primary btn-lg" href="#ledger">Inspect Claim Ledger &rarr;</a>
-            <a class="btn btn-lg" href="note/sec52/">Read Sec. 5.2 Technical Note &rarr;</a>
-          </div>
-          <nav class="hero-meta-links" aria-label="Quick resources">
-            <a href="{esc(sec52_pdf_url)}" target="_blank" rel="noopener noreferrer">Download PDF &nearr;</a>
-            <span class="hero-cta-sep" aria-hidden="true">&middot;</span>
-            <a href="{esc(REVIEW_MAILTO)}">Email {esc(REVIEW_EMAIL)}</a>
-            <span class="hero-cta-sep" aria-hidden="true">&middot;</span>
-            <a href="{esc(repo_url)}" target="_blank" rel="noopener noreferrer">GitHub &nearr;</a>
-            <span class="hero-cta-sep" aria-hidden="true">&middot;</span>
-            <a href="#join">Join / Protocol</a>
-          </nav>
-        </div>
-
-        <div class="scope-note" role="note" aria-label="Verification scope and current status">
-          <p>
-            Machine checks verify formal deductions, finite models, and external script replayability; specialist physicists verify definitions, physical scope, and open continuum obligations.
-            <span class="scope-note-metrics">Specialist reviews recorded: <strong>{n_spec_reviewed}</strong> &middot; {n_suites} audit suites ({n_witnesses} checks) &middot; {n_ext_siphons} external archives.</span>
+        <div class="hero-lead-col">
+          <p class="hero-eyebrow">Campaign 001 &middot; <span class="nowrap">arXiv:{esc(arxiv_id)}</span> &middot; <span class="nowrap">Ledger {esc(release_tag)}</span></p>
+          <h1 class="hero-display">Open, machine-checked notes on quantum gravity.</h1>
+          <p class="hero-sub">
+            Formal proofs, symbolic checks, and reproducible sandbox runs separated from physical judgment.
+            Campaign 001 maps V. Chandrasekaran&rsquo;s null-cone quantization
+            (<a href="{esc(paper_url)}" target="_blank" rel="noopener noreferrer">arXiv:{esc(arxiv_id)}</a>);
+            specialist review is open.
           </p>
+
+          <div class="hero-cta-block">
+            <div class="hero-cta-row">
+              <a class="btn btn-primary btn-lg" href="#ledger">Inspect Claim Ledger &rarr;</a>
+              <a class="btn btn-lg" href="note/sec52/">Read Sec. 5.2 Technical Note &rarr;</a>
+            </div>
+            <nav class="hero-meta-links" aria-label="Quick resources">
+              <a href="{esc(sec52_pdf_url)}" target="_blank" rel="noopener noreferrer">Download PDF &nearr;</a>
+              <span class="hero-cta-sep" aria-hidden="true">&middot;</span>
+              <a href="{esc(REVIEW_MAILTO)}">Email {esc(REVIEW_EMAIL)}</a>
+              <span class="hero-cta-sep" aria-hidden="true">&middot;</span>
+              <a href="{esc(repo_url)}" target="_blank" rel="noopener noreferrer">GitHub &nearr;</a>
+              <span class="hero-cta-sep" aria-hidden="true">&middot;</span>
+              <a href="#join">Participate</a>
+            </nav>
+          </div>
         </div>
+
+        <aside class="hero-colophon" aria-label="Campaign 001 ledger colophon and plain-English summary">
+          <dl class="colophon-stats">
+            <div class="colophon-stat">
+              <dt>Specialist reviews</dt>
+              <dd>{n_spec_reviewed}</dd>
+            </div>
+            <div class="colophon-stat">
+              <dt>Audit suites</dt>
+              <dd>{n_suites}</dd>
+            </div>
+            <div class="colophon-stat">
+              <dt>Machine checks</dt>
+              <dd>{n_witnesses}</dd>
+            </div>
+            <div class="colophon-stat">
+              <dt>External archives</dt>
+              <dd>{n_ext_siphons}</dd>
+            </div>
+          </dl>
+          <p class="colophon-verdict">
+            <strong>Bottom line:</strong> This site does not claim quantum gravity is solved. Several finite-model, one-loop, and toy checks held up, while the paper&rsquo;s key finite-dimensionality step (Sec. 5.2) relies on an unestablished finite-trace premise &mdash; leaving 4D quantum gravity open.
+          </p>
+          <p class="colophon-boundary">
+            Machine checks verify formal deductions and script replayability; specialist physicists judge physical scope. Non-commercial, volunteer-run (zero tokens, bounties, or sponsors).
+          </p>
+        </aside>
       </div>
 
       <div class="hero-panels-grid">
@@ -2927,7 +3005,7 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
                 <tr>
                   <td>4D causal diamonds must have infinite-dimensional <span class="math-inline"><i>H</i><sub>D</sub></span></td>
                   <td><span class="prop-tag prop-tag-neutral">Open</span></td>
-                  <td>Physical 4D Hilbert-space dimension remains open (Task <code>T03</code>)</td>
+                  <td>Physical 4D Hilbert-space dimension remains open (<a href="#task-T03" data-focus-task="T03">Task <code>T03</code> &darr;</a>)</td>
                 </tr>
               </tbody>
             </table>
@@ -2937,7 +3015,6 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
             <a class="btn btn-primary" href="note/sec52/">Read Sec. 5.2 Technical Note &rarr;</a>
             <button type="button" class="btn" data-inspect-claim="C07">Inspect C07</button>
             <a class="btn" href="{esc(paper_p42_pdf)}" target="_blank" rel="noopener noreferrer">Paper pp. 42&ndash;43 PDF &nearr;</a>
-            <a class="btn" href="#task-T03" data-focus-task="T03">Task T03 &darr;</a>
           </div>
         </article>
 
@@ -2945,45 +3022,58 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
           <div class="showcase-kicker">Balanced Scrutiny &middot; Confirmed &amp; Constructive Checks</div>
           <h2 id="survived-heading">What Survived &amp; Constructive Repair Targets</h2>
           <p class="survived-lead">
-            Fair scrutiny records confirmed calculations and constructive paths alongside open derivations. In-repo checks confirmed or constructively formalized parts of Chandrasekaran&rsquo;s framework across seven milestones:
+            Fair scrutiny records confirmed calculations and constructive paths alongside open derivations across seven in-repo milestones:
           </p>
           <ul class="survived-list">
             <li>
               <strong>Fixed-area rim &amp; curved-cut gluing (Audit 05, <code>C01</code>):</strong>
-              Reconciles <code>S06</code> (sprajs, +1/256) and <code>S05</code> F15 (MBasala) rim terms, showing exact cancellation under fixed physical cap area <span class="math-inline"><i>C</i> = <i>Ab</i><sup>2</sup></span>, confirming matched internal curved-cut gluing cancels as claimed, and identifying Eq. (3.34)&rsquo;s transverse-frame endpoint term as pure gauge.
+              Exact cancellation under fixed physical cap area <span class="math-inline"><i>C</i> = <i>Ab</i><sup>2</sup></span>, confirming internal curved-cut gluing and reconciling <code>S06</code> / <code>S05</code> F15.
             </li>
             <li>
-              <strong>One-loop heat kernel &amp; pinned clock ratio (Audit 06, <code>C09</code>):</strong>
-              First-principles de Donder spin-2 + ghost bundle traces (<span class="math-inline"><i>b</i><sub>4</sub> = 212/180</span>) structurally match Sen&rsquo;s mixed-ensemble <span class="math-inline">106/45</span> via Gauss&ndash;Bonnet (<span class="math-inline">&chi; = 2</span>), and confirm Eqs. (5.61)/(5.63) pin <span class="math-inline">&#8467;(<i>D</i>)/<i>r</i><sub><i>h</i></sub> = (1 &minus; &varepsilon;)&radic;(347/257) &approx; 1.162(1 &minus; &varepsilon;)</span> at one loop.
+              <strong>One-loop heat kernel &amp; clock ratio (Audit 06, <code>C09</code>):</strong>
+              Spin-2 + ghost bundle trace (<span class="math-inline"><i>b</i><sub>4</sub> = 212/180</span>) matches Sen&rsquo;s <span class="math-inline">106/45</span> via <span class="math-inline">&chi; = 2</span> and confirms pinned <span class="math-inline">&#8467;(<i>D</i>)/<i>r</i><sub><i>h</i></sub> &approx; 1.162(1 &minus; &varepsilon;)</span>.
             </li>
             <li>
-              <strong>Quartic focusing &amp; exact replica bound (Audit 07, <code>C07</code> / App. D.3):</strong>
-              Exact classical quartic clock focusing (<span class="math-inline">691/630 &gt; 1</span> vs. quadratic <span class="math-inline">9/10</span>) strengthens Chandrasekaran&rsquo;s nonlinear generator exclusion, and the Schatten-<i>n</i> compression bound <span class="math-inline"><i>R</i><sub>V</sub>(<i>n</i>) &ge; <i>f</i><sub>V</sub><sup><i>n</i></sup> Tr(&sigma;<sub>V</sub><sup><i>n</i></sup>)</span> holds without commutation assumptions.
+              <strong>Quartic focusing &amp; exact replica bound (Audit 07, <code>C07</code>):</strong>
+              Exact quartic focusing (<span class="math-inline">691/630 &gt; 1</span>) strengthens nonlinear generator exclusion, and <span class="math-inline"><i>R</i><sub>V</sub>(<i>n</i>) &ge; <i>f</i><sub>V</sub><sup><i>n</i></sup> Tr(&sigma;<sub>V</sub><sup><i>n</i></sup>)</span> holds without commutation.
             </li>
             <li>
-              <strong>Constructive Lean 4 models (Audits 09&ndash;11, 13 &amp; 15, <code>C11</code>, <code>C03</code>, <code>C02</code>, <code>C08</code>, <code>C07</code>):</strong>
-              {n_constructive_lean} dependency-free Lean 4 checks formalizing App. E filtered cylinder traces &amp; CDMW integer gluing weights, finite-dimensional Type I subfactor decoupling &amp; inequivalent pure extensions (fn. 20), a faithful 2-site JT clock algebra obeying discrete Eqs. (4.2d)&ndash;(4.2e), AdS joint-cut convergence / uniform-thermal-budget equivalence &amp; bounded-energy multiplicity count, and Sec. 5.4 finite rational Gram null relations, two-boundary trace-gluing quotient/countermodels &amp; thermal pair-correlator convergence.
+              <strong>Constructive Lean 4 models (Audits 09&ndash;11, 13 &amp; 15):</strong>
+              {n_constructive_lean} dependency-free Lean 4 checks covering App. E cylinder traces, finite Type I decoupling, 2-site JT clock, AdS thermal equivalence, and Sec. 5.4 null-state Gram models.
             </li>
             <li>
-              <strong>One-loop semiclassical Einstein mechanism checks (Audit 14, <code>C10</code>):</strong>
-              {n_audit14_checks} SymPy/mpmath/NumPy witnesses verifying finite-model Eqs. (D.7)&ndash;(D.12) measure/Jacobian cancellation and Eq. (D.9) contact-term separation, real-time 0+1D Schwinger&ndash;Keldysh <span class="math-inline"><i>O</i>(&hbar;<sup>2</sup>)</span> backreaction about classical <span class="math-inline"><i>q</i><sub>0</sub></span> (Eq. 6.11), and exact Kottler &amp; TT plane-wave <span class="math-inline"><i>E</i><sup>(2)</sup></span> conservation (while <span class="math-inline"><i>H</i><sub>c</sub></span> construction, 4D reduced measure, and UV renormalization remain open).
+              <strong>One-loop Einstein mechanism checks (Audit 14, <code>C10</code>):</strong>
+              {n_audit14_checks} finite-model witnesses verifying Eqs. (D.7)&ndash;(D.12) measure cancellation, 0+1D Schwinger&ndash;Keldysh <span class="math-inline"><i>O</i>(&hbar;<sup>2</sup>)</span> backreaction, and exact Kottler / TT conservation.
             </li>
             <li>
-              <strong>Exact nonlinear null-cone bracket &amp; linearized clock audit (Audit 16, <code>C06</code>, <code>T01</code>):</strong>
-              {n_audit16_checks} SymPy/NumPy/mpmath witnesses (81/81 mutants killed; cross-audited by Team Astra) confirming Eq. (3.42c) equals covariant Eq. (A.14) pointwise, deriving the explicit <span class="math-inline"><i>H</i><sup>2</sup></span> specialization of Eq. (A.36)&rsquo;s parallel-propagator bracket on admissible frame-mean-zero smearings, constructing a smooth global geodesic-element Darboux chart, and independently checking <code>P04</code> (A. M. Silva <code>arXiv:2611.36695v1</code>) linearized Minkowski clock prefactors &amp; tighter Fewster density constant [1.022231, 1.022232] (while <span class="math-inline"><i>n</i> = 2</span> <span class="math-inline"><i>L</i><sup>2</sup>(<i>H</i><sup>2</sup>)</span> shares the evaluated collapse window, the <span class="math-inline"><i>n</i><sup>2</sup>/&kappa;<sup>2</sup></span> floor is withdrawn at <span class="math-inline"><i>n</i> = 6</span>, and continuum multi-mode nonlinear <span class="math-inline">&Omega;</span> remains open).
+              <strong>Exact nonlinear bracket &amp; linearized clock audit (Audit 16, <code>C06</code>):</strong>
+              {n_audit16_checks} witnesses confirming Eq. (3.42c) = (A.14) pointwise, smooth <span class="math-inline"><i>H</i><sup>2</sup></span> Darboux chart, and <code>P04</code> Minkowski clock prefactors.
             </li>
             <li>
               <strong>Constructive Sec. 5.2 repair targets (Audit 12, <code>C07</code>, <code>T03</code>):</strong>
-              Toy realizations of three repair targets: R1 noncommuting heat comparator (<span class="math-inline">0 &le; <i>W</i> &le; 2<sup>&minus;<i>H</i><sub>0</sub></sup></span>), R2 coupled replica capture (<span class="math-inline"><i>f</i> &ge; 264/409</span>) with sharp integer two-copy purity envelope, and R3 signed-cycle normalized boost-response restatement (noting the <code>S05</code> equivalence caveat: under Eq. D.25&rsquo;s uniform margin, R3 restates the one-copy trace obligation on good cycles rather than weakening it, removing the need for convergence to <span class="math-inline"><i>Z</i>[<i>X</i>]</span> or positivity of <span class="math-inline"><i>Z</i>[<i>X</i>]</span>).
+              Toy realizations of R1 heat comparator, R2 coupled replica capture (<span class="math-inline"><i>f</i> &ge; 264/409</span>), and R3 signed-cycle boost restatement.
             </li>
           </ul>
-          <div class="showcase-actions">
-            <button type="button" class="btn" data-inspect-claim="C01">Inspect C01</button>
-            <button type="button" class="btn" data-inspect-claim="C06">Inspect C06</button>
-            <button type="button" class="btn" data-inspect-claim="C08">Inspect C08</button>
-            <button type="button" class="btn" data-inspect-claim="C09">Inspect C09</button>
-            <button type="button" class="btn" data-inspect-claim="C10">Inspect C10</button>
-            <button type="button" class="btn" data-inspect-claim="C07">Inspect C07</button>
+          <details class="survived-details">
+            <summary>Show full numerical witnesses &amp; caveats</summary>
+            <ul class="survived-details-list">
+              <li><strong>Audit 05 (<code>C01</code>):</strong> Reconciles <code>S06</code> (sprajs, +1/256) and <code>S05</code> F15 (MBasala) rim terms and identifies Eq. (3.34)&rsquo;s transverse-frame endpoint term as pure gauge.</li>
+              <li><strong>Audit 06 (<code>C09</code>):</strong> First-principles de Donder spin-2 + ghost bundle traces structurally match Sen&rsquo;s mixed-ensemble <span class="math-inline">106/45</span> via Gauss&ndash;Bonnet (<span class="math-inline">&chi; = 2</span>); Eqs. (5.61)/(5.63) pin <span class="math-inline">&#8467;(<i>D</i>)/<i>r</i><sub><i>h</i></sub> = (1 &minus; &varepsilon;)&radic;(347/257)</span> at one loop.</li>
+              <li><strong>Audit 07 (<code>C07</code> / App. D.3):</strong> Classical quartic clock focusing (<span class="math-inline">691/630</span> vs. quadratic <span class="math-inline">9/10</span>) and commutation-free Schatten-<i>n</i> compression bound <span class="math-inline"><i>R</i><sub>V</sub>(<i>n</i>) &ge; <i>f</i><sub>V</sub><sup><i>n</i></sup> Tr(&sigma;<sub>V</sub><sup><i>n</i></sup>)</span>.</li>
+              <li><strong>Audits 09&ndash;11, 13 &amp; 15 (<code>C11</code>, <code>C03</code>, <code>C02</code>, <code>C08</code>, <code>C07</code>):</strong> App. E filtered cylinder traces &amp; CDMW integer gluing weights; finite Type I subfactor decoupling &amp; inequivalent pure extensions (fn. 20); faithful 2-site JT clock obeying discrete Eqs. (4.2d)&ndash;(4.2e); AdS joint-cut convergence / uniform-thermal-budget equivalence &amp; bounded-energy multiplicity; Sec. 5.4 finite rational Gram null relations, two-boundary trace-gluing quotient/countermodels &amp; thermal pair-correlator convergence.</li>
+              <li><strong>Audit 14 (<code>C10</code>):</strong> SymPy/mpmath/NumPy witnesses for Eqs. (D.9) contact-term separation, (D.10)&ndash;(D.12) Jacobian cancellation, Eq. (6.11) backreaction about classical <span class="math-inline"><i>q</i><sub>0</sub></span>, and <span class="math-inline"><i>E</i><sup>(2)</sup></span> conservation (caveat: <span class="math-inline"><i>H</i><sub>c</sub></span> construction, 4D reduced measure, and UV renormalization remain open).</li>
+              <li><strong>Audit 16 (<code>C06</code>, <code>T01</code>):</strong> 81/81 mutants killed (cross-audited by Team Astra); explicit <span class="math-inline"><i>H</i><sup>2</sup></span> specialization of Eq. (A.36) on frame-mean-zero smearings; independent check of <code>P04</code> (A. M. Silva <code>arXiv:2611.36695v1</code>) with tighter Fewster density constant [1.022231, 1.022232] (caveat: <span class="math-inline"><i>n</i> = 2</span> <span class="math-inline"><i>L</i><sup>2</sup>(<i>H</i><sup>2</sup>)</span> shares the collapse window, the <span class="math-inline"><i>n</i><sup>2</sup>/&kappa;<sup>2</sup></span> floor is withdrawn at <span class="math-inline"><i>n</i> = 6</span>, and continuum multi-mode nonlinear <span class="math-inline">&Omega;</span> remains open).</li>
+              <li><strong>Audit 12 (<code>C07</code>, <code>T03</code>):</strong> R1 noncommuting heat comparator (<span class="math-inline">0 &le; <i>W</i> &le; 2<sup>&minus;<i>H</i><sub>0</sub></sup></span>), R2 sharp integer two-copy purity envelope, and R3 <code>S05</code> equivalence caveat (under Eq. D.25&rsquo;s uniform margin, R3 restates the one-copy trace obligation on good cycles rather than weakening it, removing the need for convergence to <span class="math-inline"><i>Z</i>[<i>X</i>]</span> or positivity of <span class="math-inline"><i>Z</i>[<i>X</i>]</span>).</li>
+            </ul>
+          </details>
+          <div class="showcase-actions showcase-claim-index" role="group" aria-label="Inspect milestone claims">
+            <span class="claim-index-label">Inspect claims:</span>
+            <button type="button" class="claim-index-btn" data-inspect-claim="C01">C01</button>
+            <button type="button" class="claim-index-btn" data-inspect-claim="C06">C06</button>
+            <button type="button" class="claim-index-btn" data-inspect-claim="C07">C07</button>
+            <button type="button" class="claim-index-btn" data-inspect-claim="C08">C08</button>
+            <button type="button" class="claim-index-btn" data-inspect-claim="C09">C09</button>
+            <button type="button" class="claim-index-btn" data-inspect-claim="C10">C10</button>
           </div>
         </article>
       </div>
@@ -3033,13 +3123,18 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
     <section id="map" aria-labelledby="map-heading" tabindex="-1">
       <div class="section-header">
         <div>
-          <span class="section-kicker">Campaign 001 &middot; Verification Topology &middot; Built {esc(updated_utc)} &middot; Index Cutoff {esc(siphon_cutoff)}</span>
+          <span class="section-kicker">Campaign 001 &middot; Verification Topology</span>
           <h2 id="map-heading">Verification Observatory</h2>
           <p class="section-lead">
             The default view shows the directed claim dependency graph (<code>C01</code>&ndash;<code>C{n_claims:02d}</code>; {esc(map_coverage_note)}).
             Switch to <em>Ecosystem Flow</em> to trace static links between repositories, claims, active tasks, obstructions, and scope clarifications.
             Hover or focus any node to trace its path; click to inspect.
           </p>
+        </div>
+        <div class="section-meta-strip" aria-label="Snapshot timestamps">
+          <span>Built <time class="nowrap" datetime="{esc(updated_utc)}">{esc(updated_utc)}</time></span>
+          <span aria-hidden="true">&middot;</span>
+          <span>Index cutoff <time class="nowrap" datetime="{esc(siphon_cutoff)}">{esc(siphon_cutoff)}</time></span>
         </div>
       </div>
 
@@ -3106,7 +3201,7 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
           <h2 id="ledger-heading">Claim Ledger</h2>
           <p class="section-lead">
             <strong>Layer 1 CI</strong> ({n_lean_checks} compiled Lean 4 checks + {n_py_checks} SymPy/numerical tests),
-            <strong>Operator / AI triage log (not physics review)</strong>, and <strong>Independent specialist reviews</strong> occupy separate columns and are never collapsed.
+            <strong>Operator / AI triage logs (not physics review)</strong>, and <strong>Independent specialist reviews</strong> are kept strictly distinct across the ledger posture and Claim Inspector (see also <a href="#obstructions">recorded obstructions &amp; scope clarifications &darr;</a>).
             Click any claim title or <em>Inspect</em> for witness symbols, conditional assumptions, and direct review links.
           </p>
         </div>
@@ -3123,15 +3218,20 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
       <div tabindex="0" role="region" aria-labelledby="claims-table-caption" class="table-wrapper">
         <table class="claims-table">
           <caption id="claims-table-caption">
-            Campaign 001 claims for Chandrasekaran (arXiv:{esc(arxiv_id)}; Sec. 5.4 spatial topology queued for extension). Layer 1 CI reflects {n_lean_checks} compiled Lean 4 checks &amp; {n_py_checks} SymPy/numerical tests; Operator / AI triage log is strictly separate from Specialist review ({esc(spec_caption_note)}).
+            <span class="ledger-posture-line">
+              <strong>Layer 2 Specialist Reviews:</strong> {esc(spec_banner_text)} &middot;
+              <strong>Operator/AI Triage Snapshot:</strong> <time class="nowrap" datetime="{esc(latest_triage_iso)}" title="{esc(latest_triage_iso)}">{esc(latest_triage_date)}</time> (not physics review)
+            </span>
+            <span class="ledger-posture-sub">
+              Campaign 001 (arXiv:{esc(arxiv_id)}; Sec. 5.4 spatial topology queued for extension) &middot; Layer 1 CI: {n_lean_checks} compiled Lean 4 checks &amp; {n_py_checks} SymPy/numerical tests.
+            </span>
           </caption>
           <colgroup>
             <col class="col-id">
             <col class="col-claim">
             <col class="col-status">
             <col class="col-l1">
-            <col class="col-triage">
-            <col class="col-spec">
+            <col class="col-review">
             <col class="col-src">
             <col class="col-act">
           </colgroup>
@@ -3141,8 +3241,7 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
               <th scope="col">Claim &amp; Scope Note</th>
               <th scope="col">Status</th>
               <th scope="col">Layer 1 CI</th>
-              <th scope="col">Operator / AI triage</th>
-              <th scope="col">Specialist review</th>
+              <th scope="col">Review</th>
               <th scope="col">Sources</th>
               <th scope="col">Details</th>
             </tr>
@@ -3158,10 +3257,10 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
       <span id="siphon" aria-hidden="true"></span>
       <div class="section-header">
         <div>
-          <span class="section-kicker">External Research &middot; {n_ext_siphons} Archives Inspected &amp; Sandbox-Run &middot; Cutoff {esc(siphon_cutoff)}</span>
+          <span class="section-kicker">External Research &middot; {n_ext_siphons} Archives Inspected &amp; Sandbox-Run</span>
           <h2 id="external-index-heading">External Research Index</h2>
           <p class="section-lead">
-            External formalizations, numerical checks, and audits published across <strong>{n_ext_siphons} external repositories and archives</strong> ({n_ext_accounts} owners/researchers)
+            External formalizations, numerical checks, and audits published across <strong>{n_ext_siphons} external repositories and archives</strong> ({n_ext_accounts} owners/researchers; cutoff <time class="nowrap" datetime="{esc(siphon_cutoff)}">{esc(siphon_cutoff)}</time>)
             targeting <code>arXiv:{esc(arxiv_id)}</code> &mdash; {ext_replay_clause}.
             Our own in-repo CI suite (<code>S01</code>, {n_suites} suites) is kept in the machine API and Flow graph rather than ranked above external pioneers.
             Indexing credits authors without implying endorsement.
@@ -3220,6 +3319,7 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
           </p>
         </div>
         <div class="section-actions">
+          <a class="btn" href="#obstructions">Obstructions &darr;</a>
           <a class="btn" href="{esc(reservations_url)}" target="_blank" rel="noopener noreferrer">Live reservations &nearr;</a>
           <a class="btn" href="{esc(propose_issue_url)}" target="_blank" rel="noopener noreferrer">Propose direction &nearr;</a>
           <a class="btn" href="{esc(siphon_issue_url)}" target="_blank" rel="noopener noreferrer">Federate repo (Route B) &nearr;</a>
@@ -3234,7 +3334,7 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
           <span class="copy-live-status" role="status" aria-live="polite" aria-atomic="true"></span>
           <a class="agent-copy-link" href="llms.txt">/llms.txt</a>
           <a class="agent-copy-link" href="llms-full.txt">/llms-full.txt</a>
-          <a class="agent-copy-link" href="schemas/task.schema.json">/schemas/</a>
+          <a class="agent-copy-link" href="schemas/index.json">/schemas/</a>
         </div>
       </div>
 
@@ -3386,7 +3486,7 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
           <a href="api/tasks.json">/api/tasks.json</a>
           <a href="api/obstructions.json">/api/obstructions.json</a>
           <a href="api/reservations.json">/api/reservations.json</a>
-          <a href="schemas/task.schema.json">/schemas/task.schema.json</a>
+          <a href="schemas/index.json">/schemas/index.json</a>
         </div>
       </div>
     </div>

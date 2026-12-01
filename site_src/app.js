@@ -170,7 +170,8 @@
     }
     const sections = navLinks
       .map((a) => document.querySelector(a.getAttribute("href")))
-      .filter(Boolean);
+      .filter(Boolean)
+      .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
 
     const updateActiveNavFromScroll = () => {
       if (!sections.length) return;
@@ -307,7 +308,7 @@
   const DATA = JSON.parse(dataEl.textContent || "{}");
   const REPO_URL = String(DATA.repo_url || "").replace(/\/+$/, "");
   const REVIEW_EMAIL = String(DATA.review_email || "review@solvequantumgravity.com");
-  const RELEASE_TAG = `v${String(DATA.version || "0.7.5")}`;
+  const RELEASE_TAG = `v${String(DATA.version || "0.7.6")}`;
   const REVIEW_ISSUE_URL = REPO_URL
     ? `${REPO_URL}/issues/new?template=03-correction-or-scope-review.yml`
     : "#";
@@ -1092,7 +1093,10 @@
     dialogStatusBadge.className = `badge badge-${c.status}`;
     dialogStatusBadge.textContent = formatStatusLabel(c.status);
     if (dialogSubstatusBadge) {
-      const subText = formatSubstatusLabel(c.substatus);
+      const redundantSub =
+        (c.status === "checked_narrow_algebra" && c.substatus === "narrow_algebra_only") ||
+        (c.status === "acknowledged_obligation" && c.substatus === "open_obligation");
+      const subText = redundantSub ? "" : formatSubstatusLabel(c.substatus);
       dialogSubstatusBadge.textContent = subText;
       dialogSubstatusBadge.hidden = !subText;
     }
@@ -1231,10 +1235,14 @@
       <div>
         <p class="dialog-section-label">Layer 2 &middot; Operator / AI Triage Log &amp; Independent Specialist Review</p>
         <div class="dialog-layer2-box">
-          <p class="dialog-p-gap"><strong>Triage log (not physics review):</strong> ${l2StatusLabel}</p>
-          <p class="dialog-p-gap"><strong>Triage rationale:</strong> ${formatInlineMath(l2.rationale || "No rationale recorded.")}</p>
-          ${specReviewsHtml}
-          ${reviewCtasHtml}
+          <div class="dialog-layer2-part">
+            <p class="dialog-p-gap"><strong>Operator / AI triage log (not physics review):</strong> ${l2StatusLabel}</p>
+            <p class="dialog-p"><strong>Triage rationale:</strong> ${formatInlineMath(l2.rationale || "No rationale recorded.")}</p>
+          </div>
+          <div class="dialog-layer2-part">
+            ${specReviewsHtml}
+            ${reviewCtasHtml}
+          </div>
         </div>
       </div>
       <div>
