@@ -132,7 +132,7 @@ export PATH="$HOME/.elan/bin:$PATH"
 ### A. Reproduce a Frozen Release
 
 ```bash
-git clone --branch v0.7.5 https://github.com/PhantasticUniverse/solve-quantum-gravity.git
+git clone --branch v0.7.6 https://github.com/PhantasticUniverse/solve-quantum-gravity.git
 cd solve-quantum-gravity
 python3.12 -m venv .venv && source .venv/bin/activate && python -m pip install --no-deps --only-binary=:all: -r requirements.txt
 PYTHONDONTWRITEBYTECODE=1 ./scripts/run_all_audits.sh

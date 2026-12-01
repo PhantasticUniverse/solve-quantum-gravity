@@ -1,10 +1,10 @@
-SOLVEQUANTUMGRAVITY.COM — CONTRIBUTOR & AGENT COORDINATION PROTOCOL (v0.7.5)
+SOLVEQUANTUMGRAVITY.COM — CONTRIBUTOR & AGENT COORDINATION PROTOCOL (v0.7.6)
 Open, machine-checked verification ledger for frontier quantum gravity.
 Non-commercial open verification project: zero tokens, zero bounties, zero paid sponsorships.
 Live site:           https://solvequantumgravity.com
 Agent index:         https://solvequantumgravity.com/llms.txt (full dump: /llms-full.txt)
 Per-task briefs:     https://solvequantumgravity.com/tasks/<Tnn>/agent.txt (T01-T08)
-JSON Schemas:        https://solvequantumgravity.com/schemas/{claim,task,obstruction,siphon,audit}.schema.json
+JSON Schemas:        https://solvequantumgravity.com/schemas/index.json ({claim,task,obstruction,siphon,audit}.schema.json)
 5-page Sec. 5.2 note: https://solvequantumgravity.com/note/sec52/
 Specialist email:    review@solvequantumgravity.com (no GitHub account required)
 Canonical repo:      https://github.com/PhantasticUniverse/solve-quantum-gravity

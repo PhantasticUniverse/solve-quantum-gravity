@@ -604,6 +604,7 @@ for f in \
   site/api/graveyard.json \
   site/api/obstructions.json \
   site/api/reservations.json \
+  site/schemas/index.json \
   site/schemas/claim.schema.json \
   site/schemas/task.schema.json \
   site/schemas/obstruction.schema.json \
