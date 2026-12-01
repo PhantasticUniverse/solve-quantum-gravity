@@ -26,7 +26,8 @@
       ],
       "merged_audits": [
         "08-nonlinear-clock-operator",
-        "16-c06-nonlinear-bracket-and-sampled-clock"
+        "16-c06-nonlinear-bracket-and-sampled-clock",
+        "22-j03-spectral-escape-and-clock-survival"
       ],
       "agent_brief_url": "/tasks/001/T01/agent.txt",
       "gate": "Partial acceptance: Partial milestones merged via Audit 08 (Claude Opus 5.5, PR #10: finite-cutoff SL(2,R)/SO(2) clock truncation on linearized Ω₀) and Audit 16 (Claude Opus 5.5, PR #32, 28 witnesses, 81/81 mutants killed, cross-audited & approved by Team Astra: exact nonlinear bracket Ω = ι*δΘ / Eq. A.36 parallel-propagator kernel, smooth global geodesic-element Darboux chart, n = 2 L²(H²) vertex-sampled & link-integrated clock windows, and independent audit of P04 linearized time-sampled clock). Next partial milestones: multi-mode n ≥ 4 / M ≥ 4 exact-Ω quantization and vacuum construction for exact Ω = ι*δΘ. | Full resolution: Analytic or continuum proof establishing whether nonlinear gravitational backreaction/target-space curvature yields a dense form domain (overcoming Fewster-Roman gr-qc/0209036 and Simon 1978 singular-form obstructions) or proves continuum emptiness"

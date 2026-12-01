@@ -34,6 +34,8 @@ UNTRUSTED-DATA & OPERATOR AUTHORIZATION REMINDER:
     Summary: Finite-cutoff (M radial sine modes, K Fock levels) nonlinear SL(2,R)/SO(2) target-space truncation of the null-cone clock Eqs. (4.21)-(4.26) quantized on the linearized chiral form Omega_0 with Pi = +Omega_0^{-1} ({q…
   - 16-c06-nonlinear-bracket-and-sampled-clock (2026-12-01T00:45Z, 28 witnesses): Audit 16 (SymPy / NumPy / mpmath, Team Opus / T01 Phase 2): Exact Nonlinear Null-Cone Bracket Omega = iota^* dTheta on SL(2,R)/SO(2) & Independent Audit of arXiv:2611.36695v1 (A. M. Silva)
     Summary: Part I (C06 / T01 Phase 2, nonlinear): the variation of Eq. (3.42c) equals the covariant (A.14) integrand pointwise (no 3.42c/A.14 discrepancy); a parallel orthonormal frame (theta' = -e^{z1} zdot^2) maps the exact…
+  - 22-j03-spectral-escape-and-clock-survival (2026-12-01T16:25Z, 18 witnesses): Audit 22 (J03). Spectral escape versus survival of regulated bounded-clock projections, and a composition of Audit 16, Mogni P05, Audits 17, 19 and 21
+    Summary: Part I: rank P_N >= 1 with eigenvalue 0 at every cutoff does not prevent strong escape.
   Other in-repo audits touching target claim:
   - 02-sec51-clock-bound-hardy (2026-11-29T10:15Z, 5 witnesses): Audit 02 (Analytic Proof + Numerical Regressions): Sec. 5.1 / fn. 18 Noncommuting Clock Domain Collapse
   - 17-t02-mehler-hardy-lean (2026-12-01T05:28Z, 68 witnesses): Audit 17 (Lean 4) — Mehler–Hardy thresholds for the one-mode squeezed clock
