@@ -13,6 +13,7 @@ Model (one null generator y, one angular harmonic, both polarizations, radial in
     first-order field-dependent bracket {z^1, z^2} is quantified separately (Section G).
     Omega_0 = kappa int v^2 dzdot ^ dz dv = kappa int dx' ^ dx dv with x = v z (Eq. D.43), with fixed data
     at both ends (D.42).  Galerkin: x = sum_{n<=M} c_n sqrt(2) sin(n pi u), u = (v - eps)/(1 - eps).
+    Sign: Pi = +Omega_0^{-1}, {q, p} = +1, as in Chandrasekaran (A.34)-(A.36) and Audit 16 (unified 2026-12-01).
   * Coupling.  kappa = s / (4 pi (2j + 1)) for a zonal harmonic of degree j evaluated at its pole
     (s = A / (4 G hbar)); the harmonic j is an explicit parameter (default j = 2).
   * Clock.  Xi(v) = (1/4) int_eps^v s' [ (d z^1)^2 + e^{2 z^1} (d z^2)^2 ] ds'   (Eq. 4.22);
@@ -97,6 +98,19 @@ def _sqrtm_psd(c: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return (u * np.sqrt(w)) @ u.T, (u / np.sqrt(w)) @ u.T
 
 
+def poisson_from_omega(omega: np.ndarray) -> np.ndarray:
+    """Poisson tensor of a nondegenerate Omega_ij = (d alpha)(d_i, d_j): Pi = +Omega^{-1}, antisymmetrised.  With
+    alpha = p dq, Omega = dp ^ dq and {q, p} = Pi^{qp} = +1 (Faddeev-Jackiw); this is the sign of Chandrasekaran
+    (A.34)-(A.36) and of Audit 16's poisson_from_omega (suites do not import each other)."""
+    p = np.linalg.inv(omega)
+    return 0.5 * (p - p.T)
+
+
+def canonical_pair_bracket() -> float:
+    """{q, p} for alpha = p dq on R^2 (coordinates (q, p)): Omega = dp ^ dq = [[0, -1], [1, 0]]."""
+    return float(poisson_from_omega(np.array([[0.0, -1.0], [1.0, 0.0]]))[0, 1])
+
+
 def kappa_from_area(s_area: float, j: int = 2) -> float:
     """Symplectic coefficient per unit field for a zonal degree-j harmonic at its pole (see module doc)."""
     return s_area / (4.0 * math.pi * (2 * j + 1))
@@ -105,8 +119,10 @@ def kappa_from_area(s_area: float, j: int = 2) -> float:
 class ChiralModel:
     """M sine modes per polarization on u in [0,1]; Omega_0 = 2 kappa T with T_mn = int phi_m' phi_n du.
 
-    Poisson tensor Pi = -Omega_0^{-1} is fixed by {F, G} = omega(X_F, X_G) with omega(X_F, .) = dF, which
-    for mean-zero smearings must reproduce the continuum kernel (1/(2 kappa)) theta(u - u')."""
+    Omega_0 = d alpha with alpha = kappa c^T T dc (= p dq up to an exact term), so the Poisson tensor is
+    Pi = +Omega_0^{-1} (poisson_from_omega): {q, p} = +1, the sign of Chandrasekaran (A.34)-(A.36) and Audit 16.  On
+    mean-zero smearings it reproduces the (A.36) kernel -(1/(4 kappa)) sgn(u - u'), i.e. -(1/(2 kappa)) theta(u - u').
+    (Before 2026-12-01 this was -Omega_0^{-1}: omega(X_F, .) = dF applied to omega = +d alpha; see PROOF.md.)"""
 
     def __init__(self, m_modes: int, kappa: float, eps: float = 0.1, vacuum: str = "L2"):
         if m_modes % 2:
@@ -121,8 +137,7 @@ class ChiralModel:
             t = np.where(a != b, 2 * a * b * (1 - (-1.0) ** (a + b)) / (b * b - a * a), 0.0)
         self.t = t
         self.omega0 = 2 * kappa * t
-        self.pi = -np.linalg.inv(self.omega0)
-        self.pi = 0.5 * (self.pi - self.pi.T)
+        self.pi = poisson_from_omega(self.omega0)
         self.cov = self.vacuum_covariance(vacuum)
         self.s_frame = self.darboux_frame(self.cov)
 
@@ -195,19 +210,39 @@ class ChiralModel:
 # ---------------------------------------------------------------------------
 
 
+def sgn_kernel_pairing(f, g, nodes: int = 48) -> float:
+    """int int f(u) g(u') sgn(u - u') du du' over [0, 1]^2 for scalar callables, split at the diagonal (u' = u t,
+    Gauss-Legendre in (u, t)).  Independent of the int_0^u form used for the closed form."""
+    x, w = np.polynomial.legendre.leggauss(nodes)
+    t, wt = (x + 1) / 2, w / 2
+    uu, tt = np.meshgrid(t, t, indexing="ij")
+    ww = np.outer(wt, wt) * uu
+    return float(np.sum(ww * (f(uu) * g(uu * tt) - g(uu) * f(uu * tt))))
+
+
 def bracket_vs_continuum(m_values=(8, 16, 32, 64), kappa: float = 1.0) -> dict:
     """Mean-zero smearings f = cos(2 pi u), g = sin(2 pi u) + 0.3 sin(4 pi u): compare f^T Pi_M g
-    (f_n = int f phi_n) with the continuum (1/(2 kappa)) int du f(u) int_0^u g(u') du'."""
+    (f_n = int f phi_n) with the continuum -(1/(2 kappa)) int du f(u) int_0^u g(u') du' (= +1/(8 pi kappa) here, Audit
+    16's closed form at amplitude 0) and with Chandrasekaran's (A.36) kernel -(1/(4 kappa)) sgn(u - u') integrated
+    directly."""
     uq, wq = np.polynomial.legendre.leggauss(400)
     uq = (uq + 1) / 2
     wq = wq / 2
-    f = np.cos(2 * np.pi * uq)
-    g = np.sin(2 * np.pi * uq) + 0.3 * np.sin(4 * np.pi * uq)
+
+    def f_of(u):
+        return np.cos(2 * np.pi * u)
+
+    def g_of(u):
+        return np.sin(2 * np.pi * u) + 0.3 * np.sin(4 * np.pi * u)
+
+    f, g = f_of(uq), g_of(uq)
     gint = (1 - np.cos(2 * np.pi * uq)) / (2 * np.pi) + 0.3 * (1 - np.cos(4 * np.pi * uq)) / (4 * np.pi)
     fint = np.sin(2 * np.pi * uq) / (2 * np.pi)
-    exact = float(np.sum(wq * f * gint) / (2 * kappa))
-    exact_rev = float(np.sum(wq * g * fint) / (2 * kappa))
-    out = {"exact": exact, "exact_rev": exact_rev, "galerkin": [], "galerkin_rev": []}
+    exact = -float(np.sum(wq * f * gint) / (2 * kappa))
+    exact_rev = -float(np.sum(wq * g * fint) / (2 * kappa))
+    out = {"exact": exact, "exact_rev": exact_rev, "galerkin": [], "galerkin_rev": [],
+           "a36_kernel": -sgn_kernel_pairing(f_of, g_of) / (4 * kappa),
+           "a36_kernel_rev": -sgn_kernel_pairing(g_of, f_of) / (4 * kappa)}
     for m in m_values:
         mod = ChiralModel(m, kappa)
         phi = math.sqrt(2) * np.sin(np.pi * np.outer(uq, mod.n))
@@ -553,8 +588,9 @@ def cross_bracket_ratio(m_modes: int, s_area: float, s1: float = 0.45, s2: float
     """Exact Omega = Omega_0 + Omega_1(c) + O(c^2).  From alpha = kappa int v^2 g_ab zdot^a dz^b dv (matching
     Omega_0 = d alpha|_{z=0} = kappa int v^2 dzdot ^ dz dv, i.e. 2 kappa times the unnormalized (1/2) Eq. (3.42c)
     integrand) with g_22 = e^{2 z1} ~ 1 + 2 z1, d alpha contains 2 kappa int v^2 (z1 dzdot2 ^ dz2 + zdot2 dz1 ^ dz2) dv.
-    To first order Pi(c) = Pi_0 + Pi_0 Omega_1(c) Pi_0 (from Pi = -Omega^{-1}), so {z1(s1), z2(s2)} is linear in
-    the fields.  Return its exact vacuum standard deviation relative to |{z1(s1), z1(s2)}|_0."""
+    To first order Pi(c) = Pi_0 - Pi_0 Omega_1(c) Pi_0 (from Pi = +Omega^{-1}), so {z1(s1), z2(s2)} is linear in
+    the fields.  Return its exact vacuum standard deviation relative to |{z1(s1), z1(s2)}|_0 (both carry two factors
+    of Pi, or an absolute value, so the ratio is invariant under Pi -> -Pi; the signed functional is "lvec")."""
     kappa = kappa_from_area(s_area, j)
     mod = ChiralModel(m_modes, kappa, eps)
     m = m_modes
@@ -569,11 +605,32 @@ def cross_bracket_ratio(m_modes: int, s_area: float, s1: float = 0.45, s2: float
     dv = (1 - eps) * wu
     f1 = mod.field_rows(np.array([s1]))[0]
     f2 = mod.field_rows(np.array([s2]))[0]
-    # first-order cross bracket +(Pi0 Om1 Pi0)^{12} (Pi = -Omega^{-1} => delta Pi = +Pi0 Om1 Pi0), linear in c2:
-    # value = sum_k c2_k L_k with L_k = f1^T Pi X^{(k)} Pi f2, X^{(k)} = 2 kappa int v^2 dzrow_k zrow zrow^T dv
+    # first-order cross bracket -(Pi0 Om1 Pi0)^{12} (Pi = +Omega^{-1} => delta Pi = -Pi0 Om1 Pi0), linear in c2:
+    # value = sum_k c2_k L_k with L_k = -f1^T Pi X^{(k)} Pi f2, X^{(k)} = 2 kappa int v^2 dzrow_k zrow zrow^T dv
     left = zrow @ (mod.pi.T @ f1)
     right = zrow @ (mod.pi @ f2)
-    lvec = 2 * kappa * dzrow.T @ (dv * vv**2 * left * right)
+    lvec = -2 * kappa * dzrow.T @ (dv * vv**2 * left * right)
     std_cross = float(math.sqrt(max(lvec @ mod.cov @ lvec, 0.0)))
     base = abs(float(f1 @ mod.pi @ f2))
-    return {"std_cross_bracket": std_cross, "flat_bracket_z1z1": base, "ratio": std_cross / base}
+    return {"std_cross_bracket": std_cross, "flat_bracket_z1z1": base, "ratio": std_cross / base, "lvec": lvec}
+
+
+def cross_bracket_first_order_fd(m_modes: int, s_area: float, c2: np.ndarray, s1: float = 0.45, s2: float = 0.7,
+                                 eps: float = 0.1, j: int = 2, h: float = 1e-6, nodes: int | None = None) -> float:
+    """Signed check of cross_bracket_ratio's lvec by exact inversion: with c1 = 0 only the cross block
+    Omega_1^{12}(c2) = 2 kappa int v^2 zdot2 F F^T dv is first order, so the central difference in t of
+    f1^T [poisson_from_omega([[Omega_0, t O12], [-t O12^T, Omega_0]])]^{12} f2 must equal lvec . c2."""
+    kappa = kappa_from_area(s_area, j)
+    mod = ChiralModel(m_modes, kappa, eps)
+    m = m_modes
+    s, w = mod.quad(1.0, nodes or (4 * m + 64))
+    fr = mod.field_rows(s)
+    o12 = 2 * kappa * (fr.T * (w * s**2 * (mod.deriv_rows(s) @ c2))) @ fr
+    f1 = mod.field_rows(np.array([s1]))[0]
+    f2 = mod.field_rows(np.array([s2]))[0]
+
+    def cross(t):
+        om = np.block([[mod.omega0, t * o12], [-t * o12.T, mod.omega0]])
+        return float(f1 @ poisson_from_omega(om)[:m, m:] @ f2)
+
+    return (cross(h) - cross(-h)) / (2 * h)
