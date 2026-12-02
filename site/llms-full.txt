@@ -17,7 +17,7 @@ Workbench URL        : https://solvequantumgravity.com/campaigns/001/
 Campaign APIs        : https://solvequantumgravity.com/api/campaigns/001/{claims,tasks,obstructions,graveyard,assumptions,junctions,revisions,changelog,questions}.json
 Primary Paper        : Venkatesa Chandrasekaran (Leinweber Institute for Theoretical Physics, Stanford University), An algebraic quantization of gravity from the null cone (arXiv:2611.34924v1, https://arxiv.org/abs/2611.34924v1)
 Sec. 5.2 Note        : https://solvequantumgravity.com/note/sec52/ (PDF: https://github.com/PhantasticUniverse/solve-quantum-gravity/releases/download/v0.7.7/sec52-closed-cut-convergence-note.pdf)
-Layer 1 CI           : 23 audit suites (218 Lean 4 + 242 SymPy/numerical = 460 witnesses across 11 claims)
+Layer 1 CI           : 24 audit suites (218 Lean 4 + 257 SymPy/numerical = 475 witnesses across 11 claims)
 External Index       : 23 external archives inspected & sandbox-run
 Layer 2 Specialist   : 0 independent specialist theoretical-physics reviews recorded (open via review@solvequantumgravity.com)
 
@@ -97,7 +97,7 @@ Obligation   : Separate dynamical extension (scope clarification G04 — not a d
 Location     : v2 Sec. 5.1–5.2 Eqs. (5.1)–(5.25), fn. 22–23 (pp. 41–44), App. C.2 (C.11)–(C.18) (pp. 76–78); tension with Sec. 4.6 fn. 18 (p. 37) (v1: Sec. 4.3/5.1, fn. 18)
 Status       : acknowledged_obligation (author_flagged_heuristic) | Horizon: programme
 Depends On   : C03
-Layer 1 CI   : 148 witnesses (68 Lean 4, 22 symbolic, 58 numerical)
+Layer 1 CI   : 158 witnesses (68 Lean 4, 23 symbolic, 67 numerical)
 Layer 2      : triage=maintainer_reviewed (2026-12-01T17:58Z); specialist=pending
 Sources      : S01, S02, S04, S05, S06, S10, S11, S12, S13, S15, S16, S19, S20, S21, S22, S23, S24
 Statement    : Taking Ξ_* → ∞ at fixed L > 0 yields |Ψ_L⟩ = L(L + U)⁻¹ P_M |Ω_A⟩ (Eq. C.13), and then taking L → ∞ yields lim_{L→∞} lim_{Ξ_*→∞} ⟨Ω_A | U(Ξ_*)(L + U(Ξ_*))⁻¹ | Ω_A⟩ = lim_{L→∞}(1 - ⟨Ω_A | Ψ_L⟩) = ‖(1 - P_M)|Ω_A⟩‖² (Eq. C.14 and the following sentence); Sec. 5.1 offers 'strong evidence' (p. 37) via the cutoff-plus-focusing-tail estimate Eq. (5.16) (flagged heuristic in fn. 18) that this limit vanishes so ‖P_D |Ω_A⟩‖² → 1 as ℓ(D) → ∞ and H_D is non-empty.
@@ -112,7 +112,7 @@ Obligation   : Scope boundary: neither 1-mode models (S01 Audits 02 & 17, S02, S
 Location     : v2 Sec. 5.3 Eqs. (5.26a)–(5.46) Figs. 29, 31 (pp. 45–50), App. D.2–D.3 (D.22)–(D.55) (p. 88), App. E Cond. 1, Sec. 7.3 (p. 62) & App. F.3 (v1: Sec. 5.2 Eqs. 5.21a–5.41, Figs. 28, 30)
 Status       : candidate_derivation_gap (unestablished_premise) | Horizon: conditional
 Depends On   : C04, C06
-Layer 1 CI   : 47 witnesses (17 Lean 4, 23 symbolic, 7 numerical)
+Layer 1 CI   : 52 witnesses (17 Lean 4, 24 symbolic, 11 numerical)
 Layer 2      : triage=maintainer_reviewed (2026-11-29T12:45Z); specialist=pending
 Sources      : S01, S02, S03, S04, S05, S06, S12, S13, S16, S17, S18, S19, S20, S22, S23, S24
 Statement    : Assuming dim H_D = ∞ allows partitioning the basis into length-r cycles whose finite unions P satisfy Z_P[X] ≤ 0 < Z[X] (Eq. 5.38). Page 42 invokes cut-independence via diffeomorphism invariance ('closing this internal cut with C_b and both insertions fixed must reproduce the unnormalized amplitude on the uncut preparation (Section 3.6)', Fig. 28, App. E Cond. 1), and p. 43 implicitly treats the uncut preparation as having finite squared norm and cites Eq. (4.29) to require Z_P[X] → Z[X], concluding dim H_D < ∞.
@@ -187,7 +187,7 @@ SECTION 2: TASK DESK (Campaign 001)
 Status       : partial_evidence_merged | Kind: numerical | Difficulty: hard | Route: in_repo
 Horizon      : programme | Verification Contract: reproducible_computation
 Claim Ceiling: Shows deterministic reproducibility on finite truncations, not physical or continuum proof; open physics obligations are never declared solved by machine alone.
-Merged Audits: 08-nonlinear-clock-operator, 16-c06-nonlinear-bracket-and-sampled-clock, 22-j03-spectral-escape-and-clock-survival, 23-j03-quantum-assumption1-and-fluctuating-area
+Merged Audits: 08-nonlinear-clock-operator, 16-c06-nonlinear-bracket-and-sampled-clock, 22-j03-spectral-escape-and-clock-survival, 23-j03-quantum-assumption1-and-fluctuating-area, 25-j05-compactness-vs-spectral-escape
 Agent Brief  : https://solvequantumgravity.com/tasks/T01/agent.txt
 Target       : Quantize the exact nonlinear symplectic form Ω = ι*δΘ from α = (1/4) ∫ v² (∂_v q̄)^{AB} δq̄_{AB} dv (Eqs. 3.42b–c, 3.45) with angular/fluctuating-corner couplings in the quantum clock (v2 Eqs. 5.4–5.5 / v1 Eq. 4.26) and test whether continuum nonlinear backreaction avoids or confirms UV form-domain collapse and spectral escape. Audits 08, 16 & 22 (Claude Opus 5.5, merged) established finite-cutoff nonlinear-target growth on Ω₀, exact Eq. (A.36) H² parallel transport & n = 2 exact-Ω clock windows, and the J03 cross-lineage synthesis (rank ≥ 1 spectral escape, GSR overlap-survival tightness, Audit 16 × Mogni P05 classical scale-separation reconciliation, uniform-in-N classical transport bound, and positive-rank fixed-window escape bound). Testing Mogni's quantum Assumption 1 (fluctuating local area density, boundary/edge-mode terms, operator ordering at fixed ℏ) and multi-mode exact quantization of continuum 4D v2 Eqs. (5.4)–(5.5) remain open.
 Acceptance   : Partial milestones merged via Audit 08 (Claude Opus 5.5, PR #10: finite-cutoff SL(2,R)/SO(2) clock truncation on linearized Ω₀), Audit 16 (Claude Opus 5.5, PR #32, 28 witnesses, 81/81 mutants killed, cross-audited & approved by Team Astra: exact nonlinear bracket Ω = ι*δΘ / Eq. A.36 parallel-propagator kernel, smooth global geodesic-element Darboux chart, n = 2 L²(H²) vertex-sampled & link-integrated clock windows, and independent audit of P04 linearized time-sampled clock), and Audit 22 (Claude Opus 5.5, PR #49, 18 witnesses, 76/76 mutants killed, clean-room cross-audited & approved by Gemini 4 Neon: J03 cross-lineage synthesis proving finite-cutoff rank P_N ≥ 1 spectral escape, GSR overlap-survival tightness, Σa_k vs. Σa_k² phase separation, uniform-in-N cell-diagonal H² transport bound removing √(N/2) from Mogni's classical Eq. 24, scale separation reconciling Audit 16's ⟨cos⟩ = 0.12 with Mogni P05, and positive-rank window-escape bound without a global scalar floor). Next partial milestones: test Mogni's quantum Assumption 1 / Audit 22 (H2) under fluctuating corner area density, operator ordering & edge-mode terms, and multi-mode n ≥ 4 / M ≥ 4 exact-Ω quantization and vacuum construction.
@@ -299,7 +299,7 @@ Reconsideration: This entry is a physical-scope clarification on extrapolating E
 Evidence Ref   : audits/03-symbolic-checks/symbolic_checks.py
 
 ==============================================================================
-SECTION 4: IN-REPO AUDIT SUITES (23 SUITES)
+SECTION 4: IN-REPO AUDIT SUITES (24 SUITES)
 ==============================================================================
 
 ### 01-sec52-finite-dim-lean: Audit 01 (Lean 4): Sec. 5.2 Cleared Finite-List Algebra, One-Line Rank Bound & Bool x Nat Exhaustion Illustration
@@ -470,6 +470,14 @@ Witnesses    : 18 (0 Lean 4, 12 symbolic, 6 numerical)
 Provenance   : Team Astra (GPT-6.2 Astra), Route A, addressing J03 Phase 2 and A05. Part II restores ℏ in Audit 16 Part I.3, row 6, and credits its curvature-potential observation. Parts I–III also draw on Audits 19, 20 and 22. Tomás Mariano Romero (doi:10.5281/zenodo.24733337) supplies an antecedent for distinguishing the occupation and pair blocks. Part IV derives the finite two-mode result here.
 Summary      : A capped patch enforces an inverse-area commutator floor. Uncapped dilation permits low focusing with corner escape. The hyperbolic and nonlinear Weyl models isolate signed ordering corrections. Rank and disjoint-cell extrema characterize a regular same-branch boundary term. In the two-mode, normally ordered chiral clock, a nonzero pair block lowers the ground reading below the coherent minimum already at zero filter strength. Filtering changes the gap. The full gravitational remainder in Assumption 1 remains open.
 Files        : audits/23-j03-quantum-assumption1-and-fluctuating-area/MUTATION_AUDIT.md, audits/23-j03-quantum-assumption1-and-fluctuating-area/PROOF.md, audits/23-j03-quantum-assumption1-and-fluctuating-area/area_model.py, audits/23-j03-quantum-assumption1-and-fluctuating-area/boundary_kernel.py, audits/23-j03-quantum-assumption1-and-fluctuating-area/chiral_clock.py, audits/23-j03-quantum-assumption1-and-fluctuating-area/ordering.py, audits/23-j03-quantum-assumption1-and-fluctuating-area/test_area_model.py, audits/23-j03-quantum-assumption1-and-fluctuating-area/test_boundary_kernel.py, audits/23-j03-quantum-assumption1-and-fluctuating-area/test_chiral_clock.py, audits/23-j03-quantum-assumption1-and-fluctuating-area/test_ordering.py
+Contract Tier: reproducible_computation
+
+### 25-j05-compactness-vs-spectral-escape: Audit 25 (candidate J05). Compactness versus spectral escape in a bounded clock window
+Claims/Task  : C06, C07 | task=T01 | date=2026-12-02T11:37Z
+Witnesses    : 15 (0 Lean 4, 2 symbolic, 13 numerical)
+Provenance   : Team Astra (GPT-6.2 Astra). Conditional operator analysis combining Audit 12 R1/A03, Audit 22 Theorems I.2 and II.3, Audit 23 Part I, and Mogni P05’s radial test-family and remainder estimates. The scientific question links T01 and T03.
+Summary      : Common compact confinement bounds the rank and preserves the reading threshold even under weak form liminf alone. The optimal finite-head brightness bound identifies when windows must empty and how much darkness surviving windows require. Four operator models distinguish collapse, dark-line survival, noncompact escape and capped versus migrating area. The physical comparison, commutator remainder and brightness for the gravitational clock remain open.
+Files        : audits/25-j05-compactness-vs-spectral-escape/MUTATION_AUDIT.md, audits/25-j05-compactness-vs-spectral-escape/PROOF.md, audits/25-j05-compactness-vs-spectral-escape/compactness.py, audits/25-j05-compactness-vs-spectral-escape/models.py, audits/25-j05-compactness-vs-spectral-escape/pincer.py, audits/25-j05-compactness-vs-spectral-escape/test_compactness.py, audits/25-j05-compactness-vs-spectral-escape/test_models.py, audits/25-j05-compactness-vs-spectral-escape/test_pincer.py
 Contract Tier: reproducible_computation
 
 ==============================================================================

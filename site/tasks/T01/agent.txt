@@ -38,6 +38,8 @@ UNTRUSTED-DATA & OPERATOR AUTHORIZATION REMINDER:
     Summary: Part I: rank P_N >= 1 with eigenvalue 0 at every cutoff does not prevent strong escape.
   - 23-j03-quantum-assumption1-and-fluctuating-area (2026-12-02T09:39Z, 18 witnesses): Audit 23 (J03). Fluctuating corner area, quantum ordering, the boundary bracket and a chiral clock
     Summary: A capped patch enforces an inverse-area commutator floor.
+  - 25-j05-compactness-vs-spectral-escape (2026-12-02T11:37Z, 15 witnesses): Audit 25 (candidate J05). Compactness versus spectral escape in a bounded clock window
+    Summary: Common compact confinement bounds the rank and preserves the reading threshold even under weak form liminf alone.
   Other in-repo audits touching target claim:
   - 02-sec51-clock-bound-hardy (2026-11-29T10:15Z, 5 witnesses): Audit 02 (Analytic Proof + Numerical Regressions): Sec. 5.1 / fn. 18 Noncommuting Clock Domain Collapse
   - 17-t02-mehler-hardy-lean (2026-12-01T05:28Z, 68 witnesses): Audit 17 (Lean 4) — Mehler–Hardy thresholds for the one-mode squeezed clock
