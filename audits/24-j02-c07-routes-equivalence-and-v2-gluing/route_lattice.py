@@ -15,8 +15,10 @@ c I <= W <= I on H_D with c > 0 (v2 (5.35c)).  Nodes, as in PROOF.md Part II:
            >= h0 > 0 on a cofinal subfamily, W_V = P_V W P_V.  The campaign ledger A02 asks more: the floor on all V
            and the physical identification of the (D.47) and (D.49) closures with these operator traces.
   A03      there are a > 0, b and a self-adjoint H_conf on H_omega, BOUNDED BELOW and with compact resolvent, such that
-           T >= a H_conf - b as closed quadratic forms (form domain of T inside that of H_conf).  Without the lower
-           bound the criterion is empty: T = 0 >= H_conf = diag(-j) (negative_comparator_control).
+           T >= a H_conf - b as closed quadratic forms (form domain of T inside that of H_conf).  The weaker
+           common-core comparison (the inequality on finitely supported vectors only, comparator unbounded below)
+           certifies nothing: T = 0 >= H_conf = diag(-j) there, although D(q_T) = l^2 is not inside
+           D(|H_conf|^{1/2}) (negative_comparator_control).
 
 The model table (lattice_models) declares truth values certified analytically in PROOF.md; the finite checks in
 the tests verify the computable ingredients of each certificate.
@@ -91,8 +93,9 @@ def compression_moments(w: np.ndarray, s_idx: list[int], cut_idx: list[int], n: 
 # ---------------------------------------------------------------------------
 
 
-def count_below(eigs: np.ndarray, level: float, tol: float = 1e-12) -> int:
-    """#{k : lambda_k <= level}: the window 1_(-inf, level] is closed, so an eigenvalue at the level counts."""
+def count_below(eigs: np.ndarray, level: float, tol: float = 0.0) -> int:
+    """#{k : lambda_k <= level} (up to tol): the window 1_(-inf, level] is closed, so an eigenvalue at the level counts.
+    The comparison is exact by default; pass a tolerance only for approximate (eigensolver) spectra."""
     return int(np.sum(eigs <= level + tol))
 
 
@@ -123,13 +126,17 @@ def comparator_violations(clock, a: float, b: float, h_eigs, k_max: int = 10**12
     """(first, tail) for the inequality lambda_k(T) >= a h_k - b on k <= k_max, where `first` is the smallest violated
     index and `tail` the smallest K with every k in [K, k_max] violated (None when there is no such index).
 
-    Contract: the clock is the separator (t_k constant for k >= 1) and h_k is nondecreasing, as for the ordered
-    eigenvalues of a comparator that is bounded below with compact resolvent (h_k -> +infinity).  Then violations
-    for k >= 1 form a terminal segment, found by bisection.  By min-max any admissible comparator obeys
+    Contract: k_max >= 0; the clock is the separator (t_k constant for k >= 1) and h_k is nondecreasing, as for the
+    ordered eigenvalues of a comparator that is bounded below with compact resolvent (h_k -> +infinity).  Then
+    violations for k >= 1 form a terminal segment, found by bisection.  By min-max any admissible comparator obeys
     lambda_k(T) >= a lambda_k(H) - b, so a violation rules out T >= a H - b."""
     def bad(k: int) -> bool:
         return float(clock(k)) < a * h_eigs(k) - b
 
+    if k_max < 0:
+        raise ValueError("empty index range")
+    if k_max == 0:
+        return (0, 0) if bad(0) else (None, None)
     if bad(1):
         k1 = 1
     elif not bad(k_max):
@@ -147,16 +154,23 @@ def comparator_violations(clock, a: float, b: float, h_eigs, k_max: int = 10**12
 
 def comparator_count_bound(h_eigs, a: float, b: float, ell: float, n_probe: int) -> int:
     """#{k < n_probe : a h_k - b <= l} = N_H((l + b)/a) on the first n_probe comparator levels: the min-max bound on
-    the window rank of T.  It stabilises iff H is bounded below with compact resolvent."""
+    the window rank of T.  For H bounded below it stabilises in n_probe at EVERY finite threshold l iff H has compact
+    resolvent; stabilisation at one threshold is weaker (the separator diag(0, 2, 2, ...) stabilises at l = 1 only)."""
     return sum(1 for k in range(n_probe) if a * h_eigs(k) - b <= ell)
 
 
 def negative_comparator_control(n: int) -> dict:
-    """T = 0, H_conf e_j = -j e_j, W = I, l = 1 on the first n basis vectors of l^2.  H_conf has compact resolvent and
-    T - H_conf = diag(j) >= 0, yet every state lies in the window: the literal A03 inequality without a lower bound
-    on H_conf certifies nothing.  The same comparator satisfies diag(0, 2, 2, ...) - H_conf >= 0."""
+    """T = 0, H_conf e_j = -j e_j, W = I, l = 1 on the first n basis vectors of l^2 (the finite sections).  H_conf
+    has compact resolvent and T - H_conf = diag(j) >= 0 on every finite section and on finitely supported vectors,
+    yet every state lies in the window: this common-core comparison, with H_conf unbounded below, certifies nothing.
+    The same comparator satisfies diag(0, 2, 2, ...) - H_conf >= 0 there.  It is NOT the full-domain A03 inclusion:
+    x_j = 1/(j + 1) lies in D(q_T) = l^2 (partial sums of |x_j|^2 stay below pi^2/6) but not in D(|H_conf|^{1/2})
+    (partial sums of j |x_j|^2 equal H_n - H_n^(2), harmonic numbers, and diverge); the same holds for the bounded
+    separator."""
     def neg(k: int) -> float:
         return -float(k)
+
+    x2 = [Fraction(1, (j + 1) ** 2) for j in range(n)]
 
     return {
         "form_gap_min_T0": min(0.0 - neg(k) for k in range(n)),
@@ -165,6 +179,8 @@ def negative_comparator_control(n: int) -> dict:
         "count_bound": comparator_count_bound(neg, 1.0, 0.0, 1.0, n),
         "lower_bound_seen": min(neg(k) for k in range(n)),
         "separator_violations": comparator_violations(separator_clock, 1.0, 0.0, neg, k_max=n),
+        "domain_l2_partial": sum(x2, Fraction(0)),
+        "domain_h_partial": sum((j * x for j, x in enumerate(x2)), Fraction(0)),
     }
 
 

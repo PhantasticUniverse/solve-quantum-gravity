@@ -109,7 +109,8 @@ def test_f13_f14a_conjugated_coefficients_pointwise_two_mode_wigner():
     Wigner function of sum_j v_j a_j^dag |Omega>, computed directly from the wavefunction, equals
     (4|alpha|^2 - 1) W_Omega with alpha = sum_j conj(v_j) z_j, z_j = x_j / (2 Delta_j) + i Delta_j p_j / hbar.  At
     v = (1, i)/sqrt 2, Delta = hbar = 1, q = (2, 0), p = (0, 1) the ratio W_1/W_0 is 7; the unconjugated
-    coordinate sum_j v_j z_j would give -1."""
+    coordinate sum_j v_j z_j would give -1.  At a displaced centre alpha depends on z_j - z_j^0 only (v = i at
+    q = q^0 = 2, p = p^0 = 0 gives alpha = 0)."""
     x, p, k = sp.symbols("x p k", real=True)
     delta, hbar = sp.symbols("Delta hbar", positive=True)
     psi0, _ = one_mode_states(x, delta)
@@ -127,6 +128,9 @@ def test_f13_f14a_conjugated_coefficients_pointwise_two_mode_wigner():
     assert sp.simplify(alpha - sp.sqrt(2)) == 0 and sp.simplify(4 * alpha * sp.conjugate(alpha) - 1) == 7
     plain = sum(vj * (qj / 2 + sp.I * pj) for vj, qj, pj in zip(v, qs, ps))
     assert sp.simplify(4 * plain * sp.conjugate(plain) - 1) == -1
+    # displaced centre: the conjugate multiplies z_j - z_j^0, so v = i at q = q^0 = 2, p = p^0 = 0 gives alpha = 0
+    two, zero, unit = sp.Integer(2), sp.Integer(0), sp.Integer(1)
+    assert f14_alpha([sp.I], [two], [zero], [two], [zero], [unit], unit) == 0
     # general phase-space points, a second coefficient vector and unequal widths: ratio = 4|alpha|^2 - 1
     rng = np.random.default_rng(1314)
     for vv in (v, [sp.Rational(3, 5), -sp.Rational(4, 5) * sp.I]):
@@ -137,6 +141,11 @@ def test_f13_f14a_conjugated_coefficients_pointwise_two_mode_wigner():
             r = one_quantum_wigner_ratio(vv, qq, pp, dd, sp.Rational(3, 2), kernels, x, p, delta, hbar)
             al = f14_alpha(vv, qq, pp, [0, 0], [0, 0], dd, sp.Rational(3, 2))
             assert sp.simplify(r - (4 * al * sp.conjugate(al) - 1)) == 0
+            # alpha depends on the displacement from (q^0, p^0) only
+            q0 = [sp.Rational(int(t), 5) for t in rng.integers(-6, 7, 2)]
+            p0 = [sp.Rational(int(t), 7) for t in rng.integers(-6, 7, 2)]
+            moved = f14_alpha(vv, [a + b for a, b in zip(qq, q0)], [a + b for a, b in zip(pp, p0)], q0, p0, dd, sp.Rational(3, 2))
+            assert sp.simplify(moved - al) == 0
 
 
 def test_c15_identity_f16_printed_coefficient_sharp_and_projected_domain():
@@ -145,8 +154,20 @@ def test_c15_identity_f16_printed_coefficient_sharp_and_projected_domain():
     normalised psi, including components in M^perp, on which the window projection is extended by zero.  Markov gives
     ||(1 - P_D) Psi_L||^2 <= L/(4 l), which is the square of the coefficient (1/2) (L/l)^{1/2} printed in (F.16);
     the point masses at u = L (1 + 1/n), l = L, with excluded weight (n/(2n+1))^2 -> 1/4 show that this Markov
-    subestimate is sharp.  (F.16) holds for psi in M^perp too; membership in M is what makes the overlap loss
-    1 - <psi|Psi_L> -> ||(1 - P_M) psi||^2 vanish as L grows.  The window is closed: a reading u = l is accepted."""
+    subestimate for the projected resolvent vector is sharp.  The complete inequality has a smaller optimal
+    coefficient: with p = ||(1 - P_D) psi||^2, d = 1 - <psi|Psi_L> and x = l/L, spectral calculus gives
+    d >= p x/(1 + x) (M^perp included), so sqrt p <= sqrt d + C (L/l)^{1/2} with
+    C = sup_x sqrt(x) (1 - sqrt(x/(1 + x))) = ((sqrt 5 - 1)/2)^{5/2} = 0.3002831..., approached by a point mass just
+    above l at x = (sqrt 5 - 1)/2.  (F.16) holds for psi in M^perp too; membership in M is what makes the overlap
+    loss 1 - <psi|Psi_L> -> ||(1 - P_M) psi||^2 vanish as L grows.  The window is closed: a reading u = l is
+    accepted."""
+    xs = sp.Symbol("x", positive=True)
+    gain = sp.sqrt(xs) * (1 - sp.sqrt(xs / (1 + xs)))
+    golden = (sp.sqrt(5) - 1) / 2
+    assert sp.solve(sp.diff(gain, xs), xs) == [golden]
+    assert sp.simplify(gain.subs(xs, golden) - golden ** sp.Rational(5, 2)) == 0
+    c_full = float(golden ** sp.Rational(5, 2))
+    assert abs(c_full - 0.3002831060007776) < 1e-15 and c_full < 0.5
     rng = np.random.default_rng(2024)
     for trial in range(60):
         n = int(rng.integers(2, 9))
@@ -163,6 +184,9 @@ def test_c15_identity_f16_printed_coefficient_sharp_and_projected_domain():
         lhs = math.sqrt(dat["excluded_psi"])
         assert lhs <= math.sqrt(dat["dist2"]) + math.sqrt(dat["excluded_psi_L"]) + 1e-12
         assert lhs <= f16_bound(dat["overlap"], L, ell) + 1e-12
+        x_ratio = ell / L
+        assert 1 - dat["overlap"] >= dat["excluded_psi"] * x_ratio / (1 + x_ratio)
+        assert lhs <= math.sqrt(1 - dat["overlap"]) + c_full * math.sqrt(L / ell) + 1e-12
         # the overlap loss tends to ||(1 - P_M) psi||^2: exactly sum_k p_k u_k / (L + u_k) above it
         big = resolvent_wavefunction_data(probs, readings, L * 10**6, ell, perp)
         excess = sum((pk * u / (L * 10**6 + u) for pk, u in zip(probs, readings)), Fraction(0))
@@ -188,6 +212,13 @@ def test_c15_identity_f16_printed_coefficient_sharp_and_projected_domain():
         assert dat["excluded_psi_L"] == Fraction(n, 2 * n + 1) ** 2
         assert dat["excluded_psi_L"] <= (Fraction(1, 2)) ** 2 * L / L
     assert 1 - 4 * Fraction(1000, 2001) ** 2 < Fraction(1, 1000)
+    # the complete coefficient is approached: one point mass just above l, with l/L near the golden ratio conjugate
+    L, ell = Fraction(1), Fraction(618034, 10**6)
+    for n, gap in ((10**3, Fraction(1, 10**3)), (10**6, Fraction(1, 10**5))):
+        dat = resolvent_wavefunction_data([Fraction(1)], [ell * (1 + Fraction(1, n))], L, ell)
+        assert dat["excluded_psi"] == 1
+        coeff = (1 - math.sqrt(1 - dat["overlap"])) * math.sqrt(ell / L)
+        assert c_full - float(gap) < coeff < c_full
     try:
         resolvent_wavefunction_data([Fraction(1, 2)], [Fraction(1)], Fraction(1), Fraction(1))
         raised = False
@@ -301,10 +332,12 @@ def test_f17b_connected_source_derivative_and_f17f_operator_limit():
     distributions with nonzero means this is the change of the connected covariance (normalisation of the
     unnormalised Z drops out), while the sin-sin quotient of (F.17f) tends to the change of the uncentred moment
     E[XY]: the two agree exactly when the product of the means is unchanged, e.g. when single insertions have zero
-    expectation as on p. 97.  For a Gaussian with means, -d^2 log Z = G_LR.  The operator form of (F.17f): for
-    Hermitian A, B (not commuting) and psi with finite second moments, sin(j A) psi / j -> A psi in norm by
-    spectral calculus (error <= j^2 ||A^3 psi|| / 6), so Re<psi, sin(jA) sin(jB) psi>/j^2 -> Re<A psi, B psi>,
-    and the same for the difference of two vectors (boosted minus unboosted)."""
+    expectation as on p. 97.  The derivative is signed (anticorrelated X = (1, -1), Y = (-1, 1) give -1).  For a
+    Gaussian with means, -d^2 log Z = G_LR.  The operator form of (F.17f): for Hermitian A, B (not commuting) and
+    psi with finite second moments, sin(j A) psi / j -> A psi in norm by spectral calculus (error
+    <= j^2 ||A^3 psi|| / 6; exactly 1 - sin 1 for A = diag(0, 1), psi = e_1, j = 1), so
+    Re<psi, sin(jA) sin(jB) psi>/j^2 -> Re<A psi, B psi>, and the same for the difference of two vectors (boosted
+    minus unboosted)."""
     half, third = sp.Rational(1, 2), sp.Rational(1, 3)
     probs0, xs0, ys0 = [half, third, 1 - half - third], [1, -1, 2], [2, 0, -1]
     probs1, xs1, ys1 = [half, half], [1, 3], [1, 2]
@@ -323,6 +356,8 @@ def test_f17b_connected_source_derivative_and_f17f_operator_limit():
     centred = ([half, half], [1, -1], [2, -2])
     centred_eta = ([half, half], [1, -1], [3, -3])
     assert f17b_connected_mixed_derivative(*centred_eta) - f17b_connected_mixed_derivative(*centred) == 1
+    # the connected derivative is signed: anticorrelated insertions give -1
+    assert f17b_connected_mixed_derivative([half, half], [1, -1], [-1, 1]) == -1
     assert sin_sin_small_source_limit(*centred_eta) - sin_sin_small_source_limit(*centred) == 1
     # Gaussian with means: the connected mixed derivative is G_LR
     jl, jr = sp.symbols("j_L j_R", real=True)
@@ -330,7 +365,10 @@ def test_f17b_connected_source_derivative_and_f17f_operator_limit():
     gll, grr = sp.symbols("G_LL G_RR", positive=True)
     log_z = sp.I * (jl * ml + jr * mr) - (jl**2 * gll + 2 * jl * jr * glr + jr**2 * grr) / 2
     assert sp.simplify(-sp.re(sp.diff(log_z, jl, jr))) == glr
-    # operator form with non-commuting Hermitian A, B
+    # operator form with non-commuting Hermitian A, B; first an exact spectral value of the sine-quotient defect:
+    # A = diag(0, 1), psi = e_1, j = 1 gives |sin 1 - 1| = 1 - sin 1
+    defect = sine_quotient_defect(np.diag([0.0, 1.0]), np.array([0.0, 1.0]), 1.0)
+    assert math.isclose(defect, 1.0 - math.sin(1.0), rel_tol=1e-14)
     rng = np.random.default_rng(1717)
     dim = 6
     for _ in range(10):

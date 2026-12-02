@@ -1,4 +1,4 @@
-# Audit 24 — mutation audit (Round 2)
+# Audit 24 — mutation audit (Round 3)
 
 Every mutant below is a **single textual substitution** in one helper module. Each was applied to a fresh copy of this directory, and the matching test module was run with
 
@@ -17,17 +17,26 @@ with bytecode writing disabled. A mutant that passes its module would be re-run 
 
 ## Summary
 
+All counts are on the Round 3 sources.
+
 | Slate | Mutants | Assertion kills | Exception kills | Collection errors | Timeouts | Survivors |
 |---|---|---|---|---|---|---|
 | Team Astra, Round 1 referee slate | 41 | 41 | 0 | 0 | 0 | 0 |
 | Team Opus, Round 1 | 108 | 108 | 0 | 0 | 0 | 0 |
 | Team Opus, Round 2 additions | 24 | 23 | 1 | 0 | 0 | 0 |
+| Team Astra, Round 2 fresh slate (X1–X8) | 8 | 8 | 0 | 0 | 0 | 0 |
+| Team Opus, Round 3 additions | 7 | 7 | 0 | 0 | 0 | 0 |
+| **All slates** | 188 | 187 | 1 | 0 | 0 | 0 |
 
 Every one of the 22 witnesses is failed by assertion by at least one mutant (between 1 and 19 each, all slates together).
 
 **Round 1 history.** On the Round 1 sources (63845db) Team Astra's 41 trials gave 22 assertion kills, 18 survivors and one timeout (M37, 55 s on a full-suite replay). We replayed the 19 non-kills verbatim on 63845db before changing anything and confirmed all of them: 18 pass the whole suite and M37 times out at 90 s. The same sources had killed all 108 Team Opus Round 1 mutants, but that runner counted any nonzero exit as a kill and did not separate assertion kills from exceptions. Every count in this file separates them.
 
-**Ports.** Rows marked *Ported* had their line rewritten by a Round 2 fix (the (F.14a) conjugation, the (F.15) endpoints, the (C.14) domain, the comparator split, the zero-mass convention, the declared model table, a renamed argument). The substitution applied there is the same fault at the same site; the Round 1 text no longer exists.
+**Distinct programs.** Two pairs of rows from different slates produce byte-identical mutated modules: M05/F10 and M30/R27. The 188 trials are therefore 186 distinct mutated programs (checked by hashing every mutated module). All 186 are killed.
+
+**Round 2 history (Team Astra fresh slate).** The rows X1–X8 are reconstructed from the "exact change and location" column of Team Astra's Round 2 referee report. Replayed on the Round 2 sources (bdca3e0) they reproduce the report exactly: X1, X2, X3, X5 and X7 pass the whole suite, and X4, X6 and X8 are assertion kills. The Round 3 witnesses add the five discriminating checks the report proposes (a displaced (F.14a) centre, a negative connected covariance, the exact defect `1 − sin 1`, a real non-symmetric `W`, and an imaginary amplitude under the shift); all eight are now assertion kills.
+
+**Ports.** Rows marked *Ported* had their line rewritten by a Round 2 fix (the (F.14a) conjugation, the (F.15) endpoints, the (C.14) domain, the comparator split, the zero-mass convention, the declared model table, a renamed argument). The substitution applied there is the same fault at the same site; the Round 1 text no longer exists. The Round 3 fixes kept every targeted line, so no row needed porting in Round 3.
 
 **The one exception kill.** N20 makes the Hermiticity guard of `compression_moments` compare `W` with its plain transpose, so the valid complex Hermitian input of witness W13 raises `ValueError` inside the witness. It is reported as an exception kill and the witness was not reshaped to turn it into an assertion.
 
@@ -62,7 +71,7 @@ Every one of the 22 witnesses is failed by assertion by at least one mutant (bet
 
 Round 1 column, from the referee report: K = assertion kill, S = survivor, T = timeout.
 
-| ID | File | Substitution (`old` → `new`) | Ported | Round 1 on 63845db | Round 2 | Failing witnesses |
+| ID | File | Substitution (`old` → `new`) | Ported | Round 1 on 63845db | Round 3 | Failing witnesses |
 |---|---|---|---|---|---|---|
 | M01 | F | `sp.factorial2(k - 1)` → `(sp.factorial2(k - 1) if k else 0)` |  | K | assertion | W01 |
 | M02 | F | `sp.conjugate(vj) * ((qj - q0j)` → `vj * ((qj - q0j)` | yes | K | assertion | W02 |
@@ -110,7 +119,7 @@ Round 1 column, from the referee report: K = assertion kill, S = survivor, T = t
 
 Two Round 1 mutants were equivalent and had already been replaced in Round 1: D11 (`m^F × (m^G + m^F) = m^F × m^G`) and D13 (`numpy.linalg.eigh` reads only the lower triangle).
 
-| ID | File | Substitution (`old` → `new`) | Ported | Round 2 | Failing witnesses |
+| ID | File | Substitution (`old` → `new`) | Ported | Round 3 | Failing witnesses |
 |---|---|---|---|---|---|
 | F01 | F | `return psi0, (x / delta) * psi0` → `return psi0, (x / (2 * delta)) * psi0` |  | assertion | W01, W02 |
 | F02 | F | `return x**2 / (4 * delta**2) + delta**2 * p**2 / hbar**2` → `return x**2 / (4 * delta**2) + delta**2 * p**2 / (4 * hbar**2)` |  | assertion | W01 |
@@ -225,7 +234,7 @@ Two Round 1 mutants were equivalent and had already been replaced in Round 1: D1
 
 Single edits in the helpers added or rewritten in Round 2: the cross-Wigner transform, the printed (F.16) form, the `M^⊥` component, the envelope endpoints, the (F.17b) and (F.17f) helpers, the absolute-sum form of (4.42), the comparator tail and count, the negative control, the Hermitian guard, the tower shift, clock and group averaging, and the declared model table.
 
-| ID | File | Substitution (`old` → `new`) | Ported | Round 2 | Failing witnesses |
+| ID | File | Substitution (`old` → `new`) | Ported | Round 3 | Failing witnesses |
 |---|---|---|---|---|---|
 | N01 | F | `sp.conjugate(f.subs(x, x + y)) * g.subs(x, x - y)` → `f.subs(x, x + y) * sp.conjugate(g.subs(x, x - y))` |  | assertion | W02 |
 | N02 | F | `sp.conjugate(v[j]) * v[k]` → `v[j] * v[k]` |  | assertion | W02 |
@@ -243,7 +252,7 @@ Single edits in the helpers added or rewritten in Round 2: the cross-Wigner tran
 | N14 | F | `sin_op(a_mat) @ (sin_op(b_mat) @ psi)` → `sin_op(a_mat) @ (sin_op(a_mat) @ psi)` |  | assertion | W07 |
 | N15 | G | `abs(chi[i] * c_entries[i] * omega[i])` → `chi[i] * c_entries[i] * omega[i]` |  | assertion | W10 |
 | N16 | R | `tail = 0 if (bad(0) and k1 == 1) else k1` → `tail = k1` |  | assertion | W14 |
-| N17 | R | `a * h_eigs(k) - b <= ell` → `a * h_eigs(k) - b < ell` |  | assertion | W15 |
+| N17 | R | `a * h_eigs(k) - b <= ell` → `a * h_eigs(k) - b < ell` |  | assertion | W14, W15 |
 | N18 | R | `return -float(k)` → `return float(k)` |  | assertion | W15 |
 | N19 | R | `return traces[0].real, traces[1].real` → `return traces[0].real, traces[0].real` |  | assertion | W13 |
 | N20 | R | `np.allclose(w, w.conj().T` → `np.allclose(w, w.T` |  | exception | W13 (ValueError) |
@@ -251,3 +260,32 @@ Single edits in the helpers added or rewritten in Round 2: the cross-Wigner tran
 | N22 | D | `(t_levels[j] + mu * x * x)` → `(t_levels[j] + mu * x)` |  | assertion | W22 |
 | N23 | D | `max(xs_u) - min(xs_v) + 1)` → `max(xs_u) - min(xs_v))` |  | assertion | W22 |
 | N24 | R | `"A01ii": (True, "the net is eventually I; canonical amplitude stipulated"),\n        "A02": (True, "S = H_D: f = h = 1"),` → `"A01ii": (False, "the net is eventually I; canonical amplitude stipulated"),\n        "A02": (True, "S = H_D: f = h = 1"),` |  | assertion | W17 |
+
+## Slate 4 — Team Astra Round 2 fresh slate (8)
+
+Reconstructed from the Round 2 referee report. Round 2 column: our replay on bdca3e0 (K = assertion kill, S = survivor), which matches the report.
+
+| ID | File | Substitution (`old` → `new`) | Ported | Round 2 on bdca3e0 | Round 3 | Failing witnesses |
+|---|---|---|---|---|---|---|
+| X1 | F | `sp.conjugate(vj) * ((qj - q0j) / (2 * dj) + sp.I * dj * (pj - p0j) / hbar)` → `sp.conjugate(vj) * (qj / (2 * dj) + sp.I * dj * pj / hbar) - vj * (q0j / (2 * dj) + sp.I * dj * p0j / hbar)` |  | S | assertion | W02 |
+| X2 | F | `return sp.nsimplify(sp.simplify(-sp.re(sp.expand_complex(d2))))` → `return sp.nsimplify(sp.Abs(sp.simplify(-sp.re(sp.expand_complex(d2)))))` |  | S | assertion | W07 |
+| X3 | F | `return float(np.linalg.norm((np.sin(j * lam) / j - lam) * coeff))` → `return float(np.linalg.norm((np.sin(j * lam) / j - lam) * coeff)) / 2` |  | S | assertion | W07 |
+| X4 | R | `"count_bound": comparator_count_bound(neg, 1.0, 0.0, 1.0, n),` → `"count_bound": comparator_count_bound(lambda k: abs(neg(k)), 1.0, 0.0, 1.0, n),` |  | K | assertion | W15 |
+| X5 | R | `if not np.allclose(w, w.conj().T, rtol=0.0, atol=1e-14):` → `if not np.allclose(w.imag, -w.imag.T, rtol=0.0, atol=1e-14):` |  | S | assertion | W13 |
+| X6 | D | `{(x + k, j): c for` → `{(x + abs(k), j): c for` |  | K | assertion | W22 |
+| X7 | D | `{(x + k, j): c for` → `{(x + k, j): c.conjugate() for` |  | S | assertion | W22 |
+| X8 | F | `sp.conjugate(v[j]) * v[k]` → `sp.conjugate(v[j]) * sp.conjugate(v[k])` |  | K | assertion | W02 |
+
+## Slate 5 — Team Opus Round 3 additions (7)
+
+Single edits in the lines added or rewritten in Round 3: the conjugation in `tower_inner` (R3), the exact default of `count_below` and the `k_max` guards of `comparator_violations` (R4), and the domain partial sums of the negative control (R1).
+
+| ID | File | Substitution (`old` → `new`) | Ported | Round 3 | Failing witnesses |
+|---|---|---|---|---|---|
+| P01 | D | `c.conjugate() * v[key]` → `c * v[key]` |  | assertion | W22 |
+| P02 | R | `tol: float = 0.0` → `tol: float = 1e-12` |  | assertion | W14 |
+| P03 | R | `if k_max < 0:` → `if k_max < -1:` |  | assertion | W14 |
+| P04 | R | `if k_max == 0:\n        return` → `if k_max == 1:\n        return` |  | assertion | W14 |
+| P05 | R | `return (0, 0) if bad(0) else (None, None)` → `return (0, None) if bad(0) else (None, None)` |  | assertion | W14 |
+| P06 | R | `Fraction(1, (j + 1) ** 2)` → `Fraction(1, j + 1)` |  | assertion | W15 |
+| P07 | R | `sum((j * x for j, x in enumerate(x2))` → `sum((x for j, x in enumerate(x2))` |  | assertion | W15 |

@@ -278,7 +278,9 @@ def test_symmetry_breaking_gauge_quotient_and_finite_orbit_escapes():
     sum_j (2 floor(sqrt((l - t_j)/mu)) + 1), which diverges as mu -> 0; the shift then moves the clock by
     S^dag T S - T = mu (2X + 1), unbounded in both directions.  The gauge quotient, defined by group averaging
     <eta(u), eta(v)> = sum_n <u, S^n v> on finitely supported data (the Z-invariant subspace is {0}), is C^3 with
-    clock t and rank 2: there A03 holds trivially.  A finite orbit Z_N leaves rank 2N.  Windows are closed."""
+    clock t and rank 2: there A03 holds trivially.  The form is sesquilinear (checked on Gaussian-integer data:
+    <eta(i e_00), eta(i e_00)> = +1), and the shift moves complex amplitudes without conjugating them.  A finite
+    orbit Z_N leaves rank 2N.  Windows are closed."""
     t_levels = [Fraction(0), Fraction(1, 2), Fraction(2)]
     ell = Fraction(1)
     for m in (5, 50, 500):
@@ -328,6 +330,26 @@ def test_symmetry_breaking_gauge_quotient_and_finite_orbit_escapes():
         assert group_averaged_inner(u, v) == sum(a * b for a, b in zip(col_u, col_v))
         assert group_averaged_inner(u, tower_clock(v, t_levels, Fraction(0))) == sum(a * t * b for a, t, b in zip(col_u, t_levels, col_v))
         assert group_averaged_inner(u, tower_shift(v, 3)) == group_averaged_inner(u, v)
+    # complex data (Gaussian-integer amplitudes, so every float operation is exact): the form is sesquilinear,
+    # antilinear in its first argument, so i e_{0,0} has squared norm +1, and a shift moves amplitudes unchanged
+    i_e00 = {(0, 0): 1j}
+    assert tower_inner(i_e00, i_e00) == 1 and group_averaged_inner(i_e00, i_e00) == 1
+    assert tower_shift({(2, 0): 1j}, -1) == {(1, 0): 1j}
+    def gaussian_integer_vector():
+        sites, labels = rng.integers(-4, 5, 4), rng.integers(0, 3, 4)
+        re_part, im_part = rng.integers(-3, 4, 4), rng.integers(-3, 4, 4)
+        return {(int(x), int(j)): complex(int(a), int(b)) for x, j, a, b in zip(sites, labels, re_part, im_part)}
+
+    for _ in range(10):
+        u, v = gaussian_integer_vector(), gaussian_integer_vector()
+        col_u = [sum((c for (x, j), c in u.items() if j == jj), 0j) for jj in range(3)]
+        col_v = [sum((c for (x, j), c in v.items() if j == jj), 0j) for jj in range(3)]
+        expected = sum(a.conjugate() * b for a, b in zip(col_u, col_v))
+        assert group_averaged_inner(u, v) == expected and group_averaged_inner(v, u) == expected.conjugate()
+        assert group_averaged_inner(u, tower_shift(v, -2)) == expected
+        assert group_averaged_inner(u, tower_clock(v, t_levels, Fraction(0))) == sum(a.conjugate() * t * b for a, t, b in zip(col_u, t_levels, col_v))
+        norm2 = group_averaged_inner(u, u)
+        assert norm2.imag == 0 and norm2.real == sum(a.real**2 + a.imag**2 for a in col_u) >= 0
     assert quotient_window(t_levels, ell) == 2
     assert [ring_window(t_levels, n, ell) for n in (1, 7, 64)] == [2, 14, 128]
     # closed windows: an internal level exactly at l is accepted on the ring and on the quotient

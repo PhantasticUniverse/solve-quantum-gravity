@@ -284,15 +284,16 @@ def tower_clock(vec: dict, t_levels: list[Fraction], mu: Fraction) -> dict:
     return {(x, j): (t_levels[j] + mu * x * x) * c for (x, j), c in vec.items()}
 
 
-def tower_inner(u: dict, v: dict) -> Fraction:
-    """<u, v> for real finitely supported vectors."""
-    return sum((c * v[key] for key, c in u.items() if key in v), Fraction(0))
+def tower_inner(u: dict, v: dict) -> Fraction | complex:
+    """<u, v> = sum conj(u) v for finitely supported (complex) vectors: antilinear in u, linear in v."""
+    return sum((c.conjugate() * v[key] for key, c in u.items() if key in v), Fraction(0))
 
 
-def group_averaged_inner(u: dict, v: dict) -> Fraction:
+def group_averaged_inner(u: dict, v: dict) -> Fraction | complex:
     """Group-averaging (rigging) form <eta(u), eta(v)> = sum_n <u, S^n v> over the shift group Z, for finitely
-    supported u, v; only finitely many n contribute.  The Z-invariant subspace of l^2(Z) (x) C^m is {0}, so the gauge
-    quotient is defined by this form on finitely supported data (its completion is the reduced space C^m)."""
+    supported u, v; only finitely many n contribute.  It is sesquilinear and equals sum_j conj(sum_x u(x, j))
+    sum_y v(y, j).  The Z-invariant subspace of l^2(Z) (x) C^m is {0}, so the gauge quotient is defined by this form
+    on finitely supported data (its completion is the reduced space C^m)."""
     if not u or not v:
         return Fraction(0)
     xs_u = [x for x, _ in u]

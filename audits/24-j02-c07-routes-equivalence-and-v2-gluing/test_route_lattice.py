@@ -71,7 +71,8 @@ def test_a02_transfer_two_nets_and_floor_sharpness():
     f_V = Tr(SWS)/Tr(P_V W) >= Tr(SWS)/Tr W (equality at P_V = I) and h_V is constant >= rank(S)^{1-n}; the floors
     need not hold on early cuts (dimension two, W = I, S = P_{e0}: f = 0 on P_{e1}, h undefined, then f = 1/2 on I).
     A02 => F: Z_V <= h0^{-1/(n-1)}/f0 (equality for a projection block; at n = 3, f0 = h0 = 1/4 the strong and weak
-    certificates are 8 and 16) and R_V >= f^n h even with coherence (complex Hermitian W included).  Sharpness at dim = infinity (W = diag(1, 1/4, ...)): h-only (S = span e_0,
+    certificates are 8 and 16) and R_V >= f^n h even with coherence (complex Hermitian W included; complex symmetric
+    and real non-symmetric inputs are rejected).  Sharpness at dim = infinity (W = diag(1, 1/4, ...)): h-only (S = span e_0,
     f = 4/(5N)), f-only (S = even labels, f = 4/5, h = 1/N), the same S on a second strongly exhaustive net with
     f = 4/(4 + N) -> 0, and a non-exhaustive net with f = 4/5, h = 1, R = 17/25.  Since f, h <= 1,
     liminf f^n h > 0 is equivalent to both floors; in finite dimension every strongly exhaustive net is eventually I,
@@ -118,6 +119,12 @@ def test_a02_transfer_two_nets_and_floor_sharpness():
     except ValueError:
         raised = True
     assert raised
+    try:
+        compression_moments(np.array([[0.5, 0.1], [0.0, 0.4]]), [1], [0, 1], 2)  # real, not symmetric
+        raised = False
+    except ValueError:
+        raised = True
+    assert raised
     # sharpness at dim = infinity
     for n in (5, 20, 50):
         first = set(range(2 * n))
@@ -152,7 +159,10 @@ def test_a03_minmax_count_and_finite_window_without_comparator():
     closed (an eigenvalue at l counts).  A03 is equivalent to T having compact resolvent.  F does not imply A03:
     T = diag(0, 2, 2, ...) has a rank-one window at l = 1, an infinite window at l = 2, and lambda_k(T) = 2 for
     k >= 1, so every comparator spectrum h_k -> infinity is violated on a terminal segment.  The first violation and
-    the start of the persistent tail are distinct (a = 1, b = 0, h_k = sqrt(k + 1): 0 and 4)."""
+    the start of the persistent tail are distinct (a = 1, b = 0, h_k = sqrt(k + 1): 0 and 4); the single-index range
+    k_max = 0 reports nothing outside itself.  count_below is exact by default (nextafter(1, +inf) is outside the
+    window at 1) and takes a tolerance only for eigensolver spectra.  Stabilisation of the min-max count at one
+    threshold does not give compact resolvent: the separator used as a comparator stabilises at l = 1, not at l = 2."""
     rng = np.random.default_rng(1203)
     for _ in range(40):
         d = 8
@@ -165,11 +175,14 @@ def test_a03_minmax_count_and_finite_window_without_comparator():
             form_ok, eig_ok = minmax_check(tm, hm, a, b)
             assert form_ok and eig_ok
             lt, lh = np.linalg.eigvalsh(tm), np.linalg.eigvalsh(hm)
-            for ell in (-1.0, 0.0, 2.0, 7.5):
-                assert count_below(lt, ell) <= count_below(lh, (ell + b) / a)
+            for ell in (-1.0, 0.0, 2.0, 7.5):  # eigensolver spectra: explicit tolerance
+                assert count_below(lt, ell, tol=1e-12) <= count_below(lh, (ell + b) / a, tol=1e-12)
                 if not gap.any():
-                    assert count_below(lt, ell) == count_below(lh, (ell + b) / a)
+                    assert count_below(lt, ell, tol=1e-12) == count_below(lh, (ell + b) / a, tol=1e-12)
+    # exact by default: the closed window counts a level at l and nothing above it, however close
     assert count_below(np.array([1.0]), 1.0) == 1 and count_below(np.array([0.0, 1.0, 1.5]), 1.0) == 2
+    above = np.array([np.nextafter(1.0, np.inf)])
+    assert count_below(above, 1.0) == 0 and count_below(above, 1.0, tol=1e-12) == 1
     for n in (10, 100, 10000):
         assert window_rank(separator_clock, Fraction(1), n) == 1
         assert window_rank(separator_clock, Fraction(2), n) == n
@@ -198,15 +211,33 @@ def test_a03_minmax_count_and_finite_window_without_comparator():
     assert comparator_violations(separator_clock, 1.0, 0.0, lambda j: float(j + 1)) == (0, 2)
     assert comparator_violations(separator_clock, 1.0, 0.0, lambda j: float(j + 2)) == (0, 0)
     assert comparator_violations(separator_clock, 0.001, 5.0, lambda j: float(j + 1), k_max=3) == (None, None)
+    # the single-index range k_max = 0 reports nothing outside it; a negative range is rejected
+    assert comparator_violations(separator_clock, 1.0, 0.0, lambda j: 3.0 * j, k_max=0) == (None, None)
+    assert comparator_violations(separator_clock, 1.0, 0.0, lambda j: 3.0 * j + 1.0, k_max=0) == (0, 0)
+    try:
+        comparator_violations(separator_clock, 1.0, 0.0, lambda j: 3.0 * j, k_max=-1)
+        raised = False
+    except ValueError:
+        raised = True
+    assert raised
+    # stabilisation at one threshold does not give compact resolvent: the separator used as a comparator has a
+    # stable count at l = 1 but not at l = 2
+    def sep_levels(j):
+        return float(separator_clock(j))
+
+    for n in (10, 100, 1000):
+        assert comparator_count_bound(sep_levels, 1.0, 0.0, 1.0, n) == 1
+        assert comparator_count_bound(sep_levels, 1.0, 0.0, 2.0, n) == n
 
 
 def test_a03_requires_lower_semibounded_comparator_negative_control():
-    """Without a lower bound on H_conf the A03 inequality is empty.  On l^2 take T = 0, H_conf e_j = -j e_j, W = I,
-    l = 1: H_conf has compact resolvent and T - H_conf = diag(j) >= 0, yet every state is in the window, and the
-    min-max count N_H((l + b)/a) grows with the probe size.  The same comparator also satisfies
-    diag(0, 2, 2, ...) - H_conf >= 0, so the separator FIN_NO_A03 would satisfy the literal inequality; the
-    comparator-violation search (which assumes h_k nondecreasing to +infinity) finds no violation.  A03 therefore
-    requires H_conf bounded below and T >= a H_conf - b as closed forms; then min-max gives the count bound."""
+    """The negative ladder falsifies only the weaker common-core comparison.  On l^2 take T = 0, H_conf e_j = -j e_j,
+    W = I, l = 1: H_conf has compact resolvent and T - H_conf = diag(j) >= 0 on every finite section and on finitely
+    supported vectors, yet every state is in the window, and the min-max count N_H((l + b)/a) grows with the probe
+    size.  The same comparator satisfies diag(0, 2, 2, ...) - H_conf >= 0 there, and the comparator-violation search
+    (which assumes h_k nondecreasing to +infinity) finds no violation.  The full-domain inclusion of A03 fails:
+    x_j = 1/(j + 1) is in D(q_T) = l^2 (sum |x_j|^2 < pi^2/6) but sum j |x_j|^2 = H_n - H_n^(2) diverges, so x is not
+    in D(|H_conf|^{1/2}).  With an admissible comparator (bounded below, h_k -> infinity) the separator is violated."""
     sizes = (10, 100, 1000)
     data = [negative_comparator_control(n) for n in sizes]
     for n, dat in zip(sizes, data):
@@ -214,6 +245,11 @@ def test_a03_requires_lower_semibounded_comparator_negative_control():
         assert dat["window_rank_T0"] == n and dat["count_bound"] == n
         assert dat["lower_bound_seen"] == -(n - 1)
         assert dat["separator_violations"] == (None, None)
+        harmonic = sum((Fraction(1, k) for k in range(1, n + 1)), Fraction(0))
+        harmonic2 = sum((Fraction(1, k * k) for k in range(1, n + 1)), Fraction(0))
+        assert dat["domain_l2_partial"] == harmonic2 < Fraction(33, 20)
+        assert dat["domain_h_partial"] == harmonic - harmonic2 > math.log(n) - Fraction(33, 20)
+    assert data[0]["domain_h_partial"] < data[1]["domain_h_partial"] < data[2]["domain_h_partial"]
     # with an admissible comparator (bounded below, h_k -> infinity) the same separator is violated
     assert comparator_violations(separator_clock, 1.0, 0.0, lambda j: float(j)) == (3, 3)
     assert comparator_count_bound(lambda j: float(j), 1.0, 0.0, 1.0, 10**4) == 2
