@@ -1,20 +1,22 @@
 # Audit 23 mutation replay
 
-The revised baseline passed all 18 tests with warnings treated as errors. In fresh copies of each helper and its test module, the witnesses detected **108/108** individual faults. Astra's original slate contributed 69 trials. Opus independently proposed 39. Seventeen pairs across the two slates produce identical mutated Python syntax trees. The total counts each referee trial separately. The five equivalent controls E2–E6 in the referee's report are outside this denominator. [Original referee report](https://github.com/PhantasticUniverse/solve-quantum-gravity/pull/52#issuecomment-7342201690)
+The baseline passed all 18 tests with warnings treated as errors. The witnesses detected **110/110** catalogue trials in fresh copies of the affected helper and test module. Astra contributed 69 trials, Opus contributed 39 in Round 1, and Round 2 added two mixed-spacing guard checks. The original slates share 17 pairs of identical mutated syntax trees. The total counts each trial separately and excludes equivalent controls. [Round 1 report](https://github.com/PhantasticUniverse/solve-quantum-gravity/pull/52#issuecomment-7342201690) · [Round 2 report](https://github.com/PhantasticUniverse/solve-quantum-gravity/pull/52#issuecomment-7342996642)
 
 | Helper | Astra detected | Opus detected |
 |---|---:|---:|
 | `area_model.py` | 16/16 | 10/10 |
 | `ordering.py` | 15/15 | 8/8 |
 | `boundary_kernel.py` | 12/12 | 7/7 |
-| `chiral_clock.py` | 26/26 | 14/14 |
-| **Total** | **69/69** | **39/39** |
+| `chiral_clock.py` | 26/26 | 16/16 |
+| **Total** | **69/69** | **41/41** |
 
-M06, M34 and M35 passed their respective test modules at `a274eea`. On the revised tests, M06 gives negative spectral mass on a positive-width band strictly below the cutoff. M34 and M35 silently accept a floating-point ground or spacing, respectively, where the exact lattice oracle requires a `TypeError`. The other 105 trials also failed a witness expectation. Collection, import, timeout and setup errors give no credit.
+M06, M34 and M35 survived at `a274eea`. The revised tests detect negative spectral mass below the cutoff and silent acceptance of a float ground or spacing. F4 and F5 survived at `f3296cc` because each checked only one spacing. With threshold 3/10, ground 0 and two exact spacings of 1/10, there are ten states. Making just the unchecked spacing a float gave nine under F4 and six under F5. Each new case requires a `TypeError`.
+
+Each catalogue trial failed at least one witness assertion. M26 failed two assertions and also raised a `LinAlgError` in a third test. Collection failures, import errors, timeouts and setup failures receive no credit.
 
 ## Single-expression edits
 
-Each row replaces the indicated substring once on the specified line of the unmodified helper. All line numbers refer to the helper sources at `a274eea`, which this revision leaves intact. A01–A69 reproduce the original Astra edits. M01–M39 follow Opus's identifiers. Each trial uses the revised witnesses without changing their inputs.
+Each row replaces the indicated substring once on the specified helper line at `a274eea`. A01–A69 reproduce the original Astra edits. M01–M39 and F4–F5 use Opus's identifiers from the two reviews. Each trial runs the same revised witnesses.
 
 | Trial | Module and line | Original | Replacement |
 |---|---|---|---|
@@ -126,10 +128,12 @@ Each row replaces the indicated substring once on the specified line of the unmo
 | M37 | chiral_clock:52 | `remaining = budget - n * low` | `remaining = budget - n * high` |
 | M38 | chiral_clock:37 | `(kinetic + pairing + offset)` | `(kinetic + pairing + 2 * offset)` |
 | M39 | chiral_clock:23 | `kinetic = occupation - pair` | `kinetic = occupation + pair` |
+| F4 | chiral_clock:44 | `*spacings` | `spacings[0]` |
+| F5 | chiral_clock:44 | `*spacings` | `spacings[1]` |
 
 ## Reproduce
 
-From the repository root, with its pinned Python requirements installed, run the baseline and the following command. It reads the table above, creates a separate temporary directory per row, runs the helper's test module and prints the failing witness names. `MUTATION_JOBS` controls parallelism. To replay only the three previous survivors, add `M06 M34 M35` immediately after the Python command's `-`.
+From the repository root, with its pinned Python requirements installed, run the baseline and the following command. It reads the table above, creates a separate temporary directory per row, runs the helper's test module with a 60-second timeout and prints the failing witness names. `MUTATION_JOBS` controls parallelism. To replay just the two mixed-spacing mutants, add `F4 F5` immediately after the Python command's `-`.
 
 ```sh
 export PYTHONDONTWRITEBYTECODE=1
@@ -146,9 +150,9 @@ import sys
 
 suite = Path(os.environ.get("AUDIT_SUITE", "audits/23-j03-quantum-assumption1-and-fluctuating-area")).resolve()
 doc = Path(os.environ.get("MUTATION_CATALOGUE", suite / "MUTATION_AUDIT.md"))
-pattern = r"^\| ([AM]\d\d) \| (\w+):(\d+) \| `([^`]+)` \| `([^`]+)` \|$"
+pattern = r"^\| ([AM]\d\d|F[45]) \| (\w+):(\d+) \| `([^`]+)` \| `([^`]+)` \|$"
 trials = re.findall(pattern, doc.read_text(), re.M)
-assert len(trials) == len({t[0] for t in trials}) == 108
+assert len(trials) == len({t[0] for t in trials}) == 110
 selected = set(sys.argv[1:])
 if selected:
     trials = [t for t in trials if t[0] in selected]
@@ -172,7 +176,7 @@ def run(trial):
         test = "test_" + module + ".py"
         shutil.copyfile(suite / test, case / test)
         result = subprocess.run(command + [test], cwd=case, env=env,
-                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=60)
     output = result.stdout
     failed = re.findall(r"^FAILED .*?::(test_\w+)", output, re.M)
     # pytest.raises reports a missing required TypeError as "DID NOT RAISE".

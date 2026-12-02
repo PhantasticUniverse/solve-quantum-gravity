@@ -122,6 +122,10 @@ def test_quadratic_spectral_count_including_threshold_degeneracy():
         level_count(Fraction(2), 0.5, (Fraction(1, 2), Fraction(1, 3)))
     with pytest.raises(TypeError, match="exact rational"):
         level_count(Fraction(3, 10), Fraction(0), (0.1, 0.2))
+    with pytest.raises(TypeError, match="exact rational"):
+        level_count(Fraction(3, 10), Fraction(0), (Fraction(1, 10), 0.1))
+    with pytest.raises(TypeError, match="exact rational"):
+        level_count(Fraction(3, 10), Fraction(0), (0.1, Fraction(1, 10)))
     for rates in [(Fraction(3, 4), Fraction(9, 4)), (Fraction(6, 7), Fraction(4, 5))]:
         g = Fraction(17, 5)
         for delta in [Fraction(-1, 100), 0, rates[0], 3*rates[0], 5*rates[1]+rates[0]]:
