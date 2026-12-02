@@ -20,6 +20,8 @@ from models import (
 
 
 def test_mogni_rate_pairs_and_first_empty_window():
+    assert oscillator_energy((4, 0, 7)) == 3 * 4 + 5 * 7
+
     # Matrix mechanics is exact on interior number states; exclude the top
     # row of the finite ladder, where the canonical commutator has a defect.
     lowering = np.diag(np.sqrt(np.arange(1, 7)), 1)

@@ -20,6 +20,7 @@ def test_closed_rank_includes_multiplicity_and_noncommuting_compressions():
     clock = np.diag([1, 5, 5, 15])
     assert comparator_rank(levels, threshold, slope, shift) == 3
     assert comparator_rank(levels, Fraction(499, 100), slope, shift) == 1
+    assert comparator_rank([0, 1, Fraction(5, 2), 3], 4, 2, 1) == 3
     assert window_geometry(clock, np.eye(4), np.diag(levels), 5, 3) == (3, 3, 0)
     assert window_geometry(clock, np.eye(4), np.diag(levels), 0, 3) == (0, 0, 0)
 
@@ -39,6 +40,23 @@ def test_closed_rank_includes_multiplicity_and_noncommuting_compressions():
     expected = (57 - np.sqrt(1249)) / 16
     assert abs(margin - expected) < 2e-14
     assert comparison_margin(clock, embedding, confiner, 1.5, 0) < 0
+
+    twisted = np.array([[1, 0.5j], [-0.5j, 1]])
+    oriented_clock = np.array([[1, 1j], [-1j, 1]])
+    oriented_margin = comparison_margin(oriented_clock, np.eye(2), twisted, 1, 0)
+    assert abs(oriented_margin + 0.5) < 1e-15
+
+    # The clock's low eigenline is the chiral core; its conjugate is orthogonal.
+    chiral = np.array([1, 1j]) / np.sqrt(2)
+    chiral_confiner = np.eye(2) - np.outer(chiral, chiral.conj())
+    geometry = window_geometry(clock, np.eye(2), chiral_confiner, threshold, 0.5)
+    np.testing.assert_allclose(geometry, (1, 1, 0), atol=2e-15, rtol=0)
+
+    # The accepted plane contains both the chiral core and an entire tail line.
+    chiral3 = np.r_[chiral, 0]
+    chiral_confiner3 = np.eye(3) - np.outer(chiral3, chiral3.conj())
+    geometry = window_geometry(np.diag([0., 0., 5.]), np.eye(3), chiral_confiner3, 1, 0.5)
+    np.testing.assert_allclose(geometry, (2, 1, 1), atol=2e-15, rtol=0)
 
 
 def test_first_excluded_energy_attains_the_refined_tail_ceiling():

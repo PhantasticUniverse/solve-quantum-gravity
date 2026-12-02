@@ -97,7 +97,7 @@ def test_compressed_dark_amplitude_for_complex_nonprojective_effects():
             actual = np.vdot(x, effect @ x).real
             sharp = minimum_reading(alpha, t)
             assert actual >= sharp - 2e-15
-            assert sqrt(sharp) >= sqrt(1-t) - delta - sqrt(t) - 2e-15
+            assert sqrt(sharp) >= sqrt(1 - t) - delta - 2e-15
 
 
 def test_inverse_brightness_plateau_and_persistent_dark_defect():
@@ -130,7 +130,15 @@ def test_inverse_brightness_plateau_and_persistent_dark_defect():
         assert abs(defect - minimum_dark_defect(t, sin(angle)**2)) < 5e-16
         assert 0 < ((1-t)-defect) / angle < 1
     assert minimum_dark_defect(t, 0) == pytest.approx(1-t, abs=2e-16, rel=0)
-    for fn, args in [(minimum_reading, (.9, np.nan)), (maximum_brightness, (-.1, .2)),
-                     (minimum_dark_defect, (.3, 1.1)), (plane_extremizer, (1.1, .1))]:
-        with pytest.raises(ValueError, match=r"\[0, 1\]"):
+    for fn, args in [
+        (minimum_reading, (1.5, 0)), (minimum_reading, (.9, np.nan)),
+        (maximum_brightness, (-.1, .2)), (maximum_brightness, (.3, 1.5)),
+        (minimum_dark_defect, (1.5, 0)), (minimum_dark_defect, (.3, 1.1)),
+        (plane_extremizer, (1.1, .1)), (plane_extremizer, (.5, 1.5)),
+    ]:
+        try:
             fn(*args)
+        except ValueError as exc:
+            assert "[0, 1]" in str(exc)
+        else:
+            assert False, f"{fn.__name__} accepted invalid probabilities {args}"
