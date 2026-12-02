@@ -2,7 +2,7 @@
   "campaign_id": "001-chandrasekaran-2611.34924",
   "license": "MIT",
   "version": "0.8.1",
-  "updated_utc": "2026-12-01T17:58Z",
+  "updated_utc": "2026-12-02T13:05Z",
   "schema_version": 6,
   "questions": [
     {
@@ -17,9 +17,9 @@
         "A02",
         "A03"
       ],
-      "question": "Even when comparing unnormalized amplitudes (v2 Sec. 7.3), what establishes convergence of finite-cut cycle sums Z_P[X] → Z[X] along the (D.24)–(D.25) unions prior to Eq. (5.44c)—or, as an alternative candidate repair route whose equivalence has not been established, a uniform positive lower bound f_V ≥ f_0 > 0 lifting App. D.3 Eq. (D.49) to Eq. (D.47)?",
+      "question": "Even when comparing unnormalized amplitudes (v2 Sec. 7.3 & App. F.3, which support Z[X] > 0 without closing ii-conv or ii-id), what establishes convergence and uncut identification of finite-cut cycle sums Z_P[X] → Z[X] prior to Eq. (5.44c)—or, equivalently under the floor (Audit 24), a uniform App. D.3 weight floor f_V ≥ f_0 > 0 (A02), or a strictly stronger lower-semibounded compact-resolvent confiner (A03, subject to Audit 25's J05 dark-sector pincer against C06)?",
       "v2_anchors": "v2 Sec. 5.3 Eqs. (5.35c), (5.43), (5.44c) pp. 48–50; Sec. 7.3 p. 62; App. D.3 Eqs. (D.47)–(D.49) p. 88; App. E Eqs. (E.15a), (E.17) p. 92; App. F.3 pp. 96–98",
-      "minimal_witness_or_countermodel": "Take H_D = ℓ²(N) with C_b = c^{1/2} I: open-cut Cauchy–Schwarz (4.41)–(4.42) holds with norm 1 and uniform floor (5.35c) holds with c > 0, yet the closed diagonal sum Tr_{H_D}(C_b† C_b) = ∑ c = ∞ diverges, and Audit 01's Lean 4 Bool × Nat model exhibits exhaustion-dependent finite-cut partial sums.",
+      "minimal_witness_or_countermodel": "Take H_D = ℓ²(N) with C_b = c^{1/2} I: open-cut Cauchy–Schwarz (4.41)–(4.42) holds with norm 1 and uniform floor (5.35c) holds with c > 0, yet the closed diagonal sum Tr_{H_D}(C_b† C_b) = ∑ c = ∞ diverges. Audit 24 certifies the exact 13-arrow / 7-separation lattice among {F, A01(i), A01(ii), A02, lower-semibounded A03} and exhibits infinite-rank reflection models satisfying Z[X] > 0, uniform negative cycle margins Z_P[X] ≤ −γ Z_P, and open-cut Cauchy–Schwarz while closed cut sums diverge to −∞; Audit 25 (J05) shows choosing A03 forces dark defect ≥ 1 − E/L on the low-energy comparator head whenever ε_N → 0.",
       "competing_interpretations": [
         {
           "stance": "paper_reading",
@@ -37,14 +37,17 @@
         "07-app-d3-replica-ratio",
         "09-app-e-lorentzian-euclidean-lean",
         "12-c07-constructive-repair-probe",
-        "15-sec54-spatial-topology-null-states-lean"
+        "15-sec54-spatial-topology-null-states-lean",
+        "24-j02-c07-routes-equivalence-and-v2-gluing",
+        "25-j05-compactness-vs-spectral-escape"
       ],
       "siphon_or_commentary_refs": [
         "S02",
         "S05",
         "S18",
         "P03",
-        "P05"
+        "P05",
+        "P06"
       ]
     },
     {
@@ -94,7 +97,7 @@
       ],
       "question": "Can fluctuating corner data or nonlinear H² parallel transport drive shrinking-packet shear commutator expectations to zero (Mogni, P05 Thm. 4.2) so Chandrasekaran's proposed unsubtracted clock mechanism (Eq. 5.21 / App. C.2) admits nonzero continuum states despite the v2 fn. 18 limit-order split?",
       "v2_anchors": "v2 Sec. 5.1–5.2 Eqs. (5.4), (5.21), fn. 23 pp. 41–44; Sec. 4.6 fn. 18 p. 37; App. C.2 Eqs. (C.11)–(C.18) pp. 76–78",
-      "minimal_witness_or_countermodel": "In linearized Fock quantizations, Audit 17's 68 Lean 4 theorems formalize one-mode Mehler–Hardy domain collapse, P05 Thm. 4.2 proves finite unsubtracted clock readings require vanishing shrinking-packet shear commutators, Audit 19's separable Gaussian model realizes P(X_N ≤ X) → 0 as N → ∞ (fn. 18) while upper tails vanish as L_clock → ∞ at fixed N (Eq. 5.21), and Audit 22 (J03 synthesis) proves finite-cutoff rank P_N ≥ 1 does not block strong spectral escape even with summable (F.12) shells, reconciles Audit 16's ⟨cos⟩ = 0.12 with Mogni via classical scale separation D_M ≤ (2δ/a)Ξ⁽²⁾, removes √(N/2) from Mogni's classical transport Eq. (24), and proves a positive-rank window-escape bound without a global scalar floor (leaving quantum Assumption 1 open).",
+      "minimal_witness_or_countermodel": "In linearized Fock quantizations, Audit 17's 68 Lean 4 theorems formalize one-mode Mehler–Hardy domain collapse, P05 Thm. 4.2 proves finite unsubtracted clock readings require vanishing shrinking-packet shear commutators, and Audit 19 realizes the v2 fn. 18 vs. Eq. (5.21) limit-order split. Audits 22 & 23 (J03) prove rank P_N ≥ 1 escapes strongly even with summable (F.12) shells, reconcile Audit 16's ⟨cos⟩ = 0.12 with Mogni via classical scale separation, show capped patch area preserves an inverse-area commutator floor while uncapped area dilation escapes in the corner coordinate, and isolate signed H²/cubic Weyl ordering shifts and two-mode chiral clock gaps (alongside Romero P06). Audit 25 (J05) proves adding lower-semibounded compact confinement (A03) preserves threshold ℓ under weak Mosco liminf alone while enforcing the sharp pincer ε_N ≥ [√(α(1−t)) − √((1−α)t)]₊², forcing dark defect ≥ 1 − E/L on the low-energy head whenever ε_N → 0.",
       "competing_interpretations": [
         {
           "stance": "paper_reading",
@@ -113,14 +116,18 @@
         "16-c06-nonlinear-bracket-and-sampled-clock",
         "17-t02-mehler-hardy-lean",
         "19-v2-c05-focusing-uv-finiteness",
-        "22-j03-spectral-escape-and-clock-survival"
+        "22-j03-spectral-escape-and-clock-survival",
+        "23-j03-quantum-assumption1-and-fluctuating-area",
+        "24-j02-c07-routes-equivalence-and-v2-gluing",
+        "25-j05-compactness-vs-spectral-escape"
       ],
       "siphon_or_commentary_refs": [
         "S04",
         "S10",
         "S15",
         "P04",
-        "P05"
+        "P05",
+        "P06"
       ]
     },
     {

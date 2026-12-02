@@ -2,7 +2,7 @@
   "campaign_id": "001-chandrasekaran-2611.34924",
   "license": "MIT",
   "version": "0.8.1",
-  "updated_utc": "2026-12-01T17:58Z",
+  "updated_utc": "2026-12-02T13:05Z",
   "schema_version": 6,
   "revisions": [
     {
@@ -90,7 +90,7 @@
           "disposition": "re_anchored",
           "v1_anchor": "Sec. 4.3 Eqs. (4.23)–(4.27) fn. 14; Sec. 5.1 Eqs. (5.1)–(5.20) fn. 18 pp. 35–38; App. C.2 Eqs. (C.10)–(C.17) pp. 65–67",
           "v2_anchor": "Sec. 5.1 Eqs. (5.1)–(5.5) fn. 22; Sec. 5.2 Eqs. (5.6)–(5.25) fn. 23 (verbatim) pp. 41–44; App. C.2 Eqs. (C.11)–(C.18) pp. 76–78; tension with Sec. 4.6 fn. 18 p. 37",
-          "what_changed": "Core clock construction and author-flagged heuristic caveat (v1 fn. 18 -> v2 fn. 23) are mathematically verbatim, while v2 Sec. 4.6 fn. 18 (p. 37) introduces a new internal limit-order tension by entertaining P(Ξ_y(1) ≤ X) -> 0 as N -> ∞ at fixed X, whereas Sec. 5.2 Eq. (5.21) and App. C.2 Eq. (C.17d) still take L_clock -> ∞ at fixed resolution. Audit 22 (J03) composes this v2 fn. 18 split and v2 (F.12) shells with Audit 16's H² parallel transport and Mogni P05, separating classical Σa_k mass from filtered-vacuum Σa_k² survival, proving rank ≥ 1 spectral escape, and reconciling Audit 16's ⟨cos⟩ = 0.12 with Mogni via classical scale separation.",
+          "what_changed": "Core clock construction and author-flagged heuristic caveat (v1 fn. 18 -> v2 fn. 23) are mathematically verbatim, while v2 Sec. 4.6 fn. 18 (p. 37) introduces a new internal limit-order tension by entertaining P(Ξ_y(1) ≤ X) -> 0 as N -> ∞ at fixed X, whereas Sec. 5.2 Eq. (5.21) and App. C.2 Eq. (C.17d) still take L_clock -> ∞ at fixed resolution. Audits 22 & 23 (J03) compose v2 fn. 18 and (F.12) shells with Audit 16 and Mogni P05 (spectral escape, scale separation, capped vs. uncapped corner area, H²/cubic Weyl ordering, and two-mode chiral clock alongside Romero P06), Audit 24 checks Mogni Thm. 6.1 vs. finite rank, and Audit 25 (J05) proves the sharp A03 compactness-vs-escape dark-sector pincer.",
           "carried_forward_audits": [
             "02-sec51-clock-bound-hardy",
             "08-nonlinear-clock-operator",
@@ -99,7 +99,10 @@
           ],
           "v1_only_audits": [],
           "new_v2_audits": [
-            "22-j03-spectral-escape-and-clock-survival"
+            "22-j03-spectral-escape-and-clock-survival",
+            "23-j03-quantum-assumption1-and-fluctuating-area",
+            "24-j02-c07-routes-equivalence-and-v2-gluing",
+            "25-j05-compactness-vs-spectral-escape"
           ]
         },
         {
@@ -107,7 +110,7 @@
           "disposition": "re_anchored",
           "v1_anchor": "Sec. 5.2 Eqs. (5.21a)–(5.41) Figs. 28, 30 pp. 38–43; App. D.2–D.3 Eqs. (D.22)–(D.55); App. E Cond. 1",
           "v2_anchor": "Sec. 5.3 Eqs. (5.26a)–(5.46) Figs. 29, 31 pp. 45–50; App. D.2–D.3 (+13 pp., p. 88); App. E (+13 pp.); NEW Sec. 7.3 p. 62 & App. F.3 pp. 96–98",
-          "what_changed": "Reductio text, Eqs. (5.35c)/(5.43)/(5.44c), and App. D.3 Eqs. (D.47)–(D.49) are mathematically verbatim (+5 eqs, +1 fig). NEW Sec. 7.3 (p. 62) explicitly reiterates comparing unnormalized amplitudes Z_P[X] ≤ 0 and NEW App. F.3 reinforces only the uncut Z[X] > 0 side, leaving closed-cut trace convergence (A01) and App. D.3 weight floor f_V (A02) open. Companion 5-page Technical Note re-anchored to v2 in v0.7.7.",
+          "what_changed": "Reductio text, Eqs. (5.35c)/(5.43)/(5.44c), and App. D.3 Eqs. (D.47)–(D.49) are mathematically verbatim (+5 eqs, +1 fig). NEW Sec. 7.3 (p. 62) and NEW App. F.3 (pp. 96–98) are audited step-by-step in Audit 24 (J02): F.3's exact algebraic steps check and support Z[X] > 0 (confirming printed 1/2 in Eq. F.16 is the sharp Markov subestimate while the complete inequality has optimal constant 0.3003) but leave closed-cut convergence (ii-conv) and uncut identification (ii-id) open; Audit 24 also certifies the 13-arrow / 7-separation implication lattice among {F, A01(i), A01(ii), A02, lower-semibounded A03}, and Audit 25 (J05) proves A03 triggers a sharp dark-sector pincer against C06. Companion 5-page Technical Note re-anchored to v2 in v0.7.7.",
           "carried_forward_audits": [
             "01-sec52-finite-dim-lean",
             "07-app-d3-replica-ratio",
@@ -115,7 +118,10 @@
             "15-sec54-spatial-topology-null-states-lean"
           ],
           "v1_only_audits": [],
-          "new_v2_audits": []
+          "new_v2_audits": [
+            "24-j02-c07-routes-equivalence-and-v2-gluing",
+            "25-j05-compactness-vs-spectral-escape"
+          ]
         },
         {
           "claim_id": "C08",
@@ -158,13 +164,15 @@
           "disposition": "re_anchored",
           "v1_anchor": "App. E Eqs. (E.1)–(E.18) pp. 76–80; Sec. 5.4 Eqs. (5.70)–(5.77b)",
           "v2_anchor": "App. E Eqs. (E.1)–(E.18) pp. 89–93 (+ fn. 33); Sec. 5.5 Eqs. (5.75)–(5.82b); CDMW [51] p. 101",
-          "what_changed": "Mathematically identical verbatim (Eq. (E.17) circularity unchanged on p. 92; CDMW reference renumbered [36] -> [51]). Audits 09 and 15 carry forward unchanged.",
+          "what_changed": "Mathematically identical verbatim (Eq. (E.17) circularity unchanged on p. 92; CDMW reference renumbered [36] -> [51]). Audits 09 and 15 carry forward unchanged; Audit 24 additionally verifies Eq. (E.15b) uncut-norm separation and Eq. (E.17) closed-contraction equivalence with A01(i).",
           "carried_forward_audits": [
             "09-app-e-lorentzian-euclidean-lean",
             "15-sec54-spatial-topology-null-states-lean"
           ],
           "v1_only_audits": [],
-          "new_v2_audits": []
+          "new_v2_audits": [
+            "24-j02-c07-routes-equivalence-and-v2-gluing"
+          ]
         }
       ]
     }

@@ -2,7 +2,7 @@
   "campaign_id": "001-chandrasekaran-2611.34924",
   "license": "MIT",
   "version": "0.8.1",
-  "updated_utc": "2026-12-01T17:58Z",
+  "updated_utc": "2026-12-02T13:05Z",
   "schema_version": 6,
   "junctions": [
     {
@@ -110,6 +110,13 @@
           "result_anchor": "audits/15-sec54-spatial-topology-null-states-lean/SpatialTopologyAudit.lean :: SpatialTopologyAudit.Gluing.Preparations.all_residual_norms_zero_iff_trace_gluing, SpatialTopologyAudit.Gram.countable_handles_no_finite_relation"
         },
         {
+          "kind": "audit",
+          "id": "24-j02-c07-routes-equivalence-and-v2-gluing",
+          "role": "Audits v2 Sec. 7.3 & App. F.3 (F.13–F.17f; sharp Markov 1/2 vs. full-inequality constant 0.3003; supports Z[X] > 0 while separating ii-conv & ii-id), certifies the 20-pair implication lattice (13 arrows, 7 separations) for {F, A01(i), A01(ii), A02, lower-semibounded A03}, and maps Mogni P05 Thm. 6.1 vs. finite rank",
+          "relationship": "composes_with",
+          "result_anchor": "audits/24-j02-c07-routes-equivalence-and-v2-gluing/PROOF.md Parts I–III; test_f3_steps.py :: test_c15_identity_f16_printed_coefficient_sharp_and_projected_domain; test_gluing_bridge.py :: test_model_b_paper_chain_certifies_margin_while_cut_sums_diverge; test_route_lattice.py :: test_twenty_pair_lattice_table_consistency, test_a03_requires_lower_semibounded_comparator_negative_control; test_displacement_clock.py :: test_mogni_packets_vanishing_delay_fixed_pairing_and_d40_blowup, test_capacity_phase_diagram_and_c06_c07_tradeoff"
+        },
+        {
           "kind": "siphon",
           "id": "S02",
           "role": "Independent Lean 4 verification isolating Sec. 5.3 (v1: 5.2) finite-trace premise",
@@ -152,8 +159,8 @@
           "result_anchor": "P05 arXiv:2611.40520v1 Sec. 5 Prop. 5.1 & Cor. 5.2"
         }
       ],
-      "synthesis_statement": "Composing five in-repo audits, three external Lean repositories, and three published commentaries demonstrates that all four proof routes to dim H_D < ∞ (Sec. 5.3 boost reductio, App. D.3 replica ratio, App. E CDMW reconstruction, and Mogni Prop. 5.1) hit the exact same bottleneck: open-cut Cauchy–Schwarz (A04) cannot supply closed trace convergence, leaving C07 resting on three currently identified candidate sufficient routes—A01, A02, or A03 (not an exhaustive characterization of every conceivable proof).",
-      "what_becomes_possible": "Focuses specialist review (Q01) and constructive follow-up (T03, T08) on three concrete, falsifiable sufficient hypotheses—eliminating circular invocations of App. E Eq. (E.17) or open-cut unitarity.",
+      "synthesis_statement": "Composing six in-repo audits (including Audit 24's full J02 synthesis), three external Lean repositories, and three published commentaries demonstrates that all four proof routes to dim H_D < ∞ (Sec. 5.3 boost reductio, App. D.3 replica ratio, App. E CDMW reconstruction, and Mogni Prop. 5.1) hit the exact same bottleneck: open-cut Cauchy–Schwarz (A04) cannot supply closed trace convergence. Audit 24 verifies v2 App. F.3's exact algebraic steps (confirming F.3 supports Z[X] > 0 while separating closed-cut convergence ii-conv from uncut identification ii-id), certifies the complete 20-ordered-pair implication lattice (13 arrows, 7 separations) under the uniform floor (5.35c) showing {F, A01(i), A02} are equivalent, lower-semibounded A03 (full-domain compact resolvent) is strictly stronger, and A01(ii) without margin is strictly weaker, and verifies Mogni P05 Thm. 6.1's C06/C07 trade-off alongside J05 (Audit 25).",
+      "what_becomes_possible": "Focuses specialist review (Q01) and constructive follow-up (T03, T08) on the exact verified hierarchy among A01, A02, and lower-semibounded A03—separating v2 App. F.3's Z[X] > 0 support from closed-gluing identification, eliminating circular invocations of App. E Eq. (E.17), and connecting A03 directly to the J05 compactness-versus-escape pincer against C06.",
       "target_task_id": "T03",
       "secondary_task_ids": [
         "T08"
@@ -214,6 +221,13 @@
           "result_anchor": "audits/22-j03-spectral-escape-and-clock-survival/PROOF.md Thms. I.1–I.3, Prop. II.1b, Thms. II.2–II.3; test_spectral_escape.py :: test_dyadic_running_chain_escapes_with_summable_f12_shells; test_survival.py :: test_strong_resolvent_portmanteau_bounds_and_gap_pollution; test_fock_clock.py :: test_audit19_filtered_vacuum_and_classical_quantum_boundaries; test_h2_transport.py :: test_pair_sum_is_uniform_in_n_block_bound_versus_eq24; test_scale_separation.py :: test_audit16_vacuum_dephasing_reconciled_by_divergent_focusing; test_bright_window.py :: test_positive_rank_bright_flag_model_rate_sharpness_and_dark_survival"
         },
         {
+          "kind": "audit",
+          "id": "23-j03-quantum-assumption1-and-fluctuating-area",
+          "role": "J03 Phase 2 probing Mogni quantum Assumption 1: proves capped patch inverse-area commutator floor (Λ_N^(0)/K_max) vs. uncapped corner-area migration, curved H² Laplace–Beltrami +ħ²/4 & signed cubic Weyl ordering cancellations, finite-rank boundary-kernel extrema, and a finite two-mode filtered chiral clock",
+          "relationship": "composes_with",
+          "result_anchor": "audits/23-j03-quantum-assumption1-and-fluctuating-area/PROOF.md Parts I–IV; test_area_model.py :: test_area_coherence_fibre_compression_and_sharp_floor, test_integrated_area_ceiling_allows_smooth_pointwise_concentration; test_ordering.py :: test_shifted_cubic_midpoint_operator_and_commutator_on_arbitrary_jet; test_boundary_kernel.py :: test_shrinking_field_and_shear_cells_have_distinct_sharp_rates; test_chiral_clock.py :: test_arc_gap_exact_invariants_and_squeezed_ground"
+        },
+        {
           "kind": "siphon",
           "id": "S04",
           "role": "Linearized null-cone clock UV divergence numerics",
@@ -247,10 +261,17 @@
           "role": "Corollary 3.2 & Theorem 4.2 proving vanishing shrinking-packet shear commutator expectation is necessary for finite clock readings",
           "relationship": "composes_with",
           "result_anchor": "P05 arXiv:2611.40520v1 Cor. 3.2, Sec. 4 Thm. 4.2 & App. A Eq. (19)"
+        },
+        {
+          "kind": "commentary",
+          "id": "P06",
+          "role": "Dirichlet–Poisson filtered chiral single-polarization clock achieving compact resolvent & quadratic counting while requiring c/η(c) → 0 for classical concentration (antecedent to Audit 23 Part IV)",
+          "relationship": "composes_with",
+          "result_anchor": "P06 Romero Zenodo 10.5281/zenodo.24733337 (v1.0, 2026-12-01) Secs. 2–10 (modified Wick kernel, compact resolvent & concentration criterion)"
         }
       ],
-      "synthesis_statement": "Composes Mogni's necessary condition (P05 Thm. 4.2 & App. A Eqs. 13/23), Audit 16's exact H² parallel-transport bracket, Silva's (P04) vertex-averaging QEI, Audit 17's Lean 4 Mehler–Hardy threshold, Audit 19's v2 fn. 18 vs. Eq. (5.21) limit split, and Audit 21's (F.12) shells. Audit 22 executes this cross-lineage composition: verifying Audit 16's kernel equals Mogni's Eq. (13), reconciling Audit 16's ⟨cos⟩ = 0.12 with Mogni via scale separation D_M ≤ (2δ/a)Ξ⁽²⁾ (Audit 16's vacuum focusing grows ×4–5 per M-doubling), removing the √(N/2) factor from Mogni's classical transport estimate (24) via a uniform-in-N cell-diagonal block bound, proving rank P_N ≥ 1 does not block strong escape even with summable (F.12) shells, separating classical Σa_k mass from filtered-vacuum Σa_k² survival, and proving a positive-rank fixed-window escape bound P_N A_N P_N ≤ ((βℓ + r_N)/Λ_N) P_N without a global scalar floor.",
-      "what_becomes_possible": "Sharpens Q03 / T01 beyond whether finite-cutoff P_N has positive rank to two precise continuum obligations: (1) establish generalized strong resolvent convergence (or Mosco lower semicontinuity) together with a cutoff-independent nonzero overlap limsup ‖P_N φ‖ > 0 (since rank P_N ≥ 1 and summable (F.12) shells do not prevent strong escape), and (2) test whether quantum operator ordering, boundary/edge-mode terms, or fluctuating local area density violate Audit 22's (H2) no-Ω(Λ_N)-cancellation hypothesis (Mogni's quantum Assumption 1 remains open for the coupled gravitational clock).",
+      "synthesis_statement": "Directly composed in Audits 22 and 23 (drawing on Audits 16, 17, 19, 20, 21, Mogni P05, and Romero P06; note that P04, S04, S10, and S15 remain prospective background sources not yet formally composed into a single operator model here). Audit 22 verifies Audit 16's kernel equals Mogni's Eq. (13), reconciles Audit 16's ⟨cos⟩ = 0.12 with Mogni via scale separation D_M ≤ (2δ/a)Ξ⁽²⁾, removes √(N/2) from Mogni's classical Eq. (24), proves rank P_N ≥ 1 escapes strongly even with summable (F.12) shells, separates Σa_k vs. Σa_k² survival, and proves the positive-rank escape bound P_N A_N P_N ≤ ((βℓ + r_N)/Λ_N) P_N. Audit 23 (J03 Phase 2) then tests quantum Assumption 1 across four mechanisms: a capped angular patch preserves an inverse-area commutator floor (Λ_N^(0)/K_max) while uncapped area-fibre dilation escapes in the corner coordinate (and Eq. 5.26d's integrated area cap imposes no pointwise continuum ceiling), curved H² volume measure shifts by +ħ²/4 while independent cubic Weyl reordering can cancel a constant classical bracket when coefficients grow with resolution, finite-rank same-branch boundary kernels yield distinct shrinking-cell rates, and a two-mode normally ordered chiral clock (motivated by P06) drops below the coherent minimum already at zero filter strength. Companion junction J05 (Audit 25) further shows that adding common compact confinement (A03) preserves the original threshold ℓ even under weak Mosco liminf alone, while triggering a sharp dark-sector pincer against A05.",
+      "what_becomes_possible": "Sharpens Q03 / T01 to two exact continuum obligations linked directly to J05: (1) establish generalized strong resolvent convergence or compact-confinement Mosco survival with cutoff-independent nonzero overlap (since finite-cutoff rank ≥ 1, summable (F.12) shells, and uncapped area migration all fail to guarantee a limiting bounded-clock state), and (2) settle whether the coupled 4D gravitational clock violates Audit 22–23's one-sided remainder hypothesis (H2) via nonperturbative ordering/boundary cancellations or sustains the J05 dark-sector floor.",
       "target_task_id": "T01"
     },
     {
@@ -313,6 +334,77 @@
       "synthesis_statement": "Maps how arXiv:2611.34924v2 reshaped the central algebraic core: on C03, physical overlap Eq. (4.22)/(F.8d) narrows v1's arbitrary Hahn–Banach extension while explicitly keeping norm-density and unitary-equivalence uniqueness open (v2 fn. 25 p. 45, Sec. 7.2 p. 61; Audit 21 separates Gram positivity, source-relation descent, purity, and uniqueness even when radial (F.12) shells are summable); on C05, v1's Li_2 overlap (G04) is deleted and replaced by gravitational focusing, where Audit 19 isolates constant-mode Weyl-kernel control (A06) and positive-area corner-state compatibility.",
       "what_becomes_possible": "Scopes T06 cleanly to uniform control of multi-channel interaction terms, full compatibility across all prescribed source products, and existence/equivalence of pure extensions compatible with Audit 19's positive-area corner-law qualification — preventing obsolete v1 Hahn–Banach or Li_2 critiques from being repeated.",
       "target_task_id": "T06"
+    },
+    {
+      "id": "J05",
+      "title": "Compactness versus spectral escape: A03 confinement triggers a sharp dark-sector pincer against A05",
+      "junction_type": "incompatible_assumptions",
+      "status": "open_synthesis_target",
+      "claims_linked": [
+        "C06",
+        "C07"
+      ],
+      "assumptions_linked": [
+        "A03",
+        "A05"
+      ],
+      "sources": [
+        {
+          "kind": "audit",
+          "id": "25-j05-compactness-vs-spectral-escape",
+          "role": "Second-generation synthesis proving the sharp pincer bound F(α, t) = [√(α(1−t)) − √((1−α)t)]₊², dark-defect floor ≥ 1 − E/L, Mosco-liminf threshold preservation under common compact confinement (contrasted with single fixed head hitting 25/6 from 3/2), and four sharp operator models",
+          "relationship": "composes_with",
+          "result_anchor": "audits/25-j05-compactness-vs-spectral-escape/PROOF.md Parts I–III; test_compactness.py :: test_gsr_closed_endpoint_trace_and_compact_weak_limit, test_single_fixed_core_attains_enlarged_reading_without_compact_tails; test_pincer.py :: test_effect_minimum_by_independent_semidefinite_optimization, test_inverse_brightness_plateau_and_persistent_dark_defect; test_models.py :: test_mogni_rate_pairs_and_first_empty_window, test_tilted_contact_and_dark_floor, test_noncompact_escape_against_fixed_observers, test_fixed_area_cap_and_migrating_coherent_state"
+        },
+        {
+          "kind": "audit",
+          "id": "12-c07-constructive-repair-probe",
+          "role": "R1 compact-resolvent comparator counting argument motivating candidate C07 repair route A03",
+          "relationship": "derived_from",
+          "result_anchor": "audits/12-c07-constructive-repair-probe/test_r1_comparison.py :: test_spectral_count_is_attained_and_the_heat_tail_is_certified"
+        },
+        {
+          "kind": "audit",
+          "id": "22-j03-spectral-escape-and-clock-survival",
+          "role": "Closed-window GSR convergence (Thm. I.2), liminf-only threshold-jump remark, and positive-rank window-escape compression bound P_N A_N P_N ≤ ε_N P_N (Thm. II.3)",
+          "relationship": "derived_from",
+          "result_anchor": "audits/22-j03-spectral-escape-and-clock-survival/PROOF.md Thms. I.2 & II.3; test_survival.py :: test_strong_resolvent_portmanteau_bounds_and_gap_pollution; test_bright_window.py :: test_positive_rank_bright_flag_model_rate_sharpness_and_dark_survival"
+        },
+        {
+          "kind": "audit",
+          "id": "23-j03-quantum-assumption1-and-fluctuating-area",
+          "role": "Capped patch inverse-area congruence floor (Λ_N^(0)/K_max) A_N vs. uncapped area-fibre migration (losing common compact confinement) and one-sided remainder sufficiency",
+          "relationship": "composes_with",
+          "result_anchor": "audits/23-j03-quantum-assumption1-and-fluctuating-area/PROOF.md Part I; test_area_model.py :: test_area_coherence_fibre_compression_and_sharp_floor, test_area_band_escape_threshold_and_fixed_lattice_normalization"
+        },
+        {
+          "kind": "audit",
+          "id": "24-j02-c07-routes-equivalence-and-v2-gluing",
+          "role": "Full-domain lower-semibounded A03 strictness over {F, A01(i), A02} and J02 × J03 Mogni Thm. 6.1 trade-off",
+          "relationship": "composes_with",
+          "result_anchor": "audits/24-j02-c07-routes-equivalence-and-v2-gluing/PROOF.md Parts II–III; test_route_lattice.py :: test_a03_requires_lower_semibounded_comparator_negative_control; test_displacement_clock.py :: test_capacity_phase_diagram_and_c06_c07_tradeoff"
+        },
+        {
+          "kind": "commentary",
+          "id": "P05",
+          "role": "Oriented radial-pair scaling Λ_N ≥ c_1 γ_y N², Robertson bound, Prop. A.1 necessary cancellation, and Thm. 6.1 infinite rank of vacuum-subtracted clocks",
+          "relationship": "composes_with",
+          "result_anchor": "P05 arXiv:2611.40520v1 Eqs. (7), (9), (10), (15), Thm. 4.2, Prop. A.1 & Sec. 6 Thm. 6.1"
+        },
+        {
+          "kind": "commentary",
+          "id": "P06",
+          "role": "Dirichlet–Poisson filtered chiral single-polarization clock achieving compact resolvent & quadratic counting while requiring c/η(c) → 0 for classical concentration",
+          "relationship": "composes_with",
+          "result_anchor": "P06 Romero Zenodo 10.5281/zenodo.24733337 (v1.0, 2026-12-01) Secs. 2–8, 10 (compact resolvent, quadratic counting & concentration iff c/η(c) → 0)"
+        }
+      ],
+      "synthesis_statement": "Second-generation synthesis composing Audit 12's R1/A03 compact-resolvent confiner (proposed to rescue C07) with Audit 22 Thms. I.2 & II.3 and Audit 23 Part I on the same embedded vectors. Audit 25 proves two coupled results: (1) common lower-semibounded compact confinement q_N(x) ≥ a‖H^{1/2}V_N x‖² − b‖x‖² bounds window rank by rank Q_E (E = (ℓ+b)/a) and preserves the original reading threshold ℓ even under weak Mosco liminf alone (standard form-norm precompactness yields strong norm convergence ‖y‖ = 1, contrasting with a single fixed trapped head where weak norm loss produces limiting reading ℓ/s = 25/6 from 3/2); (2) when combined with a vanishing accepted-window signal P̂_N A_N P̂_N ≤ ε_N P̂_N, any surviving accepted state obeys the exact sharp pincer bound ε_N ≥ F(α, t) = [√(α(1−t)) − √((1−α)t)]₊² (t = E/L, α = λ_min(Q_L A_N Q_L|_{ran Q_L}), strictly sharpening Audit 22 Thm. II.3(ii)'s √ε_N ≥ √(1−t) − δ). Consequently, if ε_N → 0 and liminf α_L(N) > E/L, every sufficiently late window collapses to zero (P_N = 0); conversely, survival forces liminf ‖Q_L(I − A_N)Q_L‖ ≥ 1 − E/L on the low-energy comparison head. Four operator models separate bright collapse (first empty N = 10; pincer certifies N = 12), tilted dark-line survival approaching the 1/2 dark floor within 2×10⁻¹³, noncompact escape against strongly bright fixed observers, and capped inverse-area collapse (N = 18) versus uncapped area-fibre migration (which reopens the window only by losing common compact confinement).",
+      "what_becomes_possible": "Couples the two flagship open problems C06 (T01) and C07 (T03) quantitatively: rescuing C07 via a lower-semibounded compact-resolvent comparator A03 cannot be analyzed independently of C06 survival (A05). Any physical gravitational construction attempting both A03 and A05 must specify how it exits the pincer—either by violating (H1)/(H2) via large negative quantum/ordering remainders, by retaining a dark subspace of defect ≥ 1 − E/L inside the low-energy comparator head, or by replacing the unsubtracted clock (cf. P06's filtered chiral clock)—without altering the physical status of C06 or C07 in 4D.",
+      "target_task_id": "T01",
+      "secondary_task_ids": [
+        "T03"
+      ]
     }
   ]
 }
