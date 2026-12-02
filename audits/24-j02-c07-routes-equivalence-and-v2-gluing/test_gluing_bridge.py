@@ -8,6 +8,7 @@ import numpy as np
 import sympy as sp
 
 from gluing_bridge import (
+    boost_conjugate_copy,
     boost_response,
     certified_cut_bound,
     closed_contraction_partial,
@@ -19,6 +20,7 @@ from gluing_bridge import (
     model_b_cut,
     model_b_delta,
     normalized_product_overlap_bound,
+    open_cut_absolute_sum,
     open_cut_pairing,
     paper_floor,
     paper_weight,
@@ -27,12 +29,18 @@ from gluing_bridge import (
 
 def test_model_a_uncut_positive_and_exact_cut_margin_at_infinite_dimension():
     """Model A (exact): delta = <Delta_eta O> in Psi_unc = 1, so with N_unc = 1 the uncut Z[X] = 1/2 > 0
-    (App. F.3's sign), while <Delta_eta O>_P = 0 and Z_P[X] = -Z_P/2 exactly on every finite cut, not only on
-    unions of cycles: the uniform margin gamma = delta/2.  Under the floor c = 1/4, Z_P >= rank(P)/4, so the
-    cut amplitudes tend to -infinity at infinite rank instead of approaching Z[X]."""
+    (App. F.3's sign), while <Delta_eta O>_P = 0 and Z_P[X] = -Z_P/2 exactly on every basis-adapted finite cut, not
+    only on unions of cycles: the uniform margin gamma = delta/2.  Under the floor c = 1/4, Z_P >= rank(P)/4, so the
+    cut amplitudes tend to -infinity at infinite rank instead of approaching Z[X].  Restricted to its first two
+    states (finite rank) the net has the terminal cut P = 1 with Z_P = 5/4 and Z_P[X] = -5/8 = <vec C, X vec C>:
+    the margin and (ii-conv) hold while the independently prepared uncut amplitude is +1/2, so only the
+    identification (ii-id) of the limit with Z[X] makes {margin, (ii-conv), Z[X] > 0} inconsistent."""
     model = model_a(40)
     delta = boost_response(model["probe"], model["probe"], model["areas"], model["eta"])
     assert sp.simplify(delta - 1) == 0
+    # the boost multiplies the conjugate-copy label j by exp(i eta s_j / (2 pi)): at eta = 2 pi, s_1 = pi/2 this is +i
+    single = boost_conjugate_copy({(0, 1): sp.Integer(1), (1, 0): sp.Integer(1)}, model["areas"], model["eta"])
+    assert sp.simplify(single[(0, 1)] - sp.I) == 0 and sp.simplify(single[(1, 0)] - 1) == 0
     # the boost acts on the conjugate copy only (D.23): a probe spread over the first label sees no phase change
     lopsided = {(0, 0): 1 / sp.sqrt(2), (0, 1): 1 / sp.sqrt(2)}
     assert sp.simplify(boost_response(lopsided, lopsided, model["areas"], model["eta"]) - 1) == 0
@@ -50,6 +58,11 @@ def test_model_a_uncut_positive_and_exact_cut_margin_at_infinite_dimension():
     for n in (1, 5, 20):
         z_p, _, z_px = cut_amplitude(model, list(range(2 * n)), delta)
         assert z_p == sp.Rational(5 * n, 4) and z_px == -sp.Rational(5 * n, 8)
+    # finite rank: the terminal cut of the two-state model is the canonical contraction, not the uncut amplitude
+    small = model_a(2)
+    z_p, resp, z_px = cut_amplitude(small, [0, 1], delta)
+    assert (z_p, resp, z_px) == (sp.Rational(5, 4), 0, -sp.Rational(5, 8))
+    assert z_px <= -(delta / 2) * z_p and z_uncut == sp.Rational(1, 2) and z_px != z_uncut
 
 
 def test_model_b_paper_chain_certifies_margin_while_cut_sums_diverge():
@@ -62,6 +75,16 @@ def test_model_b_paper_chain_certifies_margin_while_cut_sums_diverge():
     model = model_b(160, 12)
     delta = model_b_delta(model)
     assert abs(delta - 1.0) < 1e-15
+    # fixture: each cycle has r - 1 in-band areas running from s0 = 1/4 to s0 + ds = 3/10 inclusive
+    cyc0 = model["areas"][: model["r"]]
+    assert math.isclose(cyc0[1], 0.25, abs_tol=1e-15) and math.isclose(cyc0[-1], 0.3, abs_tol=1e-15)
+    assert int(np.sum(model["inside"][: model["r"]])) == model["r"] - 1
+    # the floor uses the farther end of [0, s_*] from the centre s_b: asymmetric case s_* = 1, s_b = 0.8
+    asym = np.linspace(0.0, 1.0, 4001)
+    f_b = paper_weight(asym, 0.8, 1.0) * np.exp(asym)
+    assert math.isclose(paper_floor(1.0, 0.8, 1.0), math.exp(-1.0) * float(f_b.min()), rel_tol=1e-12)
+    assert math.isclose(paper_floor(1.0, 0.8, 1.0), math.exp(-1.0 - 0.32), rel_tol=1e-14)
+    assert np.all(paper_weight(asym, 0.8, 1.0) >= paper_floor(1.0, 0.8, 1.0) * (1 - 1e-15))
     grid = np.linspace(0.0, model["s_star"], 2001)
     assert np.all(paper_weight(grid, 0.25, 1.0) >= model["floor"] * (1 - 1e-15))
     assert math.isclose(float(paper_weight(np.array([0.5]), 0.25, 1.0)[0]), paper_floor(0.5, 0.25, 1.0), rel_tol=1e-15)
@@ -75,6 +98,11 @@ def test_model_b_paper_chain_certifies_margin_while_cut_sums_diverge():
     assert gamma > 0.048
     unions = [[0], [1], [0, 1], [2], [1, 2], [3, 7, 11], [0, 5], list(range(6)), list(range(12)), [4, 6, 8, 10]]
     eta = model["eta"]
+    # (D.23) distance on the first cycle, recomputed about the specified s0 = 1/4 via |e^{i phi} - 1|^2 = 4 sin^2(phi/2)
+    m0 = cycle_union(model, [0])
+    w0, s0v = model["weights"][m0], model["areas"][m0]
+    direct = float(np.sum(w0 / w0.sum() * 4.0 * np.sin(eta * (s0v - 0.25) / (4 * math.pi)) ** 2))
+    assert math.isclose(model_b_cut(model, m0)["d23_distance2"], direct, rel_tol=1e-12)
     for cyc in unions:
         mask = cycle_union(model, cyc)
         q = model_b_cut(model, mask)
@@ -102,17 +130,28 @@ def test_model_b_paper_chain_certifies_margin_while_cut_sums_diverge():
 
 
 def test_open_cut_limit_exists_but_no_normalisable_uncut_vector():
-    """The bridge.  For fixed external vectors the open-cut pairing <chi (x) conj(omega), Phi_P> = <chi, C P omega>
-    obeys (4.42) and is eventually constant (= <chi, C omega>) along any exhaustion: the open-cut limit always exists.
+    """The bridge.  For fixed external vectors the signed open-cut pairing <chi (x) conj(omega), Phi_P> =
+    <chi, C P omega> obeys (4.42) in its absolute-sum form sum_P |<C^dag chi, e_i><e_i, omega>| <= ||C^dag chi|| ||omega||
+    (attained when |omega_i| is proportional to |c_i chi_i|) and is eventually constant (= <chi, C omega>) along any
+    exhaustion: the open-cut limit always exists.
     But ||Phi_P||^2 = Z_P >= c rank P, Phi_P is not Cauchy (||Phi_Q - Phi_P||^2 = Z_Q - Z_P), and the normalised cut
     state Psi_P tends weakly to 0 (|<chi (x) conj(omega), Psi_P>|^2 <= 1/(c rank P); Mogni Cor. 5.2 in the doubled
     space).  With a trace-class W (no floor) the same pairing is represented by Phi with ||Phi - Phi_P||^2 the tail."""
     floor = Fraction(1, 4)
     c_entries = {i: (Fraction(1) if i % 2 == 0 else Fraction(1, 2)) for i in range(4000)}
     chi = {0: Fraction(3, 5), 3: Fraction(4, 5)}
-    omega = {0: Fraction(1, 2), 1: Fraction(1, 2), 3: Fraction(1, 2), 6: Fraction(1, 2)}
+    omega = {0: Fraction(1, 2), 1: Fraction(1, 2), 3: Fraction(-1, 2), 6: Fraction(1, 2)}
     full = open_cut_pairing(chi, omega, set(chi) | set(omega), c_entries)
-    assert full == Fraction(3, 10) + Fraction(1, 5)
+    assert full == Fraction(3, 10) - Fraction(1, 5)
+    # (4.42) in its absolute-sum form: sum |<C^dag chi, e_i><e_i, omega>| <= ||C^dag chi|| ||omega||
+    abs_sum = open_cut_absolute_sum(chi, omega, set(range(8)), c_entries)
+    c_chi2 = sum((c_entries[i] * v) ** 2 for i, v in chi.items())
+    assert abs_sum == Fraction(1, 2) and c_chi2 == Fraction(13, 25) and abs_sum**2 <= c_chi2 * 1
+    assert abs(full) < abs_sum
+    # Cauchy-Schwarz is attained when |omega_i| is proportional to |c_i chi_i| (signs arbitrary)
+    omega_eq = {0: Fraction(3, 5), 3: Fraction(-2, 5)}
+    assert open_cut_absolute_sum(chi, omega_eq, {0, 3}, c_entries) ** 2 == c_chi2 * sum(v**2 for v in omega_eq.values())
+    assert open_cut_pairing({0: Fraction(1)}, {0: Fraction(-1)}, {0}, c_entries) == -1
     rng = np.random.default_rng(5)
     for n in (8, 40, 400, 4000):
         exhaustion_a = set(range(n))
@@ -120,6 +159,7 @@ def test_open_cut_limit_exists_but_no_normalisable_uncut_vector():
         for cut in (exhaustion_a, exhaustion_b | {6}):
             val = open_cut_pairing(chi, omega, cut, c_entries)
             assert val == full and abs(val) <= 1  # ||chi|| = ||omega|| = 1
+            assert open_cut_absolute_sum(chi, omega, cut, c_entries) ** 2 <= c_chi2
         z_p = sum(c_entries[i] ** 2 for i in exhaustion_a)
         assert z_p >= floor * n
         assert (full**2) / z_p <= normalized_product_overlap_bound(n, floor)
@@ -154,11 +194,11 @@ def test_open_cut_limit_exists_but_no_normalisable_uncut_vector():
 
 def test_e15b_uncut_norm_and_e17_closed_contraction_are_a01i():
     """C11 composition.  (E.15b) identifies the squared norm of the uncut C_b with Tr(C_b^dag C_b), and (E.17)'s
-    bound |Tr_{H_D} a| <= d_D ||a|| is sharp (a = +-1) and needs d_D < infinity.  Under the floor the closed
-    contraction of the allowed operator W = C_b^dag C_b (||W|| <= 1) has partial sums >= c n, so Condition 5 for W
-    holds iff Tr W < infinity iff dim H_D < infinity (P05 Prop. 5.1): reading (E.15b) for the uncut norm in Sec. 5.3
-    already presupposes A01(i), while Model A shows a separately normalised uncut vector is consistent with
-    dim H_D = infinity."""
+    bound |Tr_{H_D} a| <= d_D ||a|| is sharp (a = +-1) and needs d_D < infinity.  With the closure specified as
+    ordinary trace gluing and W = C_b^dag C_b (||W|| <= 1) among the admissible filtered operators, the closed
+    contraction of W under the floor has partial sums >= c n, so the finite-trace part of Condition 5 for W holds iff
+    Tr W < infinity iff dim H_D < infinity (P05 Prop. 5.1): reading (E.15b) for the uncut norm in Sec. 5.3 already
+    presupposes A01(i), while Model A shows a separately normalised uncut vector is consistent with dim H_D = infinity."""
     rng = np.random.default_rng(1715)
     for d in (1, 3, 6):
         for _ in range(40):
@@ -170,6 +210,7 @@ def test_e15b_uncut_norm_and_e17_closed_contraction_are_a01i():
         c = 0.3
         w = np.diag(rng.uniform(c, 1.0, d))
         assert c * d <= np.trace(w) <= d
+    assert closed_contraction_partial([Fraction(1, 1001), Fraction(1, 7)]) == [Fraction(1, 1001), Fraction(144, 1001)]
     weights = [Fraction(1) if i % 2 == 0 else Fraction(1, 4) for i in range(400)]
     partial = closed_contraction_partial(weights)
     for n in (10, 100, 400):

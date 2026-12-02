@@ -1,14 +1,17 @@
 """Audit 24 (J02), Part I.A: the algebraic, Gaussian and positivity steps of v2 App. F.3 (pp. 96-98), with the
-Sec. 5.3 and App. D.2-D.3 identities they use, re-derived independently.
+Sec. 5.3 and App. C-D identities they use, re-derived independently.
 
 Chandrasekaran numbers are v2 (arXiv:2611.34924v2).  App. F and Sec. 7.3 are new in v2.
 
-  * (F.14): Wigner function of the one-quantum packet a^dag(v)|Omega> and the constant 5;
-  * (F.15): the Cauchy-Schwarz estimate, plus the sharp envelope m (1 + 2 log(1/m)) over 0 <= f <= 1;
-  * (C.15) -> (F.16): the resolvent wavefunction Psi_L = L (L + u)^-1 psi and the Markov step;
+  * (F.13)-(F.14): Wigner function of the one-quantum packet sum_j v_j a_j^dag |Omega> (plain v_j in (F.13),
+    conjugated v_j in (F.14a)) and the constant 5;
+  * (F.15): the Cauchy-Schwarz estimate, plus the sharp envelopes m (1 - 2 log m) and m + 2 (1 - m) log(1 - m);
+  * (C.14)-(C.15) -> (F.16): Psi_L = L (L + u)^-1 P_M psi with M the closure of the clock form domain, and the
+    Markov step with the printed coefficient 1/2;
   * (F.17a), (F.17d): excluded-component bounds for a clock projection commuting with the boost;
-  * (5.33d)-(5.34), (D.21), (F.17c): the one-loop boost ratio and the value c_perp / (16 d^2) at eta = log 3;
-  * (D.20), (F.17f): the Gaussian sin-sin expectation and its j -> 0 limit;
+  * (F.17b): the connected mixed source derivative; (F.17f): the small-source limit of sin(j A) sin(j B);
+  * (5.33d)-(5.34), (D.21), (F.17c): the one-loop boost ratio and the leading value c_perp / (16 d^2) at eta = log 3;
+  * (D.20): the Gaussian sin-sin expectation;
   * (D.49): Cauchy-Schwarz lower bound on the regular one-loop replica ratio.
 """
 
@@ -20,15 +23,22 @@ import numpy as np
 import sympy as sp
 
 # ---------------------------------------------------------------------------
-# (F.14): one-quantum Wigner function and the constant 5
+# (F.13)-(F.14): one-quantum Wigner function and the constant 5
 # ---------------------------------------------------------------------------
 
 
-def wigner_transform(psi: sp.Expr, x: sp.Symbol, p: sp.Symbol, hbar: sp.Symbol) -> sp.Expr:
-    """W(x, p) = (pi hbar)^-1 int psi(x + y) psi(x - y) exp(2 i p y / hbar) dy for a real wavefunction psi(x)."""
+def cross_wigner(f: sp.Expr, g: sp.Expr, x: sp.Symbol, p: sp.Symbol, hbar: sp.Symbol) -> sp.Expr:
+    """W[f, g](x, p) = (pi hbar)^-1 int conj(f(x + y)) g(x - y) exp(2 i p y / hbar) dy.
+
+    W[psi, psi] is the Wigner function; with this placement of the conjugate e^{i k x} psi0 peaks at p = + hbar k."""
     y = sp.Symbol("y", real=True)
-    integrand = psi.subs(x, x + y) * psi.subs(x, x - y) * sp.exp(2 * sp.I * p * y / hbar)
+    integrand = sp.conjugate(f.subs(x, x + y)) * g.subs(x, x - y) * sp.exp(2 * sp.I * p * y / hbar)
     return sp.simplify(sp.integrate(integrand, (y, -sp.oo, sp.oo)) / (sp.pi * hbar))
+
+
+def wigner_transform(psi: sp.Expr, x: sp.Symbol, p: sp.Symbol, hbar: sp.Symbol) -> sp.Expr:
+    """W(x, p) = W[psi, psi](x, p)."""
+    return cross_wigner(psi, psi, x, p, hbar)
 
 
 def one_mode_states(x: sp.Symbol, delta: sp.Symbol) -> tuple[sp.Expr, sp.Expr]:
@@ -37,6 +47,37 @@ def one_mode_states(x: sp.Symbol, delta: sp.Symbol) -> tuple[sp.Expr, sp.Expr]:
     a = x / (2 delta) + delta d/dx, so a^dag psi0 = (x / delta) psi0 with unit norm."""
     psi0 = (2 * sp.pi * delta**2) ** sp.Rational(-1, 4) * sp.exp(-(x**2) / (4 * delta**2))
     return psi0, (x / delta) * psi0
+
+
+def one_mode_kernels(x: sp.Symbol, p: sp.Symbol, delta: sp.Symbol, hbar: sp.Symbol) -> dict:
+    """Cross-Wigner kernels K[(a, b)] = W[phi_a, phi_b] for phi_0 = psi0 and phi_1 = a^dag psi0."""
+    states = one_mode_states(x, delta)
+    return {(a, b): cross_wigner(states[a], states[b], x, p, hbar) for a in (0, 1) for b in (0, 1)}
+
+
+def one_quantum_wigner_ratio(v: list, qs: list, ps: list, deltas: list, hbar, kernels: dict, x, p, delta, hb) -> sp.Expr:
+    """W_1 / W_Omega at the phase-space point (qs, ps) for |1> = sum_j v_j a_j^dag |Omega> (F.13), directly from the
+    multi-mode Wigner transform: the wavefunction is sum_j v_j (x_j / Delta_j) prod_m psi0(x_m), so the transform is
+    sum_{j,k} conj(v_j) v_k prod_m K[(delta_mj, delta_mk)](q_m, p_m).  Centred at q^0 = p^0 = 0."""
+    def kern(a: int, b: int, m: int) -> sp.Expr:
+        return kernels[(a, b)].subs({x: qs[m], p: ps[m], delta: deltas[m], hb: hbar})
+
+    n = len(v)
+    w1 = sum(
+        sp.conjugate(v[j]) * v[k] * sp.prod([kern(int(m == j), int(m == k), m) for m in range(n)])
+        for j in range(n)
+        for k in range(n)
+    )
+    w0 = sp.prod([kern(0, 0, m) for m in range(n)])
+    return sp.simplify(w1 / w0)
+
+
+def f14_alpha(v: list, qs: list, ps: list, q0: list, p0: list, deltas: list, hbar) -> sp.Expr:
+    """(F.14a) as printed (p. 96): alpha = sum_j conj(v_j) ((q_j - q_j^0) / (2 Delta q_j) + i Delta q_j (p_j - p_j^0) / hbar)."""
+    return sum(
+        sp.conjugate(vj) * ((qj - q0j) / (2 * dj) + sp.I * dj * (pj - p0j) / hbar)
+        for vj, qj, pj, q0j, p0j, dj in zip(v, qs, ps, q0, p0, deltas)
+    )
 
 
 def alpha_squared_one_mode(x: sp.Symbol, p: sp.Symbol, delta: sp.Symbol, hbar: sp.Symbol) -> sp.Expr:
@@ -60,7 +101,7 @@ def gaussian_expectation(expr: sp.Expr, variables: list[sp.Symbol], variances: l
 
 
 def f14_packet_moments(n_modes: int) -> tuple[sp.Expr, sp.Expr, sp.Expr, list[sp.Symbol]]:
-    """E[4|alpha|^2 - 1] and E[(4|alpha|^2 - 1)^2] under the Gaussian (C.16a) for alpha of (F.14a).
+    """E[4|alpha|^2 - 1] and E[(4|alpha|^2 - 1)^2] under the Gaussian (C.16a) for alpha of (F.14a) (f14_alpha).
 
     Uses the centred quadratures x_j = q_j - q_j^0 (variance Delta_j^2) and k_j = p_j - p_j^0 (variance
     hbar^2 / (4 Delta_j^2)); v_j = a_j + i b_j are free reals.  Returns (first, second, |v|^2, [a, b])."""
@@ -70,10 +111,9 @@ def f14_packet_moments(n_modes: int) -> tuple[sp.Expr, sp.Expr, sp.Expr, list[sp
     ks = sp.symbols(f"k1:{n_modes + 1}", real=True)
     av = sp.symbols(f"a1:{n_modes + 1}", real=True)
     bv = sp.symbols(f"b1:{n_modes + 1}", real=True)
-    u = [xj / (2 * dj) for xj, dj in zip(xs, deltas)]
-    w = [dj * kj / hbar for kj, dj in zip(ks, deltas)]
-    re_alpha = sum(a * uj - b * wj for a, b, uj, wj in zip(av, bv, u, w))
-    im_alpha = sum(b * uj + a * wj for a, b, uj, wj in zip(av, bv, u, w))
+    zeros = [0] * n_modes
+    alpha = f14_alpha([a + sp.I * b for a, b in zip(av, bv)], list(xs), list(ks), zeros, zeros, list(deltas), hbar)
+    re_alpha, im_alpha = sp.expand(alpha).as_real_imag()
     four_alpha2 = 4 * (re_alpha**2 + im_alpha**2)
     variables = list(xs) + list(ks)
     variances = [dj**2 for dj in deltas] + [hbar**2 / (4 * dj**2) for dj in deltas]
@@ -94,17 +134,27 @@ def f15_cauchy_schwarz_bound(m: float) -> float:
 
 
 def f15_sharp_envelope(m: sp.Expr | float):
-    """sup over 0 <= f <= 1 with int W_Omega f = m of int W_1 f = m (1 + 2 log(1/m)).
+    """sup over 0 <= f <= 1 with int W_Omega f = m of int W_1 f: m (1 - 2 log m) for 0 < m <= 1, and 0 at m = 0.
 
     Under W_Omega, R = 2 |alpha|^2 is Exp(1) and W_1 / W_Omega = 2R - 1; the supremum is attained by the
-    indicator of {R >= log(1/m)} (Neyman-Pearson / bathtub)."""
+    indicator of the upper tail {R >= -log m} (Neyman-Pearson / bathtub).  The constant filters f = 0 and f = 1
+    give the endpoint values 0 and 1."""
     if isinstance(m, sp.Expr):
-        return m * (1 + 2 * sp.log(1 / m))
-    return m * (1.0 + 2.0 * np.log(1.0 / m))
+        return sp.Piecewise((0, sp.Eq(m, 0)), (m * (1 - 2 * sp.log(m)), True))
+    if not 0.0 <= m <= 1.0:
+        raise ValueError("mass outside [0, 1]")
+    if m == 0.0:
+        return 0.0
+    return m * (1.0 - 2.0 * np.log(m))
 
 
 def f15_lower_envelope(m: float) -> float:
-    """inf over the same class: attained by the indicator of {R <= -log(1 - m)}: m + 2 (1 - m) log(1 - m)."""
+    """inf over the same class: the lower-tail indicator of {R <= -log(1 - m)} gives m + 2 (1 - m) log(1 - m) for
+    0 <= m < 1, and the constant filter f = 1 gives 1 at m = 1."""
+    if not 0.0 <= m <= 1.0:
+        raise ValueError("mass outside [0, 1]")
+    if m == 1.0:
+        return 1.0
     return m + 2.0 * (1.0 - m) * np.log1p(-m)
 
 
@@ -124,15 +174,20 @@ def bathtub_value(step_values: np.ndarray, edges: np.ndarray) -> tuple[float, fl
 # ---------------------------------------------------------------------------
 
 
-def resolvent_wavefunction_data(probs: list[Fraction], readings: list[Fraction], L: Fraction, ell: Fraction) -> dict:
-    """Exact spectral data for Psi_L = L (L + u)^-1 psi with psi in the closed form domain (P_M psi = psi).
+def resolvent_wavefunction_data(
+    probs: list[Fraction], readings: list[Fraction], L: Fraction, ell: Fraction, perp: Fraction = Fraction(0)
+) -> dict:
+    """Exact spectral data for Psi_L = L (L + u)^-1 P_M psi ((C.14), p. 76), M the closure of the clock form domain.
 
-    probs[k] = ||1_{u_k}(clock) psi||^2, readings u_k >= 0.  Returns the (C.15) quantities and the excluded
-    norms entering (F.16) for the projection P_D = 1_[0, ell](clock)."""
+    probs[k] = ||1_{u_k}(clock) P_M psi||^2 at readings u_k >= 0, perp = ||(1 - P_M) psi||^2, and
+    sum(probs) + perp = 1.  The window projection P_D = 1_[0, ell](clock) on M is extended by zero on M^perp
+    (p. 77), so the excluded part of psi includes perp.  Returns the (C.15) quantities and the excluded norms of (F.16)."""
+    if sum(probs, Fraction(0)) + perp != 1:
+        raise ValueError("input is not normalised")
     overlap = sum((p * L / (L + u) for p, u in zip(probs, readings)), Fraction(0))
-    dist2 = sum((p * (u / (L + u)) ** 2 for p, u in zip(probs, readings)), Fraction(0))
+    dist2 = perp + sum((p * (u / (L + u)) ** 2 for p, u in zip(probs, readings)), Fraction(0))
     form = sum((p * u * (L / (L + u)) ** 2 for p, u in zip(probs, readings)), Fraction(0))
-    excl_psi = sum((p for p, u in zip(probs, readings) if u > ell), Fraction(0))
+    excl_psi = perp + sum((p for p, u in zip(probs, readings) if u > ell), Fraction(0))
     excl_psi_l = sum((p * (L / (L + u)) ** 2 for p, u in zip(probs, readings) if u > ell), Fraction(0))
     return {
         "overlap": overlap,
@@ -143,9 +198,9 @@ def resolvent_wavefunction_data(probs: list[Fraction], readings: list[Fraction],
     }
 
 
-def f16_bound(overlap: Fraction, L: Fraction, ell: Fraction, markov_constant: Fraction) -> float:
-    """(F.16) with Markov constant 1/2 as printed, or 1/4 (sharp): (1 - <psi|Psi_L>)^1/2 + (k L / ell)^1/2."""
-    return float(np.sqrt(float(1 - overlap)) + np.sqrt(float(markov_constant * L / ell)))
+def f16_bound(overlap: Fraction, L: Fraction, ell: Fraction) -> float:
+    """(F.16) as printed (p. 97): (1 - <psi|Psi_L>)^1/2 + (1/2) (L / ell)^1/2."""
+    return float(np.sqrt(float(1 - overlap)) + np.sqrt(float(L / ell)) / 2)
 
 
 # ---------------------------------------------------------------------------
@@ -202,7 +257,7 @@ def d21_left_side(eta: sp.Expr, d: sp.Symbol, c_perp: sp.Symbol) -> sp.Expr:
 
 
 # ---------------------------------------------------------------------------
-# (D.20), (F.17f): Gaussian sin-sin expectation
+# (D.20): Gaussian sin-sin expectation (the commuting form of (F.17f))
 # ---------------------------------------------------------------------------
 
 
@@ -230,6 +285,44 @@ def d20_gauss_hermite(jl: float, jr: float, g_ll: float, g_rr: float, g_lr: floa
     xs = chol[0, 0] * z1
     ys = chol[1, 0] * z1 + chol[1, 1] * z2
     return float(np.sum(wgt * np.sin(jl * xs) * np.sin(jr * ys)))
+
+
+# ---------------------------------------------------------------------------
+# (F.17b): connected mixed source derivative; (F.17f): small-source limit of the bounded insertion
+# ---------------------------------------------------------------------------
+
+
+def f17b_connected_mixed_derivative(probs: list, xs: list, ys: list, norm=1) -> sp.Expr:
+    """-Re d^2/(dj_L dj_R) log Z(j_L, j_R) at j = 0 for the unnormalised source amplitude
+    Z = norm * sum_k p_k exp(i (j_L x_k + j_R y_k)) of a finite joint distribution of the two smeared insertions
+    (means allowed).  (F.17b) applies this to log(Z_eta / Z_0)."""
+    jl, jr = sp.symbols("j_L j_R", real=True)
+    z = norm * sum(pk * sp.exp(sp.I * (jl * xk + jr * yk)) for pk, xk, yk in zip(probs, xs, ys))
+    d2 = sp.diff(sp.log(z), jl, jr).subs({jl: 0, jr: 0})
+    return sp.nsimplify(sp.simplify(-sp.re(sp.expand_complex(d2))))
+
+
+def sin_sin_small_source_limit(probs: list, xs: list, ys: list) -> sp.Expr:
+    """lim_{j -> 0} E[sin(j X) sin(j Y)] / j^2 for the same finite distribution (the (F.17f) quotient, j_L = j_R = j)."""
+    j = sp.Symbol("j", positive=True)
+    expect = sum(pk * sp.sin(j * xk) * sp.sin(j * yk) for pk, xk, yk in zip(probs, xs, ys))
+    return sp.limit(expect / j**2, j, 0)
+
+
+def sine_quotient_defect(a_mat: np.ndarray, psi: np.ndarray, j: float) -> float:
+    """||sin(j A) psi / j - A psi|| for Hermitian A, by spectral calculus (|sin(j x)/j - x| <= j^2 |x|^3 / 6)."""
+    lam, vec = np.linalg.eigh(a_mat)
+    coeff = vec.conj().T @ psi
+    return float(np.linalg.norm((np.sin(j * lam) / j - lam) * coeff))
+
+
+def sin_sin_operator_expectation(a_mat: np.ndarray, b_mat: np.ndarray, psi: np.ndarray, j: float) -> complex:
+    """<psi| sin(j A) sin(j B) |psi> for Hermitian A, B (not assumed to commute)."""
+    def sin_op(m):
+        lam, vec = np.linalg.eigh(m)
+        return (vec * np.sin(j * lam)) @ vec.conj().T
+
+    return complex(np.vdot(psi, sin_op(a_mat) @ (sin_op(b_mat) @ psi)))
 
 
 # ---------------------------------------------------------------------------

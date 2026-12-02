@@ -5,16 +5,21 @@ c I <= W <= I on H_D with c > 0 (v2 (5.35c)).  Nodes, as in PROOF.md Part II:
 
   F        dim H_D < infinity.
   A01(i)   Tr_{H_D} W < infinity (ordinary trace).
-  A01(ii)  for the fixed insertion X and cycle permutation V of (D.24)-(D.25): the net P -> Z_P[X] over finite unions
-           of complete V-cycles, directed by inclusion, converges (ii-conv) to the uncut amplitude (ii-id).  When C_b
-           is Hilbert-Schmidt the uncut amplitude is <Phi, X Phi>, Phi = vec(C_b).  The uniform negative margin
+  A01(ii)  for the fixed bounded insertion X and cycle permutation V of (D.24)-(D.25): the net P -> Z_P[X] over finite
+           unions of complete V-cycles, directed by inclusion, converges (ii-conv) AND its limit is identified with
+           the independently specified uncut amplitude Z[X] (ii-id).  When C_b is Hilbert-Schmidt the canonical limit
+           is <Phi, X Phi>, Phi = vec(C_b); equating it with Z[X] is still an input.  The uniform negative margin
            M_gamma (Z_P[X] <= -gamma Z_P on a cofinal family of cuts) is a modifier, not a node.
-  A02      for a fixed NONZERO regular projection S <= H_D, an order n > 1 and a strongly exhaustive net (P_V):
-           f_V = Tr(S W_V S)/Tr W_V >= f0 > 0 and h_V = Tr((S W_V S)^n)/(Tr S W_V S)^n >= h0 > 0 on a cofinal
-           subfamily, W_V = P_V W P_V.
-  A03      there are a > 0, b and a self-adjoint H_conf with compact resolvent on H_omega with T >= a H_conf - b.
+  A02      (exact compression, cofinal): for a fixed NONZERO regular projection S <= H_D, an order n > 1 and a
+           strongly exhaustive net (P_V): f_V = Tr(S W_V S)/Tr W_V >= f0 > 0 and h_V = Tr((S W_V S)^n)/(Tr S W_V S)^n
+           >= h0 > 0 on a cofinal subfamily, W_V = P_V W P_V.  The campaign ledger A02 asks more: the floor on all V
+           and the physical identification of the (D.47) and (D.49) closures with these operator traces.
+  A03      there are a > 0, b and a self-adjoint H_conf on H_omega, BOUNDED BELOW and with compact resolvent, such that
+           T >= a H_conf - b as closed quadratic forms (form domain of T inside that of H_conf).  Without the lower
+           bound the criterion is empty: T = 0 >= H_conf = diag(-j) (negative_comparator_control).
 
-All models are diagonal or finite, so every quantity is an exact rational (Fraction) or a closed form.
+The model table (lattice_models) declares truth values certified analytically in PROOF.md; the finite checks in
+the tests verify the computable ingredients of each certificate.
 """
 
 from __future__ import annotations
@@ -46,13 +51,15 @@ def p05_cor52_bounds(w_chi: Fraction, p_chi: Fraction, c: Fraction) -> tuple[Fra
 # ---------------------------------------------------------------------------
 
 
-def capture(weights: dict, regular: set, cut: set, n: int = 2) -> tuple[Fraction, Fraction, Fraction]:
-    """(f_V, h_V(n), R_V(n)) for diagonal W, S = span{e_i : i in regular}, P_V = span{e_i : i in cut}."""
+def capture(weights: dict, regular: set, cut: set, n: int = 2) -> tuple[Fraction, Fraction | None, Fraction]:
+    """(f_V, h_V(n), R_V(n)) for diagonal W, S = span{e_i : i in regular}, P_V = span{e_i : i in cut}.
+
+    h_V is undefined (None) when the regular block carries no mass on the cut (Tr S W_V S = 0, so f_V = 0)."""
     sel = [weights[i] for i in cut if i in regular]
     z_v = sum((weights[i] for i in cut), Fraction(0))
     tr_a = sum(sel, Fraction(0))
     f = tr_a / z_v
-    h = sum((x**n for x in sel), Fraction(0)) / tr_a**n if tr_a else Fraction(0)
+    h = sum((x**n for x in sel), Fraction(0)) / tr_a**n if tr_a else None
     r = sum((weights[i] ** n for i in cut), Fraction(0)) / z_v**n
     return f, h, r
 
@@ -66,11 +73,17 @@ def capture_certificate(f0: Fraction, h0: Fraction, c: Fraction, n: int = 2) -> 
 
 
 def compression_moments(w: np.ndarray, s_idx: list[int], cut_idx: list[int], n: int) -> tuple[float, float]:
-    """(Tr((S W_V S)^n), Tr(W_V^n)) for a dense (coherent) W; compression contracts the Schatten n-norm."""
+    """(Tr((S W_V S)^n), Tr(W_V^n)) for a dense (coherent, possibly complex Hermitian) W; compression contracts the
+    Schatten n-norm.  Both traces are real for Hermitian W; the imaginary residual is checked, not discarded."""
+    if not np.allclose(w, w.conj().T, rtol=0.0, atol=1e-14):
+        raise ValueError("W is not Hermitian")
     wv = w[np.ix_(cut_idx, cut_idx)]
     pos = [cut_idx.index(i) for i in s_idx]
     a = wv[np.ix_(pos, pos)]
-    return float(np.trace(np.linalg.matrix_power(a, n))), float(np.trace(np.linalg.matrix_power(wv, n)))
+    traces = [complex(np.trace(np.linalg.matrix_power(m, n))) for m in (a, wv)]
+    if any(abs(t.imag) > 1e-12 * (1.0 + abs(t)) for t in traces):
+        raise ValueError("imaginary trace residual")
+    return traces[0].real, traces[1].real
 
 
 # ---------------------------------------------------------------------------
@@ -79,6 +92,7 @@ def compression_moments(w: np.ndarray, s_idx: list[int], cut_idx: list[int], n: 
 
 
 def count_below(eigs: np.ndarray, level: float, tol: float = 1e-12) -> int:
+    """#{k : lambda_k <= level}: the window 1_(-inf, level] is closed, so an eigenvalue at the level counts."""
     return int(np.sum(eigs <= level + tol))
 
 
@@ -105,22 +119,53 @@ def window_rank(clock, ell: Fraction, n_probe: int) -> int:
     return sum(1 for k in range(n_probe) if clock(k) <= ell)
 
 
-def comparator_violation(clock, a: float, b: float, h_eigs, k_max: int = 10**12) -> int | None:
-    """Smallest k with lambda_k(T) < a h_k - b, for the bounded separator clock (lambda_k(T) = t_k <= 2) and an
-    increasing comparator spectrum h_k -> infinity.  By min-max any comparator obeys lambda_k(T) >= a lambda_k(H) - b,
-    so a violation rules out T >= a H - b.  Bisection on the monotone h_k (t_k is constant for k >= 1)."""
+def comparator_violations(clock, a: float, b: float, h_eigs, k_max: int = 10**12) -> tuple[int | None, int | None]:
+    """(first, tail) for the inequality lambda_k(T) >= a h_k - b on k <= k_max, where `first` is the smallest violated
+    index and `tail` the smallest K with every k in [K, k_max] violated (None when there is no such index).
+
+    Contract: the clock is the separator (t_k constant for k >= 1) and h_k is nondecreasing, as for the ordered
+    eigenvalues of a comparator that is bounded below with compact resolvent (h_k -> +infinity).  Then violations
+    for k >= 1 form a terminal segment, found by bisection.  By min-max any admissible comparator obeys
+    lambda_k(T) >= a lambda_k(H) - b, so a violation rules out T >= a H - b."""
     def bad(k: int) -> bool:
         return float(clock(k)) < a * h_eigs(k) - b
 
     if bad(1):
-        return 0 if bad(0) else 1
-    if not bad(k_max):
-        return None
-    lo, hi = 1, k_max
-    while hi - lo > 1:
-        mid = (lo + hi) // 2
-        lo, hi = (lo, mid) if bad(mid) else (mid, hi)
-    return hi
+        k1 = 1
+    elif not bad(k_max):
+        k1 = None
+    else:
+        lo, hi = 1, k_max
+        while hi - lo > 1:
+            mid = (lo + hi) // 2
+            lo, hi = (lo, mid) if bad(mid) else (mid, hi)
+        k1 = hi
+    first = 0 if bad(0) else k1
+    tail = 0 if (bad(0) and k1 == 1) else k1
+    return first, tail
+
+
+def comparator_count_bound(h_eigs, a: float, b: float, ell: float, n_probe: int) -> int:
+    """#{k < n_probe : a h_k - b <= l} = N_H((l + b)/a) on the first n_probe comparator levels: the min-max bound on
+    the window rank of T.  It stabilises iff H is bounded below with compact resolvent."""
+    return sum(1 for k in range(n_probe) if a * h_eigs(k) - b <= ell)
+
+
+def negative_comparator_control(n: int) -> dict:
+    """T = 0, H_conf e_j = -j e_j, W = I, l = 1 on the first n basis vectors of l^2.  H_conf has compact resolvent and
+    T - H_conf = diag(j) >= 0, yet every state lies in the window: the literal A03 inequality without a lower bound
+    on H_conf certifies nothing.  The same comparator satisfies diag(0, 2, 2, ...) - H_conf >= 0."""
+    def neg(k: int) -> float:
+        return -float(k)
+
+    return {
+        "form_gap_min_T0": min(0.0 - neg(k) for k in range(n)),
+        "form_gap_min_separator": min(float(separator_clock(k)) - neg(k) for k in range(n)),
+        "window_rank_T0": window_rank(lambda k: Fraction(0), Fraction(1), n),
+        "count_bound": comparator_count_bound(neg, 1.0, 0.0, 1.0, n),
+        "lower_bound_seen": min(neg(k) for k in range(n)),
+        "separator_violations": comparator_violations(separator_clock, 1.0, 0.0, neg, k_max=n),
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -161,10 +206,12 @@ def signed_superset_error_bound(k: int) -> Fraction:
     return 2 * (SIGNED_LIMIT_S**2 - s_k**2) + (SIGNED_LIMIT_M - m_k)
 
 
-def margin_reductio_bound(limit: Fraction, gamma: Fraction, c: Fraction) -> tuple[Fraction, Fraction]:
-    """(ii-conv) + M_gamma: Z_P[X] <= -gamma Z_P on cofinal cuts and Z_P[X] -> Z force Tr W <= -Z/gamma, hence
-    dim H_D <= -Z/(gamma c).  Returns (trace bound, dimension bound)."""
-    return -limit / gamma, -limit / (gamma * c)
+def margin_reductio_bound(lower: Fraction, gamma: Fraction, c: Fraction) -> tuple[Fraction, Fraction]:
+    """M_gamma with a lower bound: Z_P[X] <= -gamma Z_P and Z_P[X] >= lower on a cofinal family of cuts give
+    gamma Z_P <= -lower there, hence Tr W <= -lower/gamma and dim H_D <= -lower/(gamma c).  With lower = -b this is
+    b/gamma and b/(gamma c); a convergent net Z_P[X] -> Z allows every lower = Z - epsilon, giving -Z/gamma.
+    Returns (trace bound, dimension bound)."""
+    return -lower / gamma, -lower / (gamma * c)
 
 
 # ---------------------------------------------------------------------------
@@ -173,67 +220,60 @@ def margin_reductio_bound(limit: Fraction, gamma: Fraction, c: Fraction) -> tupl
 
 NODES = ("F", "A01i", "A01ii", "A02", "A03")
 
+# Arrows of the repaired abstract theorem: (SH), fixed nonzero S, cofinal exact compression on a strongly exhaustive
+# net, lower-semibounded compact-resolvent comparator, arbitrary fixed bounded insertion, and the stipulated canonical
+# uncut amplitude <vec C_b, X vec C_b> whenever C_b is Hilbert-Schmidt.
 VALID = {
     ("A01i", "F"): "P05 Prop. 5.1: Tr W >= c dim H_D",
     ("F", "A01i"): "P05 Prop. 5.1: Tr W <= dim H_D",
-    ("A02", "F"): "R_V(n) >= f^n h and (D.47); Z_V <= h0^{-1/(n-1)}/f0 on a cofinal subfamily",
+    ("A02", "F"): "(D.47) on A = S W_V S: Z_V <= h0^{-1/(n-1)}/f0 cofinally; Fatou gives Tr W <= liminf Z_V",
     ("F", "A02"): "finite nets are eventually I: f_V = Tr(SWS)/Tr W, h_V constant (S != 0)",
     ("A01i", "A02"): "via F",
     ("A02", "A01i"): "via F",
-    ("A03", "F"): "min-max: rank 1_(-inf,l](T) <= rank 1_(-inf,(l+b)/a](H_conf) < infinity",
+    ("A03", "F"): "min-max, H_conf bounded below with compact resolvent: rank 1(T <= l) <= rank 1(H <= (l+b)/a)",
     ("A03", "A01i"): "via F",
     ("A03", "A02"): "via F",
     ("A03", "A01ii"): "via F",
-    ("F", "A01ii"): "the cycle net has a largest element I; ii-id is <Phi, X Phi> for Hilbert-Schmidt C_b",
-    ("A01i", "A01ii"): "Phi_P -> Phi in norm: ||Phi - Phi_P||^2 = Tr((1 - P) W)",
+    ("F", "A01ii"): "the cycle net has a largest element I (ii-conv); (ii-id) by the stipulated canonical amplitude",
+    ("A01i", "A01ii"): "Phi_P -> vec C_b in norm, ||vec C_b - Phi_P||^2 = Tr((1 - P) W); (ii-id) as stipulated",
     ("A02", "A01ii"): "via F",
+}
+
+# Declared truth values with their analytic certificates (PROOF.md Part II).  The tests check the computable
+# ingredients of each certificate separately; lattice_table only checks consistency of this table with VALID.
+LATTICE_MODELS = {
+    "INF_CONV": {
+        "F": (False, "T = 0 on H_D = l^2 and l = 1: the window is all of l^2"),
+        "A01i": (False, "W = diag(1, 1/4, ...): Z_P = 5n/4 on n cycles, unbounded"),
+        "A01ii": (True, "Z_P[X] -> 23/36 with the exact superset bound; uncut vector u (x) conj(C u) has amplitude 23/36"),
+        "A02": (False, "A02 => F and F is false"),
+        "A03": (False, "lambda_k(T) = 0 for all k, while a lambda_k(H) - b -> infinity for every admissible comparator"),
+    },
+    "FIN_NO_A03": {
+        "F": (True, "T = diag(0, 2, 2, ...), l = 1: the window is span(e_0)"),
+        "A01i": (True, "Tr W = 1/2"),
+        "A01ii": (True, "the net is eventually I; canonical amplitude stipulated"),
+        "A02": (True, "S = H_D: f = h = 1"),
+        "A03": (False, "lambda_k(T) <= 2 for all k, while a lambda_k(H) - b -> infinity for every admissible comparator"),
+    },
+    "FIN_A03": {
+        "F": (True, "T = diag(0, 1, 2, ...), l = 5/2: rank 3"),
+        "A01i": (True, "Tr W = 3"),
+        "A01ii": (True, "the net is eventually I; canonical amplitude stipulated"),
+        "A02": (True, "S = span(e_0): f = 1/3, h = 1"),
+        "A03": (True, "H_conf = T, a = 1, b = 0"),
+    },
 }
 
 
 def lattice_models() -> dict:
-    """Three models with every node certified exactly.
-
-    INF_CONV: H_D = l^2, W = diag(1, 1/4, 1, 1/4, ...), T = 0 on H_D and l = 1 (so H_D is the whole window), cycles
-      (2j, 2j+1), X as in signed_cut_sum, S = span(e_0), net P_N = span(e_0..e_{2N-1}).
-    FIN_NO_A03: H_omega = l^2, T = diag(0, 2, 2, ...), l = 1, H_D = span(e_0), W = 1/2 on H_D, S = H_D.
-    FIN_A03: T = diag(0, 1, 2, ...), l = 5/2, H_D = span(e_0, e_1, e_2), W = 1 on H_D, S = span(e_0)."""
-    models = {}
-    # INF_CONV --------------------------------------------------------------
-    zs = [signed_cut_sum(set(range(2 * n)))[1] for n in (10, 100, 1000)]
-    floor_growth = all(z >= Fraction(1, 4) * 2 * n for z, n in zip(zs, (10, 100, 1000)))
-    f_tail = [Fraction(1) / signed_cut_sum(set(range(2 * n)))[1] for n in (10, 100, 1000)]
-    conv_err = signed_superset_error_bound(60)
-    models["INF_CONV"] = {
-        "F": False,  # T = 0 on an infinite-dimensional H_D; certified by Z_P >= c rank P
-        "A01i": not floor_growth,
-        "A01ii": conv_err < Fraction(1, 10**15),
-        "A02": f_tail[-1] > Fraction(1, 100),  # f_N = 1/Z_N -> 0 for S = span(e_0)
-        "A03": False,  # infinite-rank window of T: no compact-resolvent comparator (min-max)
-    }
-    # FIN_NO_A03 ------------------------------------------------------------
-    rank = window_rank(separator_clock, Fraction(1), 10**4)
-    no_comp = all(
-        comparator_violation(separator_clock, a, b, lambda k, p=p: float(k + 1) ** p) is not None
-        for a in (0.1, 1.0, 10.0)
-        for b in (0.0, 5.0, 100.0)
-        for p in (0.5, 1.0, 2.0)
-    )
-    models["FIN_NO_A03"] = {
-        "F": rank == 1,
-        "A01i": rank == 1,  # Tr W = 1/2
-        "A01ii": rank == 1,  # the cycle net is eventually I
-        "A02": rank == 1,  # S = H_D: f = 1, h = 1
-        "A03": not no_comp,
-    }
-    # FIN_A03 ---------------------------------------------------------------
-    rank3 = window_rank(compact_resolvent_clock, Fraction(5, 2), 10**4)
-    models["FIN_A03"] = {"F": rank3 == 3, "A01i": rank3 == 3, "A01ii": rank3 == 3, "A02": rank3 == 3, "A03": True}
-    return models
+    """{model: {node: truth value}} from LATTICE_MODELS."""
+    return {m: {n: v[0] for n, v in nodes.items()} for m, nodes in LATTICE_MODELS.items()}
 
 
 def lattice_table() -> dict:
-    """For every ordered pair (P, Q), P != Q: ('valid', reason) checked against all models, or ('separated', models)
-    listing every model with P true and Q false."""
+    """For every ordered pair (P, Q), P != Q: ('valid', reason) checked against all declared models, or
+    ('separated', models) listing every model with P true and Q false (model-table consistency, not a proof)."""
     models = lattice_models()
     table = {}
     for p in NODES:

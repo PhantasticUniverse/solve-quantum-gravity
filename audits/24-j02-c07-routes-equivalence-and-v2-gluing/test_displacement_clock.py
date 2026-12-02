@@ -15,6 +15,8 @@ from displacement_clock import (
     clock_shift_pair,
     corner_costs,
     free_clock,
+    group_averaged_inner,
+    laurent_integral,
     mogni_limits,
     mogni_pair,
     packet_integrals,
@@ -23,6 +25,10 @@ from displacement_clock import (
     single_excitation_lower_bound,
     ring_window,
     symplectic_pairing,
+    tau_power_exp_integral,
+    tower_clock,
+    tower_inner,
+    tower_shift,
     tower_shift_conjugation,
     tower_window_brute,
     tower_window_formula,
@@ -35,12 +41,20 @@ from displacement_clock import (
 
 
 def test_mogni_packets_vanishing_delay_fixed_pairing_and_d40_blowup():
-    """P05 (27)-(28) with the C^2 bump F = tau^3 (1 - tau)^3, G = F': the endpoint moments of h_L and g_L vanish
-    exactly, L (q(h_L) + q(g_L)) -> int (F'^2 + F''^2) = 9/154 and Omega(h_L, g_L) -> 2 int F'^2 = 1/385, each within
-    O(e^{-2L}).  On the same packets the (D.40) radial term (1/8) int v^2 |d_v h|^2 dv exceeds
-    (1 - e^{-2L})^2 e^{2L} int F'^2 / (8L), so q(h_L)/Q_rad(h_L) -> 0: no bound q >= a Q - b with a > 0 holds, and the
-    (D.45a) mode count for Q cannot be transferred to the quadratic delay.  This is within the quadratic clock only: for the
-    exact nonlinear reading Mogni's (30)-(31) penalise the same packets."""
+    """P05 (27)-(28) specialised to a = b = 1 and the zero-extended polynomial bump F = tau^3 (1 - tau)^3 (C^2; Mogni
+    takes F smooth with compact support), G = F': the endpoint moments of h_L and g_L vanish exactly,
+    L (q(h_L) + q(g_L)) -> int (F'^2 + F''^2) = 9/154 and Omega(h_L, g_L) -> 2 int F'^2 = 1/385 (9a/154 and b/385 in
+    general), each within O(e^{-2L}).  On the same packets the (D.40) radial term (1/8) int v^2 |d_v h|^2 dv exceeds
+    (1 - e^{-2L})^2 e^{2L} int F'^2 / (8L): Mogni (p. 20) bounds it below by a constant times e^{2L}/L; the constant,
+    error terms and quadratures are checked here.  So q(h_L)/Q_rad(h_L) -> 0 along this family and no bound
+    q >= a Q_rad - b with a > 0 holds; this isolates the radial weight of a fixed harmonic and is not a uniform
+    estimate over all modes.  Quadratic clock only: Mogni's (30)-(31) penalise the same packets for the exact reading."""
+    # the exact recurrence at s = 0 and on a constant integrand
+    for n in range(5):
+        assert tau_power_exp_integral(n, sp.Integer(0)) == sp.Rational(1, n + 1)
+        assert sp.simplify(tau_power_exp_integral(n, sp.Integer(2)) - sp.integrate(TAU**n * sp.exp(2 * TAU), (TAU, 0, 1))) == 0
+    y_sym = sp.Symbol("y", positive=True)
+    assert laurent_integral(sp.Integer(1), y_sym, sp.Integer(3)) == 1
     lim_q, lim_om = mogni_limits()
     assert (lim_q, lim_om) == (sp.Rational(9, 154), sp.Rational(1, 385))
     f1 = sp.diff(BUMP, TAU)
@@ -167,16 +181,19 @@ def test_displacement_identity_weyl_relation_and_gap_compression():
 
 def test_weyl_determinant_obstruction():
     """The finite-dimensional step of Thm. 6.1: unitaries with A B = e^{i theta} B A on C^d force e^{i theta d} = 1
-    (take determinants) and Tr(AB) = 0 when e^{i theta} != 1.  Clock and shift matrices realise theta = 2 pi/d
-    exactly; for theta/(2 pi) = sqrt 2 - 1 no dimension d <= 400 works, which is why rescaling one packet to an
+    (take determinants).  Clock and shift matrices realise theta = 2 pi/d exactly, and their products A^k B^m are
+    trace-orthogonal (Tr = d only at k = m = 0 mod d); for theta/(2 pi) = sqrt 2 - 1 no dimension d <= 400 works, which is why rescaling one packet to an
     irrational Weyl phase excludes every finite-dimensional ground space."""
     for d in range(2, 7):
         a, b, omega = clock_shift_pair(d)
         assert sp.simplify(a * b - omega * b * a) == sp.zeros(d, d)
         assert sp.simplify(omega**d) == 1
-        assert sp.simplify(a.det() * b.det() - omega**d * b.det() * a.det()) == 0
-        assert sp.simplify((a * b).trace()) == 0
         assert sp.simplify(a * a.H) == sp.eye(d) and b * b.T == sp.eye(d)
+        # Weyl-Heisenberg orthogonality: Tr(A^k B^m) = d if k = m = 0 (mod d) and 0 otherwise
+        for k in range(d):
+            for m in range(d):
+                tr = sp.nsimplify(sp.simplify((a**k * b**m).trace()))
+                assert tr == (d if k == 0 and m == 0 else 0)
     theta_frac = math.sqrt(2.0) - 1.0
     gaps = [abs(np.exp(2j * math.pi * theta_frac * d) - 1.0) for d in range(1, 401)]
     assert min(gaps) > 1e-3
@@ -194,7 +211,11 @@ def test_capacity_phase_diagram_and_c06_c07_tradeoff():
     infinite rank at every l > 0.  Unsubtracted U1 = sum eps_k (n_k + 1/2): if sum eps_k = infinity no state is
     accepted at any finite l (C06 collapse); if it is finite (corner costs, E0 = 1/3), U1 accepts only the vacuum at
     l = E0 and infinitely many states at every l > E0.  So C06 for U1 with slack and C07 above the bottom are
-    incompatible; normal ordering restores C06 but C07 then needs kappa_inf > l."""
+    incompatible; normal ordering restores C06 but C07 then needs only finitely many eps_k <= l.  The window
+    count is closed (n with offset + sum eps n = l counts) and the offset is subtracted from the budget."""
+    assert window_count([Fraction(1)], Fraction(1), offset=Fraction(1)) == 1
+    assert window_count([Fraction(1)], Fraction(3), offset=Fraction(1)) == 3
+    assert window_count([Fraction(1)], Fraction(1, 2), offset=Fraction(1)) == 0
     rng = np.random.default_rng(6101)
     for _ in range(25):
         k = int(rng.integers(1, 4))
@@ -251,18 +272,35 @@ def test_capacity_phase_diagram_and_c06_c07_tradeoff():
 
 def test_symmetry_breaking_gauge_quotient_and_finite_orbit_escapes():
     """Spectator tower l^2(Z) (x) C^3 with internal clock t = (0, 1/2, 2) and l = 1.  Translation invariance
-    (mu = 0): the shift commutes with T, the orbit S^k e_0 is orthonormal and the window is infinite (count
-    2 (2M + 1) on |x| <= M), so no compact-resolvent comparator exists on the kinematic space.  A confining
-    symmetry-breaking term mu X^2 makes T compact-resolvent with exact window sum_j (2 floor(sqrt((l - t_j)/mu)) + 1),
-    which diverges as mu -> 0; the shift then moves the clock by mu (2x + 1), an unbounded shift.  A gauge quotient
-    by Z leaves rank 2 and a finite orbit Z_N leaves rank 2N."""
+    (mu = 0): the shift S commutes with T (checked by applying both to vectors), the orbit S^k psi is orthonormal and
+    the window is infinite (count 2 (2M + 1) on |x| <= M), so no compact-resolvent comparator exists on the
+    kinematic space.  A confining symmetry-breaking term mu X^2 makes T compact-resolvent with exact window
+    sum_j (2 floor(sqrt((l - t_j)/mu)) + 1), which diverges as mu -> 0; the shift then moves the clock by
+    S^dag T S - T = mu (2X + 1), unbounded in both directions.  The gauge quotient, defined by group averaging
+    <eta(u), eta(v)> = sum_n <u, S^n v> on finitely supported data (the Z-invariant subspace is {0}), is C^3 with
+    clock t and rank 2: there A03 holds trivially.  A finite orbit Z_N leaves rank 2N.  Windows are closed."""
     t_levels = [Fraction(0), Fraction(1, 2), Fraction(2)]
     ell = Fraction(1)
     for m in (5, 50, 500):
         assert tower_window_brute(t_levels, Fraction(0), ell, m) == 2 * (2 * m + 1)
+    # an actual shift applied to a vector: orthonormal orbit, commuting with the translation-invariant clock
+    psi = {(0, 0): Fraction(3, 5), (0, 1): Fraction(4, 5)}
+    orbit = [tower_shift(psi, k) for k in range(-6, 7)]
+    gram = [[tower_inner(u, v) for v in orbit] for u in orbit]
+    assert gram == [[Fraction(int(i == j)) for j in range(13)] for i in range(13)]
+    for k in (-3, 1, 4):
+        lhs = tower_clock(tower_shift(psi, k), t_levels, Fraction(0))
+        rhs = tower_shift(tower_clock(psi, t_levels, Fraction(0)), k)
+        assert lhs == rhs
+    # with mu > 0 the conjugated clock differs by mu (2x + 1) on site x, for negative and positive sites
+    mu = Fraction(1, 4)
+    for x in (-3, -1, 0, 2, 10):
+        e_x = {(x, 1): Fraction(1)}
+        moved = tower_clock(tower_shift(e_x, 1), t_levels, mu)
+        conj_minus = tower_inner(tower_shift(e_x, 1), moved) - tower_inner(e_x, tower_clock(e_x, t_levels, mu))
+        assert conj_minus == tower_shift_conjugation(mu, x) == mu * (2 * x + 1)
+    assert [tower_shift_conjugation(mu, x) for x in (-1, 0, 10, 100)] == [Fraction(-1, 4), Fraction(1, 4), Fraction(21, 4), Fraction(201, 4)]
     assert all(tower_shift_conjugation(Fraction(0), x) == 0 for x in range(-20, 21))
-    orbit = np.eye(41)[[20 + k for k in range(-10, 11)]]
-    assert np.allclose(orbit @ orbit.T, np.eye(21))
     prev = 0
     for mu in (Fraction(1), Fraction(1, 4), Fraction(1, 100), Fraction(1, 10**4)):
         x_max = int(math.isqrt(int(ell / mu)) + 3)
@@ -277,6 +315,22 @@ def test_symmetry_breaking_gauge_quotient_and_finite_orbit_escapes():
             )
     assert tower_window_formula(t_levels, Fraction(1, 4), ell) == 5 + 3
     assert tower_window_formula(t_levels, Fraction(1, 10**4), ell) == 201 + 141
-    assert [tower_shift_conjugation(Fraction(1, 4), x) for x in (0, 10, 100)] == [Fraction(1, 4), Fraction(21, 4), Fraction(201, 4)]
+    # gauge quotient by group averaging: the form only sees sum_x u(x, j), so the reduced space is C^3 with clock t
+    rng = np.random.default_rng(366)
+    basis = [{(x, j): Fraction(1)} for x in range(-2, 3) for j in range(3)]
+    form = sp.Matrix([[group_averaged_inner(u, v) for v in basis] for u in basis])
+    assert form.rank() == 3
+    for _ in range(10):
+        u = {(int(x), int(j)): Fraction(int(c)) for x, j, c in zip(rng.integers(-4, 5, 4), rng.integers(0, 3, 4), rng.integers(-3, 4, 4))}
+        v = {(int(x), int(j)): Fraction(int(c)) for x, j, c in zip(rng.integers(-4, 5, 4), rng.integers(0, 3, 4), rng.integers(-3, 4, 4))}
+        col_u = [sum((c for (x, j), c in u.items() if j == jj), Fraction(0)) for jj in range(3)]
+        col_v = [sum((c for (x, j), c in v.items() if j == jj), Fraction(0)) for jj in range(3)]
+        assert group_averaged_inner(u, v) == sum(a * b for a, b in zip(col_u, col_v))
+        assert group_averaged_inner(u, tower_clock(v, t_levels, Fraction(0))) == sum(a * t * b for a, t, b in zip(col_u, t_levels, col_v))
+        assert group_averaged_inner(u, tower_shift(v, 3)) == group_averaged_inner(u, v)
     assert quotient_window(t_levels, ell) == 2
     assert [ring_window(t_levels, n, ell) for n in (1, 7, 64)] == [2, 14, 128]
+    # closed windows: an internal level exactly at l is accepted on the ring and on the quotient
+    at_ell = [Fraction(0), Fraction(1, 2), Fraction(1), Fraction(2)]
+    assert quotient_window(at_ell, ell) == 3 and ring_window(at_ell, 7, ell) == 21
+    assert quotient_window([Fraction(1)], ell) == 1 and ring_window([Fraction(1)], 7, ell) == 7

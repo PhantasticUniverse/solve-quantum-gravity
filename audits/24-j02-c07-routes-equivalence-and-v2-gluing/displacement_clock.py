@@ -7,8 +7,10 @@ The free normal-ordered clock U = sum_k eps_k a_k^dag a_k obeys Mogni's displace
 u[W(f) psi] + u[W(-f) psi] - 2 u[psi] = 2 q(f) ||psi||^2 with q(f) = sum_k eps_k |f_k|^2, and a canonical pair
 (h, g) = (r e_k, i r e_k) has Omega = 2 r^2 and q(h) + q(g) = eps_k Omega.
 
-  * Mogni's packets (P05 (27)-(28)) with the C^2 bump F = tau^3 (1 - tau)^3: q -> 0 like 1/L, Omega -> 2 b int F'^2,
-    and the (D.40) radial term grows exponentially on the same packets;
+  * Mogni's packets (P05 (27)-(28)), specialised to the zero-extended polynomial bump F = tau^3 (1 - tau)^3 (C^2,
+    with C^1 derivative; Mogni uses a smooth compactly supported F) and a = b = 1: q -> 0 like 1/L,
+    Omega -> 2 int F'^2, and the (D.40) radial term is bounded below by a constant times e^{2L}/L on the same
+    packets (Mogni p. 20), with the explicit constant computed here;
   * the gap-compression step and the determinant obstruction of the Thm. 6.1 proof;
   * the symplectic capacity kappa_inf = liminf eps_k and the exact window counts of free clocks;
   * the C06 / C07 trade-off between unsubtracted and normal-ordered free clocks;
@@ -272,11 +274,38 @@ def tower_shift_conjugation(mu: Fraction, x: int) -> Fraction:
     return mu * ((x + 1) ** 2 - x**2)
 
 
+def tower_shift(vec: dict, k: int) -> dict:
+    """S^k on finitely supported vectors of l^2(Z) (x) C^m, stored as {(x, j): coefficient}: (S^k psi)(x + k, j) = psi(x, j)."""
+    return {(x + k, j): c for (x, j), c in vec.items()}
+
+
+def tower_clock(vec: dict, t_levels: list[Fraction], mu: Fraction) -> dict:
+    """T_mu = 1 (x) t + mu X^2 (x) 1 applied to a finitely supported vector."""
+    return {(x, j): (t_levels[j] + mu * x * x) * c for (x, j), c in vec.items()}
+
+
+def tower_inner(u: dict, v: dict) -> Fraction:
+    """<u, v> for real finitely supported vectors."""
+    return sum((c * v[key] for key, c in u.items() if key in v), Fraction(0))
+
+
+def group_averaged_inner(u: dict, v: dict) -> Fraction:
+    """Group-averaging (rigging) form <eta(u), eta(v)> = sum_n <u, S^n v> over the shift group Z, for finitely
+    supported u, v; only finitely many n contribute.  The Z-invariant subspace of l^2(Z) (x) C^m is {0}, so the gauge
+    quotient is defined by this form on finitely supported data (its completion is the reduced space C^m)."""
+    if not u or not v:
+        return Fraction(0)
+    xs_u = [x for x, _ in u]
+    xs_v = [x for x, _ in v]
+    return sum((tower_inner(u, tower_shift(v, n)) for n in range(min(xs_u) - max(xs_v), max(xs_u) - min(xs_v) + 1)), Fraction(0))
+
+
 def ring_window(t_levels: list[Fraction], n_sites: int, ell: Fraction) -> int:
     """Finite orbit Z_N: T = 1 (x) t on l^2(Z_N) (x) C^m has window rank N #{j : t_j <= l}."""
     return n_sites * sum(1 for t in t_levels if t <= ell)
 
 
 def quotient_window(t_levels: list[Fraction], ell: Fraction) -> int:
-    """Gauge quotient by the shift group: the reduced space is C^m with clock t."""
+    """Gauge quotient by the shift group (group averaging on finitely supported data): the reduced space is C^m with
+    clock t, a finite-dimensional space on which A03 holds trivially with H_conf = t."""
     return sum(1 for t in t_levels if t <= ell)

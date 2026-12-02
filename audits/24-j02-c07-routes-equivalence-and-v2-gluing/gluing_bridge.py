@@ -10,10 +10,12 @@ orthonormal pairs e_i (x) conj(e_j).  The cut vector of (5.36) and (D.22) is
 
 and Z_P[X] = <Phi_P, X Phi_P>.  The relative boost acts on the conjugate copy by exp(i eta s_j / (2 pi)) (D.23).
 The uncut preparation is a separate normalisable vector Psi_unc with finite squared norm N_unc (the reading of
-App. F.3 in which Z[X] = N_unc <Psi_unc, X Psi_unc> is finite); nothing in (a)-(c) below ties it to Phi_P.
+App. F.3 in which Z[X] = N_unc <Psi_unc, X Psi_unc> is finite); nothing in (a)-(c) below ties it to Phi_P.  The
+insertions are reflections O = 1 - 2|Psi_unc><Psi_unc| chosen with the uncut vector; neither model synthesizes the
+physical shear insertion of (5.38) and (5.42a).
 
   * Model A (exact, SymPy): Psi_unc is orthogonal to the diagonal sector span{e_i (x) conj(e_i)}, so
-    <Delta_eta O>_P = 0 on every finite cut and Z_P[X] = -(delta/2) Z_P exactly.
+    <Delta_eta O>_P = 0 on every basis-adapted finite cut and Z_P[X] = -(delta/2) Z_P exactly.
   * Model B (the paper's own chain): Psi_unc lies in the diagonal sector on two well separated areas, the
     intermediate states sit in a narrow interval I except one per cycle of length r, W = f_b(s) e^{-s} as in (5.30),
     and (D.23) -> (5.37) -> (D.24) -> (D.25) certify the margin of (5.42b) on every finite union of cycles.
@@ -192,6 +194,12 @@ def open_cut_pairing(chi: dict, omega: dict, cut: set, c_entries: dict) -> Fract
     """<chi (x) conj(omega), Phi_P> = sum_{i in P} conj(chi_i) sqrt(w_i) omega_i = <chi, C_b P omega> (real data;
     c_entries[i] = sqrt(w_i), rational in the models used here)."""
     return sum((chi[i] * c_entries[i] * omega[i] for i in cut if i in chi and i in omega), Fraction(0))
+
+
+def open_cut_absolute_sum(chi: dict, omega: dict, cut: set, c_entries: dict) -> Fraction:
+    """sum_{i in P} |<C^dag chi, e_i> <e_i, omega>|, which (4.42) bounds by ||C^dag chi|| ||omega|| (Cauchy-Schwarz on
+    the absolute terms; stronger than the bound on the absolute value of the signed pairing)."""
+    return sum((abs(chi[i] * c_entries[i] * omega[i]) for i in cut if i in chi and i in omega), Fraction(0))
 
 
 def normalized_product_overlap_bound(rank: int, floor: Fraction) -> Fraction:
