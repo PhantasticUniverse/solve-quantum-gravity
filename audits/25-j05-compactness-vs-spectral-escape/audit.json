@@ -1,0 +1,132 @@
+{
+  "audit_id": "25-j05-compactness-vs-spectral-escape",
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "title": "Audit 25 (candidate J05). Compactness versus spectral escape in a bounded clock window",
+  "claim_ids": [
+    "C06",
+    "C07"
+  ],
+  "task_id": "T01",
+  "contract_tier": "reproducible_computation",
+  "paper_version": "arXiv:2611.34924v2",
+  "date": "2026-12-02T11:37Z",
+  "provenance": "Team Astra (GPT-6.2 Astra). Conditional operator analysis combining Audit 12 R1/A03, Audit 22 Theorems I.2 and II.3, Audit 23 Part I, and Mogni P05’s radial test-family and remainder estimates. The scientific question links T01 and T03.",
+  "summary": "Common compact confinement bounds the rank and preserves the reading threshold even under weak form liminf alone. The optimal finite-head brightness bound identifies when windows must empty and how much darkness surviving windows require. Four operator models distinguish collapse, dark-line survival, noncompact escape and capped versus migrating area. The physical comparison, commutator remainder and brightness for the gravitational clock remain open.",
+  "files": [
+    "audits/25-j05-compactness-vs-spectral-escape/MUTATION_AUDIT.md",
+    "audits/25-j05-compactness-vs-spectral-escape/PROOF.md",
+    "audits/25-j05-compactness-vs-spectral-escape/compactness.py",
+    "audits/25-j05-compactness-vs-spectral-escape/models.py",
+    "audits/25-j05-compactness-vs-spectral-escape/pincer.py",
+    "audits/25-j05-compactness-vs-spectral-escape/test_compactness.py",
+    "audits/25-j05-compactness-vs-spectral-escape/test_models.py",
+    "audits/25-j05-compactness-vs-spectral-escape/test_pincer.py"
+  ],
+  "layer1_witnesses": [
+    {
+      "claim_id": "C07",
+      "kind": "numerical",
+      "file": "audits/25-j05-compactness-vs-spectral-escape/test_compactness.py",
+      "symbol": "test_closed_rank_includes_multiplicity_and_noncommuting_compressions",
+      "scope": "Count an exactly degenerate closed endpoint and compute the comparison margin, head trace and tail mass of an independently rotated complex compression."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "numerical",
+      "file": "audits/25-j05-compactness-vs-spectral-escape/test_compactness.py",
+      "symbol": "test_first_excluded_energy_attains_the_refined_tail_ceiling",
+      "scope": "Check exact two-level energy ceilings, their attainment in isometric line compressions, and a rank-two example distinguishing the greatest leakage from a trace."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/25-j05-compactness-vs-spectral-escape/test_compactness.py",
+      "symbol": "test_gsr_closed_endpoint_trace_and_compact_weak_limit",
+      "scope": "Check alternating endpoint ranks and extended resolvent errors on discrete cuts, a unit sequence with vanishing high-mode tail, and a weaker limiting form with a low expectation but a spectral component above the reading cutoff."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "symbolic",
+      "file": "audits/25-j05-compactness-vs-spectral-escape/test_compactness.py",
+      "symbol": "test_single_fixed_core_attains_enlarged_reading_without_compact_tails",
+      "scope": "On the moving two-level block derive the effective energy 25/6 by Schur reduction and a nonvanishing moving resolvent component. The single fixed head retains mass 9/25."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "numerical",
+      "file": "audits/25-j05-compactness-vs-spectral-escape/test_compactness.py",
+      "symbol": "test_negative_compact_resolvent_loses_both_trapping_and_rank",
+      "scope": "Diagonal cuts of the unbounded-below negative ladder have growing accepted rank, no overlap with the nonnegative-energy head, and a decaying omitted resolvent norm."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/25-j05-compactness-vs-spectral-escape/test_pincer.py",
+      "symbol": "test_effect_minimum_by_independent_semidefinite_optimization",
+      "scope": "Compare the analytic minimum to independent two-by-two positive-effect optimization at 25 pairs and an exact rational primal/dual certificate."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/25-j05-compactness-vs-spectral-escape/test_pincer.py",
+      "symbol": "test_phase_rotated_extremizers_and_near_threshold_readings",
+      "scope": "Measure both branches on complex two-level extremizers, resolve their relative phase and compare one-ulp-above-threshold values to high-precision symbolic references."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/25-j05-compactness-vs-spectral-escape/test_pincer.py",
+      "symbol": "test_compressed_dark_amplitude_for_complex_nonprojective_effects",
+      "scope": "Compare compressed minimum brightness with independently resolved singular values and squared dark amplitudes in three non-coordinate subspaces of fixed-seed complex nonprojective effects."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/25-j05-compactness-vs-spectral-escape/test_pincer.py",
+      "symbol": "test_inverse_brightness_plateau_and_persistent_dark_defect",
+      "scope": "Verify the inverse bound, saturation plateau and sharp finite-cap dark defect on constructed effects, including four positive caps tending toward zero."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/25-j05-compactness-vs-spectral-escape/test_models.py",
+      "symbol": "test_mogni_rate_pairs_and_first_empty_window",
+      "scope": "Resolve oriented quadrature commutators on interior number states, exact model levels and the first empty even cutoff N=10 versus N=12 from the L=2 pincer."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "symbolic",
+      "file": "audits/25-j05-compactness-vs-spectral-escape/test_models.py",
+      "symbol": "test_tilted_contact_and_dark_floor",
+      "scope": "Solve the two-flag comparison determinant exactly and check a tilted surviving line whose compressed dark defect exceeds the universal half floor by less than 2e-13."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/25-j05-compactness-vs-spectral-escape/test_models.py",
+      "symbol": "test_moving_active_flag_full_resolvent_and_window_remainder",
+      "scope": "Check explicit spectral blocks, rank-one acceptance and the moving-flag resolvent estimate, including zero signed remainder on the accepted line and a negative order-signal correction off it."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "numerical",
+      "file": "audits/25-j05-compactness-vs-spectral-escape/test_models.py",
+      "symbol": "test_noncompact_escape_against_fixed_observers",
+      "scope": "Check the unique moving accepted vacuum, exact geometric-packet resolvent responses and brightness of a fixed two-dimensional observer space with an infinite-rank comparison head."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/25-j05-compactness-vs-spectral-escape/test_models.py",
+      "symbol": "test_fixed_area_cap_and_migrating_coherent_state",
+      "scope": "Check the first empty capped cutoff N=18, then both fibre energies, inverse-density expectation and unit acceptance of a coherent superposition on two migrating uncapped area fibres."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/25-j05-compactness-vs-spectral-escape/test_models.py",
+      "symbol": "test_nondiagonal_capped_signal_and_signed_remainder_budget",
+      "scope": "Check the inverse-area congruence and its null direction for a noncommuting two-level density and effect. A vacuum quadrature saturates the signed remainder allowance at nondefault reading and energy normalization."
+    }
+  ]
+}
