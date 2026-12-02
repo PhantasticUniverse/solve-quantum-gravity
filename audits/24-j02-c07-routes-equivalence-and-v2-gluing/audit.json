@@ -1,0 +1,166 @@
+{
+  "audit_id": "24-j02-c07-routes-equivalence-and-v2-gluing",
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "title": "Audit 24 (J02). Implication lattice of the C07 candidate routes A01(i), A01(ii), A02, A03; an audit of v2 Sec. 7.3 and App. F.3; and Mogni P05 Thm. 6.1 versus finite rank",
+  "claim_ids": [
+    "C06",
+    "C07",
+    "C11"
+  ],
+  "task_id": "T03",
+  "date": "2026-12-02",
+  "paper_version": "arXiv:2611.34924v2",
+  "contract_tier": "reproducible_computation",
+  "acknowledges": [
+    "G01"
+  ],
+  "revision_disposition": "v2-native. Sec. 7.3 (p. 62) and App. F (F.3, pp. 96-98) are new in v2 and have no v1 counterpart. Checked v1 -> v2 map from text extracted from both PDFs: (5.30c) -> (5.35c), (5.31) -> (5.36), (5.32) -> (5.37), (5.33) -> (5.38), (5.38) -> (5.43), (5.39c) -> (5.44c), (4.29)-(4.30) -> (4.41)-(4.42); App. D keeps its numbers ((D.20)-(D.25), (D.36), (D.40), (D.45), (D.47)-(D.49) on v2 pp. 84-88); (E.15b) and (E.17) are on v2 p. 92. Campaign text quoting v1 numbers (C07, C08, Audits 07 and 12) is translated in PROOF.md. Mogni P05 (arXiv:2611.40520v1) uses v1 numbering for Chandrasekaran.",
+  "provenance": "Team Opus (Claude Opus 5.5 via Claude Code), Route A, junction J02. Primary sources read before any code: J02, A01-A04 and Q01; Audits 07, 12 and 22 (PROOF.md); text extracted from the arXiv:2611.34924v2 PDF (Sec. 5.3 pp. 45-50, Sec. 7.3 p. 62, p. 40, App. C (C.13)-(C.16) pp. 76-77, App. D.2-D.3 pp. 84-88, App. E pp. 89-93, App. F.3 pp. 96-98) and v1 PDF for numbering; text of Mogni P05 (Secs. 5-6, App. C). No code imported from other suites. Mogni proved Prop. 5.1, Cor. 5.2 and Thm. 6.1 and constructed the packets (27)-(28); Audit 12 gave the R1 comparator count, the R2 capture certificate and the R3 margin reductio and a convergent signed insertion at infinite trace; Audit 07 gave the replica criterion, the transfer R >= f^n Tr(sigma^n) and hidden-weight controls; Audit 13 (Lean) proved the C08 exhaustion dichotomy; S16 formalised the commuting orthonormal-orbit argument. These are re-derived or cross-checked here, not claimed. Standard tools: min-max, Fatou, bathtub (Neyman-Pearson), BCH for Weyl operators. Independent specialist review pending.",
+  "summary": "Part I: every exact step of v2 App. F.3 checks: (F.14b)'s constant 5 for any v_j and Delta_j, (F.15) (with sharp envelope m(1 + 2 log(1/m)) = o(sqrt m)), (C.15) and (F.16) (sharp Markov constant 1/4 vs printed 1/2), (F.17a), (F.17d), the one-loop value c_perp/(16 d^2) at eta = log 3, (D.20), (F.17f), (D.21) and (D.49); (D.36) and (F.17e) are order-of-magnitude estimates, and (F.16) needs |1> in the closed clock form domain (the J03 issue). F.3 supports the right-hand side of (5.42b), Z[X] > 0. Two operator models (an exact one, and one running the paper's own (D.23)-(D.25), (5.37) chain with W = f_b e^{-s}) satisfy Z[X] > 0, Z_P[X] <= -gamma Z_P on every finite cycle union, the floor (5.35c) and open-cut Cauchy-Schwarz with dim H_D = infinity. The missing bridge is lim_P Z_P[X] = Z[X]: the open-cut limit <chi, C_b omega> always exists, but it is a vector of H x conj H iff C_b is Hilbert-Schmidt iff A01(i), and with the margin even inf_P Z_P[X] > -infinity forces dim H_D <= -Z/(gamma c). Read through (E.15b), the uncut norm is Tr W itself. Part II: under the floor, with a fixed nonzero regular block, {F, A01(i), A02} are equivalent; A03 (equivalent to compact resolvent of T, i.e. finite windows at every threshold) is strictly stronger; A01(ii) without margin is strictly weaker. All 20 ordered pairs are certified (13 arrows, 7 separations). The menu is exhaustive only because A01(i) and A02 restate F; the one strictly stronger item, A03, does not cover F. Part III: Mogni's packets are reproduced exactly (q -> 0, Omega -> 1/385) while the (D.40) radial term grows like e^{2L}/L, so (D.45a)'s count cannot transfer to the quadratic delay (a statement about the quadratic clock; Mogni's (30)-(31) show the exact nonlinear reading penalises these packets). For free clocks the window is finite iff finitely many costs lie below l (capacity liminf eps_k), and an unsubtracted clock is nonempty with slack only if sum eps < infinity, which forces infinite rank. Normal ordering restores C06 but C07 then needs a cost floor above l, which corner packets violate. Confinement, gauge quotient or a finite orbit restore finite rank. Operator models only; no gravitational dimension is decided.",
+  "files": [
+    "audits/24-j02-c07-routes-equivalence-and-v2-gluing/PROOF.md",
+    "audits/24-j02-c07-routes-equivalence-and-v2-gluing/displacement_clock.py",
+    "audits/24-j02-c07-routes-equivalence-and-v2-gluing/f3_steps.py",
+    "audits/24-j02-c07-routes-equivalence-and-v2-gluing/gluing_bridge.py",
+    "audits/24-j02-c07-routes-equivalence-and-v2-gluing/route_lattice.py",
+    "audits/24-j02-c07-routes-equivalence-and-v2-gluing/test_displacement_clock.py",
+    "audits/24-j02-c07-routes-equivalence-and-v2-gluing/test_f3_steps.py",
+    "audits/24-j02-c07-routes-equivalence-and-v2-gluing/test_gluing_bridge.py",
+    "audits/24-j02-c07-routes-equivalence-and-v2-gluing/test_route_lattice.py"
+  ],
+  "layer1_witnesses": [
+    {
+      "claim_id": "C07",
+      "kind": "symbolic",
+      "file": "audits/24-j02-c07-routes-equivalence-and-v2-gluing/test_f3_steps.py",
+      "symbol": "test_f14_wigner_constant_five_and_f15_sharp_envelope",
+      "scope": "Part I.A, v2 App. F.3. SymPy Wigner transform: W_1 = (4|alpha|^2 - 1) W_Omega for a^dag psi_0 and W_Omega is (C.16a); for (F.14a) with two modes E[(4|alpha|^2 - 1)^2] = 8|v|^4 - 4|v|^2 + 1 = 5 at |v| = 1, independent of Delta_j and hbar (F.14b). (F.15) holds; its sharp envelope over 0 <= f <= 1 is m(1 + 2 log(1/m)), attained by an indicator, at most 4 e^{-3/4}/sqrt 5 < 0.846 times sqrt(5m) and o(sqrt m); the lower envelope m + 2(1 - m) log(1 - m) is checked on random step functions."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "symbolic",
+      "file": "audits/24-j02-c07-routes-equivalence-and-v2-gluing/test_f3_steps.py",
+      "symbol": "test_c15_identity_and_f16_markov_constant_quarter_is_sharp",
+      "scope": "Part I.A. Exact rational spectral data: (C.15) ||psi - Psi_L||^2 + Q[Psi_L]/L = 1 - <psi|Psi_L> and Q[Psi_L] <= L/4 (equality at u = L). Markov gives ||(1 - P_D) Psi_L||^2 <= L/(4l), so (F.16) holds with the printed L/(2l) and with the sharp constant 1/4 (point mass at L(1 + 1/n), l = L: (n/(2n+1))^2 -> 1/4). (F.16) is conditional on |1> lying in the closed clock form domain (the J03 issue), granted here."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "numerical",
+      "file": "audits/24-j02-c07-routes-equivalence-and-v2-gluing/test_f3_steps.py",
+      "symbol": "test_f17a_f17d_excluded_component_bounds_exact_and_attained",
+      "scope": "Part I.A. (F.17a): for a unitary boost commuting with P_D, <psi|B|psi> - <psi|P_D B P_D|psi> = <(1-P_D)psi|B|(1-P_D)psi> to 1e-13 (50 Haar samples), bounded by ||(1-P_D)psi||^2 with equality when B = 1 off the window. (F.17d): the omitted boost change is <= 2p||psi_L|| ||psi_R||, attained by opposite right-sided excluded components."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "symbolic",
+      "file": "audits/24-j02-c07-routes-equivalence-and-v2-gluing/test_f3_steps.py",
+      "symbol": "test_one_loop_boost_ratio_d21_and_f17c_value",
+      "scope": "Part I.A. From (5.33d): the ratio (5.34) is 4e^eta/(1 + e^eta)^2 = sech^2(eta/2) (3/4 at eta = log 3), (D.21)'s vacuum side is c_perp tanh^2(eta/2)/4, and the one-loop change behind (F.17c) is exactly c_perp/(16 d^2) at eta = log 3, positive for eta > 0."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "symbolic",
+      "file": "audits/24-j02-c07-routes-equivalence-and-v2-gluing/test_f3_steps.py",
+      "symbol": "test_d20_sin_sin_closed_form_f17f_limit_and_d49_cauchy_schwarz",
+      "scope": "Part I.A. (D.20) E sin(jL X) sin(jR Y) = exp(-(jL^2 GLL + jR^2 GRR)/2) sinh(jL jR GLR) from the characteristic function and by 80-point Gauss-Hermite (1e-13), odd in jL; (F.17f) limits <O>/j^2 -> GLR and delta_eta/j^2 -> change of GLR with the dominating bound |sin a sin b| <= |ab|; (D.49) Z2cyc/Z1^2 >= 1/int e^s d(s) on a discrete area measure, with equality iff k_a(s) is proportional to e^s."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "symbolic",
+      "file": "audits/24-j02-c07-routes-equivalence-and-v2-gluing/test_gluing_bridge.py",
+      "symbol": "test_model_a_uncut_positive_and_exact_cut_margin_at_infinite_dimension",
+      "scope": "Part I.B, Model A (exact SymPy). Psi_unc = (e_0 x conj e_1 + e_1 x conj e_0)/sqrt 2, O = 1 - 2|Psi_unc><Psi_unc|, eta = 2 pi, areas 0 and pi/2: delta = 1 and Z[X] = 1/2 > 0 (the boost acts only on the conjugate copy, checked with asymmetric probes), while <Delta_eta O>_P = 0 and Z_P[X] = -Z_P/2 on every finite cut (cycle unions and arbitrary sets), with Z_P = 5n/4 on n cycles under the floor c = 1/4. Conditions (a) Z[X] > 0, (b) uniform margin and (c) (5.35c) hold at dim H_D = infinity."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "numerical",
+      "file": "audits/24-j02-c07-routes-equivalence-and-v2-gluing/test_gluing_bridge.py",
+      "symbol": "test_model_b_paper_chain_certifies_margin_while_cut_sums_diverge",
+      "scope": "Part I.B, Model B. W = f_b(s) e^{-s} (5.30) with floor c = e^{-s_*} m_b (5.35c), cycles of length 160 with one vector outside I = [1/4, 3/10] each, eta = 2 pi^2. On ten finite cycle unions (D.23), (5.37), (D.24)-(D.25) and spread <= (Delta s)^2 + s_*^2/(rc) hold, with the bound and the certified constant 2 pi sqrt((Delta s)^2 + s_*^2/(rc)) checked in closed form, certifying |<Delta O>_P| <= delta/2 - gamma with gamma > 0.048, i.e. (5.42b)-(5.43) with a uniform margin. Exact closed form Z_P[X] = delta(2 sqrt(w_a w_b) 1[a,b in P] - Z_P/2) -> -infinity (< -500 at 12 cycles) while the normalisable uncut vector on the same two areas has Z[X] = 1/2."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "symbolic",
+      "file": "audits/24-j02-c07-routes-equivalence-and-v2-gluing/test_gluing_bridge.py",
+      "symbol": "test_open_cut_limit_exists_but_no_normalisable_uncut_vector",
+      "scope": "Part I.B, the bridge (exact rationals). The open-cut pairing <chi x conj omega, Phi_P> = <chi, C_b P omega> obeys (4.42) and is eventually constant on two different exhaustions, but ||Phi_P||^2 = Z_P >= c rank P, Phi_P is not Cauchy (increments >= c times added rank) and |<chi x conj omega, Psi_P>|^2 <= 1/(c rank P) (normalised cut states tend weakly to 0, Mogni Cor. 5.2 in the doubled space), a bound attained asymptotically (exact ratio n/(n+3)). With trace-class C = diag(2^-i) the tail is exactly (4/3)(4^-n - 4^-60)."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "numerical",
+      "file": "audits/24-j02-c07-routes-equivalence-and-v2-gluing/test_gluing_bridge.py",
+      "symbol": "test_e15b_uncut_norm_and_e17_closed_contraction_are_a01i",
+      "scope": "C11 x J02. (E.17)'s |Tr_{H_D} a| <= d_D ||a|| on random matrices, sharp at a = +-1; P05 sandwich c d <= Tr W <= d. Under the floor the closed contraction of the allowed W (the (E.15b) uncut squared norm) has partial sums 5n/8 >= n/4, so Condition 5 for W holds iff Tr W < infinity iff dim H_D < infinity; Model A's separately normalised uncut vector keeps delta = 1 at dim H_D = infinity."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "symbolic",
+      "file": "audits/24-j02-c07-routes-equivalence-and-v2-gluing/test_route_lattice.py",
+      "symbol": "test_p05_prop51_cor52_sharp_and_a01i_iff_finite_dimension",
+      "scope": "Part II. Mogni P05 Prop. 5.1 c dim <= Tr W <= dim on 100 random rational spectra in [c, 1], attained at W = cI and W = I; Cor. 5.2 w/p <= d <= w/(cp) attained at the endpoints; out-of-range spectra rejected; partial closed traces 5n/8 at infinite rank. A01(i) <=> F."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "symbolic",
+      "file": "audits/24-j02-c07-routes-equivalence-and-v2-gluing/test_route_lattice.py",
+      "symbol": "test_a02_transfer_two_nets_and_floor_sharpness",
+      "scope": "Part II, A02 (exact Fractions). F => A02 for S != 0: f_V >= Tr(SWS)/Tr W = 16/25 with equality at P_V = I, h_V = 5/8 constant. A02 => F: Z_V <= h^{-1}/f (equality for projection blocks), R_V >= f^2 h, and Schatten contraction under coherent W. At dim = infinity: h-only (f = 4/(5N)), f-only (f = 4/5, h = 1/N), the same S on a second strongly exhaustive net (f = 4/(4 + N)), and a non-exhaustive net (f = 4/5, h = 1, R = 17/25). Finite-dimensional projections have ||P - I|| in {0, 1}."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "numerical",
+      "file": "audits/24-j02-c07-routes-equivalence-and-v2-gluing/test_route_lattice.py",
+      "symbol": "test_a03_minmax_count_and_finite_window_without_comparator",
+      "scope": "Part II, A03. Random 8x8 tests of min-max: T >= aH - b gives lambda_k(T) >= a lambda_k(H) - b and N_T(l) <= N_H((l + b)/a), with equality at T = aH - b. Separator T = diag(0, 2, 2, ...): window rank 1 at l = 1 and n at l = 2 on n probes; every comparator spectrum (k+1)^p, p in {1/2, 1, 2}, with a in {0.1, 1, 10}, b in {0, 5, 100}, is violated at a minimal index found by bisection and at all later indices. So F does not imply A03."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "symbolic",
+      "file": "audits/24-j02-c07-routes-equivalence-and-v2-gluing/test_route_lattice.py",
+      "symbol": "test_a01ii_convergent_signed_sum_margin_reductio_and_identity_subtraction",
+      "scope": "Part II, A01(ii) (exact Fractions). On l^2 with W = diag(1, 1/4, ...) and X = A x conj B (A = |u><u|, B = 2|u><u| - 1, u_i^2 = 2^{-i-1}), Z_P[X] = 2 s_P^2 - m_P -> 23/36 with an exact bound on every superset of the first k labels (41/36 at k = 1); Z_{1} = -1/32 and cuts omitting label 0 stay negative; Tr W = infinity. Identity subtraction t = 1/2 diverges. The margin reductio Tr W <= -Z/gamma is sharp on X = -gamma 1; without margin -A x conj A gives convergent nonpositive sums at dim = infinity."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "symbolic",
+      "file": "audits/24-j02-c07-routes-equivalence-and-v2-gluing/test_route_lattice.py",
+      "symbol": "test_twenty_arrow_lattice_certificates",
+      "scope": "Part II. All 20 ordered pairs of {F, A01(i), A01(ii), A02, A03}: 13 valid arrows consistent with every certified model and 7 non-arrows, each separated: FIN_NO_A03 separates {F, A01(i), A02, A01(ii)} -> A03; INF_CONV separates A01(ii) -> {F, A01(i), A02}. Under the floor with S != 0, {F, A01(i), A02} is one class, A03 is strictly stronger and A01(ii) strictly weaker."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "symbolic",
+      "file": "audits/24-j02-c07-routes-equivalence-and-v2-gluing/test_displacement_clock.py",
+      "symbol": "test_mogni_packets_vanishing_delay_fixed_pairing_and_d40_blowup",
+      "scope": "Part III. Mogni P05 (27)-(28) with the C^2 bump tau^3(1-tau)^3 at L = 2, 4, 8, 16 (exact integrals, 60-digit evaluation): endpoint moments of h_L, g_L vanish exactly, L(q(h_L) + q(g_L)) -> 9/154 and Omega -> 1/385 within O(e^{-2L}); independent mpmath quadratures agree for every packet integral and for the whole pair at L = 3 (c built from quadrature moments). The (D.40) radial term exceeds (1 - e^{-2L})^2 e^{2L} int F'^2/(8L), so q/Q_rad drops by > 100 per step: no bound q >= aQ - b, and (D.45a)'s count for Q does not transfer to the quadratic delay. Quadratic clock only; Mogni's (30)-(31) show the exact nonlinear reading penalises these packets."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "numerical",
+      "file": "audits/24-j02-c07-routes-equivalence-and-v2-gluing/test_displacement_clock.py",
+      "symbol": "test_displacement_identity_weyl_relation_and_gap_compression",
+      "scope": "Part III. Truncated two-mode Fock space (22 levels, low-level vectors): the normal-ordered clock sum eps_k n_k (vacuum reading exactly 0) obeys P05 (29) with q(f) = sum eps_k |f_k|^2 to 1e-9, W(f)W(g) = e^{-i Omega}W(g)W(f) with Omega = 2 Im<f, g> (levels < 12, 1e-10), and canonical pairs have q(h) + q(g) = eps_k Omega. In a gapped clock the Thm. 6.1 compression step ||(1 - P0)W(+-f)|0>||^2 = 1 - e^{-||f||^2} <= 2q(f)/Delta holds."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "symbolic",
+      "file": "audits/24-j02-c07-routes-equivalence-and-v2-gluing/test_displacement_clock.py",
+      "symbol": "test_weyl_determinant_obstruction",
+      "scope": "Part III. Exact clock/shift matrices realise AB = e^{2 pi i/d} BA for d = 2..6 with det and trace identities; for theta/(2 pi) = sqrt 2 - 1, |e^{i theta d} - 1| > 1e-3 for all d <= 400, so no finite-dimensional ground space carries the rescaled Weyl pair (the determinant step of Thm. 6.1); Omega(h, lambda g) = lambda Omega(h, g)."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "symbolic",
+      "file": "audits/24-j02-c07-routes-equivalence-and-v2-gluing/test_displacement_clock.py",
+      "symbol": "test_capacity_phase_diagram_and_c06_c07_tradeoff",
+      "scope": "Part III, J02 x J03 trade-off (exact). Window counts by dynamic programme agree with brute force; (q(h)+q(g))/|Omega| >= min eps on the support, equality on canonical pairs. Rank 1_{U0 <= l} is finite iff finitely many eps_k <= l (both boundary behaviours at l = liminf eps_k occur). Corner costs v_k(1 - v_k) give growing windows at l = 1/10, 1/1000. Unsubtracted: sum eps = infinity accepts nothing at l = 3, 10 (C06 collapse); corner costs give E0 = 1/3 with only the vacuum at l = E0 and growing windows at E0 + 1/100."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "symbolic",
+      "file": "audits/24-j02-c07-routes-equivalence-and-v2-gluing/test_displacement_clock.py",
+      "symbol": "test_symmetry_breaking_gauge_quotient_and_finite_orbit_escapes",
+      "scope": "Part III, escapes (exact). Spectator tower l^2(Z) x C^3, t = (0, 1/2, 2), l = 1: translation-invariant clock has window 2(2M + 1) on |x| <= M and an orthonormal commuting shift orbit (no A03 on the kinematic space); mu X^2 gives the exact window sum_j (2 floor(sqrt((l - t_j)/mu)) + 1) (8 at mu = 1/4, 342 at mu = 1e-4) matching brute force, with unbounded shift mu(2x + 1); gauge quotient by Z leaves 2 and a Z_N orbit leaves 2N."
+    }
+  ]
+}
