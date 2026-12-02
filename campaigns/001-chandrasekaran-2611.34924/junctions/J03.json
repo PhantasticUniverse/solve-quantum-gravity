@@ -53,6 +53,13 @@
       "result_anchor": "audits/22-j03-spectral-escape-and-clock-survival/PROOF.md Thms. I.1–I.3, Prop. II.1b, Thms. II.2–II.3; test_spectral_escape.py :: test_dyadic_running_chain_escapes_with_summable_f12_shells; test_survival.py :: test_strong_resolvent_portmanteau_bounds_and_gap_pollution; test_fock_clock.py :: test_audit19_filtered_vacuum_and_classical_quantum_boundaries; test_h2_transport.py :: test_pair_sum_is_uniform_in_n_block_bound_versus_eq24; test_scale_separation.py :: test_audit16_vacuum_dephasing_reconciled_by_divergent_focusing; test_bright_window.py :: test_positive_rank_bright_flag_model_rate_sharpness_and_dark_survival"
     },
     {
+      "kind": "audit",
+      "id": "23-j03-quantum-assumption1-and-fluctuating-area",
+      "role": "J03 Phase 2 probing Mogni quantum Assumption 1: proves capped patch inverse-area commutator floor (Λ_N^(0)/K_max) vs. uncapped corner-area migration, curved H² Laplace–Beltrami +ħ²/4 & signed cubic Weyl ordering cancellations, finite-rank boundary-kernel extrema, and a finite two-mode filtered chiral clock",
+      "relationship": "composes_with",
+      "result_anchor": "audits/23-j03-quantum-assumption1-and-fluctuating-area/PROOF.md Parts I–IV; test_area_model.py :: test_area_coherence_fibre_compression_and_sharp_floor, test_integrated_area_ceiling_allows_smooth_pointwise_concentration; test_ordering.py :: test_shifted_cubic_midpoint_operator_and_commutator_on_arbitrary_jet; test_boundary_kernel.py :: test_shrinking_field_and_shear_cells_have_distinct_sharp_rates; test_chiral_clock.py :: test_arc_gap_exact_invariants_and_squeezed_ground"
+    },
+    {
       "kind": "siphon",
       "id": "S04",
       "role": "Linearized null-cone clock UV divergence numerics",
@@ -86,9 +93,16 @@
       "role": "Corollary 3.2 & Theorem 4.2 proving vanishing shrinking-packet shear commutator expectation is necessary for finite clock readings",
       "relationship": "composes_with",
       "result_anchor": "P05 arXiv:2611.40520v1 Cor. 3.2, Sec. 4 Thm. 4.2 & App. A Eq. (19)"
+    },
+    {
+      "kind": "commentary",
+      "id": "P06",
+      "role": "Dirichlet–Poisson filtered chiral single-polarization clock achieving compact resolvent & quadratic counting while requiring c/η(c) → 0 for classical concentration (antecedent to Audit 23 Part IV)",
+      "relationship": "composes_with",
+      "result_anchor": "P06 Romero Zenodo 10.5281/zenodo.24733337 (v1.0, 2026-12-01) Secs. 2–10 (modified Wick kernel, compact resolvent & concentration criterion)"
     }
   ],
-  "synthesis_statement": "Composes Mogni's necessary condition (P05 Thm. 4.2 & App. A Eqs. 13/23), Audit 16's exact H² parallel-transport bracket, Silva's (P04) vertex-averaging QEI, Audit 17's Lean 4 Mehler–Hardy threshold, Audit 19's v2 fn. 18 vs. Eq. (5.21) limit split, and Audit 21's (F.12) shells. Audit 22 executes this cross-lineage composition: verifying Audit 16's kernel equals Mogni's Eq. (13), reconciling Audit 16's ⟨cos⟩ = 0.12 with Mogni via scale separation D_M ≤ (2δ/a)Ξ⁽²⁾ (Audit 16's vacuum focusing grows ×4–5 per M-doubling), removing the √(N/2) factor from Mogni's classical transport estimate (24) via a uniform-in-N cell-diagonal block bound, proving rank P_N ≥ 1 does not block strong escape even with summable (F.12) shells, separating classical Σa_k mass from filtered-vacuum Σa_k² survival, and proving a positive-rank fixed-window escape bound P_N A_N P_N ≤ ((βℓ + r_N)/Λ_N) P_N without a global scalar floor.",
-  "what_becomes_possible": "Sharpens Q03 / T01 beyond whether finite-cutoff P_N has positive rank to two precise continuum obligations: (1) establish generalized strong resolvent convergence (or Mosco lower semicontinuity) together with a cutoff-independent nonzero overlap limsup ‖P_N φ‖ > 0 (since rank P_N ≥ 1 and summable (F.12) shells do not prevent strong escape), and (2) test whether quantum operator ordering, boundary/edge-mode terms, or fluctuating local area density violate Audit 22's (H2) no-Ω(Λ_N)-cancellation hypothesis (Mogni's quantum Assumption 1 remains open for the coupled gravitational clock).",
+  "synthesis_statement": "Directly composed in Audits 22 and 23 (drawing on Audits 16, 17, 19, 20, 21, Mogni P05, and Romero P06; note that P04, S04, S10, and S15 remain prospective background sources not yet formally composed into a single operator model here). Audit 22 verifies Audit 16's kernel equals Mogni's Eq. (13), reconciles Audit 16's ⟨cos⟩ = 0.12 with Mogni via scale separation D_M ≤ (2δ/a)Ξ⁽²⁾, removes √(N/2) from Mogni's classical Eq. (24), proves rank P_N ≥ 1 escapes strongly even with summable (F.12) shells, separates Σa_k vs. Σa_k² survival, and proves the positive-rank escape bound P_N A_N P_N ≤ ((βℓ + r_N)/Λ_N) P_N. Audit 23 (J03 Phase 2) then tests quantum Assumption 1 across four mechanisms: a capped angular patch preserves an inverse-area commutator floor (Λ_N^(0)/K_max) while uncapped area-fibre dilation escapes in the corner coordinate (and Eq. 5.26d's integrated area cap imposes no pointwise continuum ceiling), curved H² volume measure shifts by +ħ²/4 while independent cubic Weyl reordering can cancel a constant classical bracket when coefficients grow with resolution, finite-rank same-branch boundary kernels yield distinct shrinking-cell rates, and a two-mode normally ordered chiral clock (motivated by P06) drops below the coherent minimum already at zero filter strength. Companion junction J05 (Audit 25) further shows that adding common compact confinement (A03) preserves the original threshold ℓ even under weak Mosco liminf alone, while triggering a sharp dark-sector pincer against A05.",
+  "what_becomes_possible": "Sharpens Q03 / T01 to two exact continuum obligations linked directly to J05: (1) establish generalized strong resolvent convergence or compact-confinement Mosco survival with cutoff-independent nonzero overlap (since finite-cutoff rank ≥ 1, summable (F.12) shells, and uncapped area migration all fail to guarantee a limiting bounded-clock state), and (2) settle whether the coupled 4D gravitational clock violates Audit 22–23's one-sided remainder hypothesis (H2) via nonperturbative ordering/boundary cancellations or sustains the J05 dark-sector floor.",
   "target_task_id": "T01"
 }

@@ -1,7 +1,7 @@
 {
   "id": "A01",
   "title": "Finite ordinary closed trace Tr_{H_D}(C_b† C_b) < ∞ & signed cycle-sum convergence Z_P[X] → Z[X]",
-  "statement": "Two distinct non-circular premises enter Sec. 5.3 prior to invoking dim H_D < ∞: (i) finiteness of the ordinary closed diagonal trace Tr_{H_D}(W) < ∞ (with W = C_b† C_b), and (ii) exhaustion-independent convergence of signed finite-cut cycle sums Z_P[X] → Z[X] along the (D.24)–(D.25) unions. Connecting (i) and (ii) is not automatic; it requires additional operator hypotheses (uniform lower weight c > 0 in Eq. (5.35c) and trace-norm/nuclearity control) together with closed-gluing hypotheses (compatibility of finite-cut signed sums with the uncut amplitude Z[X] and uniform negative cycle margins).",
+  "statement": "Two distinct non-circular premises enter Sec. 5.3 prior to invoking dim H_D < ∞: (i) finiteness of the ordinary closed diagonal trace Tr_{H_D}(W) < ∞ (with W = C_b† C_b, equivalent to dim H_D < ∞ under the uniform lower weight floor c > 0 in Eq. 5.35c), and (ii) exhaustion-independent convergence of signed finite-cut cycle sums Z_P[X] → Z[X] along the (D.24)–(D.25) unions, which splits into convergence (ii-conv) and identification with the uncut amplitude (ii-id). Audit 24 certifies that under the uniform floor A01(i) is equivalent to dim H_D < ∞ and A02, while A01(ii) without a uniform negative cycle margin is strictly weaker (signed convergent sums can coexist with infinite trace and dim H_D = ∞).",
   "status": "unestablished",
   "paper_anchors": {
     "v1": "Sec. 5.2 Eqs. (5.30c), (5.38), (5.39c) pp. 41–43; App. E Cond. 1 & 5, Eqs. (E.15a), (E.17) pp. 76–79",
@@ -17,7 +17,8 @@
       "01-sec52-finite-dim-lean",
       "09-app-e-lorentzian-euclidean-lean",
       "13-sec52-ads-thermal-trace-lean",
-      "15-sec54-spatial-topology-null-states-lean"
+      "15-sec54-spatial-topology-null-states-lean",
+      "24-j02-c07-routes-equivalence-and-v2-gluing"
     ],
     "siphons": [
       "S02",

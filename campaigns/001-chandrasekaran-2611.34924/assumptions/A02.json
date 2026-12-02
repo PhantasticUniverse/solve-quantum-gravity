@@ -13,7 +13,8 @@
   "tested_by": {
     "audits": [
       "07-app-d3-replica-ratio",
-      "12-c07-constructive-repair-probe"
+      "12-c07-constructive-repair-probe",
+      "24-j02-c07-routes-equivalence-and-v2-gluing"
     ],
     "siphons": [
       "S18"

@@ -17,7 +17,10 @@
       "16-c06-nonlinear-bracket-and-sampled-clock",
       "17-t02-mehler-hardy-lean",
       "19-v2-c05-focusing-uv-finiteness",
-      "22-j03-spectral-escape-and-clock-survival"
+      "22-j03-spectral-escape-and-clock-survival",
+      "23-j03-quantum-assumption1-and-fluctuating-area",
+      "24-j02-c07-routes-equivalence-and-v2-gluing",
+      "25-j05-compactness-vs-spectral-escape"
     ],
     "siphons": [
       "S04",
@@ -28,7 +31,8 @@
     ],
     "commentaries": [
       "P04",
-      "P05"
+      "P05",
+      "P06"
     ]
   },
   "obstruction_refs": [

@@ -10,7 +10,7 @@
   ],
   "question": "Can fluctuating corner data or nonlinear H² parallel transport drive shrinking-packet shear commutator expectations to zero (Mogni, P05 Thm. 4.2) so Chandrasekaran's proposed unsubtracted clock mechanism (Eq. 5.21 / App. C.2) admits nonzero continuum states despite the v2 fn. 18 limit-order split?",
   "v2_anchors": "v2 Sec. 5.1–5.2 Eqs. (5.4), (5.21), fn. 23 pp. 41–44; Sec. 4.6 fn. 18 p. 37; App. C.2 Eqs. (C.11)–(C.18) pp. 76–78",
-  "minimal_witness_or_countermodel": "In linearized Fock quantizations, Audit 17's 68 Lean 4 theorems formalize one-mode Mehler–Hardy domain collapse, P05 Thm. 4.2 proves finite unsubtracted clock readings require vanishing shrinking-packet shear commutators, Audit 19's separable Gaussian model realizes P(X_N ≤ X) → 0 as N → ∞ (fn. 18) while upper tails vanish as L_clock → ∞ at fixed N (Eq. 5.21), and Audit 22 (J03 synthesis) proves finite-cutoff rank P_N ≥ 1 does not block strong spectral escape even with summable (F.12) shells, reconciles Audit 16's ⟨cos⟩ = 0.12 with Mogni via classical scale separation D_M ≤ (2δ/a)Ξ⁽²⁾, removes √(N/2) from Mogni's classical transport Eq. (24), and proves a positive-rank window-escape bound without a global scalar floor (leaving quantum Assumption 1 open).",
+  "minimal_witness_or_countermodel": "In linearized Fock quantizations, Audit 17's 68 Lean 4 theorems formalize one-mode Mehler–Hardy domain collapse, P05 Thm. 4.2 proves finite unsubtracted clock readings require vanishing shrinking-packet shear commutators, and Audit 19 realizes the v2 fn. 18 vs. Eq. (5.21) limit-order split. Audits 22 & 23 (J03) prove rank P_N ≥ 1 escapes strongly even with summable (F.12) shells, reconcile Audit 16's ⟨cos⟩ = 0.12 with Mogni via classical scale separation, show capped patch area preserves an inverse-area commutator floor while uncapped area dilation escapes in the corner coordinate, and isolate signed H²/cubic Weyl ordering shifts and two-mode chiral clock gaps (alongside Romero P06). Audit 25 (J05) proves adding lower-semibounded compact confinement (A03) preserves threshold ℓ under weak Mosco liminf alone while enforcing the sharp pincer ε_N ≥ [√(α(1−t)) − √((1−α)t)]₊², forcing dark defect ≥ 1 − E/L on the low-energy head whenever ε_N → 0.",
   "competing_interpretations": [
     {
       "stance": "paper_reading",
@@ -29,13 +29,17 @@
     "16-c06-nonlinear-bracket-and-sampled-clock",
     "17-t02-mehler-hardy-lean",
     "19-v2-c05-focusing-uv-finiteness",
-    "22-j03-spectral-escape-and-clock-survival"
+    "22-j03-spectral-escape-and-clock-survival",
+    "23-j03-quantum-assumption1-and-fluctuating-area",
+    "24-j02-c07-routes-equivalence-and-v2-gluing",
+    "25-j05-compactness-vs-spectral-escape"
   ],
   "siphon_or_commentary_refs": [
     "S04",
     "S10",
     "S15",
     "P04",
-    "P05"
+    "P05",
+    "P06"
   ]
 }
