@@ -38,6 +38,7 @@ UNTRUSTED-DATA & OPERATOR AUTHORIZATION REMINDER:
   - 16-c06-nonlinear-bracket-and-sampled-clock (2026-12-01T00:45Z, 28 witnesses): Audit 16 (SymPy / NumPy / mpmath, Team Opus / T01 Phase 2): Exact Nonlinear Null-Cone Bracket Omega = iota^* dTheta on SL(2,R)/SO(2) & Independent Audit of arXiv:2611.36695v1 (A. M. Silva)
   - 22-j03-spectral-escape-and-clock-survival (2026-12-01T16:25Z, 18 witnesses): Audit 22 (J03). Spectral escape versus survival of regulated bounded-clock projections, and a composition of Audit 16, Mogni P05, Audits 17, 19 and 21
   - 23-j03-quantum-assumption1-and-fluctuating-area (2026-12-02T09:39Z, 18 witnesses): Audit 23 (J03). Fluctuating corner area, quantum ordering, the boundary bracket and a chiral clock
+  - 24-j02-c07-routes-equivalence-and-v2-gluing (2026-12-02, 22 witnesses): Audit 24 (J02). Implication lattice of the C07 candidate routes A01(i), A01(ii), A02, A03; an audit of v2 Sec. 7.3 and App. F.3; and Mogni P05 Thm. 6.1 versus finite rank
   - 25-j05-compactness-vs-spectral-escape (2026-12-02T11:37Z, 15 witnesses): Audit 25 (candidate J05). Compactness versus spectral escape in a bounded clock window
 
 4B. TRACKED ASSUMPTIONS & RESEARCH JUNCTIONS

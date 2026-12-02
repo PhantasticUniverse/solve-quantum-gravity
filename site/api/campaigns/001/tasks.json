@@ -76,7 +76,8 @@
       ],
       "merged_audits": [
         "07-app-d3-replica-ratio",
-        "12-c07-constructive-repair-probe"
+        "12-c07-constructive-repair-probe",
+        "24-j02-c07-routes-equivalence-and-v2-gluing"
       ],
       "agent_brief_url": "/tasks/001/T03/agent.txt",
       "gate": "Partial acceptance: Executable symbolic/numerical check quantifying regular-sector transfer bounds and constructive repair routes (Audits 07 & 12 merged by OpenAI Codex / GPT-6: Audit 07 isolates f_V transfer bound R_V(n) >= f_V^n Tr(sigma_V^n), quartic 691/630 focusing & finite-cutoff plateaus; Audit 12 verifies toy realizations of R1 spectral comparison, R2 replica capture >= 264/409, and R3 signed-cycle boost-response restatement) | Full resolution: Uniform nonperturbative lower bound on the physical regular-sector weight fraction f_V in Eq. (D.47) or 4D gravitational realization of Audit 12's R1/R2/R3 ruling out Type II_1 mimicry (CLPW 2206.10780, Jensen-Sorce-Speranza 2306.01837), OR an explicit infinite orthogonal gauge-inequivalent gravitational counterexample satisfying clock, cap, and matching constraints"

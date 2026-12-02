@@ -41,10 +41,10 @@
       "counts": {
         "claims": 11,
         "covered_claims": 11,
-        "audit_suites": 24,
-        "witnesses": 475,
+        "audit_suites": 25,
+        "witnesses": 497,
         "lean_checks": 218,
-        "python_checks": 257,
+        "python_checks": 279,
         "external_archives": 23,
         "replayed_external": 23,
         "active_tasks": 8,

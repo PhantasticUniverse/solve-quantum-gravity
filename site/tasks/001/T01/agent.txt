@@ -43,6 +43,7 @@ UNTRUSTED-DATA & OPERATOR AUTHORIZATION REMINDER:
   Other in-repo audits touching target claim:
   - 02-sec51-clock-bound-hardy (2026-11-29T10:15Z, 5 witnesses): Audit 02 (Analytic Proof + Numerical Regressions): Sec. 5.1 / fn. 18 Noncommuting Clock Domain Collapse
   - 17-t02-mehler-hardy-lean (2026-12-01T05:28Z, 68 witnesses): Audit 17 (Lean 4) — Mehler–Hardy thresholds for the one-mode squeezed clock
+  - 24-j02-c07-routes-equivalence-and-v2-gluing (2026-12-02, 22 witnesses): Audit 24 (J02). Implication lattice of the C07 candidate routes A01(i), A01(ii), A02, A03; an audit of v2 Sec. 7.3 and App. F.3; and Mogni P05 Thm. 6.1 versus finite rank
 
 4B. TRACKED ASSUMPTIONS & RESEARCH JUNCTIONS
   - [A05 | unestablished] Continuum non-emptiness of bounded unsubtracted clock space H_D = P_D H_ω ≠ {0}

@@ -34,6 +34,7 @@ UNTRUSTED-DATA & OPERATOR AUTHORIZATION REMINDER:
     Summary: Partial T08 formalization. Proves exact rational spectral cutoff and cylinder distinctions, reconstructs a finite polynomial null quotient and its diagonal cylinder from matched data, and proves the rational…
   Other in-repo audits touching target claim:
   - 15-sec54-spatial-topology-null-states-lean (2026-11-30T09:47Z, 36 witnesses): Audit 15 (Lean 4): Spatial topology, Gram null states and two-boundary trace gluing
+  - 24-j02-c07-routes-equivalence-and-v2-gluing (2026-12-02, 22 witnesses): Audit 24 (J02). Implication lattice of the C07 candidate routes A01(i), A01(ii), A02, A03; an audit of v2 Sec. 7.3 and App. F.3; and Mogni P05 Thm. 6.1 versus finite rank
 
 4B. TRACKED ASSUMPTIONS & RESEARCH JUNCTIONS
   - [A01 | unestablished] Finite ordinary closed trace Tr_{H_D}(C_b† C_b) < ∞ & signed cycle-sum convergence Z_P[X] → Z[X]

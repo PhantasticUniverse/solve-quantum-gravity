@@ -34,6 +34,8 @@ UNTRUSTED-DATA & OPERATOR AUTHORIZATION REMINDER:
     Summary: Derives the exact replica-ratio trace bound (liminf R_V(n) >= r > 0 => dim H_D <= r^{-1/(n-1)}/c), isolates the missing regular-sector weight fraction f_V via R_V(n) >= f_V^n Tr(sigma_V^n), exhibits two operators with…
   - 12-c07-constructive-repair-probe (2026-11-29T11:59Z, 17 witnesses): Three constructive repair targets for the finite diamond dimension: spectral comparison, replica capture and signed cycle gluing
     Summary: Conditional C07/G01 repairs in finite or separable operator models.
+  - 24-j02-c07-routes-equivalence-and-v2-gluing (2026-12-02, 22 witnesses): Audit 24 (J02). Implication lattice of the C07 candidate routes A01(i), A01(ii), A02, A03; an audit of v2 Sec. 7.3 and App. F.3; and Mogni P05 Thm. 6.1 versus finite rank
+    Summary: Part I: the exact steps of v2 App. F.3 check: (F.14a) with its printed conjugated v_j (a direct two-mode Wigner transform gives W_1/W_0 = 7 at v = (1, i)/sqrt 2, q = (2, 0), p = (0, 1)), (F.14b)'s constant 5 for any v_j…
   Other in-repo audits touching target claim:
   - 01-sec52-finite-dim-lean (2026-11-29T10:15Z, 8 witnesses): Audit 01 (Lean 4): Sec. 5.2 Cleared Finite-List Algebra, One-Line Rank Bound & Bool x Nat Exhaustion Illustration
   - 15-sec54-spatial-topology-null-states-lean (2026-11-30T09:47Z, 36 witnesses): Audit 15 (Lean 4): Spatial topology, Gram null states and two-boundary trace gluing
