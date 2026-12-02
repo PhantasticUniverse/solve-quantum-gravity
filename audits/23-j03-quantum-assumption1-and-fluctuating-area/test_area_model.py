@@ -34,11 +34,12 @@ def test_area_coherence_fibre_compression_and_sharp_floor():
     rng = np.random.default_rng(2301)
     ks = [0.9, 3.1, 6.0]
     dim, n_tests, hbar, solid_angle = 8, 10, 1.4, 0.7
+    coupling = 0.8
     weights = rng.normal(size=3) + 1j * rng.normal(size=3)
     weights /= np.linalg.norm(weights)
     commutator, energy, states = [], [], []
     for k in ks:
-        x, y, unitary = discrete_fibre(k, hbar, n_tests / (2 * solid_angle), 0.8, dim)
+        x, y, unitary = discrete_fibre(k, hbar, n_tests / (2 * solid_angle), coupling, dim)
         low = unitary[:, :-1]
         bracket = (x @ y - y @ x) / 1j
         commutator.append(n_tests / 2 * bracket)
@@ -47,18 +48,37 @@ def test_area_coherence_fibre_compression_and_sharp_floor():
         strength = hbar * n_tests / (2 * solid_angle * k)
         np.testing.assert_allclose(low.conj().T @ bracket @ low, strength * np.eye(dim - 1), atol=9e-13)
         np.testing.assert_allclose(np.linalg.eigvalsh(bracket)[0], -(dim - 1) * strength, atol=2e-13)
-        # Gaussian phase transports a vacuum to positive chirp away from the top defect.
-        q_eigs, q_vecs = np.linalg.eigh(x / np.sqrt(n_tests / (2 * solid_angle * k)))
-        reference = q_vecs @ (np.exp(0.4j * k * q_eigs**2 / hbar) * q_vecs[0, :])
-        np.testing.assert_allclose(states[-1], reference, atol=2e-14)
     expect = np.array([np.vdot(v, c @ v).real for c, v in zip(commutator, states)])
     focus = np.array([np.vdot(v, t @ v).real for t, v in zip(energy, states)])
     total = reference_sum(n_tests, hbar, solid_angle)
     np.testing.assert_allclose(focus * 4, expect, atol=2e-13)
     np.testing.assert_allclose(expect, total / np.array(ks), atol=2e-13)
     np.testing.assert_allclose(min(expect), total / max(ks), atol=2e-13)
-    np.testing.assert_allclose(abs(weights)**2 @ expect, total * np.sum(abs(weights)**2 / ks))
-    assert abs(np.vdot(states[0], states[-1])) < 0.9
+    # The full state is a single vector on area ⊗ oscillator. C preserves area.
+    psi = np.concatenate([w * state for w, state in zip(weights, states)])
+    c_full = np.zeros((len(ks) * dim, len(ks) * dim), dtype=complex)
+    for i, block in enumerate(commutator):
+        sector = slice(i * dim, (i + 1) * dim)
+        c_full[sector, sector] = block
+    assert abs(np.vdot(psi, psi) - 1) < 2e-14
+    expected = total * sum(abs(weight)**2 / k for weight, k in zip(weights, ks))
+    np.testing.assert_allclose(np.vdot(psi, c_full @ psi), expected, rtol=0, atol=3e-13)
+
+    # Trace out the oscillator. The off-diagonal area coherences retain the
+    # signed relative chirp, which a block-diagonal observable cannot detect.
+    # The spectral measure of the dim-level q/sqrt(hbar) Jacobi matrix in |0>
+    # is the dim-node Gauss–Hermite rule, normalized by sqrt(pi).
+    amplitudes = psi.reshape(len(ks), dim)
+    area_density = amplitudes @ amplitudes.conj().T
+    nodes, node_weights = np.polynomial.hermite.hermgauss(dim)
+    for i, ki in enumerate(ks):
+        for j, kj in enumerate(ks):
+            phase = np.exp(0.5j * coupling * (ki - kj) * nodes**2)
+            overlap = node_weights @ phase / np.sqrt(np.pi)
+            np.testing.assert_allclose(area_density[i, j], weights[i] * weights[j].conj() * overlap,
+                                       rtol=0, atol=2e-14)
+    fidelity = abs(np.vdot(states[0], states[-1]))**2
+    assert 0.35449198 < fidelity < 0.35449200
 
 
 def test_area_band_escape_threshold_and_fixed_lattice_normalization():
@@ -68,6 +88,7 @@ def test_area_band_escape_threshold_and_fixed_lattice_normalization():
         ground_at_one = sum(hbar * n / (8 * solid_angle) for _ in range(n // 2))
         dividing_k = ground_at_one / threshold
         for low, high, mass in [
+            (dividing_k / 4, dividing_k / 2, 0),
             (dividing_k / 2, dividing_k, 0),
             (dividing_k * 3 / 4, dividing_k * 5 / 4, Fraction(1, 2)),
             (dividing_k, dividing_k * 2, 1),
@@ -94,8 +115,11 @@ def test_integrated_area_ceiling_allows_smooth_pointwise_concentration():
         # Integrate over the polar cap u≥1-delta at the increasingly sharp peak.
         m_int = n**3
         mean = (1 + (1 - (1 - delta)**(m_int + 1)) / delta) / 2
-        assert mean * delta <= 1
-        assert reference_sum(n, Fraction(1), delta) / (2 * mean) >= Fraction(n**2, 8)
+        assert Fraction(1, 2) < mean * delta < (1 + delta) / 2
+        # Sampling the north-pole density instead of averaging over the cap
+        # gives a bounded signal as N grows: N³/[4(N³+2)] for this sequence.
+        pole_signal = reference_sum(n, Fraction(1), delta) / (2 * peak.subs(m, m_int))
+        assert Fraction(1, 5) < pole_signal < Fraction(1, 4)
 
 
 def test_corner_flows_transport_the_area_and_preserve_the_capped_floor():

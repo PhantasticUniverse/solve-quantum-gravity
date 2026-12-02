@@ -46,6 +46,24 @@ def test_arc_gap_exact_invariants_and_squeezed_ground():
         assert abs(ground - (geometric+hbar*(offset-gap))) < 2e-15
         assert abs(sum(spacings) - hbar*frequencies_sum) < 2e-15
         assert abs(np.prod(spacings)**2/hbar**4 - float(a.det()*c.det())) < 2e-15
+    # At the same arc the unfiltered pair coefficient is the sum-frequency
+    # sine integral; infinite damping projects onto the first Dirichlet mode.
+    raw_pair = sp.Matrix([[0, -mix/3], [-mix/3, 0]])
+    first_mode = sp.Matrix([1/sp.sqrt(2), 4/(3*sp.pi)])
+    for eta, band, reported_gap in ((0, raw_pair, 0.0546804),
+                                     (np.log(2)/2, b, 0.0279493),
+                                     (np.inf, first_mode * first_mode.T, 0.0713618)):
+        minus, plus = d - band, d + band
+        nu_sum = sp.sqrt(sp.trace(minus * plus) + 2 * sp.sqrt(minus.det() * plus.det()))
+        exact_gap = float((3 - nu_sum) / 2)
+        actual_d, actual_b = arc_blocks(np.pi/2, eta)
+        np.testing.assert_allclose(actual_b, np.array(band).astype(float), atol=3e-16, rtol=0)
+        reading, _ = oscillator_spectrum(actual_d, actual_b, geometric, hbar, 0)
+        assert abs((geometric - reading)/hbar - exact_gap) < 2e-15
+        assert abs(exact_gap - reported_gap) < 5e-8
+    # The same normally ordered clock with no pair creation has zero gap.
+    unpaired, _ = oscillator_spectrum(occupation, np.zeros_like(pair), geometric, hbar, 0)
+    assert abs(unpaired - geometric) < 2e-15
     # Project the exact quadratic Hamiltonian into a finite Fock rectangle.
     dim = 16
     lower = np.diag(np.sqrt(np.arange(1, dim)), 1)
@@ -99,7 +117,11 @@ def test_displaced_current_clock_mean_variance_and_concentration():
 def test_quadratic_spectral_count_including_threshold_degeneracy():
     """Count threshold lattice points independently and sandwich by triangle areas."""
     with pytest.raises(TypeError, match="exact rational"):
-        level_count(0.3, 0, (0.1, 0.2))
+        level_count(0.3, 0, (Fraction(1, 10), Fraction(1, 5)))
+    with pytest.raises(TypeError, match="exact rational"):
+        level_count(Fraction(2), 0.5, (Fraction(1, 2), Fraction(1, 3)))
+    with pytest.raises(TypeError, match="exact rational"):
+        level_count(Fraction(3, 10), Fraction(0), (0.1, 0.2))
     for rates in [(Fraction(3, 4), Fraction(9, 4)), (Fraction(6, 7), Fraction(4, 5))]:
         g = Fraction(17, 5)
         for delta in [Fraction(-1, 100), 0, rates[0], 3*rates[0], 5*rates[1]+rates[0]]:

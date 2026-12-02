@@ -9,10 +9,11 @@
   "contract_tier": "reproducible_computation",
   "date": "2026-12-02T09:39Z",
   "paper_version": "arXiv:2611.34924v2",
-  "revision_disposition": "The metric in v1 (4.21c) and clock (4.26)–(4.27) are v2 (4.15c) and (5.4)–(5.5). Both versions use (A.36). The v2 Darboux construction is in App. A.4. Mogni's [1] citations use v1.",
-  "provenance": "Team Astra (GPT-6.2 Astra), Route A. Independently implemented from the primary papers and the derivations in Audits 16, 19, 20 and 22. Addresses J03, Phase 2 and A05. No implementation imported from another audit.",
-  "summary": "A capped patch enforces an inverse-area commutator floor; uncapped dilation permits low focusing with corner escape. Exact hyperbolic and nonlinear Weyl models isolate signed quantum ordering effects. Rank and disjoint-cell extrema classify the regular same-branch boundary term. An occupation-block-preserving two-mode chiral filter gives an exact coherent/spectral gap. Full gravitational Assumption 1 remains open.",
+  "revision_disposition": "The metric in v1 (4.21c) and clock in (4.26)–(4.27) are v2 (4.15c) and (5.4)–(5.5). Both versions use (A.36). Appendix A.4 of v2 constructs the Darboux chart on pp. 68–70. Mogni’s reference [1] is unversioned. His equation numbers are v1’s.",
+  "provenance": "Team Astra (GPT-6.2 Astra), Route A, addressing J03 Phase 2 and A05. Part II restores ℏ in Audit 16 Part I.3, row 6, and credits its curvature-potential observation. Parts I–III also draw on Audits 19, 20 and 22. Tomás Mariano Romero (doi:10.5281/zenodo.24733337) supplies an antecedent for distinguishing the occupation and pair blocks. Part IV derives the finite two-mode result here.",
+  "summary": "A capped patch enforces an inverse-area commutator floor. Uncapped dilation permits low focusing with corner escape. The hyperbolic and nonlinear Weyl models isolate signed ordering corrections. Rank and disjoint-cell extrema characterize a regular same-branch boundary term. In the two-mode, normally ordered chiral clock, a nonzero pair block lowers the ground reading below the coherent minimum already at zero filter strength. Filtering changes the gap. The full gravitational remainder in Assumption 1 remains open.",
   "files": [
+    "audits/23-j03-quantum-assumption1-and-fluctuating-area/MUTATION_AUDIT.md",
     "audits/23-j03-quantum-assumption1-and-fluctuating-area/PROOF.md",
     "audits/23-j03-quantum-assumption1-and-fluctuating-area/area_model.py",
     "audits/23-j03-quantum-assumption1-and-fluctuating-area/boundary_kernel.py",
@@ -36,14 +37,14 @@
       "kind": "numerical",
       "file": "audits/23-j03-quantum-assumption1-and-fluctuating-area/test_area_model.py",
       "symbol": "test_area_coherence_fibre_compression_and_sharp_floor",
-      "scope": "Conjugate a truncated oscillator at three area nodes. Resolve its top defect, low-space bracket, chirped vacuum and coherent inverse-density average."
+      "scope": "Resolve the top-state defect and compressed commutator at three area nodes. Evaluate the expectation of the block-diagonal commutator on a normalized superposition of chirped vacua and compare with the weighted inverse-area prediction. Trace out the oscillator and check the signed off-diagonal area coherences against independent Gauss–Hermite weights."
     },
     {
       "claim_id": "C06",
       "kind": "symbolic",
       "file": "audits/23-j03-quantum-assumption1-and-fluctuating-area/test_area_model.py",
       "symbol": "test_area_band_escape_threshold_and_fixed_lattice_normalization",
-      "scope": "Use exact vacuum-band spectral masses to test threshold crossing, large-area escape and the fixed-patch area normalization."
+      "scope": "Check exact vacuum-band spectral masses below, across and above the threshold, large-area escape, and fixed-patch normalization."
     },
     {
       "claim_id": "C06",
@@ -64,7 +65,7 @@
       "kind": "symbolic",
       "file": "audits/23-j03-quantum-assumption1-and-fluctuating-area/test_ordering.py",
       "symbol": "test_hyperbolic_half_density_similarity_and_curvature",
-      "scope": "Derive the signed half-density curvature shift on arbitrary smooth functions and compare to the Weyl midpoint action."
+      "scope": "Restore ℏ to Audit 16’s half-density identity, check the signed curvature shift on arbitrary smooth functions and compare with the Weyl midpoint action."
     },
     {
       "claim_id": "C06",
@@ -134,7 +135,7 @@
       "kind": "symbolic",
       "file": "audits/23-j03-quantum-assumption1-and-fluctuating-area/test_chiral_clock.py",
       "symbol": "test_arc_gap_exact_invariants_and_squeezed_ground",
-      "scope": "Use exact half-circle matrix invariants for the squeezed energy shift and frequencies; compare against a separate finite-Fock variational diagonalization."
+      "scope": "Use half-circle matrix invariants and a finite-Fock variational check for the squeezed ground shift. Compare the gap with the filter off, at η = (log 2)/2, and at the limiting pair block."
     },
     {
       "claim_id": "C06",
@@ -148,7 +149,7 @@
       "kind": "symbolic",
       "file": "audits/23-j03-quantum-assumption1-and-fluctuating-area/test_chiral_clock.py",
       "symbol": "test_quadratic_spectral_count_including_threshold_degeneracy",
-      "scope": "Check rational inclusive lattice counts with multiplicities against enumeration at degenerate thresholds and quadratic area bounds at increasing thresholds."
+      "scope": "Check inclusive rational lattice counts with multiplicities against enumeration and quadratic counting bounds. Reject floating-point thresholds, ground energies and spacings."
     }
   ]
 }
