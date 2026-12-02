@@ -1,0 +1,14 @@
+{
+  "id": "P06",
+  "author": "Tomás Mariano Romero",
+  "affiliation": "Affiliation not listed on preprint (Córdoba, Argentina)",
+  "title": "Quadratic spectral counting and a concentration criterion for a quantum radial focusing clock",
+  "venue": "Zenodo preprint v1.0 (10.5281/zenodo.24733337, CC-BY-4.0, unrefereed)",
+  "date": "2026-12-01T23:35Z",
+  "url": "https://doi.org/10.5281/zenodo.24733337",
+  "claims_touched": [
+    "C06",
+    "C07"
+  ],
+  "summary": "Unrefereed 70-page mathematical-physics preprint (Zenodo 10.5281/zenodo.24733337, v1.0, CC-BY-4.0, no shipped code; explicitly cites arXiv:2611.34924v2 alongside P03, P04, and P05). Constructs a positive self-adjoint quantum radial focusing clock in a chiral single-polarization realization at fixed final area radius b > 0: confirms that upon removing the mode cutoff the literal positive prescription diverges in every state and the unfiltered Wick form is not closable, then retains the full Hermitian occupation block while filtering pair correlations with the Dirichlet Poisson semigroup on each radial interval at filter scale η > 0. At fixed quantum strength c > 0 and η > 0, proves compact resolvent and quadratic spectral counting at large thresholds (in both the one-particle sector via Hardy-to-weighted-Bergman embedding and full Fock space via Schatten estimates on a two-weight Cauchy transform). For coherent states with fixed profile and finite modal support, computes the mean with an O(η log(1/η)) boundary correction, shows infinite variance at fixed positive parameters when the positive-frequency initial trace is nonzero, and proves that as c ↓ 0 and η(c) → 0 individual readings concentrate at the classical value if and only if c/η(c) → 0 (whereas for η ~ c even the vacuum retains positive probability below the classical minimum). Explicitly notes that the existence result concerns a modified Wick kernel—not the open form-domain density proof of Chandrasekaran v2 Sec. 7.3—and leaves identification with the full gravitational algebra and dynamical selection of the filter open. Audit 23 Part IV independently derives and tests a finite two-mode chiral clock model motivated by this occupation/pair block decomposition."
+}

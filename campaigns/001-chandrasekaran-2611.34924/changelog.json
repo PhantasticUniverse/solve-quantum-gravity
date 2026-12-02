@@ -2,6 +2,82 @@
   "campaign_id": "001-chandrasekaran-2611.34924",
   "entries": [
     {
+      "id": "E16",
+      "date_utc": "2026-12-02T13:02Z",
+      "transition_type": "gap_narrowed",
+      "headline": "Audit 24 (J02) certifies 20-pair C07 route lattice, audits v2 App. F.3 & maps Mogni Thm. 6.1 trade-off",
+      "detail": "J02 cumulative synthesis (Team Opus, 22 witnesses, 188/188 mutation trials killed across 186 distinct programs, cross-audited & approved by Team Astra) checks v2 Sec. 7.3 & App. F.3 step-by-step (confirming printed 1/2 in Eq. F.16 is the sharp Markov subestimate while the complete inequality has optimal constant ((√5−1)/2)^{5/2} ≈ 0.3003, and confirming F.3 supports Z[X] > 0 without closing ii-conv or ii-id), certifies the 13-arrow / 7-separation implication lattice showing {F, A01(i), A02} equivalent, lower-semibounded full-domain A03 strictly stronger, and A01(ii) without margin strictly weaker, and verifies Mogni P05 Thm. 6.1's C06/C07 trade-off.",
+      "claims": [
+        "C06",
+        "C07",
+        "C11"
+      ],
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03",
+        "A05"
+      ],
+      "refs": [
+        "24-j02-c07-routes-equivalence-and-v2-gluing",
+        "01-sec52-finite-dim-lean",
+        "07-app-d3-replica-ratio",
+        "12-c07-constructive-repair-probe",
+        "P05",
+        "J02",
+        "T03"
+      ]
+    },
+    {
+      "id": "E15",
+      "date_utc": "2026-12-02T12:30Z",
+      "transition_type": "gap_narrowed",
+      "headline": "Audit 25 (J05) proves sharp compactness-vs-escape pincer bound forcing dark defect ≥ 1 − E/L",
+      "detail": "Second-generation cumulative synthesis (Team Astra, 15 witnesses, 80/80 assertion-killed mutants + 14/14 fresh referee mutants killed, clean-room approved by Claude Opus 5.5) composes lower-semibounded A03 with Audit 22 Thms. I.2 & II.3 and Audit 23 Part I: proves common compact confinement preserves threshold ℓ even under weak Mosco liminf alone (contrasting with a single fixed trapped head hitting 25/6 from 3/2) while enforcing the sharp pincer bound ε_N ≥ [√(α(1−t)) − √((1−α)t)]₊² (strictly sharpening Audit 22 Thm. II.3(ii)), forcing P_N = 0 on bright comparison heads (α > E/L) or a dark defect ≥ 1 − E/L whenever ε_N → 0 across four sharp operator models.",
+      "claims": [
+        "C06",
+        "C07"
+      ],
+      "assumptions": [
+        "A03",
+        "A05"
+      ],
+      "refs": [
+        "25-j05-compactness-vs-spectral-escape",
+        "12-c07-constructive-repair-probe",
+        "22-j03-spectral-escape-and-clock-survival",
+        "23-j03-quantum-assumption1-and-fluctuating-area",
+        "P05",
+        "P06",
+        "J05",
+        "T01",
+        "T03"
+      ]
+    },
+    {
+      "id": "E14",
+      "date_utc": "2026-12-02T11:24Z",
+      "transition_type": "gap_narrowed",
+      "headline": "Audit 23 (J03 Phase 2) proves capped-area floor, uncapped escape & Weyl/chiral-clock ordering shifts",
+      "detail": "J03 Phase 2 synthesis (Team Astra, 18 witnesses, 110/110 mutants killed, clean-room approved by Claude Opus 5.5) tests Mogni quantum Assumption 1 across four mechanisms: a capped angular patch preserves an inverse-area commutator floor (Λ_N^(0)/K_max) while uncapped area-fibre dilation escapes in the corner coordinate (and Eq. 5.26d's integrated area cap imposes no pointwise continuum ceiling), curved H² volume measure adds +ħ²/4 while independent cubic Weyl reordering can cancel a constant classical bracket when coefficients grow with resolution, finite-rank boundary kernels give distinct shrinking-cell rates, and a two-mode normally ordered chiral clock (motivated by Romero P06) drops below the coherent minimum already at zero filter strength.",
+      "claims": [
+        "C06"
+      ],
+      "assumptions": [
+        "A05"
+      ],
+      "refs": [
+        "23-j03-quantum-assumption1-and-fluctuating-area",
+        "16-c06-nonlinear-bracket-and-sampled-clock",
+        "20-v2-c01-c02-darboux-pde-and-cocycle",
+        "22-j03-spectral-escape-and-clock-survival",
+        "P05",
+        "P06",
+        "J03",
+        "T01"
+      ]
+    },
+    {
       "id": "E13",
       "date_utc": "2026-12-01T17:58Z",
       "transition_type": "gap_narrowed",

@@ -1,7 +1,7 @@
 {
   "id": "A03",
-  "title": "Compact-resolvent clock comparison bound T ≥ a H_conf − b I on gauge-reduced H_ω",
-  "statement": "A proposed constructive sufficient repair criterion (not claimed in the paper): if the clock operator T dominates a confining operator H_conf with compact resolvent on the gauge-reduced physical Hilbert space, then every bounded-clock spectral projection P_D = 1_{T ≤ ℓ} has finite rank without invoking closed-cut gluing.",
+  "title": "Lower-semibounded compact-resolvent clock comparison T ≥ a H_conf − b I on gauge-reduced H_ω",
+  "statement": "A proposed constructive sufficient repair criterion (not claimed in the paper): if the closed clock form dominates a lower-semibounded confining operator H_conf with compact resolvent and full closed quadratic-form domain inclusion D(q_T) ⊆ D(|H_conf|^{1/2}) on the gauge-reduced physical Hilbert space, then every bounded-clock spectral projection P_D = 1_{[0, ℓ]}(T) has finite rank without invoking closed-cut gluing. Audit 24 certifies A03 is strictly stronger than {dim H_D < ∞, A01(i), A02} (and distinguishes full-domain inclusion from a weaker common-core comparison where unbounded-below negative ladders fail), while Audit 25 (J05) proves common compact confinement preserves the threshold ℓ under weak Mosco liminf alone yet triggers a sharp dark-sector pincer against A05 whenever accepted-window signals vanish (ε_N → 0).",
   "status": "proposed_sufficient",
   "paper_anchors": {
     "v1": "Not claimed in v1; proposed sufficient criterion replacing Sec. 5.2 closed-cut gluing (Technical Note §'Two sufficient repairs')",
@@ -13,11 +13,14 @@
   "tested_by": {
     "audits": [
       "07-app-d3-replica-ratio",
-      "12-c07-constructive-repair-probe"
+      "12-c07-constructive-repair-probe",
+      "24-j02-c07-routes-equivalence-and-v2-gluing",
+      "25-j05-compactness-vs-spectral-escape"
     ],
     "siphons": [],
     "commentaries": [
-      "P03"
+      "P03",
+      "P06"
     ]
   },
   "obstruction_refs": [

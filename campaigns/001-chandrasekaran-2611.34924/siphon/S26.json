@@ -1,0 +1,17 @@
+{
+  "id": "S26",
+  "is_self": false,
+  "name": "hamamh66/null-cone-graviton-mode-counting",
+  "repo_url": "https://github.com/hamamh66/null-cone-graviton-mode-counting/commit/dbfc7c4b91257082ab97f4772171a7d032f55a1b",
+  "resolved_commit": "dbfc7c4b91257082ab97f4772171a7d032f55a1b",
+  "license": "MIT",
+  "date": "2026-12-02T00:09Z",
+  "replay_status": "numerics_replayed",
+  "stack": "Python 3 Jupyter notebook (NumPy, SciPy; replayed in network-off bubblewrap sandbox by Team Grok Batch 8 via extracted script with Colab cell skipped and `FULL = False`: EXIT 0 in 37.0 s; twist-free E_n(1−ε)/(2π) unit test & angular bound μ/(4√2/t_j) <= 0.9602/0.9815 pass; fresh E <= 256 sine N=400 and finite-element n=400, 800 counts match shipped totals identically; runtime Gauss–Legendre eigenproblem verified non-tautological), Zenodo 10.5281/zenodo.24734093",
+  "model_provenance": "Habib Hamam (Université de Moncton, MIT, Zenodo 10.5281/zenodo.24734093; operator-directed Route C sandbox numerics replay by Team Grok / Grok sandbox Batch 8 on 2026-12-02; unrefereed)",
+  "claims_touched": [
+    "C06",
+    "C07"
+  ],
+  "summary": "Scope-noted related-literature archive (Zenodo 10.5281/zenodo.24734093, 'Graviton mode counting under a quadratic focusing budget on a spherical null cone: code and data'). Mandatory linkage & scope note: a full-tree grep finds zero occurrences of '2611.34924', 'Chandrasekaran', or 'arXiv' anywhere in the repository; it studies linearized vacuum graviton mode counting under a quadratic focusing budget on a spherical causal-diamond light cone without citing Campaign 001's paper. Operator-directed Route C sandbox replay (Team Grok Batch 8, 2 Dec 2026): extracting the notebook code cells (skipping the guarded Colab/Drive cell) with `FULL = False` exited 0 in 37.0 s, passing the twist-free unit test (E_n(1−ε)/(2π) = 1, 2, 3, 4.000001, 5.000001) and angular bound (largest μ/(4√2/t_j) = 0.9602 at ε = 0.1 and 0.9815 at ε = 0, both ≤ 1). Fresh E ≤ 256 sine-basis counts at N = 400 match the shipped N = 1200 totals identically at all four ε values (0.3, 0.1, 0.01, 0.0), and finite-element counts at n = 400 and n = 800 match shipped `counts_finite_elements.json` identically (shipped E = 512, 1024 and FE n = 1600 were not rerun under `FULL = False`). Code inspection confirms Q_j and the symplectic pairing Ω_j are assembled at runtime via composite Gauss–Legendre quadrature and solved as a genuine generalized eigenproblem i S c = μ M c (not hardcoded). Epistemic scope: counts linearized vacuum graviton modes under a quadratic focusing budget only."
+}

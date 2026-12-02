@@ -1,0 +1,71 @@
+{
+  "id": "J05",
+  "title": "Compactness versus spectral escape: A03 confinement triggers a sharp dark-sector pincer against A05",
+  "junction_type": "incompatible_assumptions",
+  "status": "open_synthesis_target",
+  "claims_linked": [
+    "C06",
+    "C07"
+  ],
+  "assumptions_linked": [
+    "A03",
+    "A05"
+  ],
+  "sources": [
+    {
+      "kind": "audit",
+      "id": "25-j05-compactness-vs-spectral-escape",
+      "role": "Second-generation synthesis proving the sharp pincer bound F(α, t) = [√(α(1−t)) − √((1−α)t)]₊², dark-defect floor ≥ 1 − E/L, Mosco-liminf threshold preservation under common compact confinement (contrasted with single fixed head hitting 25/6 from 3/2), and four sharp operator models",
+      "relationship": "composes_with",
+      "result_anchor": "audits/25-j05-compactness-vs-spectral-escape/PROOF.md Parts I–III; test_compactness.py :: test_gsr_closed_endpoint_trace_and_compact_weak_limit, test_single_fixed_core_attains_enlarged_reading_without_compact_tails; test_pincer.py :: test_effect_minimum_by_independent_semidefinite_optimization, test_inverse_brightness_plateau_and_persistent_dark_defect; test_models.py :: test_mogni_rate_pairs_and_first_empty_window, test_tilted_contact_and_dark_floor, test_noncompact_escape_against_fixed_observers, test_fixed_area_cap_and_migrating_coherent_state"
+    },
+    {
+      "kind": "audit",
+      "id": "12-c07-constructive-repair-probe",
+      "role": "R1 compact-resolvent comparator counting argument motivating candidate C07 repair route A03",
+      "relationship": "derived_from",
+      "result_anchor": "audits/12-c07-constructive-repair-probe/test_r1_comparison.py :: test_spectral_count_is_attained_and_the_heat_tail_is_certified"
+    },
+    {
+      "kind": "audit",
+      "id": "22-j03-spectral-escape-and-clock-survival",
+      "role": "Closed-window GSR convergence (Thm. I.2), liminf-only threshold-jump remark, and positive-rank window-escape compression bound P_N A_N P_N ≤ ε_N P_N (Thm. II.3)",
+      "relationship": "derived_from",
+      "result_anchor": "audits/22-j03-spectral-escape-and-clock-survival/PROOF.md Thms. I.2 & II.3; test_survival.py :: test_strong_resolvent_portmanteau_bounds_and_gap_pollution; test_bright_window.py :: test_positive_rank_bright_flag_model_rate_sharpness_and_dark_survival"
+    },
+    {
+      "kind": "audit",
+      "id": "23-j03-quantum-assumption1-and-fluctuating-area",
+      "role": "Capped patch inverse-area congruence floor (Λ_N^(0)/K_max) A_N vs. uncapped area-fibre migration (losing common compact confinement) and one-sided remainder sufficiency",
+      "relationship": "composes_with",
+      "result_anchor": "audits/23-j03-quantum-assumption1-and-fluctuating-area/PROOF.md Part I; test_area_model.py :: test_area_coherence_fibre_compression_and_sharp_floor, test_area_band_escape_threshold_and_fixed_lattice_normalization"
+    },
+    {
+      "kind": "audit",
+      "id": "24-j02-c07-routes-equivalence-and-v2-gluing",
+      "role": "Full-domain lower-semibounded A03 strictness over {F, A01(i), A02} and J02 × J03 Mogni Thm. 6.1 trade-off",
+      "relationship": "composes_with",
+      "result_anchor": "audits/24-j02-c07-routes-equivalence-and-v2-gluing/PROOF.md Parts II–III; test_route_lattice.py :: test_a03_requires_lower_semibounded_comparator_negative_control; test_displacement_clock.py :: test_capacity_phase_diagram_and_c06_c07_tradeoff"
+    },
+    {
+      "kind": "commentary",
+      "id": "P05",
+      "role": "Oriented radial-pair scaling Λ_N ≥ c_1 γ_y N², Robertson bound, Prop. A.1 necessary cancellation, and Thm. 6.1 infinite rank of vacuum-subtracted clocks",
+      "relationship": "composes_with",
+      "result_anchor": "P05 arXiv:2611.40520v1 Eqs. (7), (9), (10), (15), Thm. 4.2, Prop. A.1 & Sec. 6 Thm. 6.1"
+    },
+    {
+      "kind": "commentary",
+      "id": "P06",
+      "role": "Dirichlet–Poisson filtered chiral single-polarization clock achieving compact resolvent & quadratic counting while requiring c/η(c) → 0 for classical concentration",
+      "relationship": "composes_with",
+      "result_anchor": "P06 Romero Zenodo 10.5281/zenodo.24733337 (v1.0, 2026-12-01) Secs. 2–8, 10 (compact resolvent, quadratic counting & concentration iff c/η(c) → 0)"
+    }
+  ],
+  "synthesis_statement": "Second-generation synthesis composing Audit 12's R1/A03 compact-resolvent confiner (proposed to rescue C07) with Audit 22 Thms. I.2 & II.3 and Audit 23 Part I on the same embedded vectors. Audit 25 proves two coupled results: (1) common lower-semibounded compact confinement q_N(x) ≥ a‖H^{1/2}V_N x‖² − b‖x‖² bounds window rank by rank Q_E (E = (ℓ+b)/a) and preserves the original reading threshold ℓ even under weak Mosco liminf alone (standard form-norm precompactness yields strong norm convergence ‖y‖ = 1, contrasting with a single fixed trapped head where weak norm loss produces limiting reading ℓ/s = 25/6 from 3/2); (2) when combined with a vanishing accepted-window signal P̂_N A_N P̂_N ≤ ε_N P̂_N, any surviving accepted state obeys the exact sharp pincer bound ε_N ≥ F(α, t) = [√(α(1−t)) − √((1−α)t)]₊² (t = E/L, α = λ_min(Q_L A_N Q_L|_{ran Q_L}), strictly sharpening Audit 22 Thm. II.3(ii)'s √ε_N ≥ √(1−t) − δ). Consequently, if ε_N → 0 and liminf α_L(N) > E/L, every sufficiently late window collapses to zero (P_N = 0); conversely, survival forces liminf ‖Q_L(I − A_N)Q_L‖ ≥ 1 − E/L on the low-energy comparison head. Four operator models separate bright collapse (first empty N = 10; pincer certifies N = 12), tilted dark-line survival approaching the 1/2 dark floor within 2×10⁻¹³, noncompact escape against strongly bright fixed observers, and capped inverse-area collapse (N = 18) versus uncapped area-fibre migration (which reopens the window only by losing common compact confinement).",
+  "what_becomes_possible": "Couples the two flagship open problems C06 (T01) and C07 (T03) quantitatively: rescuing C07 via a lower-semibounded compact-resolvent comparator A03 cannot be analyzed independently of C06 survival (A05). Any physical gravitational construction attempting both A03 and A05 must specify how it exits the pincer—either by violating (H1)/(H2) via large negative quantum/ordering remainders, by retaining a dark subspace of defect ≥ 1 − E/L inside the low-energy comparator head, or by replacing the unsubtracted clock (cf. P06's filtered chiral clock)—without altering the physical status of C06 or C07 in 4D.",
+  "target_task_id": "T01",
+  "secondary_task_ids": [
+    "T03"
+  ]
+}
