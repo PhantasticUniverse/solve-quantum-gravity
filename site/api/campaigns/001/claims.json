@@ -480,6 +480,33 @@
       "contract_tier": "reproducible_computation",
       "paper_version": "arXiv:2611.34924v2",
       "revision_disposition": "Composes v2-era audits (19: footnote 18 vs Eq. (5.21) limit split; 21: (F.12) shells) with v1-numbered Audit 16 and Mogni's comment P05 (arXiv:2611.40520v1), whose '[1]' equations use v1 numbering. Chandrasekaran numbers cited as v1: (A.36), (4.21), (3.42c) and the quantum clock (4.26)-(4.27). Checked against the text extracted from the v1 and v2 PDFs: (A.36) and (3.42c) keep their numbers in v2; v1 (4.21) is v2 (4.15); the v1 clock (4.26)-(4.27) is v2 (5.4)-(5.5) (Sec. 5.1); v2 Sec. 4.5 reuses (4.26) for the boost-filtered Gram partition sum_J <m|a^dag 1_J(A) a|n> = delta_mn and (4.27) for the GNS inner product, neither of which is the clock."
+    },
+    {
+      "audit_id": "23-j03-quantum-assumption1-and-fluctuating-area",
+      "title": "Audit 23 (J03). Fluctuating corner area, quantum ordering, the boundary bracket and a chiral clock",
+      "claim_ids": [
+        "C06"
+      ],
+      "task_id": "T01",
+      "date": "2026-12-02T09:39Z",
+      "provenance": "Team Astra (GPT-6.2 Astra), Route A, addressing J03 Phase 2 and A05. Part II restores ℏ in Audit 16 Part I.3, row 6, and credits its curvature-potential observation. Parts I–III also draw on Audits 19, 20 and 22. Tomás Mariano Romero (doi:10.5281/zenodo.24733337) supplies an antecedent for distinguishing the occupation and pair blocks. Part IV derives the finite two-mode result here.",
+      "summary": "A capped patch enforces an inverse-area commutator floor. Uncapped dilation permits low focusing with corner escape. The hyperbolic and nonlinear Weyl models isolate signed ordering corrections. Rank and disjoint-cell extrema characterize a regular same-branch boundary term. In the two-mode, normally ordered chiral clock, a nonzero pair block lowers the ground reading below the coherent minimum already at zero filter strength. Filtering changes the gap. The full gravitational remainder in Assumption 1 remains open.",
+      "files": [
+        "audits/23-j03-quantum-assumption1-and-fluctuating-area/MUTATION_AUDIT.md",
+        "audits/23-j03-quantum-assumption1-and-fluctuating-area/PROOF.md",
+        "audits/23-j03-quantum-assumption1-and-fluctuating-area/area_model.py",
+        "audits/23-j03-quantum-assumption1-and-fluctuating-area/boundary_kernel.py",
+        "audits/23-j03-quantum-assumption1-and-fluctuating-area/chiral_clock.py",
+        "audits/23-j03-quantum-assumption1-and-fluctuating-area/ordering.py",
+        "audits/23-j03-quantum-assumption1-and-fluctuating-area/test_area_model.py",
+        "audits/23-j03-quantum-assumption1-and-fluctuating-area/test_boundary_kernel.py",
+        "audits/23-j03-quantum-assumption1-and-fluctuating-area/test_chiral_clock.py",
+        "audits/23-j03-quantum-assumption1-and-fluctuating-area/test_ordering.py"
+      ],
+      "witness_count": 18,
+      "contract_tier": "reproducible_computation",
+      "paper_version": "arXiv:2611.34924v2",
+      "revision_disposition": "The metric in v1 (4.21c) and clock in (4.26)–(4.27) are v2 (4.15c) and (5.4)–(5.5). Both versions use (A.36). Appendix A.4 of v2 constructs the Darboux chart on pp. 68–70. Mogni’s reference [1] is unversioned. His equation numbers are v1’s."
     }
   ],
   "siphon_sources": [
@@ -2562,7 +2589,17 @@
         "audits/22-j03-spectral-escape-and-clock-survival/test_h2_transport.py",
         "audits/22-j03-spectral-escape-and-clock-survival/test_scale_separation.py",
         "audits/22-j03-spectral-escape-and-clock-survival/test_spectral_escape.py",
-        "audits/22-j03-spectral-escape-and-clock-survival/test_survival.py"
+        "audits/22-j03-spectral-escape-and-clock-survival/test_survival.py",
+        "audits/23-j03-quantum-assumption1-and-fluctuating-area/MUTATION_AUDIT.md",
+        "audits/23-j03-quantum-assumption1-and-fluctuating-area/PROOF.md",
+        "audits/23-j03-quantum-assumption1-and-fluctuating-area/area_model.py",
+        "audits/23-j03-quantum-assumption1-and-fluctuating-area/boundary_kernel.py",
+        "audits/23-j03-quantum-assumption1-and-fluctuating-area/chiral_clock.py",
+        "audits/23-j03-quantum-assumption1-and-fluctuating-area/ordering.py",
+        "audits/23-j03-quantum-assumption1-and-fluctuating-area/test_area_model.py",
+        "audits/23-j03-quantum-assumption1-and-fluctuating-area/test_boundary_kernel.py",
+        "audits/23-j03-quantum-assumption1-and-fluctuating-area/test_chiral_clock.py",
+        "audits/23-j03-quantum-assumption1-and-fluctuating-area/test_ordering.py"
       ],
       "layer1_witnesses": [
         {
@@ -3474,6 +3511,132 @@
           "symbol": "test_positive_rank_bright_flag_model_rate_sharpness_and_dark_survival",
           "scope": "Explicit positive-rank regulated clock: flag (x) oscillators with Mogni's leading pair strengths (Lam_N x4 per doubling) and levels checked against a truncated oscillator. At g = 1 there is one tilted-dark accepted state per level (rank 1 + N/2, ...); the bright window obeys ||P_N (b (x) 0)||^2 <= 4 l/Lam_N, and the dark window survives (dark term needed). With sin^2 alpha = l_0/E_0 (nominal window l_0 = 1, E_0 = Lam_N/4) and threshold l = mu_-(E_0) < l_0 (l_0 - l = l_0 (E_0 - l_0)/g + O(g^-2)), the overlap/eps ratio rises to >= 0.9998 as g -> inf (rate attained, rank 1). Exponents: -1.5 with Mogni's remainder r_N = c2 sqrt N (c2 = C_eps/sqrt 2, N = 2 x pairs), -2 with the block constant.",
           "audit_id": "22-j03-spectral-escape-and-clock-survival"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/23-j03-quantum-assumption1-and-fluctuating-area/test_area_model.py",
+          "symbol": "test_corner_half_shift_and_radial_commutator_by_differentiation",
+          "scope": "On arbitrary smooth interior jets check the conjugated angle, conjugated shear, corner CCR and inverse-area radial bracket.",
+          "audit_id": "23-j03-quantum-assumption1-and-fluctuating-area"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/23-j03-quantum-assumption1-and-fluctuating-area/test_area_model.py",
+          "symbol": "test_area_coherence_fibre_compression_and_sharp_floor",
+          "scope": "Resolve the top-state defect and compressed commutator at three area nodes. Evaluate the expectation of the block-diagonal commutator on a normalized superposition of chirped vacua and compare with the weighted inverse-area prediction. Trace out the oscillator and check the signed off-diagonal area coherences against independent Gauss–Hermite weights.",
+          "audit_id": "23-j03-quantum-assumption1-and-fluctuating-area"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/23-j03-quantum-assumption1-and-fluctuating-area/test_area_model.py",
+          "symbol": "test_area_band_escape_threshold_and_fixed_lattice_normalization",
+          "scope": "Check exact vacuum-band spectral masses below, across and above the threshold, large-area escape, and fixed-patch normalization.",
+          "audit_id": "23-j03-quantum-assumption1-and-fluctuating-area"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/23-j03-quantum-assumption1-and-fluctuating-area/test_area_model.py",
+          "symbol": "test_integrated_area_ceiling_allows_smooth_pointwise_concentration",
+          "scope": "Integrate a smooth spherical density family at fixed area and compare diverging pointwise density with the patch-normalized coefficient.",
+          "audit_id": "23-j03-quantum-assumption1-and-fluctuating-area"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/23-j03-quantum-assumption1-and-fluctuating-area/test_area_model.py",
+          "symbol": "test_corner_flows_transport_the_area_and_preserve_the_capped_floor",
+          "scope": "Derive the shifted area-flow generator and solve its dilation and capped logistic flow, checking both the reciprocal floor and full spectral acceptance of the dilated vacuum band.",
+          "audit_id": "23-j03-quantum-assumption1-and-fluctuating-area"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/23-j03-quantum-assumption1-and-fluctuating-area/test_ordering.py",
+          "symbol": "test_hyperbolic_half_density_similarity_and_curvature",
+          "scope": "Restore ℏ to Audit 16’s half-density identity, check the signed curvature shift on arbitrary smooth functions and compare with the Weyl midpoint action.",
+          "audit_id": "23-j03-quantum-assumption1-and-fluctuating-area"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/23-j03-quantum-assumption1-and-fluctuating-area/test_ordering.py",
+          "symbol": "test_hyperbolic_kinetic_energies_against_gaussian_dirichlet_integral",
+          "scope": "Check both ordered kinetic expectations by Hermite quadrature of a displaced Gaussian against its analytic Dirichlet energy.",
+          "audit_id": "23-j03-quantum-assumption1-and-fluctuating-area"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/23-j03-quantum-assumption1-and-fluctuating-area/test_ordering.py",
+          "symbol": "test_shifted_cubic_midpoint_operator_and_commutator_on_arbitrary_jet",
+          "scope": "Compute cross-chart quadratic and cubic Weyl actions and the signed cubic commutator for arbitrary symbolic wavefunctions and momentum translations.",
+          "audit_id": "23-j03-quantum-assumption1-and-fluctuating-area"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/23-j03-quantum-assumption1-and-fluctuating-area/test_ordering.py",
+          "symbol": "test_cubic_cell_signed_sum_scaling_and_ground_floor",
+          "scope": "Sum exact cell spectra for bounded, cancelling and sign-reversing cubic chart weights; distinguish absolute from signed remainder.",
+          "audit_id": "23-j03-quantum-assumption1-and-fluctuating-area"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/23-j03-quantum-assumption1-and-fluctuating-area/test_ordering.py",
+          "symbol": "test_nonlinear_squared_shear_ground_state_in_momentum_space",
+          "scope": "Verify the exact translated and chirped Gaussian ground eigenfunction and annihilation identity for both signs of the effective commutator.",
+          "audit_id": "23-j03-quantum-assumption1-and-fluctuating-area"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/23-j03-quantum-assumption1-and-fluctuating-area/test_boundary_kernel.py",
+          "symbol": "test_cut_rank_gram_identity_and_signed_twist_completion",
+          "scope": "Solve a twisted-cut transport model, compute its weighted characteristic polynomial and verify scalar rank-two and zero cases.",
+          "audit_id": "23-j03-quantum-assumption1-and-fluctuating-area"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/23-j03-quantum-assumption1-and-fluctuating-area/test_boundary_kernel.py",
+          "symbol": "test_projected_field_and_weighted_shear_from_mixed_derivative",
+          "scope": "Differentiate the exact scalar boundary kernel in both arguments and compare to quadrature-node field and shear brackets, including differentiation-induced rank loss.",
+          "audit_id": "23-j03-quantum-assumption1-and-fluctuating-area"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/23-j03-quantum-assumption1-and-fluctuating-area/test_boundary_kernel.py",
+          "symbol": "test_cell_extrema_attained_by_orthogonal_nonadmissible_packets",
+          "scope": "Use independent dense SVDs on unequal cells to attain the signed-kernel optimum with nonadmissible orthogonal packets; check overlapping repetition.",
+          "audit_id": "23-j03-quantum-assumption1-and-fluctuating-area"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/23-j03-quantum-assumption1-and-fluctuating-area/test_boundary_kernel.py",
+          "symbol": "test_shrinking_field_and_shear_cells_have_distinct_sharp_rates",
+          "scope": "Recover the smooth-mesh asymptotic coefficients of the field and shear kernels and the positive limiting sum on an oscillating bounded-energy shear family.",
+          "audit_id": "23-j03-quantum-assumption1-and-fluctuating-area"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/23-j03-quantum-assumption1-and-fluctuating-area/test_chiral_clock.py",
+          "symbol": "test_local_pair_filter_preserves_every_occupation_coefficient",
+          "scope": "Integrate local chiral current products before and after filtering; compare all entries of the occupation and pair blocks and check both quadrature Gramians.",
+          "audit_id": "23-j03-quantum-assumption1-and-fluctuating-area"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/23-j03-quantum-assumption1-and-fluctuating-area/test_chiral_clock.py",
+          "symbol": "test_arc_gap_exact_invariants_and_squeezed_ground",
+          "scope": "Use half-circle matrix invariants and a finite-Fock variational check for the squeezed ground shift. Compare the gap with the filter off, at η = (log 2)/2, and at the limiting pair block.",
+          "audit_id": "23-j03-quantum-assumption1-and-fluctuating-area"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/23-j03-quantum-assumption1-and-fluctuating-area/test_chiral_clock.py",
+          "symbol": "test_displaced_current_clock_mean_variance_and_concentration",
+          "scope": "Direct Fock action verifies coherent means and variances; direct arc quadrature checks concentration as both the filter and Planck constant tend to zero.",
+          "audit_id": "23-j03-quantum-assumption1-and-fluctuating-area"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/23-j03-quantum-assumption1-and-fluctuating-area/test_chiral_clock.py",
+          "symbol": "test_quadratic_spectral_count_including_threshold_degeneracy",
+          "scope": "Check inclusive rational lattice counts with multiplicities against enumeration and quadratic counting bounds. Reject floating-point thresholds, ground energies and spacings.",
+          "audit_id": "23-j03-quantum-assumption1-and-fluctuating-area"
         }
       ],
       "layer2_review": {
