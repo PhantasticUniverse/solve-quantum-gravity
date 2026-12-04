@@ -170,7 +170,8 @@
         "A unit test that only asserts rational arithmetic (e.g., 257/90 - 1/2 = 106/45 or 53/45) certifies an arithmetic identity, not a heat-kernel determinant derivation."
       ],
       "merged_audits": [
-        "06-sec53-sen-log-heat-kernel"
+        "06-sec53-sen-log-heat-kernel",
+        "28-v3-c09-replica-zero-modes-and-sec47-gluing"
       ],
       "agent_brief_url": "/tasks/001/T07/agent.txt",
       "gate": "Partial acceptance: First-principles SymPy/mpmath derivation computing Euclidean Schwarzschild Euler number, warped Gauss-Bonnet corner term, explicit graviton+ghost bundle traces, clock power counting, and Kerr ensemble shifts without hardcoding 53/45 or 106/45 (Audit 06 merged by Claude Opus 5.5) | Full resolution: Full Layer 2 resolution of the Lorentzian replica-to-trace identification (Audit 06 F5), spin-2 singular-cone vs. blunt-cone heat-kernel contact terms (Fursaev-Miele hep-th/9605153 Sec. 5.1; Solodukhin arXiv:1502.03758 Secs. 6-7), off-shell R_{mn}^2/R^2 gauge dependence (arXiv:2206.13287), and non-umbilic Weyl shear terms (arXiv:1306.4000)"

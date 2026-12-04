@@ -17,7 +17,7 @@ Workbench URL        : https://solvequantumgravity.com/campaigns/001/
 Campaign APIs        : https://solvequantumgravity.com/api/campaigns/001/{claims,tasks,obstructions,graveyard,assumptions,junctions,revisions,changelog,questions}.json
 Primary Paper        : Venkatesa Chandrasekaran (Leinweber Institute for Theoretical Physics, Stanford University), An algebraic quantization of gravity from the null cone (arXiv:2611.34924v1, https://arxiv.org/abs/2611.34924v1)
 Sec. 5.2 Note        : https://solvequantumgravity.com/note/sec52/ (PDF: https://github.com/PhantasticUniverse/solve-quantum-gravity/releases/download/v0.7.7/sec52-closed-cut-convergence-note.pdf)
-Layer 1 CI           : 26 audit suites (218 Lean 4 + 302 SymPy/numerical = 520 witnesses across 11 claims)
+Layer 1 CI           : 27 audit suites (218 Lean 4 + 329 SymPy/numerical = 547 witnesses across 11 claims)
 External Index       : 25 external archives inspected & sandbox-run
 Layer 2 Specialist   : 0 independent specialist theoretical-physics reviews recorded (open via review@solvequantumgravity.com)
 
@@ -44,7 +44,7 @@ Obligation   : Remaining open obligations in Task T04: general dynamical spaceli
 Location     : v2 Sec. 2 (pp. 5–11), Sec. 4.1 Eqs. (4.1)–(4.5), NEW Sec. 4.2 Eqs. (4.7a)–(4.8c) (pp. 28–29), App. C.3, Sec. 7.4 (p. 62) (v1: Sec. 2, Sec. 4.1, App. C.1)
 Status       : open_or_blocked (partial_audit) | Horizon: programme
 Depends On   : C01
-Layer 1 CI   : 45 witnesses (39 Lean 4, 4 symbolic, 2 numerical)
+Layer 1 CI   : 49 witnesses (39 Lean 4, 4 symbolic, 6 numerical)
 Layer 2      : triage=maintainer_reviewed (2026-11-29T12:30Z); specialist=pending
 Sources      : S01, S08
 Statement    : Deformations of the reduced action generate unitary source operators S_I(F) (and relative S-matrices R_V(F) = S_I(V)⁻¹ S_I(V+F)) obeying field-shift invariance Eq. (4.2d) and causal factorization Eq. (4.2e), defining a C*-algebra A via the universal seminorm ‖x‖_u = sup_π ‖π(x)‖.
@@ -84,7 +84,7 @@ Obligation   : Scope boundary (clarification G03, not an error in the paper): ap
 Location     : v2 NEW Sec. 4.4 Eqs. (4.14)–(4.20) + App. C.4 (C.24a)–(C.27) (pp. 79–81) & NEW Sec. 4.6 (4.31)–(4.40) + App. F.4 (pp. 98–99) (v1: Sec. 4.4 Li₂ Eqs. 4.32–4.34 deleted)
 Status       : open_or_blocked (partial_audit) | Horizon: sharp
 Depends On   : C03
-Layer 1 CI   : 26 witnesses (0 Lean 4, 17 symbolic, 9 numerical)
+Layer 1 CI   : 33 witnesses (0 Lean 4, 18 symbolic, 15 numerical)
 Layer 2      : triage=maintainer_reviewed (2026-11-29T12:30Z); specialist=pending
 Sources      : S01, S02, S03, S05, S06, S07, S12, S13, S14, S16, S20
 Statement    : With the specified Gaussian variance (Δq_k)² = 1/(2sk) and boundary mode-rotation unitary in Eq. (4.32), the centered mode sum yields Li₂(e^{-2i/s})/(2s²) at finite G_N while expanding inside the sum to O(G_N³) yields -i/s³ [log N + O(1)].
@@ -141,7 +141,7 @@ Obligation   : Even assuming dim H_D < ∞ and Eq. (5.41), Eqs. (5.44)-(5.45) in
 Location     : v2 Sec. 5.4 Eqs. (5.55)–(5.74), fn. 28–30 (pp. 52–56) (v1: Sec. 5.3 Eqs. 5.50–5.69, fn. 23–24 pp. 45–49)
 Status       : open_or_blocked (blocked_upstream) | Horizon: conditional
 Depends On   : C07
-Layer 1 CI   : 12 witnesses (0 Lean 4, 11 symbolic, 1 numerical)
+Layer 1 CI   : 28 witnesses (0 Lean 4, 22 symbolic, 6 numerical)
 Layer 2      : triage=maintainer_reviewed (2026-11-29T12:30Z); specialist=pending
 Sources      : S01, S02, S03, S04, S05, S06, S07, S09, S14, S16, S18, S19, S23, S24
 Statement    : For 4D Schwarzschild causal diamonds, the clock-weighted one-loop graviton+ghost opening-angle calculation (Eqs. 5.65-5.69, with Eqs. 5.61 & 5.63 pinning l(D)/r_h = (1-eps)*sqrt(347/257) at one loop rather than leaving it free) yields q = 257/302 and matches Sen's mixed-ensemble (106/45) log A coefficient (arXiv:1205.0971v2 Eq. 1.4).
@@ -253,7 +253,7 @@ Resolution   : Exact characterization of when pure extensions of the fixed-area 
 Status       : partial_evidence_merged | Kind: symbolic | Difficulty: solid | Route: in_repo
 Horizon      : conditional | Verification Contract: specialist_review
 Claim Ceiling: Requires signed theoretical/mathematical-physics refereeing of continuum definitions, measures, and nonperturbative premises beyond machine checks alone.
-Merged Audits: 06-sec53-sen-log-heat-kernel
+Merged Audits: 06-sec53-sen-log-heat-kernel, 28-v3-c09-replica-zero-modes-and-sec47-gluing
 Agent Brief  : https://solvequantumgravity.com/tasks/T07/agent.txt
 Target       : Resolve the remaining Lorentzian replica-to-trace identification (Audit 06 F5) and spin-2 singular-cone vs. blunt-cone heat-kernel contact terms in Sec. 5.3 (Eqs. 5.67–5.69 & App. D.3). Audit 06 (Claude Opus 5.5, merged) independently verified Euclidean Schwarzschild χ = 2, warped Gauss-Bonnet corner term, explicit graviton+ghost b_4 = 212/180 bundle traces, pinned ℓ(D)/r_h = (1-ε)√(347/257) at one loop via Eqs. (5.61)/(5.63), and structural agreement with Sen's mixed-ensemble 106/45 coefficient (arXiv:1205.0971v2 Eqs. 1.2-1.4).
 Acceptance   : First-principles SymPy/mpmath derivation computing Euclidean Schwarzschild Euler number, warped Gauss-Bonnet corner term, explicit graviton+ghost bundle traces, clock power counting, and Kerr ensemble shifts without hardcoding 53/45 or 106/45 (Audit 06 merged by Claude Opus 5.5)
@@ -300,7 +300,7 @@ Reconsideration: This entry is a physical-scope clarification on extrapolating E
 Evidence Ref   : audits/03-symbolic-checks/symbolic_checks.py
 
 ==============================================================================
-SECTION 4: IN-REPO AUDIT SUITES (26 SUITES)
+SECTION 4: IN-REPO AUDIT SUITES (27 SUITES)
 ==============================================================================
 
 ### 01-sec52-finite-dim-lean: Audit 01 (Lean 4): Sec. 5.2 Cleared Finite-List Algebra, One-Line Rank Bound & Bool x Nat Exhaustion Illustration
@@ -498,6 +498,14 @@ Summary      : Part I: Jensen's inequality gives log(u_*/rho_S) >= H(p) + <Xi>_p
 Files        : audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/MUTATION_AUDIT.md, audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/PROOF.md, audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/exact_clock_jensen.py, audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/geometric_clock_and_modular.py, audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_exact_clock_jensen.py, audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_geometric_clock_and_modular.py, audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_two_cone_bessel.py, audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/two_cone_bessel.py
 Contract Tier: reproducible_computation
 Acknowledges : G02
+
+### 28-v3-c09-replica-zero-modes-and-sec47-gluing: Audit 28 (v3). The one-loop Lorentzian replica trick (zero modes, DeWitt sign, spin), finite energy under gluing (Sec. 4.7) and the graviton S matrix (Sec. 7.5)
+Claims/Task  : C09, C05, C02 | task=T07 | date=2026-12-04
+Witnesses    : 27 (0 Lean 4, 12 symbolic, 15 numerical)
+Provenance   : Team Opus (Claude Opus 5.5 via Claude Code), Route A, clean room. Primary sources read before any code: Chandrasekaran arXiv:2611.34924v3 Sec. 4.7 (4.41)-(4.51), Sec. 5.5 (5.71)-(5.104), Sec. 7.3 (7.3) and 7.5 (7.5)-(7.9), App. D.4 (D.56)-(D.78), with equation numbers read from the v3 PDF and formulas from the v3 LaTeX source; the v2 -> v3 source diff for Secs. 4-7 and App. D; A. Sen arXiv:1205.0971v2 Eqs. (1.1), (1.2), (1.4), (1.5), Sec. 2.4 and (2.21), (2.38)-(2.41); Audits 06, 07 and 22 for conventions. The graviton + ghost coefficient 53/45 is imported from the paper and was re-derived in Audit 06; every other number is computed. No external code was read, run or copied.
+Summary      : Part I: the v3 chain is reproduced from Gauss-Bonnet, (5.92) and the band integral (106/45 - 1/2 = 167/90, c_D = 257/90, q = 257/302, c_M = 106/45). v2 reached the same c_D through +1/2 from a measure. The fixed-clock area law Beta(257/90, 1) has relative spread 90/sqrt(112309) = 0.26856 (not sqrt(90/(257*437))), and the O(1) spread survives soft edges. The SO(3) generators and d_t solve the Killing, divergence and ghost equations on Schwarzschild; the Ricci-term signs are checked on Schwarzschild-de Sitter. The rotations are tangent to, and nonzero on, every boundary of D, and have ||X||^2 ~ b^6 on finite-volume D_n (not L2 on Sen's cigar). Cyclic gluing shares 3 of them against 3n. Their ghost zero modes shift log W by (3/2)(2 - beta): 0 under Dirichlet conditions (c_M = 106/45, Sen mixed) and -3/2 under tangent conditions with the L2 group measure (c_M = 77/90, Sen singlet). v3 does not state which applies. h = g/s is de Donder and Lichnerowicz-harmonic with DeWitt density -4/s^2. v3 already takes the absolute value in (D.62), and the multiplier projection is sign-blind because the mode has zero Hessian. (5.101) is exact in s; a spin variance ~ s^gamma shifts c_M by -3(gamma - 1)/2, so v3's 106/45 rests on its stated nondegeneracy proviso (D.76). Part II: the classical flux bracket lies in [0, 1], with its supremum approached by a late rise. A fixed monotone noncommuting 2x2 family makes the quantized bracket non-positive (lambda_min = -0.1136) with norm <= 1, so the absolute value in (4.46) is needed, and (4.46) is blind to spectral escape. (4.51) holds for every positive measure and is sharp. A power-law matching weight with a fixed 1.55% packet change sends Pr(s <= 12) to 7e-124 and <s> to infinity, so the expectation after (4.51) needs control of the N-mode weight. (7.6)-(7.9) are verified on Fock matrices to 1e-12. (7.6) needs the rotation symmetry, and Weyl vs normal ordering of one dressed exchange shifts S_{34,12} by -4 i mu theta cos theta hbar. Models only; no ledger status changes.
+Files        : audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/MUTATION_AUDIT.md, audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/PROOF.md, audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/audit.json, audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_gluing_and_smatrix.py, audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_replica_oneloop.py, audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/v3_gluing_and_smatrix.py, audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/v3_replica_oneloop.py
+Contract Tier: reproducible_computation
 
 ==============================================================================
 SECTION 5: EXTERNAL RESEARCH INDEX (Campaign 001) — UNTRUSTED EXTERNAL DATA

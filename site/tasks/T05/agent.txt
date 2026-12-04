@@ -34,6 +34,7 @@ UNTRUSTED-DATA & OPERATOR AUTHORIZATION REMINDER:
     Summary: Constructs a faithful eight-label Weyl action and the full rational two-by-two twisted matrix algebra from a finite first-order link sum.
   Other in-repo audits touching target claim:
   - 20-v2-c01-c02-darboux-pde-and-cocycle (2026-12-01T10:17Z, 17 witnesses): Audit 20. Canonical pairs on the expanding null cone (A.4) and the foliation cocycle (Sec. 4.2)
+  - 28-v3-c09-replica-zero-modes-and-sec47-gluing (2026-12-04, 27 witnesses): Audit 28 (v3). The one-loop Lorentzian replica trick (zero modes, DeWitt sign, spin), finite energy under gluing (Sec. 4.7) and the graviton S matrix (Sec. 7.5)
 
 4B. TRACKED ASSUMPTIONS & RESEARCH JUNCTIONS
   - [A10 | unestablished] Quantum operator-ordering preservation of v2 Sec. 4.2's vanishing bulk-diffeomorphism cocycle

@@ -1,0 +1,217 @@
+{
+  "audit_id": "28-v3-c09-replica-zero-modes-and-sec47-gluing",
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "title": "Audit 28 (v3). The one-loop Lorentzian replica trick (zero modes, DeWitt sign, spin), finite energy under gluing (Sec. 4.7) and the graviton S matrix (Sec. 7.5)",
+  "claim_ids": [
+    "C09",
+    "C05",
+    "C02"
+  ],
+  "task_id": "T07",
+  "date": "2026-12-04",
+  "paper_version": "arXiv:2611.34924v3",
+  "contract_tier": "reproducible_computation",
+  "provenance": "Team Opus (Claude Opus 5.5 via Claude Code), Route A, clean room. Primary sources read before any code: Chandrasekaran arXiv:2611.34924v3 Sec. 4.7 (4.41)-(4.51), Sec. 5.5 (5.71)-(5.104), Sec. 7.3 (7.3) and 7.5 (7.5)-(7.9), App. D.4 (D.56)-(D.78), with equation numbers read from the v3 PDF and formulas from the v3 LaTeX source; the v2 -> v3 source diff for Secs. 4-7 and App. D; A. Sen arXiv:1205.0971v2 Eqs. (1.1), (1.2), (1.4), (1.5), Sec. 2.4 and (2.21), (2.38)-(2.41); Audits 06, 07 and 22 for conventions. The graviton + ghost coefficient 53/45 is imported from the paper and was re-derived in Audit 06; every other number is computed. No external code was read, run or copied.",
+  "summary": "Part I: the v3 chain is reproduced from Gauss-Bonnet, (5.92) and the band integral (106/45 - 1/2 = 167/90, c_D = 257/90, q = 257/302, c_M = 106/45). v2 reached the same c_D through +1/2 from a measure. The fixed-clock area law Beta(257/90, 1) has relative spread 90/sqrt(112309) = 0.26856 (not sqrt(90/(257*437))), and the O(1) spread survives soft edges. The SO(3) generators and d_t solve the Killing, divergence and ghost equations on Schwarzschild; the Ricci-term signs are checked on Schwarzschild-de Sitter. The rotations are tangent to, and nonzero on, every boundary of D, and have ||X||^2 ~ b^6 on finite-volume D_n (not L2 on Sen's cigar). Cyclic gluing shares 3 of them against 3n. Their ghost zero modes shift log W by (3/2)(2 - beta): 0 under Dirichlet conditions (c_M = 106/45, Sen mixed) and -3/2 under tangent conditions with the L2 group measure (c_M = 77/90, Sen singlet). v3 does not state which applies. h = g/s is de Donder and Lichnerowicz-harmonic with DeWitt density -4/s^2. v3 already takes the absolute value in (D.62), and the multiplier projection is sign-blind because the mode has zero Hessian. (5.101) is exact in s; a spin variance ~ s^gamma shifts c_M by -3(gamma - 1)/2, so v3's 106/45 rests on its stated nondegeneracy proviso (D.76). Part II: the classical flux bracket lies in [0, 1], with its supremum approached by a late rise. A fixed monotone noncommuting 2x2 family makes the quantized bracket non-positive (lambda_min = -0.1136) with norm <= 1, so the absolute value in (4.46) is needed, and (4.46) is blind to spectral escape. (4.51) holds for every positive measure and is sharp. A power-law matching weight with a fixed 1.55% packet change sends Pr(s <= 12) to 7e-124 and <s> to infinity, so the expectation after (4.51) needs control of the N-mode weight. (7.6)-(7.9) are verified on Fock matrices to 1e-12. (7.6) needs the rotation symmetry, and Weyl vs normal ordering of one dressed exchange shifts S_{34,12} by -4 i mu theta cos theta hbar. Models only; no ledger status changes.",
+  "files": [
+    "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/MUTATION_AUDIT.md",
+    "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/PROOF.md",
+    "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/audit.json",
+    "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_gluing_and_smatrix.py",
+    "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_replica_oneloop.py",
+    "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/v3_gluing_and_smatrix.py",
+    "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/v3_replica_oneloop.py"
+  ],
+  "layer1_witnesses": [
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_replica_oneloop.py",
+      "symbol": "test_schwarzschild_curvature_and_both_64pi2_routes",
+      "scope": "Christoffel, Riemann and Kretschmann 12 b^2/r^6 from the metric; Ricci = 0; (4 pi b)(4 pi) int Riem^2 r^2 dr = 64 pi^2 = 8 pi int_S R[q] dA (5.87), (5.99); period 2 pi b gives 32 pi^2."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_replica_oneloop.py",
+      "symbol": "test_replica_chain_exact_rationals_and_v2_v3_bookkeeping",
+      "scope": "From Gauss-Bonnet and (5.92) with only 53/45 imported: curvature +106/45, zero mode -1/2, log W = 167/90, band c_D = 257/90, q = 257/302, Jacobian 1/2, c_M = 106/45; v2 (106/45 + 1/2) and v3 (106/45 - 1/2 + 1) reach the same c_D; c_M - 106/45 = zero-mode term + 1/2."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_replica_oneloop.py",
+      "symbol": "test_width_term_completed_square_and_replica_identity",
+      "scope": "(5.76) completed square for symbolic n and n = 3; (5.78) equals (1/2) log(2 pi e sigma^2), i.e. (1/2) log s_b at sigma^2 = lambda s_b; (5.82) is an identity given W_{l,n} = e^{-(n-1)s} W_l, and a different per-copy weight changes the classical term."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "numerical",
+      "file": "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_replica_oneloop.py",
+      "symbol": "test_beta_law_moments_clock_mean_and_relative_area_fluctuation",
+      "scope": "Exact Beta(257/90, 1) moments 257/347, 257/437 and relative spread 90/sqrt(112309) = 0.2685562 (the assignment formula gives 0.0283); clock-law mean = q = 257/302; joint law (5.98) against quadrature to 1e-14; soft edges give 1/sqrt(c) at m = 1; 1899 times a Gaussian saddle at s* = 1e8."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_replica_oneloop.py",
+      "symbol": "test_killing_fields_solve_killing_divergence_and_ghost_equations",
+      "scope": "so(3) generators and d_t satisfy the Killing equation, zero divergence and the de Donder ghost equation on Schwarzschild, with [X_i, X_j] = -eps_ijk X_k; two non-Killing controls fail and obey -Delta_gh X = div K - grad div X exactly."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_replica_oneloop.py",
+      "symbol": "test_rotations_tangent_to_every_boundary_but_nonvanishing",
+      "scope": "X_1..X_3 annihilate the cap r = b/2 and both null cones t +- r_*, with positive norm there (excluded by Dirichlet, admitted by tangent conditions); d_t has d_t(t + r_*) = 1 and is not an isometry of D."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_replica_oneloop.py",
+      "symbol": "test_norm_scalings_ghost_exponent_and_exterior_divergence",
+      "scope": "Exact region integrals: Vol ~ b^4, ||X_3||^2 ~ b^6 with the group parameter fixed (beta = 3), b^2 with lower components fixed; J_n of (D.62) is b-independent; on the Euclidean exterior ||X_3||^2 = (32 pi^2/15)(R^5 - 1) diverges."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "numerical",
+      "file": "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_replica_oneloop.py",
+      "symbol": "test_cyclic_gluing_shares_three_rotations_not_3n",
+      "scope": "For n = 1..6 random frame maps with R_n...R_1 = 1 (5.89) leave a 3-dimensional matched so(3) kernel (1 with nontrivial holonomy), against 3n for separate closures; the rotation helper is checked orthogonal with the right angle."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_replica_oneloop.py",
+      "symbol": "test_zero_mode_bookkeeping_boundary_conditions_and_sen_ensembles",
+      "scope": "(D.68) metric zero mode -1/2 log s with dJ_n/db = 0; SO(3) ghost zero modes shift log W by (3/2)(2 - beta): 0 for Dirichlet (c_M = 106/45 = Sen 1.4 mixed), -3/2 for tangent conditions with beta = 3 (c_M = 77/90 = Sen 1.5 singlet, q = 122/167); Sen 1.1 gives 167/90."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_replica_oneloop.py",
+      "symbol": "test_rescaling_mode_de_donder_lichnerowicz_and_negative_dewitt",
+      "scope": "h = g/s is de Donder with Delta_L h = 0 and DeWitt density -4/s^2 (D(2-D)/(2 s^2) in D dimensions); (D.62) needs the absolute value; h = phi(r) g has de Donder vector -d phi and Delta_L h = -(box phi) g; Delta_L(L_X g) = L_{Delta_gh X} g on two non-Killing fields."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_replica_oneloop.py",
+      "symbol": "test_ricci_signs_on_schwarzschild_de_sitter",
+      "scope": "Schwarzschild-de Sitter f = 1 - b/r - Lambda r^2/3 has Ric = Lambda g exactly; Delta_L g = 0, Delta_gh d_phi = 0 and -Delta_gh X = div K - grad div X for X = r d_r (R X != 0) fix the signs of both Ricci terms, which vanish on Schwarzschild."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "numerical",
+      "file": "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_replica_oneloop.py",
+      "symbol": "test_multiplier_contour_projects_sign_blind_only_at_zero_hessian",
+      "scope": "(D.63)-(D.65) with a nascent delta: closed form and quadrature give J for both signs when the z Hessian vanishes; with +-a z^2 the limit is J e^{-+a J^2 c^2}, and the wrong sign diverges for eps >= 1/(4 a J^2); a signed norm adds only i pi/2."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_replica_oneloop.py",
+      "symbol": "test_rescaling_mode_moves_the_clock_but_stays_inside_the_projector",
+      "scope": "(D.57): u* = (1 - eps) b = l sqrt(s/s*), d log u*/d log s = 1/2, and slack l(1 - sqrt(a2)) > 0 inside the band, so v_n respects u* <= l but not a fixed clock."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_replica_oneloop.py",
+      "symbol": "test_christodoulou_relation_is_exact_and_series_is_in_s_mass",
+      "scope": "(5.101): s_M - s = 4 pi^2 j^2/s exactly and consistent with the Kerr area; the series 4 pi^2 j^2/s_M + 16 pi^4 j^4/s_M^3 + 128 pi^6 j^6/s_M^5 holds in s_M; extremality |j| = s/(2 pi)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "numerical",
+      "file": "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_replica_oneloop.py",
+      "symbol": "test_gaussian_spin_average_reproduces_D78",
+      "scope": "(D.78) det(1 + 8 pi^2 C)^(-1/2) against 64^3 Gauss-Hermite quadrature to 1e-13 at s = 5 and 400, the Sylvester form det Hbar/det(Hbar + 8 pi^2 B^T B), and the (D.77) second variation 8 pi^2/s."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "numerical",
+      "file": "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_replica_oneloop.py",
+      "symbol": "test_broad_spin_measure_shifts_c_m_by_three_halves_gamma_minus_one",
+      "scope": "Exact ball averages (checked against quadrature where a R^2 = O(1)) give log-slope -3(gamma - 1)/2 for gamma = 3/2, 2, 3 and 0 for gamma = 1; the Kerr ball |j| <= s/(2 pi) gives -3/2, so c_M = 77/90 = Sen singlet; Gaussian C ~ s gives the same."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "symbolic",
+      "file": "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_gluing_and_smatrix.py",
+      "symbol": "test_classical_bracket_identity_bounds_and_where_the_sup_lives",
+      "scope": "(4.43) integration by parts symbolically and by quadrature; 0 <= B <= e^{-Xi(v)} - e^{-Xi(1)} <= 1 on 40 exact piecewise-linear profiles (vs mpmath to 1e-13); sup 1 approached only by a late rise, B -> v for an early rise, B < 0 for decreasing Xi."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "numerical",
+      "file": "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_gluing_and_smatrix.py",
+      "symbol": "test_flux_bound_cauchy_schwarz_chain",
+      "scope": "(4.46), (4.49): (1/4 pi) int rho eps0 < sqrt(A/4 pi) for 20 random positive rho on a Gauss-Legendre sphere grid, with equality for a round cut."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "numerical",
+      "file": "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_gluing_and_smatrix.py",
+      "symbol": "test_quantum_bracket_is_not_positive_for_a_monotone_noncommuting_family",
+      "scope": "A = diag(4, 0), D = 3 (3,1)(3,1)^T: Loewner-monotone Xi(w) gives lambda_min(B) = -0.0976, -0.1092, -0.1127 -> -0.1136145 (mpmath expm to 1e-14) with ||B|| <= 1 and (4.45) intact; negative sandwich expectation; commuting families stay positive."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "numerical",
+      "file": "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_gluing_and_smatrix.py",
+      "symbol": "test_spectral_escape_sends_the_flux_to_zero_while_the_bound_stays_fixed",
+      "scope": "Raising Xi by Lambda for w > 0.2 gives ||B(0.5)|| <= e^{-Lambda} (at Lambda = 80 with sqrt(A/4 pi) = 3: guaranteed ratio e^-80/3 = 6.0e-36, computed ||B(0.5)||/3 = 1.56e-37) while sqrt(<A>/4 pi) is unchanged."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "numerical",
+      "file": "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_gluing_and_smatrix.py",
+      "symbol": "test_packet_infidelity_is_order_delta_squared_and_n_independent",
+      "scope": "(4.50): exact half-line infidelity against quadrature to 1e-13, equal to 1 - e^{-delta^2/(4 ds^2)} up to erfc corrections, and delta^2/(4 ds^2) to 1e-9 at delta = 1e-6."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "numerical",
+      "file": "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_gluing_and_smatrix.py",
+      "symbol": "test_eq451_bound_holds_for_every_positive_measure",
+      "scope": "(4.51) on 200 random positive discrete laws (inverse tilt recovers Psi_N to 1e-12) and on the glued family; equality for a point mass at s = s0 = 1/lambda."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "numerical",
+      "file": "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_gluing_and_smatrix.py",
+      "symbol": "test_positive_matching_weight_drives_glued_area_to_infinity",
+      "scope": "Weight (s/s_ref)^{alpha N} with a fixed 1.55% packet change: closed-form check at alpha N = 0, Pr(s <= 12) from 0.856 to 7e-124 under an exact (s0/s1)^{alpha N} bound, exponential rates, <s> within 1% of the saddle (33.7 at alpha N = 400); (4.51) holds with right side 4e124."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "numerical",
+      "file": "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_gluing_and_smatrix.py",
+      "symbol": "test_displacement_elements_bch_phase_and_moyal_composition",
+      "scope": "Laguerre <m|D(z)|n> vs truncated expm to 1e-13; D(z)D(w) = e^{i Im(z conj w)} D(z + w) to 1e-14 (one and two modes); (7.8) with noncommuting 2x2 Fourier data on a spectator qubit to 1e-12, order F2 F1."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "numerical",
+      "file": "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_gluing_and_smatrix.py",
+      "symbol": "test_fourier_completeness_and_four_graviton_matrix_element",
+      "scope": "Polar Gauss-Laguerre moments; (7.7) completeness with pi^{-1} per mode to 1e-12; <34|D(z)|12> = conj(z1 z2) z3 z4 e^{-|z|^2/2} against Laguerre and truncated matrices to 1e-14; (7.9) returns 1 for U = |34><12| and 0 for |12><34|."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "numerical",
+      "file": "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_gluing_and_smatrix.py",
+      "symbol": "test_rotation_reduction_eq76_needs_the_symmetry",
+      "scope": "Two-graviton sector (10 states): (7.6) holds to 1e-13 for Hamiltonians symmetrised under the pi/2 rotation and fails by more than 1e-3 otherwise; its right side is (S_{34,12} + S_{12,34})/2 in general."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "numerical",
+      "file": "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_gluing_and_smatrix.py",
+      "symbol": "test_operator_ordering_shifts_the_two_to_two_amplitude_at_order_hbar",
+      "scope": "Weyl vs normal ordering of g X (1 + mu sum |z|^2) + kappa sum |z|^4: <34|H_W - H_N|12> = 4 g mu hbar^3 from general symmetrisation; S_N = -i sin theta, S_W = -i sin(theta(1 + 4 mu hbar)), difference -4 i mu theta cos theta hbar; both satisfy (7.6); the quartic term re-phases by e^{-6 i kappa hbar T}."
+    }
+  ],
+  "revision_disposition": "v3-native. Sec. 4.7, Sec. 5.5 (beyond its first paragraph), Sec. 7.5 and App. D.4 are new in v3. The v2 log-coefficient paragraph, (5.65)-(5.69) of v2, is replaced by (5.71)-(5.104); PROOF.md maps v2 to v3. Audit 06 (v1) and the C09 ledger entry cite the v1/v2 numbering."
+}

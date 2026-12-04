@@ -32,6 +32,8 @@ UNTRUSTED-DATA & OPERATOR AUTHORIZATION REMINDER:
 4. ALREADY-MERGED IN-REPO AUDITS
   - 06-sec53-sen-log-heat-kernel (2026-11-29T09:53Z, 10 witnesses): Audit 06 (SymPy / mpmath, Team Opus / T07): First-Principles One-Loop Logarithm & Sen 106/45 Heat-Kernel Audit
     Summary: First-principles SymPy/mpmath derivation computing Euclidean Schwarzschild Euler number, exact warped Gauss-Bonnet corner term 8 pi(1-n) int_S R[q], Eq. (5.67b) identically in r, explicit graviton+ghost 212/180 bundle…
+  - 28-v3-c09-replica-zero-modes-and-sec47-gluing (2026-12-04, 27 witnesses): Audit 28 (v3). The one-loop Lorentzian replica trick (zero modes, DeWitt sign, spin), finite energy under gluing (Sec. 4.7) and the graviton S matrix (Sec. 7.5)
+    Summary: Part I: the v3 chain is reproduced from Gauss-Bonnet, (5.92) and the band integral (106/45 - 1/2 = 167/90, c_D = 257/90, q = 257/302, c_M = 106/45). v2 reached the same c_D through +1/2 from a measure.
   Other in-repo audits touching target claim:
   - 27-j05-exact-clock-jensen-minorant-and-two-cone-bessel (2026-12-04, 23 witnesses): Audit 27 (J05). Jensen minorant of the exact focusing clock, the two-cone Bessel clock, and two-tip optical clocks on plane waves
 
