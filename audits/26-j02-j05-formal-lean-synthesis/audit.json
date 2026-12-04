@@ -1,0 +1,198 @@
+{
+  "audit_id": "26-j02-j05-formal-lean-synthesis",
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "title": "Audit 26 (Lean 4). Cut-trace implications, compactness versus escape, and oscillator obstructions",
+  "claim_ids": [
+    "C06",
+    "C07"
+  ],
+  "task_id": null,
+  "contract_tier": "lean_proof",
+  "acknowledges": [
+    "G01"
+  ],
+  "date": "2026-12-04",
+  "paper_version": "arXiv:2611.34924v2",
+  "provenance": "Team Astra wrote clean-room Lean proofs from the mathematics of Campaign 001 Audits 24, 25 and 27, Bhattacharjee’s Theorem B, the two attributed MathOverflow blueprints, and the Robertson and Wielandt–Wintner commutator results. Source and license details are in PROOF.md. Independent review is pending.",
+  "summary": "The cut-moment model classifies 20 directed implications. Finite spectral coordinates give a sharp brightness–leakage bound, and a tuple enumeration proves exact Fibonacci counts and collapse above budget. A rational diagonal, Gaussian-integer matrix examples, Pauli saturation, and bounded and polynomial commutator models establish the scope of the operator obstructions. The physical gluing, confinement and brightness inputs remain open.",
+  "files": [
+    "audits/26-j02-j05-formal-lean-synthesis/J02Lattice.lean",
+    "audits/26-j02-j05-formal-lean-synthesis/J05Pincer.lean",
+    "audits/26-j02-j05-formal-lean-synthesis/FibonacciCollapse.lean",
+    "audits/26-j02-j05-formal-lean-synthesis/ObstructionBlueprints.lean",
+    "audits/26-j02-j05-formal-lean-synthesis/CommutatorAndWielandtWintner.lean",
+    "audits/26-j02-j05-formal-lean-synthesis/VerifyAxioms.lean",
+    "audits/26-j02-j05-formal-lean-synthesis/PROOF.md",
+    "audits/26-j02-j05-formal-lean-synthesis/lakefile.toml"
+  ],
+  "layer1_witnesses": [
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/26-j02-j05-formal-lean-synthesis/J02Lattice.lean",
+      "symbol": "J02.i_to_f",
+      "scope": "A strict lower weight floor and a uniform upper bound on cut traces bound every finite-section window rank."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/26-j02-j05-formal-lean-synthesis/J02Lattice.lean",
+      "symbol": "J02.a02_to_i",
+      "scope": "Cofinal positive capture and order-r compression purity floors give a uniform cut-trace bound for integer r ≥ 2."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/26-j02-j05-formal-lean-synthesis/J02Lattice.lean",
+      "symbol": "J02.comparator_window_bound",
+      "scope": "A diverging lower-bounded comparator ladder satisfying the indexed min–max estimates bounds the rank at each fixed threshold."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/26-j02-j05-formal-lean-synthesis/J02Lattice.lean",
+      "symbol": "J02.f_not_a03",
+      "scope": "A rank-one window at level one coexists with unbounded ranks at level two, excluding a common compact comparator."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/26-j02-j05-formal-lean-synthesis/J02Lattice.lean",
+      "symbol": "J02.ii_not_i",
+      "scope": "Signed complete-cycle gluing to the specified uncut amplitude can coexist with unbounded identity trace."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/26-j02-j05-formal-lean-synthesis/J02Lattice.lean",
+      "symbol": "J02.identity_subtraction_precludes_limit",
+      "scope": "At infinite rank under the weight floor, convergence of the insertion excludes any finite limit after subtraction of a nonzero multiple of the identity."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "lean",
+      "file": "audits/26-j02-j05-formal-lean-synthesis/J02Lattice.lean",
+      "symbol": "J02.golden_optimizer_witness",
+      "scope": "Arithmetic in rational coefficient pairs for the square root of five evaluates the optimizer and the squared gain in the complete F.16 coefficient."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/26-j02-j05-formal-lean-synthesis/J05Pincer.lean",
+      "symbol": "J05Pincer.compact_tail_and_floor",
+      "scope": "A normalized spectral state of a nonnegative comparator with mean at most E has tail mass at most E/L above L and head mass at least 1−E/L for L>E."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "lean",
+      "file": "audits/26-j02-j05-formal-lean-synthesis/J05Pincer.lean",
+      "symbol": "J05Pincer.compactness_escape_pincer",
+      "scope": "In finite rational coordinates a lower bound on the measured brightness of the energy head and an upper bound on leakage give the sharp polynomial lower bound on the accepted signal."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "lean",
+      "file": "audits/26-j02-j05-formal-lean-synthesis/J05Pincer.lean",
+      "symbol": "J05Pincer.sharp_planar_witness",
+      "scope": "A two-coordinate state and line projector attain the positive branch with actual leakage 9/25, brightness 16/25 and signal 49/625."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "lean",
+      "file": "audits/26-j02-j05-formal-lean-synthesis/FibonacciCollapse.lean",
+      "symbol": "FibonacciCollapse.oddCount_eq_zero_of_lt",
+      "scope": "Every occupation has unsubtracted cost at least its number of modes. A budget smaller than the mode count gives zero states."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/26-j02-j05-formal-lean-synthesis/FibonacciCollapse.lean",
+      "symbol": "FibonacciCollapse.sum_oddCount_eq_fib",
+      "scope": "The number of unsubtracted occupation tuples of all arities under a fixed integer budget B, including the empty tuple, is Fibonacci(B+2)."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/26-j02-j05-formal-lean-synthesis/FibonacciCollapse.lean",
+      "symbol": "FibonacciCollapse.weighted_fib_bound",
+      "scope": "Integer frequencies bounded below by c ≥ 1 imply a Fibonacci upper bound for each positive number of modes, with budget divided by c."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "lean",
+      "file": "audits/26-j02-j05-formal-lean-synthesis/FibonacciCollapse.lean",
+      "symbol": "FibonacciCollapse.weighted_collapse",
+      "scope": "Every fixed-budget unsubtracted window is empty beyond the budget divided by the positive uniform frequency floor."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/26-j02-j05-formal-lean-synthesis/ObstructionBlueprints.lean",
+      "symbol": "Blueprint.hilbert_schmidt_prefix",
+      "scope": "The paired rational diagonal has square sums bounded by four at every prefix."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/26-j02-j05-formal-lean-synthesis/ObstructionBlueprints.lean",
+      "symbol": "Blueprint.absolute_sums_unbounded",
+      "scope": "The absolute prefixes of the same signed diagonal exceed any rational ceiling."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/26-j02-j05-formal-lean-synthesis/ObstructionBlueprints.lean",
+      "symbol": "Blueprint.grouped_prefixes_have_no_limit",
+      "scope": "Explicit dyadic rearrangements of the conditionally convergent diagonal have separated midpoint and endpoint subsequences."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/26-j02-j05-formal-lean-synthesis/ObstructionBlueprints.lean",
+      "symbol": "Blueprint.alt_equality_iff",
+      "scope": "For Gaussian-integer Hermitian two-by-two matrices with B positive semidefinite, equality of the two r=2 trace words is equivalent to commutation."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "lean",
+      "file": "audits/26-j02-j05-formal-lean-synthesis/CommutatorAndWielandtWintner.lean",
+      "symbol": "WW.re_inner_commutator_eq_zero",
+      "scope": "For self-adjoint operators on finite rational complex coordinate spaces the real part of the commutator expectation vanishes on every vector."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "lean",
+      "file": "audits/26-j02-j05-formal-lean-synthesis/CommutatorAndWielandtWintner.lean",
+      "symbol": "WW.uncertainty_bounds",
+      "scope": "The squared imaginary expectation satisfies the product bound, and its absolute value satisfies the sum-of-squares bound."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "lean",
+      "file": "audits/26-j02-j05-formal-lean-synthesis/CommutatorAndWielandtWintner.lean",
+      "symbol": "WW.finite_scalar_zero",
+      "scope": "A scalar matrix commutator in positive finite dimension over rational complex pairs has zero scalar."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "lean",
+      "file": "audits/26-j02-j05-formal-lean-synthesis/CommutatorAndWielandtWintner.lean",
+      "symbol": "WW.wielandt_wintner",
+      "scope": "Submultiplicativity, scalar homogeneity and positive unit norm force a rational scalar commutator to vanish in an abstract ring with rational-valued algebra seminorm."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "lean",
+      "file": "audits/26-j02-j05-formal-lean-synthesis/CommutatorAndWielandtWintner.lean",
+      "symbol": "WW.central_unit_commutator_impossible",
+      "scope": "An algebra with an Archimedean ordered norm cannot have an invertible central element as a commutator."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "lean",
+      "file": "audits/26-j02-j05-formal-lean-synthesis/CommutatorAndWielandtWintner.lean",
+      "symbol": "WW.polynomial_commutator",
+      "scope": "Differentiation and multiplication by X on finite-support rational polynomial coefficients have identity commutator."
+    }
+  ]
+}
