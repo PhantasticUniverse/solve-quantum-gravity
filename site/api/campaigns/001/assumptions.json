@@ -25,7 +25,8 @@
           "09-app-e-lorentzian-euclidean-lean",
           "13-sec52-ads-thermal-trace-lean",
           "15-sec54-spatial-topology-null-states-lean",
-          "24-j02-c07-routes-equivalence-and-v2-gluing"
+          "24-j02-c07-routes-equivalence-and-v2-gluing",
+          "26-j02-j05-formal-lean-synthesis"
         ],
         "siphons": [
           "S02",
@@ -64,7 +65,8 @@
         "audits": [
           "07-app-d3-replica-ratio",
           "12-c07-constructive-repair-probe",
-          "24-j02-c07-routes-equivalence-and-v2-gluing"
+          "24-j02-c07-routes-equivalence-and-v2-gluing",
+          "26-j02-j05-formal-lean-synthesis"
         ],
         "siphons": [
           "S18"
@@ -97,7 +99,8 @@
           "07-app-d3-replica-ratio",
           "12-c07-constructive-repair-probe",
           "24-j02-c07-routes-equivalence-and-v2-gluing",
-          "25-j05-compactness-vs-spectral-escape"
+          "25-j05-compactness-vs-spectral-escape",
+          "26-j02-j05-formal-lean-synthesis"
         ],
         "siphons": [],
         "commentaries": [
@@ -169,6 +172,7 @@
           "23-j03-quantum-assumption1-and-fluctuating-area",
           "24-j02-c07-routes-equivalence-and-v2-gluing",
           "25-j05-compactness-vs-spectral-escape",
+          "26-j02-j05-formal-lean-synthesis",
           "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel"
         ],
         "siphons": [
