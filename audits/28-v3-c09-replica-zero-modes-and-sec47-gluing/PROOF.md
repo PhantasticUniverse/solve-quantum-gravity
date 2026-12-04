@@ -20,7 +20,7 @@ Every result is either an identity checked to stated precision, or a statement a
 | Chain +½ log s_b, (5.82), 212/45(1−n) → 106/45, −½ → 167/90, +1 → c_D = 257/90, q = 257/302, c_M = 106/45 | **Holds**, computed from Gauss–Bonnet, (5.92) and the band integral, with only 53/45 imported. The +½ log s_b of (5.78) is the width term of S(ρ_b) and the (D.70)–(D.71) sampling. It is **not** a link in the c_D chain. | I.1 |
 | Pr(ŝ/s_* ≤ a) = a^{257/90}, clock law x^{257/45}, joint law, mean 257/347 | **Holds.** The clock law's mean is q = 257/302, an independent route to (5.95). | I.2 |
 | Δ𝒜/⟨𝒜⟩ = √(90/(257·437)) ≈ 0.26863 | **The formula is wrong** (it equals 0.02831). The exact value is 90/√112309 = 0.2685562. The O(1) spread does not need the sharp edge: an exponential edge gives 1/√c_D = 0.592. v3 itself says the area fluctuates at fixed ℓ, so this is a prediction of the fixed-clock ensemble, not an inconsistency. | I.2 |
-| SO(3) (and ∂_t) satisfy Killing, divergence-free and ghost equations on Ricci-flat Schwarzschild | **Holds** symbolically. A Weitzenböck identity checks the ghost operator on two non-Killing controls. | I.3 |
+| SO(3) (and ∂_t) satisfy Killing, divergence-free and ghost equations on Ricci-flat Schwarzschild | **Holds** symbolically. A Ricci-commutator identity checks the ghost operator on two non-Killing controls. | I.3 |
 | ‖X_i‖² ∝ b⁶ on finite-volume D_n | **Holds** when the group parameter is held fixed (β = 3). It is b² if the lower components are held fixed (β = 1), so β is a measure convention. On Sen's infinite cigar ‖X₃‖² ∝ R⁵ → ∞, so the modes are not L² there. | I.3 |
 | N_zero(D_n) vs n·N_zero(D₁) | Cyclic matching with R_n⋯R₁ = 1 leaves **3** shared rotations, against **3n** for separate closures (1 if the holonomy is not trivial). | I.3 |
 | X_i vanish on ∂D_n? | **No.** They are tangent to caps and null cones and nonzero there. ∂_t is not tangent to the null cones, so it is not an isometry of D. | I.3 |
@@ -45,7 +45,7 @@ Every result is either an identity checked to stated precision, or a statement a
 |---|---|---|
 | Chandrasekaran, arXiv:2611.34924v3, Sec. 4.7 pp. 39–40, Sec. 5.5 pp. 56–62, Sec. 7.3 and 7.5 pp. 68–69, App. D.4 pp. 96–98 | Eqs. (4.41)–(4.51), (5.71)–(5.104), (7.3), (7.5)–(7.9), (D.56)–(D.78) | Audited. Equation numbers are read from the v3 PDF and formulas from the v3 LaTeX source |
 | arXiv:2611.34924v2, Sec. 5.4 | Eqs. (5.65)–(5.69) of v2 (the old log-coefficient paragraph) | v2 → v3 bookkeeping map, I.1 |
-| A. Sen, arXiv:1205.0971v2 | Eqs. (1.1), (1.2), (1.4), (1.5); Sec. 2.4 (zero modes; "there are no zero modes of the Euclidean black hole solution associated with the broken rotational invariance"); Eqs. (2.21), (2.38)–(2.41) | Ensemble coefficients 167/90, 106/45, 77/90; measure normalisation by analogy with (2.38) |
+| A. Sen, arXiv:1205.0971v2 | Eqs. (1.1), (1.2), (1.4), (1.5); Sec. 2.4 and Eqs. (2.21), (2.38)–(2.41) on *metric* zero modes (translational, non-normalizable parameters; rotational ones lifted by Euclidean periodicity). Ghost zero modes along unbroken Killing vectors are not discussed there | Ensemble coefficients 167/90, 106/45, 77/90; zero-mode removal (2.21); measure normalisation by analogy with (2.38) |
 | Audit 06 (this repository) | Row 5: graviton − 2×ghost Seeley–DeWitt coefficient 212/180, re-derived on Schwarzschild and on random Weyl tensors | The one imported number, 53/(45(4π)²) |
 | Audits 07, 22 | Replica ratio conventions (07); spectral escape Ξ̂ → ∞ (22) | Context for I and II.2 |
 
@@ -106,13 +106,13 @@ The metric is g = diag(−f, 1/f, r², r² sin²θ) with f = 1 − b/r. For r < 
 
 Hence Dirichlet ghost conditions (ξ\|∂D = 0) exclude X₁–X₃. The tangent ("absolute") conditions ξ^n = 0 with (£_ξg)\|_∂ = 0 admit them.
 
-On the region ρ₁ < r/b < ρ₂, 0 < t/b < t̄ of g = b²ḡ, the exact integrals are Vol = (4π t̄ (ρ₂³ − ρ₁³)/3) b⁴ and ‖X₃‖² = (8π t̄ (ρ₂⁵ − ρ₁⁵)/15) b⁶. If the barred covector is held fixed instead, ‖X₃‖² ∝ b². β = 3 is therefore the exponent for the isometry-group parameter. It parallels Sen's metric normalisation d(a^{(D−4)/2}h_μν) in (2.38), and the analogy is ours, not Sen's. On the Euclidean exterior b < r < R the norm is (32π²/15)(R⁵ − 1) → ∞. These modes do not exist in Sen's infinite-volume computation, and Sen Sec. 2.4 finds no rotational zero modes there.
+On the region ρ₁ < r/b < ρ₂, 0 < t/b < t̄ of g = b²ḡ, the exact integrals are Vol = (4π t̄ (ρ₂³ − ρ₁³)/3) b⁴ and ‖X₃‖² = (8π t̄ (ρ₂⁵ − ρ₁⁵)/15) b⁶. If the barred covector is held fixed instead, ‖X₃‖² ∝ b². β = 3 is therefore the exponent for the isometry-group parameter. It parallels Sen's metric normalisation d(a^{(D−4)/2}h_μν) in (2.38), and the analogy is ours, not Sen's. On the Euclidean exterior b < r < R the norm is (32π²/15)(R⁵ − 1) → ∞. So these ghost modes are not L² on Sen's infinite-volume background; that divergence is our computation. Sen's Sec. 2.4 treats metric zero modes, finding only translational ones for a non-rotating hole, and does not discuss ghost zero modes along unbroken Killing vectors.
 
 Cyclic gluing with frame maps R_i and R_n⋯R₁ = 1, the constraint of (5.89), leaves a 3-dimensional space of matched so(3) fields for every n ≤ 6. With a nontrivial holonomy it leaves 1. Separate closures give 3n. *Witnesses* `test_killing_fields_solve_killing_divergence_and_ghost_equations`, `test_rotations_tangent_to_every_boundary_but_nonvanishing`, `test_norm_scalings_ghost_exponent_and_exterior_divergence`, `test_cyclic_gluing_shares_three_rotations_not_3n`.
 
 ### I.4 What the ghost zero modes would do
 
-Two contributions enter, in v3's normalisation (log Z ⊃ (k const)·log(b/ℓ_P), ghosts weighted −2 in k_n, eigenvalues ∝ b^{−2}):
+Two contributions enter, in v3's normalisation (log Z ⊃ (k const)·log(b/ℓ_P), eigenvalues ∝ b^{−2}). v3 calls k_n the "combined trace" without stating weights. The weight −2 for the vector ghost is the standard one, and it reproduces 212 = graviton − 2×ghost in Audit 06 row 5.
 
 - Removing a ghost zero mode from det′ adds +2 log b.
 - Dividing by the isometry-group volume in the L² measure adds −β log b.
@@ -133,7 +133,7 @@ v3 integrates over SO(3)ⁿ with normalized Haar measure in (5.89) and does not 
 
 For h = g/s on Schwarzschild, the de Donder vector ∇^ah_ab − ½∇_bh and Δ_Lh_ab = −□h_ab − 2R_acbdh^cd + R_ach^c_b + R_bch^c_a vanish identically. The latter holds on every metric, because R_acbd g^{cd} = R_ab. The DeWitt density is h_abh^ab − ½(h^a_a)² = 4/s² − 8/s² = **−4/s²**, and D(2−D)/(2s²) in D dimensions.
 
-v3's (D.62) takes the absolute value: J_n² = (4ℓ_P⁴)^{−1}\|∫(−4/s²)dV\| = Vol(D_n)/(ℓ_P⁴s²), which is b-independent. As a control, h = φ(r)g has de Donder vector −dφ and Δ_Lh = −(□φ)g, checked exactly for φ = r/(bs).
+v3's (D.62) takes the absolute value: J_n² = (4ℓ_P⁴)^{−1}\|∫(−4/s²)dV\| = Vol(D_n)/(ℓ_P⁴s²), which is b-independent. As a control, h = φ(r)g has de Donder vector −dφ and Δ_Lh = −(□φ)g, checked exactly for φ = r/(bs). A conformal mode cannot see the curvature term R_acbd h^cd on a Ricci-flat background, because R_acbd g^cd = R_ab = 0. The Lichnerowicz operator is therefore also checked through Δ_L(£_X g) = £_{Δ_gh X} g for two non-Killing fields X, exactly.
 
 **The multiplier integral.** With a nascent delta e^{−εβ²}, ∫dz∫dβ/2π e^{−σaz² − iβ(z/J + c)} equals J for every ε, every c = Lh_⊥ and both signs σ when a = 0. The closed form and an mpmath quadrature agree to 1e-12. a = 0 is v3's case, since H_n v_n = 0 (D.60).
 
@@ -171,7 +171,7 @@ Take A = diag(4, 0) and D = 3(3, 1)ᵀ(3, 1) ≥ 0. Then Ξ̂(w) = A + ((w−v)/
 
 ### II.3 The glued area law (4.50)–(4.51)
 
-For χ ∝ e^{−(s−s_b)²/(4Δs²)} on s ≥ 0, the exact half-line overlap gives 1 − \|⟨χ\|χ_δ⟩\|² = 6.920e-3 at (s_b, Δs, δ) = (50, 3, 0.5), against quadrature to 1e-13. It equals 1 − e^{−δ²/(4Δs²)} up to erfc corrections, and δ²/(36) to 1e-9 at δ = 1e-6.
+The tilt e^{δs/[2(Δs)²]} of (4.50) shifts the centre by exactly δ only when \|χ\|² has variance (Δs)², which fixes the convention. For χ ∝ e^{−(s−s_b)²/(4Δs²)} on s ≥ 0, the exact half-line overlap gives 1 − \|⟨χ\|χ_δ⟩\|² = 6.920e-3 at (s_b, Δs, δ) = (50, 3, 0.5), against quadrature to 1e-13. It equals 1 − e^{−δ²/(4Δs²)} up to erfc corrections, and δ²/(36) to 1e-9 at δ = 1e-6.
 
 (4.51) holds for 200 random positive discrete laws (the tilt e^{λs} plays Ψ_{N,δ}). It is sharp: a point mass at s = s₀ = 1/λ gives equality.
 
