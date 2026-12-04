@@ -102,7 +102,9 @@
           "25-j05-compactness-vs-spectral-escape",
           "26-j02-j05-formal-lean-synthesis"
         ],
-        "siphons": [],
+        "siphons": [
+          "S27"
+        ],
         "commentaries": [
           "P03",
           "P06"
@@ -180,7 +182,10 @@
           "S10",
           "S15",
           "S16",
-          "S21"
+          "S21",
+          "S27",
+          "S28",
+          "S29"
         ],
         "commentaries": [
           "P04",

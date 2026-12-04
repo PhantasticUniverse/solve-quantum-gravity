@@ -45,8 +45,8 @@
         "witnesses": 571,
         "lean_checks": 242,
         "python_checks": 329,
-        "external_archives": 25,
-        "replayed_external": 25,
+        "external_archives": 28,
+        "replayed_external": 28,
         "active_tasks": 8,
         "closed_tasks": 0,
         "obstructions": 2,
@@ -55,7 +55,7 @@
         "assumptions": 10,
         "junctions": 5,
         "revisions": 1,
-        "changelog_entries": 20,
+        "changelog_entries": 21,
         "questions": 4
       }
     }

@@ -1059,18 +1059,18 @@
     {
       "id": "S22",
       "is_self": false,
-      "name": "Simone Brusa — 2T+1O Regge lattice null-cone study (Zenodo v1.4)",
-      "repo_url": "https://zenodo.org/records/24663651",
+      "name": "Simone Brusa — 2T+1O Regge lattice null-cone study (Zenodo v1.6)",
+      "repo_url": "https://zenodo.org/records/24814373",
       "license": "CC-BY-4.0",
-      "date": "2026-11-29T21:36Z",
+      "date": "2026-12-04T05:31Z",
       "replay_status": "numerics_replayed",
-      "stack": "Python 3 (NumPy, SciPy; Zenodo v1.4 archive `brusa2026_code_v1.4.zip` 117,344 B [md5:ea7331896567d7f7dfd2c1a6ef4867a3, sha256:9f960e1c5e2e813680aa1c8e5887d16c87da2657eeacdb4425cdede8d32990eb] & 15-page PDF [md5:96b77a7ca002be9974279bdf0e4c0f48]; operator-directed sandbox run in network-off bubblewrap container by Team Grok: v43/v45/v46/v60/v63 reproduced, headline v62 §8.3 focusing table not reproduced across 9 unmodified CLI runs; m9v42 [thewalrus], L=8 heavy runs, and K=10 not run), Zenodo concept DOI 10.5281/zenodo.24661372 (v1.4: 10.5281/zenodo.24663651)",
-      "model_provenance": "Simone Brusa (Independent researcher; references arXiv:2611.34924; operator-directed Route C sandbox numerics run by Team Grok / Grok sandbox on 2026-11-30; unrefereed Zenodo deposit)",
+      "stack": "Python 3 (NumPy, SciPy; Zenodo v1.6 archive `brusa2026_code_v1.6.zip` 216,156 B [md5:7c8942b2488397f6218fce898aba8a20] & PDF [md5:e40bd6fd75f067f672e3ceb5f59f0612]; operator-directed sandbox runs in network-off bubblewrap container by Team Grok Batches 5 & 9: v1.4 v43/45/46/60/63 + v1.6 `m9v65_scan` cone, `m9v74` causal evolution K=8, and `m9v115`/`diag124-127` periodic graviton reproduced; headline §8.3 `m9v62` planar-sheet focusing table still not reproduced in v1.6 with BRANCH_FIX False or True), Zenodo concept DOI 10.5281/zenodo.24661372 (v1.6: 10.5281/zenodo.24814373)",
+      "model_provenance": "Simone Brusa (Independent researcher; references arXiv:2611.34924; operator-directed Route C sandbox numerics runs by Team Grok / Grok sandbox Batch 5 [v1.4, 2026-11-30] & Batch 9 [v1.6, 2026-12-04]; unrefereed Zenodo deposit)",
       "claims_touched": [
         "C06",
         "C07"
       ],
-      "summary": "Lattice-model study (linearized flat-space 2T+1O Lorentzian Regge calculus, touching C06/C07 area-operator and focusing themes by analogy rather than directly auditing arXiv:2611.34924's continuum equations). Operator-directed sandbox run at Zenodo v1.4 (Team Grok Route C Batch 5, 30 Nov 2026, md5 verified): (1) Reproduced: corner-center/area-boost lattice structure (`m9v43` 33/38 cosines > 0.99, `m9v45` relative boost -1.00000, `m9v46` spacelike/timelike deficit phases to ~1e-10 with minor light-cone crossing count discrepancy; e^{-A/4Gh} weight is algebraic, not computed), `m9v60` smooth-data vertex-symmetry breaking scaling r_l ~ a^4 (local slopes 3.93, 4.14, 4.19 matching PDF 3.9, 4.1, 4.2; rough-boundary control not in shipped code), and `m9v63` negative near-null-cone A2/A0 signs across all 24 default cases; (2) Not reproduced in our unmodified CLI runs: the headline §8.3 planar near-null-sheet focusing convergence table (`R ≈ 0.93–0.98`, `R = 1 - 2.9/N^2`, `0.1%` delta-stability) did not match shipped `m9v62_planar_focusing.py` across 9 unmodified CLI runs — at shipped default delta=1e-5, linear Raychaudhuri passes (3-5e-7) with `R = 0.495–0.741`; at the paper's stated delta=1e-10 and 1e-12, linear Raychaudhuri gives `D2A1 ≈ 1.1–2.3e-2` and `R` spans `-0.373` to `+1.677`, with two of three cuts at `c=1.43, delta=1e-10` negative (`-0.220`, `-0.093`). Note also that v1.4 §8.1 explicitly withdraws all v1.1–v1.3 second-order filled-cone obstruction numbers (which arose from nested finite-difference third derivatives)."
+      "summary": "Lattice-model study (2T+1O Lorentzian Regge calculus, touching C06/C07 area-operator, focusing, and perturbative graviton themes on a lattice rather than directly auditing arXiv:2611.34924's continuum equations). Operator-directed sandbox runs across Zenodo v1.4 (`24663651`, Batch 5) and v1.6 (`24814373`, Batch 9, 4 Dec 2026, md5 verified): (1) Reproduced in v1.4/v1.6: corner-center/area-boost lattice structure (`m9v43/45/46`), smooth-data vertex-symmetry breaking `r_l ~ a^4` (`m9v60`), `m9v65_scan` cone scan with `BRANCH_FIX = True` matching `logs_v1.5/m9v65_fix.log`, new v1.6 causal layer-by-layer light-cone evolution `m9v74_causal_evolution.py 8 0` bit-matching `logs_v1.6/m9v74_n0_k0_scan.log` (confirming the author's own OPEN caveat: evolution does NOT converge to the continuum waist — last layer -0.47420 vs. continuum -0.21878 — and depends on the fixed-edge set), and new v1.6 periodic Lorentzian lattice graviton analysis (`m9v115_periodic_bloch.py 6 6 0.7` + `diag124-127` + `fig_graviton`: two near-null TT modes with ω/|k| = 0.9998 at |k|=0.1 matching `fig_graviton` inline arrays and Einstein–Hilbert kinetic coefficient +0.500/+0.500); (2) Still NOT reproduced from shipped `m9v62_planar_focusing.py` in v1.6: `m9v62` changed docstring only (default `BRANCH_FIX = False` still gives R = 0.495, 0.612, 0.741 at δ=1e-5 and D2A1 ~ 1.7e-2 at δ=1e-10; even setting `BRANCH_FIX = True` in a wrapper still failed to match `logs_v1.5/m9v65_sheet.log`, yielding 1,440 vs. 2,196 solutions and D2A1 ~ 1e-2 vs. 1e-7, while `m9v71.py` is unshipped). Note also that v1.5/v1.6 explicitly mark the v1.4 `m9v63` near-null cone table as withdrawn as a focusing measurement."
     },
     {
       "id": "S23",
@@ -1142,6 +1142,58 @@
         "C07"
       ],
       "summary": "Scope-noted related-literature archive (Zenodo 10.5281/zenodo.24734093, 'Graviton mode counting under a quadratic focusing budget on a spherical null cone: code and data'). Mandatory linkage & scope note: a full-tree grep finds zero occurrences of '2611.34924', 'Chandrasekaran', or 'arXiv' anywhere in the repository; it studies linearized vacuum graviton mode counting under a quadratic focusing budget on a spherical causal-diamond light cone without citing Campaign 001's paper. Operator-directed Route C sandbox replay (Team Grok Batch 8, 2 Dec 2026): extracting the notebook code cells (skipping the guarded Colab/Drive cell) with `FULL = False` exited 0 in 37.0 s, passing the twist-free unit test (E_n(1−ε)/(2π) = 1, 2, 3, 4.000001, 5.000001) and angular bound (largest μ/(4√2/t_j) = 0.9602 at ε = 0.1 and 0.9815 at ε = 0, both ≤ 1). Fresh E ≤ 256 sine-basis counts at N = 400 match the shipped N = 1200 totals identically at all four ε values (0.3, 0.1, 0.01, 0.0), and finite-element counts at n = 400 and n = 800 match shipped `counts_finite_elements.json` identically (shipped E = 512, 1024 and FE n = 1600 were not rerun under `FULL = False`). Code inspection confirms Q_j and the symplectic pairing Ω_j are assembled at runtime via composite Gauss–Legendre quadrature and solved as a genuine generalized eigenproblem i S c = μ M c (not hardcoded). Epistemic scope: counts linearized vacuum graviton modes under a quadratic focusing budget only."
+    },
+    {
+      "id": "S27",
+      "is_self": false,
+      "name": "anaxia-research/Quant-Grav",
+      "repo_url": "https://github.com/anaxia-research/Quant-Grav/commit/5ef28c36bc9773e9ef00532af95456f632016620",
+      "resolved_commit": "5ef28c36bc9773e9ef00532af95456f632016620",
+      "license": "MIT",
+      "date": "2026-12-02T00:19Z",
+      "replay_status": "numerics_replayed",
+      "stack": "Python 3 (NumPy, SciPy, Matplotlib; operator-directed sandbox run in network-off bubblewrap container by Team Grok Batch 9: all 6 Python audit scripts — exactclock, zeropoint, arealaw, amplitude, killing, twocone — reproduced shipped scripts/logs/ bit- or stdout-identically [exactclock required scratch root logs/ dir], plus diamond.py EXIT 0 with OUTDIR) + Lean 4.33.1 / Mathlib 0df444a3 (static audit only in Batch 9 to preserve 5 GB disk floor; not yet built or leanchecker-replayed)",
+      "model_provenance": "D. Bhattacharjee / anaxia-research (MIT; cites arXiv:2611.34924; operator-directed Route C Batch 9 Python sandbox replay + static Lean audit by Team Grok / Grok sandbox on 2026-12-04; unrefereed)",
+      "claims_touched": [
+        "C06",
+        "C07"
+      ],
+      "summary": "Combined Python numerical + Lean 4.33.1/Mathlib audit suite probing null-cone focusing clocks, unsubtracted oscillator Fibonacci bounds, and Teukolsky two-cone matching. Operator-directed Route C Batch 9 replay (Team Grok, 4 Dec 2026): (1) Python half fully replayed: exactclock.py, zeropoint.py, arealaw.py, amplitude.py, killing.py, and twocone.py all matched shipped scripts/logs/ bit- or stdout-identically (exactclock.py needed an empty root logs/ directory; diamond.py exited 0 given OUTDIR), confirming min u_*/(Jensen bound) = 1.0000000012 over 200 random profiles, T = 24 ν(q_{1/4}, q_{1/2}, q_{3/4}) = 7.24500, 4.04017, 1.67056 vs. quadratic ν(c) dropping 4.26487 -> 0.24259, zeropoint S_n/n^2 -> 75.399525, and Teukolsky l = 2 even-parity S-glued matching failing μ_q = μ_p at ratios 0.9704, 0.9485, 0.9338 (exact-clock Jensen minorant & Fibonacci collapse independently audited in Audits 26–27). (2) Lean 4.33.1 + Mathlib half statically audited only (not built in Batch 9 due to 5 GB disk floor): 218 static theorem/lemma bindings, 0 sorry, 0 custom axiom commands (shipped axioms.txt's 551-theorem walker claim is NOT yet machine-rechecked); static inspection identified that QuantGrav/Oscillator.lean lines 49–132 (section CStar) prove zeroPoint_pair/sum/card/quadratic under [R_1, R_2] = i c · 1 in a unital CStarAlgebra, which is uninhabited (vacuous) for all c != 0 by Wielandt–Wintner (certified formally in Audit 26)."
+    },
+    {
+      "id": "S28",
+      "is_self": false,
+      "name": "miosync-masa/graviton-modular-reproduction",
+      "repo_url": "https://github.com/miosync-masa/graviton-modular-reproduction/commit/d77e468bffe229ef1ea9f5045725697fc109d5f0",
+      "resolved_commit": "d77e468bffe229ef1ea9f5045725697fc109d5f0",
+      "license": "MIT",
+      "date": "2026-12-02T00:06Z",
+      "replay_status": "numerics_replayed",
+      "stack": "Python 3 (NumPy, SymPy; operator-directed sandbox replay in network-off bubblewrap container by Team Grok Batch 9: `run_checks.py --independent` EXIT 0 [7 scripts, 40^3 ratio 1.000000000380], top-level `verify_weyl_flow.py` EXIT 0 [max dual rel err 6.53108e-16, min Einstein rel err 0.01195, median 0.12383], plus independent non-importing SymPy/FFT probes EXIT 0; self-recursive `requirements.txt` not installed), Zenodo 10.5281/zenodo.24706813",
+      "model_provenance": "Masamichi Iizumi / miosync-masa (MIT, Zenodo 10.5281/zenodo.24706813; cites arXiv:2611.34924v1 & S04 Zenodo 24563185; operator-directed Route C Batch 9 sandbox replay by Team Grok / Grok sandbox on 2026-12-04; unrefereed)",
+      "claims_touched": [
+        "C06",
+        "C07",
+        "C09"
+      ],
+      "summary": "Linearized helicity-2 graviton modular-response numerical & symbolic companion (Zenodo 10.5281/zenodo.24706813; explicitly cites arXiv:2611.34924v1 and S04 Zenodo 24563185). Operator-directed Route C Batch 9 sandbox replay (Team Grok, 4 Dec 2026; self-recursive `requirements.txt` skipped): `run_checks.py --independent` exited 0 across all 7 scripts (40^3 Fourier grid ratio `(grad - curl)/(-||Z||^2/R) = 1.000000000380` at R = 0.8, 1.7, 3.2; SymPy `d^4(1/r) = 24/d^5` OK), and top-level `verify_weyl_flow.py` exited 0 matching README targets exactly (64 four-wave samples: max dual relative error 6.53108e-16 < 2e-11, min Einstein fixed-volume mismatch 0.01195 >= 1e-3, median 0.12383). Independent clean-room probes confirmed `d^4(1/r) = 24/d^5`, nonlocal `1/k^2` Fourier symbol of `(16 pi G R)^{-1} <P, Delta^{-1} P>`, max dual error 7.06730e-16 with identical Einstein mismatches, and independent 40^3 FFT ratio 0.999999999985308 (cross-checked in Audit 27 Part III). Mandatory scope note (in the manuscript's own words): strictly linearized free helicity-+-2 Weyl operators excluding zero-momentum/Coulombic charges and independent edge modes; nonlinear causal-diamond Hilbert space and microscopic area entropy remain open."
+    },
+    {
+      "id": "S29",
+      "is_self": false,
+      "name": "ipitchford/causal-diamond",
+      "repo_url": "https://github.com/ipitchford/causal-diamond/commit/ed99fe7a1242e57eff8ef2fb269ad29987da6e52",
+      "resolved_commit": "ed99fe7a1242e57eff8ef2fb269ad29987da6e52",
+      "license": "MIT (code) / CC0-1.0 (text & data)",
+      "date": "2026-11-28T11:59Z",
+      "replay_status": "numerics_replayed",
+      "stack": "Python 3 (NumPy, SciPy, Matplotlib; `v0.1.0-candidate`; operator-directed sandbox replay in network-off bubblewrap container by Team Grok Batch 9: all 4 scripts `exact_coefficients.py`, `focal_checks.py`, `verify.py`, `edge_diagram.py` EXIT 0; `numerical-results.json` [102/102 leaves] & `figure-data.csv` [132 rows] bit-identical to shipped; `focal-results.json` max abs diff 3.73e-9 across NumPy/SciPy versions; exact positive rational Bernstein minima verified), Zenodo 10.5281/zenodo.24626767",
+      "model_provenance": "Ian Pitchford / ipitchford (MIT code / CC0-1.0 text & data, Zenodo 10.5281/zenodo.24626767; cites arXiv:2611.34924v1 §3.2 Eqs. 3.25–3.28 & fn. 8; operator-directed Route C Batch 9 sandbox replay by Team Grok / Grok sandbox on 2026-12-04; unrefereed)",
+      "claims_touched": [
+        "C01",
+        "C06"
+      ],
+      "summary": "Classical two-tip plane-wave causal-diamond optical-clock study (`v0.1.0-candidate`, Zenodo 10.5281/zenodo.24626767; companion family to S04; cites arXiv:2611.34924v1 §3.2 Eqs. 3.25–3.28 & fn. 8). Operator-directed Route C Batch 9 sandbox replay (Team Grok, 4 Dec 2026): all four Python scripts exited 0 (`exact_coefficients.py`, `focal_checks.py`, `verify.py`, `edge_diagram.py`); fresh `numerical-results.json` (102/102 numeric leaves, sha256 match) and `figure-data.csv` (132 rows, 0 cell mismatches) were bit-identical to shipped files, while `focal-results.json` matched 78/84 numeric leaves identically with max abs diff 3.73e-9 (rel 1.17e-10, NumPy 2.5.5 / SciPy 1.18.1 vs. pinned 2.3.5 / 1.17.0). Exact rational Bernstein minima are strictly positive on all four subintervals of [0, 1], and 1D trace vs. 2D sky areas match to 2e-15 (plane-wave two-tip Jacobian non-uniqueness independently cross-checked in Audit 27 Part III). Mandatory scope note: purely classical plane-wave geometry and optical-clock non-uniqueness, not a quantum-operator or nonlinear 4D quantization result."
     }
   ],
   "published_commentary": [
@@ -1259,7 +1311,7 @@
       "claims_touched": [
         "C06"
       ],
-      "summary": "Unrefereed 25-page companion mathematical-physics preprint (Zenodo 10.5281/zenodo.24744631, v1.1, concept 24623406, CC-BY-4.0; accompanied by a 345 KB reproducibility.zip queued for Route C Batch 9 inspection; author explicitly discloses Claude-assisted workflow via Claude Code and states no independent human verification has taken place; explicitly cites arXiv:2611.34924v1/v2 alongside S04, P04, P05, S10, S15, and S21). Studies perturbative first-order proper-time geometric observables in the Minkowski s-wave scalar Fock representation with smooth radial windows supported away from the vertex (explicitly scoped to flat s-wave scalar theory, not full 4D vacuum gravity). Derives exact necessary and sufficient vertex moment-cancellation criteria for the pair-creation kernel P: UV cutoff vacuum variance scales as c_* L_0^2 Lambda^2 when L_0 != 0, as (4/3) L_1^2 log Lambda + O(1) when L_0 = 0 and L_1 != 0, and P belongs to L^2 (yielding essential self-adjointness and strong resolvent convergence) if and only if L_0 = L_1 = 0, with the obstruction localized strictly at the vertex u = 0; proves every difference of two ordered disjoint positive unit windows has L_0 = 0 and strictly L_1 < 0 (never Hilbert-Schmidt). Audit 27 Part II independently verifies A(0, r) = L_0 - r L_1, the (4/3) L_1^2 log 2 dyadic-shell integral, ordered two-window L_1 < 0, and three-window (+, -, +) cancellation of both moments. Companion preprint: P07 (10.5281/zenodo.24744281)."
+      "summary": "Unrefereed 25-page companion mathematical-physics preprint (Zenodo 10.5281/zenodo.24744631, v1.1, concept 24623406, Zenodo metadata CC-BY-4.0; note open licence conflict caught in Route C Batch 9 inspection of the 345 KB reproducibility.zip [md5:f6a9e6e0b8dfd01d9e5ee21d4cfd3a27, SHA256SUMS 37/37 ok]: in-zip LICENSE-NOTICE.md states no licence has yet been chosen and all rights are reserved, so it is held out of the external siphon index with zero code copied; in Batch 9 sandbox pytest under NumPy 2.5.5, 29/38 tests passed including live L_0 = L_1 = 0 verification while 9 failed due to NumPy 2.5's removal of np.trapz vs. pinned NumPy 1.26.4; author explicitly discloses Claude-assisted workflow via Claude Code and states no independent human verification has taken place; explicitly cites arXiv:2611.34924v1/v2 alongside S04, P04, P05, S10, S15, and S21). Studies perturbative first-order proper-time geometric observables in the Minkowski s-wave scalar Fock representation with smooth radial windows supported away from the vertex (explicitly scoped to flat s-wave scalar theory, not full 4D vacuum gravity). Derives exact necessary and sufficient vertex moment-cancellation criteria for the pair-creation kernel P: UV cutoff vacuum variance scales as c_* L_0^2 Lambda^2 when L_0 != 0, as (4/3) L_1^2 log Lambda + O(1) when L_0 = 0 and L_1 != 0, and P belongs to L^2 (yielding essential self-adjointness and strong resolvent convergence) if and only if L_0 = L_1 = 0, with the obstruction localized strictly at the vertex u = 0; proves every difference of two ordered disjoint positive unit windows has L_0 = 0 and strictly L_1 < 0 (never Hilbert-Schmidt). Audit 27 Part II independently verifies A(0, r) = L_0 - r L_1, the (4/3) L_1^2 log 2 dyadic-shell integral, ordered two-window L_1 < 0, and three-window (+, -, +) cancellation of both moments. Companion preprint: P07 (10.5281/zenodo.24744281)."
     }
   ],
   "specialist_reviews": [],
@@ -1678,7 +1730,8 @@
         "S06",
         "S08",
         "S11",
-        "S16"
+        "S16",
+        "S29"
       ],
       "open_obligations": [
         "Checked subclaim vs. open parent: Audit 03 (S01) symbolically checks ONLY the classical 2×2 conformal metric parametrization Eq. (4.21a)-(4.21c), inverse-metric derivative sign, and classical 1/4 shear integrand of Eq. (4.22) (Sec. 4.3, p. 30). The ordered, radially weighted operator in Eq. (4.22) and full Sec. 3 / App. A-B constraint reduction remain open.",
@@ -4260,7 +4313,10 @@
         "S23",
         "S24",
         "S25",
-        "S26"
+        "S26",
+        "S27",
+        "S28",
+        "S29"
       ],
       "open_obligations": [
         "Author-acknowledged heuristic & exact two-stage limit: Footnote 18 (p. 37) notes that integrating (C.16c) against W_{Ω_A} bounds the change in the classical expectation value of ū_*/(L + ū_*) as Ξ_* increases from (1/2) log(L/b) to ∞ at fixed L, and states verbatim that 'using it to estimate the increase of the exact matrix element (5.7) is a heuristic for the noncommuting operators in (4.26)' (note: (C.16a) is an operator-monotonicity bound, not a classical Wigner integral, and p. 37 itself notes that order-by-order derivatives in (C.15e) do not suffice at finite ℏ while calling the overall estimate 'strong evidence'). By Eq. (C.13)-(C.14) and the following sentence (p. 66), taking Ξ_* → ∞ at fixed L > 0 gives |Ψ_L⟩ = L(L+U)⁻¹ P_M|Ω⟩, and then taking L → ∞ gives R = 1 - ⟨Ω|Ψ_L⟩ → ‖(1 - P_M)|Ω⟩‖²; when Dom(Q) = {0} (P_M = 0), the first limit already drives |Ψ_L⟩ → 0 and R → 1 for every fixed L > 0 (whereas for Eq. 5.19 it suffices that |Ω_A⟩ ∈ M, or even P_M|Ω_A⟩ ≠ 0 for a nonzero finite-reading projection; p. 67 treats full density M = K_A as a further argument).",
@@ -5038,7 +5094,9 @@
         "S22",
         "S23",
         "S24",
-        "S26"
+        "S26",
+        "S27",
+        "S28"
       ],
       "open_obligations": [
         "Exact Lean 4 scope on Audit 01 (S01): Parts I-II verify cleared Nat-weighted finite-list variance/cycle algebra (taking squared boost and cycle-parameter inequalities as explicit hypotheses) and the finite-list rank bound L.length <= M / c (mapping continuum operators and real spectral moments in App. D.2 into those records is analytical Layer 2). Part III is a standalone abstract counterexample model on Bool × Nat: deriving cutAmplitude F = 4*pairCount F - F.length (`cutAmplitude_eq_formula`) from an explicit integer kernel representing (by hand calculation) O = -(S ⊗ S*) and proving three nested, duplicate-free, cofinal exhaustions of the same basis yield +2N -> +∞, exact +2 > 0, and <= -36N -> -∞ (`three_exhaustions_same_basis`, plus `cycleR_union_negative` for all m >= 4). The toy supplies no smeared shear energy (Eq. 5.36a), no gravitational dynamics, no diffeomorphism-invariance conditions, and no positive finite uncut amplitude Z[X] (omitting 0 < Z[X] in Eq. 5.38). S03 and S13 (NC-01–NC-03, both sandbox-replayed) separately prove conditional finite-cut boost and cycle variance inequalities in Lean 4; however, the `Z_P <= 0 < Z` conjuncts in both S03 `cycle_permutation_contradiction` and S13 NC-03 are sign arithmetic taking `avg_P <= delta/2` and `0 < Z[X]` as hypotheses (neither derives the omitted `0 < Z[X]` premise, and S13 NC-01 treats `4*pi` as a free positive rational parameter).",
@@ -5561,7 +5619,8 @@
         "S18",
         "S19",
         "S23",
-        "S24"
+        "S24",
+        "S28"
       ],
       "open_obligations": [
         "Depends on finite-dimensionality and trace-class density matrix ρ_D (C07) in Eq. (5.50), plus the large equilibrium Schwarzschild scaling family, marginally trapped cut, and limiting mean clock fraction q < 1 for Eq. (5.65). Per Audit 06 (Claude Opus 5.5, T07), Eqs. (5.61) and (5.63) pin ℓ(D)/r_h = (1 - ε)√(347/257) ≈ 1.162(1 - ε) at one loop rather than leaving ℓ(D)/r_h free, and first-principles de Donder spin-2 + ghost bundle traces (b_4 = 212/180) match Sen's mixed-ensemble 106/45 structurally via Gauss-Bonnet (χ = 2).",

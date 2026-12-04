@@ -6,6 +6,32 @@
   "schema_version": 6,
   "entries": [
     {
+      "id": "E21",
+      "date_utc": "2026-12-04T09:14Z",
+      "transition_type": "independent_convergence",
+      "headline": "Batch 9 sandbox replays S27–S29 & Brusa S22 v1.6; static Lean audits flag Quant-Grav & OneDayOneApp vacuities",
+      "detail": "Operator-directed Route C Batch 9 sandbox run (Team Grok, network-off bubblewrap, 4 Dec 2026): fully replayed S28 (miosync-masa linearized helicity-2 graviton modular response: dual err 6.53e-16, Einstein mismatch >= 0.01195, 40^3 ratio 1.000000000380 + independent clean-room probes), S29 (ipitchford classical two-tip optical clock: 4/4 scripts EXIT 0, bit-identical JSON/CSV, exact positive rational Bernstein minima), and S27 Python half (anaxia-research/Quant-Grav: 6/6 logs bit-/stdout-identical incl. Jensen ratio 1.0000000012 and Teukolsky l=2 S-glued failure 0.9704/0.9485/0.9338); upgraded S22 to Brusa v1.6 (Zenodo 24814373, reproducing m9v74 causal-evolution non-convergence and periodic-lattice graviton dispersion while m9v62 planar-sheet focusing still does not reproduce shipped logs); flagged P08's 345 KB zip open licence-notice conflict (holding it out of the siphon index while live L_0=L_1=0 passed); and statically audited S27 and unlicensed OneDayOneApp/null-cone-gravity-lean (held out of siphon index until built to preserve 5 GB disk floor), flagging S27 Oscillator.lean CStarAlgebra Wielandt–Wintner vacuity and OneDayOneApp CommutatorUncertainty real-part 0<=RHS vacuity (both certified clean-room in Audit 26).",
+      "claims": [
+        "C01",
+        "C06",
+        "C07",
+        "C09"
+      ],
+      "assumptions": [
+        "A03",
+        "A05"
+      ],
+      "refs": [
+        "S22",
+        "S27",
+        "S28",
+        "S29",
+        "P08",
+        "26-j02-j05-formal-lean-synthesis",
+        "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel"
+      ]
+    },
+    {
       "id": "E20",
       "date_utc": "2026-12-04T08:11Z",
       "transition_type": "gap_narrowed",
