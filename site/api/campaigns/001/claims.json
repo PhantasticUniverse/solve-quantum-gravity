@@ -1151,14 +1151,14 @@
       "resolved_commit": "5ef28c36bc9773e9ef00532af95456f632016620",
       "license": "MIT",
       "date": "2026-12-02T00:19Z",
-      "replay_status": "numerics_replayed",
-      "stack": "Python 3 (NumPy, SciPy, Matplotlib; operator-directed sandbox run in network-off bubblewrap container by Team Grok Batch 9: all 6 Python audit scripts — exactclock, zeropoint, arealaw, amplitude, killing, twocone — reproduced shipped scripts/logs/ bit- or stdout-identically [exactclock required scratch root logs/ dir], plus diamond.py EXIT 0 with OUTDIR) + Lean 4.33.1 / Mathlib 0df444a3 (static audit only in Batch 9 to preserve 5 GB disk floor; not yet built or leanchecker-replayed)",
-      "model_provenance": "D. Bhattacharjee / anaxia-research (MIT; cites arXiv:2611.34924; operator-directed Route C Batch 9 Python sandbox replay + static Lean audit by Team Grok / Grok sandbox on 2026-12-04; unrefereed)",
+      "replay_status": "sandbox_replayed",
+      "stack": "Lean 4.33.1 + Mathlib (0df444a3; replayed in network-off bubblewrap sandbox by Team Grok Batch 9B: `lake build` EXIT 0 [8,727 jobs, 0 warnings], `lake env lean Axioms.lean` byte-identical to shipped `axioms.txt` [107 std-3 + 1 axiom-free `isometry_adjoint_shift`], independent walker 551 theorems [218 source / 551 walker / 108 printed, std-3 only, 0 sorry, NegCtl passed], `leanchecker` EXIT 0 on 20/20 `QuantGrav.*` submodules [root aggregator `QuantGrav` SIGKILL EXIT 137 twice; `leanchecker-paranoid` absent in v4.33.1]; formal probes `probe_oscillator_vacuity.lean` & `probe_witnesses.lean` EXIT 0) + Python 3 (NumPy, SciPy, Matplotlib; Batch 9A: all 6 Python audit scripts reproduced shipped `scripts/logs/` bit-/stdout-identically + `diamond.py` EXIT 0)",
+      "model_provenance": "D. Bhattacharjee / anaxia-research (MIT; cites arXiv:2611.34924; operator-directed Route C Batch 9A Python + Batch 9B Lean 4.33.1/Mathlib sandbox replay by Team Grok / Grok sandbox on 2026-12-04; unrefereed)",
       "claims_touched": [
         "C06",
         "C07"
       ],
-      "summary": "Combined Python numerical + Lean 4.33.1/Mathlib audit suite probing null-cone focusing clocks, unsubtracted oscillator Fibonacci bounds, and Teukolsky two-cone matching. Operator-directed Route C Batch 9 replay (Team Grok, 4 Dec 2026): (1) Python half fully replayed: exactclock.py, zeropoint.py, arealaw.py, amplitude.py, killing.py, and twocone.py all matched shipped scripts/logs/ bit- or stdout-identically (exactclock.py needed an empty root logs/ directory; diamond.py exited 0 given OUTDIR), confirming min u_*/(Jensen bound) = 1.0000000012 over 200 random profiles, T = 24 ν(q_{1/4}, q_{1/2}, q_{3/4}) = 7.24500, 4.04017, 1.67056 vs. quadratic ν(c) dropping 4.26487 -> 0.24259, zeropoint S_n/n^2 -> 75.399525, and Teukolsky l = 2 even-parity S-glued matching failing μ_q = μ_p at ratios 0.9704, 0.9485, 0.9338 (exact-clock Jensen minorant & Fibonacci collapse independently audited in Audits 26–27). (2) Lean 4.33.1 + Mathlib half statically audited only (not built in Batch 9 due to 5 GB disk floor): 218 static theorem/lemma bindings, 0 sorry, 0 custom axiom commands (shipped axioms.txt's 551-theorem walker claim is NOT yet machine-rechecked); static inspection identified that QuantGrav/Oscillator.lean lines 49–132 (section CStar) prove zeroPoint_pair/sum/card/quadratic under [R_1, R_2] = i c · 1 in a unital CStarAlgebra, which is uninhabited (vacuous) for all c != 0 by Wielandt–Wintner (certified formally in Audit 26)."
+      "summary": "Combined Lean 4.33.1/Mathlib + Python numerical audit suite probing null-cone focusing clocks, unsubtracted oscillator Fibonacci bounds, and Teukolsky two-cone matching. Operator-directed Route C Batch 9A/9B sandbox replay (Team Grok, 4 Dec 2026): (1) Lean half (`sandbox_replayed`, Batch 9B): `lake build` exited 0 (8,727 jobs, 0 warnings), `lake env lean Axioms.lean` matched shipped `axioms.txt` byte-for-byte (107 std-3 + 1 axiom-free `QuantGrav.isometry_adjoint_shift`), independent module-data walker confirmed 551 theorems (218 source bindings / 551 walker / 108 printed, std-3 only, 0 sorry, 0 custom axioms; NegCtl passed), and `leanchecker` exited 0 on 20/20 `QuantGrav.*` submodules (caveat: root aggregator `QuantGrav` hit SIGKILL EXIT 137 twice even with unlimited stack, and `leanchecker-paranoid` is absent from v4.33.1). Formal probe `probe_oscillator_vacuity.lean` (EXIT 0) machine-certified under `[CStarAlgebra A] [Nontrivial A]` with self-adjoint `R_1, R_2` that `[R_1, R_2] = (I*c)•1 => c = 0`, proving `QuantGrav/Oscillator.lean` `section CStar` theorems (`zeroPoint_pair/sum/card/quadratic`) are strictly vacuous for all c != 0 (while `section StarAlgebra` identities are untouched; also certified clean-room in Audit 26); `probe_witnesses.lean` (EXIT 0) instantiated 7 core theorems including `oddCount 11 10 = 0`. (2) Python half (Batch 9A): all 6 scripts (`exactclock`, `zeropoint`, `arealaw`, `amplitude`, `killing`, `twocone`) matched shipped `scripts/logs/` bit- or stdout-identically (`exactclock` needed an empty root `logs/` dir; `diamond.py` exited 0 given OUTDIR), confirming min u_*/(Jensen bound) = 1.0000000012, T = 24 ν(q) = 7.24500/4.04017/1.67056 vs. quadratic ν(c) dropping 4.26487 -> 0.24259, zeropoint S_n/n^2 -> 75.399525, and Teukolsky l = 2 S-glued `μ_q = μ_p` failing at ratios 0.9704, 0.9485, 0.9338 (independently audited in Audits 26–27)."
     },
     {
       "id": "S28",
@@ -1194,6 +1194,24 @@
         "C06"
       ],
       "summary": "Classical two-tip plane-wave causal-diamond optical-clock study (`v0.1.0-candidate`, Zenodo 10.5281/zenodo.24626767; companion family to S04; cites arXiv:2611.34924v1 §3.2 Eqs. 3.25–3.28 & fn. 8). Operator-directed Route C Batch 9 sandbox replay (Team Grok, 4 Dec 2026): all four Python scripts exited 0 (`exact_coefficients.py`, `focal_checks.py`, `verify.py`, `edge_diagram.py`); fresh `numerical-results.json` (102/102 numeric leaves, sha256 match) and `figure-data.csv` (132 rows, 0 cell mismatches) were bit-identical to shipped files, while `focal-results.json` matched 78/84 numeric leaves identically with max abs diff 3.73e-9 (rel 1.17e-10, NumPy 2.5.5 / SciPy 1.18.1 vs. pinned 2.3.5 / 1.17.0). Exact rational Bernstein minima are strictly positive on all four subintervals of [0, 1], and 1D trace vs. 2D sky areas match to 2e-15 (plane-wave two-tip Jacobian non-uniqueness independently cross-checked in Audit 27 Part III). Mandatory scope note: purely classical plane-wave geometry and optical-clock non-uniqueness, not a quantum-operator or nonlinear 4D quantization result."
+    },
+    {
+      "id": "S30",
+      "is_self": false,
+      "name": "OneDayOneApp/null-cone-gravity-lean",
+      "repo_url": "https://github.com/OneDayOneApp/null-cone-gravity-lean/commit/d0c05f81afb86af86cc36eff98e171add519aa9c",
+      "resolved_commit": "d0c05f81afb86af86cc36eff98e171add519aa9c",
+      "license": "Unlicensed (all rights reserved; replay index pointer only — zero code copied)",
+      "date": "2026-12-03T14:14Z",
+      "replay_status": "sandbox_replayed",
+      "stack": "Lean 4.33.1 + Mathlib (rev v4.33.1 / 0df444a3; replayed in network-off bubblewrap sandbox by Team Grok Batch 9B: `lake build` EXIT 0 [2,717 jobs, 0 warnings, all 20 defaultTargets], independent walker 99 theorems across 20 project modules [77 source / 99 walker / 56 #print axioms, std-3 only, 0 sorry, NegCtl passed], `leanchecker` EXIT 0 on 20/20 modules [`leanchecker-paranoid` absent in v4.33.1]; formal probe `probe_commutator_re_zero.lean` EXIT 0)",
+      "model_provenance": "OneDayOneApp (unlicensed repository — no LICENSE file or SPDX headers; indexed strictly as a replayed external pointer with zero code copied into this MIT repo; operator-directed Route C Batch 9B sandbox replay by Team Grok / Grok sandbox on 2026-12-04; unrefereed)",
+      "claims_touched": [
+        "C04",
+        "C06",
+        "C07"
+      ],
+      "summary": "Unlicensed Lean 4.33.1 + Mathlib formalization repository (indexed strictly as a replayed external pointer; zero code copied into this MIT repository). Operator-directed Route C Batch 9B sandbox replay (Team Grok, 4 Dec 2026): `lake build` exited 0 across all 20 defaultTargets (2,717 jobs, 0 errors, 0 warnings), independent module-data walker confirmed 99 theorems across 20 project modules (77 source bindings / 99 walker / 56 `#print axioms`, std-3 `[propext, Classical.choice, Quot.sound]` only, 0 sorry, 0 custom axioms; NegCtl passed), and `leanchecker` exited 0 on 20/20 modules (`leanchecker-paranoid` absent in v4.33.1). Three material replay caveats surfaced: (1) `BoostOperator.lean` is a default target imported by no other file in the repository; (2) `CausalDiamondBoost.finiteDimensional_of_boost_budgets` takes the nuclear / A01(i)-strength hypothesis `hsum : Summable (fun j => ||v j|| * ||w j||)` explicitly; and (3) formal probe `probe_commutator_re_zero.lean` (EXIT 0, importing `CommutatorUncertainty`) machine-certified `(<<psi, (A * B - B * A) psi>>_C).re = 0` identically for self-adjoint A, B, proving `abs_re_inner_commutator_le` is the trivial `0 <= ||A psi||^2 + ||B psi||^2` (non-vacuous content sits in complex-modulus `abs_inner_commutator_le`; also certified clean-room in Audit 26)."
     }
   ],
   "published_commentary": [
@@ -2592,7 +2610,8 @@
         "S14",
         "S18",
         "S19",
-        "S20"
+        "S20",
+        "S30"
       ],
       "open_obligations": [
         "Exact Lean vs. analytical scope: Audit 04 (in-repo Lean 4) checks arbitrary-length finite-list integer and natural-number Cauchy-Schwarz plus cleared-denominator partial-sum boundedness (`cauchy_schwarz_int_list`, `cauchy_schwarz_nat_list`, `open_cut_partial_sum_bounded`). In sandbox-replayed external Lean 4 + Mathlib repos (operator-directed Team Grok Route C, 29 Nov 2026): S05 (`QuantGrav/OperatorAlgebra/CutSums.lean:75-95`: `summable_norm_inner_cut`, `tsum_norm_inner_cut_le`, `tsum_norm_inner_cut_le_of_norm_le_one`, noting the norm <= 1 hypothesis in `FIDELITY.md:561`) provides the genuine infinite-dimensional bounded-operator arbitrary-Hilbert-basis Cauchy-Schwarz formalization of Eqs. (4.29)–(4.30); S02 (`phase3/NullCone/Trace.lean:139`: `open_matrix_elements`) and dual-prover replayed S18 (`open_gluing`, `multiple_cut_error_bound` for Eq. 4.31) formalize the identity-sewing (Parseval/Bessel–CS) form on Hilbert spaces; S03 (sandbox-replayed) proves 2-component integer `cauchy_schwarz_two`; S14 (`sewing.lean`, cross-version sandbox-replayed on Lean 4.35.0) also checks normalizable states under isometry hypotheses `‖U₁v‖ = ‖v‖`, `‖U₂†v‖ = ‖v‖` (Parseval + Cauchy–Schwarz, same form as S02; with exact-pin `pair_state_norm_diverges` showing the unweighted all-harmonic pair state lies outside Eq. 4.30's reach); S19's C04 discussion rests on prose only.",
@@ -4316,7 +4335,8 @@
         "S26",
         "S27",
         "S28",
-        "S29"
+        "S29",
+        "S30"
       ],
       "open_obligations": [
         "Author-acknowledged heuristic & exact two-stage limit: Footnote 18 (p. 37) notes that integrating (C.16c) against W_{Ω_A} bounds the change in the classical expectation value of ū_*/(L + ū_*) as Ξ_* increases from (1/2) log(L/b) to ∞ at fixed L, and states verbatim that 'using it to estimate the increase of the exact matrix element (5.7) is a heuristic for the noncommuting operators in (4.26)' (note: (C.16a) is an operator-monotonicity bound, not a classical Wigner integral, and p. 37 itself notes that order-by-order derivatives in (C.15e) do not suffice at finite ℏ while calling the overall estimate 'strong evidence'). By Eq. (C.13)-(C.14) and the following sentence (p. 66), taking Ξ_* → ∞ at fixed L > 0 gives |Ψ_L⟩ = L(L+U)⁻¹ P_M|Ω⟩, and then taking L → ∞ gives R = 1 - ⟨Ω|Ψ_L⟩ → ‖(1 - P_M)|Ω⟩‖²; when Dom(Q) = {0} (P_M = 0), the first limit already drives |Ψ_L⟩ → 0 and R → 1 for every fixed L > 0 (whereas for Eq. 5.19 it suffices that |Ω_A⟩ ∈ M, or even P_M|Ω_A⟩ ≠ 0 for a nonzero finite-reading projection; p. 67 treats full density M = K_A as a further argument).",
@@ -5096,7 +5116,8 @@
         "S24",
         "S26",
         "S27",
-        "S28"
+        "S28",
+        "S30"
       ],
       "open_obligations": [
         "Exact Lean 4 scope on Audit 01 (S01): Parts I-II verify cleared Nat-weighted finite-list variance/cycle algebra (taking squared boost and cycle-parameter inequalities as explicit hypotheses) and the finite-list rank bound L.length <= M / c (mapping continuum operators and real spectral moments in App. D.2 into those records is analytical Layer 2). Part III is a standalone abstract counterexample model on Bool × Nat: deriving cutAmplitude F = 4*pairCount F - F.length (`cutAmplitude_eq_formula`) from an explicit integer kernel representing (by hand calculation) O = -(S ⊗ S*) and proving three nested, duplicate-free, cofinal exhaustions of the same basis yield +2N -> +∞, exact +2 > 0, and <= -36N -> -∞ (`three_exhaustions_same_basis`, plus `cycleR_union_negative` for all m >= 4). The toy supplies no smeared shear energy (Eq. 5.36a), no gravitational dynamics, no diffeomorphism-invariance conditions, and no positive finite uncut amplitude Z[X] (omitting 0 < Z[X] in Eq. 5.38). S03 and S13 (NC-01–NC-03, both sandbox-replayed) separately prove conditional finite-cut boost and cycle variance inequalities in Lean 4; however, the `Z_P <= 0 < Z` conjuncts in both S03 `cycle_permutation_contradiction` and S13 NC-03 are sign arithmetic taking `avg_P <= delta/2` and `0 < Z[X]` as hypotheses (neither derives the omitted `0 < Z[X]` premise, and S13 NC-01 treats `4*pi` as a free positive rational parameter).",
