@@ -1,18 +1,18 @@
 {
   "id": "S28",
   "is_self": false,
-  "name": "OneDayOneApp/null-cone-gravity-lean",
-  "repo_url": "https://github.com/OneDayOneApp/null-cone-gravity-lean/commit/d0c05f81afb86af86cc36eff98e171add519aa9c",
-  "resolved_commit": "d0c05f81afb86af86cc36eff98e171add519aa9c",
-  "license": "Unlicensed (all rights reserved; static index pointer only — zero code copied)",
-  "date": "2026-12-03T14:14Z",
-  "replay_status": "inspected_static_only",
-  "stack": "Lean 4.33.1 + Mathlib (rev v4.33.1 / 0df444a3; static read-only audit only in Team Grok Route C Batch 9 to preserve 5 GB disk floor — not yet built or leanchecker-replayed; 20 defaultTargets, 77 static theorem/lemma bindings, 56 #print axioms, 0 sorry, 0 axiom commands)",
-  "model_provenance": "OneDayOneApp (unlicensed repository — no LICENSE file or SPDX headers; static read-only inspection only by Team Grok Route C Batch 9 on 2026-12-04; zero code copied into this MIT repo; unrefereed)",
+  "name": "miosync-masa/graviton-modular-reproduction",
+  "repo_url": "https://github.com/miosync-masa/graviton-modular-reproduction/commit/d77e468bffe229ef1ea9f5045725697fc109d5f0",
+  "resolved_commit": "d77e468bffe229ef1ea9f5045725697fc109d5f0",
+  "license": "MIT",
+  "date": "2026-12-02T00:06Z",
+  "replay_status": "numerics_replayed",
+  "stack": "Python 3 (NumPy, SymPy; operator-directed sandbox replay in network-off bubblewrap container by Team Grok Batch 9: `run_checks.py --independent` EXIT 0 [7 scripts, 40^3 ratio 1.000000000380], top-level `verify_weyl_flow.py` EXIT 0 [max dual rel err 6.53108e-16, min Einstein rel err 0.01195, median 0.12383], plus independent non-importing SymPy/FFT probes EXIT 0; self-recursive `requirements.txt` not installed), Zenodo 10.5281/zenodo.24706813",
+  "model_provenance": "Masamichi Iizumi / miosync-masa (MIT, Zenodo 10.5281/zenodo.24706813; cites arXiv:2611.34924v1 & S04 Zenodo 24563185; operator-directed Route C Batch 9 sandbox replay by Team Grok / Grok sandbox on 2026-12-04; unrefereed)",
   "claims_touched": [
-    "C04",
     "C06",
-    "C07"
+    "C07",
+    "C09"
   ],
-  "summary": "Unlicensed Lean 4.33.1 + Mathlib formalization repository (indexed strictly as an external read-only pointer; zero code copied into this MIT repository). Static audit only in Route C Batch 9 (Team Grok, 4 Dec 2026; lake build skipped to respect the sandbox 5 GB disk floor): 20 defaultTargets, 77 static theorem/lemma declarations, 0 sorry, 0 custom axiom commands, and 56 #print axioms statements. Key static findings for any future build: (1) BoostOperator.lean is listed as a default target but imported by no other file; (2) CausalDiamondBoost.lean passes a nuclear summability hypothesis Summable (fun j => ||v j|| * ||w j||) (A01(i)-strength) to tendsto_summed_matrix_coefficients; and (3) CommutatorUncertainty.abs_re_inner_commutator_le (lines 79–83) bounds |(<<psi, [A, B] psi>>).re| <= ||A psi||^2 + ||B psi||^2, which is identically 0 <= RHS because [A, B] is skew-adjoint for self-adjoint A, B (certified clean-room in Audit 26; the non-vacuous content sits in the complex-modulus theorem abs_inner_commutator_le)."
+  "summary": "Linearized helicity-2 graviton modular-response numerical & symbolic companion (Zenodo 10.5281/zenodo.24706813; explicitly cites arXiv:2611.34924v1 and S04 Zenodo 24563185). Operator-directed Route C Batch 9 sandbox replay (Team Grok, 4 Dec 2026; self-recursive `requirements.txt` skipped): `run_checks.py --independent` exited 0 across all 7 scripts (40^3 Fourier grid ratio `(grad - curl)/(-||Z||^2/R) = 1.000000000380` at R = 0.8, 1.7, 3.2; SymPy `d^4(1/r) = 24/d^5` OK), and top-level `verify_weyl_flow.py` exited 0 matching README targets exactly (64 four-wave samples: max dual relative error 6.53108e-16 < 2e-11, min Einstein fixed-volume mismatch 0.01195 >= 1e-3, median 0.12383). Independent clean-room probes confirmed `d^4(1/r) = 24/d^5`, nonlocal `1/k^2` Fourier symbol of `(16 pi G R)^{-1} <P, Delta^{-1} P>`, max dual error 7.06730e-16 with identical Einstein mismatches, and independent 40^3 FFT ratio 0.999999999985308 (cross-checked in Audit 27 Part III). Mandatory scope note (in the manuscript's own words): strictly linearized free helicity-+-2 Weyl operators excluding zero-momentum/Coulombic charges and independent edge modes; nonlinear causal-diamond Hilbert space and microscopic area entropy remain open."
 }

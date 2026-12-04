@@ -212,7 +212,7 @@ OPERATOR, SYNTHESIS COUNTS & AI-ASSISTANCE DISCLOSURE
   Infrastructure operated by Xavier Butler (@PhantasticU, non-physicist coordinator claiming zero
   scientific authorship; MIT License). Non-commercial open verification project: zero tokens,
   zero bounties, zero paid sponsorships. External pioneers credited first across External Research
-  Index S02–S30 (29 external archives inspected & sandbox-run via operator-directed Route C
+  Index S02–S29 (28 external archives inspected & sandbox-run via operator-directed Route C
   replays, with full, scoped, and partial/non-reproducing outcomes documented per entry) and
   Published Commentary P01–P08. Operator-directed multi-model runs under @PhantasticUniverse:
   Audits 01–04 (Gemini 4 Neon (operator-directed)); Audits 05, 07, 09, 11, 26 (OpenAI Codex / GPT-6 (Team Astra)); Audits 06, 08, 10, 14, 16, 18, 20, 22, 24, 27, 28 (Claude Opus 5.5 via Claude Code (Team Opus)); Audits 12, 13, 15, 17, 19, 21, 23, 25 (GPT-6.2 Astra (Team Astra)); 28 operator-directed Route C sandbox runs across external archives (Team Grok / Grok sandbox; full, scoped, and partial/non-reproducing outcomes documented per entry).

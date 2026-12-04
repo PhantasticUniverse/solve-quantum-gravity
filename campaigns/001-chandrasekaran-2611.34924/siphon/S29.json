@@ -1,18 +1,17 @@
 {
   "id": "S29",
   "is_self": false,
-  "name": "miosync-masa/graviton-modular-reproduction",
-  "repo_url": "https://github.com/miosync-masa/graviton-modular-reproduction/commit/d77e468bffe229ef1ea9f5045725697fc109d5f0",
-  "resolved_commit": "d77e468bffe229ef1ea9f5045725697fc109d5f0",
-  "license": "MIT",
-  "date": "2026-12-02T00:06Z",
+  "name": "ipitchford/causal-diamond",
+  "repo_url": "https://github.com/ipitchford/causal-diamond/commit/ed99fe7a1242e57eff8ef2fb269ad29987da6e52",
+  "resolved_commit": "ed99fe7a1242e57eff8ef2fb269ad29987da6e52",
+  "license": "MIT (code) / CC0-1.0 (text & data)",
+  "date": "2026-11-28T11:59Z",
   "replay_status": "numerics_replayed",
-  "stack": "Python 3 (NumPy, SymPy; operator-directed sandbox replay in network-off bubblewrap container by Team Grok Batch 9: `run_checks.py --independent` EXIT 0 [7 scripts, 40^3 ratio 1.000000000380], top-level `verify_weyl_flow.py` EXIT 0 [max dual rel err 6.53108e-16, min Einstein rel err 0.01195, median 0.12383], plus independent non-importing SymPy/FFT probes EXIT 0; self-recursive `requirements.txt` not installed), Zenodo 10.5281/zenodo.24706813",
-  "model_provenance": "Masamichi Iizumi / miosync-masa (MIT, Zenodo 10.5281/zenodo.24706813; cites arXiv:2611.34924v1 & S04 Zenodo 24563185; operator-directed Route C Batch 9 sandbox replay by Team Grok / Grok sandbox on 2026-12-04; unrefereed)",
+  "stack": "Python 3 (NumPy, SciPy, Matplotlib; `v0.1.0-candidate`; operator-directed sandbox replay in network-off bubblewrap container by Team Grok Batch 9: all 4 scripts `exact_coefficients.py`, `focal_checks.py`, `verify.py`, `edge_diagram.py` EXIT 0; `numerical-results.json` [102/102 leaves] & `figure-data.csv` [132 rows] bit-identical to shipped; `focal-results.json` max abs diff 3.73e-9 across NumPy/SciPy versions; exact positive rational Bernstein minima verified), Zenodo 10.5281/zenodo.24626767",
+  "model_provenance": "Ian Pitchford / ipitchford (MIT code / CC0-1.0 text & data, Zenodo 10.5281/zenodo.24626767; cites arXiv:2611.34924v1 §3.2 Eqs. 3.25–3.28 & fn. 8; operator-directed Route C Batch 9 sandbox replay by Team Grok / Grok sandbox on 2026-12-04; unrefereed)",
   "claims_touched": [
-    "C06",
-    "C07",
-    "C09"
+    "C01",
+    "C06"
   ],
-  "summary": "Linearized helicity-2 graviton modular-response numerical & symbolic companion (Zenodo 10.5281/zenodo.24706813; explicitly cites arXiv:2611.34924v1 and S04 Zenodo 24563185). Operator-directed Route C Batch 9 sandbox replay (Team Grok, 4 Dec 2026; self-recursive `requirements.txt` skipped): `run_checks.py --independent` exited 0 across all 7 scripts (40^3 Fourier grid ratio `(grad - curl)/(-||Z||^2/R) = 1.000000000380` at R = 0.8, 1.7, 3.2; SymPy `d^4(1/r) = 24/d^5` OK), and top-level `verify_weyl_flow.py` exited 0 matching README targets exactly (64 four-wave samples: max dual relative error 6.53108e-16 < 2e-11, min Einstein fixed-volume mismatch 0.01195 >= 1e-3, median 0.12383). Independent clean-room probes confirmed `d^4(1/r) = 24/d^5`, nonlocal `1/k^2` Fourier symbol of `(16 pi G R)^{-1} <P, Delta^{-1} P>`, max dual error 7.06730e-16 with identical Einstein mismatches, and independent 40^3 FFT ratio 0.999999999985308 (cross-checked in Audit 27 Part III). Mandatory scope note (in the manuscript's own words): strictly linearized free helicity-+-2 Weyl operators excluding zero-momentum/Coulombic charges and independent edge modes; nonlinear causal-diamond Hilbert space and microscopic area entropy remain open."
+  "summary": "Classical two-tip plane-wave causal-diamond optical-clock study (`v0.1.0-candidate`, Zenodo 10.5281/zenodo.24626767; companion family to S04; cites arXiv:2611.34924v1 §3.2 Eqs. 3.25–3.28 & fn. 8). Operator-directed Route C Batch 9 sandbox replay (Team Grok, 4 Dec 2026): all four Python scripts exited 0 (`exact_coefficients.py`, `focal_checks.py`, `verify.py`, `edge_diagram.py`); fresh `numerical-results.json` (102/102 numeric leaves, sha256 match) and `figure-data.csv` (132 rows, 0 cell mismatches) were bit-identical to shipped files, while `focal-results.json` matched 78/84 numeric leaves identically with max abs diff 3.73e-9 (rel 1.17e-10, NumPy 2.5.5 / SciPy 1.18.1 vs. pinned 2.3.5 / 1.17.0). Exact rational Bernstein minima are strictly positive on all four subintervals of [0, 1], and 1D trace vs. 2D sky areas match to 2e-15 (plane-wave two-tip Jacobian non-uniqueness independently cross-checked in Audit 27 Part III). Mandatory scope note: purely classical plane-wave geometry and optical-clock non-uniqueness, not a quantum-operator or nonlinear 4D quantization result."
 }
