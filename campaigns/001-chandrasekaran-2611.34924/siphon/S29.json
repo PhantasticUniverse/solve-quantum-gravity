@@ -1,0 +1,17 @@
+{
+  "id": "S29",
+  "is_self": false,
+  "name": "ipitchford/causal-diamond",
+  "repo_url": "https://github.com/ipitchford/causal-diamond/commit/ed99fe7a1242e57eff8ef2fb269ad29987da6e52",
+  "resolved_commit": "ed99fe7a1242e57eff8ef2fb269ad29987da6e52",
+  "license": "MIT (code) / CC0-1.0 (text & data)",
+  "date": "2026-11-28T11:59Z",
+  "replay_status": "numerics_replayed",
+  "stack": "Python 3 (NumPy, SciPy, Matplotlib; `v0.1.0-candidate`; operator-directed sandbox replay in network-off bubblewrap container by Team Grok Batch 9: all 4 scripts `exact_coefficients.py`, `focal_checks.py`, `verify.py`, `edge_diagram.py` EXIT 0; `numerical-results.json` [102/102 leaves] & `figure-data.csv` [132 rows] bit-identical to shipped; `focal-results.json` max abs diff 3.73e-9 across NumPy/SciPy versions; exact positive rational Bernstein minima verified), Zenodo 10.5281/zenodo.24626767",
+  "model_provenance": "Ian Pitchford / ipitchford (MIT code / CC0-1.0 text & data, Zenodo 10.5281/zenodo.24626767; cites arXiv:2611.34924v1 §3.2 Eqs. 3.25–3.28 & fn. 8; operator-directed Route C Batch 9 sandbox replay by Team Grok / Grok sandbox on 2026-12-04; unrefereed)",
+  "claims_touched": [
+    "C01",
+    "C06"
+  ],
+  "summary": "Classical two-tip plane-wave causal-diamond optical-clock study (`v0.1.0-candidate`, Zenodo 10.5281/zenodo.24626767; companion family to S04; cites arXiv:2611.34924v1 §3.2 Eqs. 3.25–3.28 & fn. 8). Operator-directed Route C Batch 9 sandbox replay (Team Grok, 4 Dec 2026): all four Python scripts exited 0 (`exact_coefficients.py`, `focal_checks.py`, `verify.py`, `edge_diagram.py`); fresh `numerical-results.json` (102/102 numeric leaves, sha256 match) and `figure-data.csv` (132 rows, 0 cell mismatches) were bit-identical to shipped files, while `focal-results.json` matched 78/84 numeric leaves identically with max abs diff 3.73e-9 (rel 1.17e-10, NumPy 2.5.5 / SciPy 1.18.1 vs. pinned 2.3.5 / 1.17.0). Exact rational Bernstein minima are strictly positive on all four subintervals of [0, 1], and 1D trace vs. 2D sky areas match to 2e-15 (plane-wave two-tip Jacobian non-uniqueness independently cross-checked in Audit 27 Part III). Mandatory scope note: purely classical plane-wave geometry and optical-clock non-uniqueness, not a quantum-operator or nonlinear 4D quantization result."
+}

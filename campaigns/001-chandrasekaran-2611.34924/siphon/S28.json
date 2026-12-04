@@ -1,0 +1,18 @@
+{
+  "id": "S28",
+  "is_self": false,
+  "name": "miosync-masa/graviton-modular-reproduction",
+  "repo_url": "https://github.com/miosync-masa/graviton-modular-reproduction/commit/d77e468bffe229ef1ea9f5045725697fc109d5f0",
+  "resolved_commit": "d77e468bffe229ef1ea9f5045725697fc109d5f0",
+  "license": "MIT",
+  "date": "2026-12-02T00:06Z",
+  "replay_status": "numerics_replayed",
+  "stack": "Python 3 (NumPy, SymPy; operator-directed sandbox replay in network-off bubblewrap container by Team Grok Batch 9: `run_checks.py --independent` EXIT 0 [7 scripts, 40^3 ratio 1.000000000380], top-level `verify_weyl_flow.py` EXIT 0 [max dual rel err 6.53108e-16, min Einstein rel err 0.01195, median 0.12383], plus independent non-importing SymPy/FFT probes EXIT 0; self-recursive `requirements.txt` not installed), Zenodo 10.5281/zenodo.24706813",
+  "model_provenance": "Masamichi Iizumi / miosync-masa (MIT, Zenodo 10.5281/zenodo.24706813; cites arXiv:2611.34924v1 & S04 Zenodo 24563185; operator-directed Route C Batch 9 sandbox replay by Team Grok / Grok sandbox on 2026-12-04; unrefereed)",
+  "claims_touched": [
+    "C06",
+    "C07",
+    "C09"
+  ],
+  "summary": "Linearized helicity-2 graviton modular-response numerical & symbolic companion (Zenodo 10.5281/zenodo.24706813; explicitly cites arXiv:2611.34924v1 and S04 Zenodo 24563185). Operator-directed Route C Batch 9 sandbox replay (Team Grok, 4 Dec 2026; self-recursive `requirements.txt` skipped): `run_checks.py --independent` exited 0 across all 7 scripts (40^3 Fourier grid ratio `(grad - curl)/(-||Z||^2/R) = 1.000000000380` at R = 0.8, 1.7, 3.2; SymPy `d^4(1/r) = 24/d^5` OK), and top-level `verify_weyl_flow.py` exited 0 matching README targets exactly (64 four-wave samples: max dual relative error 6.53108e-16 < 2e-11, min Einstein fixed-volume mismatch 0.01195 >= 1e-3, median 0.12383). Independent clean-room probes confirmed `d^4(1/r) = 24/d^5`, nonlocal `1/k^2` Fourier symbol of `(16 pi G R)^{-1} <P, Delta^{-1} P>`, max dual error 7.06730e-16 with identical Einstein mismatches, and independent 40^3 FFT ratio 0.999999999985308 (cross-checked in Audit 27 Part III). Mandatory scope note (in the manuscript's own words): strictly linearized free helicity-+-2 Weyl operators excluding zero-momentum/Coulombic charges and independent edge modes; nonlinear causal-diamond Hilbert space and microscopic area entropy remain open."
+}
