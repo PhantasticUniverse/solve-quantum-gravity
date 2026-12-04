@@ -2,7 +2,7 @@
   "campaign_id": "001-chandrasekaran-2611.34924",
   "license": "MIT",
   "version": "0.8.1",
-  "updated_utc": "2026-12-02T13:05Z",
+  "updated_utc": "2026-12-04T06:50Z",
   "schema_version": 6,
   "junctions": [
     {
@@ -268,6 +268,20 @@
           "role": "Dirichlet–Poisson filtered chiral single-polarization clock achieving compact resolvent & quadratic counting while requiring c/η(c) → 0 for classical concentration (antecedent to Audit 23 Part IV)",
           "relationship": "composes_with",
           "result_anchor": "P06 Romero Zenodo 10.5281/zenodo.24733337 (v1.0, 2026-12-01) Secs. 2–10 (modified Wick kernel, compact resolvent & concentration criterion)"
+        },
+        {
+          "kind": "commentary",
+          "id": "P07",
+          "role": "Flat s-wave scalar two-cone Bessel focusing clock (ω_n = 8π j_{1,n}, skew-Hermitian β_{mn} = −conj(β_{nm}), non-HS growth N(K) ≥ (ln K)²/(8π²), mutually disjoint past/future vacua; verified in Audit 27 Part II)",
+          "relationship": "composes_with",
+          "result_anchor": "P07 Venkateswaran Zenodo 10.5281/zenodo.24744281 (v1.0.0, 2026-12-02) Thms. 3.1, 3.4–3.9"
+        },
+        {
+          "kind": "commentary",
+          "id": "P08",
+          "role": "Minkowski s-wave vertex UV moment-cancellation criterion L_0 = L_1 = 0 for pair-kernel L² finiteness and essential self-adjointness (L_1 < 0 for any difference of ordered disjoint positive unit windows; verified in Audit 27 Part II)",
+          "relationship": "composes_with",
+          "result_anchor": "P08 Venkateswaran Zenodo 10.5281/zenodo.24744631 (v1.1, 2026-12-02) Thms. 3.2–3.4, Prop. 3.6 & Thms. 3.7–3.10"
         }
       ],
       "synthesis_statement": "Directly composed in Audits 22 and 23 (drawing on Audits 16, 17, 19, 20, 21, Mogni P05, and Romero P06; note that P04, S04, S10, and S15 remain prospective background sources not yet formally composed into a single operator model here). Audit 22 verifies Audit 16's kernel equals Mogni's Eq. (13), reconciles Audit 16's ⟨cos⟩ = 0.12 with Mogni via scale separation D_M ≤ (2δ/a)Ξ⁽²⁾, removes √(N/2) from Mogni's classical Eq. (24), proves rank P_N ≥ 1 escapes strongly even with summable (F.12) shells, separates Σa_k vs. Σa_k² survival, and proves the positive-rank escape bound P_N A_N P_N ≤ ((βℓ + r_N)/Λ_N) P_N. Audit 23 (J03 Phase 2) then tests quantum Assumption 1 across four mechanisms: a capped angular patch preserves an inverse-area commutator floor (Λ_N^(0)/K_max) while uncapped area-fibre dilation escapes in the corner coordinate (and Eq. 5.26d's integrated area cap imposes no pointwise continuum ceiling), curved H² volume measure shifts by +ħ²/4 while independent cubic Weyl reordering can cancel a constant classical bracket when coefficients grow with resolution, finite-rank same-branch boundary kernels yield distinct shrinking-cell rates, and a two-mode normally ordered chiral clock (motivated by P06) drops below the coherent minimum already at zero filter strength. Companion junction J05 (Audit 25) further shows that adding common compact confinement (A03) preserves the original threshold ℓ even under weak Mosco liminf alone, while triggering a sharp dark-sector pincer against A05.",
@@ -397,6 +411,27 @@
           "role": "Dirichlet–Poisson filtered chiral single-polarization clock achieving compact resolvent & quadratic counting while requiring c/η(c) → 0 for classical concentration",
           "relationship": "composes_with",
           "result_anchor": "P06 Romero Zenodo 10.5281/zenodo.24733337 (v1.0, 2026-12-01) Secs. 2–8, 10 (compact resolvent, quadratic counting & concentration iff c/η(c) → 0)"
+        },
+        {
+          "kind": "audit",
+          "id": "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel",
+          "role": "Tests the exact-clock Jensen-with-entropy minorant q_λ (cut-independent symplectic floor π ε / τ_λ blocking Mogni O(1/L) packets, curved H² gap enhancement 4.54 -> 6.29, yet finite-N unsubtracted Fibonacci collapse vs. normal-ordered angular degeneracy), verifies P07/P08 flat s-wave two-cone Bessel vacuum disjointness and vertex L_0 = L_1 = 0 cancellation, and verifies two-tip plane-wave optical-clock Jacobian non-uniqueness",
+          "relationship": "composes_with",
+          "result_anchor": "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/PROOF.md Parts I–III; test_exact_clock_jensen.py :: test_jensen_ratio_plateau_is_cut_independent, test_stretched_packets_vanishing_delay_versus_exact_divergence, test_curvature_mass_raises_the_transverse_gap, test_finite_n_fibonacci_collapse_and_normal_ordered_degeneracy; test_two_cone_bessel.py :: test_bogoliubov_matrix_is_skew_hermitian_not_antisymmetric, test_transport_unbounded_and_beta_not_hilbert_schmidt, test_window_classes_and_log_coefficient"
+        },
+        {
+          "kind": "commentary",
+          "id": "P07",
+          "role": "Flat s-wave scalar two-cone Bessel focusing clock (ω_n = 8π j_{1,n}, non-HS β_{mn}, mutually disjoint past/future vacua on common Weyl algebra)",
+          "relationship": "composes_with",
+          "result_anchor": "P07 Venkateswaran Zenodo 10.5281/zenodo.24744281 (v1.0.0, 2026-12-02) Thms. 3.1, 3.4–3.9"
+        },
+        {
+          "kind": "commentary",
+          "id": "P08",
+          "role": "Minkowski s-wave vertex UV moment-cancellation criterion L_0 = L_1 = 0 and failure L_1 < 0 for ordered disjoint two-window differences",
+          "relationship": "composes_with",
+          "result_anchor": "P08 Venkateswaran Zenodo 10.5281/zenodo.24744631 (v1.1, 2026-12-02) Thms. 3.2–3.4, Prop. 3.6 & Thms. 3.7–3.10"
         }
       ],
       "synthesis_statement": "Second-generation synthesis composing Audit 12's R1/A03 compact-resolvent confiner (proposed to rescue C07) with Audit 22 Thms. I.2 & II.3 and Audit 23 Part I on the same embedded vectors. Audit 25 proves two coupled results: (1) common lower-semibounded compact confinement q_N(x) ≥ a‖H^{1/2}V_N x‖² − b‖x‖² bounds window rank by rank Q_E (E = (ℓ+b)/a) and preserves the original reading threshold ℓ even under weak Mosco liminf alone (standard form-norm precompactness yields strong norm convergence ‖y‖ = 1, contrasting with a single fixed trapped head where weak norm loss produces limiting reading ℓ/s = 25/6 from 3/2); (2) when combined with a vanishing accepted-window signal P̂_N A_N P̂_N ≤ ε_N P̂_N, any surviving accepted state obeys the exact sharp pincer bound ε_N ≥ F(α, t) = [√(α(1−t)) − √((1−α)t)]₊² (t = E/L, α = λ_min(Q_L A_N Q_L|_{ran Q_L}), strictly sharpening Audit 22 Thm. II.3(ii)'s √ε_N ≥ √(1−t) − δ). Consequently, if ε_N → 0 and liminf α_L(N) > E/L, every sufficiently late window collapses to zero (P_N = 0); conversely, survival forces liminf ‖Q_L(I − A_N)Q_L‖ ≥ 1 − E/L on the low-energy comparison head. Four operator models separate bright collapse (first empty N = 10; pincer certifies N = 12), tilted dark-line survival approaching the 1/2 dark floor within 2×10⁻¹³, noncompact escape against strongly bright fixed observers, and capped inverse-area collapse (N = 18) versus uncapped area-fibre migration (which reopens the window only by losing common compact confinement).",

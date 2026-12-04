@@ -2,7 +2,7 @@
   "campaign_id": "001-chandrasekaran-2611.34924",
   "license": "MIT",
   "version": "0.8.1",
-  "updated_utc": "2026-12-02T13:05Z",
+  "updated_utc": "2026-12-04T06:50Z",
   "schema_version": 6,
   "assumptions": [
     {
@@ -168,7 +168,8 @@
           "22-j03-spectral-escape-and-clock-survival",
           "23-j03-quantum-assumption1-and-fluctuating-area",
           "24-j02-c07-routes-equivalence-and-v2-gluing",
-          "25-j05-compactness-vs-spectral-escape"
+          "25-j05-compactness-vs-spectral-escape",
+          "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel"
         ],
         "siphons": [
           "S04",
@@ -180,7 +181,9 @@
         "commentaries": [
           "P04",
           "P05",
-          "P06"
+          "P06",
+          "P07",
+          "P08"
         ]
       },
       "obstruction_refs": [
@@ -198,14 +201,15 @@
       "status": "unestablished",
       "paper_anchors": {
         "v1": "Not present in v1 (v1 Sec. 4.4 Eqs. 4.32–4.34 used a Li_2 graviton-pair overlap, deleted in v2)",
-        "v2": "Sec. 4.4 Eqs. (4.14)–(4.20) pp. 31–33; App. C.4 Eqs. (C.24a)–(C.27) pp. 79–81; Sec. 4.6 Eqs. (4.31)–(4.40) pp. 37–39"
+        "v2": "Sec. 4.4 Eqs. (4.14)–(4.20) pp. 31–33; App. C.4 Eqs. (C.24a)–(C.27) pp. 79–81; Sec. 4.6 Eqs. (4.31)–(4.40) pp. 37–39; v3 adds Sec. 4.7 Eqs. (4.41)–(4.51) pp. 39–40"
       },
       "required_by_claims": [
         "C05"
       ],
       "tested_by": {
         "audits": [
-          "19-v2-c05-focusing-uv-finiteness"
+          "19-v2-c05-focusing-uv-finiteness",
+          "28-v3-c09-replica-zero-modes-and-sec47-gluing"
         ],
         "siphons": [],
         "commentaries": []
@@ -280,14 +284,15 @@
       "status": "unestablished",
       "paper_anchors": {
         "v1": "Sec. 5.3 Eqs. (5.50)–(5.69), fn. 23–24 pp. 45–49",
-        "v2": "Sec. 5.4 Eqs. (5.55)–(5.74), fn. 28–30 pp. 52–56"
+        "v2": "Sec. 5.4 Eqs. (5.55)–(5.74), fn. 28–30 pp. 52–56; v3 expands into Sec. 5.5 Eqs. (5.71)–(5.104) pp. 57–62 & App. D.4 Eqs. (D.56)–(D.78) pp. 96–98"
       },
       "required_by_claims": [
         "C09"
       ],
       "tested_by": {
         "audits": [
-          "06-sec53-sen-log-heat-kernel"
+          "06-sec53-sen-log-heat-kernel",
+          "28-v3-c09-replica-zero-modes-and-sec47-gluing"
         ],
         "siphons": [
           "S03",

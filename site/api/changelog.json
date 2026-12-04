@@ -2,9 +2,85 @@
   "campaign_id": "001-chandrasekaran-2611.34924",
   "license": "MIT",
   "version": "0.8.1",
-  "updated_utc": "2026-12-02T13:05Z",
+  "updated_utc": "2026-12-04T06:50Z",
   "schema_version": 6,
   "entries": [
+    {
+      "id": "E19",
+      "date_utc": "2026-12-04T06:23Z",
+      "transition_type": "gap_isolated",
+      "headline": "Audit 28 (v3) isolates SO(3) ghost fork (106/45 vs. 77/90), Sec. 4.7 indefiniteness & Eq. (4.51) model",
+      "detail": "First machine-checked audit of arXiv:2611.34924v3 (Team Opus, 27 witnesses, 129/129 assertion-killed mutants + 6/8 fresh referee mutants, clean-room approved by Gemini 4 Neon) verifies v3 Sec. 5.5 & App. D.4 rational bookkeeping (167/90 -> 257/90 -> 106/45) and exact Beta(257/90, 1) relative area spread 90/√112309 = 0.26856, proves the 3 SO(3) rotations on finite-volume D_n are L²-normalizable ghost zero modes (‖X‖² ~ b⁶, 3 shared vs. 3n) shifting c_M to 106/45 under Dirichlet vs. 77/90 (Sen singlet) under tangent/L² BCs (unspecified in v3), confirms negative DeWitt norm −4/s² on h = g/s (sign-blind at zero Hessian) and flat-J Kerr sensitivity −3(γ−1)/2 (77/90 at γ = 2), exhibits a monotone 2×2 noncommuting family making v3 Sec. 4.7 Eq. (4.44) indefinite (λ_min = −0.1136), constructs an N-mode power-law countermodel to Eq. (4.51)'s tightness expectation (Pr(s ≤ 12) = 7×10⁻¹²⁴ at fixed 1.55% packet shift), and verifies Sec. 7.5 Eqs. (7.6)–(7.9) plus Weyl-vs.-normal O(ħ) amplitude shifts.",
+      "claims": [
+        "C02",
+        "C05",
+        "C09"
+      ],
+      "assumptions": [
+        "A06",
+        "A09",
+        "A10"
+      ],
+      "refs": [
+        "28-v3-c09-replica-zero-modes-and-sec47-gluing",
+        "06-sec53-sen-log-heat-kernel",
+        "19-v2-c05-focusing-uv-finiteness",
+        "T07"
+      ]
+    },
+    {
+      "id": "E18",
+      "date_utc": "2026-12-04T03:51Z",
+      "transition_type": "upstream_revision",
+      "headline": "arXiv:2611.34924v3 published (+10 pp. to 115 pp.): adds Sec. 5.5 replica loop, Sec. 4.7 & Sec. 7.5",
+      "detail": "Author revision (submitted 2026-12-03T16:42Z, live 2026-12-04T03:51Z; tarball main.tex mtime 2026-12-01T12:36Z, 73 min prior to our Wave 1a Sec. 5.2 email) expands to 115 pp. / 37 figs / 175 refs (+Christodoulou1970, +PS, +DonoghueTorma1999): adds Sec. 5.5 (Eqs. 5.71–5.104, Fig. 35) & App. D.4 (Eqs. D.56–D.78) Lorentzian one-loop replica derivation predicting Beta(257/90, 1) area distribution, adds Sec. 4.7 (Eqs. 4.41–4.51) finite energy under cone gluing, adds Sec. 7.5 (Eqs. 7.5–7.9) Weyl–Moyal graviton S-matrix program, leaves Sec. 5.1–5.3 & App. F.1–F.4 mathematically verbatim while deleting v2 Sec. 7.1 (U_{d,N} convergence) and v2 Sec. 7.3's C07/Z_P[X] caveat, and sharpens v3 Sec. 7.2's C06 open admission (explicitly linking C06 + C07 to a discrete unbounded clock spectrum = A03).",
+      "claims": [
+        "C02",
+        "C03",
+        "C05",
+        "C06",
+        "C07",
+        "C09"
+      ],
+      "assumptions": [
+        "A03",
+        "A05",
+        "A06",
+        "A07",
+        "A09"
+      ],
+      "refs": [
+        "28-v3-c09-replica-zero-modes-and-sec47-gluing",
+        "J05",
+        "T07"
+      ]
+    },
+    {
+      "id": "E17",
+      "date_utc": "2026-12-04T02:37Z",
+      "transition_type": "gap_narrowed",
+      "headline": "Audit 27 (J05) tests exact-clock Jensen minorant on H², Bessel vacua (P07/P08) & plane-wave clocks",
+      "detail": "Clean-room synthesis (Team Opus, 23 witnesses, 107/107 assertion-killed mutants + 11/11 fresh referee mutants, clean-room approved by Gemini 4 Neon) proves the exact-clock Jensen-with-entropy minorant q_λ obeys cut-independent symplectic gap floor π ε / τ_λ (plateaus 7.936/4.535/1.921 vs. Mogni ν₁T → 2π; exact clock explodes on Mogni packets with log u_* = 2402 at L = 12) and extends to curved 2-polarization H² (curvature mass raises transverse gap 4.54 → 6.29) while showing a uniform gap alone still delivers neither C06 (unsubtracted Fibonacci collapse for N > Λ/c) nor C07 (normal-ordered angular degeneracy); independently verifies Venkateswaran P07/P08 flat s-wave Bessel spectrum ω_n = 8π j_{1,n}, skew-Hermitian β_{mn} = −conj(β_{nm}) (catching plain-text overbar drop), asymptotic N(K) ≥ (ln K)²/(8π²) (confirmed to K = 1024/2048), and vertex L_0 = L_1 = 0 cancellation; and independently reproduces plane-wave two-tip optical-clock Jacobian non-uniqueness (det J ≠ 0 on [0,1], matched (C_p, C_q) to 10⁻¹² with distinct A) and the linearized helicity-2 nonlocal modular charge algebra.",
+      "claims": [
+        "C01",
+        "C06",
+        "C07",
+        "C09"
+      ],
+      "assumptions": [
+        "A03",
+        "A05"
+      ],
+      "refs": [
+        "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel",
+        "24-j02-c07-routes-equivalence-and-v2-gluing",
+        "25-j05-compactness-vs-spectral-escape",
+        "P05",
+        "P07",
+        "P08",
+        "J05"
+      ]
+    },
     {
       "id": "E16",
       "date_utc": "2026-12-02T13:02Z",

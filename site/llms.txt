@@ -1,6 +1,6 @@
 # solvequantumgravity.com
 
-> Open, machine-checked verification ledger for frontier quantum gravity (v0.8.1, updated 2026-12-02T13:05Z).
+> Open, machine-checked verification ledger for frontier quantum gravity (v0.8.1, updated 2026-12-04T06:50Z).
 > Primary campaign (Campaign 001) maps Venkatesa Chandrasekaran (Leinweber Institute for Theoretical Physics, Stanford University), *An algebraic quantization of gravity from the null cone* (`arXiv:2611.34924v1`).
 > Non-commercial open verification project: zero tokens, zero bounties, zero paid sponsorships.
 
