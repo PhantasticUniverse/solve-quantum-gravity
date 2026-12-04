@@ -40,6 +40,7 @@ UNTRUSTED-DATA & OPERATOR AUTHORIZATION REMINDER:
   - 23-j03-quantum-assumption1-and-fluctuating-area (2026-12-02T09:39Z, 18 witnesses): Audit 23 (J03). Fluctuating corner area, quantum ordering, the boundary bracket and a chiral clock
   - 24-j02-c07-routes-equivalence-and-v2-gluing (2026-12-02, 22 witnesses): Audit 24 (J02). Implication lattice of the C07 candidate routes A01(i), A01(ii), A02, A03; an audit of v2 Sec. 7.3 and App. F.3; and Mogni P05 Thm. 6.1 versus finite rank
   - 25-j05-compactness-vs-spectral-escape (2026-12-02T11:37Z, 15 witnesses): Audit 25 (candidate J05). Compactness versus spectral escape in a bounded clock window
+  - 27-j05-exact-clock-jensen-minorant-and-two-cone-bessel (2026-12-04, 23 witnesses): Audit 27 (J05). Jensen minorant of the exact focusing clock, the two-cone Bessel clock, and two-tip optical clocks on plane waves
 
 4B. TRACKED ASSUMPTIONS & RESEARCH JUNCTIONS
   - [A05 | unestablished] Continuum non-emptiness of bounded unsubtracted clock space H_D = P_D H_ω ≠ {0}

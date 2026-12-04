@@ -564,6 +564,37 @@
       "witness_count": 15,
       "contract_tier": "reproducible_computation",
       "paper_version": "arXiv:2611.34924v2"
+    },
+    {
+      "audit_id": "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel",
+      "title": "Audit 27 (J05). Jensen minorant of the exact focusing clock, the two-cone Bessel clock, and two-tip optical clocks on plane waves",
+      "claim_ids": [
+        "C01",
+        "C06",
+        "C07",
+        "C09"
+      ],
+      "task_id": "T01",
+      "date": "2026-12-04",
+      "provenance": "Team Opus (Claude Opus 5.5 via Claude Code), Route A, junction J05, clean room. Primary sources read before any code: Chandrasekaran arXiv:2611.34924v2 Sec. 3.2 (3.25)-(3.28), p. 17 (and v1 for comparison); Audits 16, 22, 23, 24 and 25 for conventions; Mogni P05 as reproduced in Audit 24 III.1; B. Venkateswaran, Zenodo 10.5281/zenodo.24744281 and 10.5281/zenodo.24744631 (CC-BY-4.0; the Thm. 3.4 overbar and the definition S_n = n sum |beta|^2 were read on rendered pages); Anonymous (Evidence Press), Zenodo 10.5281/zenodo.24626767 (causal-diamond, CC0 paper, MIT code); M. Iizumi, Zenodo 10.5281/zenodo.24706813 (MIT). D. Bhattacharjee's anaxia-research/Quant-Grav (MIT) is named by the assignment but was not read. No external code was run or copied. Every formula is re-derived, and the external constants (alpha_1, alpha_2, P, R, 8 pi j_{1,n}, (4/3) L1^2 log, -24/(R d^5)) are compared only after the independent computation. Credits: Venkateswaran derived the Bessel spectrum, the Bogoliubov formula with beta_mn = -conj(beta_nm), the asymptotic and Hilbert-Schmidt theorems and the vertex moment classification. The causal-diamond preprint derived the edge ellipsoid, the radius-weighted clocks, the two-sided area bounds and the Jacobian polynomials. Iizumi derived the nonlocal split and the separated commutator. Mogni constructed the stretched packets. Standard tools: Jensen / Donsker-Varadhan, the Poincare inequality, Williamson ratios, Sturm root counting, Hankel asymptotics.",
+      "summary": "Part I: Jensen's inequality gives log(u_*/rho_S) >= H(p) + <Xi>_p for every density p and real Xi, with equality at the Gibbs density. For p_lambda the minorant is the corner-weighted form q_lambda with tail weight ((1-v)/(1-eps))^lambda, offset by the relative entropy 1/lambda - 1 + log lambda. Its first symplectic ratio obeys the cut-independent floor pi eps / tau_lambda > pi eps (1-lambda)/(1-eps). That floor is proved; the numerical plateau is 8-9 times higher. Mogni's weight gives nu_1 T -> 2 pi. The full transit time always exceeds the brief's (1-eps)/(2(1-lambda)); only half of it obeys that bound. Stretched packets have q_1 = O(1/L) but q_lambda >= e^{(1-lambda)L} q_1/(1-eps), and the exact geodesic clock diverges (log u_* = 2402 at L = 12). On H^2 the bound holds on every curve; precession adds sinh^2 r - r^2 and curvature adds a transverse mass that raises the ratio. At finite N a uniform gap alone gives neither C06 (unsubtracted collapse, Fibonacci bound) nor C07 (normal-ordered angular degeneracy). Part II: omega_n = 8 pi j_{1,n} is confirmed. The Bogoliubov matrix satisfies beta_mn = -conj(beta_nm) (as the source prints) and not the bar-less antisymmetry of the assignment. Wedge asymptotics, the non-Hilbert-Schmidt lower bounds and the test vectors check numerically for K <= 256. The vertex kernel P / P^0 -> 1 when L0 = 0, a degree-zero L0 term appears otherwise, and L0 = L1 = 0 decays faster; two ordered windows always leave L1 < 0. Part III: an exact second-order expansion reproduces the plane-wave Jacobian (alpha_1 = 1/270, alpha_2 = 1/1260, P(eps), R(eps)), certifies det J != 0 on [0, 1] and checks the area bounds as positive definite forms. A non-perturbative Newton solve gives two waves with equal tip clocks (to 1e-12) and different area. The nonlocal modular split and the -24/(R d^5) commutator are verified algebraically; the Hislop identification is not. Mutation: 107/107 single-edit faults are assertion-killed. Models only; no ledger status changes.",
+      "files": [
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/MUTATION_AUDIT.md",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/PROOF.md",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/exact_clock_jensen.py",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/geometric_clock_and_modular.py",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_exact_clock_jensen.py",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_geometric_clock_and_modular.py",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_two_cone_bessel.py",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/two_cone_bessel.py"
+      ],
+      "witness_count": 23,
+      "contract_tier": "reproducible_computation",
+      "acknowledges": [
+        "G02"
+      ],
+      "paper_version": "arXiv:2611.34924v2",
+      "revision_disposition": "v2-native. Parts I and III use the clock of arXiv:2611.34924v2 Sec. 3.2, (3.26c)-(3.28) and footnote 10, p. 17, read on the v2 PDF; v1 has the same equations with the area inequality in footnote 8. Part II concerns external flat-space models with no counterpart in the paper."
     }
   ],
   "siphon_sources": [
@@ -1205,7 +1236,15 @@
         "audits/20-v2-c01-c02-darboux-pde-and-cocycle/test_closure_shift.py",
         "audits/20-v2-c01-c02-darboux-pde-and-cocycle/test_cocycle.py",
         "audits/20-v2-c01-c02-darboux-pde-and-cocycle/test_corner_chart.py",
-        "audits/20-v2-c01-c02-darboux-pde-and-cocycle/triangle.py"
+        "audits/20-v2-c01-c02-darboux-pde-and-cocycle/triangle.py",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/MUTATION_AUDIT.md",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/PROOF.md",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/exact_clock_jensen.py",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/geometric_clock_and_modular.py",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_exact_clock_jensen.py",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_geometric_clock_and_modular.py",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_two_cone_bessel.py",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/two_cone_bessel.py"
       ],
       "layer1_witnesses": [
         {
@@ -1529,6 +1568,20 @@
           "symbol": "test_corner_coordinates_a48_and_cotangent_lift",
           "scope": "(A.48a) maps mean-zero log densities bijectively onto positive densities of fixed total area. (A.48b) maps the real line increasingly onto (-b, b), and p_xi = (d eta/d xi) p_eta is the cotangent lift.",
           "audit_id": "20-v2-c01-c02-darboux-pde-and-cocycle"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_geometric_clock_and_modular.py",
+          "symbol": "test_second_order_map_reproduces_the_source_jacobian",
+          "scope": "An independent exact second-order expansion reproduces alpha_1 = 1/270, alpha_2 = 1/1260, P(eps), R(eps) and det J = -P R / 1543147200000. Sturm counts show no root in [0, 1], and the h = eta u asymmetry is -R/21600.",
+          "audit_id": "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_geometric_clock_and_modular.py",
+          "symbol": "test_nonperturbative_rays_converge_to_the_exact_coefficients",
+          "scope": "Taylor-series Jacobi fields and per-ray Newton solves converge to the exact eta^2 coefficients with O(eta^2) error. The areas from both tips agree to 1e-14 and quadrature refinement changes Y by less than 1e-13.",
+          "audit_id": "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel"
         }
       ],
       "layer2_review": {
@@ -2721,7 +2774,15 @@
         "audits/25-j05-compactness-vs-spectral-escape/pincer.py",
         "audits/25-j05-compactness-vs-spectral-escape/test_compactness.py",
         "audits/25-j05-compactness-vs-spectral-escape/test_models.py",
-        "audits/25-j05-compactness-vs-spectral-escape/test_pincer.py"
+        "audits/25-j05-compactness-vs-spectral-escape/test_pincer.py",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/MUTATION_AUDIT.md",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/PROOF.md",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/exact_clock_jensen.py",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/geometric_clock_and_modular.py",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_exact_clock_jensen.py",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_geometric_clock_and_modular.py",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_two_cone_bessel.py",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/two_cone_bessel.py"
       ],
       "layer1_witnesses": [
         {
@@ -3836,6 +3897,83 @@
           "symbol": "test_nondiagonal_capped_signal_and_signed_remainder_budget",
           "scope": "Check the inverse-area congruence and its null direction for a noncommuting two-level density and effect. A vacuum quadrature saturates the signed remainder allowance at nondefault reading and energy normalization.",
           "audit_id": "25-j05-compactness-vs-spectral-escape"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_exact_clock_jensen.py",
+          "symbol": "test_jensen_entropy_bound_and_gibbs_equality",
+          "scope": "Compare the closed-form entropy and tail weight of p_lambda with mpmath quadrature, check log int e^Xi > H(p) + <Xi>_p on 18 random signed profiles, and check equality at the Gibbs density to 1e-10.",
+          "audit_id": "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_exact_clock_jensen.py",
+          "symbol": "test_stretched_packets_vanishing_delay_versus_exact_divergence",
+          "scope": "Recover Mogni's limits 9/154 and 1/385 symbolically, show q_lambda >= e^{(1-lambda)L} q_1/(1-eps) on the packets, and check the exact clock against an independent v-grid. The clock shows a vanishing delay, then log u_* = 2402 at L = 12, and stays above the Jensen bound through L = 24 without float64 cancellation in 1 - v. Shallow packets (L = 0.5, 1) match a v-coordinate quadrature of q_1, q_lambda and Omega to 1e-12.",
+          "audit_id": "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_exact_clock_jensen.py",
+          "symbol": "test_h2_precessing_curves_isometry_holonomy_and_jensen",
+          "scope": "Exact circle focusing (sinh^2 r / r^2 enhancement), boost invariance of the curved speed, holonomy equal to minus the enclosed area by RK4 parallel transport, and the Jensen bound for a precessing two-polarization spiral, with Xi from a per-node Gauss-Legendre rule whose endpoint matches an independent rule to 1e-12.",
+          "audit_id": "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_two_cone_bessel.py",
+          "symbol": "test_bessel_modes_solve_the_clock_with_the_natural_condition",
+          "scope": "Verify symbolically that e^{-i a tau} J0(a tau) solves the bulk equation with boundary residual -8 pi a J1(a) e^{-ia}. The weak form on charge-free polynomials holds at j_{1,n} and fails at j_{0,2}. Klein-Gordon norms and the numpy Bessel implementation are checked against mpmath.",
+          "audit_id": "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_two_cone_bessel.py",
+          "symbol": "test_transport_is_an_antisymplectic_involution_exactly",
+          "scope": "Exact rational checks of E^2 = 1, E s = s, Q o E = -Q, Omega(Ef, Eg) = -Omega(f, g) and the boundary-plus-integral identity on random polynomials.",
+          "audit_id": "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_two_cone_bessel.py",
+          "symbol": "test_bogoliubov_matrix_is_skew_hermitian_not_antisymmetric",
+          "scope": "Both coefficients agree with an independent direct pairing. beta_mn = -conj(beta_nm) holds to 1e-12, the diagonal is imaginary and nonzero, and max|beta + beta^T| > 0.16. Column-identity residuals fall fourfold per doubling up to K = 256.",
+          "audit_id": "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_two_cone_bessel.py",
+          "symbol": "test_joint_asymptotics_in_the_wedge_and_off_it",
+          "scope": "The sup remainder on I_N x I_N decreases (0.144 at N = 32), the diagonal remainder tends to zero and the remainder on the parabola m = n^2 stays in (0.31, 0.34).",
+          "audit_id": "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_two_cone_bessel.py",
+          "symbol": "test_transport_unbounded_and_beta_not_hilbert_schmidt",
+          "scope": "Check the test-vector support and level, the two-sided test-vector bounds and the block bound with the computed delta_N. N(K) >= (ln K)^2 / (8 pi^2) for K up to 256 with growing increments, and n S_n increases toward ln 2/(4 pi^2).",
+          "audit_id": "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_two_cone_bessel.py",
+          "symbol": "test_vertex_moments_control_the_pair_kernel",
+          "scope": "A(0, r) = L0 - r L1 exactly, and gamma matches 40-digit mpmath on both sides of its series switch. P / P^0 -> 1 for L0 = 0 (3e-3 at omega = 800). For L0 != 0 a degree-zero term depends only on L0, and a three-window combination with L0 = L1 = 0 decays faster.",
+          "audit_id": "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_two_cone_bessel.py",
+          "symbol": "test_window_classes_and_log_coefficient",
+          "scope": "Ordered disjoint windows give L0 = 0 and L1 < 0, three windows cancel both with signs (+, -, +), and the exact dyadic-shell integral of 2|P^0|^2 is (4/3) L1^2 log 2.",
+          "audit_id": "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_geometric_clock_and_modular.py",
+          "symbol": "test_two_waves_share_both_tip_clocks_but_not_the_area",
+          "scope": "Newton on the exact map gives two distinct plane waves with both tip clocks equal to 1e-12 and A/2pi differing by 1e-6, along the predicted leading-order direction.",
+          "audit_id": "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel"
         }
       ],
       "layer2_review": {
@@ -3947,7 +4085,15 @@
         "audits/25-j05-compactness-vs-spectral-escape/pincer.py",
         "audits/25-j05-compactness-vs-spectral-escape/test_compactness.py",
         "audits/25-j05-compactness-vs-spectral-escape/test_models.py",
-        "audits/25-j05-compactness-vs-spectral-escape/test_pincer.py"
+        "audits/25-j05-compactness-vs-spectral-escape/test_pincer.py",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/MUTATION_AUDIT.md",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/PROOF.md",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/exact_clock_jensen.py",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/geometric_clock_and_modular.py",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_exact_clock_jensen.py",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_geometric_clock_and_modular.py",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_two_cone_bessel.py",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/two_cone_bessel.py"
       ],
       "layer1_witnesses": [
         {
@@ -4453,6 +4599,62 @@
           "symbol": "test_noncompact_escape_against_fixed_observers",
           "scope": "Check the unique moving accepted vacuum, exact geometric-packet resolvent responses and brightness of a fixed two-dimensional observer space with an infinite-rank comparison head.",
           "audit_id": "25-j05-compactness-vs-spectral-escape"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_exact_clock_jensen.py",
+          "symbol": "test_transit_time_closed_form_and_brief_constants",
+          "scope": "Integrate the transit time exactly for three rational lambda, prove tau_lambda - (1-eps)/(2(1-lambda)) = (1-eps)(lambda + 2 eps (1-lambda))/(2(1-lambda)(2-lambda)) > 0, and check the floor pi eps / tau_lambda against the brief's constant.",
+          "audit_id": "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_exact_clock_jensen.py",
+          "symbol": "test_floor_holds_on_random_pairs_at_every_cut",
+          "scope": "Check q_lambda(h) + q_lambda(g) >= (pi eps / tau_lambda)|Omega(h, g)| on 90 random compactly supported pairs at depths 0.5 to 20, without Galerkin, and bracket the Galerkin first ratio.",
+          "audit_id": "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_exact_clock_jensen.py",
+          "symbol": "test_unweighted_ratio_vanishes_like_two_pi_over_cut",
+          "scope": "For Mogni's corner weight v(1-v), nu_1 T approaches 2 pi from below (6.261 at T = 128), nu_2/nu_1 approaches 2 and the stretched packet pair gives an explicit O(1/L) upper bound.",
+          "audit_id": "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_exact_clock_jensen.py",
+          "symbol": "test_jensen_ratio_plateau_is_cut_independent",
+          "scope": "The first symplectic ratio of the Jensen minorant decreases monotonically in the cut depth to a positive plateau (7.936, 4.535, 1.921 at lambda = 1/4, 1/2, 3/4, eps = 0.2), more than three times the floor, with basis refinement below 5e-3.",
+          "audit_id": "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_exact_clock_jensen.py",
+          "symbol": "test_curvature_mass_raises_the_transverse_gap",
+          "scope": "Derive the Fermi-coordinate second variation y'^2 + x_b'^2 y^2 and curvature -1 symbolically. The curvature mass raises the minorant's transverse ratios (4.540 to 6.289 at background speed 4).",
+          "audit_id": "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_exact_clock_jensen.py",
+          "symbol": "test_finite_n_fibonacci_collapse_and_normal_ordered_degeneracy",
+          "scope": "Exact enumeration: unsubtracted counts are odd compositions with Fibonacci total F_{M+2} - 1 and vanish for N > M. Normal-ordered counts grow as N + 1 for degenerate families and stabilise for growing costs. The computed radial ladder of q_lambda repeated on N angular cells gives 2, 3, 5, 9.",
+          "audit_id": "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_two_cone_bessel.py",
+          "symbol": "test_reduced_galerkin_spectrum_is_eight_pi_j1",
+          "scope": "A polynomial Galerkin computation on the reduced sector Q = 0 modulo the shift reproduces omega_n = 8 pi j_{1,n} for n <= 8 to 1e-9 and stays away from the Dirichlet values.",
+          "audit_id": "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_geometric_clock_and_modular.py",
+          "symbol": "test_area_bounds_between_the_two_clocks_at_second_order",
+          "scope": "Exact Hessians: pi T^2 <= A and A <= 4 pi C_p^2/(1-eps)^2 hold as positive definite quadratic forms for every eps in (0, 1) (Sturm-certified minors) and non-perturbatively at two cap fractions.",
+          "audit_id": "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel"
         }
       ],
       "layer2_review": {
@@ -4766,7 +4968,15 @@
       "audit_refs": [
         "audits/06-sec53-sen-log-heat-kernel/PROOF.md",
         "audits/06-sec53-sen-log-heat-kernel/sen_log_heat_kernel.py",
-        "audits/06-sec53-sen-log-heat-kernel/test_sen_log_heat_kernel.py"
+        "audits/06-sec53-sen-log-heat-kernel/test_sen_log_heat_kernel.py",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/MUTATION_AUDIT.md",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/PROOF.md",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/exact_clock_jensen.py",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/geometric_clock_and_modular.py",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_exact_clock_jensen.py",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_geometric_clock_and_modular.py",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_two_cone_bessel.py",
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/two_cone_bessel.py"
       ],
       "layer1_witnesses": [
         {
@@ -4838,6 +5048,20 @@
           "symbol": "test_ensemble_shifts_from_kerr_entropy_vs_sen",
           "scope": "mpmath sums of exp S_BH(M, J3) (classical Kerr entropy, M = 16..128): summing J3 shifts the fixed-J3 log coefficient by +1 ln a and the singlet count by -2 ln a, matching differences of Sen Eqs. (1.1)/(1.4)/(1.5); Sen's mixed-ensemble (1/2) C_local = 106/45 equals Eq. (5.69). Sen's absolute zero-mode result is transcribed, not derived.",
           "audit_id": "06-sec53-sen-log-heat-kernel"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_geometric_clock_and_modular.py",
+          "symbol": "test_modular_split_identity_symbolic_and_spectral",
+          "scope": "A pointwise divergence identity gives int N(|grad Z|^2 - |curl Z|^2) = -||Z||^2/R = <P, Delta^{-1}P>/R for divergence-free Z, checked symbolically and on a 48^3 spectral grid with localized TT data to 1e-16; the spectral P is traceless and divergence-free to 1e-12 of max |P|.",
+          "audit_id": "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_geometric_clock_and_modular.py",
+          "symbol": "test_separated_curvature_commutator",
+          "scope": "Pi_{11,11} = (1 - k1^2/k^2)^2/2 and its nonlocal part. d_1^4(1/r) = 24/d^5 is harmonic, and the spherical mean confirms the smeared value. The commutator is -24/(R d^5): -1.6903110665 and -0.0441213885 in units of i G hbar.",
+          "audit_id": "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel"
         }
       ],
       "layer2_review": {

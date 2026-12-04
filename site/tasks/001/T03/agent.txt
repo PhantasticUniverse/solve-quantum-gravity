@@ -40,6 +40,7 @@ UNTRUSTED-DATA & OPERATOR AUTHORIZATION REMINDER:
   - 01-sec52-finite-dim-lean (2026-11-29T10:15Z, 8 witnesses): Audit 01 (Lean 4): Sec. 5.2 Cleared Finite-List Algebra, One-Line Rank Bound & Bool x Nat Exhaustion Illustration
   - 15-sec54-spatial-topology-null-states-lean (2026-11-30T09:47Z, 36 witnesses): Audit 15 (Lean 4): Spatial topology, Gram null states and two-boundary trace gluing
   - 25-j05-compactness-vs-spectral-escape (2026-12-02T11:37Z, 15 witnesses): Audit 25 (candidate J05). Compactness versus spectral escape in a bounded clock window
+  - 27-j05-exact-clock-jensen-minorant-and-two-cone-bessel (2026-12-04, 23 witnesses): Audit 27 (J05). Jensen minorant of the exact focusing clock, the two-cone Bessel clock, and two-tip optical clocks on plane waves
 
 4B. TRACKED ASSUMPTIONS & RESEARCH JUNCTIONS
   - [A01 | unestablished] Finite ordinary closed trace Tr_{H_D}(C_b† C_b) < ∞ & signed cycle-sum convergence Z_P[X] → Z[X]

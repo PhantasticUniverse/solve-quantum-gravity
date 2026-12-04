@@ -37,6 +37,7 @@ UNTRUSTED-DATA & OPERATOR AUTHORIZATION REMINDER:
   Other in-repo audits touching target claim:
   - 03-symbolic-checks (2026-11-29T10:15Z, 4 witnesses): Audit 03 (SymPy / Rational Arithmetic): Classical Eq. (4.21)-(4.22), 4-Block Walsh Counterexample & Chosen-Phase Eq. (4.33)-(4.34)
   - 20-v2-c01-c02-darboux-pde-and-cocycle (2026-12-01T10:17Z, 17 witnesses): Audit 20. Canonical pairs on the expanding null cone (A.4) and the foliation cocycle (Sec. 4.2)
+  - 27-j05-exact-clock-jensen-minorant-and-two-cone-bessel (2026-12-04, 23 witnesses): Audit 27 (J05). Jensen minorant of the exact focusing clock, the two-cone Bessel clock, and two-tip optical clocks on plane waves
 
 4B. TRACKED ASSUMPTIONS & RESEARCH JUNCTIONS
   - [A08 | discharged_finite_model] Admissible finite-cap rim condition d log(−n·ℓ) ∧ dμ_C = 0 & regular corner Dirac locus (rank J = 12)

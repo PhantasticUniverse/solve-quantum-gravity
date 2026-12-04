@@ -40,6 +40,8 @@ UNTRUSTED-DATA & OPERATOR AUTHORIZATION REMINDER:
     Summary: A capped patch enforces an inverse-area commutator floor.
   - 25-j05-compactness-vs-spectral-escape (2026-12-02T11:37Z, 15 witnesses): Audit 25 (candidate J05). Compactness versus spectral escape in a bounded clock window
     Summary: Common compact confinement bounds the rank and preserves the reading threshold even under weak form liminf alone.
+  - 27-j05-exact-clock-jensen-minorant-and-two-cone-bessel (2026-12-04, 23 witnesses): Audit 27 (J05). Jensen minorant of the exact focusing clock, the two-cone Bessel clock, and two-tip optical clocks on plane waves
+    Summary: Part I: Jensen's inequality gives log(u_*/rho_S) >= H(p) + <Xi>_p for every density p and real Xi, with equality at the Gibbs density.
   Other in-repo audits touching target claim:
   - 02-sec51-clock-bound-hardy (2026-11-29T10:15Z, 5 witnesses): Audit 02 (Analytic Proof + Numerical Regressions): Sec. 5.1 / fn. 18 Noncommuting Clock Domain Collapse
   - 17-t02-mehler-hardy-lean (2026-12-01T05:28Z, 68 witnesses): Audit 17 (Lean 4) — Mehler–Hardy thresholds for the one-mode squeezed clock
