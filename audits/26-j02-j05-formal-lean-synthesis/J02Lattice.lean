@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: MIT
 import Init.Data.Rat.Lemmas
 import Init.Grind.Ordered.Rat
 
@@ -13,9 +14,12 @@ structure Reading where
   amplitude : Rat
 
 /-- rankAt counts states on the first n cycles below the closed threshold.
-The two compression statistics are the first and the order-r moment of SWS.
-The terminality law expresses that extending a projection without gaining
-rank leaves it unchanged. The last field is the canonical uncut stipulation. -/
+For a cut P, the two compression statistics are the trace and the order-r
+trace moment of SPWPS. Once the prefix rank has stabilized, P is the
+identity on the window. There the nonzero projection S and the weight
+floor give Tr(SWS) ≥ floorWeight · rank(S) > 0. The terminality law
+expresses that extending a projection without gaining rank leaves it
+unchanged. The last field is the canonical uncut stipulation. -/
 structure Model where
   level : Rat
   rankAt : Rat → Nat → Nat
@@ -28,8 +32,8 @@ structure Model where
   rank_mono : ∀ {i j}, i ≤ j → rankAt level i ≤ rankAt level j
   weight_lower : ∀ n e, floorWeight * (rankAt level n : Rat) ≤ (cut n e).trace
   weight_upper : ∀ n (e : List Bool), (cut n e).trace ≤ (rankAt level (n+e.length) : Rat)
-  mass_nonempty : ∃ n, 0 < (cut n []).regularMass
-  mass_mono : ∀ {n k}, n ≤ k → (cut n []).regularMass ≤ (cut k []).regularMass
+  terminal_mass_pos : ∀ n, (∀ k, n ≤ k → rankAt level k = rankAt level n) →
+    0 < (cut n []).regularMass
   moment_pos : ∀ n e, 0 < (cut n e).regularMass → 0 < (cut n e).moment
   contraction : ∀ n e, (cut n e).moment ≤ (cut n e).regularMass
   same_projection : ∀ n k (e : List Bool), n ≤ k →
@@ -108,13 +112,10 @@ private theorem div_pos {x y : Rat} (hx : 0 < x) (hy : 0 < y) : 0 < x/y := by
 
 theorem f_to_a02 {m : Model} (hf : F m) : A02 m := by
   obtain ⟨d, hd⟩ := hf
-  obtain ⟨i, hi⟩ := bounded_max _ d hd
-  obtain ⟨j, hj⟩ := m.mass_nonempty
-  let s := max i j
-  have hm : 0 < (m.cut s []).regularMass := by
-    have := m.mass_mono (Nat.le_max_right i j)
-    change _ ≤ (m.cut s []).regularMass at this
-    grind
+  obtain ⟨s, hmax⟩ := bounded_max _ d hd
+  have terminal (k : Nat) (hk : s ≤ k) : m.rankAt m.level k = m.rankAt m.level s :=
+    Nat.le_antisymm (hmax k) (m.rank_mono hk)
+  have hm := m.terminal_mass_pos s terminal
   have hp := m.moment_pos s [] hm
   let z := (m.cut s []).trace
   let u := (m.cut s []).regularMass
@@ -125,11 +126,8 @@ theorem f_to_a02 {m : Model} (hf : F m) : A02 m := by
   refine ⟨u/(z+1), p/u^m.order, div_pos hm hz1, div_pos hp hu, fun k => ?_⟩
   let n := max k s
   have hs : s ≤ n := Nat.le_max_right _ _
-  have hr : m.rankAt m.level (n+[].length (α := Bool)) = m.rankAt m.level s := by
-    simp only [List.length_nil, Nat.add_zero]
-    exact Nat.le_antisymm (Nat.le_trans (hi _) (m.rank_mono (Nat.le_max_left i j))) (m.rank_mono hs)
   refine ⟨n, [], Nat.le_max_left _ _, ?_⟩
-  rw [m.same_projection s n [] hs hr]
+  rw [m.same_projection s n [] hs (terminal n hs)]
   refine ⟨hm, ?_, by rw [Rat.div_mul_cancel (Rat.ne_of_gt hu)]; exact Rat.le_refl⟩
   change u/(z+1)*z ≤ u
   have := Rat.div_mul_cancel (a := u) (Rat.ne_of_gt hz1)
@@ -215,6 +213,53 @@ theorem a03_to_i {m : Model} (h : A03 m) : A01i m := f_to_i (a03_to_f h)
 theorem a03_to_ii {m : Model} (h : A03 m) : A01ii m := f_to_ii (a03_to_f h)
 theorem a03_to_a02 {m : Model} (h : A03 m) : A02 m := f_to_a02 (a03_to_f h)
 
+/-- Real rational two-by-two matrices with basis labels false and true. -/
+abbrev CutMatrix := Bool → Bool → Rat
+
+def cutMatrixMul (a b : CutMatrix) (i j : Bool) : Rat :=
+  a i false*b false j + a i true*b true j
+
+def cutMatrixTrace (a : CutMatrix) : Rat := a false false+a true true
+
+def quadraticForm (a : CutMatrix) (x y : Rat) : Rat :=
+  x*(a false false*x+a false true*y)+y*(a true false*x+a true true*y)
+
+def compressedMass (s p w : CutMatrix) : Rat :=
+  cutMatrixTrace (cutMatrixMul s (cutMatrixMul p (cutMatrixMul w (cutMatrixMul p s))))
+
+/-- The two nested coordinate cuts are diag(1,0) and the identity. -/
+def coordinateCut (full : Bool) (i j : Bool) : Rat :=
+  if i = j ∧ (i = false ∨ full = true) then 1 else 0
+
+def coherentWeight (i j : Bool) : Rat := if i = j then 5/8 else -3/8
+
+/-- The projection onto the span of (1,1). -/
+def diagonalLine (_ _ : Bool) : Rat := 1/2
+
+/-- With a positive weight floor of 1/4, completing the cut can decrease
+Tr(SPWPS). The bounds on W hold for every rational vector in the plane. -/
+theorem compressed_mass_can_decrease :
+    (∀ x y : Rat, (x^2+y^2)/4 ≤ quadraticForm coherentWeight x y ∧
+      quadraticForm coherentWeight x y ≤ x^2+y^2) ∧
+    cutMatrixMul diagonalLine diagonalLine = diagonalLine ∧
+    compressedMass diagonalLine (coordinateCut false) coherentWeight = 5/16 ∧
+    compressedMass diagonalLine (coordinateCut true) coherentWeight = 1/4 ∧
+    compressedMass diagonalLine (coordinateCut true) coherentWeight <
+      compressedMass diagonalLine (coordinateCut false) coherentWeight := by
+  constructor
+  · intro x y
+    have := Lean.Grind.OrderedRing.sq_nonneg (a := x-y)
+    have := Lean.Grind.OrderedRing.sq_nonneg (a := x+y)
+    simp [quadraticForm, coherentWeight]
+    grind
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · funext i j
+    simp [cutMatrixMul, diagonalLine]
+    grind
+  all_goals
+    simp [compressedMass, cutMatrixTrace, cutMatrixMul, coordinateCut, diagonalLine, coherentWeight]
+    grind
+
 private def firstSelected (n : Nat) (e : List Bool) : Bool :=
   n != 0 || e.head? == some true
 
@@ -239,10 +284,15 @@ private def singleModel (r : Rat → Nat → Nat) (hr : ∀ n, r 1 n = oneRank n
   weight_upper := by
     intro n e
     cases n <;> cases e <;> simp [hr, oneRank, singleReading, firstSelected] <;> (try split) <;> grind
-  mass_nonempty := ⟨1, by change (0:Rat) < 1/2; grind⟩
-  mass_mono := by
-    intro n k h
-    cases n <;> cases k <;> simp [singleReading, firstSelected] <;> first | omega | grind
+  terminal_mass_pos := by
+    intro n hn
+    cases n with
+    | zero =>
+      have h := hn 1 (by decide)
+      simp [hr, oneRank] at h
+    | succ n =>
+      change (0 : Rat) < 1/2
+      grind
   moment_pos := by intro n e; unfold singleReading; split <;> grind
   contraction := by intro n e; unfold singleReading; split <;> grind
   same_projection := by
@@ -365,10 +415,11 @@ def infiniteSeparator : Model where
     have h : trueCount e ≤ e.length := List.length_filter_le _ _
     have := Rat.natCast_le_natCast.mpr h
     grind
-  mass_nonempty := ⟨1, by decide⟩
-  mass_mono := by
-    intro n k h
-    cases n <;> cases k <;> simp [infiniteReading, firstSelected] <;> first | omega | grind
+  terminal_mass_pos := by
+    intro n hn
+    have h := hn (n+1) (by omega)
+    simp (config := { decide := true }) at h
+    omega
   moment_pos := by intro n e; exact id
   contraction := by intro n e; exact Rat.le_refl
   same_projection := by
@@ -573,6 +624,32 @@ theorem exterior_markov_sharp (n : Nat) :
     dsimp [den] at hbad h
     grind
 
+private theorem no_rational_sqrt_five (x : Rat) : x*x ≠ 5 := by
+  intro h
+  have hp := x.reduced.mul_left x.reduced
+  have hc := hp.mul_right hp
+  have hg : (x.num*x.num).natAbs.gcd (x.den*x.den)=1 := by
+    rw [Int.natAbs_mul]; exact hc
+  have hn := congrArg Rat.num h
+  rw [Rat.num_mul, hg] at hn
+  change x.num*x.num/(1:Int)=5 at hn
+  rw [Int.ediv_one] at hn
+  have h4 := Int.mul_nonneg (a := x.num-3) (b := x.num+3)
+  have h5 := Int.mul_nonneg_of_nonpos_of_nonpos (a := x.num-3) (b := x.num+3)
+  have bounds : -3 < x.num ∧ x.num < 3 := by
+    constructor
+    · apply Classical.byContradiction; intro bad
+      have := h5 (by omega) (by omega); grind
+    · apply Classical.byContradiction; intro bad
+      have := h4 (by omega) (by omega); grind
+  have casesN : x.num = -2 ∨ x.num = -1 ∨ x.num = 0 ∨ x.num = 1 ∨ x.num=2 := by omega
+  rcases casesN with h|h|h|h|h <;> rw [h] at hn <;> contradiction
+
+theorem golden_parameter_not_rational (s : Rat) : s^2+s ≠ 1 := by
+  intro h
+  apply no_rational_sqrt_five (2*s+1)
+  grind
+
 /-- Gap in the complete squared-coefficient bound with s=sqrt(x/(1+x)).
 After moving the radical to the right, the inequality is
 (11(1+s)+2s²(1-s))² ≤ 125(1+s)². The positive factor leaves precisely
@@ -581,31 +658,25 @@ theorem golden_gap_factorization (s : Rat) :
     125*(1+s)^2 - (11*(1+s)+2*s^2*(1-s))^2 =
       4*(1+4*s-s^2)*(s^2+s-1)^2 := by grind
 
+/-- The cleared envelope is strict throughout the rational interval. The
+positive-root quadratic extension contains the equality witness below. -/
 theorem golden_sharp_envelope (s : Rat) (hs : 0 ≤ s) (hs' : s ≤ 1) :
-    (11*(1+s)+2*s^2*(1-s))^2 ≤ 125*(1+s)^2 ∧
-    ((11*(1+s)+2*s^2*(1-s))^2 = 125*(1+s)^2 ↔ s^2+s=1) := by
-  have h1 := Rat.mul_nonneg hs (show 0 ≤ 1-s by grind)
+    (11*(1+s)+2*s^2*(1-s))^2 < 125*(1+s)^2 := by
+  have h₁ := Rat.mul_nonneg hs (show 0 ≤ 1-s by grind)
   have hp : 0 < 4*(1+4*s-s^2) := by grind
   let q := s^2+s-1
-  have hsq := Lean.Grind.OrderedRing.sq_nonneg (a := q)
-  have hm := Rat.mul_nonneg (Rat.le_of_lt hp) hsq
+  have hn := golden_parameter_not_rational s
+  have hq : q ≠ 0 := by dsimp [q]; grind
+  have hsquare : 0 < q*q := by
+    by_cases h : 0 < q
+    · exact Rat.mul_pos h h
+    · have hneg : 0 < -q := by grind
+      have := Rat.mul_pos hneg hneg
+      grind
+  have hgap := Rat.mul_pos hp hsquare
   have he := golden_gap_factorization s
   change _ = 4*(1+4*s-s^2)*q^2 at he
-  constructor
-  · grind
-  · constructor
-    · intro hx
-      have h0 : (4*(1+4*s-s^2))*(q*q) = 0 := by grind
-      rcases Rat.mul_eq_zero.mp h0 with zero | hz
-      · grind
-      · rcases Rat.mul_eq_zero.mp hz with h | h <;> dsimp [q] at h <;> grind
-    · intro h
-      have hz : q = 0 := by dsimp [q]; grind
-      grind
-
-/-- For g=(sqrt(5)-1)/2, g⁵=(5 sqrt(5)-11)/2. To compare it
-strictly with 1/4, the positive-side cleared test is (10 sqrt(5))²<23². -/
-theorem golden_power_below_markov : (10:Nat)^2*5 < 23^2 := by decide
+  grind
 
 /-- Coefficient pairs in the quadratic extension with basis 1, sqrt(5).
 Closed computations retain the irrational optimizer without adjoining real
@@ -623,6 +694,196 @@ def qPow (x : Quad5) : Nat → Quad5
   | n+1 => qMul (qPow x n) x
 
 def golden : Quad5 := (-1/2,1/2)
+
+/-- Strict sign of a+b√5 at the positive root. Opposite signs are compared
+by squaring magnitudes, with the inequality directed by the sign of b. -/
+def qPositive (a b : Rat) : Prop :=
+  if 0 ≤ b then 0 < a ∨ a*a < 5*b*b else 0 < a ∧ 5*b*b < a*a
+
+def qLt (x y : Quad5) : Prop := qPositive (y.1-x.1) (y.2-x.2)
+
+/-- For a nonnegative input r, the rational map (3r+5)/(r+3)
+moves strictly toward the positive root while staying on its original side. -/
+private theorem refine_sqrt_five (r : Rat) (hr : 0 ≤ r) :
+    ∃ m : Rat, 0 < m ∧
+      (r*r<5 → r<m ∧ m*m<5) ∧ (5<r*r → m<r ∧ 5<m*m) := by
+  let m := (3*r+5)/(r+3)
+  have hp : 0 < r+3 := by grind
+  have hm : m*(r+3)=3*r+5 := Rat.div_mul_cancel (Rat.ne_of_gt hp)
+  have he : (m*m-5)*((r+3)*(r+3))=4*(r*r-5) := by grind
+  have den := Rat.mul_pos hp hp
+  refine ⟨m, Rat.lt_of_mul_lt_mul_right (c := r+3) (by grind) (Rat.le_of_lt hp), ?_, ?_⟩
+  · intro h
+    refine ⟨Rat.lt_of_mul_lt_mul_right (c := r+3) (by grind) (Rat.le_of_lt hp), ?_⟩
+    exact Rat.lt_of_mul_lt_mul_right (c := (r+3)*(r+3)) (by grind) (Rat.le_of_lt den)
+  · intro h
+    refine ⟨Rat.lt_of_mul_lt_mul_right (c := r+3) (by grind) (Rat.le_of_lt hp), ?_⟩
+    exact Rat.lt_of_mul_lt_mul_right (c := (r+3)*(r+3)) (by grind) (Rat.le_of_lt den)
+
+private theorem square_strict {a b : Rat} (h₀ : 0 ≤ a) (h : a < b) : a*a < b*b := by
+  have := Rat.mul_pos (show 0 < b-a by grind) (show 0 < b+a by grind)
+  grind
+
+/-- The exact sign test is equivalent to positivity throughout some rational
+bracket of the positive root of r²=5. Affinity gives positivity between
+the two certified endpoints. This characterizes the intended embedding. -/
+theorem qPositive_iff_bracket (a b : Rat) :
+    qPositive a b ↔ ∃ l u : Rat, 0 ≤ l ∧ l*l<5 ∧ l<u ∧ 5<u*u ∧
+      0<a+b*l ∧ 0<a+b*u := by
+  constructor
+  · intro h
+    unfold qPositive at h
+    split at h
+    next hpos =>
+      by_cases hp : 0<a
+      · refine ⟨2,3,by grind,by grind,by grind,by grind,by grind,by grind⟩
+      · obtain hsq := h.resolve_left hp
+        have hb : 0<b := by
+          apply Classical.byContradiction; intro h'
+          have : b=0 := by grind
+          rw [this] at hsq
+          have := Lean.Grind.OrderedRing.sq_nonneg (a := a)
+          grind
+        let r := -a/b
+        have hrat : r*b = -a := Rat.div_mul_cancel (Rat.ne_of_gt hb)
+        have hr : 0 ≤ r := Rat.le_of_mul_le_mul_right (c := b) (by grind) hb
+        have hrr : r*r<5 := Rat.lt_of_mul_lt_mul_right (c := b*b)
+          (by have := congrArg (fun x : Rat => x*x) hrat; grind) (Rat.le_of_lt (Rat.mul_pos hb hb))
+        obtain ⟨m,hm,hl,_⟩ := refine_sqrt_five r hr
+        obtain ⟨hrm,hmm⟩ := hl hrr
+        have hm3 : m < 3 := by
+          apply Classical.byContradiction; intro hz
+          have := Rat.mul_nonneg (show 0 ≤ m-3 by grind) (show 0 ≤ m+3 by grind)
+          grind
+        have := Rat.mul_lt_mul_of_pos_right hrm hb
+        have := Rat.mul_lt_mul_of_pos_right hm3 hb
+        exact ⟨m,3,Rat.le_of_lt hm,hmm,hm3,by grind,by grind,by grind⟩
+    next hneg =>
+      obtain ⟨ha,hgap⟩ := h
+      have hb : 0 < -b := by grind
+      let r := a/(-b)
+      have hrat : r*(-b) = a := Rat.div_mul_cancel (Rat.ne_of_gt hb)
+      have hr : 0 ≤ r := Rat.le_of_mul_le_mul_right (c := -b) (by grind) hb
+      have hrr : 5<r*r := Rat.lt_of_mul_lt_mul_right (c := (-b)*(-b))
+        (by have := congrArg (fun x : Rat => x*x) hrat; grind) (Rat.le_of_lt (Rat.mul_pos hb hb))
+      obtain ⟨m,hm,_,hu⟩ := refine_sqrt_five r hr
+      obtain ⟨hmr,hmm⟩ := hu hrr
+      have := Rat.mul_lt_mul_of_pos_right hmr hb
+      exact ⟨0,m,by grind,by grind,hm,hmm,by grind,by grind⟩
+  · rintro ⟨l,u,hl,hls,hlu,hus,hp,hq⟩
+    unfold qPositive
+    split
+    next hb =>
+      by_cases ha : 0 < a
+      · exact Or.inl ha
+      · right
+        have hb' : 0<b := by
+          apply Classical.byContradiction; intro h
+          have : b=0 := by grind
+          rw [this] at hp
+          grind
+        have := square_strict (show 0 ≤ -a by grind) (show -a < b*l by grind)
+        have := Rat.mul_lt_mul_of_pos_right hls (Rat.mul_pos hb' hb')
+        grind
+    next hb =>
+      have bn : 0 < -b := by grind
+      have hmag := Rat.mul_pos bn (show 0 < u by grind)
+      have hs := square_strict (Rat.le_of_lt hmag) (show (-b)*u < a by grind)
+      have := Rat.mul_lt_mul_of_pos_right hus (Rat.mul_pos bn bn)
+      exact ⟨by grind,by grind⟩
+
+
+/-- Strict comparison is total on distinct coefficient pairs. Opposite signs
+cannot tie when the radical coefficient is nonzero, by irrationality. -/
+theorem qLt_trichotomy (x y : Quad5) : qLt x y ∨ x=y ∨ qLt y x := by
+  let a := y.1-x.1
+  let b := y.2-x.2
+  have hr : x.1-y.1 = -a := by dsimp [a]; grind
+  have hs : x.2-y.2 = -b := by dsimp [b]; grind
+  unfold qLt
+  rw [hr,hs]
+  change qPositive a b ∨ x=y ∨ qPositive (-a) (-b)
+  by_cases hb : b=0
+  · rw [hb]
+    by_cases ha : a=0
+    · exact Or.inr (Or.inl (Prod.ext (by dsimp [a] at ha; grind) (by dsimp [b] at hb; grind)))
+    · simp [qPositive]; grind
+  · have hne : a*a ≠ 5*b*b := by
+      intro he
+      apply no_rational_sqrt_five (a/b)
+      have hc := Rat.div_mul_cancel (a := a) hb
+      have hsq := congrArg (fun z : Rat => z*z) hc
+      have : ((a/b)*(a/b)-5)*(b*b)=0 := by grind
+      rcases Rat.mul_eq_zero.mp this with hz|hz
+      · grind
+      · rcases Rat.mul_eq_zero.mp hz with hz|hz <;> contradiction
+    have hbp : 0 < b*b := by
+      by_cases h : 0 < b
+      · exact Rat.mul_pos h h
+      · have := Rat.mul_pos (show 0 < -b by grind) (show 0 < -b by grind); grind
+    unfold qPositive
+    split <;> split <;> grind
+
+private theorem bracket_separated {l u : Rat} (hu : 0 ≤ u)
+    (hl : l*l<5) (hs : 5<u*u) : l<u := by
+  apply Classical.byContradiction
+  intro h
+  have := Rat.mul_nonneg (show 0 ≤ l-u by grind) (show 0 ≤ l+u by grind)
+  grind
+
+private theorem affine_positive_between (a b l u v : Rat) (hl : 0<a+b*l)
+    (hu : 0<a+b*u) (hlv : l≤v) (hvu : v≤u) : 0<a+b*v := by
+  by_cases hb : 0≤b
+  · have := Rat.mul_le_mul_of_nonneg_left hlv hb; grind
+  · have := Rat.mul_le_mul_of_nonneg_left hvu (show 0 ≤ -b by grind); grind
+
+/-- Two positive differences stay positive after addition: intersect their
+certified root brackets and add the affine evaluations there. -/
+theorem qLt_trans {x y z : Quad5} (hxy : qLt x y) (hyz : qLt y z) : qLt x z := by
+  obtain ⟨l,u,hl,hl2,hlu,hu2,h₁,h₂⟩ := (qPositive_iff_bracket _ _).1 hxy
+  obtain ⟨m,v,hm,hm2,hmv,hv2,h₃,h₄⟩ := (qPositive_iff_bracket _ _).1 hyz
+  have hlv := bracket_separated (show 0 ≤ v by grind) hl2 hv2
+  have hmu := bracket_separated (show 0 ≤ u by grind) hm2 hu2
+  let L := max l m
+  let U := min u v
+  have hL : L=l ∨ L=m := by dsimp [L]; rw [Rat.max_def]; split <;> simp_all
+  have hU : U=u ∨ U=v := by dsimp [U]; rw [Rat.min_def]; split <;> simp_all
+  have hlow : l≤L ∧ m≤L := by dsimp [L]; rw [Rat.max_def]; split <;> grind
+  have hupp : U≤u ∧ U≤v := by dsimp [U]; rw [Rat.min_def]; split <;> grind
+  have had : ∀ t, L≤t → t≤U → 0 < (z.1-x.1)+(z.2-x.2)*t := by
+    intro t hlt htu
+    have := affine_positive_between _ _ _ _ t h₁ h₂ (by grind) (by grind)
+    have := affine_positive_between _ _ _ _ t h₃ h₄ (by grind) (by grind)
+    grind
+  have hLt : L<U := by grind
+  apply (qPositive_iff_bracket _ _).2
+  exact ⟨L,U,by grind,by grind,hLt,by grind,had L Rat.le_refl (Rat.le_of_lt hLt),
+    had U (Rat.le_of_lt hLt) Rat.le_refl⟩
+
+theorem qLt_irrefl (x : Quad5) : ¬qLt x x := by
+  unfold qLt qPositive
+  grind
+
+
+/-- The squared optimal gain is strictly below the squared Markov coefficient
+in the positive-root ordering of ℚ(√5). Their difference is (23−10√5)/4. -/
+theorem golden_power_below_markov : qLt (qPow golden 5) (1/4,0) := by
+  simp [qLt, qPositive, qPow, qMul, golden]
+  grind
+
+/-- The polynomial envelope attains equality at its interior surd optimizer.
+Both sides use arithmetic in ℚ(√5), in the same expression as the rational
+bound after clearing 1+s. -/
+theorem golden_attains_envelope :
+    let s := golden
+    let d := qAdd (1,0) s
+    qLt (0,0) s ∧ qLt s (1,0) ∧
+      qPow (qAdd (qMul (11,0) d) (qMul (qMul (2,0) (qPow s 2)) (qSub (1,0) s))) 2 =
+      qMul (125,0) (qPow d 2) := by
+  refine ⟨?_,?_,?_⟩
+  · simp [qLt, qPositive, golden]; grind
+  · simp [qLt, qPositive, golden]; grind
+  · apply Prod.ext <;> simp [qPow, qAdd, qMul, qSub, golden] <;> grind
 
 /-- g solves the stationary equation and attains the squared gain after
 clearing 1+g. The last two conjuncts recover x=g from s²=x/(1+x) and

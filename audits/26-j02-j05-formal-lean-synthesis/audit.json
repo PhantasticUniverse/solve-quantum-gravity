@@ -13,8 +13,8 @@
   ],
   "date": "2026-12-04",
   "paper_version": "arXiv:2611.34924v2",
-  "provenance": "Team Astra wrote clean-room Lean proofs from the mathematics of Campaign 001 Audits 24, 25 and 27, Bhattacharjee’s Theorem B, the two attributed MathOverflow blueprints, and the Robertson and Wielandt–Wintner commutator results. Source and license details are in PROOF.md. Independent review is pending.",
-  "summary": "The cut-moment model classifies 20 directed implications. Finite spectral coordinates give a sharp brightness–leakage bound, and a tuple enumeration proves exact Fibonacci counts and collapse above budget. A rational diagonal, Gaussian-integer matrix examples, Pauli saturation, and bounded and polynomial commutator models establish the scope of the operator obstructions. The physical gluing, confinement and brightness inputs remain open.",
+  "provenance": "Team Astra wrote clean-room Lean proofs from the mathematics of Campaign 001 Audits 24, 25 and 27, Bhattacharjee’s Theorem B, the two attributed MathOverflow blueprints, and the Robertson and Wielandt–Wintner commutator results. Clean-Room Team Opus supplied the decreasing-mass counterexample in its first review. Source and license details are in PROOF.md. Independent specialist review is pending.",
+  "summary": "The cut-moment model classifies 20 directed implications. Finite spectral coordinates give a brightness–leakage bound attained at actual leakage, and a tuple enumeration proves exact Fibonacci counts and collapse above budget. A rational diagonal, Gaussian-integer matrix examples, Pauli saturation, and bounded and polynomial commutator models establish the scope of the operator obstructions. The physical gluing, confinement and brightness inputs remain open.",
   "files": [
     "audits/26-j02-j05-formal-lean-synthesis/J02Lattice.lean",
     "audits/26-j02-j05-formal-lean-synthesis/J05Pincer.lean",
@@ -87,14 +87,14 @@
       "kind": "lean",
       "file": "audits/26-j02-j05-formal-lean-synthesis/J05Pincer.lean",
       "symbol": "J05Pincer.compactness_escape_pincer",
-      "scope": "In finite rational coordinates a lower bound on the measured brightness of the energy head and an upper bound on leakage give the sharp polynomial lower bound on the accepted signal."
+      "scope": "For a normalized finite spectral state with E/L strictly below the head brightness floor, the energy cap gives a polynomial lower bound on the accepted signal. The planar family approaches the bound as its tail level decreases to the cut."
     },
     {
       "claim_id": "C06",
       "kind": "lean",
       "file": "audits/26-j02-j05-formal-lean-synthesis/J05Pincer.lean",
       "symbol": "J05Pincer.sharp_planar_witness",
-      "scope": "A two-coordinate state and line projector attain the positive branch with actual leakage 9/25, brightness 16/25 and signal 49/625."
+      "scope": "A two-coordinate state and line projector attain signal 49/625 at actual leakage 9/25 and brightness 16/25. Its own energy ceiling 18/25 exceeds 16/25, outside the hypothesis of the energy-cap theorem."
     },
     {
       "claim_id": "C06",

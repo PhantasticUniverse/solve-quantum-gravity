@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: MIT
 import J02Lattice
 import J05Pincer
 import FibonacciCollapse
@@ -22,6 +23,7 @@ directory using the stdin invocation in PROOF.md.
 #print axioms J02.a03_to_i
 #print axioms J02.a03_to_ii
 #print axioms J02.a03_to_a02
+#print axioms J02.compressed_mass_can_decrease
 #print axioms J02.finite_window_evaluations
 #print axioms J02.f_not_a03
 #print axioms J02.i_not_a03
@@ -41,9 +43,15 @@ directory using the stdin invocation in PROOF.md.
 #print axioms J02.uniform_margin_forces_finite_rank
 #print axioms J02.markov_quarter
 #print axioms J02.exterior_markov_sharp
+#print axioms J02.golden_parameter_not_rational
 #print axioms J02.golden_gap_factorization
 #print axioms J02.golden_sharp_envelope
+#print axioms J02.qPositive_iff_bracket
+#print axioms J02.qLt_trichotomy
+#print axioms J02.qLt_trans
+#print axioms J02.qLt_irrefl
 #print axioms J02.golden_power_below_markov
+#print axioms J02.golden_attains_envelope
 #print axioms J02.golden_optimizer_witness
 
 #print axioms J05Pincer.spectral_split
@@ -54,6 +62,7 @@ directory using the stdin invocation in PROOF.md.
 #print axioms J05Pincer.compress_coordinate_effect
 #print axioms J05Pincer.plane_positive_contraction
 #print axioms J05Pincer.sharp_planar_witness
+#print axioms J05Pincer.planar_energy_cap_gap
 #print axioms J05Pincer.spectral_vector_pincer_of_cap
 #print axioms J05Pincer.spectral_vector_pincer
 #print axioms J05Pincer.compactness_escape_pincer
@@ -108,4 +117,6 @@ directory using the stdin invocation in PROOF.md.
 #print axioms WW.unit_commutator_power
 #print axioms WW.unit_commutator_impossible
 #print axioms WW.central_unit_commutator_impossible
+#print axioms WW.Triangular.matrix_units_do_not_commute
+#print axioms WW.Triangular.scalar_commutator_zero
 -/

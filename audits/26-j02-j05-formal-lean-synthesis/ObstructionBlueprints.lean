@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: MIT
 import Init.Data.Rat.Lemmas
 import Init.Grind.Ordered.Rat
 

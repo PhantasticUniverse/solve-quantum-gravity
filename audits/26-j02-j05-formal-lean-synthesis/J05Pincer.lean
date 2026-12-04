@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: MIT
 import Init
 
 /-! Finite spectral coordinates and the compression of a signal to the
@@ -303,7 +304,7 @@ theorem sharp_planar_witness :
     let p := bilinear idx brightProjector planeAmp planeAmp
     let d := a*(1-t)+(1-a)*t-p
     mass y=1 ∧ energy y=18/25 ∧ energy y<1 ∧ t=9/25 ∧
-      mass (head 1 y)=1-t ∧ t<a ∧ 1-energy y ≤ a ∧
+      mass (head 1 y)=1-t ∧ t<a ∧ a<energy y ∧
       bilinear idx brightProjector u u = a*(1-t) ∧
       Effect (1-t) t (bilinear idx brightProjector u u) (bilinear idx brightProjector v v)
         ((bilinear idx brightProjector u v+bilinear idx brightProjector v u)/2) ∧
@@ -319,6 +320,26 @@ theorem sharp_planar_witness :
     simp +decide [mass, energy, tail, modes, planeLevel, planeAmp, bilinear, brightProjector,
       brightAmp, lowCoord, coordSum] <;> grind
 
+
+/-- Moving the tail level to 1+η preserves both the cut and the measured
+signal. The energy ceiling then exceeds the leakage by 9η/25. The strict
+slack in the squared pincer at the energy ceiling is smaller than η. -/
+theorem planar_energy_cap_gap (η : Rat) (hη : 0 < η) (hsmall : η < 7/9) :
+    let y := modes [false,true] (fun i => if i then 1+η else 0) planeAmp
+    let T := energy y
+    let p := bilinear [false,true] brightProjector planeAmp planeAmp
+    let x := (16/25)*(1-T)
+    let w := (9/25)*T
+    let d := x+w-p
+    mass (tail 1 y) = 9/25 ∧ T = (1+η)*(9/25) ∧ T < 16/25 ∧
+      p = 49/625 ∧ 0 < d ∧ 0 < 4*x*w-d*d ∧ 4*x*w-d*d < η := by
+  have high : (1:Rat) < 1+η := by grind
+  have factor := Rat.mul_pos hη (show 0 < 896-625*η by grind)
+  have hs := sq_nonneg η
+  dsimp only
+  simp +decide [modes, energy, tail, mass, planeAmp, bilinear, coordSum,
+    brightProjector, brightAmp, high]
+  grind
 
 /-- End-to-end signal bound on the same coordinates used by the spectral
 cut. Brightness is tested on the projected accepted vector. A uniform

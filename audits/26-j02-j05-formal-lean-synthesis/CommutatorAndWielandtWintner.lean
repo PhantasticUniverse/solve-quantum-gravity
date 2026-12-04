@@ -1,8 +1,9 @@
+-- SPDX-License-Identifier: MIT
 import Init.Data.Rat.Lemmas
 import Init.Grind.Ordered.Rat
 
 /-! Exact finite-dimensional uncertainty and the bounded commutator obstruction.
-SPDX-License-Identifier: MIT -/
+-/
 
 namespace WW
 
@@ -521,5 +522,160 @@ def rationalOrderedNorm : OrderedNorm Rat Rat where
     change b < ((b.floor.toNat + 1 : Nat) : Rat)
     rw [← Rat.intCast_natCast, ← Rat.floor_lt_iff]
     omega
+
+/-- The three free entries of an upper triangular rational 2 × 2 matrix. -/
+structure Triangular where
+  leftDiag : Rat
+  upper : Rat
+  rightDiag : Rat
+
+namespace Triangular
+
+private theorem eq_entries {x y : Triangular} (hl : x.leftDiag = y.leftDiag)
+    (hu : x.upper = y.upper) (hr : x.rightDiag = y.rightDiag) : x = y := by
+  cases x; cases y; grind
+
+def diag (r : Rat) : Triangular := ⟨r, 0, r⟩
+def scale (r : Rat) (x : Triangular) : Triangular :=
+  ⟨r*x.leftDiag, r*x.upper, r*x.rightDiag⟩
+
+instance : Add Triangular := ⟨fun x y =>
+  ⟨x.leftDiag+y.leftDiag, x.upper+y.upper, x.rightDiag+y.rightDiag⟩⟩
+
+instance : Neg Triangular := ⟨scale (-1)⟩
+
+instance : Sub Triangular := ⟨fun x y => x + -y⟩
+
+instance : Mul Triangular := ⟨fun x y =>
+  ⟨x.leftDiag*y.leftDiag, x.leftDiag*y.upper+x.upper*y.rightDiag, x.rightDiag*y.rightDiag⟩⟩
+
+@[simp] private theorem add_leftDiag (x y : Triangular) : (x+y).leftDiag = x.leftDiag + y.leftDiag := rfl
+@[simp] private theorem add_upper (x y : Triangular) : (x+y).upper = x.upper + y.upper := rfl
+@[simp] private theorem add_rightDiag (x y : Triangular) : (x+y).rightDiag = x.rightDiag + y.rightDiag := rfl
+@[simp] private theorem mul_leftDiag (x y : Triangular) : (x*y).leftDiag = x.leftDiag * y.leftDiag := rfl
+@[simp] private theorem mul_upper (x y : Triangular) : (x*y).upper = x.leftDiag*y.upper + x.upper*y.rightDiag := rfl
+@[simp] private theorem mul_rightDiag (x y : Triangular) : (x*y).rightDiag = x.rightDiag * y.rightDiag := rfl
+@[simp] private theorem neg_leftDiag (x : Triangular) : (-x).leftDiag = (-1)*x.leftDiag := rfl
+@[simp] private theorem neg_upper (x : Triangular) : (-x).upper = (-1)*x.upper := rfl
+@[simp] private theorem neg_rightDiag (x : Triangular) : (-x).rightDiag = (-1)*x.rightDiag := rfl
+@[simp] private theorem scale_leftDiag (r : Rat) (x : Triangular) : (scale r x).leftDiag = r*x.leftDiag := rfl
+@[simp] private theorem scale_upper (r : Rat) (x : Triangular) : (scale r x).upper = r*x.upper := rfl
+@[simp] private theorem scale_rightDiag (r : Rat) (x : Triangular) : (scale r x).rightDiag = r*x.rightDiag := rfl
+@[simp] private theorem diag_leftDiag (r : Rat) : (diag r).leftDiag = r := rfl
+@[simp] private theorem diag_upper (r : Rat) : (diag r).upper = 0 := rfl
+@[simp] private theorem diag_rightDiag (r : Rat) : (diag r).rightDiag = r := rfl
+
+private def power (x : Triangular) : Nat → Triangular
+  | 0 => diag 1
+  | k+1 => power x k * x
+
+instance : Ring Triangular where
+  natCast := ⟨fun n => diag (n : Rat)⟩
+  ofNat := fun n => ⟨diag (n : Rat)⟩
+  nsmul := ⟨fun n => scale (n : Rat)⟩
+  npow := ⟨power⟩
+  intCast := ⟨fun i => diag (i : Rat)⟩
+  zsmul := ⟨fun i => scale (i : Rat)⟩
+  add_zero := by intros; apply eq_entries <;> simp <;> grind
+  add_comm := by intros; apply eq_entries <;> simp <;> grind
+  add_assoc := by intros; apply eq_entries <;> simp <;> grind
+  mul_assoc := by intros; apply eq_entries <;> simp <;> grind
+  mul_one := by intros; apply eq_entries <;> simp <;> grind
+  one_mul := by intros; apply eq_entries <;> simp <;> grind
+  left_distrib := by intros; apply eq_entries <;> simp <;> grind
+  right_distrib := by intros; apply eq_entries <;> simp <;> grind
+  zero_mul := by intros; apply eq_entries <;> simp <;> grind
+  mul_zero := by intros; apply eq_entries <;> simp <;> grind
+  pow_zero := by intro x; rfl
+  pow_succ := by intros; rfl
+  ofNat_succ := by
+    intro n
+    change diag ((n+1:Nat):Rat) = diag (n:Rat) + diag 1
+    apply eq_entries <;> simp <;> grind
+  nsmul_eq_natCast_mul := by
+    intro n x
+    change scale (n:Rat) x = diag (n:Rat) * x
+    apply eq_entries <;> simp <;> grind
+  neg_add_cancel := by intro x; change -x + x = diag 0; apply eq_entries <;> simp <;> grind
+  sub_eq_add_neg := by intros; rfl
+  neg_zsmul := by
+    intro i x
+    change scale ((-i:Int):Rat) x = -(scale (i:Rat) x)
+    apply eq_entries <;> simp <;> grind
+  intCast_neg := by
+    intro i
+    change diag ((-i:Int):Rat) = -diag (i:Rat)
+    apply eq_entries <;> simp <;> grind
+
+def entryNorm (x : Triangular) : Rat := x.leftDiag.abs + x.upper.abs + x.rightDiag.abs
+
+private theorem abs_triangle (a b : Rat) : (a+b).abs ≤ a.abs+b.abs := rationalNormedAlg.triangle a b
+
+/-- Entrywise one-norm. Submultiplicativity follows by the scalar triangle
+inequality in the upper entry and the nonnegative cross terms. -/
+def normed : NormedAlg Triangular where
+  scale := scale
+  scale_add := by intros; apply eq_entries <;> simp <;> grind
+  scale_left := by intros; apply eq_entries <;> simp <;> grind
+  scale_right := by intros; apply eq_entries <;> simp <;> grind
+  neg_one := by intros; rfl
+  norm := entryNorm
+  nonneg := by intro x; exact Rat.add_nonneg (Rat.add_nonneg Rat.abs_nonneg Rat.abs_nonneg) Rat.abs_nonneg
+  unit_pos := by change 0 < (1:Rat).abs+0+1; have h := Rat.abs_nonneg (x := 1); grind
+  triangle := by
+    intro x y
+    have hl := abs_triangle x.leftDiag y.leftDiag
+    have hu := abs_triangle x.upper y.upper
+    have hr := abs_triangle x.rightDiag y.rightDiag
+    simp [entryNorm]
+    grind
+  product := by
+    intro x y
+    have h := abs_triangle (x.leftDiag*y.upper) (x.upper*y.rightDiag)
+    simp [entryNorm]
+    simp only [abs_product] at h ⊢
+    have cross (a b : Rat) : 0 ≤ a.abs*b.abs := Rat.mul_nonneg Rat.abs_nonneg Rat.abs_nonneg
+    have h₁ := cross x.leftDiag y.rightDiag
+    have h₂ := cross x.upper y.leftDiag
+    have h₃ := cross x.upper y.upper
+    have h₄ := cross x.rightDiag y.leftDiag
+    have h₅ := cross x.rightDiag y.upper
+    grind
+  homogeneous := by
+    intro r x
+    simp only [entryNorm, scale_leftDiag, scale_upper, scale_rightDiag]
+    simp only [abs_product]
+    grind
+
+def diagonalUnit : Triangular := ⟨1, 0, 0⟩
+def upperUnit : Triangular := ⟨0, 1, 0⟩
+
+/-- E₁₁ E₁₂ = E₁₂ and E₁₂ E₁₁ = 0. The commutator has norm one. -/
+theorem matrix_units_do_not_commute :
+    diagonalUnit*upperUnit = upperUnit ∧ upperUnit*diagonalUnit = 0 ∧
+    diagonalUnit*upperUnit ≠ upperUnit*diagonalUnit ∧
+    normed.norm (diagonalUnit*upperUnit - upperUnit*diagonalUnit) = 1 := by
+  have h₁ : diagonalUnit*upperUnit = upperUnit := by
+    apply eq_entries <;> simp [diagonalUnit, upperUnit] <;> grind
+  have h₂ : upperUnit*diagonalUnit = 0 := by
+    change upperUnit*diagonalUnit = diag 0
+    apply eq_entries <;> simp [diagonalUnit, upperUnit] <;> grind
+  refine ⟨h₁, h₂, ?_, ?_⟩
+  · rw [h₁, h₂]
+    intro hz
+    have hf : (1:Rat) = 0 := congrArg Triangular.upper hz
+    grind
+  rw [h₁, h₂, Ring.sub_eq_add_neg]
+  have hz : upperUnit + -0 = upperUnit := by grind
+  rw [hz]
+  change (0:Rat).abs+(1:Rat).abs+(0:Rat).abs=1
+  rw [Rat.abs_zero, Rat.abs_of_nonneg (by decide)]
+  grind
+
+/-- The bounded-scalar obstruction inside this noncommutative algebra. -/
+theorem scalar_commutator_zero (x y : Triangular) (a : Rat) (h : x*y-y*x = normed.scale a 1) : a=0 :=
+  wielandt_wintner normed x y a h
+
+end Triangular
 
 end WW

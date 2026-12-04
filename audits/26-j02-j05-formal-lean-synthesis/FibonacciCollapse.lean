@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: MIT
 import Init
 
 /-! Odd oscillator energies in units of the uniform frequency floor. -/
