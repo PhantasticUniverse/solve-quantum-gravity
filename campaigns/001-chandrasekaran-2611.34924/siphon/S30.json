@@ -1,0 +1,18 @@
+{
+  "id": "S30",
+  "is_self": false,
+  "name": "OneDayOneApp/null-cone-gravity-lean",
+  "repo_url": "https://github.com/OneDayOneApp/null-cone-gravity-lean/commit/d0c05f81afb86af86cc36eff98e171add519aa9c",
+  "resolved_commit": "d0c05f81afb86af86cc36eff98e171add519aa9c",
+  "license": "Unlicensed (all rights reserved; replay index pointer only — zero code copied)",
+  "date": "2026-12-03T14:14Z",
+  "replay_status": "sandbox_replayed",
+  "stack": "Lean 4.33.1 + Mathlib (rev v4.33.1 / 0df444a3; replayed in network-off bubblewrap sandbox by Team Grok Batch 9B: `lake build` EXIT 0 [2,717 jobs, 0 warnings, all 20 defaultTargets], independent walker 99 theorems across 20 project modules [77 source / 99 walker / 56 #print axioms, std-3 only, 0 sorry, NegCtl passed], `leanchecker` EXIT 0 on 20/20 modules [`leanchecker-paranoid` absent in v4.33.1]; formal probe `probe_commutator_re_zero.lean` EXIT 0)",
+  "model_provenance": "OneDayOneApp (unlicensed repository — no LICENSE file or SPDX headers; indexed strictly as a replayed external pointer with zero code copied into this MIT repo; operator-directed Route C Batch 9B sandbox replay by Team Grok / Grok sandbox on 2026-12-04; unrefereed)",
+  "claims_touched": [
+    "C04",
+    "C06",
+    "C07"
+  ],
+  "summary": "Unlicensed Lean 4.33.1 + Mathlib formalization repository (indexed strictly as a replayed external pointer; zero code copied into this MIT repository). Operator-directed Route C Batch 9B sandbox replay (Team Grok, 4 Dec 2026): `lake build` exited 0 across all 20 defaultTargets (2,717 jobs, 0 errors, 0 warnings), independent module-data walker confirmed 99 theorems across 20 project modules (77 source bindings / 99 walker / 56 `#print axioms`, std-3 `[propext, Classical.choice, Quot.sound]` only, 0 sorry, 0 custom axioms; NegCtl passed), and `leanchecker` exited 0 on 20/20 modules (`leanchecker-paranoid` absent in v4.33.1). Three material replay caveats surfaced: (1) `BoostOperator.lean` is a default target imported by no other file in the repository; (2) `CausalDiamondBoost.finiteDimensional_of_boost_budgets` takes the nuclear / A01(i)-strength hypothesis `hsum : Summable (fun j => ||v j|| * ||w j||)` explicitly; and (3) formal probe `probe_commutator_re_zero.lean` (EXIT 0, importing `CommutatorUncertainty`) machine-certified `(<<psi, (A * B - B * A) psi>>_C).re = 0` identically for self-adjoint A, B, proving `abs_re_inner_commutator_le` is the trivial `0 <= ||A psi||^2 + ||B psi||^2` (non-vacuous content sits in complex-modulus `abs_inner_commutator_le`; also certified clean-room in Audit 26)."
+}
