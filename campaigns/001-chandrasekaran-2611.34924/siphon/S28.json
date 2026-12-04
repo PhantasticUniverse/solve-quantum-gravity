@@ -1,0 +1,18 @@
+{
+  "id": "S28",
+  "is_self": false,
+  "name": "OneDayOneApp/null-cone-gravity-lean",
+  "repo_url": "https://github.com/OneDayOneApp/null-cone-gravity-lean/commit/d0c05f81afb86af86cc36eff98e171add519aa9c",
+  "resolved_commit": "d0c05f81afb86af86cc36eff98e171add519aa9c",
+  "license": "Unlicensed (all rights reserved; static index pointer only — zero code copied)",
+  "date": "2026-12-03T14:14Z",
+  "replay_status": "inspected_static_only",
+  "stack": "Lean 4.33.1 + Mathlib (rev v4.33.1 / 0df444a3; static read-only audit only in Team Grok Route C Batch 9 to preserve 5 GB disk floor — not yet built or leanchecker-replayed; 20 defaultTargets, 77 static theorem/lemma bindings, 56 #print axioms, 0 sorry, 0 axiom commands)",
+  "model_provenance": "OneDayOneApp (unlicensed repository — no LICENSE file or SPDX headers; static read-only inspection only by Team Grok Route C Batch 9 on 2026-12-04; zero code copied into this MIT repo; unrefereed)",
+  "claims_touched": [
+    "C04",
+    "C06",
+    "C07"
+  ],
+  "summary": "Unlicensed Lean 4.33.1 + Mathlib formalization repository (indexed strictly as an external read-only pointer; zero code copied into this MIT repository). Static audit only in Route C Batch 9 (Team Grok, 4 Dec 2026; lake build skipped to respect the sandbox 5 GB disk floor): 20 defaultTargets, 77 static theorem/lemma declarations, 0 sorry, 0 custom axiom commands, and 56 #print axioms statements. Key static findings for any future build: (1) BoostOperator.lean is listed as a default target but imported by no other file; (2) CausalDiamondBoost.lean passes a nuclear summability hypothesis Summable (fun j => ||v j|| * ||w j||) (A01(i)-strength) to tendsto_summed_matrix_coefficients; and (3) CommutatorUncertainty.abs_re_inner_commutator_le (lines 79–83) bounds |(<<psi, [A, B] psi>>).re| <= ||A psi||^2 + ||B psi||^2, which is identically 0 <= RHS because [A, B] is skew-adjoint for self-adjoint A, B (certified clean-room in Audit 26; the non-vacuous content sits in the complex-modulus theorem abs_inner_commutator_le)."
+}
