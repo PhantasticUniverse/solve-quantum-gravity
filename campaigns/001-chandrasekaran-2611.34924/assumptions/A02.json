@@ -14,7 +14,8 @@
     "audits": [
       "07-app-d3-replica-ratio",
       "12-c07-constructive-repair-probe",
-      "24-j02-c07-routes-equivalence-and-v2-gluing"
+      "24-j02-c07-routes-equivalence-and-v2-gluing",
+      "26-j02-j05-formal-lean-synthesis"
     ],
     "siphons": [
       "S18"

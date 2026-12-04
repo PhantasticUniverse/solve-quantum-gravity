@@ -58,6 +58,13 @@
       "result_anchor": "audits/24-j02-c07-routes-equivalence-and-v2-gluing/PROOF.md Parts I–III; test_f3_steps.py :: test_c15_identity_f16_printed_coefficient_sharp_and_projected_domain; test_gluing_bridge.py :: test_model_b_paper_chain_certifies_margin_while_cut_sums_diverge; test_route_lattice.py :: test_twenty_pair_lattice_table_consistency, test_a03_requires_lower_semibounded_comparator_negative_control; test_displacement_clock.py :: test_mogni_packets_vanishing_delay_fixed_pairing_and_d40_blowup, test_capacity_phase_diagram_and_c06_c07_tradeoff"
     },
     {
+      "kind": "audit",
+      "id": "26-j02-j05-formal-lean-synthesis",
+      "role": "Zero-dependency core Lean 4.36.0 + leanchecker formalization (106 public theorems, 24 registered witnesses, standard axioms only) of the complete 20-pair J02 cut-moment implication lattice (using stabilized-cut regular-mass positivity + 2×2 decreasing-mass regression 5/16 -> 1/4), identity-subtraction obstruction, ordered Q(√5) proof of g⁵ < 1/4, HS-vs-L¹ dyadic rearrangement (mo-375301 class), and 2×2 Hermitian PSD Araki–Lieb–Thirring r = 2 equality biconditional (mo-323234 class)",
+      "relationship": "replicates",
+      "result_anchor": "audits/26-j02-j05-formal-lean-synthesis/J02Lattice.lean :: J02.i_to_f, J02.a02_to_i, J02.comparator_window_bound, J02.f_not_a03, J02.ii_not_i, J02.identity_subtraction_precludes_limit, J02.compressed_mass_can_decrease, J02.golden_power_below_markov; ObstructionBlueprints.lean :: Blueprint.hilbert_schmidt_prefix, Blueprint.absolute_sums_unbounded, Blueprint.grouped_prefixes_have_no_limit, Blueprint.alt_equality_iff"
+    },
+    {
       "kind": "siphon",
       "id": "S02",
       "role": "Independent Lean 4 verification isolating Sec. 5.3 (v1: 5.2) finite-trace premise",
@@ -100,7 +107,7 @@
       "result_anchor": "P05 arXiv:2611.40520v1 Sec. 5 Prop. 5.1 & Cor. 5.2"
     }
   ],
-  "synthesis_statement": "Composing six in-repo audits (including Audit 24's full J02 synthesis), three external Lean repositories, and three published commentaries demonstrates that all four proof routes to dim H_D < ∞ (Sec. 5.3 boost reductio, App. D.3 replica ratio, App. E CDMW reconstruction, and Mogni Prop. 5.1) hit the exact same bottleneck: open-cut Cauchy–Schwarz (A04) cannot supply closed trace convergence. Audit 24 verifies v2 App. F.3's exact algebraic steps (confirming F.3 supports Z[X] > 0 while separating closed-cut convergence ii-conv from uncut identification ii-id), certifies the complete 20-ordered-pair implication lattice (13 arrows, 7 separations) under the uniform floor (5.35c) showing {F, A01(i), A02} are equivalent, lower-semibounded A03 (full-domain compact resolvent) is strictly stronger, and A01(ii) without margin is strictly weaker, and verifies Mogni P05 Thm. 6.1's C06/C07 trade-off alongside J05 (Audit 25).",
+  "synthesis_statement": "Composing seven in-repo audits (including Audit 24's full J02 synthesis and Audit 26's 106-theorem zero-dependency Lean 4.36.0 formalization), three external Lean repositories, and three published commentaries demonstrates that all four proof routes to dim H_D < ∞ (Sec. 5.3 boost reductio, App. D.3 replica ratio, App. E CDMW reconstruction, and Mogni Prop. 5.1) hit the exact same bottleneck: open-cut Cauchy–Schwarz (A04) cannot supply closed trace convergence. Audit 24 verifies v2 App. F.3's exact algebraic steps (confirming F.3 supports Z[X] > 0 while separating closed-cut convergence ii-conv from uncut identification ii-id), certifies the complete 20-ordered-pair implication lattice (13 arrows, 7 separations) under the uniform floor (5.35c) showing {F, A01(i), A02} are equivalent, lower-semibounded A03 (full-domain compact resolvent) is strictly stronger, and A01(ii) without margin is strictly weaker, and verifies Mogni P05 Thm. 6.1's C06/C07 trade-off alongside J05 (Audits 25–27). Audit 26 machine-certifies the complete 20-pair lattice, identity-subtraction obstruction, Q(√5) g⁵ < 1/4 bound, HS-vs-L¹ dyadic rearrangement, and 2×2 PSD Araki–Lieb–Thirring equality biconditional in core Lean 4.36.0 + leanchecker.",
   "what_becomes_possible": "Focuses specialist review (Q01) and constructive follow-up (T03, T08) on the exact verified hierarchy among A01, A02, and lower-semibounded A03—separating v2 App. F.3's Z[X] > 0 support from closed-gluing identification, eliminating circular invocations of App. E Eq. (E.17), and connecting A03 directly to the J05 compactness-versus-escape pincer against C06.",
   "target_task_id": "T03",
   "secondary_task_ids": [
