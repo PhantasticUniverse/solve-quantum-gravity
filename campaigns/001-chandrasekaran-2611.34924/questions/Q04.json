@@ -9,8 +9,8 @@
     "A09"
   ],
   "question": "Does applying Fursaev–Patrushev–Solodukhin's blunt-cone curvature formula directly to the de Donder spin-2 + vector-ghost one-loop determinant (v2 Sec. 5.4) leave a singular-cone vs. blunt-cone gap relative to Fursaev–Miele (hep-th/9605153)?",
-  "v2_anchors": "v2 Sec. 5.4 Eqs. (5.55)–(5.74), fn. 28–30 pp. 52–56 (v1: Sec. 5.3 Eqs. 5.50–5.69, fn. 23–24)",
-  "minimal_witness_or_countermodel": "Audit 06's first-principles heat-kernel evaluation reproduces Sen's −106/45 (q = 257/302) algebraically under the blunt-cone curvature prescription, while isolating the known singular-cone non-minimal / boundary contact discrepancy for spin-2 fields noted in Fursaev–Miele and v2 fn. 28.",
+  "v2_anchors": "v3 Sec. 5.4–5.5 Eqs. (5.55)–(5.104), Fig. 35, App. D.4 Eqs. (D.56)–(D.78) pp. 54–62, 96–98 (v2: Sec. 5.4 Eqs. 5.55–5.74; v1: Sec. 5.3 Eqs. 5.50–5.69)",
+  "minimal_witness_or_countermodel": "Audit 06's first-principles heat-kernel evaluation reproduces Sen's −106/45 (q = 257/302) algebraically under the blunt-cone curvature prescription while isolating the singular-cone spin-2 contact-term question (Fursaev–Miele, v2/v3 fn. 28). Audit 28 (v3 Sec. 5.5 & App. D.4) further isolates two new one-loop boundary/ensemble obligations in v3: (1) the 3 L²-normalizable SO(3) Killing ghost zero modes on finite-volume D_n (‖X‖² ~ b⁶, 3 shared vs. 3n) leave c_M = 106/45 (Sen mixed) under Dirichlet BCs but shift c_M by −3/2 to 77/90 (Sen singlet) under tangent/L² BCs (unspecified in v3); and (2) broad Kerr-ball spin variance (γ = 2) also shifts c_M to 77/90 unless Eq. (D.76)'s unproved O(s) cap spin stiffness holds.",
   "competing_interpretations": [
     {
       "stance": "paper_reading",
@@ -24,7 +24,8 @@
   "consequence_if_yes": "Closing the blunt-cone vs. singular-cone contact-term equivalence puts the Sec. 5.4 logarithmic entropy coefficient on firm one-loop footing (still conditional on upstream C07).",
   "consequence_if_no": "The Sec. 5.4 spin-2 determinant requires an explicit singular-cone contact/edge-mode accounting before matching Sen's −106/45 coefficient.",
   "audit_refs": [
-    "06-sec53-sen-log-heat-kernel"
+    "06-sec53-sen-log-heat-kernel",
+    "28-v3-c09-replica-zero-modes-and-sec47-gluing"
   ],
   "siphon_or_commentary_refs": [
     "S03",

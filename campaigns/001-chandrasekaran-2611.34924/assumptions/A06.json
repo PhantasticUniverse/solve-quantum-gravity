@@ -5,14 +5,15 @@
   "status": "unestablished",
   "paper_anchors": {
     "v1": "Not present in v1 (v1 Sec. 4.4 Eqs. 4.32–4.34 used a Li_2 graviton-pair overlap, deleted in v2)",
-    "v2": "Sec. 4.4 Eqs. (4.14)–(4.20) pp. 31–33; App. C.4 Eqs. (C.24a)–(C.27) pp. 79–81; Sec. 4.6 Eqs. (4.31)–(4.40) pp. 37–39"
+    "v2": "Sec. 4.4 Eqs. (4.14)–(4.20) pp. 31–33; App. C.4 Eqs. (C.24a)–(C.27) pp. 79–81; Sec. 4.6 Eqs. (4.31)–(4.40) pp. 37–39; v3 adds Sec. 4.7 Eqs. (4.41)–(4.51) pp. 39–40"
   },
   "required_by_claims": [
     "C05"
   ],
   "tested_by": {
     "audits": [
-      "19-v2-c05-focusing-uv-finiteness"
+      "19-v2-c05-focusing-uv-finiteness",
+      "28-v3-c09-replica-zero-modes-and-sec47-gluing"
     ],
     "siphons": [],
     "commentaries": []

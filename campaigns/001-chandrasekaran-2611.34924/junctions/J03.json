@@ -100,6 +100,20 @@
       "role": "Dirichlet–Poisson filtered chiral single-polarization clock achieving compact resolvent & quadratic counting while requiring c/η(c) → 0 for classical concentration (antecedent to Audit 23 Part IV)",
       "relationship": "composes_with",
       "result_anchor": "P06 Romero Zenodo 10.5281/zenodo.24733337 (v1.0, 2026-12-01) Secs. 2–10 (modified Wick kernel, compact resolvent & concentration criterion)"
+    },
+    {
+      "kind": "commentary",
+      "id": "P07",
+      "role": "Flat s-wave scalar two-cone Bessel focusing clock (ω_n = 8π j_{1,n}, skew-Hermitian β_{mn} = −conj(β_{nm}), non-HS growth N(K) ≥ (ln K)²/(8π²), mutually disjoint past/future vacua; verified in Audit 27 Part II)",
+      "relationship": "composes_with",
+      "result_anchor": "P07 Venkateswaran Zenodo 10.5281/zenodo.24744281 (v1.0.0, 2026-12-02) Thms. 3.1, 3.4–3.9"
+    },
+    {
+      "kind": "commentary",
+      "id": "P08",
+      "role": "Minkowski s-wave vertex UV moment-cancellation criterion L_0 = L_1 = 0 for pair-kernel L² finiteness and essential self-adjointness (L_1 < 0 for any difference of ordered disjoint positive unit windows; verified in Audit 27 Part II)",
+      "relationship": "composes_with",
+      "result_anchor": "P08 Venkateswaran Zenodo 10.5281/zenodo.24744631 (v1.1, 2026-12-02) Thms. 3.2–3.4, Prop. 3.6 & Thms. 3.7–3.10"
     }
   ],
   "synthesis_statement": "Directly composed in Audits 22 and 23 (drawing on Audits 16, 17, 19, 20, 21, Mogni P05, and Romero P06; note that P04, S04, S10, and S15 remain prospective background sources not yet formally composed into a single operator model here). Audit 22 verifies Audit 16's kernel equals Mogni's Eq. (13), reconciles Audit 16's ⟨cos⟩ = 0.12 with Mogni via scale separation D_M ≤ (2δ/a)Ξ⁽²⁾, removes √(N/2) from Mogni's classical Eq. (24), proves rank P_N ≥ 1 escapes strongly even with summable (F.12) shells, separates Σa_k vs. Σa_k² survival, and proves the positive-rank escape bound P_N A_N P_N ≤ ((βℓ + r_N)/Λ_N) P_N. Audit 23 (J03 Phase 2) then tests quantum Assumption 1 across four mechanisms: a capped angular patch preserves an inverse-area commutator floor (Λ_N^(0)/K_max) while uncapped area-fibre dilation escapes in the corner coordinate (and Eq. 5.26d's integrated area cap imposes no pointwise continuum ceiling), curved H² volume measure shifts by +ħ²/4 while independent cubic Weyl reordering can cancel a constant classical bracket when coefficients grow with resolution, finite-rank same-branch boundary kernels yield distinct shrinking-cell rates, and a two-mode normally ordered chiral clock (motivated by P06) drops below the coherent minimum already at zero filter strength. Companion junction J05 (Audit 25) further shows that adding common compact confinement (A03) preserves the original threshold ℓ even under weak Mosco liminf alone, while triggering a sharp dark-sector pincer against A05.",
