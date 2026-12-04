@@ -1,0 +1,13 @@
+{
+  "id": "P07",
+  "author": "Balaji Venkateswaran",
+  "affiliation": "Independent Researcher, Chennai, India",
+  "title": "Exact Bessel Spectra and Vacuum Inequivalence of Focusing Clocks on Spherical Null Cones",
+  "venue": "Zenodo preprint v1.0.0 (10.5281/zenodo.24744281, CC-BY-4.0, unrefereed)",
+  "date": "2026-12-02T09:27Z",
+  "url": "https://doi.org/10.5281/zenodo.24744281",
+  "claims_touched": [
+    "C06"
+  ],
+  "summary": "Unrefereed 26-page mathematical-physics preprint (Zenodo 10.5281/zenodo.24744281, v1.0.0, CC-BY-4.0; accompanied by a 15.96 MB reproducibility.zip not yet sandbox-executed; author explicitly discloses Claude-assisted workflow via Claude Code and states no independent human verification has taken place; explicitly cites arXiv:2611.34924v1/v2 alongside P04, P05, and S04). Studies the quadratic Raychaudhuri focusing clock H(phi) = 4 pi int_0^1 rho (d_rho phi)^2 d rho of a linear massless s-wave scalar field on the past and future null boundary cones of a flat Minkowski causal diamond at fixed corner area (explicitly scoped to flat-space s-wave scalar theory, not curved vacuum gravity or the exponential clock). In the reduced zero-charge sector modulo constant shift, proves an exact pure-point simple symplectic spectrum omega_n = 8 pi j_{1,n} with chirped Bessel eigenfunctions e^{+- i j_{1,n} rho^2} J_0(j_{1,n} rho^2), computes the exact characteristic-transport Bogoliubov matrix beta_{mn} = -conj(beta_{nm}), derives joint asymptotics beta_{mn} ~ -(i/2)(j_{1,m} j_{1,n})^{-1/2} in the parabolic wedge, proves unbounded one-particle transport and non-Hilbert-Schmidt particle-number growth N(K) >= (ln K)^2 / (8 pi^2) (1 - o(1)), and concludes that the past- and future-cone clock vacua are pure and mutually disjoint quasifree states on the common Weyl algebra. Audit 27 Part II independently re-derives and numerically verifies the Bessel spectrum (to 1e-9), skew-Hermitian symmetry beta_{mn} = -conj(beta_{nm}), wedge asymptotics, test vectors, and N(K) growth (extended to K = 1024/2048 in Clean-Room referee verification). Companion preprint: P08 (10.5281/zenodo.24744631)."
+}
