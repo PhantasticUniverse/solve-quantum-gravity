@@ -17,7 +17,7 @@ Workbench URL        : https://solvequantumgravity.com/campaigns/001/
 Campaign APIs        : https://solvequantumgravity.com/api/campaigns/001/{claims,tasks,obstructions,graveyard,assumptions,junctions,revisions,changelog,questions}.json
 Primary Paper        : Venkatesa Chandrasekaran (Leinweber Institute for Theoretical Physics, Stanford University), An algebraic quantization of gravity from the null cone (arXiv:2611.34924v1, https://arxiv.org/abs/2611.34924v1)
 Sec. 5.2 Note        : https://solvequantumgravity.com/note/sec52/ (PDF: https://github.com/PhantasticUniverse/solve-quantum-gravity/releases/download/v0.7.7/sec52-closed-cut-convergence-note.pdf)
-Layer 1 CI           : 27 audit suites (218 Lean 4 + 329 SymPy/numerical = 547 witnesses across 11 claims)
+Layer 1 CI           : 28 audit suites (242 Lean 4 + 329 SymPy/numerical = 571 witnesses across 11 claims)
 External Index       : 25 external archives inspected & sandbox-run
 Layer 2 Specialist   : 0 independent specialist theoretical-physics reviews recorded (open via review@solvequantumgravity.com)
 
@@ -98,7 +98,7 @@ Obligation   : v3 NEW Sec. 4.7 (Finite energy under gluing of null cones, Eqs. 4
 Location     : v2/v3 Sec. 5.1–5.2 Eqs. (5.1)–(5.25), fn. 22–23, App. C.2 (C.11)–(C.18); v3 Sec. 7.2 Eq. (7.2) pp. 67–68; tension with Sec. 4.6 fn. 18 (v1: Sec. 4.3/5.1, fn. 18)
 Status       : acknowledged_obligation (author_flagged_heuristic) | Horizon: programme
 Depends On   : C03
-Layer 1 CI   : 170 witnesses (68 Lean 4, 27 symbolic, 75 numerical)
+Layer 1 CI   : 181 witnesses (79 Lean 4, 27 symbolic, 75 numerical)
 Layer 2      : triage=maintainer_reviewed (2026-12-02T13:05Z); specialist=pending
 Sources      : S01, S02, S04, S05, S06, S10, S11, S12, S13, S15, S16, S19, S20, S21, S22, S23, S24, S25, S26
 Statement    : Taking Ξ_* → ∞ at fixed L > 0 yields |Ψ_L⟩ = L(L + U)⁻¹ P_M |Ω_A⟩ (Eq. C.13), and then taking L → ∞ yields lim_{L→∞} lim_{Ξ_*→∞} ⟨Ω_A | U(Ξ_*)(L + U(Ξ_*))⁻¹ | Ω_A⟩ = lim_{L→∞}(1 - ⟨Ω_A | Ψ_L⟩) = ‖(1 - P_M)|Ω_A⟩‖² (Eq. C.14 and the following sentence); Sec. 5.1 offers 'strong evidence' (p. 37) via the cutoff-plus-focusing-tail estimate Eq. (5.16) (flagged heuristic in fn. 18) that this limit vanishes so ‖P_D |Ω_A⟩‖² → 1 as ℓ(D) → ∞ and H_D is non-empty.
@@ -113,7 +113,7 @@ Obligation   : Scope boundary: neither 1-mode models (S01 Audits 02 & 17, S02, S
 Location     : v2 Sec. 5.3 Eqs. (5.26a)–(5.46) Figs. 29, 31 (pp. 45–50), App. D.2–D.3 (D.22)–(D.55) (p. 88), App. E Cond. 1, Sec. 7.3 (p. 62) & App. F.3 (v1: Sec. 5.2 Eqs. 5.21a–5.41, Figs. 28, 30)
 Status       : candidate_derivation_gap (unestablished_premise) | Horizon: conditional
 Depends On   : C04, C06
-Layer 1 CI   : 80 witnesses (17 Lean 4, 42 symbolic, 21 numerical)
+Layer 1 CI   : 93 witnesses (30 Lean 4, 42 symbolic, 21 numerical)
 Layer 2      : triage=maintainer_reviewed (2026-12-02T13:05Z); specialist=pending
 Sources      : S01, S02, S03, S04, S05, S06, S12, S13, S16, S17, S18, S19, S20, S22, S23, S24, S26
 Statement    : Assuming dim H_D = ∞ allows partitioning the basis into length-r cycles whose finite unions P satisfy Z_P[X] ≤ 0 < Z[X] (Eq. 5.38). Page 42 invokes cut-independence via diffeomorphism invariance ('closing this internal cut with C_b and both insertions fixed must reproduce the unnormalized amplitude on the uncut preparation (Section 3.6)', Fig. 28, App. E Cond. 1), and p. 43 implicitly treats the uncut preparation as having finite squared norm and cites Eq. (4.29) to require Z_P[X] → Z[X], concluding dim H_D < ∞.
@@ -301,7 +301,7 @@ Reconsideration: This entry is a physical-scope clarification on extrapolating E
 Evidence Ref   : audits/03-symbolic-checks/symbolic_checks.py
 
 ==============================================================================
-SECTION 4: IN-REPO AUDIT SUITES (27 SUITES)
+SECTION 4: IN-REPO AUDIT SUITES (28 SUITES)
 ==============================================================================
 
 ### 01-sec52-finite-dim-lean: Audit 01 (Lean 4): Sec. 5.2 Cleared Finite-List Algebra, One-Line Rank Bound & Bool x Nat Exhaustion Illustration
@@ -490,6 +490,15 @@ Provenance   : Team Astra (GPT-6.2 Astra). Conditional operator analysis combini
 Summary      : Common compact confinement bounds the rank and preserves the reading threshold even under weak form liminf alone. The optimal finite-head brightness bound identifies when windows must empty and how much darkness surviving windows require. Four operator models distinguish collapse, dark-line survival, noncompact escape and capped versus migrating area. The physical comparison, commutator remainder and brightness for the gravitational clock remain open.
 Files        : audits/25-j05-compactness-vs-spectral-escape/MUTATION_AUDIT.md, audits/25-j05-compactness-vs-spectral-escape/PROOF.md, audits/25-j05-compactness-vs-spectral-escape/compactness.py, audits/25-j05-compactness-vs-spectral-escape/models.py, audits/25-j05-compactness-vs-spectral-escape/pincer.py, audits/25-j05-compactness-vs-spectral-escape/test_compactness.py, audits/25-j05-compactness-vs-spectral-escape/test_models.py, audits/25-j05-compactness-vs-spectral-escape/test_pincer.py
 Contract Tier: reproducible_computation
+
+### 26-j02-j05-formal-lean-synthesis: Audit 26 (Lean 4). Cut-trace implications, compactness versus escape, and oscillator obstructions
+Claims/Task  : C06, C07 | task=none | date=2026-12-04
+Witnesses    : 24 (24 Lean 4, 0 symbolic, 0 numerical)
+Provenance   : Team Astra wrote clean-room Lean proofs from the mathematics of Campaign 001 Audits 24, 25 and 27, Bhattacharjee’s Theorem B, the two attributed MathOverflow blueprints, and the Robertson and Wielandt–Wintner commutator results. Clean-Room Team Opus supplied the decreasing-mass counterexample in its first review. Source and license details are in PROOF.md. Independent specialist review is pending.
+Summary      : The cut-moment model classifies 20 directed implications. Finite spectral coordinates give a brightness–leakage bound attained at actual leakage, and a tuple enumeration proves exact Fibonacci counts and collapse above budget. A rational diagonal, Gaussian-integer matrix examples, Pauli saturation, and bounded and polynomial commutator models establish the scope of the operator obstructions. The physical gluing, confinement and brightness inputs remain open.
+Files        : audits/26-j02-j05-formal-lean-synthesis/J02Lattice.lean, audits/26-j02-j05-formal-lean-synthesis/J05Pincer.lean, audits/26-j02-j05-formal-lean-synthesis/FibonacciCollapse.lean, audits/26-j02-j05-formal-lean-synthesis/ObstructionBlueprints.lean, audits/26-j02-j05-formal-lean-synthesis/CommutatorAndWielandtWintner.lean, audits/26-j02-j05-formal-lean-synthesis/VerifyAxioms.lean, audits/26-j02-j05-formal-lean-synthesis/PROOF.md, audits/26-j02-j05-formal-lean-synthesis/lakefile.toml
+Contract Tier: lean_proof
+Acknowledges : G01
 
 ### 27-j05-exact-clock-jensen-minorant-and-two-cone-bessel: Audit 27 (J05). Jensen minorant of the exact focusing clock, the two-cone Bessel clock, and two-tip optical clocks on plane waves
 Claims/Task  : C01, C06, C07, C09 | task=T01 | date=2026-12-04

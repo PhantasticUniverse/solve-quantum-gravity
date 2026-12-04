@@ -1,0 +1,27 @@
+name = "formal_synthesis_audit"
+version = "0.1.0"
+defaultTargets = ["J02Lattice", "J05Pincer", "FibonacciCollapse", "ObstructionBlueprints", "CommutatorAndWielandtWintner", "VerifyAxioms"]
+
+[[lean_lib]]
+name = "J02Lattice"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "J05Pincer"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "FibonacciCollapse"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "ObstructionBlueprints"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "CommutatorAndWielandtWintner"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "VerifyAxioms"
+moreLeanArgs = ["-DwarningAsError=true"]
