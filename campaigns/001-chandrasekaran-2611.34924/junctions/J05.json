@@ -63,6 +63,13 @@
     },
     {
       "kind": "audit",
+      "id": "26-j02-j05-formal-lean-synthesis",
+      "role": "Zero-dependency core Lean 4.36.0 + leanchecker formalization of the cleared-rational J05 compactness–escape pincer (attaining 49/625 at actual leakage 9/25 and quantifying limit approach as tail level approaches L), combinatorial unsubtracted oscillator Fibonacci bound Σ oddCount(N, B) = F(B+2) & N > Λ/c continuum collapse, and exact skew-adjoint commutator uncertainty + non-commutative normed-algebra Wielandt–Wintner obstruction",
+      "relationship": "replicates",
+      "result_anchor": "audits/26-j02-j05-formal-lean-synthesis/J05Pincer.lean :: J05Pincer.compact_tail_and_floor, J05Pincer.compactness_escape_pincer, J05Pincer.sharp_planar_witness, J05Pincer.planar_energy_cap_gap; FibonacciCollapse.lean :: FibonacciCollapse.oddCount_eq_zero_of_lt, FibonacciCollapse.sum_oddCount_eq_fib, FibonacciCollapse.weighted_fib_bound, FibonacciCollapse.weighted_collapse; CommutatorAndWielandtWintner.lean :: WW.re_inner_commutator_eq_zero, WW.uncertainty_bounds, WW.wielandt_wintner, WW.polynomial_commutator"
+    },
+    {
+      "kind": "audit",
       "id": "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel",
       "role": "Tests the exact-clock Jensen-with-entropy minorant q_λ (cut-independent symplectic floor π ε / τ_λ blocking Mogni O(1/L) packets, curved H² gap enhancement 4.54 -> 6.29, yet finite-N unsubtracted Fibonacci collapse vs. normal-ordered angular degeneracy), verifies P07/P08 flat s-wave two-cone Bessel vacuum disjointness and vertex L_0 = L_1 = 0 cancellation, and verifies two-tip plane-wave optical-clock Jacobian non-uniqueness",
       "relationship": "composes_with",

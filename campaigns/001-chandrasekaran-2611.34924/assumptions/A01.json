@@ -18,7 +18,8 @@
       "09-app-e-lorentzian-euclidean-lean",
       "13-sec52-ads-thermal-trace-lean",
       "15-sec54-spatial-topology-null-states-lean",
-      "24-j02-c07-routes-equivalence-and-v2-gluing"
+      "24-j02-c07-routes-equivalence-and-v2-gluing",
+      "26-j02-j05-formal-lean-synthesis"
     ],
     "siphons": [
       "S02",
