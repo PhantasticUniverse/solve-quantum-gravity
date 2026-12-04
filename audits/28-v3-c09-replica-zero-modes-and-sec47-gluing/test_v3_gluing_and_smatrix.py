@@ -33,9 +33,10 @@ def test_classical_bracket_identity_bounds_and_where_the_sup_lives():
         assert abs(b - quad) < 1e-13
         assert -1e-15 <= b <= np.exp(-values[0]) - np.exp(-values[-1]) + 1e-15 <= 1
     # sup = 1 is approached with Xi = 0 up to w = 1 - eta and a large rise at the corner ...
-    for K, eta in ((30.0, 1e-4), (60.0, 1e-7)):
+    # (exact for every K and eta; (2, 0.1) resolves the eta e^{-K}/K term)
+    for K, eta in ((30.0, 1e-4), (60.0, 1e-7), (2.0, 0.1)):
         late = piecewise_linear_bracket([0.4, 1 - eta, 1.0], [0.0, 0.0, K], 0.4)
-        assert abs(late - (1 - np.exp(-K) - eta * (1 - 1 / K))) < 1e-12
+        assert abs(late - (1 - np.exp(-K) - eta * (1 - (1 - np.exp(-K)) / K))) < 1e-12
     # ... while a rise just after v gives B -> v, not 1
     early = piecewise_linear_bracket([0.4, 0.4 + 1e-9, 1.0], [0.0, 60.0, 60.0], 0.4)
     assert abs(early - 0.4) < 1e-8

@@ -20,7 +20,7 @@ Every result is either an identity checked to stated precision, or a statement a
 | Chain +½ log s_b, (5.82), 212/45(1−n) → 106/45, −½ → 167/90, +1 → c_D = 257/90, q = 257/302, c_M = 106/45 | **Holds**, computed from Gauss–Bonnet, (5.92) and the band integral, with only 53/45 imported. The +½ log s_b of (5.78) is the width term of S(ρ_b) and the (D.70)–(D.71) sampling. It is **not** a link in the c_D chain. | I.1 |
 | Pr(ŝ/s_* ≤ a) = a^{257/90}, clock law x^{257/45}, joint law, mean 257/347 | **Holds.** The clock law's mean is q = 257/302, an independent route to (5.95). | I.2 |
 | Δ𝒜/⟨𝒜⟩ = √(90/(257·437)) ≈ 0.26863 | **The formula is wrong** (it equals 0.02831). The exact value is 90/√112309 = 0.2685562. The O(1) spread does not need the sharp edge: an exponential edge gives 1/√c_D = 0.592. v3 itself says the area fluctuates at fixed ℓ, so this is a prediction of the fixed-clock ensemble, not an inconsistency. | I.2 |
-| SO(3) (and ∂_t) satisfy Killing, divergence-free and ghost equations on Ricci-flat Schwarzschild | **Holds** symbolically. A Ricci-commutator identity checks the ghost operator on two non-Killing controls. | I.3 |
+| SO(3) (and ∂_t) satisfy Killing, divergence-free and ghost equations on Ricci-flat Schwarzschild | **Holds** symbolically. A Ricci-commutator identity checks the ghost operator on two non-Killing controls. The Ricci-term signs, invisible when Ric = 0, are checked on Schwarzschild–de Sitter (I.5). | I.3 |
 | ‖X_i‖² ∝ b⁶ on finite-volume D_n | **Holds** when the group parameter is held fixed (β = 3). It is b² if the lower components are held fixed (β = 1), so β is a measure convention. On Sen's infinite cigar ‖X₃‖² ∝ R⁵ → ∞, so the modes are not L² there. | I.3 |
 | N_zero(D_n) vs n·N_zero(D₁) | Cyclic matching with R_n⋯R₁ = 1 leaves **3** shared rotations, against **3n** for separate closures (1 if the holonomy is not trivial). | I.3 |
 | X_i vanish on ∂D_n? | **No.** They are tangent to caps and null cones and nonzero there. ∂_t is not tangent to the null cones, so it is not an isometry of D. | I.3 |
@@ -43,7 +43,7 @@ Every result is either an identity checked to stated precision, or a statement a
 
 | Source | What is used | Use here |
 |---|---|---|
-| Chandrasekaran, arXiv:2611.34924v3, Sec. 4.7 pp. 39–40, Sec. 5.5 pp. 56–62, Sec. 7.3 and 7.5 pp. 68–69, App. D.4 pp. 96–98 | Eqs. (4.41)–(4.51), (5.71)–(5.104), (7.3), (7.5)–(7.9), (D.56)–(D.78) | Audited. Equation numbers are read from the v3 PDF and formulas from the v3 LaTeX source |
+| Chandrasekaran, arXiv:2611.34924v3, Sec. 4.7 pp. 39–40, Sec. 5.5 pp. 57–62, Sec. 7.3 and 7.5 pp. 68–69, App. D.4 pp. 96–98 | Eqs. (4.41)–(4.51), (5.71)–(5.104), (7.3), (7.5)–(7.9), (D.56)–(D.78) | Audited. Equation numbers are read from the v3 PDF and formulas from the v3 LaTeX source |
 | arXiv:2611.34924v2, Sec. 5.4 | Eqs. (5.65)–(5.69) of v2 (the old log-coefficient paragraph) | v2 → v3 bookkeeping map, I.1 |
 | A. Sen, arXiv:1205.0971v2 | Eqs. (1.1), (1.2), (1.4), (1.5); Sec. 2.4 and Eqs. (2.21), (2.38)–(2.41) on *metric* zero modes (translational, non-normalizable parameters; rotational ones lifted by Euclidean periodicity). Ghost zero modes along unbroken Killing vectors are not discussed there | Ensemble coefficients 167/90, 106/45, 77/90; zero-mode removal (2.21); measure normalisation by analogy with (2.38) |
 | Audit 06 (this repository) | Row 5: graviton − 2×ghost Seeley–DeWitt coefficient 212/180, re-derived on Schwarzschild and on random Weyl tensors | The one imported number, 53/(45(4π)²) |
@@ -135,11 +135,13 @@ For h = g/s on Schwarzschild, the de Donder vector ∇^ah_ab − ½∇_bh and Δ
 
 v3's (D.62) takes the absolute value: J_n² = (4ℓ_P⁴)^{−1}\|∫(−4/s²)dV\| = Vol(D_n)/(ℓ_P⁴s²), which is b-independent. As a control, h = φ(r)g has de Donder vector −dφ and Δ_Lh = −(□φ)g, checked exactly for φ = r/(bs). A conformal mode cannot see the curvature term R_acbd h^cd on a Ricci-flat background, because R_acbd g^cd = R_ab = 0. The Lichnerowicz operator is therefore also checked through Δ_L(£_X g) = £_{Δ_gh X} g for two non-Killing fields X, exactly.
 
+Both Ricci terms, −R_abX^b in Δ_gh and +R_ach^c_b + R_bch^c_a in Δ_L, vanish on Schwarzschild, so a sign error in either would pass every check above. They are therefore also checked on Schwarzschild–de Sitter, f = 1 − b/r − Λr²/3, where Ric = Λg exactly. There Δ_L g = −2R_ab + 2R_ab = 0, Δ_gh ∂_φ = 0 (because □X_b = −R_bcX^c for a Killing field), and the radial field X = r∂_r, with R_bcX^c = ΛX_b ≠ 0, obeys −(Δ_gh X)_b = ∇^aK_ab − ∇_b(∇·X).
+
 **The multiplier integral.** With a nascent delta e^{−εβ²}, ∫dz∫dβ/2π e^{−σaz² − iβ(z/J + c)} equals J for every ε, every c = Lh_⊥ and both signs σ when a = 0. The closed form and an mpmath quadrature agree to 1e-12. a = 0 is v3's case, since H_n v_n = 0 (D.60).
 
 For a ≠ 0 the limit is J e^{−σaJ²c²}. The wrong sign σ = −1 converges only for ε < 1/(4aJ²), i.e. only if the multiplier is integrated first. So the δ(δs) projection removes the negative direction cleanly only because that direction has zero Hessian. The sign problem sits entirely in the measure normalisation: a signed norm gives J_n = i\|J_n\|, so J_n/J₁ⁿ ∝ i^{1−n}, which adds the constant iπ/2 to log W and nothing to its log s coefficient.
 
-**The clock along v_n.** ū_* = (1−ε)b = ℓ√(s/s_*), with d log ū_*/d log s = ½. The rescaling therefore does change the cap clock, but (D.57) imposes only ū_* ≤ ℓ√a₂ < ℓ, with slack ℓ(1 − √a₂). The family stays inside P_ℓ, and the assignment's fixed-clock objection does not apply to v3 as written. *Witnesses* `test_rescaling_mode_de_donder_lichnerowicz_and_negative_dewitt`, `test_multiplier_contour_projects_sign_blind_only_at_zero_hessian`, `test_rescaling_mode_moves_the_clock_but_stays_inside_the_projector`.
+**The clock along v_n.** ū_* = (1−ε)b = ℓ√(s/s_*), with d log ū_*/d log s = ½. The rescaling therefore does change the cap clock, but (D.57) imposes only ū_* ≤ ℓ√a₂ < ℓ, with slack ℓ(1 − √a₂). The family stays inside P_ℓ, and the assignment's fixed-clock objection does not apply to v3 as written. *Witnesses* `test_rescaling_mode_de_donder_lichnerowicz_and_negative_dewitt`, `test_ricci_signs_on_schwarzschild_de_sitter`, `test_multiplier_contour_projects_sign_blind_only_at_zero_hessian`, `test_rescaling_mode_moves_the_clock_but_stays_inside_the_projector`.
 
 ### I.6 Spin at fixed mass (5.101)–(5.103), (D.72)–(D.78)
 
@@ -155,7 +157,7 @@ For a ≠ 0 the limit is J e^{−σaJ²c²}. The wrong sign σ = −1 converges 
 
 Integrating (4.43) by parts gives B(v) = v e^{−Ξ(v)} + ∫_v^1 e^{−Ξ} − e^{−Ξ(1)}, checked symbolically and for Ξ = 1.3w³ to 1e-14. For non-decreasing Ξ ≥ 0, 0 ≤ B ≤ e^{−Ξ(v)} − e^{−Ξ(1)} ≤ 1. This holds on 40 random piecewise-linear profiles, whose exact bracket matches mpmath quadrature to 1e-13.
 
-- A rise of K at w = 1 − η gives B = 1 − e^{−K} − η(1 − 1/K). The supremum 1 is approached only this way and is not attained.
+- A linear rise of K on [1 − η, 1] gives exactly B = 1 − e^{−K} − η(1 − (1 − e^{−K})/K). The supremum 1 is approached only this way and is not attained.
 - A rise just after v gives B → v.
 - A decreasing Ξ gives B < 0, so monotonicity is what the classical sign uses.
 
@@ -167,7 +169,7 @@ v3 says that "the difference in brackets in (4.44) has norm at most one". It cla
 
 Take A = diag(4, 0) and D = 3(3, 1)ᵀ(3, 1) ≥ 0. Then Ξ̂(w) = A + ((w−v)/(1−v))^p D is Loewner non-decreasing, checked on a grid. At v = 0.3, B̂ has λ_min = −0.0976, −0.1092 and −0.1127 at p = 10, 40, 200, approaching λ_min(e^{−A} − e^{−A−D}) = −0.1136145. mpmath's expm agrees to 1e-14. ‖B̂‖ ≤ 1 holds throughout, and so do both halves of (4.45). The sandwich ϱ̂^{1/2}B̂ϱ̂^{1/2} has a negative expectation for an invertible, non-diagonal ϱ̂. Commuting families stay positive. The cause is that t ↦ e^{−t} is not operator monotone. The classical positivity of the flux in (4.43) thus fails for this ordering, and the absolute value in (4.46) is needed.
 
-**Spectral escape.** Raising Ξ̂ by Λ·1 for w > 0.2 gives ‖B̂(0.5)‖ ≤ e^{−Λ}, which is 6e-36 relative to the bound at Λ = 80. The bound √(⟨𝒜⟩/4π) in (4.46) is unchanged, so it cannot detect escape (Audit 22). *Witnesses* `test_quantum_bracket_is_not_positive_for_a_monotone_noncommuting_family`, `test_spectral_escape_sends_the_flux_to_zero_while_the_bound_stays_fixed`.
+**Spectral escape.** Raising Ξ̂ by Λ·1 for w > 0.2 gives ‖B̂(0.5)‖ ≤ e^{−Λ}. At Λ = 80 the test's bound is √(𝒜/4π) = 3, so the guaranteed ratio is e^{−80}/3 ≈ 6.0e-36; the computed ratio ‖B̂(0.5)‖/3 is 1.56e-37. The bound √(⟨𝒜⟩/4π) in (4.46) is unchanged, so it cannot detect escape (Audit 22). *Witnesses* `test_quantum_bracket_is_not_positive_for_a_monotone_noncommuting_family`, `test_spectral_escape_sends_the_flux_to_zero_while_the_bound_stays_fixed`.
 
 ### II.3 The glued area law (4.50)–(4.51)
 
@@ -220,4 +222,4 @@ The probabilities sit under the exact bound (s₀/s₁)^{αN}G(0,s₀)/G(s₁,�
 
 ## Verification
 
-Run `PYTHONDONTWRITEBYTECODE=1 python3 -I -B -m pytest -v --noconftest -p no:cacheprovider -W error audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/` from the repository root. The 26 tests pass in about 7 s. The single-edit fault catalogue (127 edits, all assertion-killed, reproducible script included) is in [MUTATION_AUDIT.md](MUTATION_AUDIT.md).
+Run `PYTHONDONTWRITEBYTECODE=1 python3 -I -B -m pytest -v --noconftest -p no:cacheprovider -W error audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/` from the repository root. The 27 tests pass in about 8 s. The single-edit fault catalogue (129 edits, all assertion-killed, reproducible script included) is in [MUTATION_AUDIT.md](MUTATION_AUDIT.md).

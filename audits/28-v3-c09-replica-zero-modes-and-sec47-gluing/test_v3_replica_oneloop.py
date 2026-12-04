@@ -233,6 +233,34 @@ def test_rescaling_mode_de_donder_lichnerowicz_and_negative_dewitt(geometry):
         assert all(simplify_trig(diff[i, j]) == 0 for i in range(4) for j in range(4))
 
 
+def test_ricci_signs_on_schwarzschild_de_sitter():
+    """The Ricci terms of Delta_gh and Delta_L vanish on Schwarzschild; check them where Ric = Lambda g."""
+    x = sp.symbols('t r theta phi', real=True)
+    r, th = x[1], x[2]
+    b, lam = sp.symbols('b Lambda', positive=True)
+    f = 1 - b / r - lam * r**2 / 3
+    g = sp.diag(-f, 1 / f, r**2, r**2 * sp.sin(th) ** 2)
+    gam = christoffel(x, g)
+    riem = riemann(x, gam)
+    ric = ricci(riem)
+    assert sp.simplify(ric - lam * g) == sp.zeros(4, 4)
+    # Delta_L g = -2 R_ab + 2 R_ab: the Ricci terms must cancel the Riemann trace
+    lich = lichnerowicz(x, g, gam, riem, ric, g)
+    assert all(sp.simplify(lich[i, j]) == 0 for i in range(4) for j in range(4))
+    # Killing d_phi: box X_b = -R_bc X^c, so Delta_gh X = 0 fixes the sign of -R_ab X^b
+    killing, div, ghost = killing_data(x, g, gam, ric, [0, 0, 0, 1])
+    assert killing == sp.zeros(4, 4) and div == 0 and ghost == [0, 0, 0, 0]
+    # non-Killing radial field, R_bc X^c = Lambda X_b != 0: -(Delta_gh X)_b = nabla^a K_ab - nabla_b div X
+    X = [0, r, 0, 0]
+    assert sp.simplify(sum(ric[1, c] * X[c] for c in range(4))) != 0
+    killing, div, ghost = killing_data(x, g, gam, ric, X)
+    ginv = g.inv()
+    nK = cov_tensor2(x, gam, killing)
+    for bb in range(4):
+        divK = sum(ginv[a, c] * nK[c, a, bb] for a in range(4) for c in range(4))
+        assert simplify_trig(ghost[bb] + divK - sp.diff(div, x[bb])) == 0
+
+
 def test_multiplier_contour_projects_sign_blind_only_at_zero_hessian():
     """(D.63)-(D.65): int dz dbeta/2pi exp(-i beta (z/J + L h)) = J for either DeWitt sign."""
     J, c = mp.mpf('1.7'), mp.mpf('0.6')
