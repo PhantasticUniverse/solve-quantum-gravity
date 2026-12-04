@@ -86,7 +86,7 @@ def symplectic_ratios(eps, lam, depth, modes=32, nodes=900, mass=0.0):
     In the transit coordinate tau the pair becomes q = int rho (h_tau^2 + m h^2)
     and Omega = int rho (h_tau g - g_tau h) with rho = v^2.  The optional
     term mass * int v W h^2 dv = mass * int (a^2 / rho) h^2 dtau is the
-    curvature contribution of Part I.2 (mass = squared background speed).  A sine Galerkin space with fixed ends gives upper bounds that
+    curvature contribution of Part I.5 (mass = squared background speed).  A sine Galerkin space with fixed ends gives upper bounds that
     decrease to the true ratios.
     """
     total = transit_of_depth(depth, eps, lam)
@@ -148,7 +148,8 @@ def log_exact_clock(eps, amplitude, depth, points=20001):
     step = x[1] - x[0]
     xi = np.concatenate([[0.0], np.cumsum(0.5 * step * (rate[1:] + rate[:-1]))])
     xi_end = xi[-1]
-    weight = (1 - v) * depth * np.exp(xi - xi_end)
+    # 1 - v = (1 - eps) e^{-t} exactly; forming 1 - v cancels to 0 in float64 beyond t ~ 37.
+    weight = (1 - eps) * np.exp(-t) * depth * np.exp(xi - xi_end)
     # pieces: [eps, v(L)] with Xi = 0; the packet; [v(2L), 1) with Xi = xi_end
     before = np.log((1 - eps) * (1 - np.exp(-depth)))
     during = np.log(0.5 * step * np.sum(weight[1:] + weight[:-1])) + xi_end

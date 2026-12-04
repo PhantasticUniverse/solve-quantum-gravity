@@ -14,8 +14,8 @@ Every result is a statement about a stated model. None decides C06 or C07 for th
 |---|---|---|
 | u_* ≥ exp(H(p_λ) + ∫p_λΞ) | **Holds**, for every real Ξ, with equality exactly at the Gibbs density e^Ξ/∫e^Ξ. | I.1 |
 | corner clock time ρ^∞ ≤ (1−ε)/(2(1−λ)) | **Holds only for half the transit time.** The full transit time τ_λ = (1−ε)/(1−λ) − (1−ε)²/(2−λ) always exceeds (1−ε)/(2(1−λ)), by (1−ε)(λ+2ε(1−λ))/(2(1−λ)(2−λ)). τ_λ/2 obeys the stated bound. | I.2 |
-| ν_{p_λ} ≥ πε(1−λ)/(1−ε) > 0, cut-independent | **Holds** in Mogni's normalisation, via the sharper floor πε/τ_λ. The numerical plateau is 8–9 times above πε/τ_λ and 10–13 times above the brief's constant. | I.2–I.3 |
-| unweighted ν₁ ~ 2π/T → 0 | **Holds**: ν₁T = 6.258 at T = 128, and ν₂/ν₁ → 2. | I.3 |
+| ν_{p_λ} ≥ πε(1−λ)/(1−ε) > 0, cut-independent | **Holds** in Mogni's normalisation, via the sharper floor πε/τ_λ. The numerical plateau is 8–9 times above πε/τ_λ and 9.8–13.5 times above the brief's constant. | I.2–I.3 |
+| unweighted ν₁ ~ 2π/T → 0 | **Holds**: ν₁T = 6.261 at T = 128 (40-mode Galerkin upper bound; 6.248 with 80 modes), and ν₂/ν₁ → 2. | I.3 |
 | the minorant "blocks" Mogni's O(1/L) packets | **Holds for the minorant form**: q_λ ≥ e^{(1−λ)L}q₁/(1−ε) on the packets. It is a lower bound on log u_* with an entropy offset, not on the quadratic delay, and it does not contradict Mogni Thm. 6.1. | I.4 |
 | H² two-polarization validity and curved enhancement | **Validity is immediate** (Jensen needs no positivity). The enhancement is quantified exactly: sinh²r/r² per unit precession, and a curvature mass ẋ_b²y² in the transverse Hessian. | I.5 |
 | Fibonacci bound, collapse for N > ⌊Λ/c⌋, growing normal-ordered multiplicity | **Holds**, with closed endpoints. The growth needs infinitely many ν_k ≤ Λ/2 (angular degeneracy), not just a gap. | I.6 |
@@ -26,7 +26,7 @@ Every result is a statement about a stated model. None decides C06 or C07 for th
 | vertex classification Λ², (4/3)L₁² log Λ, finite iff L₀ = L₁ = 0 | **Kernel asymptotics hold.** The variance laws follow by exact integration of the leading kernels; brute-force V(Λ) was not computed. | II.3 |
 | two ordered windows have L₀ = 0, L₁ < 0; three can cancel both | **Holds**, with sign pattern (+, −, +). | II.3 |
 | plane-wave Jacobian, nonzero on (0, 1), matched pair | **Holds.** The source's α₁, α₂, P(ε), R(ε) are reproduced exactly. The non-perturbative matched pair agrees to 1e-12 in (C_p, C_q) while A differs. | III.1 |
-| nonlocal split (16πGR)^{-1}⟨P, Δ^{-1}P⟩, ∂₁⁴(1/r) = 24/d⁵, spacelike commutator | **The algebra holds** (symbolic, and spectral to 1e-16). The Hislop identification of the modular generator is **not verified**. | III.2 |
+| nonlocal split (16πGR)^{-1}⟨P, Δ^{-1}P⟩, ∂₁⁴(1/r) = 24/d⁵, spacelike commutator | **The algebra holds** (symbolic, and spectral to 1e-16). The spectral P is traceless and divergence-free to 1e-12 of max\|P\|. The Hislop identification of the modular generator is **not verified**. | III.2 |
 
 `scipy` is not in `requirements.txt` (the assignment says it is), so the suite uses numpy, mpmath and sympy only. J₀ and J₁ are implemented in the module and checked against mpmath to 5e-15.
 
@@ -51,7 +51,7 @@ Audit 16 (I.1) gives ¼(∂_v q̄)^{AB}δq̄_{AB} = ½g(ż, δz) on the curvatur
 
   Ξ(v) = ¼∫_ε^v s\|ż(s)\|²_g ds,  u_*/ϱ_S = ∫_ε^1 e^{Ξ(v)} dv.
 
-Ξ is nondecreasing, and shear at the inner cut ε feeds every later cut. Linearising, ∫_ε^1 Ξ dv = ¼∫ s(1−s)\|ż\|² ds is Mogni's corner weight v(1−v). Quadratic forms below use Mogni's normalisation q_W(h) = ∫vW(v)h'(v)²dv with Ω(h, g) = ∫v²(h'g − g'h)dv. The paper's forms are q_W/4, and Audit 16's Ω carries κ = ϱ_S²/(16πG). Paper-normalised symplectic ratios are therefore ϱ_S/(4κ) times the ones quoted here. The first symplectic ratio of a pair (q, Ω) is ν₁ = inf (q(h)+q(g))/\|Ω(h, g)\| over compactly supported pairs. On a canonical pair this is the oscillator cost used in Audit 24 III.4. The depth coordinate is t = log((1−ε)/(1−v)), and a cut at v₀ has depth T = log((1−ε)/(1−v₀)).
+Ξ is nondecreasing, and shear at the inner cut ε feeds every later cut. Linearising, ∫_ε^1 Ξ dv = ¼∫ s(1−s)\|ż\|² ds is Mogni's corner weight v(1−v). Quadratic forms below use Mogni's normalisation q_W(h) = ∫vW(v)h'(v)²dv with Ω(h, g) = ∫v²(h'g − g'h)dv. The paper's forms are q_W/4 for the delay of u_*/ϱ_S, that is ϱ_S q_W/4 for the delay of u_* itself, and Audit 16's Ω carries κ = ϱ_S²/(16πG). Paper-normalised symplectic ratios are therefore ϱ_S/(4κ) times the ones quoted here. The first symplectic ratio of a pair (q, Ω) is ν₁ = inf (q(h)+q(g))/\|Ω(h, g)\| over compactly supported pairs. On a canonical pair this is the oscillator cost used in Audit 24 III.4. The depth coordinate is t = log((1−ε)/(1−v)), and a cut at v₀ has depth T = log((1−ε)/(1−v₀)).
 
 ## Part I. The exact-clock Jensen minorant
 
@@ -110,14 +110,14 @@ Take F = τ³(1−τ)³, h_L = F((t−L)/L) and g_L = F'((t−L)/L) on t ∈ [L,
 
   q_λ(h_L)+q_λ(g_L) ≥ e^{(1−λ)L}(q₁(h_L)+q₁(g_L))/(1−ε) ≥ (πε/τ_λ)Ω(h_L, g_L).
 
-So the vanishing-delay, fixed-pairing family has exponentially large minorant cost. On the radial geodesic r = αh_L (exact on H²), the exact clock first shows Mogni's vanishing quadratic delay: log u_* − log(1−ε) < 2e-5 at α = 0.3, L = 4. It then diverges: log u_* = 2402 at L = 12. The Jensen bound (I.1) stays below it throughout and itself exceeds 10³ at L = 24. Holding the bound at a fixed reading forces α²Ω ≲ L e^{−(1−λ)L}. The exact clock is also checked against an independent fine grid in v (log u_* to 2e-7, ⟨Ξ⟩_p to 1e-5). This agrees with Mogni's (30)–(31): the packets are penalised by the exact reading. It does not bear on Thm. 6.1, which concerns quadratic clocks. *Witness* `test_stretched_packets_vanishing_delay_versus_exact_divergence`.
+So the vanishing-delay, fixed-pairing family has exponentially large minorant cost. On the radial geodesic r = αh_L (exact on H²), the exact clock first shows Mogni's vanishing quadratic delay: log u_* − log(1−ε) < 2e-5 at α = 0.3, L = 4. It then diverges: log u_* = 2402 at L = 12. The Jensen bound (I.1) stays below it throughout and itself exceeds 10³ at L = 24, where log u_* ≈ 4.3·10¹². There 1 − v drops below 10⁻¹⁶, so the clock uses 1 − v = (1−ε)e^{−t} directly; forming 1 − v in float64 cancels to zero. Holding the bound at a fixed reading forces α²Ω ≲ L e^{−(1−λ)L}. The exact clock is also checked against an independent fine grid in v (log u_* to 2e-7, ⟨Ξ⟩_p to 1e-5), and shallow packets (L = 0.5, 1, where v is far from 1) match a v-coordinate quadrature of q₁, q_λ and Ω to 1e-12. This agrees with Mogni's (30)–(31): the packets are penalised by the exact reading. It does not bear on Thm. 6.1, which concerns quadratic clocks. *Witness* `test_stretched_packets_vanishing_delay_versus_exact_divergence`.
 
 ### I.5 Full two-polarization H² phase space
 
 In geodesic polar coordinates, \|ż\|² = ṙ² + sinh²r φ̇². Jensen needs no sign condition, so (I.1) holds on every curve. The geometric content is the size of the curved term.
 
 - **Geodesic slice (φ̇ = 0).** Ξ is the flat one-polarization functional, exactly.
-- **Precession.** On a circle r = r₀, φ = ω(s−ε), Ξ(v) = ⅛sinh²r₀ω²(v²−ε²), which is sinh²r₀/r₀² times the flat polar value. On any curve the excess over the flat polar functional is ¼∫s(sinh²r − r²)φ̇² ≥ 0. Speeds are checked to be invariant under a hyperboloid boost.
+- **Precession.** On a circle r = r₀, φ = ω(s−ε), Ξ(v) = ⅛sinh²r₀ω²(v²−ε²), which is sinh²r₀/r₀² times the flat polar value. On any curve the excess over the flat polar functional is ¼∫s(sinh²r − r²)φ̇² ≥ 0. Speeds are checked to be invariant under a hyperboloid boost. For the precessing spiral, Ξ at each node comes from its own Gauss–Legendre rule on [ε, y]. Its endpoint matches an independent rule to 1e-12, and the profile matches a fine trapezoid to 1e-9.
 - **Holonomy dephasing.** Relative to (e_r, e_φ), a parallel vector rotates at rate −cosh r φ̇ (RK4 transport of the Christoffel equations). Around the full circle it rotates by minus the enclosed area 2π(cosh r₀ − 1). The holonomy acts on brackets (Audit 16), while Ξ depends only on speed.
 - **Curvature mass.** In Fermi coordinates along a geodesic, \|ż\|² = cosh²y ẋ² + ẏ², whose second variation is ẏ² + ẋ_b²y². In the parallel frame Ω stays the flat chiral form (Audit 16). So the minorant's Hessian at any radial background is q_λ + ∫vW_λẋ_b²y² ≥ q_λ. At ε = 0.2, λ = ½, ẋ_b = 0, 1, 2, 4 gives ν₁ = 4.540, 4.707, 5.139, 6.289.
 
@@ -156,6 +156,7 @@ The source prints exactly this (Thm. 3.4, last line, read on the rendered page).
 
 **Asymptotics.** R_mn = 2i√(κλ)β_mn − 1 has sup over B_N = I_N × I_N, I_N = {N, …, ⌊N^{3/2}⌋}, equal to 0.238, 0.196, 0.168, 0.144 at N = 4, 8, 16, 32. On the line m = n², \|R\| rises from 0.31 to 0.332 for n ≤ 16, as the source reports, so the law is not uniform. With the computed δ_N:
 
+- The test vector x is supported exactly on I_N, and its level is L_N = Σ_{n∈I_N} 1/n.
 - Thm. 3.7's two-sided bound holds, and \|⟨x, βx⟩\|/(L_N/2π) = 0.758, 0.840, 0.895, 0.930.
 - Thm. 3.8.1's block bound holds.
 - N(K) = Σ_{m,n≤K}\|β\|² ≥ (ln K)²/(8π²) at K = 16 … 256. The values are 0.3909 versus 0.3894 at K = 256, a thin margin. Its increments grow, consistent with log² divergence.
@@ -173,7 +174,7 @@ Hence
 
   P(ω, ω') = (2/√(ωω'))∫du e^{−i(ω+ω')u}∫dr A(u, r)r^{−3}γ(ωr)γ(ω'r),
 
-which is the source's (7), derived independently. The vertex term comes from u = 0. There A(0, r) = ∫w(R)(1 − r/R)dR = L₀ − rL₁ exactly for r < R₋, with L_j = ∫wR^{−j}dR. The suite checks this identity to 1e-11 and computes P by direct quadrature on a graded (u, r) grid, with amplitude tails accumulated between merged breakpoints. For smooth bumps:
+which is the source's (7), derived independently. Below \|t\| = 10⁻² γ is evaluated by its series t²/2 − it³/3 − t⁴/8 + it⁵/30, checked against 40-digit mpmath on both sides of the switch (error < 1e-14 and ≤ t⁶/100 + 1e-16). The vertex term comes from u = 0. There A(0, r) = ∫w(R)(1 − r/R)dR = L₀ − rL₁ exactly for r < R₋, with L_j = ∫wR^{−j}dR. The suite checks this identity to 1e-11 and computes P by direct quadrature on a graded (u, r) grid, with amplitude tails accumulated between merged breakpoints. For smooth bumps:
 
 - **L₀ = 0, L₁ = −1.0801** (difference of two ordered windows): P/P⁰ → 1 with P⁰ = −2L₁√(ωω')/(ω+ω')². The ratio is within 2e-2 at (400, 400), (400, 1200), and within 3e-3 at (800, 800). It is far off at ω = 25, so the law is asymptotic.
 - **L₀ ≠ 0:** after subtracting P⁰, P(ω, ω) is degree-0 homogeneous (it changes by less than 2e-3 from ω = 400 to 800). Its value, 0.193i, depends on the window only through L₀: two unit windows with different L₁ agree to 1e-3.
@@ -210,7 +211,7 @@ These reproduce App. A of 10.5281/zenodo.24626767 exactly, including (C_p − C_
 
 **Bounds.** Both quadratic forms are checked exactly for every ε ∈ (0, 1) by Sturm counts of the leading minors of the Hessians. Y_A − 1 is positive definite, which is πT² ≤ A. 2(Y_p − 1) − (Y_A − 1) is positive definite, which is the second-order form of A ≤ 4πC_p²/(1−ε)² and of Chandrasekaran's footnote-10 inequality. Both bounds also hold non-perturbatively at (0.4, 1.1, −0.7), ε = 0.2 and 0.8.
 
-**Matched pair.** Newton with central differences on the exact map at ε = 0.3 moves the constant wave (1, 0, 0) to (0.987156, 0.061162, 0). Both tip clocks agree to 1e-12, while A/2π changes by exactly 1e-6. The step follows the leading-order direction Δc = 0 and Δb/Δa = −γ₁/γ₂ to 5%. The area is only weakly separated from the clock pair: α₁γ₂ − α₂γ₁ is about 3% of α₁γ₂. *Witnesses* `test_second_order_map_reproduces_the_source_jacobian`, `test_nonperturbative_rays_converge_to_the_exact_coefficients`, `test_area_bounds_between_the_two_clocks_at_second_order` and `test_two_waves_share_both_tip_clocks_but_not_the_area`.
+**Matched pair.** Newton with central differences on the exact map at ε = 0.3 moves the constant wave (1, 0, 0) to (0.987156, 0.061162, 0). Both tip clocks agree to 1e-12, while A/2π changes by exactly 1e-6. The step follows the leading-order direction Δc = 0 and Δb/Δa = −γ₁/γ₂ to 5%. The area is only weakly separated from the clock pair: \|α₁γ₂ − α₂γ₁\| is about 2.1% of α₁γ₂ at ε = 0.3. The ratio tends to 3.0% as ε → 0 and peaks at 4.7% near ε ≈ 0.97. *Witnesses* `test_second_order_map_reproduces_the_source_jacobian`, `test_nonperturbative_rays_converge_to_the_exact_coefficients`, `test_area_bounds_between_the_two_clocks_at_second_order` and `test_two_waves_share_both_tip_clocks_but_not_the_area`.
 
 ### III.2 Linearized modular charge split (Iizumi)
 
@@ -236,4 +237,4 @@ Not verified: that Hislop's double-cone theorem applies to the graviton field-st
 
 ## Verification
 
-Run `PYTHONDONTWRITEBYTECODE=1 python3 scripts/run_pytest_witnesses.py`, or directly `python -B -m pytest -p no:cacheprovider -W error` in this directory. The 23 tests pass in about 17 s. The single-edit fault catalogue (103 edits, all assertion-killed, reproducible script included) is in [MUTATION_AUDIT.md](MUTATION_AUDIT.md).
+Run `PYTHONDONTWRITEBYTECODE=1 python3 scripts/run_pytest_witnesses.py`, or directly `python -B -m pytest -p no:cacheprovider -W error` in this directory. The 23 tests pass in about 17 s. The single-edit fault catalogue (107 edits, all assertion-killed, reproducible script included) is in [MUTATION_AUDIT.md](MUTATION_AUDIT.md).

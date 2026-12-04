@@ -13,7 +13,7 @@
   "paper_version": "arXiv:2611.34924v2",
   "contract_tier": "reproducible_computation",
   "provenance": "Team Opus (Claude Opus 5.5 via Claude Code), Route A, junction J05, clean room. Primary sources read before any code: Chandrasekaran arXiv:2611.34924v2 Sec. 3.2 (3.25)-(3.28), p. 17 (and v1 for comparison); Audits 16, 22, 23, 24 and 25 for conventions; Mogni P05 as reproduced in Audit 24 III.1; B. Venkateswaran, Zenodo 10.5281/zenodo.24744281 and 10.5281/zenodo.24744631 (CC-BY-4.0; the Thm. 3.4 overbar and the definition S_n = n sum |beta|^2 were read on rendered pages); Anonymous (Evidence Press), Zenodo 10.5281/zenodo.24626767 (causal-diamond, CC0 paper, MIT code); M. Iizumi, Zenodo 10.5281/zenodo.24706813 (MIT). D. Bhattacharjee's anaxia-research/Quant-Grav (MIT) is named by the assignment but was not read. No external code was run or copied. Every formula is re-derived, and the external constants (alpha_1, alpha_2, P, R, 8 pi j_{1,n}, (4/3) L1^2 log, -24/(R d^5)) are compared only after the independent computation. Credits: Venkateswaran derived the Bessel spectrum, the Bogoliubov formula with beta_mn = -conj(beta_nm), the asymptotic and Hilbert-Schmidt theorems and the vertex moment classification. The causal-diamond preprint derived the edge ellipsoid, the radius-weighted clocks, the two-sided area bounds and the Jacobian polynomials. Iizumi derived the nonlocal split and the separated commutator. Mogni constructed the stretched packets. Standard tools: Jensen / Donsker-Varadhan, the Poincare inequality, Williamson ratios, Sturm root counting, Hankel asymptotics.",
-  "summary": "Part I: Jensen's inequality gives log(u_*/rho_S) >= H(p) + <Xi>_p for every density p and real Xi, with equality at the Gibbs density. For p_lambda the minorant is the corner-weighted form q_lambda with tail weight ((1-v)/(1-eps))^lambda, offset by the relative entropy 1/lambda - 1 + log lambda. Its first symplectic ratio obeys the cut-independent floor pi eps / tau_lambda > pi eps (1-lambda)/(1-eps). That floor is proved; the numerical plateau is 8-9 times higher. Mogni's weight gives nu_1 T -> 2 pi. The full transit time always exceeds the brief's (1-eps)/(2(1-lambda)); only half of it obeys that bound. Stretched packets have q_1 = O(1/L) but q_lambda >= e^{(1-lambda)L} q_1/(1-eps), and the exact geodesic clock diverges (log u_* = 2402 at L = 12). On H^2 the bound holds on every curve; precession adds sinh^2 r - r^2 and curvature adds a transverse mass that raises the ratio. At finite N a uniform gap alone gives neither C06 (unsubtracted collapse, Fibonacci bound) nor C07 (normal-ordered angular degeneracy). Part II: omega_n = 8 pi j_{1,n} is confirmed. The Bogoliubov matrix satisfies beta_mn = -conj(beta_nm) (as the source prints) and not the bar-less antisymmetry of the assignment. Wedge asymptotics, the non-Hilbert-Schmidt lower bounds and the test vectors check numerically for K <= 256. The vertex kernel P / P^0 -> 1 when L0 = 0, a degree-zero L0 term appears otherwise, and L0 = L1 = 0 decays faster; two ordered windows always leave L1 < 0. Part III: an exact second-order expansion reproduces the plane-wave Jacobian (alpha_1 = 1/270, alpha_2 = 1/1260, P(eps), R(eps)), certifies det J != 0 on [0, 1] and checks the area bounds as positive definite forms. A non-perturbative Newton solve gives two waves with equal tip clocks (to 1e-12) and different area. The nonlocal modular split and the -24/(R d^5) commutator are verified algebraically; the Hislop identification is not. Mutation: 103/103 single-edit faults are assertion-killed. Models only; no ledger status changes.",
+  "summary": "Part I: Jensen's inequality gives log(u_*/rho_S) >= H(p) + <Xi>_p for every density p and real Xi, with equality at the Gibbs density. For p_lambda the minorant is the corner-weighted form q_lambda with tail weight ((1-v)/(1-eps))^lambda, offset by the relative entropy 1/lambda - 1 + log lambda. Its first symplectic ratio obeys the cut-independent floor pi eps / tau_lambda > pi eps (1-lambda)/(1-eps). That floor is proved; the numerical plateau is 8-9 times higher. Mogni's weight gives nu_1 T -> 2 pi. The full transit time always exceeds the brief's (1-eps)/(2(1-lambda)); only half of it obeys that bound. Stretched packets have q_1 = O(1/L) but q_lambda >= e^{(1-lambda)L} q_1/(1-eps), and the exact geodesic clock diverges (log u_* = 2402 at L = 12). On H^2 the bound holds on every curve; precession adds sinh^2 r - r^2 and curvature adds a transverse mass that raises the ratio. At finite N a uniform gap alone gives neither C06 (unsubtracted collapse, Fibonacci bound) nor C07 (normal-ordered angular degeneracy). Part II: omega_n = 8 pi j_{1,n} is confirmed. The Bogoliubov matrix satisfies beta_mn = -conj(beta_nm) (as the source prints) and not the bar-less antisymmetry of the assignment. Wedge asymptotics, the non-Hilbert-Schmidt lower bounds and the test vectors check numerically for K <= 256. The vertex kernel P / P^0 -> 1 when L0 = 0, a degree-zero L0 term appears otherwise, and L0 = L1 = 0 decays faster; two ordered windows always leave L1 < 0. Part III: an exact second-order expansion reproduces the plane-wave Jacobian (alpha_1 = 1/270, alpha_2 = 1/1260, P(eps), R(eps)), certifies det J != 0 on [0, 1] and checks the area bounds as positive definite forms. A non-perturbative Newton solve gives two waves with equal tip clocks (to 1e-12) and different area. The nonlocal modular split and the -24/(R d^5) commutator are verified algebraically; the Hislop identification is not. Mutation: 107/107 single-edit faults are assertion-killed. Models only; no ledger status changes.",
   "files": [
     "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/MUTATION_AUDIT.md",
     "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/PROOF.md",
@@ -65,14 +65,14 @@
       "kind": "numerical",
       "file": "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_exact_clock_jensen.py",
       "symbol": "test_stretched_packets_vanishing_delay_versus_exact_divergence",
-      "scope": "Recover Mogni's limits 9/154 and 1/385 symbolically, show q_lambda >= e^{(1-lambda)L} q_1/(1-eps) on the packets, and check the exact clock against an independent v-grid. The clock shows a vanishing delay, then log u_* = 2402 at L = 12, and stays above the Jensen bound."
+      "scope": "Recover Mogni's limits 9/154 and 1/385 symbolically, show q_lambda >= e^{(1-lambda)L} q_1/(1-eps) on the packets, and check the exact clock against an independent v-grid. The clock shows a vanishing delay, then log u_* = 2402 at L = 12, and stays above the Jensen bound through L = 24 without float64 cancellation in 1 - v. Shallow packets (L = 0.5, 1) match a v-coordinate quadrature of q_1, q_lambda and Omega to 1e-12."
     },
     {
       "claim_id": "C06",
       "kind": "numerical",
       "file": "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_exact_clock_jensen.py",
       "symbol": "test_h2_precessing_curves_isometry_holonomy_and_jensen",
-      "scope": "Exact circle focusing (sinh^2 r / r^2 enhancement), boost invariance of the curved speed, holonomy equal to minus the enclosed area by RK4 parallel transport, and the Jensen bound for a precessing two-polarization spiral."
+      "scope": "Exact circle focusing (sinh^2 r / r^2 enhancement), boost invariance of the curved speed, holonomy equal to minus the enclosed area by RK4 parallel transport, and the Jensen bound for a precessing two-polarization spiral, with Xi from a per-node Gauss-Legendre rule whose endpoint matches an independent rule to 1e-12."
     },
     {
       "claim_id": "C07",
@@ -128,14 +128,14 @@
       "kind": "numerical",
       "file": "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_two_cone_bessel.py",
       "symbol": "test_transport_unbounded_and_beta_not_hilbert_schmidt",
-      "scope": "Check the two-sided test-vector bounds and the block bound with the computed delta_N. N(K) >= (ln K)^2 / (8 pi^2) for K up to 256 with growing increments, and n S_n increases toward ln 2/(4 pi^2)."
+      "scope": "Check the test-vector support and level, the two-sided test-vector bounds and the block bound with the computed delta_N. N(K) >= (ln K)^2 / (8 pi^2) for K up to 256 with growing increments, and n S_n increases toward ln 2/(4 pi^2)."
     },
     {
       "claim_id": "C06",
       "kind": "numerical",
       "file": "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_two_cone_bessel.py",
       "symbol": "test_vertex_moments_control_the_pair_kernel",
-      "scope": "A(0, r) = L0 - r L1 exactly. P / P^0 -> 1 for L0 = 0 (3e-3 at omega = 800). For L0 != 0 a degree-zero term depends only on L0, and a three-window combination with L0 = L1 = 0 decays faster."
+      "scope": "A(0, r) = L0 - r L1 exactly, and gamma matches 40-digit mpmath on both sides of its series switch. P / P^0 -> 1 for L0 = 0 (3e-3 at omega = 800). For L0 != 0 a degree-zero term depends only on L0, and a three-window combination with L0 = L1 = 0 decays faster."
     },
     {
       "claim_id": "C06",
@@ -177,7 +177,7 @@
       "kind": "symbolic",
       "file": "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_geometric_clock_and_modular.py",
       "symbol": "test_modular_split_identity_symbolic_and_spectral",
-      "scope": "A pointwise divergence identity gives int N(|grad Z|^2 - |curl Z|^2) = -||Z||^2/R = <P, Delta^{-1}P>/R for divergence-free Z, checked symbolically and on a 48^3 spectral grid with localized TT data to 1e-16."
+      "scope": "A pointwise divergence identity gives int N(|grad Z|^2 - |curl Z|^2) = -||Z||^2/R = <P, Delta^{-1}P>/R for divergence-free Z, checked symbolically and on a 48^3 spectral grid with localized TT data to 1e-16; the spectral P is traceless and divergence-free to 1e-12 of max |P|."
     },
     {
       "claim_id": "C09",

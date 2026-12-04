@@ -121,10 +121,12 @@ def test_modular_split_identity_symbolic_and_spectral():
     leftover = sp.expand(remainder - (sum(sp.diff(lapse, x[a]) * field[a] for a in range(3)) * div
                                       - lapse * sum(field[b] * sp.diff(div, x[b]) for b in range(3))))
     assert leftover == 0
-    lhs, rhs, pairing, curl_error = spectral_modular_split()
+    lhs, rhs, pairing, curl_error, max_trace, max_div = spectral_modular_split()
     assert abs(lhs / rhs - 1) < 1e-12 and rhs < 0
     assert abs(pairing) < 1e-12 * abs(rhs) and curl_error < 1e-10 * abs(rhs)
-    lhs2, rhs2, _, _ = spectral_modular_split(radius=0.9)
+    # P is TT: traceless and divergence-free relative to max |P|.
+    assert max_trace < 1e-12 and max_div < 1e-12
+    lhs2, rhs2, *_ = spectral_modular_split(radius=0.9)
     assert abs(lhs2 / rhs2 - 1) < 1e-12 and abs(rhs2 / rhs - 1.7 / 0.9) < 1e-12
 
 

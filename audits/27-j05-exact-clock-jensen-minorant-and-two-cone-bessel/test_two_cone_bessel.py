@@ -4,7 +4,7 @@ import sympy as sp
 
 from two_cone_bessel import (
     PairKernel, amplitude, bessel_j, bessel_zeros, bogoliubov, bump_window,
-    cancelling_combination, composite_nodes, galerkin_frequencies,
+    cancelling_combination, composite_nodes, gamma, galerkin_frequencies,
     harmonic_test_vector, in_mode, mode_norm, omega_form, transport,
     vertex_kernel, wedge_remainder, window_moments,
 )
@@ -153,6 +153,8 @@ def test_transport_unbounded_and_beta_not_hilbert_schmidt():
         x, level = harmonic_test_vector(start, 256)
         assert abs(np.sum(x * x) - 1) < 1e-14
         block = np.arange(start, int(np.floor(start ** 1.5)) + 1) - 1
+        assert np.array_equal(np.flatnonzero(x), block)
+        assert abs(level - np.sum(1.0 / (block + 1.0))) < 1e-14 * level
         delta = np.max(np.abs(rem[np.ix_(block, block)]))
         value = abs(x @ beta @ x)
         assert (1 - delta) * (level - 1 / start) ** 2 / (2 * np.pi * level) <= value
@@ -185,6 +187,14 @@ def test_vertex_moments_control_the_pair_kernel():
     r = np.linspace(0.005, 0.29, 12)
     assert np.max(np.abs(amplitude(diff, 0.0, r, 0.7) - (l0 - r * l1))) < 1e-11
     assert np.max(np.abs(amplitude(w2, 0.0, r, 0.7) - (moments[1, 0] - r * moments[1, 1]))) < 1e-11
+
+    # gamma(t) = e^{-it}(1 + it) - 1 on both sides of the series switch at |t| = 1e-2;
+    # the series is truncated after t^5, so its error is about t^6 / 144.
+    for t in [1e-6, 1e-3, 9e-3, 1.1e-2]:
+        with mp.workdps(40):
+            exact = complex(mp.exp(-1j * mp.mpf(t)) * (1 + 1j * mp.mpf(t)) - 1)
+        error = abs(complex(gamma(t)) - exact)
+        assert error < 1e-14 and error <= t**6 / 100 + 1e-16
 
     kernel = PairKernel(diff, 0.7)
     for w_a, w_b in [(400.0, 400.0), (800.0, 800.0), (400.0, 1200.0)]:

@@ -172,6 +172,18 @@ def test_stretched_packets_vanishing_delay_versus_exact_divergence():
         assert ql >= np.exp((1 - lam) * depth) * q1 / (1 - eps) > gap_floor(lam, eps) * omega
         growth.append(ql)
     assert all(b > 30 * a for a, b in zip(growth[1:], growth[2:]))
+    # Shallow packets, where v is far from 1, against a quadrature in v itself:
+    # q_1 = int v (1 - v)(h'^2 + g'^2) dv, q_lambda with W_lambda, Omega = int v^2 (h' g - g' h) dv.
+    x, w = np.polynomial.legendre.leggauss(400)
+    for depth in [0.5, 1.0]:
+        start, stop = depth_to_v(depth, eps), depth_to_v(2 * depth, eps)
+        v, wv = 0.5 * (stop - start) * x + 0.5 * (stop + start), 0.5 * (stop - start) * w
+        f, df, ddf = bump((np.log((1 - eps) / (1 - v)) - depth) / depth)
+        h_v, g, g_v = df / (depth * (1 - v)), df, ddf / (depth * (1 - v))
+        energy = h_v**2 + g_v**2
+        expected = (np.sum(wv * v * (1 - v) * energy), np.sum(wv * v * tail_weight(v, lam, eps) * energy),
+                    np.sum(wv * v * v * (h_v * g - g_v * f)))
+        assert np.allclose(packet_forms(eps, lam, depth), expected, rtol=1e-12, atol=0)
 
     # Independent fine grid in v for the exact clock and for <Xi>_p at L = 2.
     for amp in [0.3, 2.5]:
@@ -193,12 +205,13 @@ def test_stretched_packets_vanishing_delay_versus_exact_divergence():
         assert abs(jensen_log_minorant(eps, lam, amp, depth) - jensen_entropy(lam, eps) - mean) < 1e-5 * (1 + mean)
 
     amplitude = 0.3
-    readings = [log_exact_clock(eps, amplitude, d) for d in [2.0, 4.0, 8.0, 12.0]]
-    for d, reading in zip([2.0, 4.0, 8.0, 12.0], readings):
+    # Depth 24 reaches 1 - v < 1e-16, where forming 1 - v once cancelled to zero.
+    readings = [log_exact_clock(eps, amplitude, d) for d in [2.0, 4.0, 8.0, 12.0, 24.0]]
+    for d, reading in zip([2.0, 4.0, 8.0, 12.0, 24.0], readings):
         assert reading >= jensen_log_minorant(eps, lam, amplitude, d)
         assert reading >= np.log(1 - eps)
     assert readings[1] - np.log(1 - eps) < 2e-5
-    assert readings[-1] > 2000
+    assert readings[3] > 2000 and np.isfinite(readings[-1]) and readings[-1] > readings[3]
     assert jensen_log_minorant(eps, lam, amplitude, 24.0) > 1e3
     # Holding the Jensen bound at a fixed reading forces alpha^2 Omega to zero.
     for depth in [8.0, 16.0, 24.0]:
@@ -244,9 +257,18 @@ def test_h2_precessing_curves_isometry_holonomy_and_jensen():
     speed = h2_speed2(spiral(s)[0], spiral(s)[1], 7.0)
     flat_speed = spiral(s)[1] ** 2 + spiral(s)[0] ** 2 * 49.0
     assert np.all(speed > flat_speed)
-    xi = np.array([np.sum(ws * 0.25 * s * speed * (s <= y)) for y in s])
+    # Xi(y) at each node by its own 60-point rule on [eps, y]; the endpoint Xi(1)
+    # is then compared with the 300-point rule, and the profile with a fine trapezoid.
+    rate = lambda q: 0.25 * q * h2_speed2(spiral(q)[0], spiral(q)[1], 7.0)
+    xl, wl = np.polynomial.legendre.leggauss(60)
+    cumulative = lambda y: np.sum((y - eps) / 2 * wl * rate(eps + (y - eps) * (1 + xl) / 2))
+    xi = np.array([cumulative(y) for y in s])
     xi_exact_end = np.sum(ws * 0.25 * s * speed)
-    assert abs(xi[-1] - xi_exact_end) < 0.02 * xi_exact_end
+    assert abs(cumulative(1.0) - xi_exact_end) < 1e-12 * xi_exact_end
+    grid = np.linspace(eps, 1.0, 200001)
+    trapezoid = np.concatenate([[0.0], np.cumsum(np.diff(grid) * (rate(grid)[1:] + rate(grid)[:-1]) / 2)])
+    assert np.max(np.abs(np.interp(s, grid, trapezoid) - xi)) < 1e-9 * xi_exact_end
+    assert np.all(np.diff(xi) > 0)
     log_clock = np.log(np.sum(ws * np.exp(xi)))
     for lam in [0.3, 0.7]:
         bound = jensen_entropy(lam, eps) + np.sum(ws * 0.25 * s * tail_weight(s, lam, eps) * speed)

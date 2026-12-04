@@ -210,7 +210,9 @@ def spectral_modular_split(n=48, box=16.0, radius=1.7, seed=3):
     P is the TT projection of (-Delta)^3 Y for a Gaussian symmetric tensor Y.
     Since k^4 Pi(k) is polynomial, P and Z = curl^{-1} P = (curl P) / k^2 are local
     differential images of Y and decay like Y, so the periodic box is harmless.
-    Returns (lhs, rhs, <P, Delta^{-1} P> + ||Z||^2, max |curl Z - P|).
+    Returns (lhs, rhs, <P, Delta^{-1} P> + ||Z||^2, max |curl Z - P|,
+    max |tr P| / max |P|, max |div P| / max |P|).  The identity needs only
+    div P = 0, so the trace is what certifies the TT projection.
     """
     rng = np.random.default_rng(seed)
     axis = (np.arange(n) - n // 2) * box / n
@@ -242,4 +244,8 @@ def spectral_modular_split(n=48, box=16.0, radius=1.7, seed=3):
     lhs = cell * np.sum(lapse * (np.sum(grad_z**2, axis=(0, 1, 2)) - np.sum(p_field**2, axis=(0, 1))))
     rhs = -cell * np.sum(z_field**2) / radius
     nonlocal_pairing = -cell * np.sum(np.abs(tt) ** 2 / k2) / n**3
-    return lhs, rhs, nonlocal_pairing + cell * np.sum(z_field**2), np.max(np.abs(real(curl(z_hat)) - p_field))
+    scale = np.max(np.abs(p_field))
+    max_trace = np.max(np.abs(np.einsum('iixyz->xyz', p_field))) / scale
+    max_div = np.max(np.abs(real(1j * np.einsum('axyz,aixyz->ixyz', k, tt)))) / scale
+    return (lhs, rhs, nonlocal_pairing + cell * np.sum(z_field**2),
+            np.max(np.abs(real(curl(z_hat)) - p_field)), max_trace, max_div)

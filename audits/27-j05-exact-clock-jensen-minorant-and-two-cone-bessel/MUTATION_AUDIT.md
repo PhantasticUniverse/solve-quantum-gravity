@@ -1,12 +1,14 @@
 # Mutation replay
 
-The catalogue has 103 single-edit trials in the three mathematical helpers. Each row gives a unique literal search and replacement, numbered in order within its module, so `E07` is the seventh `exact_clock_jensen` edit, `T07` the seventh `two_cone_bessel` edit and `G07` the seventh `geometric_clock_and_modular` edit.
+The catalogue has 107 single-edit trials in the three mathematical helpers. Each row gives a unique literal search and replacement, numbered in order within its module, so `E07` is the seventh `exact_clock_jensen` edit, `T07` the seventh `two_cone_bessel` edit and `G07` the seventh `geometric_clock_and_modular` edit.
 
-- **E01–E39 (Part I).** Entropy and relative-entropy constants, the tail weight and density normalisation, the transit time and its floor, the depth map and its inverse, the Galerkin forms (area weight, curvature mass, basis derivative, ratio normalisation), the packet derivatives and pairing, the exact-clock integrand and its three pieces, the Jensen coefficient, the curved speed, circle focusing, holonomy rate, Christoffel sign and frame angle, and every counting branch (closed endpoint, zero-point floor, normal-ordering factor, odd parts, budget range, Fibonacci step).
-- **T01–T33 (Part II).** Both Bessel branches (trapezoid sign, crossover, Hankel coefficients, sign pattern, phase), the zero order, the transport sign, mode phase and derivative, the Klein–Gordon norm, the bilinear form, both Bogoliubov boundary terms, the integral factor, the conjugations and both coefficient signs, the remainder offset, the test-vector normalisation, the Galerkin clock and charge, window normalisation and moments, the vertex amplitude, gamma, the radial power, the kernel prefactor, the vertex law and the cancelling solve.
-- **G01–G31 (Part III).** The wave profile, both Jacobi integrals, the first- and second-order edge coefficients, the polarisation weights, angular averaging, the edge Newton correction, the radius correction, the cap shift, the area and clock integrands, the q-row reflection and polarisation factor, the Taylor recursion and both series centres, the clock slope, energy normalisation, cap fraction, angular weights, elapsed parameter, the matched-pair target, the TT projector, the Green-function sign, the 1/R factor, the lapse, the right-hand side, the curl inverse and the nonlocal pairing.
+- **E01–E40 (Part I).** Entropy and relative-entropy constants, the tail weight and density normalisation, the transit time and its floor, the depth map and its inverse, the Galerkin forms (area weight, curvature mass, basis derivative, ratio normalisation), the packet derivatives and pairing, the exact-clock integrand and its three pieces, the Jensen coefficient, the curved speed, circle focusing, holonomy rate, Christoffel sign and frame angle, every counting branch (closed endpoint, zero-point floor, normal-ordering factor, odd parts, budget range, Fibonacci step) and the packet area weight.
+- **T01–T35 (Part II).** Both Bessel branches (trapezoid sign, crossover, Hankel coefficients, sign pattern, phase), the zero order, the transport sign, mode phase and derivative, the Klein–Gordon norm, the bilinear form, both Bogoliubov boundary terms, the integral factor, the conjugations and both coefficient signs, the remainder offset, the test-vector normalisation, the Galerkin clock and charge, window normalisation and moments, the vertex amplitude, gamma, the radial power, the kernel prefactor, the vertex law, the cancelling solve, the test-vector block end and the gamma series.
+- **G01–G32 (Part III).** The wave profile, both Jacobi integrals, the first- and second-order edge coefficients, the polarisation weights, angular averaging, the edge Newton correction, the radius correction, the cap shift, the area and clock integrands, the q-row reflection and polarisation factor, the Taylor recursion and both series centres, the clock slope, energy normalisation, cap fraction, angular weights, elapsed parameter, the matched-pair target, the TT projector, the Green-function sign, the 1/R factor, the lapse, the right-hand side, the curl inverse, the nonlocal pairing and the trace term of the spectral TT projection.
 
 Three edits replaced or exposed weaknesses during construction. They are kept in the catalogue. `E16` originally divided the sine phase by two; that basis made the Cholesky factorisation fail rather than an assertion, so the catalogue now drops the mode number from the derivative instead. `T18` (the sign of alpha) first survived because every test used only |alpha|^2 or the bilinear canonical identity. The suite now also checks alpha against an independent pairing, as it already did for beta. `G03` (the lower limit of the second q-side Jacobi integral) first survived because `sp.quo` silently dropped the remainder of a non-divisible polynomial. The helper now uses exact rational cancellation, so a non-divisible field changes the result.
+
+Four further edits came from Clean-Room Gemini 4 Neon's Round 1 blind mutation of PR #56, where they survived the 103-edit suite. `E40` (area weight v → v² in `packet_forms`) survived because every packet check sat at depth ≥ 4, where v ≈ 1; the suite now compares all three packet forms at depths 0.5 and 1 with a quadrature in v. `T34` (block end start^1.5 → start^1.4) survived because the test rebuilt the block itself; it now checks the support and the level of the test vector. `T35` (sign of the t²/2 series term in gamma) survived because the kernel sees gamma only through products gamma(ωr) gamma(ω'r) on the innermost radial nodes, where a sign flip of the leading term cancels at leading order; gamma is now checked against mpmath on both sides of the switch. `G32` (the trace term ½ → ¼ of the spectral TT projection) survived because the integrated identity and curl Z = P need only div P = 0; the split now also reports max |tr P| and max |div P| relative to max |P|, and the trace is what kills it.
 
 Run this block from the repository root with its Python audit environment active. It checks a clean baseline, isolates each fault, enforces a 120-second timeout per pytest invocation, and reports a kill only on a failing test assertion. An unexpected pass, timeout, or exception-only failure aborts the replay. Temporary copies are removed on exit.
 
@@ -51,7 +53,8 @@ Run this block from the repository root with its Python audit environment active
     ["if total < parts or (total - parts) % 2:", "if total < parts:"],
     ["return comb((total - parts) // 2 + parts - 1, parts - 1)", "return comb((total - parts) // 2 + parts, parts - 1)"],
     ["for j in range(budget_over_gap + 1))", "for j in range(budget_over_gap))"],
-    ["a, b = b, a + b", "a, b = b, 2 * a + b"]
+    ["a, b = b, a + b", "a, b = b, 2 * a + b"],
+    ["q1 = np.sum(w * depth * v * (h_t**2", "q1 = np.sum(w * depth * v * v * (h_t**2"]
   ],
   "two_cone_bessel": [
     ["np.cos(order * _THETA - xs * np.sin(_THETA))", "np.cos(order * _THETA + xs * np.sin(_THETA))"],
@@ -86,7 +89,9 @@ Run this block from the repository root with its Python audit environment active
     ["return 2 * outer / np.sqrt(omega * omega2)", "return outer / np.sqrt(omega * omega2)"],
     ["return -2 * l1 * np.sqrt(omega * omega2) / (omega + omega2) ** 2", "return -2 * l1 * np.sqrt(omega * omega2) / (omega + omega2) ** 3"],
     ["tail = np.linalg.solve(rows[1:].T, -rows[0])", "tail = np.linalg.solve(rows[1:].T, rows[0])"],
-    ["(0.5 * (right - left) * w).ravel()", "((right - left) * w).ravel()"]
+    ["(0.5 * (right - left) * w).ravel()", "((right - left) * w).ravel()"],
+    ["stop = int(np.floor(start ** 1.5))", "stop = int(np.floor(start ** 1.4))"],
+    ["series = t * t / 2 -", "series = -t * t / 2 -"]
   ],
   "geometric_clock_and_modular": [
     ["h = sp.expand(a + b * u * (1 - u) + c * (2 * u - 1))", "h = sp.expand(a + b * u * (1 - u) + c * (2 * u + 1))"],
@@ -119,7 +124,8 @@ Run this block from the repository root with its Python audit environment active
     ["lapse = (radius**2 - sum(g * g for g in grid)) / (2 * radius)", "lapse = (radius**2 - sum(g * g for g in grid)) / radius"],
     ["rhs = -cell * np.sum(z_field**2) / radius", "rhs = -cell * np.sum(z_field**2) / (2 * radius)"],
     ["z_hat = curl(tt) / k2", "z_hat = curl(tt) / k2**2"],
-    ["nonlocal_pairing = -cell * np.sum(np.abs(tt) ** 2 / k2) / n**3", "nonlocal_pairing = -cell * np.sum(np.abs(tt) ** 2 / k2**2) / n**3"]
+    ["nonlocal_pairing = -cell * np.sum(np.abs(tt) ** 2 / k2) / n**3", "nonlocal_pairing = -cell * np.sum(np.abs(tt) ** 2 / k2**2) / n**3"],
+    ["- 0.5 * np.einsum(", "- 0.25 * np.einsum("]
   ]
 }
 ```
@@ -194,4 +200,4 @@ print(f"{len(seen)}/{len(cases)} assertion-killed")
 PY
 ```
 
-The baseline passed all 23 tests. All 39 `exact_clock_jensen`, 33 `two_cone_bessel` and 31 `geometric_clock_and_modular` mutants failed by assertion (103/103). No mutant survived, timed out, or failed only by exception. The 103 mutated programs are pairwise distinct (checked by AST).
+The baseline passed all 23 tests. All 40 `exact_clock_jensen`, 35 `two_cone_bessel` and 32 `geometric_clock_and_modular` mutants failed by assertion (107/107). No mutant survived, timed out, or failed only by exception. The 107 mutated programs are pairwise distinct (checked by AST).
