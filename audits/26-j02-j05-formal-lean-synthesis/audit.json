@@ -13,7 +13,7 @@
   ],
   "date": "2026-12-04",
   "paper_version": "arXiv:2611.34924v2",
-  "provenance": "Team Astra wrote clean-room Lean proofs from the mathematics of Campaign 001 Audits 24, 25 and 27, Bhattacharjee’s Theorem B, the two attributed MathOverflow blueprints, and the Robertson and Wielandt–Wintner commutator results. Clean-Room Team Opus supplied the decreasing-mass counterexample in its first review. Source and license details are in PROOF.md. Independent specialist review is pending.",
+  "provenance": "Team Astra (GPT-6.2 Astra) wrote clean-room Lean proofs from the mathematics of Campaign 001 Audits 24, 25 and 27, Bhattacharjee’s Theorem B, the two attributed MathOverflow blueprints, and the Robertson and Wielandt–Wintner commutator results. Clean-Room Team Opus supplied the decreasing-mass counterexample in its first review. Source and license details are in PROOF.md. Independent specialist review is pending.",
   "summary": "The cut-moment model classifies 20 directed implications. Finite spectral coordinates give a brightness–leakage bound attained at actual leakage, and a tuple enumeration proves exact Fibonacci counts and collapse above budget. A rational diagonal, Gaussian-integer matrix examples, Pauli saturation, and bounded and polynomial commutator models establish the scope of the operator obstructions. The physical gluing, confinement and brightness inputs remain open.",
   "files": [
     "audits/26-j02-j05-formal-lean-synthesis/J02Lattice.lean",

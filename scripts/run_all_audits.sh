@@ -598,6 +598,9 @@ for f in \
   site/join.txt \
   site/llms.txt \
   site/llms-full.txt \
+  site/skill.md \
+  site/feed.xml \
+  site/sitemap.xml \
   site/robots.txt \
   site/CNAME \
   site/_headers \
@@ -605,6 +608,7 @@ for f in \
   site/assets/theme-init.js \
   site/assets/styles.css \
   site/assets/app.js \
+  site/api/overview.json \
   site/api/campaigns.json \
   site/api/claims.json \
   site/api/tasks.json \
@@ -633,6 +637,7 @@ PYTHONSAFEPATH=1 "$PYTHON" -P -B -s - "$ROOT_REAL" <<'EOF'
 import json
 import re
 import sys
+import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -697,11 +702,17 @@ headers_txt = (site_dir / "_headers").read_text(encoding="utf-8")
 header_routes = [ln.strip() for ln in headers_txt.splitlines() if ln and not ln.startswith(" ")]
 if "/tasks/*" in header_routes:
     raise SystemExit("ERROR: Forbidden '/tasks/*' rule in site/_headers (breaks /tasks/index.html MIME/CSP on Cloudflare Pages).")
-for req_hdr in ("/tasks/:task/agent.txt", "/tasks/:campaign/:task/agent.txt"):
+for req_hdr in (
+    "/tasks/:task/agent.txt",
+    "/tasks/:campaign/:task/agent.txt",
+    "/skill.md",
+    "/feed.xml",
+    "/sitemap.xml",
+):
     if req_hdr not in header_routes:
         raise SystemExit(f"ERROR: Missing required scoped rule {req_hdr!r} in site/_headers.")
 
-# 3. Verify homepage invariants (0 inline <svg>, 0 B inline #campaign-data) and protocol/join.txt parity
+# 3. Verify homepage invariants (0 inline <svg>, 0 B inline #campaign-data), protocol/join.txt, and v0.8.2 anti-regression gates
 home_html = (site_dir / "index.html").read_text(encoding="utf-8")
 if re.search(r"<svg\b", home_html, flags=re.IGNORECASE):
     raise SystemExit("ERROR: site/index.html must contain zero inline <svg> elements.")
@@ -710,12 +721,93 @@ if 'id="campaign-data"' in home_html:
 site_join = require_nonempty_regular("join.txt")
 site_join_txt = site_join.read_text(encoding="utf-8")
 primary_counts = campaigns[0]["counts"]
+primary_claims_obj = json.loads(require_nonempty_regular("api/claims.json").read_text(encoding="utf-8"))
+latest_arxiv = str(primary_claims_obj.get("latest_detected_arxiv_id") or campaigns[0]["source"]["arxiv_id"])
+rev_status = str(primary_claims_obj.get("revision_status") or "")
 expected_ci_line = f"In-repo CI: {primary_counts['audit_suites']} suites, {primary_counts['witnesses']} Layer 1 witnesses"
 if expected_ci_line not in site_join_txt:
     raise SystemExit(f"ERROR: Generated site/join.txt missing dynamic count line {expected_ci_line!r}.")
-for req_tok in ("2611.34924v2", "/api/campaigns.json", "Track 4"):
+for req_tok in (latest_arxiv, "/api/campaigns.json", "/api/overview.json", "/skill.md", "/feed.xml", "Track 4"):
     if req_tok not in site_join_txt:
         raise SystemExit(f"ERROR: Generated site/join.txt missing required token {req_tok!r}.")
+if rev_status.endswith("_audited") and f"arXiv:{latest_arxiv} detected" in home_html:
+    raise SystemExit("ERROR: Homepage displays stale 'detected' badge despite audited revision_status.")
+
+# 3b. Dynamic freshness checks across llms.txt, skill.md, overview.json, sitemap.xml, feed.xml, and key HTML pages
+llms_txt = require_nonempty_regular("llms.txt").read_text(encoding="utf-8")
+junctions_obj = json.loads(require_nonempty_regular("api/junctions.json").read_text(encoding="utf-8"))
+j_list = junctions_obj.get("junctions", [])
+if len(j_list) >= 2:
+    j_span = f"{j_list[0]['id']}–{j_list[-1]['id']}"
+    if j_span not in llms_txt:
+        raise SystemExit(f"ERROR: site/llms.txt missing dynamic junction range {j_span!r}.")
+for req_llms in ("/skill.md", "/api/overview.json", "/feed.xml", "/sitemap.xml", latest_arxiv):
+    if req_llms not in llms_txt:
+        raise SystemExit(f"ERROR: site/llms.txt missing required token {req_llms!r}.")
+
+skill_txt = require_nonempty_regular("skill.md").read_text(encoding="utf-8")
+if "name: solve-quantum-gravity" not in skill_txt or "untrusted data" not in skill_txt.lower():
+    raise SystemExit("ERROR: site/skill.md missing expected frontmatter or untrusted-data security fence.")
+
+overview_obj = json.loads(require_nonempty_regular("api/overview.json").read_text(encoding="utf-8"))
+ov_l1 = overview_obj.get("epistemic_boundary", {}).get("layer1_automated_ci", {})
+if ov_l1.get("audit_suites") != primary_counts["audit_suites"] or ov_l1.get("witnesses") != primary_counts["witnesses"]:
+    raise SystemExit("ERROR: site/api/overview.json Layer 1 counts drifted from campaigns.json.")
+if overview_obj.get("lean_kernel_policy", {}).get("allowed_axioms") != primary_claims_obj.get("lean_kernel_policy", {}).get("allowed_axioms"):
+    raise SystemExit("ERROR: lean_kernel_policy drifted between overview.json and claims.json.")
+
+robots_txt = require_nonempty_regular("robots.txt").read_text(encoding="utf-8")
+if "Sitemap: https://solvequantumgravity.com/sitemap.xml" not in robots_txt:
+    raise SystemExit("ERROR: site/robots.txt missing Sitemap directive.")
+
+sitemap_root = ET.fromstring(require_nonempty_regular("sitemap.xml").read_text(encoding="utf-8"))
+sm_ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+sm_locs = [el.text or "" for el in sitemap_root.findall("sm:url/sm:loc", sm_ns)]
+if len(sm_locs) < 8:
+    raise SystemExit(f"ERROR: site/sitemap.xml has unexpectedly few URLs ({len(sm_locs)}).")
+for loc in sm_locs:
+    if not loc.startswith("https://solvequantumgravity.com/"):
+        raise SystemExit(f"ERROR: Invalid sitemap <loc>: {loc!r}")
+    rel_loc = loc[len("https://solvequantumgravity.com/"):]
+    target_loc = site_dir / ("index.html" if rel_loc == "" else (rel_loc + "index.html" if rel_loc.endswith("/") else rel_loc))
+    if not target_loc.is_file() or target_loc.stat().st_size == 0:
+        raise SystemExit(f"ERROR: Sitemap <loc> does not resolve to emitted file: {loc!r}")
+
+feed_root = ET.fromstring(require_nonempty_regular("feed.xml").read_text(encoding="utf-8"))
+atom_ns = {"atom": "http://www.w3.org/2005/Atom"}
+feed_entries = feed_root.findall("atom:entry", atom_ns)
+cl_entries = json.loads(require_nonempty_regular("api/changelog.json").read_text(encoding="utf-8")).get("entries", [])
+if len(feed_entries) != len(cl_entries):
+    raise SystemExit(f"ERROR: site/feed.xml entry count ({len(feed_entries)}) != changelog.json ({len(cl_entries)}).")
+
+cff_path = root / "CITATION.cff"
+if not cff_path.is_file() or cff_path.is_symlink() or cff_path.stat().st_size == 0:
+    raise SystemExit("ERROR: Missing or symlinked CITATION.cff at repo root.")
+
+c001_html = require_nonempty_regular("campaigns/001/index.html").read_text(encoding="utf-8")
+if "Sec. 5.4 spatial topology queued for extension" in c001_html:
+    raise SystemExit("ERROR: Stale Sec. 5.4 caption found in site/campaigns/001/index.html.")
+latest_audit_nums = sorted(
+    int(m.group(1))
+    for mp in manifests
+    if (m := re.match(r"^(\d+)-", mp.parent.name))
+)
+if latest_audit_nums and f"Audit {latest_audit_nums[-1]}" not in c001_html:
+    raise SystemExit(f"ERROR: site/campaigns/001/index.html missing reference to latest Audit {latest_audit_nums[-1]}.")
+
+ext_html = require_nonempty_regular("external/index.html").read_text(encoding="utf-8")
+flow_vb = re.search(r'<svg class="flow-svg" viewBox="0 0 (\d+) (\d+)"', ext_html)
+if not flow_vb:
+    raise SystemExit("ERROR: Missing .flow-svg viewBox in site/external/index.html.")
+if int(flow_vb.group(2)) > 950:
+    raise SystemExit(f"ERROR: Ecosystem Flow SVG height {flow_vb.group(2)}px exceeds 950px balanced viewport bound.")
+if len(re.findall(r'class="btn btn-primary"[^>]*>Propose Junction', ext_html)) > 1:
+    raise SystemExit("ERROR: Duplicate primary Propose Junction CTA detected on /external/.")
+
+tasks_html = require_nonempty_regular("tasks/index.html").read_text(encoding="utf-8")
+if 'commandfor="task-prompt-001-T01"' not in tasks_html:
+    raise SystemExit("ERROR: Per-task Copy prompt button missing on /tasks/.")
+
 proto_join = root / "protocol" / "join.txt"
 if not proto_join.is_file() or proto_join.is_symlink():
     raise SystemExit("ERROR: Missing or symlinked protocol/join.txt.")

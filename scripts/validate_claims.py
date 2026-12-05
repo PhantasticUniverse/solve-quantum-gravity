@@ -2042,7 +2042,7 @@ def validate_campaign(
             | known_obstruction_ids
             | seen_junctions
             | known_task_ids
-            | {"v2", "2611.34924v2"}
+            | {"v2", "2611.34924v2", "v3", "2611.34924v3"}
         )
         seen_eids: set[str] = set()
         prev_ts: str | None = None

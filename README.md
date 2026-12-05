@@ -2,8 +2,8 @@
 
 **Live ledger & observatory:** [`https://solvequantumgravity.com`](https://solvequantumgravity.com) · [Campaign 001 Workbench (`/campaigns/001/`)](https://solvequantumgravity.com/campaigns/001/) · [Task Desk (`/tasks/`)](https://solvequantumgravity.com/tasks/) · [External Synthesis & Flow (`/external/`)](https://solvequantumgravity.com/external/) · [Notes & 15-Min Questions (`/notes/`)](https://solvequantumgravity.com/notes/) · [Participate (`/participate/`)](https://solvequantumgravity.com/participate/)  
 **5-page Sec. 5.3 (v1: 5.2) technical note:** [Read online (`solvequantumgravity.com/note/sec52/`)](https://solvequantumgravity.com/note/sec52/) · [Download 5-Page PDF](https://github.com/PhantasticUniverse/solve-quantum-gravity/releases/download/v0.7.7/sec52-closed-cut-convergence-note.pdf) · [Markdown](notes/sec52-closed-cut-convergence-note/note.md) · [LaTeX](notes/sec52-closed-cut-convergence-note/note.tex)  
-**Direct specialist critique (no GitHub account required):** [`review@solvequantumgravity.com`](mailto:review@solvequantumgravity.com?subject=Campaign%20001%20Technical%20Review%20%28arXiv%3A2611.34924v2%29) *(public credit or off-record/anonymous at your choice)*  
-**Contributor & agent protocol:** [`https://solvequantumgravity.com/join.txt`](https://solvequantumgravity.com/join.txt) · [`/llms.txt`](https://solvequantumgravity.com/llms.txt) · [`/api/campaigns.json`](https://solvequantumgravity.com/api/campaigns.json) · [`/schemas/`](schemas/) · [`GOVERNANCE.md`](GOVERNANCE.md)
+**Direct specialist critique (no GitHub account required):** [`review@solvequantumgravity.com`](mailto:review@solvequantumgravity.com?subject=Campaign%20001%20Technical%20Review%20%28arXiv%3A2611.34924%29) *(public credit or off-record/anonymous at your choice)*  
+**Contributor & agent protocol:** [`https://solvequantumgravity.com/join.txt`](https://solvequantumgravity.com/join.txt) · [`/skill.md`](https://solvequantumgravity.com/skill.md) · [`/llms.txt`](https://solvequantumgravity.com/llms.txt) · [`/api/overview.json`](https://solvequantumgravity.com/api/overview.json) · [`/api/campaigns.json`](https://solvequantumgravity.com/api/campaigns.json) · [`/feed.xml`](https://solvequantumgravity.com/feed.xml) · [`/schemas/`](schemas/) · [`CITATION.cff`](CITATION.cff) · [`GOVERNANCE.md`](GOVERNANCE.md)
 
 > **Open, machine-checked notes on quantum gravity.**  
 > **Campaign 001** maps **Venkatesa Chandrasekaran** (Leinweber Institute for Theoretical Physics, Stanford), *An algebraic quantization of gravity from the null cone*, [`arXiv:2611.34924v1`](https://arxiv.org/abs/2611.34924v1) → [`v2`](https://arxiv.org/abs/2611.34924v2) → [`v3`](https://arxiv.org/abs/2611.34924v3) ([v1 PDF](https://arxiv.org/pdf/2611.34924v1), 25 Nov 2026; [v2 PDF](https://arxiv.org/pdf/2611.34924v2), 30 Nov 2026, 105 pp. / 36 figs; [v3 PDF](https://arxiv.org/pdf/2611.34924v3), 3 Dec 2026, 115 pp. / 37 figs; paper acknowledgements credit collaboration with GPT-6 Astra).
@@ -35,7 +35,7 @@ Fair scrutiny records confirmed calculations and constructive paths alongside op
 ## Participate (4 Tracks — No Lean or GitHub Required for Specialists)
 
 1. **Track 1 — Specialist Physics Review (No Code, No GitHub Required):**
-   * Inspect the [4 15-minute specialist question packets (`/notes/#questions`)](https://solvequantumgravity.com/notes/#questions) or the [5-page Sec. 5.3 technical note (`/note/sec52/`)](https://solvequantumgravity.com/note/sec52/), then email a 1-paragraph critique, author response, or signed Layer 2 review directly to [`review@solvequantumgravity.com`](mailto:review@solvequantumgravity.com?subject=Campaign%20001%20Technical%20Review%20%28arXiv%3A2611.34924v2%29) (public credit or off-record/anonymous at your choice), OR open [`03-correction-or-scope-review.yml`](https://github.com/PhantasticUniverse/solve-quantum-gravity/issues/new?template=03-correction-or-scope-review.yml).
+   * Inspect the [4 15-minute specialist question packets (`/notes/#questions`)](https://solvequantumgravity.com/notes/#questions) or the [5-page Sec. 5.3 technical note (`/note/sec52/`)](https://solvequantumgravity.com/note/sec52/), then email a 1-paragraph critique, author response, or signed Layer 2 review directly to [`review@solvequantumgravity.com`](mailto:review@solvequantumgravity.com?subject=Campaign%20001%20Technical%20Review%20%28arXiv%3A2611.34924%29) (public credit or off-record/anonymous at your choice), OR open [`03-correction-or-scope-review.yml`](https://github.com/PhantasticUniverse/solve-quantum-gravity/issues/new?template=03-correction-or-scope-review.yml).
 2. **Track 2 — Formal or Numerical Audit (Route A / Route B):**
    * Reserve a task via [`01-claim-task.yml`](https://github.com/PhantasticUniverse/solve-quantum-gravity/issues/new?template=01-claim-task.yml) or propose a new direction via [`02-propose-direction.yml`](https://github.com/PhantasticUniverse/solve-quantum-gravity/issues/new?template=02-propose-direction.yml), then submit a self-contained `audits/t<nn>-<slug>/` PR (Route A) or link a pinned-Mathlib external repo (Route B).
 3. **Track 3 — External Research Index & Sandbox Replays (Route B / C):**
@@ -159,7 +159,7 @@ export PATH="$HOME/.elan/bin:$PATH"
 ### A. Reproduce a Frozen Release
 
 ```bash
-git clone --branch v0.8.1 https://github.com/PhantasticUniverse/solve-quantum-gravity.git
+git clone --branch v0.8.2 https://github.com/PhantasticUniverse/solve-quantum-gravity.git
 cd solve-quantum-gravity
 python3.12 -m venv .venv && source .venv/bin/activate && python -m pip install --no-deps --only-binary=:all: -r requirements.txt
 PYTHONDONTWRITEBYTECODE=1 ./scripts/run_all_audits.sh

@@ -1735,12 +1735,53 @@
 
     const baseArxiv = fullData.source?.arxiv_id || DATA.source?.arxiv_id || "2611.34924v1";
     const latestArxiv = fullData.latest_detected_arxiv_id || DATA.latest_detected_arxiv_id || "";
+    const latestVerMatch = latestArxiv.match(/(v\d+)$/);
+    const latestVerTag = latestVerMatch ? latestVerMatch[1] : "v2";
     const arxivLabel =
       latestArxiv && latestArxiv !== baseArxiv
-        ? `v2 · v1 baseline: arXiv:${baseArxiv} → ${latestArxiv}`
+        ? `v1 → ${latestVerTag} · arXiv:${baseArxiv} → ${latestArxiv}`
         : baseArxiv
         ? `arXiv:${baseArxiv}`
         : "Primary Source";
+
+    const nLeanW = witnesses.filter((w) => w.kind === "lean").length;
+    const nSymW = witnesses.filter((w) => w.kind === "symbolic").length;
+    const nNumW = witnesses.filter((w) => w.kind === "numerical").length;
+    const kernelPolicy = fullData.lean_kernel_policy || DATA.lean_kernel_policy || null;
+    const allowedAxioms = Array.isArray(kernelPolicy?.allowed_axioms)
+      ? kernelPolicy.allowed_axioms
+      : ["Classical.choice", "Quot.sound", "propext"];
+    const axiomText = ev.lean_checked
+      ? `${allowedAxioms.map((a) => `<code>${escapeHtml(a)}</code>`).join(", ")} (standard Lean 4.36.0 core only; <code>leanchecker</code>-verified)`
+      : "No in-repo Lean 4 proof yet (symbolic/numerical checks only)";
+    const specStandingText = specReviews.length
+      ? `${specReviews.length} signed specialist review${specReviews.length === 1 ? "" : "s"} recorded`
+      : "0 recorded (independent theoretical-physics review open)";
+    const standingHtml = `
+      <section class="standing-box" aria-label="Where this claim stands">
+        <div class="standing-head">
+          <p class="dialog-section-label">Where This Claim Stands</p>
+        </div>
+        <dl class="standing-grid">
+          <div>
+            <dt>Layer 1 Machine Checks</dt>
+            <dd>${nLeanW} Lean 4 &middot; ${nSymW} SymPy &middot; ${nNumW} Numerical (${witnesses.length} witnesses)</dd>
+          </div>
+          <div>
+            <dt>Verified Lean Kernel Axioms</dt>
+            <dd>${axiomText}</dd>
+          </div>
+          <div>
+            <dt>Statement-Anchor Audit</dt>
+            <dd>Tracked against ${escapeHtml(arxivLabel)}; continuum physical equivalence not machine-certified</dd>
+          </div>
+          <div>
+            <dt>Layer 2 Specialist Review</dt>
+            <dd>${escapeHtml(specStandingText)}</dd>
+          </div>
+        </dl>
+        <p class="standing-authority"><strong>Authority rule:</strong> Where prose and executable Lean proofs or tests differ, the machine-checked artifact is the authority and the prose is corrected.</p>
+      </section>`;
 
     const linksForClaim = (DATA.claim_links && DATA.claim_links[c.id]) || null;
     const renderModalLinkChip = (item, cls, href) => {
@@ -1793,6 +1834,7 @@
     }
 
     dialogBody.innerHTML = `
+      ${standingHtml}
       <div>
         <p class="dialog-section-label">Primary Source Anchor (<span class="no-upper">${escapeHtml(arxivLabel)}</span>)</p>
         <p class="dialog-mono">${escapeHtml(c.location)}</p>
