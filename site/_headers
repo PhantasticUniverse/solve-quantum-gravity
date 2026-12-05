@@ -33,6 +33,24 @@
   Access-Control-Allow-Origin: *
   Content-Security-Policy: default-src 'none'; sandbox; frame-ancestors 'none'
 
+/skill.md
+  ! Content-Security-Policy
+  Content-Type: text/markdown; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Content-Security-Policy: default-src 'none'; sandbox; frame-ancestors 'none'
+
+/feed.xml
+  ! Content-Security-Policy
+  Content-Type: application/atom+xml; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Content-Security-Policy: default-src 'none'; sandbox; frame-ancestors 'none'
+
+/sitemap.xml
+  ! Content-Security-Policy
+  Content-Type: application/xml; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Content-Security-Policy: default-src 'none'; sandbox; frame-ancestors 'none'
+
 /tasks/:task/agent.txt
   ! Content-Security-Policy
   Content-Type: text/plain; charset=utf-8

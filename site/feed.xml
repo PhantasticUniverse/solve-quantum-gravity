@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>https://solvequantumgravity.com/feed.xml</id>
+  <title>solvequantumgravity.com — Epistemic Changelog</title>
+  <subtitle>Reverse-chronological machine-checked verification milestones, countermodels, and cross-repository syntheses (Layer 1 CI separated from Layer 2 specialist physics review).</subtitle>
+  <link rel="self" type="application/atom+xml" href="https://solvequantumgravity.com/feed.xml"/>
+  <link rel="alternate" type="text/html" href="https://solvequantumgravity.com/"/>
+  <updated>2026-12-04T10:56:00Z</updated>
+  <author>
+    <name>solvequantumgravity.com contributors (coordinated by Xavier Butler, @PhantasticU)</name>
+    <uri>https://solvequantumgravity.com/participate/</uri>
+  </author>
+  <entry>
+    <id>tag:solvequantumgravity.com,2026:campaign-001/event-E22</id>
+    <title>[E22 · Convergence] Batch 9B replays S27 &amp; S30 in Lean 4.33.1 + Mathlib and formally certifies both vacuity probes</title>
+    <link rel="alternate" type="text/html" href="https://solvequantumgravity.com/campaigns/001/#event-E22"/>
+    <updated>2026-12-04T10:56:00Z</updated>
+    <category term="independent_convergence" label="Convergence"/>
+    <summary>Operator-directed Route C Batch 9B Lean 4.33.1 + Mathlib (0df444a3) sandbox replay (Team Grok, network-off bubblewrap, 4 Dec 2026): (1) upgraded S27 (anaxia-research/Quant-Grav, MIT) to sandbox_replayed — lake build EXIT 0 (8,727 jobs, 0 warnings), Axioms.lean byte-identical to shipped axioms.txt (107 std-3 + 1 axiom-free), independent walker 551 theorems (218 source / 551 walker / 108 printed, std-3 only, 0 sorry, NegCtl passed), leanchecker EXIT 0 on 20/20 submodules (root aggregator hit SIGKILL EXIT 137 twice), and formal probe probe_oscillator_vacuity.lean machine-certified that Oscillator.lean section CStar zeroPoint_* theorems are strictly vacuous for all c != 0 on nontrivial C*-algebras; (2) added S30 (OneDayOneApp/null-cone-gravity-lean, unlicensed pointer only — zero code copied) as sandbox_replayed — lake build EXIT 0 (20/20 defaultTargets, 77 source / 99 walker / 56 #print axioms, std-3 only, 20/20 leanchecker EXIT 0), confirming BoostOperator is unimported, CausalDiamondBoost requires nuclear hsum (A01(i)), and formal probe probe_commutator_re_zero.lean machine-certified that abs_re_inner_commutator_le is trivially 0 &lt;= RHS. Claims: C04, C06, C07. Refs: S27, S30, 26-j02-j05-formal-lean-synthesis.</summary>
+  </entry>
+  <entry>
+    <id>tag:solvequantumgravity.com,2026:campaign-001/event-E21</id>
+    <title>[E21 · Convergence] Batch 9 sandbox replays S27–S29 &amp; Brusa S22 v1.6; static Lean audits flag Quant-Grav &amp; OneDayOneApp vacuities</title>
+    <link rel="alternate" type="text/html" href="https://solvequantumgravity.com/campaigns/001/#event-E21"/>
+    <updated>2026-12-04T09:14:00Z</updated>
+    <category term="independent_convergence" label="Convergence"/>
+    <summary>Operator-directed Route C Batch 9 sandbox run (Team Grok, network-off bubblewrap, 4 Dec 2026): fully replayed S28 (miosync-masa linearized helicity-2 graviton modular response: dual err 6.53e-16, Einstein mismatch &gt;= 0.01195, 40^3 ratio 1.000000000380 + independent clean-room probes), S29 (ipitchford classical two-tip optical clock: 4/4 scripts EXIT 0, bit-identical JSON/CSV, exact positive rational Bernstein minima), and S27 Python half (anaxia-research/Quant-Grav: 6/6 logs bit-/stdout-identical incl. Jensen ratio 1.0000000012 and Teukolsky l=2 S-glued failure 0.9704/0.9485/0.9338); upgraded S22 to Brusa v1.6 (Zenodo 24814373, reproducing m9v74 causal-evolution non-convergence and periodic-lattice graviton dispersion while m9v62 planar-sheet focusing still does not reproduce shipped logs); flagged P08&apos;s 345 KB zip open licence-notice conflict (holding it out of the siphon index while live L_0=L_1=0 passed); and statically audited S27 and unlicensed OneDayOneApp/null-cone-gravity-lean (held out of siphon index until built to preserve 5 GB disk floor), flagging S27 Oscillator.lean CStarAlgebra Wielandt–Wintner vacuity and OneDayOneApp CommutatorUncertainty real-part 0&lt;=RHS vacuity (both certified clean-room in Audit 26). Claims: C01, C06, C07, C09. Refs: S22, S27, S28, S29, P08, 26-j02-j05-formal-lean-synthesis, 27-j05-exact-clock-jensen-minorant-and-two-cone-bessel.</summary>
+  </entry>
+  <entry>
+    <id>tag:solvequantumgravity.com,2026:campaign-001/event-E20</id>
+    <title>[E20 · Gap narrowed] Audit 26 formalizes J02/J05 synthesis, Fibonacci collapse &amp; operator obstructions in 106 Lean 4 theorems</title>
+    <link rel="alternate" type="text/html" href="https://solvequantumgravity.com/campaigns/001/#event-E20"/>
+    <updated>2026-12-04T08:11:00Z</updated>
+    <category term="gap_narrowed" label="Gap narrowed"/>
+    <summary>Zero-dependency core Lean 4.36.0 + leanchecker suite (Team Astra, PR #59, 106 authored public theorems / 24 registered Layer-1 witnesses, standard axioms only, clean-room approved by Claude Opus 5.5 on Round 2) machine-certifies the complete 20-pair J02 cut-moment implication lattice (using stabilized-cut regular-mass positivity + 2×2 decreasing-mass regression 5/16 -&gt; 1/4), identity-subtraction obstruction, ordered Q(√5) proof of g⁵ &lt; 1/4, cleared-rational J05 compactness–escape pincer (attaining 49/625 at actual leakage 9/25 and quantifying limit approach as tail level approaches L), combinatorial unsubtracted oscillator Fibonacci count Σ oddCount(N, B) = F(B+2) and N &gt; Λ/c empty-window collapse, HS-vs-L¹ dyadic rearrangement (mo-375301 class), 2×2 Hermitian PSD Araki–Lieb–Thirring r = 2 equality biconditional (mo-323234 class), and exact skew-adjoint commutator uncertainty (Re⟨ψ,[A,B]ψ⟩ = 0 identically) plus finite-dimensional and non-commutative normed-algebra Wielandt–Wintner obstructions contrasted with polynomial [d/dx, x] = 1. Claims: C06, C07. Refs: 26-j02-j05-formal-lean-synthesis, 24-j02-c07-routes-equivalence-and-v2-gluing, 25-j05-compactness-vs-spectral-escape, 27-j05-exact-clock-jensen-minorant-and-two-cone-bessel, J02, J05.</summary>
+  </entry>
+  <entry>
+    <id>tag:solvequantumgravity.com,2026:campaign-001/event-E19</id>
+    <title>[E19 · Gap isolated] Audit 28 (v3) isolates SO(3) ghost fork (106/45 vs. 77/90), Sec. 4.7 indefiniteness &amp; Eq. (4.51) model</title>
+    <link rel="alternate" type="text/html" href="https://solvequantumgravity.com/campaigns/001/#event-E19"/>
+    <updated>2026-12-04T06:23:00Z</updated>
+    <category term="gap_isolated" label="Gap isolated"/>
+    <summary>First machine-checked audit of arXiv:2611.34924v3 (Team Opus, 27 witnesses, 129/129 assertion-killed mutants + 6/8 fresh referee mutants, clean-room approved by Gemini 4 Neon) verifies v3 Sec. 5.5 &amp; App. D.4 rational bookkeeping (167/90 -&gt; 257/90 -&gt; 106/45) and exact Beta(257/90, 1) relative area spread 90/√112309 = 0.26856, proves the 3 SO(3) rotations on finite-volume D_n are L²-normalizable ghost zero modes (‖X‖² ~ b⁶, 3 shared vs. 3n) shifting c_M to 106/45 under Dirichlet vs. 77/90 (Sen singlet) under tangent/L² BCs (unspecified in v3), confirms negative DeWitt norm −4/s² on h = g/s (sign-blind at zero Hessian) and flat-J Kerr sensitivity −3(γ−1)/2 (77/90 at γ = 2), exhibits a monotone 2×2 noncommuting family making v3 Sec. 4.7 Eq. (4.44) indefinite (λ_min = −0.1136), constructs an N-mode power-law countermodel to Eq. (4.51)&apos;s tightness expectation (Pr(s ≤ 12) = 7×10⁻¹²⁴ at fixed 1.55% packet shift), and verifies Sec. 7.5 Eqs. (7.6)–(7.9) plus Weyl-vs.-normal O(ħ) amplitude shifts. Claims: C02, C05, C09. Refs: 28-v3-c09-replica-zero-modes-and-sec47-gluing, 06-sec53-sen-log-heat-kernel, 19-v2-c05-focusing-uv-finiteness, T07.</summary>
+  </entry>
+  <entry>
+    <id>tag:solvequantumgravity.com,2026:campaign-001/event-E18</id>
+    <title>[E18 · Upstream revision] arXiv:2611.34924v3 published (+10 pp. to 115 pp.): adds Sec. 5.5 replica loop, Sec. 4.7 &amp; Sec. 7.5</title>
+    <link rel="alternate" type="text/html" href="https://solvequantumgravity.com/campaigns/001/#event-E18"/>
+    <updated>2026-12-04T03:51:00Z</updated>
+    <category term="upstream_revision" label="Upstream revision"/>
+    <summary>Author revision (submitted 2026-12-03T16:42Z, live 2026-12-04T03:51Z; tarball main.tex mtime 2026-12-01T12:36Z, 73 min prior to our Wave 1a Sec. 5.2 email) expands to 115 pp. / 37 figs / 175 refs (+Christodoulou1970, +PS, +DonoghueTorma1999): adds Sec. 5.5 (Eqs. 5.71–5.104, Fig. 35) &amp; App. D.4 (Eqs. D.56–D.78) Lorentzian one-loop replica derivation predicting Beta(257/90, 1) area distribution, adds Sec. 4.7 (Eqs. 4.41–4.51) finite energy under cone gluing, adds Sec. 7.5 (Eqs. 7.5–7.9) Weyl–Moyal graviton S-matrix program, leaves Sec. 5.1–5.3 &amp; App. F.1–F.4 mathematically verbatim while deleting v2 Sec. 7.1 (U_{d,N} convergence) and v2 Sec. 7.3&apos;s C07/Z_P[X] caveat, and sharpens v3 Sec. 7.2&apos;s C06 open admission (explicitly linking C06 + C07 to a discrete unbounded clock spectrum = A03). Claims: C02, C03, C05, C06, C07, C09. Refs: 28-v3-c09-replica-zero-modes-and-sec47-gluing, J05, T07.</summary>
+  </entry>
+  <entry>
+    <id>tag:solvequantumgravity.com,2026:campaign-001/event-E17</id>
+    <title>[E17 · Gap narrowed] Audit 27 (J05) tests exact-clock Jensen minorant on H², Bessel vacua (P07/P08) &amp; plane-wave clocks</title>
+    <link rel="alternate" type="text/html" href="https://solvequantumgravity.com/campaigns/001/#event-E17"/>
+    <updated>2026-12-04T02:37:00Z</updated>
+    <category term="gap_narrowed" label="Gap narrowed"/>
+    <summary>Clean-room synthesis (Team Opus, 23 witnesses, 107/107 assertion-killed mutants + 11/11 fresh referee mutants, clean-room approved by Gemini 4 Neon) proves the exact-clock Jensen-with-entropy minorant q_λ obeys cut-independent symplectic gap floor π ε / τ_λ (plateaus 7.936/4.535/1.921 vs. Mogni ν₁T → 2π; exact clock explodes on Mogni packets with log u_* = 2402 at L = 12) and extends to curved 2-polarization H² (curvature mass raises transverse gap 4.54 → 6.29) while showing a uniform gap alone still delivers neither C06 (unsubtracted Fibonacci collapse for N &gt; Λ/c) nor C07 (normal-ordered angular degeneracy); independently verifies Venkateswaran P07/P08 flat s-wave Bessel spectrum ω_n = 8π j_{1,n}, skew-Hermitian β_{mn} = −conj(β_{nm}) (catching plain-text overbar drop), asymptotic N(K) ≥ (ln K)²/(8π²) (confirmed to K = 1024/2048), and vertex L_0 = L_1 = 0 cancellation; and independently reproduces plane-wave two-tip optical-clock Jacobian non-uniqueness (det J ≠ 0 on [0,1], matched (C_p, C_q) to 10⁻¹² with distinct A) and the linearized helicity-2 nonlocal modular charge algebra. Claims: C01, C06, C07, C09. Refs: 27-j05-exact-clock-jensen-minorant-and-two-cone-bessel, 24-j02-c07-routes-equivalence-and-v2-gluing, 25-j05-compactness-vs-spectral-escape, P05, P07, P08, J05.</summary>
+  </entry>
+  <entry>
+    <id>tag:solvequantumgravity.com,2026:campaign-001/event-E16</id>
+    <title>[E16 · Gap narrowed] Audit 24 (J02) certifies 20-pair C07 route lattice, audits v2 App. F.3 &amp; maps Mogni Thm. 6.1 trade-off</title>
+    <link rel="alternate" type="text/html" href="https://solvequantumgravity.com/campaigns/001/#event-E16"/>
+    <updated>2026-12-02T13:02:00Z</updated>
+    <category term="gap_narrowed" label="Gap narrowed"/>
+    <summary>J02 cumulative synthesis (Team Opus, 22 witnesses, 188/188 mutation trials killed across 186 distinct programs, cross-audited &amp; approved by Team Astra) checks v2 Sec. 7.3 &amp; App. F.3 step-by-step (confirming printed 1/2 in Eq. F.16 is the sharp Markov subestimate while the complete inequality has optimal constant ((√5−1)/2)^{5/2} ≈ 0.3003, and confirming F.3 supports Z[X] &gt; 0 without closing ii-conv or ii-id), certifies the 13-arrow / 7-separation implication lattice showing {F, A01(i), A02} equivalent, lower-semibounded full-domain A03 strictly stronger, and A01(ii) without margin strictly weaker, and verifies Mogni P05 Thm. 6.1&apos;s C06/C07 trade-off. Claims: C06, C07, C11. Refs: 24-j02-c07-routes-equivalence-and-v2-gluing, 01-sec52-finite-dim-lean, 07-app-d3-replica-ratio, 12-c07-constructive-repair-probe, P05, J02, T03.</summary>
+  </entry>
+  <entry>
+    <id>tag:solvequantumgravity.com,2026:campaign-001/event-E15</id>
+    <title>[E15 · Gap narrowed] Audit 25 (J05) proves sharp compactness-vs-escape pincer bound forcing dark defect ≥ 1 − E/L</title>
+    <link rel="alternate" type="text/html" href="https://solvequantumgravity.com/campaigns/001/#event-E15"/>
+    <updated>2026-12-02T12:30:00Z</updated>
+    <category term="gap_narrowed" label="Gap narrowed"/>
+    <summary>Second-generation cumulative synthesis (Team Astra, 15 witnesses, 80/80 assertion-killed mutants + 14/14 fresh referee mutants killed, clean-room approved by Claude Opus 5.5) composes lower-semibounded A03 with Audit 22 Thms. I.2 &amp; II.3 and Audit 23 Part I: proves common compact confinement preserves threshold ℓ even under weak Mosco liminf alone (contrasting with a single fixed trapped head hitting 25/6 from 3/2) while enforcing the sharp pincer bound ε_N ≥ [√(α(1−t)) − √((1−α)t)]₊² (strictly sharpening Audit 22 Thm. II.3(ii)), forcing P_N = 0 on bright comparison heads (α &gt; E/L) or a dark defect ≥ 1 − E/L whenever ε_N → 0 across four sharp operator models. Claims: C06, C07. Refs: 25-j05-compactness-vs-spectral-escape, 12-c07-constructive-repair-probe, 22-j03-spectral-escape-and-clock-survival, 23-j03-quantum-assumption1-and-fluctuating-area, P05, P06, J05, T01, T03.</summary>
+  </entry>
+  <entry>
+    <id>tag:solvequantumgravity.com,2026:campaign-001/event-E14</id>
+    <title>[E14 · Gap narrowed] Audit 23 (J03 Phase 2) proves capped-area floor, uncapped escape &amp; Weyl/chiral-clock ordering shifts</title>
+    <link rel="alternate" type="text/html" href="https://solvequantumgravity.com/campaigns/001/#event-E14"/>
+    <updated>2026-12-02T11:24:00Z</updated>
+    <category term="gap_narrowed" label="Gap narrowed"/>
+    <summary>J03 Phase 2 synthesis (Team Astra, 18 witnesses, 110/110 mutants killed, clean-room approved by Claude Opus 5.5) tests Mogni quantum Assumption 1 across four mechanisms: a capped angular patch preserves an inverse-area commutator floor (Λ_N^(0)/K_max) while uncapped area-fibre dilation escapes in the corner coordinate (and Eq. 5.26d&apos;s integrated area cap imposes no pointwise continuum ceiling), curved H² volume measure adds +ħ²/4 while independent cubic Weyl reordering can cancel a constant classical bracket when coefficients grow with resolution, finite-rank boundary kernels give distinct shrinking-cell rates, and a two-mode normally ordered chiral clock (motivated by Romero P06) drops below the coherent minimum already at zero filter strength. Claims: C06. Refs: 23-j03-quantum-assumption1-and-fluctuating-area, 16-c06-nonlinear-bracket-and-sampled-clock, 20-v2-c01-c02-darboux-pde-and-cocycle, 22-j03-spectral-escape-and-clock-survival, P05, P06, J03, T01.</summary>
+  </entry>
+  <entry>
+    <id>tag:solvequantumgravity.com,2026:campaign-001/event-E13</id>
+    <title>[E13 · Gap narrowed] Audit 22 (J03) proves spectral-escape bounds, uniform H² transport &amp; reconciles Audit 16 with Mogni P05</title>
+    <link rel="alternate" type="text/html" href="https://solvequantumgravity.com/campaigns/001/#event-E13"/>
+    <updated>2026-12-01T17:58:00Z</updated>
+    <category term="gap_narrowed" label="Gap narrowed"/>
+    <summary>First cumulative J03 synthesis (18 witnesses, 76/76 mutants killed, clean-room cross-audited &amp; approved by Gemini 4 Neon) composes Audit 16, Mogni P05, and Audits 17, 19 &amp; 21: proves rank P_N ≥ 1 escapes strongly even with summable (F.12) shells, establishes GSR overlap-survival tightness and Σa_k vs. Σa_k² phase separation, removes √(N/2) from Mogni&apos;s classical transport Eq. (24), reconciles Audit 16&apos;s ⟨cos⟩ = 0.12 via D_M ≤ (2δ/a)Ξ⁽²⁾ (unbounded vacuum focusing), and proves a positive-rank fixed-window escape bound without a global scalar floor (quantum Assumption 1 remains open). Claims: C06. Refs: 22-j03-spectral-escape-and-clock-survival, 16-c06-nonlinear-bracket-and-sampled-clock, 17-t02-mehler-hardy-lean, 19-v2-c05-focusing-uv-finiteness, 21-v2-c03-physical-state-extension, P05, J03, T01.</summary>
+  </entry>
+  <entry>
+    <id>tag:solvequantumgravity.com,2026:campaign-001/event-E12</id>
+    <title>[E12 · Gap narrowed] Audit 20 checks v2 App. A.4 Darboux PDE &amp; Sec. 4.2 cocycle, isolating {Q, P} = −1 &amp; F/2 shift</title>
+    <link rel="alternate" type="text/html" href="https://solvequantumgravity.com/campaigns/001/#event-E12"/>
+    <updated>2026-12-01T12:55:00Z</updated>
+    <category term="gap_narrowed" label="Gap narrowed"/>
+    <summary>Completes 100% Layer 1 audit coverage of all +22 new pages in v2: verifies the App. A.4 triangle PDE, ε⁻² bound sharpness for ε ≤ 1/2, {Q, P} = −1 orientation (p_j = mode of −P), fixed-v = ε closure defect R = (ε³/4) dK ∧ g(dz/dv, dz) repaired by F/2 on K = 2ρ, fixed-chart Q(1)=1 cocycle cancellation, and (ℏ²/4)g″(q̂) cross-chart Weyl shift. Claims: C01, C02. Refs: 20-v2-c01-c02-darboux-pde-and-cocycle, J01, v2.</summary>
+  </entry>
+  <entry>
+    <id>tag:solvequantumgravity.com,2026:campaign-001/event-E11</id>
+    <title>[E11 · Gap narrowed] Audit 21 checks v2 C03 physical overlaps &amp; (F.12) shells, separating positivity, purity &amp; uniqueness</title>
+    <link rel="alternate" type="text/html" href="https://solvequantumgravity.com/campaigns/001/#event-E11"/>
+    <updated>2026-12-01T10:30:00Z</updated>
+    <category term="gap_narrowed" label="Gap narrowed"/>
+    <summary>Checks v2 Sec. 4.5 / App. F.1–F.2 across 24 finite-model &amp; numerical witnesses (cross-audited clean-room): finite relative evolutions give positive Gram forms and radial (F.12) shells are summable, while positivity, source-relation descent, purity, and unitary equivalence remain strictly separate obligations. Claims: C03. Refs: 21-v2-c03-physical-state-extension, 10-sec42-pure-extension-inequivalence-lean, J04, v2.</summary>
+  </entry>
+  <entry>
+    <id>tag:solvequantumgravity.com,2026:campaign-001/event-E10</id>
+    <title>[E10 · Counterexample] Audit 19 isolates constant-mode Weyl counterexample (R/10) on v2 C05 &amp; fn. 18 limit split</title>
+    <link rel="alternate" type="text/html" href="https://solvequantumgravity.com/campaigns/001/#event-E10"/>
+    <updated>2026-12-01T07:38:00Z</updated>
+    <category term="counterexample_found" label="Counterexample"/>
+    <summary>First v2-native audit checks Sec. 4.4/App. C.4 coercivity and Sec. 4.6/App. F.4 connected commutator (≤ π²/(3 s_b²)), proves a Gaussian momentum bound alone fails on the constant Weyl mode (a_R norm ~ R/10; Schur repair 2√(A_0 A_2)/π), and separates v2 fn. 18 (N → ∞) from Sec. 5.2 Eq. (5.21) (L_clock → ∞). Claims: C05, C06. Refs: 19-v2-c05-focusing-uv-finiteness, G04, J04, v2.</summary>
+  </entry>
+  <entry>
+    <id>tag:solvequantumgravity.com,2026:campaign-001/event-E09</id>
+    <title>[E09 · Reconciled] Audit 18 reconciles 4 finite-cap rim derivations via d log(−n·ℓ) ∧ dμ_C = 0</title>
+    <link rel="alternate" type="text/html" href="https://solvequantumgravity.com/campaigns/001/#event-E09"/>
+    <updated>2026-12-01T06:20:00Z</updated>
+    <category term="reconciled" label="Reconciled"/>
+    <summary>Dynamical spacelike-cap computation recovers Eq. (A.18) exactly with Θ(b²|log b|) cutoff scaling, aligns Audit 05/18 orientations against S05 &amp; S06, verifies curved-cut Eq. (B.17)/(3.62a–d) gluing, and identifies the regular corner Dirac locus (rank J = 12). Claims: C01. Refs: 18-t04-spacelike-cap-and-corner-dirac, 05-finite-cap-rim, S05, S06, J01.</summary>
+  </entry>
+  <entry>
+    <id>tag:solvequantumgravity.com,2026:campaign-001/event-E08</id>
+    <title>[E08 · Gap narrowed] Audit 17 formalizes one-mode Mehler–Hardy clock threshold in 68 Lean 4 theorems</title>
+    <link rel="alternate" type="text/html" href="https://solvequantumgravity.com/campaigns/001/#event-E08"/>
+    <updated>2026-12-01T05:28:00Z</updated>
+    <category term="gap_narrowed" label="Gap narrowed"/>
+    <summary>Machine-verifies rational squeeze intervals, Wallis energy-prefix divergence, and conditional domain collapse over an explicit HardyAnalyticPackage interface (non-vacuity verified independently), narrowing T02 to continuum L²(R) Mehler/Hardy &amp; gravitational clock realizations. Claims: C06. Refs: 17-t02-mehler-hardy-lean, 02-sec51-clock-bound-hardy, T02, G02.</summary>
+  </entry>
+  <entry>
+    <id>tag:solvequantumgravity.com,2026:campaign-001/event-E07</id>
+    <title>[E07 · Gap narrowed] Audit 16 verifies exact SL(2,R)/SO(2) null-cone bracket &amp; audits P04 Fock clock</title>
+    <link rel="alternate" type="text/html" href="https://solvequantumgravity.com/campaigns/001/#event-E07"/>
+    <updated>2026-12-01T00:45:00Z</updated>
+    <category term="gap_narrowed" label="Gap narrowed"/>
+    <summary>Derives the exact nonlinear Ω = ι*δΘ bracket and H² parallel-propagator kernel (Eq. A.36), withdraws an n = 2 finite-mode floor at n = 6, and independently verifies A. M. Silva&apos;s (P04) linearized Minkowski Fock clock and Fewster density constant [1.022231, 1.022232]. Claims: C06. Refs: 16-c06-nonlinear-bracket-and-sampled-clock, P04, T01, J03.</summary>
+  </entry>
+  <entry>
+    <id>tag:solvequantumgravity.com,2026:campaign-001/event-E06</id>
+    <title>[E06 · Upstream revision] arXiv:2611.34924v2 published (+22 pp.): deletes Li₂ C05, narrows C03, retains Sec. 5.3 gluing</title>
+    <link rel="alternate" type="text/html" href="https://solvequantumgravity.com/campaigns/001/#event-E06"/>
+    <updated>2026-11-30T13:36:00Z</updated>
+    <category term="upstream_revision" label="Upstream revision"/>
+    <summary>Author revision deletes v1&apos;s Li₂ graviton-pair sum (G04), introduces gravitational-focusing UV bounds (Sec. 4.4/4.6), narrows C03 via physical overlap Eq. (4.22) while leaving unitary equivalence open (fn. 25, Sec. 7.2), adds App. A.4 Darboux &amp; Sec. 4.2 cocycle, and reiterates unnormalized closed-cut gluing in Sec. 7.3. Claims: C01, C02, C03, C05, C06, C07. Refs: v2, G01, G04, J04.</summary>
+  </entry>
+  <entry>
+    <id>tag:solvequantumgravity.com,2026:campaign-001/event-E05</id>
+    <title>[E05 · Gap isolated] Audit 15 proves two-boundary trace-gluing residual equivalence &amp; countable-handle split</title>
+    <link rel="alternate" type="text/html" href="https://solvequantumgravity.com/campaigns/001/#event-E05"/>
+    <updated>2026-11-30T09:47:00Z</updated>
+    <category term="gap_isolated" label="Gap isolated"/>
+    <summary>36 Lean 4 theorems formalize finite rational Gram null relations, countable-handle separation, and two-boundary trace-gluing countermodels, confirming that spatial topology gluing depends on the same closed-cut trace finiteness premise (A01). Claims: C07, C11. Refs: 15-sec54-spatial-topology-null-states-lean, J02.</summary>
+  </entry>
+  <entry>
+    <id>tag:solvequantumgravity.com,2026:campaign-001/event-E04</id>
+    <title>[E04 · Convergence] Independent commentary P05 converges on C07 trace equivalence &amp; C06 shear-commutator test</title>
+    <link rel="alternate" type="text/html" href="https://solvequantumgravity.com/campaigns/001/#event-E04"/>
+    <updated>2026-11-30T06:01:00Z</updated>
+    <category term="independent_convergence" label="Convergence"/>
+    <summary>Christopher J. Mogni (arXiv:2611.40520v1) proves c dim H_D ≤ Tr(C_b† C_b) ≤ dim H_D under Eq. (5.35c) (Prop. 5.1) and shows vanishing shrinking-packet shear commutator expectation is necessary for finite clock readings (Thm. 4.2). Claims: C04, C06, C07. Refs: P05, J02, J03.</summary>
+  </entry>
+  <entry>
+    <id>tag:solvequantumgravity.com,2026:campaign-001/event-E03</id>
+    <title>[E03 · Gap narrowed] Audits 07, 09, 12 &amp; 13 isolate three candidate sufficient routes for C07 (A01, A02, or A03)</title>
+    <link rel="alternate" type="text/html" href="https://solvequantumgravity.com/campaigns/001/#event-E03"/>
+    <updated>2026-11-29T11:59:00Z</updated>
+    <category term="gap_narrowed" label="Gap narrowed"/>
+    <summary>Machine-checked App. D.3 replica ratios (f_V lower bound), App. E Eq. (E.17) circularity, AdS thermal trace equivalence, and constructive repair targets R1–R3 establish three concrete, non-circular routes to dim H_D &lt; ∞. Claims: C07, C08, C11. Refs: 07-app-d3-replica-ratio, 09-app-e-lorentzian-euclidean-lean, 12-c07-constructive-repair-probe, 13-sec52-ads-thermal-trace-lean, J02.</summary>
+  </entry>
+  <entry>
+    <id>tag:solvequantumgravity.com,2026:campaign-001/event-E02</id>
+    <title>[E02 · Counterexample] Audits 01–04 refute open-cut → closed-cut trace implication (A04) &amp; flag clock collapse</title>
+    <link rel="alternate" type="text/html" href="https://solvequantumgravity.com/campaigns/001/#event-E02"/>
+    <updated>2026-11-29T10:15:00Z</updated>
+    <category term="counterexample_found" label="Counterexample"/>
+    <summary>Lean 4 Bool × Nat exhaustion model separates open-cut Cauchy–Schwarz (4.41)–(4.42) from closed-cut diagonal trace finiteness (G01), while Audit 02 isolates the linearized noncommuting Mehler–Hardy domain collapse obstruction (G02). Claims: C04, C06, C07. Refs: 01-sec52-finite-dim-lean, 02-sec51-clock-bound-hardy, 04-sec44-open-cut-lean, G01, G02.</summary>
+  </entry>
+  <entry>
+    <id>tag:solvequantumgravity.com,2026:campaign-001/event-E01</id>
+    <title>[E01 · Convergence] Early independent repos &amp; commentaries converge on C01 rim, C06 clock &amp; C07 gluing</title>
+    <link rel="alternate" type="text/html" href="https://solvequantumgravity.com/campaigns/001/#event-E01"/>
+    <updated>2026-11-26T22:42:00Z</updated>
+    <category term="independent_convergence" label="Convergence"/>
+    <summary>First wave of sandbox-replayed external repositories (S02–S06) and commentaries (P01–P04) independently highlight the closed-cut trace premise (C07), unsubtracted clock UV divergence (C06), finite-cap rim term (C01), and blunt-cone spin-2 log (C09). Claims: C01, C06, C07, C09. Refs: S02, S04, S05, S06, P01, P03, P04.</summary>
+  </entry>
+</feed>

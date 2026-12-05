@@ -3,8 +3,8 @@
   "title": "Campaign 001: Audit of Chandrasekaran (arXiv:2611.34924v1)",
   "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity",
   "license": "MIT",
-  "version": "0.8.1",
-  "updated_utc": "2026-12-04T06:50Z",
+  "version": "0.8.2",
+  "updated_utc": "2026-12-05T02:45Z",
   "siphon_cutoff_utc": "2026-12-04T06:18Z",
   "schema_version": 6,
   "source": {
@@ -574,7 +574,7 @@
       ],
       "task_id": null,
       "date": "2026-12-04",
-      "provenance": "Team Astra wrote clean-room Lean proofs from the mathematics of Campaign 001 Audits 24, 25 and 27, Bhattacharjee’s Theorem B, the two attributed MathOverflow blueprints, and the Robertson and Wielandt–Wintner commutator results. Clean-Room Team Opus supplied the decreasing-mass counterexample in its first review. Source and license details are in PROOF.md. Independent specialist review is pending.",
+      "provenance": "Team Astra (GPT-6.2 Astra) wrote clean-room Lean proofs from the mathematics of Campaign 001 Audits 24, 25 and 27, Bhattacharjee’s Theorem B, the two attributed MathOverflow blueprints, and the Robertson and Wielandt–Wintner commutator results. Clean-Room Team Opus supplied the decreasing-mass counterexample in its first review. Source and license details are in PROOF.md. Independent specialist review is pending.",
       "summary": "The cut-moment model classifies 20 directed implications. Finite spectral coordinates give a brightness–leakage bound attained at actual leakage, and a tuple enumeration proves exact Fibonacci counts and collapse above budget. A rational diagonal, Gaussian-integer matrix examples, Pauli saturation, and bounded and polynomial commutator models establish the scope of the operator obstructions. The physical gluing, confinement and brightness inputs remain open.",
       "files": [
         "audits/26-j02-j05-formal-lean-synthesis/J02Lattice.lean",
@@ -656,9 +656,9 @@
       "id": "S01",
       "is_self": true,
       "name": "PhantasticUniverse/solve-quantum-gravity (this repo)",
-      "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity/tree/v0.8.1",
+      "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity/tree/v0.8.2",
       "license": "MIT",
-      "date": "2026-12-04T08:12Z",
+      "date": "2026-12-05T02:45Z",
       "replay_status": "in_repo_ci_verified",
       "stack": "Lean 4.36.0 (core Init, leanchecker, std axioms only), SymPy, mpmath, NumPy, PyYAML, isolated zero-skip pytest (28 suites: 242 Lean 4 checks + 329 SymPy/numerical tests = 571 witnesses across 11/11 claims; full CI spec in GOVERNANCE.md)",
       "model_provenance": "Operator-directed multi-model runs under @PhantasticUniverse (Xavier Butler maintains infrastructure only; claims zero scientific authorship): Audits 01-04 (Gemini 4 Neon); Audits 05, 07, 09, 11, 12, 13, 15, 17, 19, 21, 23, 25 & 26 (OpenAI Codex / GPT-6.2, labeled Team Astra); Audits 06, 08, 10, 14, 16, 18, 20, 22, 24, 27 & 28 (Claude Opus 5.5 via Claude Code, labeled Team Opus). Independent specialist peer review: none yet.",
@@ -6289,6 +6289,17 @@
       ]
     }
   ],
-  "latest_detected_arxiv_id": "2611.34924v2",
-  "revision_status": "v2_reanchored_and_v3_audited"
+  "latest_detected_arxiv_id": "2611.34924v3",
+  "revision_status": "v2_reanchored_and_v3_audited",
+  "lean_kernel_policy": {
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "allowed_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "checker": "leanchecker",
+    "zero_external_packages": true,
+    "authority_rule": "Where prose and executable Lean proofs or tests differ, the machine-checked artifact is the authority and the prose is corrected."
+  }
 }

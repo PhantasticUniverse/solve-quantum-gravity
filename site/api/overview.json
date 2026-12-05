@@ -1,0 +1,205 @@
+{
+  "license": "MIT",
+  "version": "0.8.2",
+  "updated_utc": "2026-12-05T02:45Z",
+  "site_url": "https://solvequantumgravity.com",
+  "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity",
+  "primary_campaign_id": "001-chandrasekaran-2611.34924",
+  "primary_source": {
+    "author": "Venkatesa Chandrasekaran",
+    "title": "An algebraic quantization of gravity from the null cone",
+    "baseline_arxiv_id": "2611.34924v1",
+    "latest_audited_arxiv_id": "2611.34924v3",
+    "revision_status": "v2_reanchored_and_v3_audited"
+  },
+  "plain_english_standing": "This ledger does not claim quantum gravity is solved. Finite-model, one-loop, Darboux, and toy calculations held up across 28 Layer 1 audit suites, while the central finite-dimensionality step (Sec. 5.3 / C07) still depends on an unestablished finite-trace premise (A01–A03) and continuum clock survival (C06 / A05), leaving 4D quantum gravity open pending independent specialist review.",
+  "epistemic_boundary": {
+    "layer1_automated_ci": {
+      "campaigns": 1,
+      "claims_covered": "11/11",
+      "audit_suites": 28,
+      "witnesses": 571,
+      "lean_checks": 242,
+      "python_checks": 329,
+      "external_archives": 29,
+      "replayed_external": 29,
+      "cross_repo_junctions": 5
+    },
+    "layer2_specialist_physics_reviews": 0,
+    "non_commercial": true
+  },
+  "lean_kernel_policy": {
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "allowed_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "checker": "leanchecker",
+    "zero_external_packages": true,
+    "authority_rule": "Where prose and executable Lean proofs or tests differ, the machine-checked artifact is the authority and the prose is corrected."
+  },
+  "key_open_assumptions": [
+    {
+      "id": "A01",
+      "title": "Finite ordinary closed trace Tr_{H_D}(C_b† C_b) < ∞ & signed cycle-sum convergence Z_P[X] → Z[X]",
+      "status": "unestablished",
+      "required_by_claims": [
+        "C07",
+        "C08",
+        "C11"
+      ]
+    },
+    {
+      "id": "A02",
+      "title": "Uniform regular-sector one-copy weight floor f_V ≥ f_0 > 0 & canonical App. D.3 closure identification",
+      "status": "unestablished",
+      "required_by_claims": [
+        "C07"
+      ]
+    },
+    {
+      "id": "A03",
+      "title": "Lower-semibounded compact-resolvent clock comparison T ≥ a H_conf − b I on gauge-reduced H_ω",
+      "status": "proposed_sufficient",
+      "required_by_claims": [
+        "C07"
+      ]
+    },
+    {
+      "id": "A05",
+      "title": "Continuum non-emptiness of bounded unsubtracted clock space H_D = P_D H_ω ≠ {0}",
+      "status": "unestablished",
+      "required_by_claims": [
+        "C06"
+      ]
+    },
+    {
+      "id": "A06",
+      "title": "Gravitational Weyl-kernel midpoint control establishing uniform (C.26) norm suppression",
+      "status": "unestablished",
+      "required_by_claims": [
+        "C05"
+      ]
+    },
+    {
+      "id": "A07",
+      "title": "Norm-density & unitary equivalence of the v2 physical overlap pure state extension ω on A",
+      "status": "narrowed_in_v2",
+      "required_by_claims": [
+        "C03"
+      ]
+    },
+    {
+      "id": "A09",
+      "title": "Applicability of blunt-cone heat-kernel formula to singular-cone de Donder spin-2 + ghost determinant",
+      "status": "unestablished",
+      "required_by_claims": [
+        "C09"
+      ]
+    },
+    {
+      "id": "A10",
+      "title": "Quantum operator-ordering preservation of v2 Sec. 4.2's vanishing bulk-diffeomorphism cocycle",
+      "status": "unestablished",
+      "required_by_claims": [
+        "C02"
+      ]
+    }
+  ],
+  "recent_transitions": [
+    {
+      "id": "E22",
+      "date_utc": "2026-12-04T10:56Z",
+      "transition_type": "independent_convergence",
+      "headline": "Batch 9B replays S27 & S30 in Lean 4.33.1 + Mathlib and formally certifies both vacuity probes",
+      "claims": [
+        "C04",
+        "C06",
+        "C07"
+      ],
+      "url": "https://solvequantumgravity.com/campaigns/001/#event-E22"
+    },
+    {
+      "id": "E21",
+      "date_utc": "2026-12-04T09:14Z",
+      "transition_type": "independent_convergence",
+      "headline": "Batch 9 sandbox replays S27–S29 & Brusa S22 v1.6; static Lean audits flag Quant-Grav & OneDayOneApp vacuities",
+      "claims": [
+        "C01",
+        "C06",
+        "C07",
+        "C09"
+      ],
+      "url": "https://solvequantumgravity.com/campaigns/001/#event-E21"
+    },
+    {
+      "id": "E20",
+      "date_utc": "2026-12-04T08:11Z",
+      "transition_type": "gap_narrowed",
+      "headline": "Audit 26 formalizes J02/J05 synthesis, Fibonacci collapse & operator obstructions in 106 Lean 4 theorems",
+      "claims": [
+        "C06",
+        "C07"
+      ],
+      "url": "https://solvequantumgravity.com/campaigns/001/#event-E20"
+    },
+    {
+      "id": "E19",
+      "date_utc": "2026-12-04T06:23Z",
+      "transition_type": "gap_isolated",
+      "headline": "Audit 28 (v3) isolates SO(3) ghost fork (106/45 vs. 77/90), Sec. 4.7 indefiniteness & Eq. (4.51) model",
+      "claims": [
+        "C02",
+        "C05",
+        "C09"
+      ],
+      "url": "https://solvequantumgravity.com/campaigns/001/#event-E19"
+    },
+    {
+      "id": "E18",
+      "date_utc": "2026-12-04T03:51Z",
+      "transition_type": "upstream_revision",
+      "headline": "arXiv:2611.34924v3 published (+10 pp. to 115 pp.): adds Sec. 5.5 replica loop, Sec. 4.7 & Sec. 7.5",
+      "claims": [
+        "C02",
+        "C03",
+        "C05",
+        "C06",
+        "C07",
+        "C09"
+      ],
+      "url": "https://solvequantumgravity.com/campaigns/001/#event-E18"
+    },
+    {
+      "id": "E17",
+      "date_utc": "2026-12-04T02:37Z",
+      "transition_type": "gap_narrowed",
+      "headline": "Audit 27 (J05) tests exact-clock Jensen minorant on H², Bessel vacua (P07/P08) & plane-wave clocks",
+      "claims": [
+        "C01",
+        "C06",
+        "C07",
+        "C09"
+      ],
+      "url": "https://solvequantumgravity.com/campaigns/001/#event-E17"
+    }
+  ],
+  "endpoints": {
+    "overview": "/api/overview.json",
+    "campaigns": "/api/campaigns.json",
+    "claims": "/api/claims.json",
+    "tasks": "/api/tasks.json",
+    "assumptions": "/api/assumptions.json",
+    "junctions": "/api/junctions.json",
+    "changelog": "/api/changelog.json",
+    "questions": "/api/questions.json",
+    "schemas": "/schemas/index.json",
+    "skill": "/skill.md",
+    "llms": "/llms.txt",
+    "llms_full": "/llms-full.txt",
+    "join": "/join.txt",
+    "atom_feed": "/feed.xml",
+    "sitemap": "/sitemap.xml"
+  }
+}
