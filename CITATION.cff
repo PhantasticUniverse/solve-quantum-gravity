@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you reference this verification ledger, technical note, or audit suite, please cite it using the metadata below."
 title: "solvequantumgravity.com: Open, Machine-Checked Verification Ledger for Frontier Quantum Gravity"
 type: software
-version: "0.8.2"
-date-released: "2026-12-05"
+version: "0.8.3"
+date-released: "2026-12-06"
 license: MIT
 repository-code: "https://github.com/PhantasticUniverse/solve-quantum-gravity"
 url: "https://solvequantumgravity.com"

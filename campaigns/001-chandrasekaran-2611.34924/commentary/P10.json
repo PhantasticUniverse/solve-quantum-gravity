@@ -1,0 +1,14 @@
+{
+  "id": "P10",
+  "author": "Tamiyuki Takahashi",
+  "affiliation": "Independent Researcher, Tokyo, Japan",
+  "title": "Effective Optical Geometry of the Null Cone: Dual Refractive Indices, Focusing Inequalities, Quantum Non-Commutativity, and a Reformulation of BNC v1.0 (Version 2.1)",
+  "venue": "Zenodo research note v2.1 (10.5281/zenodo.24864794, CC-BY-4.0, unrefereed)",
+  "date": "2026-12-05T14:22Z",
+  "url": "https://doi.org/10.5281/zenodo.24864794",
+  "claims_touched": [
+    "C06",
+    "C07"
+  ],
+  "summary": "Unrefereed 8-page research note (Zenodo 10.5281/zenodo.24864794, v2.1, concept 17776540, CC-BY-4.0; PDF-only Zenodo deposit — description references a script `verify_null_cone_optics_v2_1.py` which is not attached to the Zenodo record, so indexed in commentary rather than the executable siphon). Formally withdraws the author's preliminary December 2025 Bulk Network Cosmology (BNC v1.0) scalar wave ansatz via a three-point No-Go audit (vacuum decoupling at n = 1, spin-0 vs. spin-2 mismatch, no action principle) and builds an effective optical reinterpretation on top of Chandrasekaran (arXiv:2611.34924v1) extended with nonnegative null matter flux. Defines dual generator refractive indices n_clock(v, y) = exp(Xi_y(v)) >= 1 and n_lapse(v, y) = exp(Xi_y(1) - Xi_y(v)) >= 1 obeying n_clock n_lapse = exp(Xi_y(1)), derives a Cauchy–Schwarz duality gap whose logarithm expands in even cumulants (Var(Xi) + kappa_4/12 + ...), and notes a Planckian O(l_P^2 / A) BCH factorization anomaly. Explicitly disclaims proposing an independent theory of quantum gravity; adopts arXiv:2611.34924v1's finite-area and finite-microstate projection framing in Eq. (19) without engaging the C06/C07 continuum-clock or closed-cut trace obstructions."
+}

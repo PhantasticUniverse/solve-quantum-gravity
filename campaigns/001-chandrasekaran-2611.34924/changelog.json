@@ -2,6 +2,35 @@
   "campaign_id": "001-chandrasekaran-2611.34924",
   "entries": [
     {
+      "id": "E23",
+      "date_utc": "2026-12-06T14:45Z",
+      "transition_type": "independent_convergence",
+      "headline": "Batch 10 build-verifies Pasterski Lean 4.36.0 + Physlib (S31), replays Brusa v1.6.1 & indexes P09–P10",
+      "detail": "Batch 10 external verification & literature update (v0.8.3, 6 Dec 2026): (1) independently build-verified S31 (`OpenPhysicsForum/null-cone-QG @ 618a779b78`, Apache-2.0, importing Sabrina Pasterski's Nov 27 Lean 4.36.0 + Physlib formalization of v1 plus Tom Ole Diem's `TraceClassBounds.lean`): `lake build` EXIT 0 across 6,869 jobs (0 warnings), exhaustive `Lean.collectAxioms` across 18/18 modules confirmed 129 theorem constants using `[Quot.sound, Classical.choice, propext]` only, and `leanchecker` EXIT 0 on 18/18 individual modules — independently corroborating C07's uniform lower-bound / exhaustion-independence hypotheses (`NormalizedSewing`, `FiniteDimension`, `TraceClassBounds`, `KMS`) while accepting `53/45` as an input def in `LogarithmicCorrection.lean`; (2) indexed P09 (`abelest`, Ashinofumiba Research, Zenodo `10.5281/zenodo.24890886`, CC-BY-4.0, citing this ledger's `/note/sec52/` as Ref. [9] and constructing 2n-dimensional Q = 0 vacuum-GR symplectic subspaces under variable finite-cap interior data against App. D.3) and P10 (Tamiyuki Takahashi, Zenodo `10.5281/zenodo.24864794`, v2.1, CC-BY-4.0, effective optical geometry reinterpretation withdrawing BNC v1.0); and (3) delta-replayed S22 Brusa v1.6.1 (Zenodo `24826529`: boost correlator `sech^2(eta/2)` reproduced to 2.6e-4 and 42-gen TT causal evolution `diag146` matched `d146_42.txt` to 5 digits) plus mik-tf S10 v1.2.3 (`cbd50a33`, `weak_value_clock.py 1` byte-identical to `weak_value_clock_M2.out`) and S11 v1.1.4 (`b7d8443d`, AST-identical code). Unlicensed watchlist repo `SocrateAI-Scientific-Agora-LeanMaster` remains held outside the siphon index pending WP6 v2 execution and toolchain verification to preserve our 100% replayed external-archive standard.",
+      "claims": [
+        "C01",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C11"
+      ],
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03",
+        "A09"
+      ],
+      "refs": [
+        "S10",
+        "S11",
+        "S22",
+        "S31",
+        "P09",
+        "P10"
+      ]
+    },
+    {
       "id": "E22",
       "date_utc": "2026-12-04T10:56Z",
       "transition_type": "independent_convergence",

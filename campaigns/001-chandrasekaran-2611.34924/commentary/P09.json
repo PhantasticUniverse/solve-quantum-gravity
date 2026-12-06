@@ -1,0 +1,14 @@
+{
+  "id": "P09",
+  "author": "abelest",
+  "affiliation": "Ashinofumiba Research (ORCID 0009-0005-9283-6538)",
+  "title": "Limits of Control of Gravitational Degrees of Freedom in State Counting for Finite Causal Diamonds: A Response from Vacuum General Relativity to Chandrasekaran's Null-Cone Quantization",
+  "venue": "Zenodo preprint v1 (10.5281/zenodo.24890886, CC-BY-4.0, unrefereed)",
+  "date": "2026-12-06T14:13Z",
+  "url": "https://doi.org/10.5281/zenodo.24890886",
+  "claims_touched": [
+    "C01",
+    "C07"
+  ],
+  "summary": "Unrefereed 13-page analytic vacuum-GR preprint (Zenodo 10.5281/zenodo.24890886, v1, concept 24890885, CC-BY-4.0; AI-use disclosure states an AI-integrated research system assisted preparation under author direction; no shipped code; cites arXiv:2611.34924v3 alongside Mogni P05, Silva P04, Romero P06, Reisenberger 1211.3880, Aretakis–Czimek–Rodnianski 2107.02449, and this ledger's standalone Sec. 5.3 technical note at solvequantumgravity.com/note/sec52/ as Ref. [9]). Examines the radiative degree-of-freedom estimate in Chandrasekaran's Appendix D.3 (Eqs. D.42c, D.45–D.46) within 4D vacuum general relativity (Lambda = 0) near Minkowski with finite cap radius epsilon = 1/4 and fixed total corner area under explicit local elliptic-constraint regularity hypotheses (H1–H3). Without disputing (D.42c) on fixed cap and corner data, proves (Propositions 1, 1a, 2 & Corollary) that when variable cap-interior data are allowed, for every finite integer n >= 1 there exists a 2n-dimensional tangent subspace of vacuum constraint solutions on which first variations of incoming null data and the radiative quadratic form Q vanish identically while the full Einstein–Hilbert symplectic form is nondegenerate. On the same family, quadratic Hawking mass m_H is positive definite (O(eta^2)) while clock excess obeys Delta T = O(eta^4) along fixed directions, so m_H <= K (Delta T)^alpha fails for all alpha > 1/2 unless additional cap-sensitive observables (at least 2n with positive-definite cost Hessian) or a justified reduction are supplied. Explicitly scoped as a local tangent-space obstruction at finite cap size; does not decide Sec. 5.3 gluing, quantum clock spectra, full Hilbert-space dimension, or the shrinking-vertex limit."
+}

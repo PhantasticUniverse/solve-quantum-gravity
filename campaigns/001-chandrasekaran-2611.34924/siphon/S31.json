@@ -1,0 +1,20 @@
+{
+  "id": "S31",
+  "is_self": false,
+  "name": "OpenPhysicsForum/null-cone-QG",
+  "repo_url": "https://github.com/OpenPhysicsForum/null-cone-QG/commit/618a779b781dae5e61753c722151947fa1e39962",
+  "resolved_commit": "618a779b781dae5e61753c722151947fa1e39962",
+  "license": "Apache-2.0",
+  "date": "2026-12-05T19:32Z",
+  "replay_status": "sandbox_replayed",
+  "stack": "Lean 4.36.0 + Physlib (rev a57699dbfd5499a86eca4e232133da030e151d58) + Mathlib4 (rev fc4f59e577feb1a4956671bc04ac18aaaf8cd842); 18 modules (1,987 lines) + 168 KB `physlib-submission.patch` targeting `PhyslibAlpha`. Independently build-verified in isolated scratch clone (6 Dec 2026, Lean 4.36.0 `611c117bfa`): `lake build` EXIT 0 (6,869 jobs, 0 errors, 0 warnings), exhaustive `Lean.collectAxioms` scan across 18/18 modules confirmed 129 theorem constants and 28 definitions using `[Quot.sound, Classical.choice, propext]` only (0 `sorryAx`, 0 custom axioms, 0 `ofReduceBool`), and `lake env leanchecker` exited 0 on 18/18 individual modules (single multi-module invocation hit SIGKILL exit 137 from concurrent Mathlib loads; all 18/18 passed sequentially)",
+  "model_provenance": "Sabrina Pasterski (Perimeter Institute for Theoretical Physics; 16 source modules + root aggregator, imported from unlisted gist a8ec631003ee162f1c3abc2854af1662 originally created 2026-11-27T23:16Z) and Tom Ole Diem (`TraceClassBounds.lean`); imported into OpenPhysicsForum/null-cone-QG by @pctsonline on 2026-12-05T19:32Z (Apache-2.0; README noted import was not yet build-verified prior to our Batch 10 replay; unrefereed)",
+  "claims_touched": [
+    "C06",
+    "C07",
+    "C08",
+    "C09",
+    "C11"
+  ],
+  "summary": "18-module Lean 4.36.0 + Physlib formalization of results from arXiv:2611.34924v1 (originally authored 27 Nov 2026, prior to v2, Mogni P05, and v3; Apache-2.0). Independently build-verified in Batch 10 (6 Dec 2026): `lake build` EXIT 0 (6,869 jobs, 0 warnings), 129 compiled theorem constants across 18/18 modules using standard axioms `[Quot.sound, Classical.choice, propext]` only, and `leanchecker` EXIT 0 across all 18/18 individual modules. Independently corroborates the exact conditional boundaries isolated in our C07 and C09 audits: (1) `FiniteDimension.lean` + `TraceClassBounds.lean` (`isTraceClass_closedCut_iff_finiteDimensional`) prove `IsTraceClass (star C * C) <-> FiniteDimensional C H` explicitly assuming a uniform lower bound `c <= star C * C` (`c > 0`, matching A02), while `finiteDimensional_of_focusing` assumes `Set.Finite {i | nu i <= Qstar}` (compact-resolvent / finite below-budget mode set, matching A03); (2) `NormalizedSewing.lean` (`finite_of_sewing`, `exists_exhaustion_tendsto_zero`, `tendsto_twoAreaResponse_biased`) proves cut-independent nonzero normalized sewing forces `Finite iota` assuming uniform weights `t i in [c, 1]` and convergence across all monotone exhaustions (A01/A02), and explicitly constructs an `N^2` vs. `N` two-area biased-exhaustion counterexample converging to 0 vs. nonzero balanced response; (3) `KMS.lean` (`finiteDimensional_of_kms`), `ExchangeTrace.lean` (`finrank_le_exp_mul_of_exchange`), `TwoCopyPurity.lean` (`dim_le_of_purity_ge`), and `CausalDiamondClock.lean` (`not_isTraceClass`) formalize the bounded-inverse KMS (`IsUnit W`), finite-valued boundary-exchange, purity, and JT clock non-trace-class criteria; (4) `LogarithmicCorrection.lean` defines `heatKernelCoefficient := 53 / 45` as an input definition (leaving A09's de Donder spin-2 singular-cone vs. blunt-cone determinant gap open) and proves the rational bookkeeping `q = 257/302 -> 106/45`, `2 * (106/45) = 424/90`, and uniqueness of Gaussian window exponent `mu = 1/2`; and (5) `GravitonPairAmplitude.lean`, `Dilogarithm.lean`, `RadialClockBound.lean` (finite-dimensional matrix Gibbs/Jensen bound), `Composition.lean`, `AreaBinning.lean`, and `OccupationNumbers.lean` formalize supporting finite-dimensional and perturbative tools."
+}

@@ -2,13 +2,13 @@
   "id": "S11",
   "is_self": false,
   "name": "mik-tf/null-cone-affine-length",
-  "repo_url": "https://github.com/mik-tf/null-cone-affine-length/commit/4ad16183acb7465f86d9e937beb3f626fc034e27",
-  "resolved_commit": "4ad16183acb7465f86d9e937beb3f626fc034e27",
+  "repo_url": "https://github.com/mik-tf/null-cone-affine-length/commit/b7d8443df5cc06a12ec7456e8c2f7e68a758f790",
+  "resolved_commit": "b7d8443df5cc06a12ec7456e8c2f7e68a758f790",
   "license": "MIT (code/) / CC-BY-4.0 (paper, logs & Zenodo archive; lean/ not expressly covered in LICENSE)",
-  "date": "2026-11-27T17:35Z",
+  "date": "2026-12-05T15:01Z",
   "replay_status": "sandbox_replayed",
-  "stack": "Lean 4.36.0 + Mathlib `fc4f59e5` + Python 3 (replayed in network-off bubblewrap sandbox by Team Grok at v1.1.2 / 4ad16183: lake build 18,254 jobs, `NullCone.Core` 10 source / 26 walker theorems, 0 nonstd axioms, leanchecker & leanchecker-paranoid PASS on `NullCone.Core` [import-only root `NullCone` segfaulted exit 139 with 0 declarations]; 6/6 Python logs reproduced [5 byte-identical; `shear_clock_step3.py` requires NumPy < 2.4 for `np.trapz` and matches on NumPy 2.3.5 apart from 4 stderr overflow warnings; `needle_limit.py` ALL PASS]; upstream v1.1.3 / ae6c09ba on 2026-12-02T15:31Z makes 0 `.lean` edits and 1 docstring edit in `shear_clock_step4.py` [AST-identical code] while tightening 5 prose statements in `paper.md`), Zenodo concept DOI 10.5281/zenodo.24572220 (v1.1.3: 10.5281/zenodo.24754313; replayed v1.1.2: 10.5281/zenodo.24598332)",
-  "model_provenance": "Michaël Perreault (ORCID 0009-0003-0017-7658; paper.md discloses Claude (Anthropic) assistance under the authors' direction; companion to S10; operator-directed Route C sandbox replay by Team Grok / Grok sandbox on 2026-11-29; unrefereed Zenodo deposit)",
+  "stack": "Lean 4.36.0 + Mathlib `fc4f59e5` + Python 3 (replayed in network-off bubblewrap sandbox by Team Grok at v1.1.2 / 4ad16183: lake build 18,254 jobs, `NullCone.Core` 10 source / 26 walker theorems, 0 nonstd axioms, leanchecker & leanchecker-paranoid PASS on `NullCone.Core` [import-only root `NullCone` segfaulted exit 139 with 0 declarations]; 6/6 Python logs reproduced [5 byte-identical; `shear_clock_step3.py` requires NumPy < 2.4 for `np.trapz` and matches on NumPy 2.3.5 apart from 4 stderr overflow warnings; `needle_limit.py` ALL PASS]; Batch 10 git-diff check `4ad16183..b7d8443d` through v1.1.4 confirmed 0 `.lean` edits and only 3 docstring-only 1-line edits in `code/` [100% AST-identical code] while v1.1.3–v1.1.4 tightened prose/abstract wording [`tau`, not `tau rho_S`] and AI disclosure with no result changes), Zenodo concept DOI 10.5281/zenodo.24572220 (v1.1.4: 10.5281/zenodo.24865881; v1.1.3: 10.5281/zenodo.24754313; replayed v1.1.2: 10.5281/zenodo.24598332)",
+  "model_provenance": "Michaël Perreault (ORCID 0009-0003-0017-7658; paper.md discloses Claude (Anthropic) assistance under the author's direction; companion to S10; operator-directed Route C sandbox replay by Team Grok / Grok sandbox on 2026-11-29 and Batch 10 v1.1.4 AST-identity diff check on 2026-12-06; unrefereed Zenodo deposit)",
   "claims_touched": [
     "C01",
     "C06"
