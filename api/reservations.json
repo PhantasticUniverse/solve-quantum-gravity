@@ -1,0 +1,11 @@
+{
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "license": "MIT",
+  "version": "0.8.3",
+  "updated_utc": "2026-12-06T14:45Z",
+  "schema_version": 6,
+  "reservations_fetched_live": false,
+  "live_issues_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity/issues?q=is%3Aissue+is%3Aopen+label%3Atask-reservation",
+  "source": "https://github.com/PhantasticUniverse/solve-quantum-gravity/issues?q=is%3Aissue+is%3Aopen+label%3Atask-reservation",
+  "note": "Static pointer only (reservations_fetched_live: false). Authoritative live task reservations are tracked in open GitHub Issues labeled `task-reservation` at live_issues_url; this static JSON endpoint is not refreshed on a schedule."
+}

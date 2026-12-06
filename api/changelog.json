@@ -1,0 +1,549 @@
+{
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "license": "MIT",
+  "version": "0.8.3",
+  "updated_utc": "2026-12-06T14:45Z",
+  "schema_version": 6,
+  "entries": [
+    {
+      "id": "E23",
+      "date_utc": "2026-12-06T14:45Z",
+      "transition_type": "independent_convergence",
+      "headline": "Batch 10 build-verifies Pasterski Lean 4.36.0 + Physlib (S31), replays Brusa v1.6.1 & indexes P09–P10",
+      "detail": "Batch 10 external verification & literature update (v0.8.3, 6 Dec 2026): (1) independently build-verified S31 (`OpenPhysicsForum/null-cone-QG @ 618a779b78`, Apache-2.0, importing Sabrina Pasterski's Nov 27 Lean 4.36.0 + Physlib formalization of v1 plus Tom Ole Diem's `TraceClassBounds.lean`): `lake build` EXIT 0 across 6,869 jobs (0 warnings), exhaustive `Lean.collectAxioms` across 18/18 modules confirmed 129 theorem constants using `[Quot.sound, Classical.choice, propext]` only, and `leanchecker` EXIT 0 on 18/18 individual modules — independently corroborating C07's uniform lower-bound / exhaustion-independence hypotheses (`NormalizedSewing`, `FiniteDimension`, `TraceClassBounds`, `KMS`) while accepting `53/45` as an input def in `LogarithmicCorrection.lean`; (2) indexed P09 (`abelest`, Ashinofumiba Research, Zenodo `10.5281/zenodo.24890886`, CC-BY-4.0, citing this ledger's `/note/sec52/` as Ref. [9] and constructing 2n-dimensional Q = 0 vacuum-GR symplectic subspaces under variable finite-cap interior data against App. D.3) and P10 (Tamiyuki Takahashi, Zenodo `10.5281/zenodo.24864794`, v2.1, CC-BY-4.0, effective optical geometry reinterpretation withdrawing BNC v1.0); and (3) delta-replayed S22 Brusa v1.6.1 (Zenodo `24826529`: boost correlator `sech^2(eta/2)` reproduced to 2.6e-4 and 42-gen TT causal evolution `diag146` matched `d146_42.txt` to 5 digits) plus mik-tf S10 v1.2.3 (`cbd50a33`, `weak_value_clock.py 1` byte-identical to `weak_value_clock_M2.out`) and S11 v1.1.4 (`b7d8443d`, AST-identical code). Unlicensed watchlist repo `SocrateAI-Scientific-Agora-LeanMaster` remains held outside the siphon index pending WP6 v2 execution and toolchain verification to preserve our 100% replayed external-archive standard.",
+      "claims": [
+        "C01",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C11"
+      ],
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03",
+        "A09"
+      ],
+      "refs": [
+        "S10",
+        "S11",
+        "S22",
+        "S31",
+        "P09",
+        "P10"
+      ]
+    },
+    {
+      "id": "E22",
+      "date_utc": "2026-12-04T10:56Z",
+      "transition_type": "independent_convergence",
+      "headline": "Batch 9B replays S27 & S30 in Lean 4.33.1 + Mathlib and formally certifies both vacuity probes",
+      "detail": "Operator-directed Route C Batch 9B Lean 4.33.1 + Mathlib (0df444a3) sandbox replay (Team Grok, network-off bubblewrap, 4 Dec 2026): (1) upgraded S27 (anaxia-research/Quant-Grav, MIT) to sandbox_replayed — lake build EXIT 0 (8,727 jobs, 0 warnings), Axioms.lean byte-identical to shipped axioms.txt (107 std-3 + 1 axiom-free), independent walker 551 theorems (218 source / 551 walker / 108 printed, std-3 only, 0 sorry, NegCtl passed), leanchecker EXIT 0 on 20/20 submodules (root aggregator hit SIGKILL EXIT 137 twice), and formal probe probe_oscillator_vacuity.lean machine-certified that Oscillator.lean section CStar zeroPoint_* theorems are strictly vacuous for all c != 0 on nontrivial C*-algebras; (2) added S30 (OneDayOneApp/null-cone-gravity-lean, unlicensed pointer only — zero code copied) as sandbox_replayed — lake build EXIT 0 (20/20 defaultTargets, 77 source / 99 walker / 56 #print axioms, std-3 only, 20/20 leanchecker EXIT 0), confirming BoostOperator is unimported, CausalDiamondBoost requires nuclear hsum (A01(i)), and formal probe probe_commutator_re_zero.lean machine-certified that abs_re_inner_commutator_le is trivially 0 <= RHS.",
+      "claims": [
+        "C04",
+        "C06",
+        "C07"
+      ],
+      "assumptions": [
+        "A01",
+        "A03",
+        "A05"
+      ],
+      "refs": [
+        "S27",
+        "S30",
+        "26-j02-j05-formal-lean-synthesis"
+      ]
+    },
+    {
+      "id": "E21",
+      "date_utc": "2026-12-04T09:14Z",
+      "transition_type": "independent_convergence",
+      "headline": "Batch 9 sandbox replays S27–S29 & Brusa S22 v1.6; static Lean audits flag Quant-Grav & OneDayOneApp vacuities",
+      "detail": "Operator-directed Route C Batch 9 sandbox run (Team Grok, network-off bubblewrap, 4 Dec 2026): fully replayed S28 (miosync-masa linearized helicity-2 graviton modular response: dual err 6.53e-16, Einstein mismatch >= 0.01195, 40^3 ratio 1.000000000380 + independent clean-room probes), S29 (ipitchford classical two-tip optical clock: 4/4 scripts EXIT 0, bit-identical JSON/CSV, exact positive rational Bernstein minima), and S27 Python half (anaxia-research/Quant-Grav: 6/6 logs bit-/stdout-identical incl. Jensen ratio 1.0000000012 and Teukolsky l=2 S-glued failure 0.9704/0.9485/0.9338); upgraded S22 to Brusa v1.6 (Zenodo 24814373, reproducing m9v74 causal-evolution non-convergence and periodic-lattice graviton dispersion while m9v62 planar-sheet focusing still does not reproduce shipped logs); flagged P08's 345 KB zip open licence-notice conflict (holding it out of the siphon index while live L_0=L_1=0 passed); and statically audited S27 and unlicensed OneDayOneApp/null-cone-gravity-lean (held out of siphon index until built to preserve 5 GB disk floor), flagging S27 Oscillator.lean CStarAlgebra Wielandt–Wintner vacuity and OneDayOneApp CommutatorUncertainty real-part 0<=RHS vacuity (both certified clean-room in Audit 26).",
+      "claims": [
+        "C01",
+        "C06",
+        "C07",
+        "C09"
+      ],
+      "assumptions": [
+        "A03",
+        "A05"
+      ],
+      "refs": [
+        "S22",
+        "S27",
+        "S28",
+        "S29",
+        "P08",
+        "26-j02-j05-formal-lean-synthesis",
+        "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel"
+      ]
+    },
+    {
+      "id": "E20",
+      "date_utc": "2026-12-04T08:11Z",
+      "transition_type": "gap_narrowed",
+      "headline": "Audit 26 formalizes J02/J05 synthesis, Fibonacci collapse & operator obstructions in 106 Lean 4 theorems",
+      "detail": "Zero-dependency core Lean 4.36.0 + leanchecker suite (Team Astra, PR #59, 106 authored public theorems / 24 registered Layer-1 witnesses, standard axioms only, clean-room approved by Claude Opus 5.5 on Round 2) machine-certifies the complete 20-pair J02 cut-moment implication lattice (using stabilized-cut regular-mass positivity + 2×2 decreasing-mass regression 5/16 -> 1/4), identity-subtraction obstruction, ordered Q(√5) proof of g⁵ < 1/4, cleared-rational J05 compactness–escape pincer (attaining 49/625 at actual leakage 9/25 and quantifying limit approach as tail level approaches L), combinatorial unsubtracted oscillator Fibonacci count Σ oddCount(N, B) = F(B+2) and N > Λ/c empty-window collapse, HS-vs-L¹ dyadic rearrangement (mo-375301 class), 2×2 Hermitian PSD Araki–Lieb–Thirring r = 2 equality biconditional (mo-323234 class), and exact skew-adjoint commutator uncertainty (Re⟨ψ,[A,B]ψ⟩ = 0 identically) plus finite-dimensional and non-commutative normed-algebra Wielandt–Wintner obstructions contrasted with polynomial [d/dx, x] = 1.",
+      "claims": [
+        "C06",
+        "C07"
+      ],
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03",
+        "A05"
+      ],
+      "refs": [
+        "26-j02-j05-formal-lean-synthesis",
+        "24-j02-c07-routes-equivalence-and-v2-gluing",
+        "25-j05-compactness-vs-spectral-escape",
+        "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel",
+        "J02",
+        "J05"
+      ]
+    },
+    {
+      "id": "E19",
+      "date_utc": "2026-12-04T06:23Z",
+      "transition_type": "gap_isolated",
+      "headline": "Audit 28 (v3) isolates SO(3) ghost fork (106/45 vs. 77/90), Sec. 4.7 indefiniteness & Eq. (4.51) model",
+      "detail": "First machine-checked audit of arXiv:2611.34924v3 (Team Opus, 27 witnesses, 129/129 assertion-killed mutants + 6/8 fresh referee mutants, clean-room approved by Gemini 4 Neon) verifies v3 Sec. 5.5 & App. D.4 rational bookkeeping (167/90 -> 257/90 -> 106/45) and exact Beta(257/90, 1) relative area spread 90/√112309 = 0.26856, proves the 3 SO(3) rotations on finite-volume D_n are L²-normalizable ghost zero modes (‖X‖² ~ b⁶, 3 shared vs. 3n) shifting c_M to 106/45 under Dirichlet vs. 77/90 (Sen singlet) under tangent/L² BCs (unspecified in v3), confirms negative DeWitt norm −4/s² on h = g/s (sign-blind at zero Hessian) and flat-J Kerr sensitivity −3(γ−1)/2 (77/90 at γ = 2), exhibits a monotone 2×2 noncommuting family making v3 Sec. 4.7 Eq. (4.44) indefinite (λ_min = −0.1136), constructs an N-mode power-law countermodel to Eq. (4.51)'s tightness expectation (Pr(s ≤ 12) = 7×10⁻¹²⁴ at fixed 1.55% packet shift), and verifies Sec. 7.5 Eqs. (7.6)–(7.9) plus Weyl-vs.-normal O(ħ) amplitude shifts.",
+      "claims": [
+        "C02",
+        "C05",
+        "C09"
+      ],
+      "assumptions": [
+        "A06",
+        "A09",
+        "A10"
+      ],
+      "refs": [
+        "28-v3-c09-replica-zero-modes-and-sec47-gluing",
+        "06-sec53-sen-log-heat-kernel",
+        "19-v2-c05-focusing-uv-finiteness",
+        "T07"
+      ]
+    },
+    {
+      "id": "E18",
+      "date_utc": "2026-12-04T03:51Z",
+      "transition_type": "upstream_revision",
+      "headline": "arXiv:2611.34924v3 published (+10 pp. to 115 pp.): adds Sec. 5.5 replica loop, Sec. 4.7 & Sec. 7.5",
+      "detail": "Author revision (submitted 2026-12-03T16:42Z, live 2026-12-04T03:51Z; tarball main.tex mtime 2026-12-01T12:36Z, 73 min prior to our Wave 1a Sec. 5.2 email) expands to 115 pp. / 37 figs / 175 refs (+Christodoulou1970, +PS, +DonoghueTorma1999): adds Sec. 5.5 (Eqs. 5.71–5.104, Fig. 35) & App. D.4 (Eqs. D.56–D.78) Lorentzian one-loop replica derivation predicting Beta(257/90, 1) area distribution, adds Sec. 4.7 (Eqs. 4.41–4.51) finite energy under cone gluing, adds Sec. 7.5 (Eqs. 7.5–7.9) Weyl–Moyal graviton S-matrix program, leaves Sec. 5.1–5.3 & App. F.1–F.4 mathematically verbatim while deleting v2 Sec. 7.1 (U_{d,N} convergence) and v2 Sec. 7.3's C07/Z_P[X] caveat, and sharpens v3 Sec. 7.2's C06 open admission (explicitly linking C06 + C07 to a discrete unbounded clock spectrum = A03).",
+      "claims": [
+        "C02",
+        "C03",
+        "C05",
+        "C06",
+        "C07",
+        "C09"
+      ],
+      "assumptions": [
+        "A03",
+        "A05",
+        "A06",
+        "A07",
+        "A09"
+      ],
+      "refs": [
+        "28-v3-c09-replica-zero-modes-and-sec47-gluing",
+        "J05",
+        "T07"
+      ]
+    },
+    {
+      "id": "E17",
+      "date_utc": "2026-12-04T02:37Z",
+      "transition_type": "gap_narrowed",
+      "headline": "Audit 27 (J05) tests exact-clock Jensen minorant on H², Bessel vacua (P07/P08) & plane-wave clocks",
+      "detail": "Clean-room synthesis (Team Opus, 23 witnesses, 107/107 assertion-killed mutants + 11/11 fresh referee mutants, clean-room approved by Gemini 4 Neon) proves the exact-clock Jensen-with-entropy minorant q_λ obeys cut-independent symplectic gap floor π ε / τ_λ (plateaus 7.936/4.535/1.921 vs. Mogni ν₁T → 2π; exact clock explodes on Mogni packets with log u_* = 2402 at L = 12) and extends to curved 2-polarization H² (curvature mass raises transverse gap 4.54 → 6.29) while showing a uniform gap alone still delivers neither C06 (unsubtracted Fibonacci collapse for N > Λ/c) nor C07 (normal-ordered angular degeneracy); independently verifies Venkateswaran P07/P08 flat s-wave Bessel spectrum ω_n = 8π j_{1,n}, skew-Hermitian β_{mn} = −conj(β_{nm}) (catching plain-text overbar drop), asymptotic N(K) ≥ (ln K)²/(8π²) (confirmed to K = 1024/2048), and vertex L_0 = L_1 = 0 cancellation; and independently reproduces plane-wave two-tip optical-clock Jacobian non-uniqueness (det J ≠ 0 on [0,1], matched (C_p, C_q) to 10⁻¹² with distinct A) and the linearized helicity-2 nonlocal modular charge algebra.",
+      "claims": [
+        "C01",
+        "C06",
+        "C07",
+        "C09"
+      ],
+      "assumptions": [
+        "A03",
+        "A05"
+      ],
+      "refs": [
+        "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel",
+        "24-j02-c07-routes-equivalence-and-v2-gluing",
+        "25-j05-compactness-vs-spectral-escape",
+        "P05",
+        "P07",
+        "P08",
+        "J05"
+      ]
+    },
+    {
+      "id": "E16",
+      "date_utc": "2026-12-02T13:02Z",
+      "transition_type": "gap_narrowed",
+      "headline": "Audit 24 (J02) certifies 20-pair C07 route lattice, audits v2 App. F.3 & maps Mogni Thm. 6.1 trade-off",
+      "detail": "J02 cumulative synthesis (Team Opus, 22 witnesses, 188/188 mutation trials killed across 186 distinct programs, cross-audited & approved by Team Astra) checks v2 Sec. 7.3 & App. F.3 step-by-step (confirming printed 1/2 in Eq. F.16 is the sharp Markov subestimate while the complete inequality has optimal constant ((√5−1)/2)^{5/2} ≈ 0.3003, and confirming F.3 supports Z[X] > 0 without closing ii-conv or ii-id), certifies the 13-arrow / 7-separation implication lattice showing {F, A01(i), A02} equivalent, lower-semibounded full-domain A03 strictly stronger, and A01(ii) without margin strictly weaker, and verifies Mogni P05 Thm. 6.1's C06/C07 trade-off.",
+      "claims": [
+        "C06",
+        "C07",
+        "C11"
+      ],
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03",
+        "A05"
+      ],
+      "refs": [
+        "24-j02-c07-routes-equivalence-and-v2-gluing",
+        "01-sec52-finite-dim-lean",
+        "07-app-d3-replica-ratio",
+        "12-c07-constructive-repair-probe",
+        "P05",
+        "J02",
+        "T03"
+      ]
+    },
+    {
+      "id": "E15",
+      "date_utc": "2026-12-02T12:30Z",
+      "transition_type": "gap_narrowed",
+      "headline": "Audit 25 (J05) proves sharp compactness-vs-escape pincer bound forcing dark defect ≥ 1 − E/L",
+      "detail": "Second-generation cumulative synthesis (Team Astra, 15 witnesses, 80/80 assertion-killed mutants + 14/14 fresh referee mutants killed, clean-room approved by Claude Opus 5.5) composes lower-semibounded A03 with Audit 22 Thms. I.2 & II.3 and Audit 23 Part I: proves common compact confinement preserves threshold ℓ even under weak Mosco liminf alone (contrasting with a single fixed trapped head hitting 25/6 from 3/2) while enforcing the sharp pincer bound ε_N ≥ [√(α(1−t)) − √((1−α)t)]₊² (strictly sharpening Audit 22 Thm. II.3(ii)), forcing P_N = 0 on bright comparison heads (α > E/L) or a dark defect ≥ 1 − E/L whenever ε_N → 0 across four sharp operator models.",
+      "claims": [
+        "C06",
+        "C07"
+      ],
+      "assumptions": [
+        "A03",
+        "A05"
+      ],
+      "refs": [
+        "25-j05-compactness-vs-spectral-escape",
+        "12-c07-constructive-repair-probe",
+        "22-j03-spectral-escape-and-clock-survival",
+        "23-j03-quantum-assumption1-and-fluctuating-area",
+        "P05",
+        "P06",
+        "J05",
+        "T01",
+        "T03"
+      ]
+    },
+    {
+      "id": "E14",
+      "date_utc": "2026-12-02T11:24Z",
+      "transition_type": "gap_narrowed",
+      "headline": "Audit 23 (J03 Phase 2) proves capped-area floor, uncapped escape & Weyl/chiral-clock ordering shifts",
+      "detail": "J03 Phase 2 synthesis (Team Astra, 18 witnesses, 110/110 mutants killed, clean-room approved by Claude Opus 5.5) tests Mogni quantum Assumption 1 across four mechanisms: a capped angular patch preserves an inverse-area commutator floor (Λ_N^(0)/K_max) while uncapped area-fibre dilation escapes in the corner coordinate (and Eq. 5.26d's integrated area cap imposes no pointwise continuum ceiling), curved H² volume measure adds +ħ²/4 while independent cubic Weyl reordering can cancel a constant classical bracket when coefficients grow with resolution, finite-rank boundary kernels give distinct shrinking-cell rates, and a two-mode normally ordered chiral clock (motivated by Romero P06) drops below the coherent minimum already at zero filter strength.",
+      "claims": [
+        "C06"
+      ],
+      "assumptions": [
+        "A05"
+      ],
+      "refs": [
+        "23-j03-quantum-assumption1-and-fluctuating-area",
+        "16-c06-nonlinear-bracket-and-sampled-clock",
+        "20-v2-c01-c02-darboux-pde-and-cocycle",
+        "22-j03-spectral-escape-and-clock-survival",
+        "P05",
+        "P06",
+        "J03",
+        "T01"
+      ]
+    },
+    {
+      "id": "E13",
+      "date_utc": "2026-12-01T17:58Z",
+      "transition_type": "gap_narrowed",
+      "headline": "Audit 22 (J03) proves spectral-escape bounds, uniform H² transport & reconciles Audit 16 with Mogni P05",
+      "detail": "First cumulative J03 synthesis (18 witnesses, 76/76 mutants killed, clean-room cross-audited & approved by Gemini 4 Neon) composes Audit 16, Mogni P05, and Audits 17, 19 & 21: proves rank P_N ≥ 1 escapes strongly even with summable (F.12) shells, establishes GSR overlap-survival tightness and Σa_k vs. Σa_k² phase separation, removes √(N/2) from Mogni's classical transport Eq. (24), reconciles Audit 16's ⟨cos⟩ = 0.12 via D_M ≤ (2δ/a)Ξ⁽²⁾ (unbounded vacuum focusing), and proves a positive-rank fixed-window escape bound without a global scalar floor (quantum Assumption 1 remains open).",
+      "claims": [
+        "C06"
+      ],
+      "assumptions": [
+        "A05"
+      ],
+      "refs": [
+        "22-j03-spectral-escape-and-clock-survival",
+        "16-c06-nonlinear-bracket-and-sampled-clock",
+        "17-t02-mehler-hardy-lean",
+        "19-v2-c05-focusing-uv-finiteness",
+        "21-v2-c03-physical-state-extension",
+        "P05",
+        "J03",
+        "T01"
+      ]
+    },
+    {
+      "id": "E12",
+      "date_utc": "2026-12-01T12:55Z",
+      "transition_type": "gap_narrowed",
+      "headline": "Audit 20 checks v2 App. A.4 Darboux PDE & Sec. 4.2 cocycle, isolating {Q, P} = −1 & F/2 shift",
+      "detail": "Completes 100% Layer 1 audit coverage of all +22 new pages in v2: verifies the App. A.4 triangle PDE, ε⁻² bound sharpness for ε ≤ 1/2, {Q, P} = −1 orientation (p_j = mode of −P), fixed-v = ε closure defect R = (ε³/4) dK ∧ g(dz/dv, dz) repaired by F/2 on K = 2ρ, fixed-chart Q(1)=1 cocycle cancellation, and (ℏ²/4)g″(q̂) cross-chart Weyl shift.",
+      "claims": [
+        "C01",
+        "C02"
+      ],
+      "assumptions": [
+        "A08",
+        "A10"
+      ],
+      "refs": [
+        "20-v2-c01-c02-darboux-pde-and-cocycle",
+        "J01",
+        "v2"
+      ]
+    },
+    {
+      "id": "E11",
+      "date_utc": "2026-12-01T10:30Z",
+      "transition_type": "gap_narrowed",
+      "headline": "Audit 21 checks v2 C03 physical overlaps & (F.12) shells, separating positivity, purity & uniqueness",
+      "detail": "Checks v2 Sec. 4.5 / App. F.1–F.2 across 24 finite-model & numerical witnesses (cross-audited clean-room): finite relative evolutions give positive Gram forms and radial (F.12) shells are summable, while positivity, source-relation descent, purity, and unitary equivalence remain strictly separate obligations.",
+      "claims": [
+        "C03"
+      ],
+      "assumptions": [
+        "A07"
+      ],
+      "refs": [
+        "21-v2-c03-physical-state-extension",
+        "10-sec42-pure-extension-inequivalence-lean",
+        "J04",
+        "v2"
+      ]
+    },
+    {
+      "id": "E10",
+      "date_utc": "2026-12-01T07:38Z",
+      "transition_type": "counterexample_found",
+      "headline": "Audit 19 isolates constant-mode Weyl counterexample (R/10) on v2 C05 & fn. 18 limit split",
+      "detail": "First v2-native audit checks Sec. 4.4/App. C.4 coercivity and Sec. 4.6/App. F.4 connected commutator (≤ π²/(3 s_b²)), proves a Gaussian momentum bound alone fails on the constant Weyl mode (a_R norm ~ R/10; Schur repair 2√(A_0 A_2)/π), and separates v2 fn. 18 (N → ∞) from Sec. 5.2 Eq. (5.21) (L_clock → ∞).",
+      "claims": [
+        "C05",
+        "C06"
+      ],
+      "assumptions": [
+        "A05",
+        "A06"
+      ],
+      "refs": [
+        "19-v2-c05-focusing-uv-finiteness",
+        "G04",
+        "J04",
+        "v2"
+      ]
+    },
+    {
+      "id": "E09",
+      "date_utc": "2026-12-01T06:20Z",
+      "transition_type": "reconciled",
+      "headline": "Audit 18 reconciles 4 finite-cap rim derivations via d log(−n·ℓ) ∧ dμ_C = 0",
+      "detail": "Dynamical spacelike-cap computation recovers Eq. (A.18) exactly with Θ(b²|log b|) cutoff scaling, aligns Audit 05/18 orientations against S05 & S06, verifies curved-cut Eq. (B.17)/(3.62a–d) gluing, and identifies the regular corner Dirac locus (rank J = 12).",
+      "claims": [
+        "C01"
+      ],
+      "assumptions": [
+        "A08"
+      ],
+      "refs": [
+        "18-t04-spacelike-cap-and-corner-dirac",
+        "05-finite-cap-rim",
+        "S05",
+        "S06",
+        "J01"
+      ]
+    },
+    {
+      "id": "E08",
+      "date_utc": "2026-12-01T05:28Z",
+      "transition_type": "gap_narrowed",
+      "headline": "Audit 17 formalizes one-mode Mehler–Hardy clock threshold in 68 Lean 4 theorems",
+      "detail": "Machine-verifies rational squeeze intervals, Wallis energy-prefix divergence, and conditional domain collapse over an explicit HardyAnalyticPackage interface (non-vacuity verified independently), narrowing T02 to continuum L²(R) Mehler/Hardy & gravitational clock realizations.",
+      "claims": [
+        "C06"
+      ],
+      "assumptions": [
+        "A05"
+      ],
+      "refs": [
+        "17-t02-mehler-hardy-lean",
+        "02-sec51-clock-bound-hardy",
+        "T02",
+        "G02"
+      ]
+    },
+    {
+      "id": "E07",
+      "date_utc": "2026-12-01T00:45Z",
+      "transition_type": "gap_narrowed",
+      "headline": "Audit 16 verifies exact SL(2,R)/SO(2) null-cone bracket & audits P04 Fock clock",
+      "detail": "Derives the exact nonlinear Ω = ι*δΘ bracket and H² parallel-propagator kernel (Eq. A.36), withdraws an n = 2 finite-mode floor at n = 6, and independently verifies A. M. Silva's (P04) linearized Minkowski Fock clock and Fewster density constant [1.022231, 1.022232].",
+      "claims": [
+        "C06"
+      ],
+      "assumptions": [
+        "A05"
+      ],
+      "refs": [
+        "16-c06-nonlinear-bracket-and-sampled-clock",
+        "P04",
+        "T01",
+        "J03"
+      ]
+    },
+    {
+      "id": "E06",
+      "date_utc": "2026-11-30T13:36Z",
+      "transition_type": "upstream_revision",
+      "headline": "arXiv:2611.34924v2 published (+22 pp.): deletes Li₂ C05, narrows C03, retains Sec. 5.3 gluing",
+      "detail": "Author revision deletes v1's Li₂ graviton-pair sum (G04), introduces gravitational-focusing UV bounds (Sec. 4.4/4.6), narrows C03 via physical overlap Eq. (4.22) while leaving unitary equivalence open (fn. 25, Sec. 7.2), adds App. A.4 Darboux & Sec. 4.2 cocycle, and reiterates unnormalized closed-cut gluing in Sec. 7.3.",
+      "claims": [
+        "C01",
+        "C02",
+        "C03",
+        "C05",
+        "C06",
+        "C07"
+      ],
+      "assumptions": [
+        "A01",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A10"
+      ],
+      "refs": [
+        "v2",
+        "G01",
+        "G04",
+        "J04"
+      ]
+    },
+    {
+      "id": "E05",
+      "date_utc": "2026-11-30T09:47Z",
+      "transition_type": "gap_isolated",
+      "headline": "Audit 15 proves two-boundary trace-gluing residual equivalence & countable-handle split",
+      "detail": "36 Lean 4 theorems formalize finite rational Gram null relations, countable-handle separation, and two-boundary trace-gluing countermodels, confirming that spatial topology gluing depends on the same closed-cut trace finiteness premise (A01).",
+      "claims": [
+        "C07",
+        "C11"
+      ],
+      "assumptions": [
+        "A01"
+      ],
+      "refs": [
+        "15-sec54-spatial-topology-null-states-lean",
+        "J02"
+      ]
+    },
+    {
+      "id": "E04",
+      "date_utc": "2026-11-30T06:01Z",
+      "transition_type": "independent_convergence",
+      "headline": "Independent commentary P05 converges on C07 trace equivalence & C06 shear-commutator test",
+      "detail": "Christopher J. Mogni (arXiv:2611.40520v1) proves c dim H_D ≤ Tr(C_b† C_b) ≤ dim H_D under Eq. (5.35c) (Prop. 5.1) and shows vanishing shrinking-packet shear commutator expectation is necessary for finite clock readings (Thm. 4.2).",
+      "claims": [
+        "C04",
+        "C06",
+        "C07"
+      ],
+      "assumptions": [
+        "A01",
+        "A04",
+        "A05"
+      ],
+      "refs": [
+        "P05",
+        "J02",
+        "J03"
+      ]
+    },
+    {
+      "id": "E03",
+      "date_utc": "2026-11-29T11:59Z",
+      "transition_type": "gap_narrowed",
+      "headline": "Audits 07, 09, 12 & 13 isolate three candidate sufficient routes for C07 (A01, A02, or A03)",
+      "detail": "Machine-checked App. D.3 replica ratios (f_V lower bound), App. E Eq. (E.17) circularity, AdS thermal trace equivalence, and constructive repair targets R1–R3 establish three concrete, non-circular routes to dim H_D < ∞.",
+      "claims": [
+        "C07",
+        "C08",
+        "C11"
+      ],
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03"
+      ],
+      "refs": [
+        "07-app-d3-replica-ratio",
+        "09-app-e-lorentzian-euclidean-lean",
+        "12-c07-constructive-repair-probe",
+        "13-sec52-ads-thermal-trace-lean",
+        "J02"
+      ]
+    },
+    {
+      "id": "E02",
+      "date_utc": "2026-11-29T10:15Z",
+      "transition_type": "counterexample_found",
+      "headline": "Audits 01–04 refute open-cut → closed-cut trace implication (A04) & flag clock collapse",
+      "detail": "Lean 4 Bool × Nat exhaustion model separates open-cut Cauchy–Schwarz (4.41)–(4.42) from closed-cut diagonal trace finiteness (G01), while Audit 02 isolates the linearized noncommuting Mehler–Hardy domain collapse obstruction (G02).",
+      "claims": [
+        "C04",
+        "C06",
+        "C07"
+      ],
+      "assumptions": [
+        "A01",
+        "A04",
+        "A05"
+      ],
+      "refs": [
+        "01-sec52-finite-dim-lean",
+        "02-sec51-clock-bound-hardy",
+        "04-sec44-open-cut-lean",
+        "G01",
+        "G02"
+      ]
+    },
+    {
+      "id": "E01",
+      "date_utc": "2026-11-26T22:42Z",
+      "transition_type": "independent_convergence",
+      "headline": "Early independent repos & commentaries converge on C01 rim, C06 clock & C07 gluing",
+      "detail": "First wave of sandbox-replayed external repositories (S02–S06) and commentaries (P01–P04) independently highlight the closed-cut trace premise (C07), unsubtracted clock UV divergence (C06), finite-cap rim term (C01), and blunt-cone spin-2 log (C09).",
+      "claims": [
+        "C01",
+        "C06",
+        "C07",
+        "C09"
+      ],
+      "assumptions": [
+        "A01",
+        "A05",
+        "A08",
+        "A09"
+      ],
+      "refs": [
+        "S02",
+        "S04",
+        "S05",
+        "S06",
+        "P01",
+        "P03",
+        "P04"
+      ]
+    }
+  ]
+}

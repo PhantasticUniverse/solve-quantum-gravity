@@ -1,0 +1,59 @@
+{
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "version": "0.8.3",
+  "updated_utc": "2026-12-06T14:45Z",
+  "license": "MIT",
+  "json_schema_draft": "https://json-schema.org/draft/2020-12/schema",
+  "schemas": [
+    {
+      "name": "claim.schema.json",
+      "id": "https://solvequantumgravity.com/schemas/claim.schema.json",
+      "url": "https://solvequantumgravity.com/schemas/claim.schema.json"
+    },
+    {
+      "name": "task.schema.json",
+      "id": "https://solvequantumgravity.com/schemas/task.schema.json",
+      "url": "https://solvequantumgravity.com/schemas/task.schema.json"
+    },
+    {
+      "name": "obstruction.schema.json",
+      "id": "https://solvequantumgravity.com/schemas/obstruction.schema.json",
+      "url": "https://solvequantumgravity.com/schemas/obstruction.schema.json"
+    },
+    {
+      "name": "siphon.schema.json",
+      "id": "https://solvequantumgravity.com/schemas/siphon.schema.json",
+      "url": "https://solvequantumgravity.com/schemas/siphon.schema.json"
+    },
+    {
+      "name": "audit.schema.json",
+      "id": "https://solvequantumgravity.com/schemas/audit.schema.json",
+      "url": "https://solvequantumgravity.com/schemas/audit.schema.json"
+    },
+    {
+      "name": "assumption.schema.json",
+      "id": "https://solvequantumgravity.com/schemas/assumption.schema.json",
+      "url": "https://solvequantumgravity.com/schemas/assumption.schema.json"
+    },
+    {
+      "name": "junction.schema.json",
+      "id": "https://solvequantumgravity.com/schemas/junction.schema.json",
+      "url": "https://solvequantumgravity.com/schemas/junction.schema.json"
+    },
+    {
+      "name": "revision.schema.json",
+      "id": "https://solvequantumgravity.com/schemas/revision.schema.json",
+      "url": "https://solvequantumgravity.com/schemas/revision.schema.json"
+    },
+    {
+      "name": "changelog.schema.json",
+      "id": "https://solvequantumgravity.com/schemas/changelog.schema.json",
+      "url": "https://solvequantumgravity.com/schemas/changelog.schema.json"
+    },
+    {
+      "name": "question.schema.json",
+      "id": "https://solvequantumgravity.com/schemas/question.schema.json",
+      "url": "https://solvequantumgravity.com/schemas/question.schema.json"
+    }
+  ]
+}
