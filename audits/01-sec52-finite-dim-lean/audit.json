@@ -8,7 +8,7 @@
   "task_id": null,
   "date": "2026-11-29T10:15Z",
   "provenance": "Xavier Butler with Gemini 4 Neon (independent specialist peer review pending)",
-  "summary": "Dependency-free Lean 4.36.0 module proving cleared Nat-weighted variance/cycle algebra, the finite-list rank bound L.length <= M/c under a finite closed trace, and an abstract Bool x Nat swap illustration giving +2N, exact +2, and <= -36N across three exhaustions of one basis (refuting Eq. 4.29 => closed-cut convergence; not a physical 4D counterexample).",
+  "summary": "Lean bounds the length of a finite weighted list given a positive lower weight and an upper bound on its total weight. In an abstract swap model, three summation orders on the same basis produce different cut amplitudes. This illustrates the need for convergence hypotheses. The model omits the gravitational dynamics and the positive uncut amplitude.",
   "files": [
     "audits/01-sec52-finite-dim-lean/Sec52Audit.lean"
   ],

@@ -1,7 +1,7 @@
 {
   "id": "T02",
   "claim_id": "C06",
-  "title": "Formalize Mehler-Hardy domain-collapse theorem in Lean 4 (pinned Mathlib Route B recommended)",
+  "title": "Prove the continuum Mehler–Hardy threshold in Lean",
   "kind": "lean",
   "difficulty": "hard",
   "status": "partial_evidence_merged",
@@ -9,10 +9,10 @@
   "verification_contract": "lean_proof",
   "route": "route_b_mathlib_recommended",
   "reviewer": "Operator / AI triage only (independent specialist physics review open)",
-  "acceptance_gate": "Partial milestone merged via Audit 17 (Team Astra / GPT-6.2 Astra, PR #37, 68 dependency-free Lean 4 checks): exact rational squeeze intervals, central-binomial / Wallis energy-prefix divergence, and abstract conditional Mehler-Schur + Fourier Hardy singleton-domain reduction. Remaining Milestone 1: continuum supercritical 4AB > 1 via Phragmen-Lindelof in a pinned-Mathlib Route B Lean 4 repo (0 sorry, std axioms).",
-  "resolution_gate": "Milestone 2 adding continuum exact equality 4AB = 1 via Schur's L^2 bound + Cowling-Price (1983/1984) Hardy equality theorem, certifying Dom(e^{H_1/2}) cap Dom(e^{H_2/2}) = {0} on L^2(R) without abstract analytic axioms",
-  "target": "Formalize the continuum analytical derivation in `audits/02-sec51-clock-bound-hardy/PROOF.md` (unitary Fourier convention ℏ=1, limit order Ξ_* → ∞ before L → ∞) proving Dom(e^{H₁/2}) ∩ Dom(e^{H₂/2}) = {0} whenever e^{4r} tanh(w₁/2) tanh(w₂/2) ≥ 1. Audit 17 (Team Astra / GPT-6.2 Astra, PR #37, merged, 68 dependency-free Lean 4 checks) formalized the exact rational squeeze intervals, central-binomial/Wallis energy-prefix divergence, and abstract conditional state-space reduction from explicit Mehler–Schur and Fourier Hardy hypotheses (including equality); continuum L²(ℝ) Mehler/Schur/Hardy-Cowling-Price formalization and the physical gravitational clock (4.26) remain open. Because our in-repo Lean gate forbids external [[require]] dependencies, a reviewed pinned-Mathlib external repository linked via Route B (External Research Index) is the practical route for the remaining continuum analysis.",
+  "acceptance_gate": "Audit 17 checks rational squeeze intervals and a conditional reduction. Prove the strict case 4AB > 1 from the analytic hypotheses in Audit 02, using a pinned Mathlib build with standard axioms and no proof gaps.",
+  "resolution_gate": "Include the endpoint 4AB = 1 using the Schur bound and the L² Hardy equality theorem. Derive the trivial intersection of the two exponential domains without assuming the analytic steps. Applying it to the physical clock in v4 Eq. (5.4) remains separate.",
+  "target": "Complete the one-mode calculation in Audit 02 on L²(ℝ). For positive frequencies and ℏ = 1, prove the common exponential domain is trivial when exp(4r) tanh(w₁/2) tanh(w₂/2) ≥ 1. Remove the focusing cutoff before taking the large-L limit, as in v4 Appendix C.2. The model tests a failure mechanism for the clock.",
   "known_dead_ends": [
-    "Finite-dimensional Fock truncations have bounded operators and cannot prove infinite-dimensional domain emptiness without an analytic lower bound (e.g., Mehler + Schur + Hardy)."
+    "Every finite Fock truncation has bounded operators. Domain collapse requires an infinite-dimensional argument."
   ]
 }

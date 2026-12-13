@@ -1,11 +1,12 @@
 {
   "id": "A04",
-  "title": "Open-cut Cauchy–Schwarz convergence (4.41)–(4.42) implies closed-cut diagonal trace convergence",
-  "statement": "The inference that uniform open-cut vector transition convergence ∑ |⟨ψ_f|e_k⟩⟨e_k|ψ_i⟩| ≤ ‖ψ_f‖‖ψ_i‖ automatically implies convergence of the closed-cut diagonal trace Tr_{H_D}(C_b† C_b) without a separate trace-class or finite-dimension premise. Refuted in general by infinite-dimensional countermodels (e.g. identity on ℓ² and Audit 01's Bool × Nat exhaustion).",
+  "title": "Can the open-cut bound alone guarantee a finite closed trace?",
+  "statement": "Cauchy–Schwarz controls a sum between two fixed vectors. A closed trace sums diagonal weights over a whole basis. The identity on an infinite-dimensional Hilbert space satisfies the first bound and has infinite trace. This refutes the general inference and leaves the specific gravitational gluing rule open.",
   "status": "refuted_in_general",
   "paper_anchors": {
     "v1": "Sec. 4.4 Eqs. (4.29)–(4.30) p. 32; Sec. 5.2 pp. 42–43",
-    "v2": "Sec. 4.7 Eqs. (4.41)–(4.42) p. 40; Sec. 5.3 p. 50"
+    "v2": "Sec. 4.7 Eqs. (4.41)–(4.42) p. 40; Sec. 5.3 p. 50",
+    "v4": "§4.8 Eqs. (4.52)–(4.54), §5.4 Figs. 30 and 32 and the inference after Eq. (5.47)"
   },
   "required_by_claims": [],
   "disputed_in_claims": [

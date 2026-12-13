@@ -12,7 +12,7 @@
     "claim_ids",
     "assumption_ids",
     "question",
-    "v2_anchors",
+    "anchors",
     "minimal_witness_or_countermodel",
     "competing_interpretations",
     "consequence_if_yes",
@@ -54,9 +54,11 @@
       "type": "string",
       "minLength": 1
     },
-    "v2_anchors": {
+    "anchors": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "description": "Begin with the paper version under review, followed by the relevant section and equation numbers.",
+      "pattern": "^v[1-9][0-9]* .+"
     },
     "minimal_witness_or_countermodel": {
       "type": "string",

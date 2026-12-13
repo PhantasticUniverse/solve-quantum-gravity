@@ -1,11 +1,12 @@
 {
   "id": "A10",
-  "title": "Quantum operator-ordering preservation of v2 Sec. 4.2's vanishing bulk-diffeomorphism cocycle",
-  "statement": "The classical vanishing bulk-diffeomorphism cocycle introduced in v2 Sec. 4.2 Eqs. (4.7a)–(4.8c) survives quantum operator ordering in H_c (flagged in v2 Sec. 7.4 p. 62; Audit 20 verifies c-number cancellation in one common chart for linear Q(1)=1 orderings while showing independent Weyl reordering across a nonlinear canonical map leaves (ℏ²/4)g″(q̂), and confirms dipole corner-support and constraint-first Virasoro obstructions) and admits a nontrivial 4D representation of the universal C*-algebra A of source operators S_I(F) beyond the 2-site JT toy model (Audit 11).",
+  "title": "Do quantum orderings preserve the cancellation of boundary phases?",
+  "statement": "The source relations must admit a nontrivial representation in four dimensions with the required phase cancellation under changes of foliation. A common canonical chart can preserve the cancellation for several orderings. Quantizing again after a nonlinear canonical transformation may give different correlation functions. Section 7.3 asks whether gluing fixes their equivalence.",
   "status": "unestablished",
   "paper_anchors": {
     "v1": "Sec. 2 pp. 5–11; Sec. 4.1 Eqs. (4.1)–(4.5) pp. 25–26; App. C.1",
-    "v2": "Sec. 2 & Sec. 4.1 unchanged + Sec. 4.2 Eqs. (4.7a)–(4.8c) pp. 28–29; App. C.3; Sec. 7.4 p. 62"
+    "v2": "Sec. 2 & Sec. 4.1 unchanged + Sec. 4.2 Eqs. (4.7a)–(4.8c) pp. 28–29; App. C.3; Sec. 7.4 p. 62",
+    "v4": "§4.1 Eqs. (4.2d)–(4.5), §4.2 Eqs. (4.7)–(4.8), §7.3 Eq. (7.3), Appendices C.1 and C.3"
   },
   "required_by_claims": [
     "C02"

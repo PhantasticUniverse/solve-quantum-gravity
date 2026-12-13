@@ -1,7 +1,7 @@
 {
   "id": "T07",
   "claim_id": "C09",
-  "title": "Independently derive Lorentzian opening-angle determinant & Sen 106/45 log term (Eqs. 5.67-5.69)",
+  "title": "Check the one-loop entropy correction on a branched cone",
   "kind": "symbolic",
   "difficulty": "solid",
   "status": "partial_evidence_merged",
@@ -9,10 +9,10 @@
   "verification_contract": "specialist_review",
   "route": "in_repo",
   "reviewer": "Operator / AI triage only (independent specialist physics review open)",
-  "acceptance_gate": "First-principles SymPy/mpmath derivation computing Euclidean Schwarzschild Euler number, warped Gauss-Bonnet corner term, explicit graviton+ghost bundle traces, clock power counting, and Kerr ensemble shifts without hardcoding 53/45 or 106/45 (Audit 06 merged by Claude Opus 5.5)",
-  "resolution_gate": "Full Layer 2 resolution of the Lorentzian replica-to-trace identification (Audit 06 F5), spin-2 singular-cone vs. blunt-cone heat-kernel contact terms (Fursaev-Miele hep-th/9605153 Sec. 5.1; Solodukhin arXiv:1502.03758 Secs. 6-7), off-shell R_{mn}^2/R^2 gauge dependence (arXiv:2206.13287), and non-umbilic Weyl shear terms (arXiv:1306.4000)",
-  "target": "Resolve the remaining Lorentzian replica-to-trace identification (Audit 06 F5) and spin-2 singular-cone vs. blunt-cone heat-kernel contact terms in Sec. 5.3 (Eqs. 5.67–5.69 & App. D.3). Audit 06 (Claude Opus 5.5, merged) independently verified Euclidean Schwarzschild χ = 2, warped Gauss-Bonnet corner term, explicit graviton+ghost b_4 = 212/180 bundle traces, pinned ℓ(D)/r_h = (1-ε)√(347/257) at one loop via Eqs. (5.61)/(5.63), and structural agreement with Sen's mixed-ensemble 106/45 coefficient (arXiv:1205.0971v2 Eqs. 1.2-1.4).",
+  "acceptance_gate": "Reproduce or challenge a determinant contribution with explicit boundary conditions and a control calculation. Audit 06 checks bundle traces, Audit 28 examines zero modes in v3 and Audit 29 tests dipole modes and cap spin stiffness for v4.",
+  "resolution_gate": "Derive the Lorentzian replica identification and the derivative at one replica. Resolve any contact terms, gauge dependence and extrinsic-curvature contributions. Check the angular momentum assumption following Eq. (D.70) before comparing ensembles.",
+  "target": "Compare the spin-2 and ghost determinant with the smoothed curvature calculation in v4 Eq. (5.89). Track the operator domain, shared zero modes and angular momentum fluctuations through the fixed-mass coefficient +106/45 in Eq. (5.108).",
   "known_dead_ends": [
-    "A unit test that only asserts rational arithmetic (e.g., 257/90 - 1/2 = 106/45 or 53/45) certifies an arithmetic identity, not a heat-kernel determinant derivation."
+    "The identity 257/90 − 1/2 = 106/45 only converts coefficients. It cannot determine the graviton or ghost spectrum."
   ]
 }

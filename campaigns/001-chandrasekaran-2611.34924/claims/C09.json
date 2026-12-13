@@ -1,24 +1,22 @@
 {
   "id": "C09",
-  "title": "Bekenstein-Hawking entropy and Sen's one-loop logarithmic correction",
+  "title": "Black hole entropy and the one-loop logarithmic correction",
   "short_label": "BH entropy &\nSen 1-loop log",
-  "location": "v4 Sec. 5.5–5.6 Eqs. (5.58)–(5.108), Fig. 36, App. D.4 Eqs. (D.50)–(D.72) pp. 56–64, 96–98 (v3: Sec. 5.4–5.5 Eqs. 5.55–5.104, App. D.4 D.56–D.78; v2: Sec. 5.4; v1: Sec. 5.3)",
-  "statement": "For 4D Schwarzschild causal diamonds, the clock-weighted one-loop graviton+ghost opening-angle calculation (Eqs. 5.65-5.69, with Eqs. 5.61 & 5.63 pinning l(D)/r_h = (1-eps)*sqrt(347/257) at one loop rather than leaving it free) yields q = 257/302 and matches Sen's mixed-ensemble (106/45) log A coefficient (arXiv:1205.0971v2 Eq. 1.4).",
+  "location": "v4 Secs. 5.5–5.6 (5.59)–(5.108), Fig. 36, pp. 54–63 and App. D.4 (D.50)–(D.72)",
+  "statement": "For a large Schwarzschild black hole the paper obtains a logarithmic coefficient of 257/90 in the diamond ensemble. Converting to a density per unit mass gives S(M) = s_M + (106/45) log s_M + O(1) in (5.108), where s_M = 4π G_N M²/ℏ.",
   "depends_on": [
     "C07"
   ],
   "status": "open_or_blocked",
   "substatus": "blocked_upstream",
   "horizon": "conditional",
-  "epistemic_note": "Audits 06, 28 & 29 prove that matching Sen's 106/45 simultaneously requires blunt-cone/$n$-fold regularization (Audit 29 derives Fursaev–Miele's spin-2 dipole jump +2/3 for orbifold α < 1 vs. replica α ≥ 1 divergence), SO(3) Dirichlet ghost BC (vs. tangent/L² → 77/90), matched reduced/covariant measure (ΔK_4 = 0), and cap spin stiffness (Hintz-benchmarked Kerr spin moduli stay bulk zero modes, so O(s) stiffness must come from Σ_1). Audit 29 independently derives Ageev's 6D split (K_6^cone = −2279/1260 vs. K_6^ext = −739/1260, K_6[X] = 25/3), proving ADM matching does not prove A09 (ΔK_D = 0). Blocked upstream on C07 & Q04.",
+  "epistemic_note": "Audits 06 and 28 check parts of the heat-kernel and ensemble calculation. Audit 29 distinguishes the conical prescriptions. Agreement of the final coefficient with Sen’s result leaves the treatment of the tip, ghosts and zero modes to be justified.",
   "conditional_assumptions": [
-    "Depends on C07; requires Layer 2 justification for Lorentzian-to-Euclidean identification (F5) and spin-2 singular-cone vs. blunt-cone contact terms (Fursaev-Miele hep-th/9605153, Solodukhin 1502.03758)"
+    "C07 gives a finite-dimensional diamond state space. The entropy comparison uses fixed mass and sums over angular momenta."
   ],
   "open_obligations": [
-    "Depends on finite-dimensionality and trace-class density matrix ρ_D (C07) in Eq. (5.50), plus the large equilibrium Schwarzschild scaling family, marginally trapped cut, and limiting mean clock fraction q < 1 for Eq. (5.65). Per Audit 06 (Claude Opus 5.5, T07), Eqs. (5.61) and (5.63) pin ℓ(D)/r_h = (1 - ε)√(347/257) ≈ 1.162(1 - ε) at one loop rather than leaving ℓ(D)/r_h free, and first-principles de Donder spin-2 + ghost bundle traces (b_4 = 212/180) match Sen's mixed-ensemble 106/45 structurally via Gauss-Bonnet (χ = 2).",
-    "Ensemble precision: Eq. (5.68) gives q = 257/302, i.e., q/(2(1-q)) = 257/90 in Eq. (5.65); subtracting 1/2 for fixing mass while summing over angular momenta gives Sen's 106/45 in Eq. (5.69) (Sen, arXiv:1205.0971v2 Eqs. 1.2-1.4).",
-    "Replayed external component checks: S05 (sandbox-replayed) verifies Eq. (5.66) area-resolved trace identities and compares Sen's three ensembles (S02 derives the mean-window-cost consequence 1/2 from Eq. 5.66); S03 (`fixed_mass_sen_recovery`) and S18 (`one_loop_coefficient`, both sandbox-replayed) check closed rational identities only; S06 (78/78 scripts replayed, `determinant.py`) checks the local 53/45 Riemann^2 density ratio (not a full heat-kernel derivation); S07 (sandbox-replayed) derives on paper via Karamata Tauberian arguments a conditional Beta(alpha, 1) clock law, phi^-5 ceiling, fixed-mass sign barrier (alpha = 2 c_mass + 1), and Theorem 3 bounds (Lean checks integer algebraic cores only); S04 (numerics replayed) analyzes cap-cost counting; S09 (cross-version replayed) formalizes conditional entropy bounds whose `OrderedScalar` / `all_models_nonvacuous` interface is satisfied by the one-point type `Unit` (0 = 1); S14 (`entropy_b.lean`, cross-version sandbox-replayed on Lean 4.35.0) checks coefficient arithmetic from the imported 53/45 input; S16 (sandbox-replayed) contrasts Type II_inf crossed-product and 2D JT clock-state counts; and S19 (harness replayed) numerically checks finite-window fits of imported alpha/Sen formulas across Schwarzschild, Kerr, and RN.",
-    "Remaining open Layer 2 obligations in Task T07 (Audits 06 & 28 + primary literature): identifying the Lorentzian replica variation with log Tr(C_b† C_b) (Audit 06 F5), auditing spin-2 singular-cone vs. blunt-cone contact terms (Fursaev-Miele hep-th/9605153 Sec. 5.1; Solodukhin arXiv:1502.03758 Secs. 6-7; Bastianelli-Bonezzi-Melis arXiv:2206.13287 off-shell R_{mn}^2/R^2 gauge dependence; non-umbilic Weyl shear in arXiv:1306.4000), and resolving v3 Sec. 5.5 / App. D.4's newly exposed one-loop obligations from Audit 28 (Team Opus, PR #57, 27 witnesses, 129/129 mutants killed, clean-room approved by Gemini 4 Neon): (a) unspecified boundary condition for the 3 L²-normalizable SO(3) Killing ghost zero modes on finite-volume D_n (‖X‖² ~ b⁶, 3 shared vs. 3n separate — Dirichlet gives 0 shift -> c_M = 106/45 Sen mixed, whereas tangent/L² measure gives -3/2 -> c_M = 77/90 Sen singlet), (b) unproved O(s) cap spin nondegeneracy in Eq. (D.76) (broad Kerr-ball spin variance γ = 2 also shifts c_M by -3/2 to 77/90), and (c) physical consistency of v3's predicted Beta(257/90, 1) macroscopic 26.86% relative horizon-area fluctuation (90/√112309) even as r_h/ℓ_P -> ∞ (while Audit 28 confirms the negative DeWitt norm -4/s² of h = g/s is projected cleanly at zero Hessian, adding only a constant iπ/2)."
+    "Show that the chosen spin-2 and ghost domains implement the replica prescription. Track the boundary contributions as the cone becomes smooth.",
+    "Justify the measure and zero-mode treatment through the change of ensemble from (5.99) to (5.108)."
   ],
   "maintainer_note": {
     "status": "maintainer_reviewed",
@@ -26,7 +24,7 @@
     "date": "2026-11-29T12:30Z",
     "rationale": "Primary anchors located (Sec. 5.3 pp. 45-49); AI-assisted triage summary (not specialist physics review): Audit 06 (Claude Opus 5.5, T07) independently recomputed the Schwarzschild Euler number, warped Gauss-Bonnet corner term, graviton+ghost 212/180 bundle traces, clock power-counting chain (confirming Eqs. 5.61 & 5.63 pin ℓ(D)/r_h = (1-ε)√(347/257) at one loop), and Kerr ensemble shifts matching Sen's mixed ensemble (106/45). The agreement is structural (shared local coefficient + χ=2); C09 remains open_or_blocked (blocked upstream on C07 — Sec. 5.3 never invokes AdS/C08) plus Layer 2 Lorentzian replica-to-trace (F5) and spin-2 singular-cone contact-term obligations."
   },
-  "paper_version": "arXiv:2611.34924v2",
+  "paper_version": "arXiv:2611.34924v4",
   "revision_disposition": "re_anchored",
   "resolution_routes": [
     {

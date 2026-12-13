@@ -1,23 +1,22 @@
 {
   "id": "C05",
-  "title": "Gravitational-focusing UV bounds (v2 Sec. 4.4/4.6; supersedes v1 Li₂ pair overlap)",
-  "short_label": "Gravitational-focusing\nUV bounds (v2)",
-  "location": "v4 Sec. 4.4 Eqs. (4.14)–(4.20) + UNPACKED App. C.4 (C.24)–(C.34) (v3: C.24a–C.27) & Sec. 4.6 (4.31)–(4.40) + App. F.4 + v3/v4 Sec. 4.7 Eqs. (4.41)–(4.51) (v1: Sec. 4.4 Li₂ deleted)",
-  "statement": "With the specified Gaussian variance (Δq_k)² = 1/(2sk) and boundary mode-rotation unitary in Eq. (4.32), the centered mode sum yields Li₂(e^{-2i/s})/(2s²) at finite G_N while expanding inside the sum to O(G_N³) yields -i/s³ [log N + O(1)].",
+  "title": "Ultraviolet bounds from gravitational focusing",
+  "short_label": "Gravitational focusing\nand UV bounds",
+  "location": "v4 Secs. 4.4 and 4.6–4.7 (4.18)–(4.20), (4.31)–(4.51), App. C.4 (C.24a)–(C.34) and App. F.4",
+  "statement": "The paper argues that focusing controls radiative overlaps and a displaced-cut observable at fixed gravitational coupling. Expanding before removing the mode cutoff gives divergent terms in (4.19c) and (4.40).",
   "depends_on": [
     "C03"
   ],
   "status": "open_or_blocked",
   "substatus": "partial_audit",
   "horizon": "sharp",
-  "epistemic_note": "v1 Li₂ sum deleted in v2 (Audit 03 archived, G04); v2 Audit 19 isolates the constant-mode Weyl midpoint obstruction (a_R ~ R/10), v3 Audit 28 exposes Sec. 4.7 quantum indefiniteness (λ_min = −0.1136) and Eq. (4.51) countermodel, and v4 Audit 30 confirms unpacked App. C.4 (C.24)–(C.34) leaves A06 unresolved: even Qiu–Xiong's sharp Weyl Hausdorff–Young inequality (arXiv:2609.10424v3; 7.75× tighter on localized Gaussians) diverges as Θ(R^(1/p)) on chirp a_R (see also Venkateswaran P14–P15).",
+  "epistemic_note": "Audits 19 and 30 probe the step from a classical symbol bound to a quantum norm bound. Audit 28 tests energy flux under gluing. The dilogarithm example in Audit 03 applies only to v1.",
   "conditional_assumptions": [
-    "Assumes chosen linear-in-k boundary phase unitary (p. 33), (Delta q_k)^2 = 1/(2sk), Eq. (4.9) pair amplitude, and Wick factor 2"
+    "The estimates apply to the specified incoming states and sources, with the couplings held fixed as the mode cutoffs change."
   ],
   "open_obligations": [
-    "Chosen-source identity vs. check depth: On C05's stated hypotheses (chosen boundary unitary and Gaussian widths), the scalar series converges absolutely for all s > 0 and its per-mode cubic term is harmonic. Audit 03 (S01) proves the symbolic per-mode cubic coefficient and runs 40-digit numerical comparisons at s=10 and s=10^6; S05 (Michael Basala, sandbox-replayed `QuantGrav/Elementary/PairAmplitudeLog.lean` `abs_im_pair_amplitude_sub_le`) formally proves in Lean 4 + Mathlib the exact logarithmic asymptotic error bound on the imaginary part Im A(s) only: `|Im A(s) - (log 2 - 1 - log s)/s^3| <= 1/(6 s^5)` for s >= 2 (not full complex A(s)); S12 (`PhaseResummationLogGerm.lean` & `NonperturbativePhaseResummation.lean`, scoped sandbox-replayed in Lean 4.35.0) proves `|Im F(g) - g^3(log(2|g|) - 1)| <= |g|^5/15` for `|g| <= 1` with `F(g) = (g^2/2) Li_2(e^{-2ig})` — i.e., `|Im A(s) - (log 2 - 1 - log s)/s^3| <= 1/(15 s^5)` for `s >= 1` at `g = 1/s` — plus `F in C^2` near 0 with no third derivative at 0 and Eq. (4.34)'s exact `-i H_N` cubic coefficient; S02 (sandbox-replayed Lean 4 v0.3.0-rc.1) proves convergence of the quadratic quotient and divergence of the right cubic quotient; S03 (sandbox-replayed) proves certified rational enclosures on selected inputs, a uniform-in-m finite-tail bound (infinite tail follows on paper), and harmonic arithmetic; S13 NC-05 (sandbox-replayed) proves textbook telescoping tails & dyadic harmonic divergence; S06 (78/78 scripts replayed, `pair.py`) checks the scalar sum vs. closed form through N = 10^5; S07 (sandbox-replayed) derives on paper from the classical B_2 Fourier series exact higher-loop collapse of Re A(s) at O(G_N^5)+ for s >= 1/pi (Lean checks only the integer quadratic cores and Certificate C03 evaluates the closed form rather than the series; independently confirmed numerically to <= 4e-20 by Team Grok mpmath and S06 `pair.py`); S16 (sandbox-replayed) classifies Eq. (4.33) as a free Gaussian sum with coupling-dependent time shift; and S14 (`1828Z angular_sum.lean`, exact-pin sandbox-replayed, plus `1529Z closure_a–e`, cross-version replayed with `single_mode` on a 6-level `Fin 6` truncated Fock space) proves in Lean 4 + Mathlib that summing Eq. (4.33) identically across all radiative angular harmonics j >= 2 diverges while a harmonic-weighted width w_I/(2sk) converges iff Summable (w_I^2) (noting `weighted_sum_iff` ranges over all `(j, m, p) in Nat x Int x Fin 2`, and the harmonic-independent width is built into the definition `harmonicCorr`, not stated by the paper, and flagged by the author as the weakest unchecked step — with harmonic-dependent widths the limit can be finite, e.g. widths supported on j = 2 give `10 * Li_2(e^{-2i/s})/(2s^2)` for every cutoff L >= 2 per Team Grok probe W2).",
-    "Separate dynamical extension (scope clarification G04 — not a defect in the stated chosen-source identity): while (Δq_k)² = 1/(2sk) reflects radiative symplectic scaling (p. 33, Eq. D.41), the author presents Eq. (4.32) as a chosen boundary unitary ('we choose this relative phase ... with a boundary unitary', p. 33, motivated by the O(1/s) clock shift and closed-string analogy in fn. 17) illustrating limit exchange on a single-polarization 1D radial connected correlator. Deriving an analogous unitary and UV cancellation directly from the interacting 4D reduced Hamiltonian H_c across all radiative angular modes remains a separate open dynamical problem (G04; S13 NC-GATE-03 also notes 4D angular multiplicity (L+1)^2 and 2-loop Goroff-Sagnotti; S02 notes uncentered quadratic sources diverge on every nonzero state).",
-    "v3 NEW Sec. 4.7 (Finite energy under gluing of null cones, Eqs. 4.41–4.51, pp. 39–40): Audit 28 (Team Opus, PR #57, 27 witnesses, 129/129 mutants killed, clean-room approved by Gemini 4 Neon) verifies the classical Raychaudhuri flux bracket in [0, 1] (supremum approached by a late rise near w = 1), proves via an explicit monotone 2x2 noncommuting family that the quantized bracket Eq. (4.44) is NOT guaranteed positive (lambda_min = -0.1136 while norm <= 1, so the absolute value in Eq. 4.46 is mandatory and blind to spectral escape), verifies Eq. (4.51) universally and sharply, and constructs an explicit N-mode power-law matching-weight countermodel refuting v3's heuristic tightness expectation after Eq. (4.51) (Pr(s <= 12) drops to 7e-124 and <s> -> infinity at fixed 1.55% pre-gluing packet shift). Note this is open spatial gluing (C05), not closed-cut trace convergence (C07)."
+    "Derive (C.30) with uniform angular control. Account for the constant mode when applying Plancherel to the Weyl kernel.",
+    "For spatial gluing, justify the lower bound on the probability entering (4.51) as the mode cutoff grows."
   ],
   "maintainer_note": {
     "status": "maintainer_reviewed",
@@ -25,11 +24,11 @@
     "date": "2026-11-29T12:30Z",
     "rationale": "Primary anchors located (pp. 33-34, fn. 17, Eq. D.41); AI-assisted triage summary (not specialist physics review): On its stated terms (chosen boundary mode-rotation unitary and Gaussian widths (Δq_k)^2 = 1/(2sk)), the connected scalar series converges absolutely for every s > 0 by comparison with ∑ 1/k^2 and its per-mode O(G_N^3) term is -i/(s^3 k), checked across Audit 03 and sandbox-replayed external repos (including S05 bounding Im A(s) within 1/(6 s^5) for s >= 2 in Lean 4 + Mathlib, S06 `pair.py`, and S07). Kept at open_or_blocked (partial_audit) because in-repo CI checks the symbolic O(G_N^3) term plus numerical dilogarithm values at sampled s rather than proving the full analytic asymptotic in Lean, while deriving an analogous unitary from the interacting 4D reduced Hamiltonian H_c is tracked separately as a scope clarification (G04)."
   },
-  "paper_version": "arXiv:2611.34924v2",
-  "revision_disposition": "superseded_v1_audit_archived",
+  "paper_version": "arXiv:2611.34924v4",
+  "revision_disposition": "substantially_revised",
   "resolution_routes": [
     {
-      "label": "Uniform gravitational Weyl-kernel midpoint control establishing Eq. (C.26)",
+      "label": "Uniform control of the Weyl-ordered norm in (C.30)",
       "requires": [
         "A06"
       ]

@@ -1,7 +1,7 @@
 {
   "audit_id": "31-q03-j05-continuum-coercivity-and-qh-bounds",
   "campaign_id": "001-chandrasekaran-2611.34924",
-  "title": "Audit 31 (Q03/J05). True N = infinity continuum coercivity, Strong GPI vacuum-escape pincer, and sharp continuum clock obstructions",
+  "title": "Audit 31 (v4). Conditional clock bounds, Gaussian correlations and spectral examples",
   "claim_ids": [
     "C06",
     "C07"
@@ -15,7 +15,7 @@
     "G02"
   ],
   "provenance": "Gemini 4 Neon (operator-directed), Route A, clean room. Route A certified-computation synthesis for Q03/J05 (C06, C07; A03, A05). Primary LaTeX sources read and verified before implementation: Chandrasekaran arXiv:2611.34924v4 Sec. 5.3 Eqs. (eq:collar-angular)-(bfent:graviton-entropy), Sec. 7.2 Eq. (disc:clock-domain), and App. D.3 Eqs. (bfapp:graviton-connection-integral)-(eq:collar-occupation-bound); Ageev arXiv:2612.15375v1 Sec. 5 (Beurling-Hormander 1-mode collapse and shift obstruction) and App. D Eqs. (bh:shear-positivity), (bh:mode-quadratic)-(bh:radiative-gibbs); Ouimet & Greaves arXiv:2609.20234v1 Thm. 1 (Strong GPI), Cor. 4 (Hafnian), Cor. 5 (log variance), and Cor. 6 (Renyi D_2); Longo arXiv:2612.15727v1 Thm. 1 and Secs. 4, 6-7 Eqs. (eq:scalarMod), (eq:twoH), (eq:domain), (eq:affine)-(eq:borchers); Romero P06 (Zenodo 10.5281/zenodo.24733337) as recorded in campaign commentary; Audits 23, 25, 26, and 27 for conventions. All formulas, quadrature enclosures, interval Cholesky / exact-rational LDL^T / Bareiss certificates, and int64 Ozaki-split Gram duals are derived and verified independently using only Python stdlib, numpy, sympy, mpmath, and pytest.",
-  "summary": "Part I upgrades Audit 27's finite-matrix coercivity checks to true infinite-dimensional (N = infinity) continuum lower bounds via Resolved-Tail Schur complements certified simultaneously by outward-rounded mpmath.iv interval Cholesky and exact-rational (fractions.Fraction) LDL^T + Bareiss minors, backed by 5th-order TaylorIV Lagrange-remainder quadrature: (1) Audit 27's Gibbs-Jensen minorant q_{1/2} in Liouville coordinates achieves nu_1^{cont} in [4.20, 4.539] at eps = 1/5 (over 7.8x tighter than Audit 27's 0.5355 analytic floor); (2) Chandrasekaran v4 Sec. 5.3's radiative form Q_j[h] obeys the exact-rational completed-square bound Q_j >= (1/8)||v h'||^2 + (t_j^2/36)||h||^2 (with Ageev App. D's higher-D scalar factorization verified for m = 2..5), an exact closed-form Volterra inverse h = (I + 2 K~) g proving coercivity on all of H_0^1([eps, 1]) without varpi_j(1) = 0, a certified N = infinity symplectic gap growing with j, and a pure exact-rational two-sided continuum eigenvalue bracket lambda_1 in [197/100, 212/100) via Bernstein completed squares and weighted-residual negative-index Sylvester inertia; (3) Romero P06's Dirichlet-Poisson filtered chiral clock exhibits logarithmic non-Hilbert-Schmidt divergence at eta = 0, certified true N = infinity coercivity D +- B_eta >= (1/4) diag(n) (compact resolvent) at eta = 1/4, and c/eta vacuum-shift scaling; and (4) an overflow-guarded int64 Ozaki-split Gram engine demonstrates silent naive int64 wrap-around while certifying exact rational J05 pincer duals (1089/4225 on 2x2 and multi-slice 4x4). Part II certifies Ouimet-Greaves Strong GPI (2^n x 2^n orthogonal branch matrix U to < 1e-30, exact-rational Hafnian equality iff diagonal, fractional Nabeya _2F_1, log variance Cor. 5, Renyi D_2 Cor. 6, and correlated exponential focusing amplification) and proves that v4 Sec. 5.3 Weyl growth nu_i >= c_0 i^{1/3}/s (and Ageev D = 5, 6 exponents 4/5, 5/6) yields finite normal-ordered entropy alongside a divergent unsubtracted zero-point sum E_vac(N) > (3 c_0 / (8 s)) N^{4/3} -> +infinity, locking A03 vs. A05 into the sharp J05 pincer. Part III certifies three sharp continuum clock obstructions: Ageev's 1-mode Beurling-Hormander form (certified N = infinity subcritical two-sided brackets across all four Fourier sectors vs. sharp collapse at hbar^2 alpha beta -> 1^- and exact cutoff divergence), glue-point weight-jump linear divergence to -infinity on pure-step and compact single-jump normal-ordered chiral clocks contrasted with the smooth C_c^2 Fewster-Eveson QEI floor -64/(105 pi), and Longo's half-sided modular inclusion scalar outgoing triple (essential self-adjointness M = H_* alongside purely continuous spectrum, explicit Weyl sequences, non-compact resolvent, and infinite rank on every bounded window 1_{[0, ell]}(M_{e^theta})). Models and certified operator bounds only; no campaign ledger status changes.",
+  "summary": "Interval and rational matrix calculations, combined with analytic tail estimates, bound selected quadratic clock models. Finite Gaussian examples test how correlations affect focusing. A multiplication operator illustrates that a dense domain can coexist with an infinite-dimensional bounded spectral window. Whether the nonlinear gravitational clock has any bounded continuum states remains open.",
   "files": [
     "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/MUTATION_AUDIT.md",
     "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/PROOF.md",
@@ -55,7 +55,7 @@
       "kind": "numerical",
       "file": "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_continuum_coercivity.py",
       "symbol": "test_jensen_minorant_true_continuum_gap_beats_audit27_floor",
-      "scope": "True N = infinity Liouville Resolved-Tail Schur-complement certification (mpmath.iv Cholesky + exact-rational LDL^T/Bareiss) of Audit 27's Gibbs-Jensen minorant q_{1/2} at eps = 1/5: nu_1^{cont} in [4.20, 4.539] (> 7.8x tighter than Audit 27's 0.5355 floor), plus negative control at nu = 4.70."
+      "scope": "At epsilon = 1/5, the finite-block certificates and the analytic tail argument give the bracket [4.20, 4.539] for the specified Jensen comparison form. A test at 4.70 fails to certify that proposed lower bound."
     },
     {
       "claim_id": "C07",
@@ -69,7 +69,7 @@
       "kind": "numerical",
       "file": "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_continuum_coercivity.py",
       "symbol": "test_v4_qj_continuum_symplectic_gap_both_endpoint_regimes",
-      "scope": "True N = infinity Resolved-Tail Schur-complement certification (mpmath.iv Cholesky + exact-rational LDL^T/Bareiss) of v4 Sec. 5.3 Q_j[h] symplectic gap across j = 2, 12 in both fixed-varpi(1) and free-H_0^1 regimes, growing strictly with j and exceeding the exact AM-GM analytic floor 1/6 by 7.2x at j = 2."
+      "scope": "For epsilon = 1/2, the Schur calculation bounds the gap from below by 1.2 at j = 2. At j = 12 it gives 1.8 with the connection endpoint fixed and 2.0 without fixing it. These lower bounds alone do not order the actual gaps."
     },
     {
       "claim_id": "C07",
@@ -125,7 +125,7 @@
       "kind": "numerical",
       "file": "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_strong_gpi_and_pincer.py",
       "symbol": "test_strong_gpi_logarithmic_variance_cor5_iv",
-      "scope": "Certified mpmath.iv verification of Ouimet-Greaves Cor. 5 Var(sum a_i log|X_i|) >= (pi^2/8) sum a_i^2 (equality at R = I, strict excess when correlated) and 18-digit polar quadrature check of Cov(log|X_1|, log|X_2|) = (1/2) arcsin^2(rho)."
+      "scope": "For the tested nonnegative weight vectors, interval evaluations of logarithmic Gaussian variance give at least (pi^2/8) sum a_i^2. The samples include independent and correlated variables."
     },
     {
       "claim_id": "C07",
@@ -188,14 +188,14 @@
       "kind": "numerical",
       "file": "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_clock_obstructions.py",
       "symbol": "test_longo_continuous_spectrum_weyl_sequences_noncompact_resolvent_iv",
-      "scope": "Certified mpmath.iv normalized Weyl sequences for BOTH B = -i d_theta and M_{e^theta} (vanishing residuals and weak overlaps alongside non-vanishing resolvent norms), cross-checked against direct mp.quad integration."
+      "scope": "Interval evaluations check residuals and overlaps at selected scales for the derivative and exponential multiplication operators. The infinite-sequence argument is analytic."
     },
     {
       "claim_id": "C07",
       "kind": "numerical",
       "file": "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_clock_obstructions.py",
       "symbol": "test_longo_infinite_rank_bounded_window_separates_v4_sec72_from_a03",
-      "scope": "Certifies an explicit infinite orthonormal family inside Ran(1_{[0, ell]}(M_{e^theta})) cap Dom(A_{H_*}) cap Dom(A_{K_*}) even at ell = 1/1000, separating v4 Sec. 7.2 essential self-adjointness / dense domain (M = H_*) from A03 compact resolvent / finite rank."
+      "scope": "The analytic model uses disjoint bumps in the bounded spectral window of multiplication by exp(theta). Tests include ell = 1/1000. An infinite orthonormal family in this model is compatible with a dense domain."
     }
   ],
   "revision_disposition": "v4-native synthesis (integrating arXiv:2611.34924v4 Sec. 5.3 Q[h] and Sec. 7.2 domain-density framing with Ageev arXiv:2612.15375v1 Sec. 5 & App. D, Ouimet-Greaves arXiv:2609.20234v1, Longo arXiv:2612.15727v1, Romero P06, and Audits 23, 25, 26, 27). All computations are self-contained certified operator bounds and models; no campaign ledger status changes."

@@ -1,6 +1,6 @@
 {
   "id": "Q01",
-  "title": "Closed-cut trace convergence vs. App. D.3 uniform weight floor f_V",
+  "title": "Does the gluing rule apply when the cut closes?",
   "estimated_minutes": 15,
   "claim_ids": [
     "C07"
@@ -10,36 +10,45 @@
     "A02",
     "A03"
   ],
-  "question": "Even when comparing unnormalized amplitudes (v2 Sec. 7.3 & App. F.3, which support Z[X] > 0 without closing ii-conv or ii-id), what establishes convergence and uncut identification of finite-cut cycle sums Z_P[X] → Z[X] prior to Eq. (5.44c)—or, equivalently under the floor (Audit 24), a uniform App. D.3 weight floor f_V ≥ f_0 > 0 (A02), or a strictly stronger lower-semibounded compact-resolvent confiner (A03, subject to Audit 25's J05 dark-sector pincer against C06)?",
-  "v2_anchors": "v4 NEW Sec. 5.3 Eqs. (5.26)–(5.29) Fig. 27 pp. 47–48; Sec. 5.4 Eqs. (5.39c), (5.47), (5.48c) (v2/v3: Sec. 5.3); Sec. 7.3 p. 69; REWRITTEN App. D.3 Eqs. (D.37a)–(D.49) pp. 94–96 (v3 D.50–D.55 deleted); App. E Eqs. (E.15a), (E.17); App. F.3",
-  "minimal_witness_or_countermodel": "Take H_D = ℓ²(N) with C_b = c^{1/2} I: open-cut Cauchy–Schwarz (4.41)–(4.42) holds with norm 1 and uniform floor (5.35c) holds with c > 0, yet the closed diagonal sum Tr_{H_D}(C_b† C_b) = ∑ c = ∞ diverges. Audit 24 certifies the exact 13-arrow / 7-separation lattice among {F, A01(i), A01(ii), A02, lower-semibounded A03} and exhibits infinite-rank reflection models satisfying Z[X] > 0, uniform negative cycle margins Z_P[X] ≤ −γ Z_P, and open-cut Cauchy–Schwarz while closed cut sums diverge to −∞; Audit 25 (J05) shows choosing A03 forces dark defect ≥ 1 − E/L on the low-energy comparator head whenever ε_N → 0. Audit 30 (v4) further verifies new Sec. 5.3's cleaned non-affine Q[h] algebra under full clamping while certifying: (i) free-endpoint boundary-term survival in (D.42b) and j-independent affine clock vs. 1100x Q_j decoupling; (ii) Ageev's Schwarzschild–Tangherlini horizon negativity (D = 4, 5, 6); (iii) an N = ∞ continuum Shale obstruction (P11: ||B_j||_HS² ≥ 4.183×10⁻⁴ for all j ≥ 2 at ε = 0.2) showing Q[h] diagonalization exits K_A; and (iv) persistent A02 gap after v4's deletion of v3 (D.50)–(D.55). Audit 32 (Lean 4) additionally proves a continuous-time Cauchy/Hankel constructive-QFT foil (os_plus_slab_not_trace_class) showing reflection positivity + thin-slab decay still fail A01 and A03.",
+  "question": "Does Eq. (4.52) imply the signed sums in Eq. (5.47) converge to the uncut amplitude without assuming finite dimension?",
+  "anchors": "v4 §4.8, Eqs. (4.52)–(4.54) • §5.4, Eqs. (5.39c), (5.40), (5.47) and Fig. 32 • Appendix E.3, Eqs. (E.15) and (E.17)",
+  "minimal_witness_or_countermodel": "On an infinite orthonormal basis, the identity gives absolutely convergent compositions between fixed vectors. Its diagonal sum over N basis states is N. This tests the inference alone and omits the gravitational insertions.",
   "competing_interpretations": [
     {
       "stance": "paper_reading",
-      "summary": "Sec. 7.3 reads (5.43) as giving Z_P[X] ≤ 0 for every finite cycle union so unnormalized gluing suffices against Z[X] > 0 (reinforced in App. F.3), and App. D.3 treats the replica ratio as a separate finite-dimension check."
+      "summary": "Every basis vector enters one cycle. If closing the cut implements the same identity insertion between fixed external states, the finite sums must approach the positive uncut amplitude."
     },
     {
       "stance": "audit_concern",
-      "summary": "Comparing unnormalized amplitudes still requires the closed-cut sum Z_P[X] to converge to the uncut amplitude Z[X] without invoking dim H_D < ∞ (or App. E Eq. E.17), and App. D.3 needs f_V ≥ f_0 > 0 uniformly across V ∈ F_V to transfer Eq. (D.49) to Eq. (D.47)."
+      "summary": "The paired state in Eq. (5.40) changes with the projection. What bounds the omitted contribution uniformly, or identifies this contraction with one between fixed finite-norm vectors?"
     }
   ],
-  "consequence_if_yes": "Supplying an independent proof of A01, a uniform App. D.3 floor A02, or a compact-resolvent clock bound A03 discharges C07's direct trace-convergence obligation (conditional on upstream C06).",
-  "consequence_if_no": "The Sec. 5.3 reductio and App. D.3 ratio remain conditional on an unproved trace-class/compactness premise, blocking dim H_D < ∞ and downstream C08, C09, and gravitational C11.",
+  "consequence_if_yes": "A derivation of that limit would complete the sign contradiction, conditional on the boost and uncut estimates.",
+  "consequence_if_no": "The argument needs another premise. Finite dimension remains possible, for example through a separate bound on the exact replica ratio.",
   "audit_refs": [
     "01-sec52-finite-dim-lean",
+    "04-sec44-open-cut-lean",
     "07-app-d3-replica-ratio",
     "09-app-e-lorentzian-euclidean-lean",
     "12-c07-constructive-repair-probe",
+    "13-sec52-ads-thermal-trace-lean",
     "15-sec54-spatial-topology-null-states-lean",
     "24-j02-c07-routes-equivalence-and-v2-gluing",
-    "25-j05-compactness-vs-spectral-escape"
+    "25-j05-compactness-vs-spectral-escape",
+    "26-j02-j05-formal-lean-synthesis",
+    "30-v4-sec53-qh-and-app-c4-weyl-focusing",
+    "31-q03-j05-continuum-coercivity-and-qh-bounds",
+    "32-lean-c03-j05-c11-formal-synthesis-lean"
   ],
   "siphon_or_commentary_refs": [
     "S02",
     "S05",
+    "S16",
+    "S17",
     "S18",
     "P03",
     "P05",
-    "P06"
+    "P06",
+    "P11"
   ]
 }

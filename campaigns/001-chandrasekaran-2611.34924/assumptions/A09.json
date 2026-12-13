@@ -1,11 +1,12 @@
 {
   "id": "A09",
-  "title": "Applicability of blunt-cone heat-kernel formula to singular-cone de Donder spin-2 + ghost determinant",
-  "statement": "Applying the Fursaev–Patrushev–Solodukhin blunt-cone curvature formula directly to the singular-cone de Donder spin-2 + vector-ghost one-loop determinant yields Sen's −(106/45) log(A/G_N) coefficient (q = 257/302) without an uncancelled singular-cone vs. blunt-cone discrepancy relative to Fursaev–Miele (hep-th/9605153).",
+  "title": "The spin-2 and ghost determinant at a conical tip",
+  "statement": "The smoothed curvature calculation must reproduce the derivative of the combined graviton and ghost determinant at one replica, including any surface terms. The fixed-mass entropy coefficient +106/45 multiplying log s_M also depends on the shared zero modes and a nondegenerate angular momentum action on the cap.",
   "status": "unestablished",
   "paper_anchors": {
     "v1": "Sec. 5.3 Eqs. (5.50)–(5.69), fn. 23–24 pp. 45–49",
-    "v2": "Sec. 5.4 Eqs. (5.55)–(5.74), fn. 28–30 pp. 52–56; v3 expands into Sec. 5.5 Eqs. (5.71)–(5.104) pp. 57–62 & App. D.4 Eqs. (D.56)–(D.78) pp. 96–98"
+    "v2": "Sec. 5.4 Eqs. (5.55)–(5.74), fn. 28–30 pp. 52–56; v3 expands into Sec. 5.5 Eqs. (5.71)–(5.104) pp. 57–62 & App. D.4 Eqs. (D.56)–(D.78) pp. 96–98",
+    "v4": "§5.6 Eqs. (5.86)–(5.99), (5.105)–(5.108), Appendix D.4 Eqs. (D.67)–(D.72)"
   },
   "required_by_claims": [
     "C09"

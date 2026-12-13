@@ -1,16 +1,16 @@
-# Audit 31: True $N = \infty$ Continuum Coercivity, Multi-Mode Strong GPI Vacuum-Escape Pincer, and Sharp Continuum Clock Obstructions
+# Audit 31. Conditional clock bounds, Gaussian correlations and spectral examples
 
 **Target Claims / Questions / Assumptions / Junctions:** `C06`, `C07` (`Q03`, `A03`, `A05`, `J03`, `J05`), `arXiv:2611.34924v4` Sec. 5.3 & Sec. 7.2, `arXiv:2612.15375v1` (Ageev) Sec. 5 & App. D, `arXiv:2609.20234v1` (Ouimet & Greaves), `arXiv:2612.15727v1` (Longo), and `P06` (Romero, Zenodo `10.5281/zenodo.24733337`).
 
-**Verification Contract Tier:** `certified_computation` — every continuum lower bound is proved for the full infinite-dimensional operator ($N = \infty$) via dual-engine finite-block certification (outward-rounded `mpmath.iv` interval Cholesky + exact-rational `fractions.Fraction` $LDL^\top$ and Bareiss leading principal minors), backed by rigorous 5th-order `TaylorIV` Lagrange-remainder quadrature, exact rational Bernstein / Sylvester-inertia bounds, and overflow-guarded `int64` Ozaki-split Gram certificates. Dependencies: Python `stdlib`, `numpy`, `sympy`, `mpmath`, `pytest` (zero `scipy`).
+**Verification scope.** The tests combine interval arithmetic, exact rational matrix checks and selected numerical examples. The conclusions about infinite-dimensional operators also require the domain, tail and coupling arguments below. These are analytic steps outside the executable certificates.
 
 ---
 
-## Part I — True $N = \infty$ Continuum Coercivity & Exact-Rational Certificates
+## Part I — Quadratic forms and finite-block certificates
 
 ### Theorem I.1 (Infinite-Dimensional Resolved–Tail Schur-Complement Coercivity)
 
-Let $A$ be a symmetric (self-adjoint) operator on a separable Hilbert space $\mathcal{H} = \mathcal{H}_R \oplus \mathcal{H}_T$, where $\mathcal{H}_R = \operatorname{span}\{e_1, \dots, e_{N_0}\}$ is finite-dimensional and $\mathcal{H}_T = \mathcal{H}_R^\perp$ is infinite-dimensional:
+Let $A$ be self-adjoint on a separable Hilbert space $\mathcal{H} = \mathcal{H}_R \oplus \mathcal{H}_T$. Suppose the resolved block $\mathcal H_R$ is finite-dimensional, the coupling is bounded, and the domain splits as $\mathcal H_R\oplus\operatorname{Dom}(A_{TT})$. Write
 $$A = \begin{pmatrix} A_{RR} & B_{RT} \\ B_{RT}^\dagger & A_{TT} \end{pmatrix}.$$
 Suppose we possess certified analytic bounds:
 1. **Tail coercivity floor:** $\langle x_T, A_{TT} x_T \rangle \ge \tau_{\mathrm{tail}} \|x_T\|^2$ for all $x_T \in \operatorname{Dom}(A_{TT})$,
@@ -22,7 +22,7 @@ Completing the square in $\|x_T\|$ yields
 $$\langle x, (A - \lambda I) x \rangle \ge \left\langle x_R, \left(A_{RR} - \left(\lambda + \frac{\beta^2}{\tau_{\mathrm{tail}} - \lambda}\right) I_R\right) x_R \right\rangle + (\tau_{\mathrm{tail}} - \lambda)\left(\|x_T\| - \frac{\beta}{\tau_{\mathrm{tail}} - \lambda}\|x_R\|\right)^2.$$
 Hence strict positive definiteness of the finite $N_0 \times N_0$ reduced Schur complement
 $$S(\lambda) := A_{RR} - \left(\lambda + \frac{\beta^2}{\tau_{\mathrm{tail}} - \lambda}\right) I_R \succ 0$$
-implies $\langle x, A x \rangle \ge \lambda \|x\|^2$ for **every** $x \in \mathcal{H}_R \oplus \operatorname{Dom}(A_{TT})$ (true $N = \infty$ continuum coercivity). $\square$
+implies $\langle x, A x \rangle \ge \lambda \|x\|^2$ for **every** $x \in \mathcal{H}_R \oplus \operatorname{Dom}(A_{TT})$ under the stated tail and coupling hypotheses. $\square$
 
 **Dual-Engine Finite-Block Certification (`certified_linalg.py`):**
 - **Engine A (`mpmath.iv` Interval Cholesky):** By the Alefeld–Mayer / Rump interval Cholesky theorem, if outward-rounded interval elimination produces strictly positive lower radicand bounds $\inf([r_i]) > 0$ for every $i = 1, \dots, N_0$, then every real symmetric matrix $M \in [S(\lambda)]$ is strictly positive definite.
@@ -75,7 +75,7 @@ $$Q_j[h] = \int_\epsilon^1 \left(|\varpi_j[h](v)|^2 + \frac{v^2}{8}|h'(v)|^2\rig
    $$h(v) = g(v) + 2\int_\epsilon^v \frac{g(w)}{w}\,\mathrm{d}w = \bigl((I + 2\widetilde{K}) g\bigr)(v).$$
    By Hilbert–Schmidt bound $\|\widetilde{K}\|_{\mathrm{op}} \le \|\widetilde{K}\|_{\mathrm{HS}} = \sqrt{\frac{1}{\epsilon} - 1 - \ln(1/\epsilon)}$, setting $C_{\mathrm{inv}}(\epsilon) := 1 + 2\sqrt{\frac{1}{\epsilon} - 1 - \ln(1/\epsilon)}$ yields on **all** of $H_0^1([\epsilon, 1])$:
    $$Q_j[h] \ge \frac{1}{8}\|v h'\|_2^2 + \frac{t_j^2}{4 C_{\mathrm{inv}}(\epsilon)^2}\|h\|_2^2, \qquad \nu_1(Q_j, \Omega) \ge \frac{t_j}{2\sqrt{2}\, C_{\mathrm{inv}}(\epsilon)}.$$
-   Passing to the Liouville coordinate $x(v) = 8(1/\epsilon - 1/v) \in [0, L_\epsilon]$ and applying Theorem I.1 to the $2N_0 \times 2N_0$ real symmetric representation of $(I + \widetilde{R}_j) - i\nu \widetilde{A}$ certifies true $N = \infty$ symplectic gaps growing with $j$ in both endpoint regimes ($\epsilon = 1/2$, $j = 2 \to 12$: $\nu_1 \ge 1.2 \to 1.8$ fixed-endpoint, exceeding the AM–GM analytic floor $1/6$ by $7.2\times$ at $j=2$; $\nu_1 \ge 1.2 \to 2.0$ free-endpoint).
+   In the coordinate $x(v)=8(1/\epsilon-1/v)$, the real symmetric block representation gives the following lower bounds at $\epsilon=1/2$. For $j=2$ both endpoint rules give $1.2$. For $j=12$ the fixed-endpoint rule gives $1.8$ and the free rule gives $2.0$. Comparing lower bounds alone does not establish strict growth of the actual spectral gaps.
 
 3. **Pure Exact-Rational Two-Sided Continuum Bracket (Weighted Completed Square + Negative-Index Inertia):**
    On the radial Sturm–Liouville operator $L_2[h] = -\frac{\mathrm{d}}{\mathrm{d}v}(\frac{v^2}{8} h') + \frac{1}{18} h$ ($h(1/5)=h(1)=0$) with weight $\rho(v) = v^2$:
@@ -108,12 +108,12 @@ Naive `np.int64` matrix multiplication wraps silently modulo $2^{64}$ on wide-dy
 
 By Ouimet & Greaves `arXiv:2609.20234v1` Thm. 1, for any centered Gaussian vector $X \sim \mathcal{N}(0, \Sigma)$ and exponents $\alpha_1, \dots, \alpha_n > 0$,
 $$\mathbb{E}\!\left[\prod_{i=1}^n |X_i|^{\alpha_i}\right] \;\ge\; \prod_{i=1}^n \mathbb{E}\!\left[|X_i|^{\alpha_i}\right],$$
-with equality (for positive variances) iff $\Sigma$ is diagonal. In `strong_gpi_and_pincer.py` we certify:
+with equality for positive variances exactly when $\Sigma$ is diagonal. The general result comes from that paper. The code in `strong_gpi_and_pincer.py` checks selected examples.
 1. **Core determinantal orthogonal matrix (`2609.20234v1` Eqs. 173, 186, 198):** Solving all $2^n$ orthant branches $c_i/d_{b,i} - (R d_b)_i = y_i$ verifies $U U^\top = U^\top U = I_{2^n}$, $\sum_b w_b = 1$, $\sum_b w_b d_b d_b^\top = \operatorname{diag}(c)$ to $< 10^{-30}$ ($n = 2, 3$), with strict pointwise Jensen excess on $K_R(c) > e^{-\sum c_i}$ iff $R \neq I$.
-2. **Exact-rational Hafnian (`Cor. 4`), Rényi-$D_2$ (`Cor. 6`), fractional Nabeya ${}_2F_1$, and logarithmic variance (`Cor. 5`):** Exact `Fraction` Hafnian matchings certify equality iff $\Sigma$ is diagonal and strict inequality on correlated null-cone covariances ($n = 2, 3, 4$, including signed off-diagonal correlations), strictly positive Rényi-$D_2$ total-correlation lower bounds, `mpmath.iv` fractional-exponent lower bounds via Euler's positive-coefficient ${}_2F_1$ series, and `mpmath.iv` logarithmic variance bounds $\operatorname{Var}(\sum a_i \log|X_i|) \ge \frac{\pi^2}{8}\sum a_i^2$ (cross-checked via 18-digit polar quadrature of $\operatorname{Cov}(\log|X_1|, \log|X_2|) = \frac{1}{2}\arcsin^2(\rho)$).
-3. **Exponential focusing amplification:** Expanding $\exp(\sum c_i X_i^2)$ term-by-term (or applying Hadamard's determinant inequality to $M = I - 2 C^{1/2}\Sigma C^{1/2} \succ 0$) gives
+2. **Exact-rational Hafnian (`Cor. 4`), Rényi-$D_2$ (`Cor. 6`), fractional Nabeya ${}_2F_1$, and logarithmic variance (`Cor. 5`):** Exact `Fraction` Hafnian matchings certify equality iff $\Sigma$ is diagonal and strict inequality on correlated null-cone covariances ($n = 2, 3, 4$, including signed off-diagonal correlations), strictly positive Rényi-$D_2$ total-correlation lower bounds, `mpmath.iv` fractional-exponent lower bounds via Euler's positive-coefficient ${}_2F_1$ series, and `mpmath.iv` logarithmic variance bounds for nonnegative $a_i$ $\operatorname{Var}(\sum a_i \log|X_i|) \ge \frac{\pi^2}{8}\sum a_i^2$ (cross-checked via 18-digit polar quadrature of $\operatorname{Cov}(\log|X_1|, \log|X_2|) = \frac{1}{2}\arcsin^2(\rho)$).
+3. **Exponential focusing.** Let $C$ be diagonal with nonnegative entries $c_i$ and suppose $I - 2 C^{1/2}\Sigma C^{1/2}$ is positive definite. Gaussian integration and Hadamard’s determinant inequality give
    $$\mathbb{E}\!\left[\exp\!\left(\sum_{i=1}^n c_i X_i^2\right)\right] = \det(I - 2 C^{1/2}\Sigma C^{1/2})^{-1/2} \;\ge\; \prod_{i=1}^n (1 - 2 c_i \Sigma_{ii})^{-1/2},$$
-   with strict inequality iff $\Sigma$ is non-diagonal. **Physical implication for `Q03` / `C06`:** cross-mode Gaussian correlations strictly **amplify** unsubtracted multi-mode product and exponential focusing expectations rather than canceling independent-mode UV growth.
+   Equality holds exactly when $C^{1/2}\Sigma C^{1/2}$ is diagonal. Thus correlations between two positively weighted modes increase this expectation in the centered Gaussian model. Application to the gravitational clock would require control of its actual state and interactions.
 
 ### Theorem II.2 (`v4` Sec. 5.3 Weyl Growth Zero-Point Divergence & Quantitative `J05` Pincer Lock)
 
@@ -148,14 +148,14 @@ For a chiral null current $J(v) = \partial_v\phi(v) = \int_0^\infty \sqrt{\frac{
 
 In Longo `arXiv:2612.15727v1` Thm. 1 and Secs. 4, 6–7, the outgoing part of any half-sided modular inclusion $K \subset H$ is unitarily equivalent to copies of the scalar model on $\mathcal{H}_* = L^2(\mathbb{R}, \mathrm{d}\theta)$ with $B = -i\partial_\theta$ ($\operatorname{Dom} B = H^1(\mathbb{R})$), $A_{H_*} = 2\pi B$, $m_a(\theta) = e^{i a e^\theta}$, and $K_* = m_1 H_*$, so
 $$P_0 := \frac{\log\Delta_{K_*} - \log\Delta_{H_*}}{2\pi} = B - m_1 B m_1^* = M_{e^\theta} \qquad \text{on } \operatorname{Dom} A_{H_*} \cap \operatorname{Dom} A_{K_*} = H^1(\mathbb{R}) \cap \operatorname{Dom} M_{e^\theta}.$$
-We certify symbolically and in `mpmath.iv`:
+The following analytic model gives a domain and spectral comparison. The tests evaluate the algebraic identities and selected members of the sequences.
 1. **Essential self-adjointness / dense domain ($M = \mathcal{H}_*$):** $C_c^\infty(\mathbb{R})$ is a core for both $B$ and $M_{e^\theta}$ (trivial deficiency spaces $\ker(B^* \pm i) = \ker(M_{e^\theta} \pm i) = \{0\}$), satisfying `v4` Sec. 7.2's domain-density property $M = \mathcal{H}_*$.
-2. **Purely continuous spectrum & non-compact resolvent:** Exact Borchers–Wiesbrock affine covariance $D_s M_{e^\theta} D_{-s} = e^s M_{e^\theta}$ forces $\sigma(\overline{P_0}) = [0, \infty)$ purely continuous. Explicit certified `mpmath.iv` normalized Weyl sequences prove $\|(B - \lambda)\psi_n\| \to 0$, $\psi_n \rightharpoonup 0$ and $\|(M_{e^\theta} - \lambda)\phi_n\| \to 0$, $\phi_n \rightharpoonup 0$ with resolvent image norms bounded strictly away from zero.
-3. **Infinite bounded-window rank:** For every $\ell > 0$ (checked down to $\ell = 1/1000$), the disjoint orthonormal bumps $e_k(\theta) = \sqrt{2}\sin(\pi(\theta - a_k))\mathbf{1}_{[a_k, a_k + 1]}(\theta)$ ($a_k = \log\ell - k$, $k \ge 1$) lie in $H^1(\mathbb{R}) \cap \operatorname{Dom} M_{e^\theta}$, satisfy $\mathbf{1}_{[0, \ell]}(\overline{P_0}) e_k = e_k$, and have exact expectation $\ell e^{-k} \frac{4\pi^2(e-1)}{1+4\pi^2} < \ell$. Thus $\operatorname{rank}\mathbf{1}_{[0, \ell]}(\overline{P_0}) = \infty$, directly separating `v4` Sec. 7.2 domain density (`C06`) from `A03` compactness / finite rank (`C07`).
+2. **Spectrum and resolvent.** The essential range of $e^\theta$ on the real line is $[0,\infty)$. Each individual level set has zero Lebesgue measure, so the multiplication operator has no eigenvalues. The interval tests evaluate localized wave packets at selected scales. The infinite family below exhibits the obstruction to compactness.
+3. **Infinite bounded-window rank:** For every $\ell > 0$ (checked down to $\ell = 1/1000$), the disjoint orthonormal bumps $e_k(\theta) = \sqrt{2}\sin(\pi(\theta - a_k))\mathbf{1}_{[a_k, a_k + 1]}(\theta)$ ($a_k = \log\ell - k$, $k \ge 1$) lie in $H^1(\mathbb{R}) \cap \operatorname{Dom} M_{e^\theta}$, satisfy $\mathbf{1}_{[0, \ell]}(\overline{P_0}) e_k = e_k$, and have exact expectation $\ell e^{-k} \frac{4\pi^2(e-1)}{1+4\pi^2} < \ell$. Thus $\operatorname{rank}\mathbf{1}_{[0, \ell]}(\overline{P_0}) = \infty$, showing that domain density alone does not imply finite rank in this model.
 
 ---
 
 ## Scope Boundaries
 
-- All certificates in Audit 31 establish rigorous infinite-dimensional operator bounds, exact-rational identities, and explicit countermodels on specified reduced, linearized, chiral, one-mode, and modular-inclusion realizations.
+- These examples concern specified reduced, chiral, one-mode or modular-inclusion models. Numerical samples, interval enclosures and analytic limit arguments have different scopes.
 - They do **not** settle whether Chandrasekaran's full nonlinear 4D quantum gravitational clock (`arXiv:2611.34924v4` Secs. 5.1–5.3 & 7.2) admits a non-trivial continuum bounded-clock sector (`A05` / `C06`) or finite-dimensional causal-diamond Hilbert space (`C07`), and make no campaign ledger status changes.

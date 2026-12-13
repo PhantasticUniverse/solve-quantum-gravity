@@ -1,7 +1,7 @@
 {
   "id": "T01",
   "claim_id": "C06",
-  "title": "Test nonlinear / non-Fock multi-mode null-cone clock operator (Eqs. 3.42c, 4.22, 4.26)",
+  "title": "Test whether the nonlinear gravitational clock admits states",
   "kind": "numerical",
   "difficulty": "hard",
   "status": "partial_evidence_merged",
@@ -9,10 +9,11 @@
   "verification_contract": "reproducible_computation",
   "route": "in_repo",
   "reviewer": "Operator / AI triage only (independent specialist physics review open)",
-  "acceptance_gate": "Partial milestones merged via Audit 08 (Team Opus, PR #10: finite-cutoff SL(2,R)/SO(2) clock truncation on linearized Ω₀), Audit 16 (Team Opus, PR #32, 28 witnesses, 81/81 mutants killed: exact nonlinear bracket Ω = ι*δΘ / Eq. A.36 parallel-propagator kernel, smooth global Darboux chart, n = 2 L²(H²) clock windows, and independent P04 audit), Audit 22 (Team Opus, PR #49, 18 witnesses, 76/76 mutants killed: J03 synthesis proving rank P_N ≥ 1 spectral escape, GSR overlap-survival tightness, uniform-in-N H² transport bound, Audit 16 × Mogni P05 reconciliation, and positive-rank window-escape bound), Audit 23 (Team Astra, PR #52, 18 witnesses, 110/110 mutants killed: J03 Phase 2 capped vs. uncapped fluctuating corner area, H²/cubic Weyl ordering shifts, finite-rank boundary kernels, and two-mode filtered chiral clock alongside Romero P06), and Audit 25 (Team Astra, PR #54, 15 witnesses, 80/80 assertion-killed mutants: J05 sharp compactness-vs-escape dark-sector pincer bound). Next partial milestones: test whether the coupled 4D gravitational clock violates (H2) via nonperturbative ordering/boundary cancellations, sustains the J05 dark-sector floor ≥ 1 − E/L, or admits multi-mode n ≥ 4 / M ≥ 4 exact-Ω quantization.",
-  "resolution_gate": "Analytic or continuum proof establishing whether nonlinear gravitational backreaction/target-space curvature yields a dense form domain and cutoff-independent non-escaping bounded-clock sector (overcoming Fewster-Roman gr-qc/0209036, Simon 1978 singular-form obstructions, spectral escape, and the J05 pincer) or proves continuum emptiness",
-  "target": "Quantize the exact nonlinear symplectic form Ω = ι*δΘ from α = (1/4) ∫ v² (∂_v q̄)^{AB} δq̄_{AB} dv (Eqs. 3.42b–c, 3.45) with angular/fluctuating-corner couplings in the quantum clock (v2 Eqs. 5.4–5.5 / v1 Eq. 4.26) and test whether continuum nonlinear backreaction avoids or confirms UV form-domain collapse and spectral escape. Audits 08, 16, 22, 23 & 25 (merged) established finite-cutoff nonlinear-target growth on Ω₀, exact Eq. (A.36) H² parallel transport & n = 2 exact-Ω clock windows, the J03 cross-lineage syntheses (spectral escape, Audit 16 × Mogni P05 reconciliation, capped vs. uncapped fluctuating corner area, H²/cubic Weyl ordering, boundary kernels, and two-mode chiral clock), and the J05 compactness-vs-escape pincer against A03. Full continuum 4D quantum Assumption 1 and multi-mode exact quantization of v2 Eqs. (5.4)–(5.5) remain open.",
+  "acceptance_gate": "Extend the finite calculations in Audits 08, 16, 22, 23 and 25. Supply a reproducible calculation with a stated ordering, a common embedding across cutoffs and a bound on the omitted modes or commutator remainder. Compare with the confinement tests in Audits 27 and 31.",
+  "resolution_gate": "Prove nonzero survival in the continuum and density of the form domain in the proposed representation, or prove collapse for the specified physical clock. State which conditions on ordering and corner data the argument uses. Account for the compatibility conditions in J05.",
+  "target": "Test the bounded clock interval in v4 Eqs. (5.4)–(5.7) with fluctuating corner data and coupled modes. Use the nonlinear bracket from Eqs. (3.42) and (A.36). Measure whether a fixed physical state retains overlap as the regulator is removed. Section 7.2 identifies the stronger density problem.",
   "known_dead_ends": [
-    "Classical Wigner Monte Carlo or quadrature alone (Eqs. 5.9/C.15b & C.16c-d, fn. 18) cannot detect form-domain collapse; linearized Fock orderings fail (S04, S15, S16) and S10 v1.1.0 shows small-cutoff Fock positivity can be a plateau that turns negative at K=300, 400; finite-cutoff grids alone (including Audit 08's fixed M, K truncations) are Hilbert-Schmidt benign and cannot certify continuum form-domain membership or emptiness without an analytic bound; see Obstruction G02."
+    "Positive rank at every cutoff can coexist with zero overlap for every fixed vector in the limit. See G02 and Audit 22.",
+    "Classical phase-space sampling misses quantum domain collapse. Audit 02 gives a one-mode example."
   ]
 }

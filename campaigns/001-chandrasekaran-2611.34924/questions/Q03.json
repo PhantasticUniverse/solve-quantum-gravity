@@ -1,6 +1,6 @@
 {
   "id": "Q03",
-  "title": "Continuum non-emptiness of the unsubtracted gravitational clock H_D = P_D H_ω",
+  "title": "Does a state survive the clock cutoff?",
   "estimated_minutes": 15,
   "claim_ids": [
     "C06"
@@ -8,21 +8,21 @@
   "assumption_ids": [
     "A05"
   ],
-  "question": "Can fluctuating corner data or nonlinear H² parallel transport drive shrinking-packet shear commutator expectations to zero (Mogni, P05 Thm. 4.2) so Chandrasekaran's proposed unsubtracted clock mechanism (Eq. 5.21 / App. C.2) admits nonzero continuum states despite the v2 fn. 18 limit-order split?",
-  "v2_anchors": "v4 Sec. 5.1–5.2 Eqs. (5.4), (5.21), fn. 23 pp. 41–44; Sec. 4.6 fn. 18; App. C.2 Eqs. (C.11)–(C.18); Sec. 7.2 Eq. (7.2) p. 68 (unchanged in v4)",
-  "minimal_witness_or_countermodel": "In linearized Fock quantizations, Audit 17's 68 Lean 4 theorems formalize one-mode Mehler–Hardy domain collapse, P05 Thm. 4.2 proves finite unsubtracted clock readings require vanishing shrinking-packet shear commutators, and Audit 19 realizes the v2 fn. 18 vs. Eq. (5.21) limit-order split. Audits 22 & 23 (J03) prove rank P_N ≥ 1 escapes strongly even with summable (F.12) shells, reconcile Audit 16's ⟨cos⟩ = 0.12 with Mogni via classical scale separation, show capped patch area preserves an inverse-area commutator floor while uncapped area dilation escapes in the corner coordinate, and isolate signed H²/cubic Weyl ordering shifts and two-mode chiral clock gaps (alongside Romero P06). Audit 25 (J05) proves adding lower-semibounded compact confinement (A03) preserves threshold ℓ under weak Mosco liminf alone while enforcing the sharp pincer ε_N ≥ [√(α(1−t)) − √((1−α)t)]₊², forcing dark defect ≥ 1 − E/L on the low-energy head whenever ε_N → 0. Audit 31 upgrades J05 to true N = ∞ continuum Schur-complement mpmath.iv Cholesky + exact-rational LDL^T/Bareiss coercivity on Gibbs–Jensen q_{1/2} (7.8× tighter), v4 Q_j[h] (exact Volterra inverse), and P06, while certifying: (i) Strong GPI (arXiv:2609.20234v1) Gaussian focusing amplification vs. cubic-Weyl ZPE divergence; (ii) Ageev's 1-mode Beurling–Hörmander γ ≥ 1 collapse (P13 Sec. 5) and shift-symmetry rank P = ∞ (formalized in core Lean 4 in Audit 32); (iii) S33's glue-point weight-jump linear divergence vs. smooth Fewster–Eveson QEI floor (alongside S32 anti-Wick vacuum failure ≤ −2.27×10¹³); and (iv) Longo's continuous Lax–Phillips outgoing triple (arXiv:2612.15727v1), explicitly separating v4 Sec. 7.2 domain density from A03 compactness.",
+  "question": "With the gravitational coupling and Planck constant held fixed, can any one state retain nonzero weight below the chosen clock bound as the cutoff is removed?",
+  "anchors": "v4 §§5.1–5.2, Eqs. (5.4)–(5.7), (5.21) • Appendix C.2, Eqs. (C.14)–(C.18) • §7.2, Eq. (7.2)",
+  "minimal_witness_or_countermodel": "Project onto the Nth vector of an orthonormal sequence. Each projection has rank one, yet the projected norm of every fixed vector tends to zero. Positive rank at every cutoff alone cannot decide survival.",
   "competing_interpretations": [
     {
       "stance": "paper_reading",
-      "summary": "Nonlinear SL(2,R)/SO(2) gravitational focusing and backreaction on the corner area K(y) suppress high-shear configurations qualitatively differently from fixed-background linearized Fock theory (though v2 fn. 23 explicitly flags the quantum transfer as heuristic)."
+      "summary": "The paper estimates overlap loss from nonlinear focusing. Section 7.2 identifies the additional quantum estimate needed to prove that the clock domain is dense."
     },
     {
       "stance": "audit_concern",
-      "summary": "If UV mode accumulation evacuates the low-focusing set at fixed threshold as N → ∞ (as v2 fn. 18 itself entertains) without canceling shrinking-packet shear commutators, the continuum bounded-clock subspace H_D = P_D H_ω could collapse to {0}."
+      "summary": "The quantum estimate must control the limit at fixed coupling. A perturbative result or a sequence of moving accepted states may miss loss of overlap."
     }
   ],
-  "consequence_if_yes": "A rigorous mechanism establishing nonzero continuum vectors in H_D = P_D H_ω resolves the paper's central author-flagged obligation (C06) and provides the non-trivial Hilbert space required by C07–C09 and C11.",
-  "consequence_if_no": "Failure of Chandrasekaran's proposed unsubtracted clock mechanism (Eq. 5.21 / App. C.2) would block that construction as written—without proving that every possible unsubtracted construction fails—pushing C06 toward a renormalized/smeared clock (e.g. Silva, P04) whose bounded-reading sector has infinite rank under standard displacement identities (Mogni, P05 Thm. 6.1) unless a new compactness mechanism is supplied.",
+  "consequence_if_yes": "One surviving state would give a nonempty bounded-clock space. Density of the full form domain and finite dimension of this space would still require separate arguments.",
+  "consequence_if_no": "Failure for one state leaves other states open. An obstruction for every state at the chosen bound would block this clock construction there.",
   "audit_refs": [
     "02-sec51-clock-bound-hardy",
     "08-nonlinear-clock-operator",
@@ -32,14 +32,23 @@
     "22-j03-spectral-escape-and-clock-survival",
     "23-j03-quantum-assumption1-and-fluctuating-area",
     "24-j02-c07-routes-equivalence-and-v2-gluing",
-    "25-j05-compactness-vs-spectral-escape"
+    "25-j05-compactness-vs-spectral-escape",
+    "26-j02-j05-formal-lean-synthesis",
+    "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel",
+    "30-v4-sec53-qh-and-app-c4-weyl-focusing",
+    "31-q03-j05-continuum-coercivity-and-qh-bounds",
+    "32-lean-c03-j05-c11-formal-synthesis-lean"
   ],
   "siphon_or_commentary_refs": [
     "S04",
     "S10",
     "S15",
+    "S32",
+    "S33",
     "P04",
     "P05",
-    "P06"
+    "P06",
+    "P11",
+    "P13"
   ]
 }

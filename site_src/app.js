@@ -203,7 +203,7 @@
       header.classList.add("is-measuring", "is-wide");
       menu.removeAttribute("popover");
       const neededWidth = inner.scrollWidth;
-      const fitsInline = neededWidth <= inner.clientWidth + 1;
+      const fitsInline = neededWidth <= inner.clientWidth;
       measureRequiredWidth = neededWidth;
 
       if (fitsInline) {
@@ -1129,7 +1129,7 @@
     }
     const scrollTarget = target.tagName === "DETAILS" ? el : target;
     scrollTarget.scrollIntoView({
-      behavior: reducedMotionMq.matches ? "auto" : "smooth",
+      behavior: reducedMotionMq.matches || document.readyState !== "complete" ? "instant" : "smooth",
       block: "start",
       inline: "nearest",
     });
@@ -1588,7 +1588,6 @@
     const fullSiphonsById = new Map((fullData.siphon_sources || []).map((s) => [s.id, s]));
     const { parents: fullParents, children: fullChildren } = buildAdjMaps(fullClaims);
     const repoBase = String(fullData.repo_url || REPO_URL || "").replace(/\/+$/, "");
-    const relTag = `v${String(fullData.version || DATA.version || "0.8.0")}`;
     const revIssueBase = repoBase
       ? `${repoBase}/issues/new?template=03-correction-or-scope-review.yml`
       : REVIEW_ISSUE_URL;
@@ -1651,7 +1650,7 @@
         ? `Operator / AI triage log (${escapeHtml(l2.date || "")} — non-physicist coordination note, not specialist peer review)`
         : "Pending operator / AI triage";
 
-    const arxivId = fullData.latest_detected_arxiv_id || DATA.latest_detected_arxiv_id || fullData.source?.arxiv_id || DATA.source?.arxiv_id || "2611.34924v2";
+    const arxivId = c.paper_version?.replace(/^arXiv:/, "") || fullData.latest_detected_arxiv_id || DATA.latest_detected_arxiv_id || fullData.source?.arxiv_id || DATA.source?.arxiv_id;
     const targetReviewUrl = safeHttpsUrl(`${revIssueBase}&target=${encodeURIComponent(c.id)}`);
     const targetMailto = `mailto:${REVIEW_EMAIL}?subject=${encodeURIComponent(
       `${CAMPAIGN_LABEL} Review — ${c.id} (arXiv:${arxivId})`
@@ -1674,19 +1673,19 @@
 
     const reviewCtasHtml = `
       <div class="dialog-review-ctas">
-        <a class="btn btn-primary" href="${escapeHtml(targetMailto)}">Email Critique (${escapeHtml(REVIEW_EMAIL)})</a>
-        <a class="btn" href="${escapeHtml(targetReviewUrl)}" target="_blank" rel="noopener noreferrer">Submit GitHub Specialist Review &nearr;</a>
+        <a class="btn btn-primary" href="${escapeHtml(targetMailto)}">Email a critique</a>
+        <a class="btn" href="${escapeHtml(targetReviewUrl)}" target="_blank" rel="noopener noreferrer">Review on GitHub &nearr;</a>
       </div>`;
 
     const epistemicHtml = c.epistemic_note
-      ? `<div><p class="dialog-section-label">Epistemic Scope Boundary</p><p class="dialog-p">${formatInlineMath(
+      ? `<div><p class="dialog-section-label">What the checks show</p><p class="dialog-p">${formatInlineMath(
           c.epistemic_note
         )}</p></div>`
       : "";
 
     const condAssumptions = c.conditional_assumptions || [];
     const condHtml = condAssumptions.length
-      ? `<div><p class="dialog-section-label">Conditional Assumptions &amp; Caveats</p><ul class="dialog-list">${condAssumptions
+      ? `<div><p class="dialog-section-label">Assumptions</p><ul class="dialog-list">${condAssumptions
           .map((item) => `<li>${formatInlineMath(item)}</li>`)
           .join("")}</ul></div>`
       : "";
@@ -1719,10 +1718,10 @@
             if (!s) return "";
             const rawUrl = safeHttpsUrl(s.repo_url);
             const url =
-              s.resolved_commit && rawUrl.includes("/releases/tag/")
+              s.is_self ? safeHttpsUrl(repoBase) : s.resolved_commit && rawUrl.includes("/releases/tag/")
                 ? safeHttpsUrl(`${rawUrl.split("/releases/tag/")[0]}/commit/${s.resolved_commit}`)
                 : rawUrl;
-            const linkLabel = s.is_self ? `repo (${relTag})` : "pinned source";
+            const linkLabel = s.is_self ? "project repository" : "pinned source";
             const sourceTail = s.upstream_unavailable_utc
               ? `<span class="dialog-muted">upstream unavailable (HTTP 404 on ${escapeHtml(s.upstream_unavailable_utc)})</span>`
               : `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(linkLabel)}</a>`;
@@ -1733,16 +1732,8 @@
           .join("")}</ul>`
       : `<p class="dialog-muted">No ecosystem sources linked yet.</p>`;
 
-    const baseArxiv = fullData.source?.arxiv_id || DATA.source?.arxiv_id || "2611.34924v1";
-    const latestArxiv = fullData.latest_detected_arxiv_id || DATA.latest_detected_arxiv_id || "";
-    const latestVerMatch = latestArxiv.match(/(v\d+)$/);
-    const latestVerTag = latestVerMatch ? latestVerMatch[1] : "v2";
-    const arxivLabel =
-      latestArxiv && latestArxiv !== baseArxiv
-        ? `v1 → ${latestVerTag} · arXiv:${baseArxiv} → ${latestArxiv}`
-        : baseArxiv
-        ? `arXiv:${baseArxiv}`
-        : "Primary Source";
+    const arxivLabel = `arXiv:${arxivId}`;
+    const paperUrl = safeHttpsUrl(`https://arxiv.org/html/${arxivId}`);
 
     const nLeanW = witnesses.filter((w) => w.kind === "lean").length;
     const nSymW = witnesses.filter((w) => w.kind === "symbolic").length;
@@ -1827,65 +1818,52 @@
       if (rows.length) {
         linkedSynthHtml = `
       <div>
-        <p class="dialog-section-label">Linked Assumptions, Junctions, Questions &amp; Tasks</p>
+        <p class="dialog-section-label">Related work</p>
         <div class="dialog-links-grid">${rows.join("")}</div>
       </div>`;
       }
     }
 
     dialogBody.innerHTML = `
-      ${standingHtml}
       <div>
-        <p class="dialog-section-label">Primary Source Anchor (<span class="no-upper">${escapeHtml(arxivLabel)}</span>)</p>
-        <p class="dialog-mono">${escapeHtml(c.location)}</p>
-      </div>
-      <div>
-        <p class="dialog-section-label">Claim Statement</p>
+        <p class="dialog-section-label">The claim</p>
         <p class="dialog-p">${formatInlineMath(c.statement)}</p>
+        <p class="dialog-mono"><a href="${escapeHtml(paperUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(arxivLabel)} ↗</a> · ${escapeHtml(c.location)}</p>
       </div>
       ${epistemicHtml}
+      <div>
+        <p class="dialog-section-label">What remains open</p>
+        ${obligationsHtml}
+      </div>
       ${condHtml}
       ${linkedSynthHtml}
       <div>
-        <p class="dialog-section-label">Layer 2 &middot; Operator / AI Triage Log &amp; Independent Specialist Review</p>
-        <div class="dialog-layer2-box">
-          <div class="dialog-layer2-part">
-            <p class="dialog-p-gap"><strong>Operator / AI triage log (not physics review):</strong> ${l2StatusLabel}</p>
-            <p class="dialog-p"><strong>Triage rationale:</strong> ${formatInlineMath(l2.rationale || "No rationale recorded.")}</p>
-          </div>
-          <div class="dialog-layer2-part">
-            ${specReviewsHtml}
-            ${reviewCtasHtml}
-          </div>
-        </div>
+        <p class="dialog-section-label">Independent review</p>
+        ${specReviewsHtml}
+        ${reviewCtasHtml}
       </div>
-      <div>
-        <p class="dialog-section-label">Layer 1 &middot; Automated In-Repo CI Checks &amp; Verified Witnesses (${witnesses.length})</p>
-        <div class="ev-dots dialog-ev-dots">
-          <span class="ev-pill ${ev.lean_checked ? "on" : ""}">Lean 4: ${ev.lean_checked ? "YES" : "NO"}</span>
-          <span class="ev-pill ${ev.symbolic_checked ? "on" : ""}">Symbolic: ${ev.symbolic_checked ? "YES" : "NO"}</span>
-          <span class="ev-pill ${ev.numerical_tested ? "on" : ""}">Numerical: ${ev.numerical_tested ? "YES" : "NO"}</span>
-        </div>
+      <details>
+        <summary>Machine checks (${witnesses.length}) and proof scope</summary>
+        ${standingHtml}
         ${witnessesHtml}
-      </div>
-      <div>
-        <p class="dialog-section-label">Dependency Graph Position (click any ID to jump)</p>
-        <p class="dialog-p-sm-gap">Depends on: ${renderClaimJumpChips(deps, "None (root)")}</p>
-        <p class="dialog-p-sm-gap">Downstream dependents: ${renderClaimJumpChips(downstream, "None (leaf)")}</p>
-        <p class="dialog-p-sm">Upstream unresolved flags: ${renderClaimJumpChips(upstreamFlags, "None")}</p>
-      </div>
-      <div>
-        <p class="dialog-section-label">Open Obligations &amp; Audit Findings</p>
-        ${obligationsHtml}
-      </div>
-      <div>
-        <p class="dialog-section-label">In-Repo Machine Audits (Mirrored &amp; GitHub main)</p>
+      </details>
+      <details>
+        <summary>Dependencies and unresolved assumptions</summary>
+        <p class="dialog-p-sm-gap">Depends on ${renderClaimJumpChips(deps, "no earlier claims")}</p>
+        <p class="dialog-p-sm-gap">Used by ${renderClaimJumpChips(downstream, "no later claims")}</p>
+        <p class="dialog-p-sm">Unresolved upstream flags · ${renderClaimJumpChips(upstreamFlags, "None")}</p>
+      </details>
+      <details>
+        <summary>Audit files and external sources</summary>
         ${auditsHtml}
-      </div>
-      <div>
-        <p class="dialog-section-label">Linked Sources (External Research Index)</p>
         ${siphonHtml}
-      </div>
+      </details>
+      <details>
+        <summary>Historical triage log</summary>
+        <p class="dialog-p-gap"><strong>${l2StatusLabel}</strong></p>
+        <p class="dialog-p">This record may refer to an earlier version of the paper.</p>
+        <p class="dialog-p">${formatInlineMath(l2.rationale || "No rationale recorded.")}</p>
+      </details>
     `;
 
     dialogBody.querySelectorAll("[data-jump-claim]").forEach((btn) => {
@@ -2095,7 +2073,7 @@
       const row = document.getElementById(`claim-${cid}`);
       if (row) {
         if (row.hidden) setState({ claimFilter: "all" });
-        row.scrollIntoView({ behavior: reducedMotionMq.matches ? "auto" : "smooth", block: "center" });
+        row.scrollIntoView({ behavior: reducedMotionMq.matches || document.readyState !== "complete" ? "instant" : "smooth", block: "center" });
       }
       if (dialog && (dagClaimsById.has(cid) || CLAIMS_API)) {
         if (!dialog.open || uiState.openClaimId !== cid) {
@@ -2111,6 +2089,9 @@
     }
     if (!rawHash) return;
 
+    if (rawHash === "#frontier" && frontierToggleBtn && !uiState.frontierOpen) {
+      setState({ frontierOpen: true });
+    }
     const mTask = rawHash.match(/^#task-([A-Za-z0-9_-]+)$/);
     if (mTask) {
       focusTaskCard(mTask[1]);
@@ -2142,75 +2123,33 @@
     }
   };
 
-  // 7. Sticky jump-bar scrollspy (native CSS scroll-target-group + aria-current sync + IntersectionObserver fallback)
+  // Mirror the section just below the sticky navigation for all input methods.
   const jumpBar = document.querySelector(".jump-bar");
   if (jumpBar) {
-    const jumpLinks = [...jumpBar.querySelectorAll('a[href^="#"]')];
-    const pairs = jumpLinks
-      .map((link) => {
-        const id = (link.getAttribute("href") || "").slice(1);
-        const sec = id ? document.getElementById(id) : null;
-        if (sec && !sec.hasAttribute("tabindex")) sec.setAttribute("tabindex", "-1");
-        return sec ? { link, sec, id } : null;
-      })
-      .filter(Boolean);
-
-    if (pairs.length) {
-      const setActiveJump = (activeLink) => {
-        jumpLinks.forEach((l) => {
-          const on = l === activeLink;
-          l.classList.toggle("is-active", on);
-          if (on) l.setAttribute("aria-current", "location");
-          else l.removeAttribute("aria-current");
-        });
-      };
-
-      const supportsScrollTargetGroup =
-        typeof CSS !== "undefined" &&
-        typeof CSS.supports === "function" &&
-        CSS.supports("scroll-target-group: auto");
-
-      if (supportsScrollTargetGroup) {
-        const syncNativeCurrent = () => {
-          let current = null;
-          try {
-            current = jumpBar.querySelector("a:target-current");
-          } catch (_) {}
-          if (current) {
-            jumpLinks.forEach((l) => {
-              l.classList.remove("is-active");
-              if (l === current) l.setAttribute("aria-current", "location");
-              else l.removeAttribute("aria-current");
-            });
-          } else {
-            // Fallback before first scroll settles
-            const y = window.scrollY + 140;
-            let best = pairs[0].link;
-            for (const p of pairs) {
-              if (p.sec.getBoundingClientRect().top + window.scrollY <= y) best = p.link;
-            }
-            setActiveJump(best);
-          }
-        };
-        syncNativeCurrent();
-        document.addEventListener("scrollend", syncNativeCurrent, { passive: true });
-      } else if ("IntersectionObserver" in window) {
-        const visibleIds = new Set();
-        const obs = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              if (entry.isIntersecting) visibleIds.add(entry.target.id);
-              else visibleIds.delete(entry.target.id);
-            });
-            const firstVisible = pairs.find((p) => visibleIds.has(p.id));
-            if (firstVisible) setActiveJump(firstVisible.link);
-          },
-          { rootMargin: "-22% 0px -65% 0px", threshold: 0 }
-        );
-        pairs.forEach((p) => obs.observe(p.sec));
-        setActiveJump(pairs[0].link);
+    const pairs = [...jumpBar.querySelectorAll('a[href^="#"]')]
+      .map(link => ({ link, section: document.getElementById(link.hash.slice(1)) }))
+      .filter(({ section }) => section);
+    let active;
+    let frame;
+    const updateJump = () => {
+      frame = 0;
+      const bottom = getComputedStyle(jumpBar).position === "sticky"
+        ? jumpBar.getBoundingClientRect().bottom : header.offsetHeight;
+      let current = pairs[0];
+      for (const pair of pairs) {
+        if (pair.section.getBoundingClientRect().top <= bottom + 40) current = pair;
       }
-    }
+      if (!current || active === current) return;
+      active?.link.removeAttribute("aria-current");
+      active?.link.classList.remove("is-active");
+      active = current;
+      active.link.setAttribute("aria-current", "location");
+      active.link.classList.add("is-active");
+    };
+    const scheduleJump = () => { if (!frame) frame = requestAnimationFrame(updateJump); };
+    window.addEventListener("scroll", scheduleJump, { passive: true });
+    new ResizeObserver(scheduleJump).observe(document.body);
+    scheduleJump();
   }
 
   window.addEventListener("hashchange", syncHash);

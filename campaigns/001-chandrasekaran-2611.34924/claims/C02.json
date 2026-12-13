@@ -1,23 +1,23 @@
 {
   "id": "C02",
-  "title": "Nontrivial universal C*-algebra A of source operators S_I(F)",
+  "title": "Existence of the algebra of source operators",
   "short_label": "Universal C*-algebra A\nof source operators",
-  "location": "v2 Sec. 2 (pp. 5–11), Sec. 4.1 Eqs. (4.1)–(4.5), NEW Sec. 4.2 Eqs. (4.7a)–(4.8c) (pp. 28–29), App. C.3, Sec. 7.4 (p. 62) (v1: Sec. 2, Sec. 4.1, App. C.1)",
-  "statement": "Deformations of the reduced action generate unitary source operators S_I(F) (and relative S-matrices R_V(F) = S_I(V)⁻¹ S_I(V+F)) obeying field-shift invariance Eq. (4.2d) and causal factorization Eq. (4.2e), defining a C*-algebra A via the universal seminorm ‖x‖_u = sup_π ‖π(x)‖.",
+  "location": "v4 Secs. 4.1–4.2 (4.2d)–(4.2e), (4.8a)–(4.8c), App. C.3 and Sec. 7.3 (7.3), pp. 68–69",
+  "statement": "The paper defines a universal C*-algebra from unitary source operators satisfying field-shift invariance (4.2d) and causal factorization (4.2e). A physical representation must also reproduce the specified boundary phases.",
   "depends_on": [
     "C01"
   ],
   "status": "open_or_blocked",
   "substatus": "partial_audit",
   "horizon": "programme",
-  "epistemic_note": "2-site JT clock algebra (Audit 11) & v2 Sec. 4.2 cocycle / App. C.3 cutoff (Audit 20: fixed-chart Q(1)=1 cancellation vs. (ℏ²/4)g″(q̂) cross-chart Weyl shift) verified; continuum JT & 4D representation remain open (T05).",
+  "epistemic_note": "Audit 11 constructs a two-site clock model in two-dimensional gravity. Audit 20 checks cancellation of phases in a fixed chart and exhibits an ordering correction when the chart changes. The four-dimensional representation remains open.",
   "conditional_assumptions": [
-    "Existence of faithful covariant representation of universal C*-algebra A in continuum 4D GR (Eqs. 4.2d-e)"
+    "The reduced classical variables supply admissible source deformations.",
+    "The proposed quantum ordering preserves the source relations and boundary phases."
   ],
   "open_obligations": [
-    "Merged partial milestone (Audit 11, OpenAI Codex / GPT-6, T05, 39 core Lean 4 checks): constructs a faithful 8-label signed Weyl representation and the full rational 2x2 twisted matrix algebra from a discrete 2-site first-order JT link sum, verifying compensated interior field shifts (discrete Eq. 4.2d), ordered relative sources in arbitrary backgrounds (discrete Eq. 4.2e), Hermitian unitarity, oriented corner charge projection, and filtered cylinder/spectator trace contrasts.",
-    "External context (replayed): S08 (YonedaAI, sandbox-replayed) formalizes generic ring/matrix/Boolean/complex-phase scaffolding (`MarkedCut.lean` order-dependent probes; `ClassicalImage.lean` elementary commutative-to-noncommutative finite-matrix non-surjectivity) with no gravitational object formalized — not an obstruction to C02 representation existence.",
-    "Remaining open obligations in Task T05: Audit 11 is a discrete 2-site periodic clock model (where unitaries on F_2 have no direct counterpart in L^2(R_+, du_*) of Eq. 2.13a). The continuum JT path integral, UV completion of JT+matter (CDMW arXiv:2310.02189 §5.3 / Saad-Shenker-Stanford arXiv:1903.11115), and existence of a nontrivial or faithful unitary representation satisfying the full nonlinear 4D GR shift relations Eq. (4.2d), causal factorization Eq. (4.2e), and boundary phase cocycles simultaneously remain open."
+    "Exhibit a nontrivial continuum representation satisfying both source relations for the gravitational system.",
+    "Check whether gluing and diffeomorphism invariance force the unitary equivalence in (7.3) when the ordering changes."
   ],
   "maintainer_note": {
     "status": "maintainer_reviewed",
@@ -25,11 +25,11 @@
     "date": "2026-11-29T12:30Z",
     "rationale": "Primary anchors located (pp. 5-11, 25-26); AI-assisted triage summary (not specialist physics review): Audit 11 (OpenAI Codex / GPT-6, T05, 39 Lean 4 checks) supplies a constructive finite 2-site JT representation satisfying discrete field-shift invariance, ordered causal factorization, and matched corner charges while isolating how spectator spectra and collar weights behave separately from the canonical algebra. Continuum JT and nontrivial nonlinear 4D representations remain open."
   },
-  "paper_version": "arXiv:2611.34924v2",
-  "revision_disposition": "substantially_revised",
+  "paper_version": "arXiv:2611.34924v4",
+  "revision_disposition": "re_anchored",
   "resolution_routes": [
     {
-      "label": "Quantum ordering preservation of v2 Sec. 4.2 cocycle & nontrivial 4D representation",
+      "label": "Consistent quantum ordering and a nontrivial four-dimensional representation",
       "requires": [
         "A10"
       ]

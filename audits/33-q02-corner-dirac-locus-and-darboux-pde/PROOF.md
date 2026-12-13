@@ -1,6 +1,6 @@
-# Audit 33 — Corner Dirac Locus, Certified $\mathbb{H}^2$ Darboux PDE CAP, and General-$D$ Two-Corner Superselection (`Q02` / `A08`)
+# Audit 33. Corner rank, local Darboux solutions and boundary data (`Q02` / `A08`)
 
-**Campaign:** `001-chandrasekaran-2611.34924` · **Claims:** `C01`, `C02` (`Q02`, `A08`, `T04`) · **Date:** `2026-12-13T10:00Z` · **Contract tier:** `certified_computation` · **AI-assistance disclosure:** Authored with AI assistance (Antigravity / Gemini) and verified end-to-end by exact symbolic algebra, division-free integer Bareiss elimination, and certified interval arithmetic.
+**Campaign:** `001-chandrasekaran-2611.34924` · **Claims:** `C01`, `C02` (`Q02`, `A08`, `T04`) · **Date:** `2026-12-13T10:00Z` · **Contract tier:** `certified_computation` · **AI-assistance disclosure:** Authored with AI assistance (Antigravity / Gemini) and checked with symbolic algebra, exact integer Bareiss elimination and interval arithmetic.
 
 ## Primary Sources & Scope
 
@@ -26,16 +26,16 @@ so $\operatorname{Pf}(M) = \pm \det(D)$ and $\det(M) = (\det D)^2$.
 
 Because $B_{IJ} \mapsto \Lambda^2 U \cdot B$ and $V$ act orthogonally under $O(4)\times O(3)$, the singular value decomposition $e = U \Sigma V^T$ with $\Sigma = \begin{pmatrix} 0 \\ \operatorname{diag}(s_1, s_2, s_3) \end{pmatrix}$ determines $\det(J^T J)$ globally in terms of the three Gram invariants of $G_e = e^T e$:
 $$I_1 = \operatorname{tr}(G_e), \qquad I_2 = \operatorname{tr}(\operatorname{adj} G_e), \qquad I_3 = \det(G_e) = \sum_{I=0}^3 N_I(e)^2,$$
-where $N_I(e) = (-1)^I \det(e_{\hat I})$ is the Plücker normal covector (Cauchy–Binet identity). Exact symbolic computation (`test_ultralocal_gram_determinant_global_o4_o3_invariant_factorization`) proves the global identity on all of $\mathbb{R}^{4\times 3}$:
+where $N_I(e) = (-1)^I \det(e_{\hat I})$ is the Plücker normal covector (Cauchy–Binet identity). Combining this reduction with the symbolic normal-form determinant (`test_ultralocal_gram_determinant_global_o4_o3_invariant_factorization`) gives the identity on all of $\mathbb{R}^{4\times 3}$:
 $$\det\!\big(J(e)^T J(e)\big) = 2^{26}\, I_3^3\, (I_1 I_2 - I_3) \ge 2^{29}\, I_3^4 \ge 0,$$
-where the lower bound follows from AM–GM ($I_1 I_2 - 9 I_3 \ge 0$, with equality iff $e$ is isotropic $s_1 = s_2 = s_3$). Consequently, **on shell ($\pi = P(e)$), $\mathrm{rank}\, J(e) = 12$ and $\mathrm{rank}\, M = 24$ globally if and only if $\det(e^T e) > 0$, i.e., $\mathrm{rank}(e) = 3$, independent of Lorentzian signature** (spacelike, null, or timelike).
+where the lower bound follows from AM–GM ($I_1 I_2 - 9 I_3 \ge 0$, for rank-three coframes, with equality iff $e$ is isotropic $s_1 = s_2 = s_3$). Consequently, **on shell ($\pi = P(e)$), $\mathrm{rank}\, J(e) = 12$ and $\mathrm{rank}\, M = 24$ globally if and only if $\det(e^T e) > 0$, i.e., $\mathrm{rank}(e) = 3$, independent of Lorentzian signature** (spacelike, null, or timelike).
 
 ### 1.2 Physical Null-Cone Coframe Stratification (Exact Integer Bareiss)
 
 Parameterizing a null-cone slice coframe with null generator $\ell = (\beta, \beta, 0, 0)^T$ ($\eta(\ell, \ell) = 0$, boost pairing $\rho_{n\ell} := -n_0\cdot \ell = \sqrt{2}\beta$ against $n_0 = (1,-1,0,0)^T/\sqrt{2}$) and transverse 2-sphere metric $q_{AB}$ ($\det q = a^2 c^2$, $\operatorname{tr} q = a^2 + b^2 + c^2$) yields (`test_null_cone_coframe_factorization_and_on_shell_rank_drop_strata`):
 $$\det(J^T J) = 2^{26}\, \rho_{n\ell}^6\, (\det q)^3\, (\operatorname{tr} q)\, \Big(\rho_{n\ell}^4 + \rho_{n\ell}^2 \operatorname{tr} q + \det q\Big).$$
 
-Every stratum is certified via our exact division-free integer Bareiss kernel (`bareiss_int.py`: zero floats, exact Sylvester divisibility checks, certified $r\times r$ minor determinants, and exact skew-Bareiss Pfaffian satisfying $\operatorname{Pf}(M)^2 = \det(M)$):
+Representatives of these strata are checked via the exact integer Bareiss kernel (`bareiss_int.py`: zero floats, exact Sylvester divisibility checks, certified $r\times r$ minor determinants, and exact skew-Bareiss Pfaffian satisfying $\operatorname{Pf}(M)^2 = \det(M)$):
 
 | Coframe configuration / stratum | $\mathrm{rank}(e)$ | $\mathrm{rank}(J)$ | $\mathrm{rank}(D)$ | $\mathrm{rank}(M)$ | Physical interpretation |
 |---|---|---|---|---|---|
@@ -51,7 +51,7 @@ Every stratum is certified via our exact division-free integer Bareiss kernel (`
 Audit 18 identified a single off-shell rank-drop locus ($\lambda = 3$, the Euler dilatation locus where $\mathrm{rank}\, M = 22$) and observed full rank 24 at $\lambda = 2$ on its three anisotropic rational coframes. Computing the exact symbolic determinant $\det(D(e, \lambda P(e)))$ on the SVD normal form uncovers **all four off-shell rank-drop families** (`test_off_shell_dirac_locus_complete_factorization_and_isotropic_coalescence`, `test_off_shell_anisotropic_shear_and_quadratic_hypersurfaces_bareiss`):
 $$\det\!\big(D(e, \lambda P(e))\big) = 2^{24}\, (\lambda - 3)\, (I_1 I_2 - I_3)\, \prod_{\{i,j,k\}=\{1,2,3\}}\!\Big((\lambda - 1)^2 s_i^2 s_j^2 - s_k^4\Big)\, \Big[2 I_3 \lambda^2 + (\lambda - 1)(I_1 I_2 - 9 I_3)\Big].$$
 
-1. **Universal Euler dilatation locus:** $\lambda = 3$ ($\mathrm{rank}\, D = 11$, $\mathrm{rank}\, M = 22$ for every rank-3 coframe).
+1. **Euler dilatation locus.** At $\lambda=3$, the Euler factor forces rank loss for every rank-three coframe. Away from intersections the root is simple, so $D$ has rank 11 and $M$ has rank 22. At $(s_1,s_2,s_3)=(1,2,2)$, two shear factors vanish there as well. Direct exact evaluation gives ranks 9 and 18 respectively. To reproduce this case with `UltralocalDiracLocus`, use `e = sp.zeros(1, 3).col_join(sp.diag(1, 2, 2))` and evaluate `locus.block_d_at(e, 3).rank()` and `locus.full_24x24_matrix_at(e, 3).rank()`. This intersection lies off shell.
 2. **Six anisotropic shear hypersurfaces:** $\lambda = 1 \pm s_k^2 / (s_i s_j)$. On any **isotropic** coframe ($s_1 = s_2 = s_3 = s > 0$), $\det D = 2^{28} s^{24} \lambda^5 (\lambda - 3)(\lambda - 2)^3$, so the shear hypersurfaces coalesce at **$\lambda = 2$ ($\mathrm{rank}\, D = 9$, $\mathrm{rank}\, M = 18$)** and **$\lambda = 0$ ($\mathrm{rank}\, D = 7$, $\mathrm{rank}\, M = 14$)** — a rank drop at $\lambda = 2$ invisible to Audit 18's anisotropic rational samples.
 3. **Quadratic hypersurface $Q(\lambda) = 2 I_3 \lambda^2 + (\lambda - 1)(I_1 I_2 - 9 I_3) = 0$:** For every anisotropic rank-3 coframe ($I_1 I_2 > 9 I_3$), $Q(\lambda) = 0$ has one real root inside $(0, 1)$ and one negative root. On the exact rational coframe $\operatorname{diag}(2, 1, 1)$, $Q(\lambda) = 2(4\lambda - 3)(\lambda + 3)$ gives exact Bareiss-certified rank drops at $\lambda = 3/4 \in (0, 1)$ ($\mathrm{rank}\, M = 22$), shear roots $\lambda \in \{1/2, 3/2\}$ ($\mathrm{rank}\, M = 20$) and $\lambda = 5$ ($\mathrm{rank}\, M = 22$), and the shear–quadratic intersection $\lambda = -3$ ($\mathrm{rank}\, M = 20$).
 4. **Strict separation from on-shell $\lambda = 1$:** Whenever $\mathrm{rank}(e) = 3$, every off-shell degeneracy lies at strictly positive distance from $\lambda = 1$, approaching $\lambda = 1$ only as the coframe pinches ($s_{\min}/\sqrt{s_{\mathrm{mid}} s_{\max}} \to 0$).
@@ -92,9 +92,9 @@ Key exact properties proved and verified:
 - **Exact integral compactness & causality:** $\|I_{\tilde r} \pi_{\ge k}\| = \|I_{\tilde l} \pi_{\ge k}\| = \nu/(k + 1)$, and $\Pi_N D\mathcal{T}(\bar x)\Pi_\infty \equiv 0$ identically!
 - **Zero-heuristic rigor for $Z_0$:** Choosing $A_N = 2^{-28} A_{\mathrm{int}}$ as an exact dyadic rational matrix and enclosing the exact `mpmath.iv` Jacobian $J_N \subset 2^{-28} J_{\mathrm{int}} \pm 2^{-40} R_{\mathrm{int}}$, both $2^{56} I - A_{\mathrm{int}} J_{\mathrm{int}}$ and $|A_{\mathrm{int}}| R_{\mathrm{int}}$ are computed **bit-exactly** in `int64` via radix-$2^{18}$ limb arithmetic with pre-matmul overflow guards, eliminating all floating-point BLAS assumptions.
 
-### 2.2 Certified Banach-Ball Enclosures & Large-Shear Breakdown
+### 2.2 Local solution enclosures and an inconclusive larger-shear test
 
-All runs below use $\varepsilon = 0.5$, $\nu = 1.01$, $\gamma_5 = 0.25$, 30-digit `mpmath.iv`, and verify $Z_0 < 1$, $1 - Z_1^{\mathrm{tot}} > 0$, and $p(r_*) = Y_0 + (Z_1^{\mathrm{tot}} - 1) r_* + Z_2(r_*) r_*^2 < 0$:
+All runs use $\varepsilon=0.5$, $\nu=1.01$, $\gamma_5=0.25$ and 30-digit `mpmath.iv`. The successful rows verify $Z_0 < 1$, $1-Z_1^{\mathrm{tot}}>0$ and $p(r_*)=Y_0+(Z_1^{\mathrm{tot}}-1)r_*+Z_2(r_*)r_*^2<0$. The last row fails this sufficient test. Existence outside a certified ball remains undecided by these calculations.
 
 | Case (Goursat data on $T_{0.5}$) | $N$ | $Y_0$ | $Z_0$ (bit-exact) | $Z_1^{\mathrm{tot}}$ | $Z_2(r_*)$ | Certified $r_*$ | $p(r_*)$ | Status |
 |---|---|---|---|---|---|---|---|---|
@@ -102,7 +102,7 @@ All runs below use $\varepsilon = 0.5$, $\nu = 1.01$, $\gamma_5 = 0.25$, 30-digi
 | Asymmetric curved, $\delta = 0.15$ | 16 | $3.22\times 10^{-4}$ | $5.94\times 10^{-7}$ | $0.2914$ | $44.75$ | $9.10\times 10^{-4}$ | $-2.85\times 10^{-4}$ | **CERTIFIED** |
 | Exact $\mathbb{H}^2$ geodesic, $\delta = 0.15$ | 14 | $1.29\times 10^{-3}$ | $5.74\times 10^{-7}$ | $0.3445$ | $72.69$ | $3.93\times 10^{-3}$ | $-1.65\times 10^{-4}$ | **CERTIFIED** |
 | Asymmetric curved, $\delta = 0.30$ | 16 | $6.69\times 10^{-4}$ | $6.62\times 10^{-7}$ | $0.3619$ | $67.47$ | $2.10\times 10^{-3}$ | $-3.72\times 10^{-4}$ | **CERTIFIED** |
-| Asymmetric curved, $\delta = 0.65$ | 14 | $5.19\times 10^{-3}$ | $6.55\times 10^{-7}$ | $0.6474$ | $148.52$ | — | $> 0$ | Breakdown ($4 Y_0 Z_2 > (1-Z_1)^2$) |
+| Asymmetric curved, $\delta = 0.65$ | 14 | $5.19\times 10^{-3}$ | $6.55\times 10^{-7}$ | $0.6474$ | $148.52$ | — | $> 0$ | Inconclusive ($4 Y_0 Z_2 > (1-Z_1)^2$) |
 
 - **Exact closed-form geodesic containment** (`test_darboux_pde_cap_encloses_exact_curved_hyperbolic_geodesic_solution`): For the exact curved 2D solution $Z = (\log\cosh U, \tanh U)$ with $w U = \delta(r(1-r) + l(1-l))$, all 7 exact fields $(Z^1, Z^2, u^1, u^2, v^1, v^2, E)$ lie strictly inside the certified `mpmath.iv` boxes at 5 interior and hypotenuse points.
 - **Certified hypotenuse canonical pair & `(A.47)` bounds** (`test_darboux_pde_cap_hypotenuse_canonical_pair_and_a47_derivative_bounds`): Verifies outer-cut matching $Q(0) = z_R(\varepsilon)$, $Q(a) = z_L(\varepsilon)$, single-cone reflection symmetry, the forward bound $|\partial_r Z|_g, |\partial_l Z|_g \le M_0/\varepsilon^2$, and strict separation of curved $\mathbb{H}^2$ momentum $P_2$ and norm $|\partial_r Z|_g$ from flat-metric formulas at $\delta = 0.30$.
@@ -113,7 +113,7 @@ App. A.4's Darboux PDE `(A.44)` is strictly **ultralocal in angle $y \in S^2$** 
 - Principal second-derivative terms in $R_{xx}$ carry exact coefficients $+1$ on $\partial_t \partial_r q_{11}$, $-F/2$ on $\partial_r^2 q_{11}$, $-V^1$ on $\partial_r \partial_x q_{11}$, $-1/(2 q_{22})$ on $\partial_x^2 q_{22}$ and $\partial_y^2 q_{11}$, and $-q_{11}$ on $\partial_r \partial_x V^1$.
 - Commuting $\partial_x$ with the radial characteristic operator $L = \partial_t - (F/2)\partial_r - V^1 \partial_x$ acting on $\partial_r q_{11}$ generates exact source terms $-(\partial_x F / 2)\partial_r^2 q_{11} - (\partial_x V^1)\partial_r \partial_x q_{11}$.
 
-Thus, on general non-axisymmetric smooth backgrounds ($\partial_A F \neq 0$ or $\partial_A V^B \neq 0$), closing a symmetric-hyperbolic cone–worldtube evolution requires evolving a **second radial derivative** ($\partial_r^2 q_{AB}$) together with **full angular gradients** — matching **Santos `arXiv:2612.00157v1`** and showing concretely that App. A.4's ultralocal shear-only regularity is strictly weaker than 4D characteristic-evolution regularity.
+The displayed equations involve second radial derivatives and angular gradients. The symbolic calculation illustrates the regularity issue in Santos (`arXiv:2612.00157v1`) for this metric ansatz. The full symmetric-hyperbolic evolution theorem remains external.
 
 ---
 
@@ -140,9 +140,9 @@ Across $D = 4, 5, 6$ ($n = 2, 3, 4$) on a curved $\mathbb{H}^2$ target (`test_ag
 
 ## Honest Scope & Remaining Open Obligations for `Q02` / `C01`
 
-1. **Secondary simplicity constraint $T$:** Part I globally classifies the primary ultralocal second-class block $C = (p_e, \Phi)$ and Sector B corner-radiative block $M_B$. Invertibility of the full continuum first-order simplicity block $(S, T)$ (requiring spatial derivatives and the Hamiltonian) remains open.
-2. **Continuum infinite-dimensional inverse-chart stability & angular Dirac invertibility:** Part II proves certified existence, uniqueness, and real-analyticity of the forward Goursat map on $T_\varepsilon$ at fixed angle $y$ in the small/moderate shear regime (and explicitly exhibits the large-shear contraction boundary and the Santos 4D Bondi–Sachs angular–radial derivative gap). Global large-data inverse-chart stability $(Q, P) \mapsto (z_L, z_R)$ in Sobolev spaces coupled to angular diffeomorphisms $Y \in \mathrm{Diff}(S^2)$ remains open.
-3. **Status of `Q02` / `A08`:** This audit confirms that $d\log(-n_C\cdot\ell) \wedge d\mu_C = 0$ (satisfied by fixed physical cap area $C = a_S b^n$ in every dimension $D = n + 2$, or frozen cap normal) is the exact covariant rim admissibility condition reconciling Chandrasekaran `Eq. (A.18)`, Ageev `App. B.1`, and Hrytseniak–Mrini–Riello–Schiavina `Prop. 7.3 / Prop. 7.8 / Remark 7.9`, and proves that the regular corner Dirac locus $\mathrm{rank}\, J = 12$ covers all non-degenerate physical slice coframes globally on shell.
+1. **Secondary simplicity constraint $T$:** Part I analyzes the local block $C=(p_e,\Phi)$ and selected finite truncations of $M_B$. Invertibility of the full continuum first-order simplicity block $(S, T)$ (requiring spatial derivatives and the Hamiltonian) remains open.
+2. **Inverse stability and angular coupling.** The contraction argument gives a unique solution within each certified ball at fixed angle for the specified data. Failure at larger shear leaves existence undecided there. Inverting the map in Sobolev spaces with angular diffeomorphisms remains open.
+3. **Status of `Q02` and `A08`.** The rim term vanishes when $d\log(-n_C\cdot\ell)\wedge d\mu_C=0$. Fixing the physical area or the boost factor suffices in the tested models. Which boundary data the construction permits remains a physical question. Full pointwise rank on nondegenerate coframes does not establish invertibility of the continuum constraint operator.
 
 ## Reproduce
 

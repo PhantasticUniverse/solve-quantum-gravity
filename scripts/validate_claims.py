@@ -1764,10 +1764,10 @@ def validate_campaign(
                     f"Assumption {aid_raw} invalid status {astat!r} (allowed: {sorted(VALID_ASSUMPTION_STATUSES)})"
                 )
             pa = a_item.get("paper_anchors")
-            if not isinstance(pa, dict) or set(pa.keys()) != {"v1", "v2"}:
-                errors.append(f"Assumption {aid_raw} paper_anchors must be an object with exact keys ['v1', 'v2']")
+            if not load_campaign.valid_anchor_keys(pa):
+                errors.append(f"Assumption {aid_raw} paper_anchors must include v1 and v2 and use only numbered version keys")
             else:
-                for pv in ("v1", "v2"):
+                for pv in pa:
                     if not isinstance(pa.get(pv), str) or not pa[pv].strip():
                         errors.append(f"Assumption {aid_raw} paper_anchors.{pv} must be a non-empty string")
             req_claims = a_item.get("required_by_claims", [])
@@ -1963,12 +1963,40 @@ def validate_campaign(
                         elif stid == ttid:
                             errors.append(f"Junction {jid} secondary_task_ids duplicates target_task_id {stid!r}")
 
+    # Adjacent diffs share the same source, date and scientific anchor.
+    # Historical dispositions can differ from the current claim.
+    latest = claims_data.get("latest_detected_arxiv_id")
+    revision_status = claims_data.get("revision_status")
+    if revisions_data and revisions_data.get("revisions") and not latest:
+        errors.append("Revision history requires latest_detected_arxiv_id")
+    if isinstance(revision_status, str) and revision_status.endswith("_detected"):
+        # During intake, a detected paper may be newer than the last completed diff.
+        rows = revisions_data.get("revisions", []) if revisions_data else []
+        if isinstance(rows, list) and rows and isinstance(rows[-1], dict):
+            latest = rows[-1].get("to_arxiv_id")
+        else:
+            latest = src.get("arxiv_id")
+    latest_tag = re.search(r"v[1-9][0-9]*$", latest) if isinstance(latest, str) else None
+    if latest and not latest_tag:
+        errors.append("latest_detected_arxiv_id must identify a numbered arXiv revision")
+    if latest_tag:
+        for cid, claim in by_id.items():
+            if claim.get("paper_version") != f"arXiv:{latest}":
+                errors.append(f"Claim {cid} paper_version must be arXiv:{latest}")
+        for aid, assumption in assumptions_by_id.items():
+            anchors = assumption.get("paper_anchors")
+            if isinstance(anchors, dict) and latest_tag.group() not in anchors:
+                errors.append(f"Assumption {aid} has no anchor for {latest_tag.group()}")
+
     # Validate revisions/*.json (1:1 exhaustive claim diff coverage)
     if revisions_data is not None:
         raw_revs = revisions_data.get("revisions", [])
         if not isinstance(raw_revs, list):
             errors.append("revisions_data field `revisions` must be a list")
             raw_revs = []
+        prior_id = src.get("arxiv_id")
+        prior_date = src.get("submitted_utc")
+        prior_anchors: dict[str, str] = {}
         seen_rev_ids: set[str] = set()
         for rv in raw_revs:
             if not isinstance(rv, dict):
@@ -1984,6 +2012,20 @@ def validate_campaign(
             for dt_k in ("from_date_utc", "to_date_utc"):
                 if not is_valid_iso_date(rv.get(dt_k), require_time=True):
                     errors.append(f"Revision {rvid} {dt_k} must be a valid ISO-8601 UTC timestamp, got {rv.get(dt_k)!r}")
+            source_id, target_id = rv.get("from_arxiv_id"), rv.get("to_arxiv_id")
+            version = re.fullmatch(r"(.+)v([1-9][0-9]*)", str(source_id))
+            if source_id != prior_id or (prior_date and rv.get("from_date_utc") != prior_date):
+                errors.append(f"Revision {rvid} does not continue from {prior_id} at {prior_date}")
+            if not version:
+                errors.append(f"Revision {rvid} invalid from_arxiv_id {source_id!r}")
+            else:
+                n = int(version.group(2))
+                if rvid != f"v{n}-to-v{n+1}" or target_id != f"{version.group(1)}v{n+1}":
+                    errors.append(f"Revision {rvid} must compare consecutive versions of one paper")
+            if all(is_valid_iso_date(rv.get(k), require_time=True) for k in ("from_date_utc", "to_date_utc")):
+                if datetime.datetime.fromisoformat(rv["to_date_utc"]) <= datetime.datetime.fromisoformat(rv["from_date_utc"]):
+                    errors.append(f"Revision {rvid} timestamps must increase")
+            prior_id, prior_date = target_id, rv.get("to_date_utc")
             rv_claims = rv.get("claims")
             if not isinstance(rv_claims, list):
                 errors.append(f"Revision {rvid} claims must be a list")
@@ -2001,13 +2043,16 @@ def validate_campaign(
                 rdisp = rc_obj.get("disposition")
                 if rdisp not in VALID_REVISION_DISPOSITIONS:
                     errors.append(f"Revision {rvid} claim {rcid} invalid disposition {rdisp!r}")
-                claim_disp = by_id[rcid].get("revision_disposition")
-                if claim_disp is not None and claim_disp != rdisp:
-                    errors.append(
-                        f"Revision {rvid} claim {rcid} disposition {rdisp!r} disagrees with claim shard revision_disposition {claim_disp!r}"
-                    )
+                if rcid in prior_anchors and rc_obj.get("from_anchor") != prior_anchors[rcid]:
+                    errors.append(f"Revision {rvid} claim {rcid} from_anchor disagrees with the preceding to_anchor")
+                prior_anchors[rcid] = rc_obj.get("to_anchor", "")
+                if latest_tag and target_id == latest:
+                    if by_id[rcid].get("revision_disposition") != rdisp:
+                        errors.append(f"Revision {rvid} claim {rcid} disposition differs from the current claim")
+                    if by_id[rcid].get("location") != f"{latest_tag.group()} {prior_anchors[rcid]}":
+                        errors.append(f"Revision {rvid} claim {rcid} to_anchor differs from its current location")
                 seen_claim_audits: set[str] = set()
-                for bucket_k in ("carried_forward_audits", "v1_only_audits", "new_v2_audits"):
+                for bucket_k in ("carried_forward_audits", "prior_only_audits", "new_audits"):
                     alist = rc_obj.get(bucket_k, [])
                     if not _is_str_list(alist):
                         errors.append(f"Revision {rvid} claim {rcid} {bucket_k} must be a list of audit IDs")
@@ -2028,6 +2073,9 @@ def validate_campaign(
             missing_rc = sorted(set(by_id.keys()) - set(covered_cids))
             if missing_rc:
                 errors.append(f"Revision {rvid} must cover all campaign claims 1:1; missing: {missing_rc}")
+
+        if latest and prior_id != latest:
+            errors.append(f"Revision history ends at {prior_id}, expected {latest}")
 
     # Validate changelog.json (reverse-chronological ISO UTC epistemic transitions)
     if changelog_data is not None:
@@ -2106,6 +2154,8 @@ def validate_campaign(
             if qid in seen_qids:
                 errors.append(f"Duplicate question id: {qid}")
             seen_qids.add(qid)
+            if latest_tag and not str(q_item.get("anchors", "")).startswith(latest_tag.group() + " "):
+                errors.append(f"Question {qid} must reference current paper {latest_tag.group()} first")
             for qc in (q_item.get("claim_ids", []) if _is_str_list(q_item.get("claim_ids", [])) else []):
                 if qc not in by_id:
                     errors.append(f"Question {qid} claim_ids references unknown claim {qc!r}")
@@ -2475,6 +2525,7 @@ def validate_schemas(repo_root: Path) -> list[str]:
                 "status": set(VALID_STATUSES),
                 "substatus": set(VALID_SUBSTATUSES),
                 "horizon": set(VALID_HORIZONS),
+                "revision_disposition": set(VALID_REVISION_DISPOSITIONS),
             },
         ),
         "task.schema.json": (
@@ -2625,6 +2676,10 @@ def validate_schemas(repo_root: Path) -> list[str]:
         if fname == "revision.schema.json":
             rc_items = (props.get("claims") or {}).get("items") if isinstance(props.get("claims"), dict) else None
             rc_disp = ((rc_items.get("properties") or {}).get("disposition") or {}).get("enum", []) if isinstance(rc_items, dict) else []
+            if (not isinstance(rc_items, dict)
+                    or set(rc_items.get("properties", {})) != load_campaign.ALLOWED_REVISION_CLAIM_KEYS
+                    or set(rc_items.get("required", [])) != load_campaign.ALLOWED_REVISION_CLAIM_KEYS):
+                errors.append("schemas/revision.schema.json claim fields disagree with the loader")
             if set(rc_disp) != VALID_REVISION_DISPOSITIONS:
                 errors.append("schemas/revision.schema.json claims.items.properties.disposition enum drifted")
         if fname == "changelog.schema.json":

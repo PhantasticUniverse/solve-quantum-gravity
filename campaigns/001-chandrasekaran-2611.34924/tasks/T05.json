@@ -1,7 +1,7 @@
 {
   "id": "T05",
   "claim_id": "C02",
-  "title": "Construct or obstruct nontrivial 2D JT / 3D toy representation of universal C*-algebra A",
+  "title": "Build a continuum representation of the source algebra",
   "kind": "lean",
   "difficulty": "hard",
   "status": "partial_evidence_merged",
@@ -9,10 +9,10 @@
   "verification_contract": "lean_proof",
   "route": "route_b_mathlib_recommended",
   "reviewer": "Operator / AI triage only (independent specialist physics review open)",
-  "acceptance_gate": "Partial milestone merged via Audit 11 (OpenAI Codex / GPT-6, 39 Lean 4 checks): faithful 2-site periodic JT clock algebra obeying discrete Eqs. (4.2d)-(4.2e), Hermitian unitarity, oriented corner charges, and spectator/collar trace contrasts. Next milestone: continuum half-line L^2(R_+, du_*) clock algebra or 3D/4D nonlinear covariant representation.",
-  "resolution_gate": "Constructing (or obstructing) a faithful covariant continuum representation beyond discrete/topological pure JT — distinguishing pure JT from JT+matter (which fails Euclidean Axiom 1 finiteness without UV completion per CDMW arXiv:2310.02189 Sec. 5.3 / Saad-Shenker-Stanford 1903.11115) and isolating what changes in 4D",
-  "target": "Extend Audit 11's discrete 2-site JT model to a continuum representation of Sec. 2's half-line clock algebra L^2(R_+, du_*) (Eqs. 2.13a, 2.15) and test whether full nonlinear 4D field-shift invariance Eq. (4.2d), causal factorization Eq. (4.2e), and boundary phase cocycles admit a nontrivial or faithful unitary representation. Audit 11 (OpenAI Codex / GPT-6, merged, 39 Lean 4 checks) verified the discrete 2-site Weyl algebra, compensated interior shifts, ordered relative sources, matched corner charges, and spectator/collar contrasts; continuum JT, UV completion of JT+matter, and nonlinear 4D C02 remain open (pinned-Mathlib Route B recommended for continuum C*-algebraic machinery).",
+  "acceptance_gate": "Give a machine-checked nontrivial representation, or an explicit obstruction under stated assumptions. Specify the operator domains, the transformation law for the boundary data and which source relations hold.",
+  "resolution_gate": "Establish or exclude a faithful covariant continuum representation for the chosen model. Separate pure gravity from gravity with matter. Identify which steps would still require a four-dimensional argument.",
+  "target": "Extend the two-site Jackiw–Teitelboim model in Audit 11 to the half-line clock of v4 §2.2. Alternatively, construct a three-dimensional model. Test field shifts, causal factorization and boundary phases against Eqs. (4.2d)–(4.2e).",
   "known_dead_ends": [
-    "A finite 2x2 matrix algebra cannot host a nonzero scalar infinitesimal commutator (traceless commutator) or the continuum half-line dilation generator of Eq. (2.15)."
+    "A finite matrix commutator has zero trace. A two-site model cannot reproduce a nonzero scalar canonical commutator or the half-line generator in Eq. (2.15)."
   ]
 }

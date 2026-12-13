@@ -1,6 +1,6 @@
 {
   "id": "Q02",
-  "title": "Finite-cap admissibility d log(−n·ℓ) ∧ dμ_C = 0 & corner Dirac locus",
+  "title": "What is held fixed at the cap rim?",
   "estimated_minutes": 15,
   "claim_ids": [
     "C01"
@@ -8,28 +8,30 @@
   "assumption_ids": [
     "A08"
   ],
-  "question": "In the reduced null-cone symplectic form (v2 Eqs. 3.34, A.14, A.18), is fixed physical cap area C = A b² (or the general covariant condition d log(−n_C·ℓ) ∧ dμ_C = 0) the intended rim admissibility condition, and does the regular corner Dirac locus (rank J = 12) cover all physical corner data?",
-  "v2_anchors": "v2/v4 Sec. 3 Eqs. (3.15a–b), (3.18), (3.34), (3.42a–d), (3.62a–d), (3.64); App. A.1–A.3 Eqs. (A.14), (A.17)–(A.18); App. A.4 Eqs. (A.43)–(A.48b); App. B.1 Eq. (B.1)",
-  "minimal_witness_or_countermodel": "On Audit 18's vacuum Rosen sheet joined to a dynamical spacelike cap, the canonical radiative + ADM split leaves exactly −(1/8πG) d log(−n_C·ℓ) ∧ dμ_C at the rim, scaling as Θ(b²|log b|) (not O(b²)) at fixed coordinate fraction b, while the corner second-class matrix drops from rank 24 to 22 off shell at π = 3 P(e). Audit 20 traces the same fixed-fraction defect R = (ε³/4) dK ∧ g(dz/dv, dz) into v2 App. A.4's fixed cuts v = ε and confirms the F/2 corner-angle shift on K = 2ρ. Audit 33 sharpens Q02 across three fronts: (1) proves globally on shell that det(J^T J) = 2²⁶ I₃³(I₁I₂ − I₃) ≥ 2²⁹ I₃⁴ (rank J = 12 globally iff rank e = 3, classifying all degenerate strata via exact integer Bareiss and uncovering an isotropic off-shell λ = 2 rank drop plus unique K_+ = 0 rank drop for even Sector B truncations); (2) certifies small/moderate-shear existence, uniqueness, and real-analyticity of App. A.4 Eq. (A.44) via a 30-digit mpmath.iv + int64 Radii-Polynomial Banach-ball CAP (δ = 0.15, 0.30; breakdown at δ = 0.65) while corroborating Santos (arXiv:2612.00157v1) from v4 Eq. (B.1); and (3) reconciles Eq. (A.18) across D = 4, 5, 6 with Ageev (P13 App. B) and Hrytseniak–Mrini–Riello–Schiavina (arXiv:2612.10036v1) two-corner Diff(S²) ⋉ C^∞(S²) coadjoint superselection.",
+  "question": "At a finite cap, do the allowed variations make the rim two-form derived from Eq. (A.18) vanish?",
+  "anchors": "v4 §3.1, after Eq. (3.16) • §3.3, Eq. (3.34) • Appendix A.2, Eqs. (A.14), (A.18)–(A.20)",
+  "minimal_witness_or_countermodel": "In the finite-cap model the rim term is proportional to d log(−n_C·ℓ) ∧ dμ_C. Fixing the local physical area element or the boost factor makes it vanish. Fixing only the coordinate fraction can leave a residual term.",
   "competing_interpretations": [
     {
       "stance": "paper_reading",
-      "summary": "The cap and joint integrals shrink to zero as ε → 0 (text after Eq. 3.16), and on shell the simplicity/second-class constraints reduce cleanly to the corner boost-area pair (K, γ) decoupled from radiative shear in App. A.4."
+      "summary": "The boundary integrals vanish as the caps shrink to smooth vertices. A choice of matching data could also eliminate the rim variation at finite size."
     },
     {
       "stance": "audit_concern",
-      "summary": "At any finite regulator cap b > 0, fixed coordinate fraction leaves a Θ(b²|log b|) rim edge mode (and dΩ_literal = −dR ≠ 0 on v2 App. A.4's fixed cuts v = ε) unless d log(−n_C·ℓ) ∧ dμ_C = 0 is imposed explicitly, and continuum invertibility of the corner Dirac matrix plus inverse-chart stability needs verification beyond finite truncations."
+      "summary": "A vanishing limit leaves open which variations are admissible before removing the cap. Which boundary data or compensating term enforces the cancellation?"
     }
   ],
-  "consequence_if_yes": "Confirming d log(−n_C·ℓ) ∧ dμ_C = 0 as the intended finite-cap condition and regular on-shell corner data closes the reconciled rim discrepancy (J01) and scopes remaining C01 work cleanly to continuum function-space App. A.4 well-posedness and angular-sector Dirac invertibility.",
-  "consequence_if_no": "An extra rim edge-mode pair (log(−n_C·ℓ), μ_C/(8πG)) or degenerate corner constraint locus must be tracked through the quantized source algebra (C02) and GNS representation (C03).",
+  "consequence_if_yes": "The specified boundary condition would explain the finite-cap cancellation within its domain. Invertibility of the continuum corner constraints is a separate question.",
+  "consequence_if_no": "Track the residual contribution through the reduction and show whether it survives removal of the regulator.",
   "audit_refs": [
     "05-finite-cap-rim",
     "18-t04-spacelike-cap-and-corner-dirac",
-    "20-v2-c01-c02-darboux-pde-and-cocycle"
+    "20-v2-c01-c02-darboux-pde-and-cocycle",
+    "33-q02-corner-dirac-locus-and-darboux-pde"
   ],
   "siphon_or_commentary_refs": [
     "S05",
-    "S06"
+    "S06",
+    "P13"
   ]
 }
