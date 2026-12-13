@@ -103,7 +103,7 @@ body[data-page="home"] .container {padding-top:0}
 .guide-field a span {color:var(--ink-muted);font:600 .75rem var(--font-mono)}
 .guide-field a:hover,.map-key button:hover,.related button:hover {border-color:var(--accent);color:var(--accent)}
 .guide-field a[aria-pressed="true"] {background:var(--accent-soft);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
-.guide-field.is-graph {grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(7,2.15rem);gap:.6rem 2.3%;padding:1.6rem 2%}
+.guide-field.is-graph {grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(7,2.15rem);gap:.6rem max(23px,2.5%);padding:1.6rem 2%}
 .is-graph a {grid-row:3/5;font-size:clamp(.75rem,1.1vw,.88rem);padding:.45rem .55rem}
 .is-graph [data-node=C01]{grid-column:1}
 .is-graph [data-node=C02]{grid-column:2}
@@ -116,6 +116,9 @@ body[data-page="home"] .container {padding-top:0}
 .is-graph [data-node=C09]{grid-area:5/6/7}
 .is-graph [data-node=C10]{grid-area:6/5/8}
 .is-graph [data-node=C11]{grid-column:7}
+@media (941px <= width < 1080px) {
+  .guide-field.is-graph {grid-template-columns:repeat(6,minmax(0,1fr)) minmax(0,1.14fr)}
+}
 .guide-detail:not([hidden]) {display:grid;grid-template-columns:1fr auto;gap:1rem 3rem;align-items:center;padding:1.6rem 2rem;border-top:1px solid var(--border)}
 .guide-detail>div:first-child {grid-row:span 2}
 .guide-detail h3,.findings h3 {font-size:1.65rem;margin-top:.5rem;letter-spacing:-.025em}

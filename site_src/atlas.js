@@ -143,29 +143,61 @@
     const parents = el=>el.dataset.parents.split(" ").filter(Boolean);
     const graph = element(field,"svg",{"aria-hidden":"true"});
     const defs = element(graph, "defs", {});
-    for(const color of ["quiet","lit"]) {
-      const m=element(defs,"marker",{id:color,viewBox:"0 0 8 8",refX:7,refY:4,markerWidth:6,markerHeight:6,orient:"auto"});
-      element(m,"path",{d:"M0 0L8 4 0 8Z",fill:color==="lit"?"var(--accent)":"var(--border-control)"});
+    // The path ends just inside the base of a fixed-size head. Highlighting a
+    // dependency changes its stroke weight without moving or stretching its tip.
+    const headLength = 7;
+    const tipGap = 4;
+    for (const color of ["quiet", "lit"]) {
+      const marker = element(defs, "marker", {
+        id:color, viewBox:"0 0 8 8", refX:1, refY:4,
+        markerWidth:8, markerHeight:8, markerUnits:"userSpaceOnUse", orient:"auto"
+      });
+      element(marker, "path", {
+        d:"M0 .5L8 4 0 7.5Z", fill:color==="lit"?"var(--accent)":"var(--border-control)"
+      });
     }
-    const lines=element(graph,"g",{fill:"none"});
+    const lines = element(graph, "g", {fill:"none"});
     let current;
-    const draw=()=>{
+    const draw = () => {
       lines.replaceChildren();
-      if(!field.classList.contains("is-graph"))return;
-      for(const n of nodes) for(const id of parents(n)) {
-        const from=byID.get(id);
-        const lit=from===current||n===current;
-        let x=from.offsetLeft+from.offsetWidth,y=from.offsetTop+from.offsetHeight/2;
-        const end=n.offsetLeft-2,ey=n.offsetTop+n.offsetHeight/2;
-        let d=`M${x} ${y}C${x+15} ${y} ${end-15} ${ey} ${end} ${ey}`;
-        if(n.dataset.node==="C10"&&id!=="C04"){
-          x-=from.offsetWidth/2;
-          y+=from.offsetHeight/2;
-          const lane=ey+(id==="C01"?10:0);
-          d=`M${x} ${y}V${lane-9}q0 9 9 9H${end}`;
+      if (!field.classList.contains("is-graph")) return;
+      const origin = graph.getBoundingClientRect();
+      const boxes = new Map(nodes.map(n => {
+        const rect = n.getBoundingClientRect();
+        const left = rect.left - origin.left, top = rect.top - origin.top;
+        return [n.dataset.node, {
+          left, right:left + rect.width, bottom:top + rect.height,
+          cx:left + rect.width / 2, cy:top + rect.height / 2
+        }];
+      }));
+      for (const n of nodes) for (const id of parents(n)) {
+        const target = n.dataset.node;
+        const from = boxes.get(id), to = boxes.get(target);
+        const lit = byID.get(id) === current || n === current;
+        const end = to.left - tipGap - headLength;
+        const direction = Math.sign(to.cy - from.cy);
+        let d;
+        if (target === "C10" && id !== "C04") {
+          // Route the two long dependencies below C04 on distinct lanes.
+          const lane = to.cy + (id === "C01" ? 22 : 8);
+          d = `M${from.cx} ${from.bottom}V${lane-9}q0 9 9 9H${end}`;
+        } else if (!direction) {
+          d = `M${from.right} ${from.cy}H${end}`;
+        } else {
+          // Separate branches at both ends and leave a straight shank before
+          // every arrowhead, even at the narrowest desktop grid width.
+          const startY = from.cy + 16 * direction;
+          const endY = to.cy - (parents(n).length > 1 ? 16 * direction : 0);
+          const bend = (from.right + end - 3) / 2;
+          const r = Math.min(8, bend - from.right, Math.abs(endY - startY) / 2);
+          d = `M${from.right} ${startY}H${bend-r}` +
+              `Q${bend} ${startY} ${bend} ${startY + direction*r}` +
+              `V${endY - direction*r}Q${bend} ${endY} ${bend+r} ${endY}H${end}`;
         }
-        element(lines,"path",{d,stroke:lit?"var(--accent)":"var(--border-control)",
-          "stroke-width":lit?1.7:1.2,"marker-end":lit?"url(#lit)":"url(#quiet)"});
+        element(lines, "path", {
+          d, stroke:lit?"var(--accent)":"var(--border-control)",
+          "stroke-width":lit?1.7:1.2, "marker-end":lit?"url(#lit)":"url(#quiet)"
+        });
       }
     };
     const select=(n)=>{
