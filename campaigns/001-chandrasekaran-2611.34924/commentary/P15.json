@@ -1,0 +1,14 @@
+{
+  "id": "P15",
+  "author": "Balaji Venkateswaran",
+  "affiliation": "Independent Researcher",
+  "title": "Multiscale Hilbert-Schmidt Divergence and Edge Separation for Time-Smeared Regional Gaussian Operators in a Reflecting Einstein-Scalar Model",
+  "venue": "Zenodo preprint v1.0.0 (10.5281/zenodo.24993135, CC-BY-4.0, unrefereed)",
+  "date": "2026-12-09T04:46Z",
+  "url": "https://doi.org/10.5281/zenodo.24993135",
+  "claims_touched": [
+    "C03",
+    "C06"
+  ],
+  "summary": "Unrefereed sequel to P07/P08 (Zenodo 10.5281/zenodo.24993135, v1.0.0, CC-BY-4.0; verified via DataCite metadata/verbatim abstract while direct automated Zenodo PDF fetch returned HTTP 403). Reports that Gaussian time smearing of width `tau > 0` does not remove sharp-edge UV squeezing in a reflecting Einstein-scalar null-diamond model, giving a multiscale Hilbert-Schmidt lower bound `||Phi_{K,tau}(s)||_HS^2 >= c_1 log(1/tau) - c_1 log log(1/tau) - C_J` and Hilbert-Schmidt edge separation between distinct sharp edges."
+}

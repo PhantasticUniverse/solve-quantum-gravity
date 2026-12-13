@@ -1,0 +1,17 @@
+{
+  "id": "S33",
+  "is_self": false,
+  "name": "SamarjeetMalik/nullcone-rep-equivalence",
+  "repo_url": "https://github.com/SamarjeetMalik/nullcone-rep-equivalence/commit/663d8811cc530522257213047f7effd3edcce1fb",
+  "resolved_commit": "663d8811cc530522257213047f7effd3edcce1fb",
+  "license": "MIT (code) / CC-BY-4.0 (data)",
+  "date": "2026-12-06T09:44Z",
+  "replay_status": "sandbox_replayed",
+  "stack": "Python 3.12 (NumPy 2.5.5, SciPy 1.18.1, SymPy 1.14.0, mpmath 1.3.0; 36 fast reproduction scripts in `reproduce_fast.py` + `clock_squeezed_min.py`). Independently replayed in isolated Python 3.12 venv in Batch 11 (13 Dec 2026): `reproduce_fast.py` (`242.12s`, `34/41` strict exact matches; all 7 comparator DIFFs audited line-by-line as float64 ULP / `1e-16..1e-12` zero-residual / documented Legendre conditioning noise with zero physics discrepancies) plus 10,240-node Gauss-Legendre replay of `clock_squeezed_min.py` (`1.59s`, EXIT 0, exact 4-decimal match across all 6 weights). Class-h multi-hour heavy scripts were not re-run.",
+  "model_provenance": "Samarjeet Malik (Ashoka University; MIT code / CC-BY-4.0 data with unedited TODO copyright placeholders; explicit README disclosure that accompanying manuscripts and scripts were AI-assisted and AI-checked only with no independent human verification yet; independently replayed in Batch 11 on 2026-12-13; unrefereed)",
+  "claims_touched": [
+    "C03",
+    "C06"
+  ],
+  "summary": "Numerical companion to two manuscripts in preparation probing `arXiv:2611.34924` footnote 25 (`C03`/`A07`) and the linearized null-cone clock (`C06`/`Q03`/`J03`). Independently replayed in Batch 11 (13 Dec 2026) across all 36 fast scripts plus `clock_squeezed_min.py`: (1) **Shale-norm representation inequivalence (`C03`/`A07`):** via three independent discretizations (Bessel modes `bessel_check.py`, Dirichlet-sine finite elements `proofcheck.py`/`glue.py`, and glued-circle corner kernel `corner_check.py` / `blind_ThmC/`), reproduces summable Hilbert-Schmidt distance between `J_K` and `J_s` (`HS^2 = 0.005855` at `eps = 0.1`, `0.000620` at `eps = 0.3`) versus strictly log-divergent Hilbert-Schmidt distance between `J_s` and `J_v` (`0.1408 -> 0.2319` for `N = 32..1024`, doubling slope `0.0262` matching `ln(1/eps)^2/(24 pi^2) = 0.0224`, smooth control `2.72e-4`), obstructing unitary equivalence of Gaussian incoming states for `eps != 1`, and reproduces `silva_packet_ratio.py` `(c + 1/c)/2` to 6 decimals; (2) **Glue-point weight-jump clock unboundedness (`C06`/`Q03`):** reproduces linear-in-`N` negative growth of squeezed-state expectations for the normal-ordered linear clock (`-3.5709 -> -58.7017` for `N = 25..400`, with potential `-3.2184 -> -58.1380`, `Xi` weight `-2.3672 -> -38.7813`, smooth periodic control `0.0000`), isolating the `sqrt(a) notin H^1` weight-jump threshold at the gluing cut. Scope caveats: linearized single-generator, single-harmonic, single-polarization Dirichlet-sine model on `[eps, 1]` only; accompanying manuscripts are unpublished and not included in the repo."
+}

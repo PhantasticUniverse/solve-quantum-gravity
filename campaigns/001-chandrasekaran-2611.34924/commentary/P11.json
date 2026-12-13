@@ -1,0 +1,14 @@
+{
+  "id": "P11",
+  "author": "abelest (Ashinofumiba Research)",
+  "affiliation": "Ashinofumiba Research (ORCID 0009-0005-9283-6538)",
+  "title": "Diagonalization of the null-cone radiation cost: an obstruction to implementation in the original Fock representation with all radial and angular modes",
+  "venue": "Zenodo preprint v1 (10.5281/zenodo.24905601, CC-BY-4.0, unrefereed)",
+  "date": "2026-12-06T20:48Z",
+  "url": "https://doi.org/10.5281/zenodo.24905601",
+  "claims_touched": [
+    "C06",
+    "C07"
+  ],
+  "summary": "Unrefereed sequel to P09 (Zenodo 10.5281/zenodo.24905601, concept 24905600, v1, CC-BY-4.0; verified via DataCite and OpenAlex metadata/verbatim abstract while direct automated Zenodo PDF fetch returned HTTP 403). Directly collides with arXiv:2611.34924v4 Sec. 5.3 / App. D.3 (`Eqs. 5.27-5.29`, `D.45`), which diagonalizes the quadratic radiation cost `Q[h]` into oscillators to count graviton states at one loop: under Chandrasekaran's exact boundary conditions (`h(eps) = h(1) = 0`, `varpi(eps) = 0`) for every `0 < eps < 1` and `s > 0`, proves via a finite-support domain vector, an angular-degree-independent positive lower bound on the antilinear Bogoliubov Hilbert-Schmidt norm per harmonic, Shale's criterion, and Derezinski's form-diagonalization theorem that no bounded invertible real symplectic transformation taking `Q[h]` over all radial and angular modes to a positive self-adjoint operator commuting with the original complex structure is unitarily implementable in the original incoming Fock representation `K_A` (even allowing angular-mode mixing). The resulting product vacuum defines a unitarily inequivalent representation on the Weyl algebra."
+}

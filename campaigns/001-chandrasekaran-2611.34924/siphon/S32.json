@@ -1,0 +1,16 @@
+{
+  "id": "S32",
+  "is_self": false,
+  "name": "mik-tf/anti-wick-clock-bound",
+  "repo_url": "https://github.com/mik-tf/anti-wick-clock-bound/commit/11a751a61f991be0ac774e18c56002a255de18d5",
+  "resolved_commit": "11a751a61f991be0ac774e18c56002a255de18d5",
+  "license": "MIT (code) / CC-BY-4.0 (paper/data)",
+  "date": "2026-12-08T03:12Z",
+  "replay_status": "sandbox_replayed",
+  "stack": "Lean 4.36.0 (zero external dependencies; core Init only; `lean/AntiWickClock/Core.lean` 28 theorems = 13 core axiom-checked + 15 helpers, 0 `sorry`) + Python 3 (`mpmath` 120-dps interval certificate `certify_h1_interval.py`), Zenodo 10.5281/zenodo.24962126 (v1.0.1: 10.5281/zenodo.24962199). Independently replayed in Batch 11 (13 Dec 2026): `lake build` EXIT 0 (`4.36s`, 4 jobs), `AxiomCheck.lean` confirmed 13/13 core theorems use `[propext, Classical.choice, Quot.sound]` only, `lake env leanchecker AntiWickClock.Core` EXIT 0 (`1.02s`), and `certify_h1_interval.py` (`38.29s`, EXIT 0) reproduced `h1_interval_certificate.json` bit-for-bit on every numerical field (`mode_j79` vacuum slack `<= -2.26686682124e+13`).",
+  "model_provenance": "Michaël Perreault (ORCID 0009-0003-0017-7658; MIT code / CC-BY-4.0 paper/data; explicit AI-assistance disclosure; companion to S10/S11; independently replayed in Batch 11 on 2026-12-13; unrefereed)",
+  "claims_touched": [
+    "C06"
+  ],
+  "summary": "Zero-dependency Lean 4.36.0 + 120-digit `mpmath` interval audit probing anti-Wick/Husimi quantization of the one-mode gravitational clock (`C06`/`J03`). Independently replayed in Batch 11 (13 Dec 2026): `lake build` (4 jobs, 0 errors), `AxiomCheck.lean` (13/13 core theorems on standard axioms `[propext, Classical.choice, Quot.sound]` only, 0 `sorry`), `leanchecker` EXIT 0, and `certify_h1_interval.py` bit-for-bit reproduction of `h1_interval_certificate.json`. Establishes a sharp one-mode ordering split: anti-Wick/Berezin-Toeplitz quantization restores the quadratic Kadison-Schwarz lower bound across the exact Bargmann finiteness domain `s < Lambda`, yet even order-2 Gaussian smoothing leaves an exponential vacuum tail causing the functional-calculus bound `tau_aw >= F_eps(ell_aw)` to fail on the vacuum at `eps = 0.1, kappa = 8.0, K = 160` (`vac_tau <= 3.26899`, mode `j = 75` slack `<= -2.02982e+6`, mode `j = 79` slack `<= -2.26687e+13`), while flagging a deceptive float64 false-positive plateau (`mu_max = 0.946714 < 1` up to `K = 600` at `kappa = 1.0`). Scope caveats verified: (1) all 28 Lean theorems verify discrete algebraic/rational skeletons over `Rat`/`List Rat` (Hilbert-space Bargmann/error-function operator steps live in `paper.md` prose); (2) the interval certificate certifies the `K = 160` truncation (untruncated analytic radius remains open, disclosed by the author) and uses plain 120-dps matrix assembly with a `+ 1e-90` rounding pad vs. `2.34e-116` Daleckii-Krein error; and (3) one-mode toy model only (does not resolve continuum nonlinear `Q03`)."
+}

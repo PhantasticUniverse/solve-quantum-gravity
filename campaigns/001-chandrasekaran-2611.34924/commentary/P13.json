@@ -1,0 +1,16 @@
+{
+  "id": "P13",
+  "author": "Dmitry S. Ageev",
+  "affiliation": "Steklov Mathematical Institute of Russian Academy of Sciences & Institute for Theoretical and Mathematical Physics (ITMP), Lomonosov Moscow State University",
+  "title": "On the Null-Cone Description of Gravity with Matter in Higher Dimensions",
+  "venue": "arXiv:2612.15375v1 [hep-th] (unrefereed preprint; AI-tool disclosure fn. 1)",
+  "date": "2026-12-09T17:50Z",
+  "url": "https://arxiv.org/abs/2612.15375v1",
+  "claims_touched": [
+    "C01",
+    "C06",
+    "C07",
+    "C09"
+  ],
+  "summary": "116-page higher-dimensional Einstein + nonlinear-sigma-model generalization and systematic assumption audit of arXiv:2611.34924 (InspireHEP recid 3240113; cites Chandrasekaran v2/v3, Mogni P05 [16], and Silva P04 [17]; fn. 1 discloses AI-tool assistance). Explicitly turns Chandrasekaran's core steps into conditional obligations and establishes four sharp findings across Q01-Q04: (1) C01/App. B.1-B.3 independently confirms the finite-cap rim dichotomy in `D = n + 2 >= 3` while working in invertible coframes without addressing Q02's corner Dirac `rank J = 12` locus; (2) C06/Sec. 4.1 & Sec. 5 proves exact 1-mode Beurling-Hormander domain collapse (`hbar^2 alpha beta >= 1 -> {0}`, citing Hormander), flags sharp-null composite-operator distributional obstructions, and proves a general matter infinite-rank theorem (`Eq. 366`): any nonzero geometric projector commuting with noncompact global scalar shifts `V(a)` (`a in R`) carrying a covariant POVM must have `rank P = infty` (finite rank requires compact target `S^1`); (3) C07/Sec. 5 & App. D extends `Q[h]` one-loop mode counting to `log d_rad <= 1 + (s Q_*)^((m+1)/(m+2))` while explicitly showing it requires stronger endpoint BCs than the affine cutoff alone and breaks down across Schwarzschild-Tangherlini horizons where `v(v^(m-1) - a_0)|h'|^2` changes sign; and (4) C09/Sec. 4.2 & Apps. E-F computes exact blunt-cone heat kernels (`K_4^cone = 212/45`, `K_5^cone = 0`, `K_6^cone = -2279/1260`; `c_4 = 257/90`, `c_5 = 1/2`, `c_6 = 241/5040`), uncovers a 6D off-shell conical-vs.-exterior split (`K_6[X] = 25/3 -> K_6^ext = -739/1260`, reconciled to Sen's fixed-ADM-mass `c_6^ADM = -1999/5040` via `delta s_geom|_M = (11/9) log(b/ell_P)`), and explicitly flags reduced-vs.-covariant measure equality `Delta K_D = 0` (`Eq. 281`) as an unproved assumption (`A09`)."
+}

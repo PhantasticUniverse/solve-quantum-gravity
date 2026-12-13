@@ -2803,6 +2803,12 @@ def _render_changelog_ref_link(
             'title="arXiv:2611.34924v3: Upstream v3 revision audited in Audit 28" '
             'aria-label="arXiv:2611.34924v3: Upstream v3 revision audited in Audit 28"><code>arXiv:v3</code></a>'
         )
+    if ref in ("v4", "2611.34924v4"):
+        return (
+            '<a class="cl-ref-chip" href="https://arxiv.org/abs/2611.34924v4" target="_blank" rel="noopener noreferrer" '
+            'title="arXiv:2611.34924v4: Upstream v4 revision (Sec. 5.3 Q[h] bound, App. D.3 rewrite, App. C.4 unpack)" '
+            'aria-label="arXiv:2611.34924v4: Upstream v4 revision"><code>arXiv:v4</code></a>'
+        )
     if re.fullmatch(r"S\d{2,}", ref):
         href = "#ledger" if ref == "S01" else f"/external/#siphon-{ref}"
         return render_id_chip(ref, href=href, id_titles=id_titles, cls="cl-ref-chip")
@@ -4441,7 +4447,33 @@ def _compile_campaign_ctx(compiled: dict, *, is_primary: bool) -> dict:
     rev_eyebrow_label = f"arXiv:{arxiv_id} &rarr; v2 re-anchored &amp; audited"
     if latest_detected_arxiv and latest_detected_arxiv != arxiv_id:
         latest_abs_url = safe_https(f"https://arxiv.org/abs/{latest_detected_arxiv}")
-        if revision_status == "v2_reanchored_and_v3_audited":
+        if revision_status == "v2_reanchored_and_v4_audited":
+            rev_short_label = f"v1 &rarr; {latest_ver_tag}"
+            rev_eyebrow_label = f"arXiv:{arxiv_id} &rarr; {latest_ver_tag} audited"
+            rev_heading = f"Re-anchored for v2 &amp; audited through <code>arXiv:{esc(latest_detected_arxiv)}</code>"
+            inline_rev_badge_html = (
+                f'<span class="inline-rev-badge">arXiv:{esc(arxiv_id)} &rarr; {esc(latest_ver_tag)} audited</span>'
+            )
+            diff_link_html = (
+                f' Inspect the <a href="#revisions">11-claim v1&rarr;v2 scientific diff</a>, '
+                f'<a href="#changelog">v3/v4 audit transitions</a>, or '
+                if revisions
+                else " Equation anchors and dispositions are tracked under "
+            )
+        elif revision_status == "v2_reanchored_v3_audited_v4_detected":
+            rev_short_label = f"v1 &rarr; {latest_ver_tag}"
+            rev_eyebrow_label = f"arXiv:{arxiv_id} &rarr; v3 audited; {latest_ver_tag} diff logged"
+            rev_heading = f"Audited through v3; <code>arXiv:{esc(latest_detected_arxiv)}</code> diff logged"
+            inline_rev_badge_html = (
+                f'<span class="inline-rev-badge">arXiv:{esc(arxiv_id)} &rarr; v3 audited / {esc(latest_ver_tag)} diff logged</span>'
+            )
+            diff_link_html = (
+                f' Inspect the <a href="#revisions">11-claim v1&rarr;v2 scientific diff</a>, '
+                f'<a href="#changelog">v3 &amp; v4 changelog entries</a>, or '
+                if revisions
+                else " Equation anchors and dispositions are tracked under "
+            )
+        elif revision_status == "v2_reanchored_and_v3_audited":
             rev_short_label = f"v1 &rarr; {latest_ver_tag}"
             rev_eyebrow_label = f"arXiv:{arxiv_id} &rarr; {latest_ver_tag} audited"
             rev_heading = f"Re-anchored for v2 &amp; audited through <code>arXiv:{esc(latest_detected_arxiv)}</code>"

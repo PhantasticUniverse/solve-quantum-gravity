@@ -1,0 +1,13 @@
+{
+  "id": "P12",
+  "author": "Hang-Ming Zhang and Lei-Hua Liu",
+  "affiliation": "College of Physics, Jishou University",
+  "title": "Probing Black Hole Area Quantization with Horizon Shear Correlations and Krylov Dynamics",
+  "venue": "arXiv:2612.07567v1 [hep-th] (unrefereed preprint)",
+  "date": "2026-12-04T12:00Z",
+  "url": "https://arxiv.org/abs/2612.07567v1",
+  "claims_touched": [
+    "C07"
+  ],
+  "summary": "40-page unrefereed downstream application (InspireHEP recid 3237855; cites arXiv:2611.34924 as [15], along with Chandrasekaran-Flanagan [13, 14]). Applies Chandrasekaran's bounded relative-boost sine probe `O_eta = sin(j X_L) alpha_eta(sin(j X_R))` and App. D.2 focusing inequality to test equally spaced black-hole area spectra (`spec(H_B) subset h_* + delta Z`, recurrence rapidity `T = 2 pi / delta`) against semiclassical Schwarzschild Hartle-Hawking quadrupole shear correlations `G_sigma = -c_2 / (u_L + u_R)^2`, deriving an `r_h`-independent matching-error lower bound `D_1(2 pi) ~ 0.02433` and SU(1,1) Lanczos/Krylov complexity diagnostics (`C_K^(2)(eta) = 2 C_K^(1)(eta) = 4 sinh^2(eta/2)`). Scope note: inherits `[15]`'s local sine-probe and focusing machinery as inputs rather than auditing Q01-Q04 or C01-C11."
+}

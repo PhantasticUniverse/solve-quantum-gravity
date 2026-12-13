@@ -2,6 +2,60 @@
   "campaign_id": "001-chandrasekaran-2611.34924",
   "entries": [
     {
+      "id": "E25",
+      "date_utc": "2026-12-13T09:26Z",
+      "transition_type": "independent_convergence",
+      "headline": "Batch 11 replays S32 (mik-tf) & S33 (SamarjeetMalik), refreshes S22 v1.7 & audits S31 PR #1",
+      "detail": "Batch 11 external verification & archive update (v0.8.4, 13 Dec 2026): (1) added S32 (`mik-tf/anti-wick-clock-bound @ 11a751a61f`, v1.0.1, MIT/CC-BY-4.0, Zenodo `10.5281/zenodo.24962126`): independently replayed zero-dep Lean 4.36.0 (`lake build` EXIT 0, `AxiomCheck.lean` 13/13 core theorems on standard axioms only, 0 `sorry`, `leanchecker` EXIT 0) and 120-dps `certify_h1_interval.py` (bit-for-bit JSON parity, mode `j = 79` vacuum slack `<= -2.26687e+13`, sharpening the one-mode C06/J03 anti-Wick vs. vacuum-tail split while noting discrete `Rat` Lean scope and `K = 160` truncation); (2) added S33 (`SamarjeetMalik/nullcone-rep-equivalence @ 663d8811cc`, Ashoka Univ., MIT/CC-BY-4.0, AI-assisted disclosure): independently replayed all 36 fast Python scripts (`242.12s`, 34/41 strict matches with all 7 diffs audited as float64 ULP/conditioning noise) plus 10,240-node Gauss-Legendre `clock_squeezed_min.py`, reproducing Shale-norm representation inequivalence `J_s` vs. `J_v` (`HS^2` log-divergent for `eps != 1`, attacking C03/fn. 25) and linear-in-`N` negative clock growth from a glue-point weight jump (`-3.5709 -> -58.7017`, smooth control `0.0000`, attacking C06/Q03); (3) replayed S22 Simone Brusa v1.7 (`10.5281/zenodo.24926804`, exact MD5 verified: confirmed `d146_162b.txt` 15.9% open outer-cut error growth, static `G = 1/(8 pi)` / GR ratio `4.000`, triangulation-generic fifth quartic zero mode on Kuhn & 2T+1O, and irregularity lifting `2166 -> 1734`); and (4) logged upstream delta inspections for S31 PR #1 (`d50fdc9b58`: 18 refactored Pasterski files remain 0-`sorry`, while new 11-file GNS/vNA/Challenge layer carries 17 `sorry`s and takes purity, non-emptiness, and finite-dimensionality as hypotheses), S27 `47b7c71b57` (3 new modules -> 261 theorems, `Oscillator.lean` `section CStar` vacuity still unfixed), and S30 owner rename `OneDayOneApp -> itongxiaojun` (`d0c05f81`).",
+      "claims": [
+        "C03",
+        "C06",
+        "C07"
+      ],
+      "assumptions": [
+        "A05",
+        "A07"
+      ],
+      "refs": [
+        "S22",
+        "S27",
+        "S30",
+        "S31",
+        "S32",
+        "S33"
+      ]
+    },
+    {
+      "id": "E24",
+      "date_utc": "2026-12-13T09:20Z",
+      "transition_type": "upstream_revision",
+      "headline": "arXiv:2611.34924v4 diff logged (new Sec. 5.3 Q[h], deleted v3 D.50-D.55) & P11-P15 indexed",
+      "detail": "Primary-source visual & full-text diff of `arXiv:2611.34924v4` (submitted 9 Dec 2026 03:28Z, 116 pp.) against v3, plus five new frontier preprints P11-P15: (1) v4 splits the abstract into a one-loop graviton state bound (new Sec. 5.3 Eqs. 5.26-5.29, Fig. 27, shifting old Sec. 5.3-5.6 -> 5.4-5.7) and finite-G_N,hbar gluing (Sec. 5.4), replaces v3 App. D.3's heuristic affine-slope step with an exact non-affine Gauss-Bonnet derivation of `Q[h] <= Q_*` (`D.37a-D.49`) while deleting v3 Eqs. (D.50)-(D.55) (the nonlinear single-patch symplectic-loop area bound), unpacks App. C.4 inline bounds into Eqs. (C.24)-(C.34) (`C.26 -> C.30`, `C.27 -> C.33`), and makes zero substantive edits to Sec. 7.1-7.2 or References — leaving Q01-Q04, A01-A02, A05-A06, and J03/J05 unresolved; (2) indexed P11 (`abelest`, `10.5281/zenodo.24905601`, Dec 6-7), which directly collides with v4 Sec. 5.3 / App. D.3 by proving via Shale's criterion and Derezinski's theorem that diagonalizing `Q[h]` across all radial+angular modes exits the original incoming Fock representation `K_A`; (3) indexed P12 (Zhang & Liu `arXiv:2612.07567v1`, downstream equal-spacing area-spectrum & Krylov application); (4) indexed flagship P13 (Dmitry S. Ageev `arXiv:2612.15375v1`, 116 pp., higher-D gravity + nonlinear sigma model: independently confirms Q01/Q03/Q04 open gaps, proves Beurling-Hormander 1-mode collapse and noncompact scalar-shift `rank P = infty` [Eq. 366], shows `Q[h]` fails on Schwarzschild-Tangherlini horizons, uncovers a 6D off-shell conical-vs.-exterior heat-kernel split `K_6^cone = -2279/1260 != K_6^ext = -739/1260`, and flags reduced-vs.-covariant measure equality `Delta K_D = 0` [Eq. 281] as unproved); and (5) indexed P14 & P15 (Balaji Venkateswaran `10.5281/zenodo.25006554` & `.24993135`, Dec 9 sequels proving `N^4` dyadic UV failure of sharp-diamond quartic `:H_4:` and `log(1/tau)` time-smeared HS edge divergence). Dedicated machine-checked v4 & Q02-Q04 audits (Audits 29-33) are staged next.",
+      "claims": [
+        "C01",
+        "C03",
+        "C05",
+        "C06",
+        "C07",
+        "C09"
+      ],
+      "assumptions": [
+        "A01",
+        "A02",
+        "A05",
+        "A06",
+        "A09"
+      ],
+      "refs": [
+        "v4",
+        "P11",
+        "P12",
+        "P13",
+        "P14",
+        "P15"
+      ]
+    },
+    {
       "id": "E23",
       "date_utc": "2026-12-06T14:45Z",
       "transition_type": "independent_convergence",

@@ -1,0 +1,14 @@
+{
+  "id": "P14",
+  "author": "Balaji Venkateswaran",
+  "affiliation": "Independent Researcher",
+  "title": "Relational Einstein-Scalar Dynamics on Null Diamonds: Quartic Gravitational Interactions, Ultraviolet Obstructions and Smooth Localization",
+  "venue": "Zenodo preprint v1.0.0 (10.5281/zenodo.25006554, CC-BY-4.0, unrefereed)",
+  "date": "2026-12-09T09:57Z",
+  "url": "https://doi.org/10.5281/zenodo.25006554",
+  "claims_touched": [
+    "C05",
+    "C06"
+  ],
+  "summary": "Unrefereed sequel to P07/P08 (Zenodo 10.5281/zenodo.25006554, v1.0.0, CC-BY-4.0; verified via DataCite metadata/verbatim abstract while direct automated Zenodo PDF fetch returned HTTP 403). Analyzes small-data real-analytic relational Einstein-scalar transport on a spherical null diamond generated at `O(G)` by the negative quartic Hamiltonian `H_4 = -2 pi int_T M^2 du dv <= 0`, and reports that for a sharp diamond boundary the 4-creation kernel's dyadic blocks grow as `N^4`, so normal-ordered `:H_4:` fails to map the vacuum into Minkowski s-wave Fock space for every ordering or lower-degree counterterm until smoothly localized in retarded time."
+}
