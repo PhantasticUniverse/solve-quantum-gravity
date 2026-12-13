@@ -2005,37 +2005,20 @@ def render_ledger_stream(ext_siphons: list[dict], n_suites: int) -> str:
     return "\n".join(rows)
 
 
+def format_check_counts(checks: list[dict]) -> str:
+    counts = []
+    for kind, name in (("lean", "Lean"), ("symbolic", "symbolic"), ("numerical", "numerical")):
+        count = sum(w["kind"] == kind for w in checks)
+        if count:
+            counts.append(f"{count} {name}")
+    return " · ".join(counts) or "No machine checks yet"
+
+
 def render_claim_rows(claims: list[dict], *, id_titles: dict[str, str] | None = None) -> str:
     rows: list[str] = []
     for c in claims:
-        ev = c["evidence"]
         witnesses = c.get("layer1_witnesses", [])
-        n_lean = sum(1 for w in witnesses if w.get("kind") == "lean")
-        n_sym = sum(1 for w in witnesses if w.get("kind") == "symbolic")
-        n_num = sum(1 for w in witnesses if w.get("kind") == "numerical")
-        n_py = n_sym + n_num
-        n_wit = len(witnesses)
-        sub_parts: list[str] = []
-        if n_lean:
-            sub_parts.append(f"{n_lean} Lean 4")
-        if n_py:
-            sub_parts.append(f"{n_py} SymPy/num")
-        wit_sub = " &middot; ".join(sub_parts) if sub_parts else "none yet"
-        l_state = "checked" if ev["lean_checked"] else "not checked"
-        s_state = "checked" if ev["symbolic_checked"] else "not checked"
-        n_state = "tested" if ev["numerical_tested"] else "not tested"
-        ev_aria = (
-            f"Layer 1 automated CI: Lean 4 {l_state} ({n_lean}), "
-            f"SymPy symbolic {s_state} ({n_sym}), Numerical/pytest {n_state} ({n_num})"
-        )
-        ev_html = (
-            f'<div class="ev-dots" role="img" aria-label="{esc(ev_aria)}">'
-            f'<span class="ev-pill {"on" if ev["lean_checked"] else ""}" title="Layer 1 CI: Lean 4 — {l_state}">L</span>'
-            f'<span class="ev-pill {"on" if ev["symbolic_checked"] else ""}" title="Layer 1 CI: SymPy symbolic — {s_state}">S</span>'
-            f'<span class="ev-pill {"on" if ev["numerical_tested"] else ""}" title="Layer 1 CI: Numerical/pytest — {n_state}">N</span>'
-            "</div>"
-            f'<span class="ev-sub">{wit_sub}</span>'
-        )
+        check_counts = format_check_counts(witnesses)
         l2 = c.get("layer2_review", {})
         maint_date = str(l2.get("date", "") or "")
         spec_revs = sorted(
@@ -2058,11 +2041,11 @@ def render_claim_rows(claims: list[dict], *, id_titles: dict[str, str] | None = 
                 if maint_date
                 else "Operator / AI triage logged (not physics review); 0 independent specialist reviews recorded"
             )
-            review_html = f'<span class="review-quiet" title="{esc(triage_tip)}">Triage only &middot; 0 spec.</span>'
+            review_html = f'<span class="review-quiet" title="{esc(triage_tip)}">AI-assisted triage only</span>'
         else:
             review_html = (
                 '<span class="review-quiet" title="Operator / AI triage pending; 0 independent specialist reviews recorded">'
-                "Pending &middot; 0 spec.</span>"
+                "Awaiting independent review</span>"
             )
 
         srefs = c.get("siphon_refs", [])
@@ -2097,18 +2080,29 @@ def render_claim_rows(claims: list[dict], *, id_titles: dict[str, str] | None = 
             if epistemic_note
             else ""
         )
-        rows.append(
-            f'<tr id="claim-{esc(c["id"])}" data-status="{esc(c["status"])}">'
-            f'<th scope="row">{esc(c["id"])}</th>'
-            f'<td><button type="button" class="claim-title-btn" data-inspect-claim="{esc(c["id"])}">{format_inline_math(c["title"])}</button>'
-            f'<span class="claim-loc">{esc(c["location"])}</span>{epistemic_html}</td>'
-            f'<td><div class="status-cell"><span class="badge badge-{esc(c["status"])}">{esc(st_label)}</span>{sub_html}</div></td>'
-            f"<td>{ev_html}</td>"
-            f"<td>{review_html}</td>"
-            f"<td>{siph_html}</td>"
-            f'<td><button type="button" class="btn" data-inspect-claim="{esc(c["id"])}" aria-label="Inspect {esc(c["id"])}">Inspect</button></td>'
-            f"</tr>"
-        )
+        cid = esc(c["id"])
+        rows.append(f"""
+          <article class="record" id="claim-{cid}" data-status="{esc(c['status'])}">
+            <div class="record-meta">
+              <code>{cid}</code>
+              <span class="badge badge-{esc(c['status'])}">{esc(st_label)}</span>
+              {sub_html}
+            </div>
+            <div class="record-main">
+              <h3><button type="button" data-inspect-claim="{cid}">{format_inline_math(c['title'])}</button></h3>
+              {epistemic_html}
+              <details>
+                <summary>Paper references and sources</summary>
+                <p>{esc(c['location'])}</p>
+                <p>Research index &nbsp; {siph_html}</p>
+                <p>Review &nbsp; {review_html}</p>
+              </details>
+            </div>
+            <div class="record-actions">
+              <button type="button" class="btn" data-inspect-claim="{cid}">Inspect {cid} →</button>
+              <small>{esc(check_counts)}</small>
+            </div>
+          </article>""")
     return "\n".join(rows)
 
 
@@ -2558,25 +2552,25 @@ def render_frontier_explorer_html(assumptions: list[dict], claims: list[dict]) -
     return f"""      <div id="frontier" class="frontier-panel" tabindex="-1">
         <div class="frontier-head">
           <div class="frontier-head-left">
-            <span class="frontier-kicker">Conditional Dependency Simulator &middot; {n_routes}/{n_claims} claims mapped to assumptions</span>
-            <h3 class="frontier-title">Test an assumption</h3>
+            <span class="frontier-kicker">What if? &nbsp; / &nbsp; {n_routes} of {n_claims} claims have testable dependencies</span>
+            <h3 class="frontier-title">What changes if an assumption holds?</h3>
           </div>
           <div class="frontier-head-actions">
-            <button type="button" class="btn btn-chip" id="frontier-toggle-btn" aria-expanded="false" aria-controls="frontier-body">Explore Hypothetical Frontier</button>
-            <button type="button" class="btn btn-chip" id="frontier-reset-btn" disabled>Reset assumptions</button>
+            <button type="button" class="btn btn-chip" id="frontier-toggle-btn" aria-expanded="false" aria-controls="frontier-body">Choose assumptions</button>
+            <button type="button" class="btn btn-chip" id="frontier-reset-btn" disabled>Reset</button>
           </div>
         </div>
         <div id="frontier-body" class="frontier-body" hidden>
           <p class="frontier-disclaimer" role="note">
-            <strong>Logical dependency simulator</strong> &mdash; toggling an assumption explores conditional implications and does not establish physical validity.
+            Choose assumptions to see which claims would still depend on earlier results. The simulation leaves the recorded findings unchanged.
           </p>
-          <div class="frontier-pills" role="group" aria-label="Toggle hypothetical assumption discharges">
+          <div class="frontier-pills" role="group" aria-label="Choose hypothetical assumptions">
             {"".join(toggle_pills)}
           </div>
           {f'<div class="frontier-excluded-row">{"".join(refuted_chips)}</div>' if refuted_chips else ""}
           <div id="frontier-readout" class="frontier-readout" role="status" aria-live="polite" aria-atomic="true">
-            Select one or more assumptions above (e.g. <code>A02</code> or <code>A05</code> + <code>A07</code> + <code>A08</code>) to simulate which claims clear locally vs. remain blocked upstream.
-            <div class="frontier-narrow-note"><strong>Scope note:</strong> <code>C04</code> (narrow algebraic identity checked conditional on <code>C03</code>) is tracked separately and never counted as full physical claim clearance.</div>
+            Try <code>A02</code> alone, then add <code>A05</code>. Watch how the two choices affect C07.
+            <div class="frontier-narrow-note">C04 covers an algebraic step conditional on C03. We track that check separately.</div>
           </div>
         </div>
       </div>"""
@@ -2589,7 +2583,7 @@ def render_assumptions_section(
     repo_url: str,
     id_titles: dict[str, str] | None = None,
 ) -> str:
-    """Render Assumption Ledger (A01-A10) as a scannable archival table with native <details> drawers."""
+    """Keep assumption statements and sources together in expandable records."""
     if not assumptions:
         return ""
     rows: list[str] = []
@@ -2644,12 +2638,11 @@ def render_assumptions_section(
         ext_summary = " &middot; ".join(ext_parts) if ext_parts else '<span class="cell-muted">&mdash;</span>'
         pa = a.get("paper_anchors", {})
         rows.append(
-            f'<tr id="assumption-{esc(aid)}" tabindex="-1">'
-            f'<th scope="row" class="col-id-cell"><code class="assumption-id">{esc(aid)}</code></th>'
-            f'<td data-label="Assumption">'
-            f'<div class="assumption-title">{format_inline_math(a["title"])}</div>'
-            f'<details class="assumption-drawer">'
-            f'<summary>Anchors, statement &amp; linked evidence</summary>'
+            f'<article class="record" id="assumption-{esc(aid)}" tabindex="-1">'
+            f'<div class="record-meta"><code>{esc(aid)}</code>'
+            f'<span class="badge {esc(st_cls)}">{esc(st_lbl)}</span></div>'
+            f'<div class="record-main"><h3>{format_inline_math(a["title"])}</h3>'
+            f'<details><summary>Statement, references and evidence</summary>'
             f'<div class="assumption-drawer-body">'
             f'<p>{format_inline_math(a["statement"])}</p>'
             f'<dl class="assumption-dl">'
@@ -2663,46 +2656,24 @@ def render_assumptions_section(
             f'</dl>'
             f'</div>'
             f'</details>'
-            f'</td>'
-            f'<td data-label="Status"><span class="badge {esc(st_cls)}">{esc(st_lbl)}</span></td>'
-            f'<td data-label="Claims">{req_claims_html}</td>'
-            f'<td data-label="Audits">{audit_links}</td>'
-            f'<td data-label="Tasks">{task_links or "<span class=cell-muted>&mdash;</span>"}</td>'
-            f'</tr>'
+            f'</div><div class="record-actions">'
+            f'<div class="record-links">Claims &nbsp; {req_claims_html}</div>'
+            f'{f"<div class=record-links>Tasks &nbsp; {task_links}</div>" if task_links else ""}'
+            f'</div></article>'
         )
     return f"""    <section id="assumptions" aria-labelledby="assumptions-heading" tabindex="-1">
       <div class="section-header">
         <div>
-          <span class="section-kicker">Logical Premises &middot; {len(assumptions)} Tracked Assumptions</span>
-          <h2 id="assumptions-heading">Assumption Ledger ({esc(assumptions[0]["id"])}&ndash;{esc(assumptions[-1]["id"])})</h2>
-          <p class="section-lead">
-            Minimal named assumptions underlying Campaign {esc(short_code)}&rsquo;s claims and sufficient repair routes, pinned to primary <code>v1</code>/<code>v2</code> equation anchors.
-            Refuted assumptions (<code>A04</code>) are barred from claim resolution routes by CI invariant.
-          </p>
+          <span class="section-kicker">Dependencies &nbsp; / &nbsp; {len(assumptions)} assumptions</span>
+          <h2 id="assumptions-heading">What the claims depend on</h2>
+          <p class="section-lead">Open an assumption to see its exact statement, the passages in each paper version and the audits that test it. A04 fails in general and is excluded from the simulation.</p>
         </div>
         <div class="section-actions">
-          <a class="btn" href="/api/campaigns/{esc(short_code)}/assumptions.json">assumptions.json</a>
+          <a class="ink-link" href="#frontier">Test an assumption ↑</a>
+          <a class="ink-link" href="/api/campaigns/{esc(short_code)}/assumptions.json">Assumption data ↗</a>
         </div>
       </div>
-
-      <div tabindex="0" role="region" aria-labelledby="assumptions-table-caption" class="table-wrapper">
-        <table class="synth-table assumptions-table">
-          <caption id="assumptions-table-caption" class="sr-only">Tracked mathematical assumptions A01 through A{len(assumptions):02d} with epistemic status, linked claims, in-repo audits, and tasks</caption>
-          <thead>
-            <tr>
-              <th scope="col">ID</th>
-              <th scope="col">Assumption &amp; Primary Anchors</th>
-              <th scope="col">Status</th>
-              <th scope="col">Claims</th>
-              <th scope="col">Audits</th>
-              <th scope="col">Tasks</th>
-            </tr>
-          </thead>
-          <tbody>
-            {"".join(rows)}
-          </tbody>
-        </table>
-      </div>
+      <div class="record-list">{"".join(rows)}</div>
     </section>"""
 
 
@@ -2753,6 +2724,44 @@ def render_revisions_section(revisions: list[dict], *, short_code: str, repo_url
     </section>"""
 
 
+def evidence_key(slug: str) -> str:
+    """Keep numbered anchors stable. Multiple submissions can share a task number."""
+    prefix = slug.partition("-")[0]
+    return prefix if prefix.isdecimal() else slug
+
+
+def compile_evidence(ctx: dict, curated: dict) -> dict:
+    """Accept self-contained task submissions without editing the coordinator's index."""
+    entries = dict(curated)
+    checks = {}
+    for claim in ctx["claims"]:
+        for check in claim["layer1_witnesses"]:
+            checks.setdefault(check["audit_id"], check)
+    expected = set()
+    for audit in ctx["audit_manifests"]:
+        slug = audit["audit_id"]
+        key = evidence_key(slug)
+        if key in expected:
+            raise ValueError(f"Duplicate audit evidence key: {key}")
+        expected.add(key)
+        if key not in entries and re.fullmatch(r"t[0-9]+-[A-Za-z0-9_-]+", slug):
+            check = checks[slug]
+            entries[key] = {
+                "scope": "Contributor submission",
+                "checked": check["scope"],
+                "limit": "This is the contributor’s description of one check. Independent assessment is pending.",
+                "source": check["file"].removeprefix(f"audits/{slug}/"),
+            }
+    if set(entries) != expected:
+        raise ValueError(f"Evidence coverage mismatch: {sorted(expected ^ set(entries))}")
+    for key, item in entries.items():
+        if set(item) != {"scope", "checked", "limit", "source"} or not all(
+            isinstance(value, str) and value.strip() for value in item.values()
+        ):
+            raise ValueError(f"Invalid evidence entry for Audit {key}")
+    return entries
+
+
 def render_evidence_section(ctx: dict) -> str:
     entries = ctx.get("evidence", {})
     if not entries:
@@ -2760,9 +2769,7 @@ def render_evidence_section(ctx: dict) -> str:
     rows = []
     for audit in sorted(ctx["audit_manifests"], key=lambda a: a["audit_id"], reverse=True):
         slug = audit["audit_id"]
-        key = slug.split("-")[0]
-        if key not in entries:
-            continue
+        key = evidence_key(slug)
         entry = entries[key]
         source = safe_audit_rel(f"audits/{slug}/{entry['source']}")
         if source not in audit["files"]:
@@ -3916,7 +3923,7 @@ def render_skill_md(
     updated_utc = p["updated_utc"]
     repo_url = p["repo_url"]
     src = p["source_meta"]
-    latest_arxiv = str(p.get("latest_detected_arxiv_id") or src["arxiv_id"])
+    latest_arxiv = p["tracked_id"]
     axioms_str = ", ".join(LEAN_KERNEL_POLICY["allowed_axioms"])
     return f"""---
 name: solve-quantum-gravity
@@ -3975,7 +3982,7 @@ def render_overview_json(
     p = primary_ctx
     sc = p["short_code"]
     src = p["source_meta"]
-    latest_arxiv = str(p.get("latest_detected_arxiv_id") or src["arxiv_id"])
+    latest_arxiv = p["tracked_id"]
     open_assumptions = [
         {
             "id": a["id"],
@@ -4990,11 +4997,9 @@ def render_page_shell(
 """
 
 
-def render_home_main(*, campaign_contexts: list[dict], primary_ctx: dict, global_stats: dict) -> str:
-    """A plain-language route into the same claims and dependency edges as the workbench."""
-    p = primary_ctx
-    base = f"/campaigns/{esc(p['short_code'])}/"
-    paper = esc(p["tracked_id"])
+def render_claim_guide(p: dict, *, workbench: bool = False) -> str:
+    """One map and one set of accessible controls for both views of Campaign 001."""
+    base = "" if workbench else f"/campaigns/{esc(p['short_code'])}/"
     guide = {
         "C01": ("Null cones", "Which gravitational data remain after imposing the constraints on two intersecting light cones? Boundary conditions at the rim matter."),
         "C02": ("Observables", "The next step turns those data into quantum observables. Changing coordinates can affect how operators are ordered."),
@@ -5013,11 +5018,49 @@ def render_home_main(*, campaign_contexts: list[dict], primary_ctx: dict, global
         cid = claim["id"]
         name, summary = guide.get(cid, (claim["short_label"], claim["statement"]))
         deps = " ".join(claim["depends_on"])
+        meta = ""
+        if workbench:
+            checks = claim.get("layer1_witnesses", [])
+            methods = format_check_counts(checks)
+            meta = (
+                f'data-title="{esc(claim["title"])}" data-count="{len(checks)} checks" '
+                f'data-checks="{esc(methods)}" data-claim-id="{esc(cid)}" '
+            )
         nodes.append(
-            f'<a href="{base}#claim-{esc(cid)}" data-node="{esc(cid)}" data-parents="{esc(deps)}" '
+            f'<a {meta}href="{base}#claim-{esc(cid)}" data-node="{esc(cid)}" data-parents="{esc(deps)}" '
             f'data-summary="{esc(summary)}" data-state="{esc(claim["status"])}" '
             f'data-label="{esc(STATUS_LABELS[claim["status"]])}"><span>{esc(cid)}</span>{esc(name)}</a>'
         )
+    trace = (
+        '<label class="trace-toggle" hidden><input type="checkbox" id="trace-chain">Trace full chain</label>'
+        if workbench else ""
+    )
+    breakdown = '<a class="guide-counts" href="#evidence"></a>' if workbench else ""
+    return f"""
+      <div class="guide-map{" guide-workbench" if workbench else ""}">
+        <div class="map-key">
+          <span><i></i>Open</span><span><i></i>Narrow check</span><span><i></i>Author flags uncertainty</span><span><i></i>Candidate gap</span>
+          {trace}
+          <button id="swap-guide" type="button" hidden>List view</button>
+        </div>
+        <div class="guide-layout">
+          <div class="guide-field">{"".join(nodes)}</div>
+          <div class="guide-detail" hidden>
+            <div aria-live="polite" aria-atomic="true">
+              <span class="eyeline"></span><h3></h3><p></p>{breakdown}
+            </div>
+            <div class="related"></div>
+            <a class="ink-link">Inspect claim →</a>
+          </div>
+        </div>
+      </div>"""
+
+
+def render_home_main(*, campaign_contexts: list[dict], primary_ctx: dict, global_stats: dict) -> str:
+    """A plain-language route into the same claims and dependency edges as the workbench."""
+    p = primary_ctx
+    base = f"/campaigns/{esc(p['short_code'])}/"
+    paper = esc(p["tracked_id"])
     figures = [
         ("claims", p['n_covered_claims'], "Claims examined", base + "#ledger"),
         ("proofs", p['n_witnesses'], "Machine checks", base + "#evidence"),
@@ -5067,24 +5110,9 @@ def render_home_main(*, campaign_contexts: list[dict], primary_ctx: dict, global
     <section id="argument" class="atlas" aria-labelledby="map-title">
       <div class="atlas-head"><div><span class="eyeline">The argument</span>
         <h2 id="map-title">Claim dependency map</h2></div>
-        <a href="{base}#map" class="ink-link">Full workbench <span aria-hidden="true">↗</span></a>
+        <a href="{base}#map" id="open-workbench" class="ink-link">Full workbench <span aria-hidden="true">↗</span></a>
       </div>
-      <div class="guide-map">
-        <div class="map-key">
-          <span><i></i>Open</span><span><i></i>Narrow check</span><span><i></i>Author flags uncertainty</span><span><i></i>Candidate gap</span>
-          <button id="swap-guide" type="button" hidden>List view</button>
-        </div>
-        <div class="guide-layout">
-          <div class="guide-field">{"".join(nodes)}</div>
-          <div class="guide-detail" hidden>
-            <div aria-live="polite" aria-atomic="true">
-              <span class="eyeline"></span><h3></h3><p></p>
-            </div>
-            <div class="related"></div>
-            <a class="ink-link">Inspect claim →</a>
-          </div>
-        </div>
-      </div>
+      {render_claim_guide(p)}
       <p class="map-help">Follow the arrows from assumptions to consequences. <a href="{base}#frontier">Try changing an assumption →</a></p>
     </section>
 
@@ -5101,7 +5129,7 @@ def render_home_main(*, campaign_contexts: list[dict], primary_ctx: dict, global
         <div class="sum-grid">
           <div>
             <h3>One operator, two sums</h3>
-            <p>Take the identity operator on an infinite orthonormal basis. Keep the first <i>N</i> states and compare two ways to add their contributions.</p>
+            <p>Apply the identity operator to an infinite orthonormal basis. Keep the first <i>N</i> states and compare two ways to add their contributions.</p>
             <p>For a fixed state with weights ½, ¼, ⅛, … the total approaches 1. Close the cut by summing the diagonal of the identity and each state contributes 1. That sum keeps growing.</p>
             <small>This example illustrates the distinction. Whether it applies to the gravitational amplitude is the open question.</small>
           </div>
@@ -5395,27 +5423,19 @@ def render_campaign_workbench_main(ctx: dict) -> tuple[str, str]:
     )
     id_key_html = render_id_key_drawer(ctx)
 
-    main_html = f"""    {ctx['revision_banner_html']}
-    <section class="page-head-section" aria-labelledby="campaign-title">
-      <div class="section-header">
-        <div>
-          <span class="section-kicker">{esc(ctx['campaign_label'])} &nbsp; / &nbsp; {esc(ctx['release_tag'])} &nbsp; / &nbsp; {esc(_compact_date(ctx['updated_utc']))}</span>
-          <h1 id="campaign-title" class="page-title">{esc(ctx['claims_data']['title'])}</h1>
-          <p class="section-lead">{esc(src['author'])}, <a href="https://arxiv.org/abs/{esc(ctx['tracked_id'])}"><em>{esc(src['title'])}</em> ↗</a></p>
+    if is_c001:
+        map_html = f"""
+      <div class="atlas-head">
+        <div><span class="eyeline">The argument</span><h2 id="map-heading">Claim dependency map</h2></div>
+        <div class="map-sources">
+          <a class="ink-link" href="#frontier">Test an assumption ↓</a>
+          <a class="ink-link" href="/external/#flow">Research network ↗</a>
+          <a class="ink-link" href="/api/campaigns/{esc(sc)}/claims.json">Claim data ↗</a>
         </div>
-        <div class="section-actions"><a class="btn" href="https://arxiv.org/pdf/{esc(ctx['tracked_id'])}">Paper PDF · {esc(ctx['tracked_id'])} ↗</a>
-        <a class="btn btn-primary" href="/notes/#question-Q01">Review the key step →</a></div>
       </div>
-    </section>
-
-    <nav class="jump-bar" aria-label="On this page">
-      {" ".join(jump_links)}
-    </nav>
-{id_key_html}
-
-{overview_html}
-
-    <section id="map" aria-labelledby="map-heading" tabindex="-1">
+      {render_claim_guide(ctx, workbench=True)}"""
+    else:
+        map_html = f"""
       <div class="section-header">
         <div>
           <span class="section-kicker">{esc(ctx['campaign_label'])} &middot; Dependencies</span>
@@ -5468,8 +5488,30 @@ def render_campaign_workbench_main(ctx: dict) -> tuple[str, str]:
           <span id="obs-readout-text">{esc(ctx['dag_default_readout'])}</span>
         </div>
         <span id="obs-focus-desc" hidden></span>
-      </div>
+      </div>"""
 
+    main_html = f"""    {ctx['revision_banner_html']}
+    <section class="page-head-section" aria-labelledby="campaign-title">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">{esc(ctx['campaign_label'])} &nbsp; / &nbsp; {esc(ctx['release_tag'])} &nbsp; / &nbsp; {esc(_compact_date(ctx['updated_utc']))}</span>
+          <h1 id="campaign-title" class="page-title">{esc(ctx['claims_data']['title'])}</h1>
+          <p class="section-lead">{esc(src['author'])}, <a href="https://arxiv.org/abs/{esc(ctx['tracked_id'])}"><em>{esc(src['title'])}</em> ↗</a></p>
+        </div>
+        <div class="section-actions"><a class="btn" href="https://arxiv.org/pdf/{esc(ctx['tracked_id'])}">Paper PDF · {esc(ctx['tracked_id'])} ↗</a>
+        <a class="btn btn-primary" href="/notes/#question-Q01">Review the key step →</a></div>
+      </div>
+    </section>
+
+    <nav class="jump-bar" aria-label="On this page">
+      {" ".join(jump_links)}
+    </nav>
+{id_key_html}
+
+{overview_html}
+
+    <section id="map" aria-labelledby="map-heading" tabindex="-1">
+{map_html}
 {frontier_html}
     </section>
 
@@ -5479,7 +5521,7 @@ def render_campaign_workbench_main(ctx: dict) -> tuple[str, str]:
           <span class="section-kicker">Checks and specialist review</span>
           <h2 id="ledger-heading">Claim ledger</h2>
           <p class="section-lead">
-            Select a claim to see the evidence, assumptions and review history. Automated checks cover specific deductions. Signed specialist reviews appear separately.
+            Filter by status or select a claim to inspect its evidence, assumptions and review history.
           </p>
         </div>
       </div>
@@ -5487,46 +5529,14 @@ def render_campaign_workbench_main(ctx: dict) -> tuple[str, str]:
       <div class="filter-row" role="group" aria-label="Filter claims by status">
         <button type="button" class="filter-chip" data-claim-filter="all" aria-pressed="true">All ({ctx['n_claims']})</button>
         <button type="button" class="filter-chip" data-claim-filter="candidate_derivation_gap" aria-pressed="false">Candidate gap ({ctx['n_cand_gaps']})</button>
-        <button type="button" class="filter-chip" data-claim-filter="acknowledged_obligation" aria-pressed="false">Acknowledged obligation ({ctx['n_ack_obs']})</button>
-        <button type="button" class="filter-chip" data-claim-filter="checked_narrow_algebra" aria-pressed="false">Narrow algebra check ({ctx['n_narrow']})</button>
-        <button type="button" class="filter-chip" data-claim-filter="open_or_blocked" aria-pressed="false">Open / Blocked ({ctx['n_open_blocked']})</button>
+        <button type="button" class="filter-chip" data-claim-filter="acknowledged_obligation" aria-pressed="false">Author flags uncertainty ({ctx['n_ack_obs']})</button>
+        <button type="button" class="filter-chip" data-claim-filter="checked_narrow_algebra" aria-pressed="false">Narrow check ({ctx['n_narrow']})</button>
+        <button type="button" class="filter-chip" data-claim-filter="open_or_blocked" aria-pressed="false">Open ({ctx['n_open_blocked']})</button>
       </div>
 
-      <div tabindex="0" role="region" aria-labelledby="claims-table-caption" class="table-wrapper">
-        <table class="claims-table">
-          <caption id="claims-table-caption">
-            <span class="ledger-posture-line">
-              <strong>Layer 2 Specialist Reviews:</strong> {esc(ctx['spec_banner_text'])} &middot;
-              <strong>Operator/AI Triage Snapshot:</strong> <time class="nowrap" datetime="{esc(ctx['latest_triage_iso'])}" title="{esc(ctx['latest_triage_iso'])}">{esc(ctx['latest_triage_date'])}</time> (not physics review)
-            </span>
-            <span class="ledger-posture-sub">
-              {esc(ledger_caption_sub)} &middot; Layer 1 CI: {ctx['n_lean_checks']} compiled Lean 4 checks &amp; {ctx['n_py_checks']} SymPy/numerical tests.
-            </span>
-          </caption>
-          <colgroup>
-            <col class="col-id">
-            <col class="col-claim">
-            <col class="col-status">
-            <col class="col-l1">
-            <col class="col-review">
-            <col class="col-src">
-            <col class="col-act">
-          </colgroup>
-          <thead>
-            <tr>
-              <th scope="col">ID</th>
-              <th scope="col">Claim &amp; Scope Note</th>
-              <th scope="col">Status</th>
-              <th scope="col">Layer 1 CI</th>
-              <th scope="col">Review</th>
-              <th scope="col">Sources</th>
-              <th scope="col">Details</th>
-            </tr>
-          </thead>
-          <tbody>
-            {render_claim_rows(ctx['claims'], id_titles=id_titles)}
-          </tbody>
-        </table>
+      <p class="review-total">{esc(ledger_caption_sub)} &nbsp; · &nbsp; {ctx['n_lean_checks']} Lean checks &nbsp; · &nbsp; {ctx['n_py_checks']} Python checks &nbsp; · &nbsp; Specialist reviews {esc(ctx['spec_banner_text'])}</p>
+      <div class="record-list">
+        {render_claim_rows(ctx['claims'], id_titles=id_titles)}
       </div>
     </section>
 
@@ -6361,15 +6371,7 @@ def build(output_dir: Path | None = None, *, quiet: bool = False) -> tuple[int, 
     manifest_path = repo_root / "campaigns" / primary_ctx["campaign_id"] / "evidence.json"
     if manifest_path.exists() or primary_ctx["short_code"] == "001":
         evidence = json.loads(_require_regular_repo_file(manifest_path, repo_root).read_text(encoding="utf-8"))
-        expected = {a["audit_id"].split("-")[0] for a in primary_ctx["audit_manifests"]}
-        if set(evidence) != expected:
-            raise ValueError(f"Evidence coverage mismatch: {sorted(expected ^ set(evidence))}")
-        for key, item in evidence.items():
-            if set(item) != {"scope", "checked", "limit", "source"} or not all(
-                isinstance(value, str) and value.strip() for value in item.values()
-            ):
-                raise ValueError(f"Invalid evidence entry for Audit {key}")
-        primary_ctx["evidence"] = evidence
+        primary_ctx["evidence"] = compile_evidence(primary_ctx, evidence)
     campaigns_nav_href = (
         f"/campaigns/{primary_ctx['short_code']}/"
         if len(campaign_contexts) == 1

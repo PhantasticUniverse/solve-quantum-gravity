@@ -547,7 +547,8 @@
     `${(DATA.siphon_sources || []).length} indexed repos linked across ${lightClaims.length} claims. Hover or focus any node to trace; click to inspect.`;
 
   const claimFilterBtns = [...document.querySelectorAll("[data-claim-filter]")];
-  const claimRows = [...document.querySelectorAll(".claims-table tbody tr[data-status]")];
+  const claimRows = [...document.querySelectorAll("#ledger .record[data-status]")];
+  const frontierNodes = [...dagNodes, ...document.querySelectorAll(".guide-workbench [data-node]")];
   const frontierPanel = document.getElementById("frontier");
   const frontierToggleBtn = document.getElementById("frontier-toggle-btn");
   const frontierBody = document.getElementById("frontier-body");
@@ -953,8 +954,8 @@
       if (frontierToggleBtn && frontierBody) {
         frontierToggleBtn.setAttribute("aria-expanded", String(uiState.frontierOpen));
         frontierToggleBtn.textContent = uiState.frontierOpen
-          ? "Hide Explorer"
-          : "Explore Hypothetical Frontier";
+          ? "Hide choices"
+          : "Choose assumptions";
         frontierBody.hidden = !uiState.frontierOpen;
       }
       if (frontierResetBtn) {
@@ -967,18 +968,18 @@
         const mark = btn.querySelector(".frontier-pill-mark");
         if (mark) mark.textContent = on ? "✓" : "○";
       });
-      if (!hasAny) {
-        dagNodes.forEach((n) =>
+      if (!hasAny || !uiState.frontierOpen) {
+        frontierNodes.forEach((n) =>
           n.classList.remove("is-frontier-cleared", "is-frontier-local", "is-frontier-open")
         );
         if (frontierReadout) {
           frontierReadout.innerHTML =
-            "Select one or more assumptions above (e.g. <code>A02</code> or <code>A05</code> + <code>A07</code> + <code>A08</code>) to simulate which claims clear locally vs. remain blocked upstream." +
-            `<div class="frontier-narrow-note"><strong>Scope note:</strong> <code>C04</code> (narrow algebraic identity checked conditional on <code>C03</code>) is tracked separately and never counted as full physical claim clearance.</div>`;
+            "Try <code>A02</code> alone, then add <code>A05</code>. Watch how the two choices affect C07." +
+            `<div class="frontier-narrow-note">C04 covers an algebraic step conditional on C03. We track that check separately.</div>`;
         }
       } else {
         const fState = computeFrontierState(discharged);
-        dagNodes.forEach((n) => {
+        frontierNodes.forEach((n) => {
           const cid = n.getAttribute("data-claim-id");
           const isNarrow = fState.narrowChecked.has(cid);
           n.classList.toggle("is-frontier-cleared", !isNarrow && fState.fullyCleared.has(cid));
@@ -1007,17 +1008,17 @@
             ? fState.stillOpen.map((c) => `<code>${escapeHtml(c)}</code>`).join(", ")
             : "none";
           const narrowHtml = narrowIds.length
-            ? `<span class="frontier-stat frontier-stat-narrow"><strong>&#9671; Narrow algebra checked only (${narrowIds.length}):</strong> ${narrowIds
+            ? `<span class="frontier-stat frontier-stat-narrow"><strong>◇ Algebraic step only (${narrowIds.length}):</strong> ${narrowIds
                 .map((c) => `<code>${escapeHtml(c)}</code>`)
-                .join(", ")} (finite-list / operator Cauchy&ndash;Schwarz conditional on <code>C03</code> &mdash; not full physical claim clearance)</span>`
+                .join(", ")} depends on <code>C03</code></span>`
             : "";
           frontierReadout.innerHTML =
-            `<div class="frontier-readout-row"><strong>Simulated discharge (${discharged.size}):</strong> ${activeList}</div>` +
+            `<div class="frontier-readout-row"><strong>Assumed here (${discharged.size}):</strong> ${activeList}</div>` +
             `<div class="frontier-readout-grid">` +
-            `<span class="frontier-stat frontier-stat-full"><strong>✓ Fully cleared (${fullIds.length}):</strong> ${fullHtml}</span>` +
-            `<span class="frontier-stat frontier-stat-local"><strong>◐ Local obligation cleared, upstream blocked (${localPairs.length}):</strong> ${localHtml}</span>` +
+            `<span class="frontier-stat frontier-stat-full"><strong>✓ All listed conditions met (${fullIds.length}):</strong> ${fullHtml}</span>` +
+            `<span class="frontier-stat frontier-stat-local"><strong>◐ Still depends on earlier claims (${localPairs.length}):</strong> ${localHtml}</span>` +
             narrowHtml +
-            `<span class="frontier-stat frontier-stat-open"><strong>○ Locally open (${fState.stillOpen.length}):</strong> ${openHtml}</span>` +
+            `<span class="frontier-stat frontier-stat-open"><strong>○ Conditions still open (${fState.stillOpen.length}):</strong> ${openHtml}</span>` +
             `</div>`;
         }
       }
@@ -2152,6 +2153,12 @@
     scheduleJump();
   }
 
+  document.querySelector(".guide-workbench .guide-detail .ink-link")?.addEventListener("click", (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const trigger = event.currentTarget;
+    openClaimDialog(trigger.hash.slice("#claim-".length), { triggerEl: trigger });
+  });
   window.addEventListener("hashchange", syncHash);
 
   // Sync theme, query-param filters, and modal state cleanly on bfcache back/forward restore

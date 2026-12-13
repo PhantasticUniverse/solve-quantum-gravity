@@ -141,6 +141,20 @@
     const swap = document.getElementById("swap-guide");
     const byID = new Map(nodes.map(n=>[n.dataset.node,n]));
     const parents = el=>el.dataset.parents.split(" ").filter(Boolean);
+    const children = el => nodes.filter(b => parents(b).includes(el.dataset.node)).map(b => b.dataset.node);
+    const trace = document.getElementById("trace-chain");
+    const workbench = document.getElementById("open-workbench");
+    const counts = panel.querySelector(".guide-counts");
+    const reach = (node, adjacent) => {
+      const seen = new Set(adjacent(node));
+      if (trace?.checked) {
+        for (const id of seen) {
+          for (const next of adjacent(byID.get(id))) seen.add(next);
+        }
+      }
+      return seen;
+    };
+    let upstream, downstream;
     const graph = element(field,"svg",{"aria-hidden":"true"});
     const defs = element(graph, "defs", {});
     // The path ends just inside the base of a fixed-size head. Highlighting a
@@ -173,7 +187,8 @@
       for (const n of nodes) for (const id of parents(n)) {
         const target = n.dataset.node;
         const from = boxes.get(id), to = boxes.get(target);
-        const lit = byID.get(id) === current || n === current;
+        const lit = byID.get(id) === current || n === current ||
+          (trace?.checked && (upstream.has(target) || downstream.has(id)));
         const end = to.left - tipGap - headLength;
         const direction = Math.sign(to.cy - from.cy);
         let d;
@@ -203,23 +218,41 @@
     const select=(n)=>{
       current=n;
       const cid=n.dataset.node;
-      for(const b of nodes) b.setAttribute("aria-pressed",String(b===n));
+      upstream = reach(n, parents);
+      downstream = reach(n, children);
+      for (const b of nodes) {
+        b.setAttribute("aria-pressed", String(b === n));
+        b.classList.toggle("on-path", Boolean(trace?.checked &&
+          (upstream.has(b.dataset.node) || downstream.has(b.dataset.node))));
+      }
+      if (workbench) {
+        const url = new URL(n.href);
+        url.searchParams.set("claim", cid);
+        url.hash = "map";
+        workbench.href = url.href;
+      }
+      if (counts) {
+        counts.textContent = n.dataset.checks + " · View evidence →";
+        counts.dataset.forClaim = cid;
+      }
       panel.querySelector(".eyeline").textContent=cid+" · "+n.dataset.label;
-      panel.querySelector("h3").textContent=n.lastChild.textContent;
+      panel.querySelector("h3").textContent=n.dataset.title || n.lastChild.textContent;
       panel.querySelector("p").textContent=n.dataset.summary;
       const more=panel.querySelector(".ink-link");
       more.href=n.href;
       more.textContent="Inspect "+cid+" →";
       const links=panel.querySelector(".related");
       links.replaceChildren();
-      for(const [name,ids] of [["Depends on",parents(n)],["Used by",nodes.filter(b=>parents(b).includes(cid)).map(b=>b.dataset.node)]]) {
-        if(!ids.length)continue;
+      for(const [name,ids] of [[trace?.checked?"Upstream":"Depends on",upstream],[trace?.checked?"Downstream":"Used by",downstream]]) {
+        if(!ids.size)continue;
         const row=document.createElement("div");
         row.append(name+" ");
         for(const id of ids) {
           const b=document.createElement("button");
           b.type="button";
           b.textContent=id;
+          b.title=byID.get(id).dataset.title || byID.get(id).lastChild.textContent;
+          b.setAttribute("aria-label", id + " · " + b.title);
           b.addEventListener("click",()=>{select(byID.get(id));more.focus({preventScroll:true});});
           row.append(b);
         }
@@ -248,7 +281,19 @@
     swap.addEventListener("click",()=>{list=!list;layout();});
     narrow.addEventListener("change",layout);
     panel.hidden=false;
-    select(byID.get("C07")||nodes[0]);
+    if (trace) {
+      trace.parentElement.hidden = false;
+      trace.addEventListener("change", () => select(current));
+      counts.addEventListener("click", ev => {
+        if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+        const search = document.getElementById("audit-search");
+        document.getElementById("audit-scope").value = "";
+        search.value = counts.dataset.forClaim;
+        search.dispatchEvent(new Event("input"));
+      });
+    }
+    const initial = trace && new URLSearchParams(location.search).get("claim");
+    select(byID.get(initial) || byID.get("C07") || nodes[0]);
     layout();
     new ResizeObserver(draw).observe(field);
   }

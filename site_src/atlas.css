@@ -336,3 +336,94 @@ html {scroll-padding-block-start:var(--header-h)}
 .track-kicker {color:var(--accent)}
 .track-card p {font-size:.94rem;line-height:1.55}
 #example {scroll-margin-top:1.5rem}
+
+/* The workbench expands the landing page map. */
+#map .atlas-head {margin-bottom:1.25rem}
+#map .atlas-head h2 {font-size:clamp(2rem,3vw,2.45rem);letter-spacing:-.035em;margin:.65rem 0 0}
+.map-sources {display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.4rem}
+.trace-toggle:not([hidden]) {margin-left:auto;display:flex;align-items:center;gap:.5rem;color:var(--ink);cursor:pointer}
+.trace-toggle input {margin:0;accent-color:var(--accent);width:1.05rem;height:1.05rem}
+.trace-toggle + button {margin-left:0}
+.guide-workbench .guide-field.is-graph {grid-template-rows:repeat(7,2.5rem)}
+.guide-workbench .guide-field a {gap:.26rem}
+.guide-workbench .guide-field a::after {content:attr(data-count);font:400 .68rem/1.3 var(--font-mono);color:var(--ink-muted)}
+.guide-workbench .guide-field a.on-path {border-color:var(--accent)}
+.guide-workbench .guide-detail h3 {font-size:clamp(1.35rem,2vw,1.65rem);line-height:1.2;letter-spacing:-.02em}
+.guide-counts {display:inline-block;font-size:.86rem;color:var(--accent);font-weight:500;text-decoration:none;margin-top:.7rem}
+.guide-counts:hover {text-decoration:underline}
+.guide-workbench .related {max-width:19rem;gap:.55rem}
+.guide-workbench .related div {display:flex;align-items:center;gap:.25rem;flex-wrap:wrap}
+.guide-workbench .related button {margin-left:0;min-height:28px}
+.guide-workbench .guide-detail .ink-link {align-self:start;justify-self:start}
+.guide-workbench [data-node].is-frontier-cleared::after {content:"✓ Conditions met";color:var(--status-verified)}
+.guide-workbench [data-node].is-frontier-local::after {content:"◐ Upstream open";color:var(--accent)}
+.guide-workbench [data-node].is-frontier-open::after {content:"○ Still open"}
+.frontier-panel {padding:1.5rem 2rem;border-radius:9px;margin-top:1.25rem}
+.frontier-kicker {color:var(--accent);letter-spacing:.095em;font-weight:500}
+.frontier-title {font-size:1.65rem;letter-spacing:-.025em;margin-top:.5rem}
+.frontier-head-actions .btn {font:.87rem var(--font-sans);min-height:39px;padding:.55rem .8rem}
+#frontier-toggle-btn {background:var(--accent);border-color:var(--accent);color:var(--btn-primary-ink)}
+#frontier-reset-btn:disabled {display:none}
+.frontier-disclaimer {font-size:.94rem;background:none;color:var(--ink-muted);padding:0;margin:.25rem 0 1.2rem;border:0}
+.frontier-pills {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.6rem}
+.frontier-pill {min-height:44px;gap:.6rem;border-radius:5px;border-color:var(--border-strong)}
+.frontier-pill-lbl {font-size:.87rem}
+.frontier-pill[aria-pressed="true"] {background:var(--accent-soft);color:var(--accent);border-color:var(--accent);font-weight:500}
+.frontier-excluded-chip {border:0;background:none;color:var(--ink-muted);font:.83rem var(--font-sans);padding:.4rem 0 0}
+.frontier-readout {padding:1.1rem 1.3rem;border-radius:5px;font-size:.92rem;line-height:1.65}
+#ledger .filter-chip {font:500 .85rem var(--font-sans);padding:.5rem .75rem;min-height:36px}
+[data-page="campaign"] section:target:focus,[data-page="campaign"] #frontier:target:focus {outline:none}
+@media(max-width:980px) {
+  #map .atlas-head {flex-direction:column;align-items:start;gap:.85rem}
+  .guide-workbench .map-key {gap:.8rem 1rem}
+  .trace-toggle:not([hidden]) {margin-left:0}
+  .frontier-panel {padding:1.25rem}
+  .frontier-title {font-size:1.38rem}
+}
+@media(max-width:600px) {
+  .map-sources {gap:.5rem .9rem}
+  .map-sources a {font-size:.8rem}
+  .guide-workbench .guide-field a {min-block-size:5rem}
+  .guide-workbench .related button {min-height:34px}
+  .guide-workbench .guide-field a::after {font-size:.65rem}
+  .guide-workbench .guide-detail h3 {font-size:1.3rem}
+  .frontier-pills {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .frontier-pill {flex-wrap:wrap;gap:.2rem .45rem;padding:.6rem}
+  .frontier-pill-lbl {width:100%;text-align:left;font-size:.83rem;overflow-wrap:anywhere}
+  .frontier-head-actions .btn {font-size:.81rem;padding:.5rem}
+  .frontier-kicker {line-height:1.6}
+  .frontier-readout {padding:.8rem}
+}
+
+.record-list {border-block:1px solid var(--border-strong)}
+.record {padding:1.5rem .1rem;border-bottom:1px solid var(--border);scroll-margin-top:5rem;overflow-wrap:anywhere}
+.record:last-child {border-bottom:none}
+.record:not([hidden]) {display:grid;grid-template-columns:minmax(10rem,1fr) minmax(0,3.3fr) minmax(10rem,1.1fr);gap:1rem 2.5rem}
+.record-meta,.record-actions {display:flex;flex-direction:column;align-items:start;gap:.6rem}
+.record-meta>code {color:var(--accent);font-size:.84rem;font-weight:600}
+.record-meta .badge {font:500 .79rem/1.4 var(--font-sans);padding:.21rem .5rem;white-space:normal}
+.record-main h3,.record-main h3 button {font:500 1.42rem/1.25 var(--font-serif);letter-spacing:-.02em;margin:0;color:var(--ink);text-align:left}
+.record-main h3 button {background:none;padding:0;border:none;cursor:pointer}
+.record-main h3 button:hover {color:var(--accent)}
+.record .claim-epistemic,.record-main p {display:block;font:.94rem/1.6 var(--font-sans);color:var(--ink-muted);margin:.65rem 0 0}
+.record details {margin-top:.8rem}
+.record summary {font:500 .87rem/1.5 var(--font-sans);color:var(--accent);cursor:pointer}
+.record .assumption-drawer-body {margin-top:.8rem;padding:1rem;border:1px solid var(--border);background:var(--surface);border-radius:6px}
+.record .assumption-dl {grid-template-columns:minmax(5rem,22%) 1fr;font-size:.9rem}
+.record .assumption-dl dd {min-width:0}
+.record-actions {align-items:end;text-align:right;font-size:.86rem;color:var(--ink-muted)}
+.record-actions small {font:.8rem/1.6 var(--font-sans);text-wrap:balance}
+.record-links {display:flex;flex-wrap:wrap;align-items:center;justify-content:end;gap:.25rem}
+.record-actions .btn {color:var(--accent);font-size:.88rem}
+.review-total {margin:1.2rem 0;font:.85rem/1.65 var(--font-sans);color:var(--ink-muted)}
+#assumptions .section-header {border-bottom:0;margin-bottom:.4rem}
+#assumptions .section-actions {gap:1rem}
+@media (max-width:940px) {
+  .record:not([hidden]) {grid-template-columns:1fr;gap:.75rem;padding:1.2rem 0}
+  .record-meta,.record-actions {flex-direction:row;align-items:center;flex-wrap:wrap;text-align:left}
+  .record-main h3,.record-main h3 button {font-size:1.3rem}
+  .record-actions small {text-align:left}
+  .record-links {justify-content:start}
+  .record .assumption-dl {grid-template-columns:1fr}
+  .record {scroll-margin-top:1.5rem}
+}

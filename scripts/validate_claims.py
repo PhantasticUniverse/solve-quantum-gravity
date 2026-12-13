@@ -1969,7 +1969,7 @@ def validate_campaign(
     revision_status = claims_data.get("revision_status")
     if revisions_data and revisions_data.get("revisions") and not latest:
         errors.append("Revision history requires latest_detected_arxiv_id")
-    if isinstance(revision_status, str) and revision_status.endswith("_detected"):
+    if isinstance(revision_status, str) and revision_status.endswith(("_detected", "_triage_in_progress")):
         # During intake, a detected paper may be newer than the last completed diff.
         rows = revisions_data.get("revisions", []) if revisions_data else []
         if isinstance(rows, list) and rows and isinstance(rows[-1], dict):
