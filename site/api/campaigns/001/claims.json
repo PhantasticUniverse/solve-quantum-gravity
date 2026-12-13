@@ -3,9 +3,9 @@
   "title": "Campaign 001: Audit of Chandrasekaran (arXiv:2611.34924v1)",
   "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity",
   "license": "MIT",
-  "version": "0.8.3",
-  "updated_utc": "2026-12-06T14:45Z",
-  "siphon_cutoff_utc": "2026-12-06T14:45Z",
+  "version": "0.9.0",
+  "updated_utc": "2026-12-13T10:15Z",
+  "siphon_cutoff_utc": "2026-12-13T10:15Z",
   "schema_version": 6,
   "source": {
     "title": "An algebraic quantization of gravity from the null cone",
@@ -649,6 +649,155 @@
       "contract_tier": "reproducible_computation",
       "paper_version": "arXiv:2611.34924v3",
       "revision_disposition": "v3-native. Sec. 4.7, Sec. 5.5 (beyond its first paragraph), Sec. 7.5 and App. D.4 are new in v3. The v2 log-coefficient paragraph, (5.65)-(5.69) of v2, is replaced by (5.71)-(5.104); PROOF.md maps v2 to v3. Audit 06 (v1) and the C09 ledger entry cite the v1/v2 numbering."
+    },
+    {
+      "audit_id": "29-q04-conical-spin2-heat-kernel-and-6d-split",
+      "title": "Audit 29 (v4 / Q04 / A09). Singular-cone vs. blunt-cone spin-2 heat kernel, Ageev 6D conical-vs.-exterior split, and capped-Kerr spin stiffness",
+      "claim_ids": [
+        "C09"
+      ],
+      "task_id": "T07",
+      "date": "2026-12-13T09:30Z",
+      "provenance": "Gemini 4 Neon (operator-directed), Route A, clean room. Route A exact symbolic (SymPy/Fraction) and outward-rounded interval (mpmath.iv) audit. Primary sources verified directly: Chandrasekaran arXiv:2611.34924v4 Sec. 5.5-5.6 Eqs. (5.58)-(5.108) & App. D.4 Eqs. (D.50)-(D.72) (with exact v3->v4 equation cross-reference); Ageev arXiv:2612.15375v1 Sec. 4.2-4.4 Eqs. (248)-(364), Tables 1-3 & Apps. E-F Eqs. (E.1)-(F.4); Fursaev & Miele hep-th/9605153 Secs. 2-3 & 5 Eqs. (2.7)-(2.12), (3.3)-(3.32), (5.3)-(5.10b); Fursaev hep-th/9405143 Eqs. (2.11)-(2.12), (3.10); Fursaev & Solodukhin hep-th/9501127; Fursaev, Patrushev & Solodukhin arXiv:1306.4000 Sec. 4.1; Solodukhin arXiv:1502.03758 Secs. 5-7; Hintz arXiv:2606.27658 & arXiv:2606.28253v2; Audits 06 & 28 for repo conventions. Every heat-kernel trace, 21x21 bundle matrix contraction, spin-connection covariant derivative, and Kerr Hessian is derived from first principles without importing derived Table 3 constants.",
+      "summary": "Part I certifies the exact singular-cone (Fursaev-Miele hep-th/9605153) vs. blunt-cone (Fursaev-Patrushev-Solodukhin / Chandrasekaran v4 Sec. 5.6) de Donder spin-2 + vector-ghost heat kernel on C_alpha x S^2 and 4D Euclidean Schwarzschild. First-principles metric derivation of the Fursaev-Miele spin-2 dipole mode on S^2_beta yields exact norm density 2*gamma^2*(gamma-1)^2*cos^(2*gamma-3)(theta)*(cos^4 - 8*cos^2 + 8), exact Beta/Gamma norm matching Eq. (3.24), normalizability iff alpha < 1 (orbifold) vs. divergence for all alpha >= 1 (n-fold replica covers, Solodukhin 1502.03758 Sec. 7.3), and mpmath.iv-certified delta-concentration -> 1/2 per pole as alpha -> 1^-. On C_alpha x S^2, the orbifold dipole jump +8*pi in A_1 produces a +2/3 jump in A_2/(4*pi)^2, shifting (alpha d_alpha - 1) by -2/3 in log(b/l_P) (-1/3 in log s, sending c_M from 106/45 to 91/45 if analytically continued). On 4D Schwarzschild, off-shell D_2 and Lichnerowicz agree at O(eps) (K_4^{cone} = K_4^{bulk} = 212/45) but diverge at O(eps^2). Matching Sen's mixed-ensemble c_M = +106/45 (effective action W_log = -106/45) requires all four levers simultaneously: blunt-cone/n-fold regularization (no FM dipole jump), SO(3) Dirichlet ghost BC (vs. tangent/L^2 -> 77/90), matched reduced/covariant measure (Delta K_4 = 0), and cap spin nondegeneracy (gamma = 1). Part II independently re-derives Ageev arXiv:2612.15375v1 in D = 4, 5, 6 from the Tangherlini spin connection and explicit 21x21 + 6x6 off-shell matrices: general-D F_4 = (D^2 - 33D + 540)/360 C_2 (53/45, 10/9, 21/20), isolated area-Hessian diagnostic (delta K_4 = -4, delta K_6 = +2), all 6 rows of Table 3, |nabla R|^2 = 8400 f X^2 / r^2, (nabla^2 R)_{0101}|_b = -90/b^4, K_6^{cone} = -2279/1260 != K_6^{ext} = -739/1260 (split 11/9), on-shell-vanishing X with K_6[X] = 25/3, universal collective radius mode -(1/2) log s in all D >= 4, Tables 1-2 (c_4 = 257/90, c_5 = 1/2, c_6 = 241/5040 with 6D median 5.06525e-7 vs. mean 0.04564; c_4^{ADM} = 106/45, c_5^{ADM} = -1/6, c_6^{ADM} = -1999/5040), and proves off-shell X shifts leave c_M^{ADM} invariant while shifting c_D (so fixed-ADM-mass matching cannot establish A09 / Delta K_D = 0). Part III certifies exact Kerr horizon area, Christodoulou (5.105), O(j^8) series, first law, full-subextremal 3D spin Hessian eigenvalues 8*pi^2/(s_M*(1-chi^2)^(3/2)) and 8*pi^2/(s_M*sqrt(1-chi^2)) strictly PD up to |chi| = 1 - 1e-6 via mpmath.iv, D=4,5,6 Myers-Perry spin deficit & generating function, exact 4D Schwarzschild bulk zero modes (Delta_L h^{(J)} = 0 in de Donder gauge, delta Ric[h^{(M)}] = 0), v4 App. D.4 Eq. (D.72) Sylvester identity & k-soft-mode shift -k(gamma-1)/2, and benchmarks against Hintz (2606.27658, 2606.28253v2): constraint damping opens an arbitrarily large zero-energy indicial gap on unphysical constraint violations while leaving the 4D Kerr moduli (delta M, delta J) as exact bulk zero modes, proving v4 Eq. (D.70) spin stiffness must originate from the cap boundary action.",
+      "files": [
+        "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/MUTATION_AUDIT.md",
+        "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/PROOF.md",
+        "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/audit.json",
+        "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/conical_spin2_heat_kernel.py",
+        "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/higher_d_conical_split.py",
+        "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/kerr_spin_stiffness.py",
+        "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_conical_spin2_heat_kernel.py",
+        "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_higher_d_conical_split.py",
+        "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_kerr_spin_stiffness.py"
+      ],
+      "witness_count": 22,
+      "contract_tier": "certified_computation",
+      "paper_version": "arXiv:2611.34924v4",
+      "revision_disposition": "v4-native (with v3 cross-reference). Anchors directly to arXiv:2611.34924v4 Sec. 5.5-5.6 Eqs. (5.58)-(5.108) and App. D.4 Eqs. (D.50)-(D.72) (where v3 Sec. 5.4-5.5 shifted to v4 Sec. 5.5-5.6 and v3 Eqs. D.56-D.78 shifted to v4 Eqs. D.50-D.72), alongside Ageev arXiv:2612.15375v1 Sec. 4.2-4.4 & Apps. E-F, Fursaev-Miele hep-th/9605153, Solodukhin arXiv:1502.03758, and Hintz arXiv:2606.27658 / arXiv:2606.28253v2. Certifies the algebraic, heat-kernel, and finite-dimensional spin/zero-mode structure of Q04/A09 without closing continuum Layer 2 obligations (reduced-vs.-covariant measure matching Delta K_D = 0, cap boundary spin stiffness proof, and upstream C07)."
+    },
+    {
+      "audit_id": "30-v4-sec53-qh-and-app-c4-weyl-focusing",
+      "title": "Audit 30 (v4): Sec. 5.3 / App. D.3 quadratic form Q[h], certified continuum Shale obstruction (P11), Ageev horizon breakdown, and App. C.4 / Qiu-Xiong Weyl bounds",
+      "claim_ids": [
+        "C05",
+        "C06",
+        "C07"
+      ],
+      "task_id": null,
+      "date": "2026-12-13T09:45Z",
+      "provenance": "Gemini 4 Neon (operator-directed), Route A, clean room. Clean-room Route A audit of arXiv:2611.34924v4 Sec. 5.3 (5.26)-(5.29), App. D.3 (D.37a)-(D.49), and App. C.4 (C.24)-(C.34), verified against primary sources read in full before coding: Chandrasekaran arXiv:2611.34924v4 and its v3->v4 diff; Dmitry S. Ageev arXiv:2612.15375v1 Eqs. (197)-(201) & App. D pp. 104-107; abelest Zenodo 10.5281/zenodo.24905601 (P11) DataCite abstract; Hongsen Qiu & Xiao Xiong arXiv:2609.10424v3 Eq. (1)-(2) / Thm. 1.1 and arXiv:2612.16469v1 Eq. (1.2) / Thm. 1.1 (retrieved via arXiv API: https://arxiv.org/pdf/2609.10424v3.pdf and https://arxiv.org/pdf/2612.16469v1.pdf); Audit 19 for the A06 chirp family conventions. All symbolic identities use SymPy and all certified numerical bounds use rigorous mpmath.iv midpoint 2-jet quadrature and exact Parseval tail enclosures (stdlib + numpy + sympy + mpmath + pytest only; zero scipy). Passed 72/72 blind single-edit mutation audit (100% assertion-killed after hardening against 7 Round-1 survivors). No external code was copied or run; no ledger statuses are modified here.",
+      "summary": "Part I (v4 Sec. 5.3 & App. D.3): symbolically confirms v4's cleaned non-affine derivation (D.37a-d)-(D.42b), including S^2 even/odd tensor-harmonic divergence t_j^2 = (j-1)(j+2)/2 and the exact 1/(8 pi) delta^2 second-variation factor in (D.40), then proves four structural limits: (1) unclamped corner/cap data leave the IBP boundary term [-(2/t_j) v^2 varpi_I[h] g]_eps^1 with arbitrary sign/magnitude, reversing LHS vs RHS of (D.42b) (+5312/46875 vs -1536/15625 at eps=1/5) while shear-free constant modes break (D.42c) (Q[h]=0, Omega!=0); (2) on fixed-endpoint Dirichlet modes, the affine clock ubar_*/b stays < 0.801 independently of j while Q_j ~ j^2 grows > 1100x from j=2 to j=200, proving Q[h] <= Q_* requires prescribing Theta_(n)|_S beyond ubar_* <= ell(D); (3) Ageev's Schwarzschild-Tangherlini D=m+2 radial weight v(v^{m-1}-a_0) turns strictly negative on (eps, 1) at R=b (a_0=1), with mpmath.iv-certified Dirichlet witnesses yielding Q_ST < -14.1, -22.0, -26.8 in D=4,5,6; (4) N(nu) ~ (s nu)^3 forces vacuum ZPE sum nu_i/2 >= (3/(8 C^{1/3} s)) M^{4/3} -> +oo (confirming (5.29) is strictly vacuum-subtracted, leaving J05 intact) and v4's silent deletion of v3 (D.50)-(D.55) leaves the A02 regular-weight floor f_V >= f_0 > 0 untouched (explicit countermodel with R_2^reg > 0, f_V < 0.005, R_V(2) < 2e-6). Part II (P11 Shale obstruction): proves x=vh reduces Q_j to J_in-invariant shear D_0 plus t_j^2 W with exact non-oscillatory endpoint piece sqrt(2)(2 eps - v)/(2 v^2) in T psi_n^(c), verifies exact s-invariance of K_j and 1/s scaling of nu_{j,k}, confirms finite-N single-harmonic convergence alongside monotonic growth of ||B_j||_{HS,C}^2 across j=2..40 (and basis independence via Dirichlet H^1 vacuum), and certifies end-to-end in mpmath.iv via a 2-component domain vector u* (C(u*)=0) + exact Parseval tail that ||B_j||_{HS,C}^2 >= 4.183e-4 (||B_j||_{HS,R}^2 >= 8.367e-4) and ||(J_in - J_Q) u_I|| >= 0.04175 uniformly for ALL j >= 2, ALL s > 0, and N = oo at eps = 0.2 (and > 5.0e-6 at eps = 0.5), proving sum_{j>=2} 2(2j+1) ||B_j||_{HS,C}^2 = +oo and global noncompactness of K - I even with angular mixing. Part III (v4 App. C.4 & Qiu-Xiong): confirms exact (C.28), (C.29) sharp sqrt(D/3), (C.33) closed F_eps(r), and (C.34) sign/coefficient -(lambda/2) (converging to ratio 1.00066 at J=2048 with derivative term < 1e-6); shows v4's (C.28)-(C.30) Plancherel + Qbar^1-density mixing misses an exact exp(alpha^2 hbar^2/(4 sigma^2)) midpoint factor on separable symbols and is refuted > 350x by Audit 19's chirp a_R at R=1000; certifies Qiu-Xiong's sharp Weyl Hausdorff-Young (2609.10424v3 Eq. 2) and Quantum Sharp Young (2612.16469v1 Eq. 1.2) on Gaussian/thermal states (7.75x sharper than Plancherel at gamma=0.001, p=1.25), and proves they cannot rescue A06 because ||f_R||_{L^p} = Theta(R^{1/p}) -> +oo for all 1 <= p <= 2 while ||Op_W(a_R)||_op = Omega(sqrt(R)) -> +oo despite ||a_R||_{L^oo} = 1.",
+      "files": [
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/MUTATION_AUDIT.md",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/PROOF.md",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/audit.json",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/iv_quad.py",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/shale_obstruction.py",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_shale_obstruction.py",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_app_c4_weyl.py",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_sec53_qh.py",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/v4_app_c4_weyl.py",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/v4_sec53_qh.py"
+      ],
+      "witness_count": 21,
+      "contract_tier": "certified_computation",
+      "acknowledges": [
+        "G01",
+        "G02",
+        "G04"
+      ],
+      "paper_version": "arXiv:2611.34924v4",
+      "revision_disposition": "v4-native. Directly audits the new Sec. 5.3 (5.26)-(5.29), rewritten App. D.3 (D.37a)-(D.49) (including silent deletion of v3 D.50-D.55), and unpacked App. C.4 (C.24)-(C.34) introduced in arXiv:2611.34924v4 (9 Dec 2026), together with P11 (abelest 10.5281/zenodo.24905601), Ageev (arXiv:2612.15375v1), and Qiu-Xiong (arXiv:2609.10424v3, arXiv:2612.16469v1)."
+    },
+    {
+      "audit_id": "31-q03-j05-continuum-coercivity-and-qh-bounds",
+      "title": "Audit 31 (Q03/J05). True N = infinity continuum coercivity, Strong GPI vacuum-escape pincer, and sharp continuum clock obstructions",
+      "claim_ids": [
+        "C06",
+        "C07"
+      ],
+      "task_id": "T01",
+      "date": "2026-12-13T09:50Z",
+      "provenance": "Gemini 4 Neon (operator-directed), Route A, clean room. Route A certified-computation synthesis for Q03/J05 (C06, C07; A03, A05). Primary LaTeX sources read and verified before implementation: Chandrasekaran arXiv:2611.34924v4 Sec. 5.3 Eqs. (eq:collar-angular)-(bfent:graviton-entropy), Sec. 7.2 Eq. (disc:clock-domain), and App. D.3 Eqs. (bfapp:graviton-connection-integral)-(eq:collar-occupation-bound); Ageev arXiv:2612.15375v1 Sec. 5 (Beurling-Hormander 1-mode collapse and shift obstruction) and App. D Eqs. (bh:shear-positivity), (bh:mode-quadratic)-(bh:radiative-gibbs); Ouimet & Greaves arXiv:2609.20234v1 Thm. 1 (Strong GPI), Cor. 4 (Hafnian), Cor. 5 (log variance), and Cor. 6 (Renyi D_2); Longo arXiv:2612.15727v1 Thm. 1 and Secs. 4, 6-7 Eqs. (eq:scalarMod), (eq:twoH), (eq:domain), (eq:affine)-(eq:borchers); Romero P06 (Zenodo 10.5281/zenodo.24733337) as recorded in campaign commentary; Audits 23, 25, 26, and 27 for conventions. All formulas, quadrature enclosures, interval Cholesky / exact-rational LDL^T / Bareiss certificates, and int64 Ozaki-split Gram duals are derived and verified independently using only Python stdlib, numpy, sympy, mpmath, and pytest.",
+      "summary": "Part I upgrades Audit 27's finite-matrix coercivity checks to true infinite-dimensional (N = infinity) continuum lower bounds via Resolved-Tail Schur complements certified simultaneously by outward-rounded mpmath.iv interval Cholesky and exact-rational (fractions.Fraction) LDL^T + Bareiss minors, backed by 5th-order TaylorIV Lagrange-remainder quadrature: (1) Audit 27's Gibbs-Jensen minorant q_{1/2} in Liouville coordinates achieves nu_1^{cont} in [4.20, 4.539] at eps = 1/5 (over 7.8x tighter than Audit 27's 0.5355 analytic floor); (2) Chandrasekaran v4 Sec. 5.3's radiative form Q_j[h] obeys the exact-rational completed-square bound Q_j >= (1/8)||v h'||^2 + (t_j^2/36)||h||^2 (with Ageev App. D's higher-D scalar factorization verified for m = 2..5), an exact closed-form Volterra inverse h = (I + 2 K~) g proving coercivity on all of H_0^1([eps, 1]) without varpi_j(1) = 0, a certified N = infinity symplectic gap growing with j, and a pure exact-rational two-sided continuum eigenvalue bracket lambda_1 in [197/100, 212/100) via Bernstein completed squares and weighted-residual negative-index Sylvester inertia; (3) Romero P06's Dirichlet-Poisson filtered chiral clock exhibits logarithmic non-Hilbert-Schmidt divergence at eta = 0, certified true N = infinity coercivity D +- B_eta >= (1/4) diag(n) (compact resolvent) at eta = 1/4, and c/eta vacuum-shift scaling; and (4) an overflow-guarded int64 Ozaki-split Gram engine demonstrates silent naive int64 wrap-around while certifying exact rational J05 pincer duals (1089/4225 on 2x2 and multi-slice 4x4). Part II certifies Ouimet-Greaves Strong GPI (2^n x 2^n orthogonal branch matrix U to < 1e-30, exact-rational Hafnian equality iff diagonal, fractional Nabeya _2F_1, log variance Cor. 5, Renyi D_2 Cor. 6, and correlated exponential focusing amplification) and proves that v4 Sec. 5.3 Weyl growth nu_i >= c_0 i^{1/3}/s (and Ageev D = 5, 6 exponents 4/5, 5/6) yields finite normal-ordered entropy alongside a divergent unsubtracted zero-point sum E_vac(N) > (3 c_0 / (8 s)) N^{4/3} -> +infinity, locking A03 vs. A05 into the sharp J05 pincer. Part III certifies three sharp continuum clock obstructions: Ageev's 1-mode Beurling-Hormander form (certified N = infinity subcritical two-sided brackets across all four Fourier sectors vs. sharp collapse at hbar^2 alpha beta -> 1^- and exact cutoff divergence), glue-point weight-jump linear divergence to -infinity on pure-step and compact single-jump normal-ordered chiral clocks contrasted with the smooth C_c^2 Fewster-Eveson QEI floor -64/(105 pi), and Longo's half-sided modular inclusion scalar outgoing triple (essential self-adjointness M = H_* alongside purely continuous spectrum, explicit Weyl sequences, non-compact resolvent, and infinite rank on every bounded window 1_{[0, ell]}(M_{e^theta})). Models and certified operator bounds only; no campaign ledger status changes.",
+      "files": [
+        "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/MUTATION_AUDIT.md",
+        "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/PROOF.md",
+        "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/audit.json",
+        "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/certified_linalg.py",
+        "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/clock_obstructions.py",
+        "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/continuum_coercivity.py",
+        "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/strong_gpi_and_pincer.py",
+        "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_clock_obstructions.py",
+        "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_continuum_coercivity.py",
+        "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_strong_gpi_and_pincer.py"
+      ],
+      "witness_count": 24,
+      "contract_tier": "certified_computation",
+      "acknowledges": [
+        "G01",
+        "G02"
+      ],
+      "paper_version": "arXiv:2611.34924v4",
+      "revision_disposition": "v4-native synthesis (integrating arXiv:2611.34924v4 Sec. 5.3 Q[h] and Sec. 7.2 domain-density framing with Ageev arXiv:2612.15375v1 Sec. 5 & App. D, Ouimet-Greaves arXiv:2609.20234v1, Longo arXiv:2612.15727v1, Romero P06, and Audits 23, 25, 26, 27). All computations are self-contained certified operator bounds and models; no campaign ledger status changes."
+    },
+    {
+      "audit_id": "32-lean-c03-j05-c11-formal-synthesis-lean",
+      "title": "Audit 32 (Lean 4). GNS intertwiner & Weyl/Naimark obstructions, J05 shift/Gibbs/Beurling/cubic-Weyl synthesis, and continuous OS bridge",
+      "claim_ids": [
+        "C03",
+        "C06",
+        "C07",
+        "C11"
+      ],
+      "task_id": null,
+      "date": "2026-12-13T09:36Z",
+      "provenance": "Gemini 4 Neon (operator-directed), Route A, clean room. Clean-room zero-dependency core Lean 4.36.0 formalization authored with AI assistance (Gemini 4 Neon) under the repository MIT license, motivated by Campaign 001 (Chandrasekaran arXiv:2611.34924v4), Tanaka (arXiv:2609.26930), Ageev (arXiv:2612.15375), Douglas-Hoback-Mei-Nissim (arXiv:2603.15770), and yang-mills-group/OpenAI-YM-20261028. Independent specialist review is pending.",
+      "summary": "Zero-dependency core Lean 4.36.0 suite (72 authored public theorems, 33 registered Layer 1 witnesses, leanchecker-replayed). Certifies cyclic GNS unitary uniqueness, Schur commutant/phase rigidity with an irreducible M_2(Q) witness, metric Weyl nonseparability/nowhere-continuity/connected-domain obstructions, and Naimark projection independence via an atomless P(N)/Fin Calkin quotient; formalizes the compact-vs-noncompact shift-symmetry infinite-rank dichotomy, an exact rational Gibbs-KL/Le Cam-Pinsker minorant with ordered-field logarithm bridge, the exact Beurling-Hormander a*b < 1 coercivity biconditional, and Theta(N^(4/3)) unsubtracted Weyl cubic zero-point collapse; and proves dyadic OS semigroup contractivity under polynomial growth plus continuous-time Cauchy/Hankel and discrete exponential mass-gap QFT foils showing continuous OS reconstruction with slab/mass-gap decay implies neither closed-cut trace finiteness (A01) nor compact resolvent (A03).",
+      "files": [
+        "audits/32-lean-c03-j05-c11-formal-synthesis-lean/GNSIntertwinerAudit.lean",
+        "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
+        "audits/32-lean-c03-j05-c11-formal-synthesis-lean/ContinuousOSBridgeAudit.lean",
+        "audits/32-lean-c03-j05-c11-formal-synthesis-lean/VerifyAxioms.lean",
+        "audits/32-lean-c03-j05-c11-formal-synthesis-lean/PROOF.md",
+        "audits/32-lean-c03-j05-c11-formal-synthesis-lean/lakefile.toml"
+      ],
+      "witness_count": 33,
+      "contract_tier": "lean_proof",
+      "acknowledges": [
+        "G01",
+        "G02"
+      ],
+      "paper_version": "arXiv:2611.34924v4"
+    },
+    {
+      "audit_id": "33-q02-corner-dirac-locus-and-darboux-pde",
+      "title": "Audit 33 (Q02 / A08): Global Semialgebraic & Bareiss Corner Dirac Locus, Certified mpmath.iv Banach-Ball CAP of App. A.4's H^2 Darboux PDE, and General-D Two-Corner Superselection Reconciliation",
+      "claim_ids": [
+        "C01",
+        "C02"
+      ],
+      "task_id": "T04",
+      "date": "2026-12-13T10:00Z",
+      "provenance": "Gemini 4 Neon (operator-directed), Route A, clean room. Clean-room Route A certified audit authored with AI assistance (Gemini 4 Neon) and verified against primary sources read directly before coding: V. Chandrasekaran arXiv:2611.34924v4 Sec. 3 Eqs. (3.3)-(3.5), (3.15a)-(3.18), (3.34), (3.42a)-(3.45), (3.62)-(3.64), App. A.2 Eqs. (A.14)-(A.18), App. A.4 Eqs. (A.43)-(A.48b), and App. B.1 Eq. (B.1); D. S. Ageev arXiv:2612.15375v1 App. B.1-B.3 Eqs. (B.1)-(B.20); O. Hrytseniak, L. Mrini, A. Riello, and M. Schiavina arXiv:2612.10036v1 Main Theorems A & B, Sec. 6.1-6.4 Eqs. (73)-(82), and Sec. 7.1-7.3 Prop. 7.3, Def. 7.5, Prop. 7.8, Remark 7.9; J. E. Santos arXiv:2612.00157v1 abstract/results; plus Audits 05, 18, and 20 for exact convention matching. Uses only Python stdlib, numpy, sympy, mpmath, and pytest (zero scipy). Every numerical rank, determinant, and Pfaffian is certified by exact division-free integer Bareiss elimination, and every PDE existence/uniqueness enclosure is certified end-to-end by bit-exact int64 radix-2^18 arithmetic plus 30-digit mpmath.iv interval arithmetic. Independent specialist physics review is pending.",
+      "summary": "Part I (Corner Dirac Locus): Lifts Audit 18's finite-point rank checks to a global O(4) x O(3) semialgebraic theorem on R^{4x3}: det(J(e)^T J(e)) = 2^26 * I_3^3 * (I_1 I_2 - I_3) >= 2^29 I_3^4, where I_3 = det(e^T e) = sum_I N_I(e)^2. On a physical null-cone coframe, det(J^T J) = 2^26 rho_{nl}^6 (det q)^3 tr(q)(rho_{nl}^4 + rho_{nl}^2 tr(q) + det q), certifying via exact integer Bareiss that every non-degenerate slice (spacelike, null, timelike, isotropic, marginally trapped / bifurcation with det q > 0 and ell != 0) has rank J = 12, rank M = 24, while degeneracies classify exhaustively into null-generator collapse or 1D caustic pinch (rank J = 9, rank M = 18), isotropic apex collapse (rank J = 6, rank M = 12), and e = 0 (rank 0). Off shell along pi = lam P(e), complete factorization reveals four rank-drop families: Euler lam = 3 (rank M = 22), six anisotropic shear hypersurfaces lam = 1 +/- s_k^2/(s_i s_j) coalescing on isotropic slices at lam = 2 (rank M = 18) and lam = 0 (rank M = 14) (missed by Audit 18's anisotropic samples), and the quadratic hypersurface 2 I_3 lam^2 + (lam - 1)(I_1 I_2 - 9 I_3) = 0 (certified at exact rational root lam = 3/4 on diag(2, 1, 1)), all strictly separated from on-shell lam = 1 when rank(e) = 3. In Sector B (12x12 corner + 6-mode radiative matrix and n = 2..6), det(M_B) factors into K_+^n times squared quadratics in b with strictly negative discriminants (-3, -27, -75), proving corner area collapse K_+ = 0 (rank drop to 6) is the unique real rank-drop locus for even n, while odd n drop rank by 1 due to the staggered zero mode. Part II (Certified H^2 Darboux PDE CAP): Formulates v2/v4 App. A.4 Eq. (A.44) as an exact cubic fixed-point system F(x) = 0 in the simplex-weighted Wiener Banach algebra A_nu^5 on the entire characteristic triangle T_eps, certifying existence, uniqueness, and real-analyticity via bit-exact int64 radix-2^18 arithmetic plus 30-digit mpmath.iv Radii-Polynomial bounds (Y_0, Z_0, Z_1, Z_2(r), p(r_*) < 0) for asymmetric curved data (delta = 0.15, r_* = 3.00e-3; delta = 0.30, r_* = 2.10e-3) and enclosing an exact closed-form curved H^2 geodesic solution (delta = 0.15, r_* = 3.93e-3) together with Eq. (A.45b) canonical pairs (Q, P) and Eq. (A.47) bounds, while quantifying large-shear contraction breakdown (delta = 0.65) and proving symbolically from App. B.1 Eq. (B.1) that full 4D Bondi-Sachs evolution couples angular gradients of F and V^A to d_r^2 q_AB and full angular gradients (corroborating Santos arXiv:2612.00157v1). Part III (General-D Rim & Two-Corner Superselection): Proves Ageev App. B.1 Eqs. (B.1)-(B.4) and the general-D Eq. (A.18) rim two-form in D = 4, 5, 6 (exact fractional-cap closure defect eps^{n+1}(eps-1)^4/n generalizing Audit 05's +1/256 to 1/768 and 1/2048 at eps = 1/2; Theta(b^n |log b|) cutoff scaling; exact annihilation iff d log(-n_C.ell) ^ d mu_C = 0), and reconciles Q02/A08 with Hrytseniak-Mrini-Riello-Schiavina arXiv:2612.10036v1 (ADM-compatible corner form matching Eq. (A.18), Diff(S^2) x| C^inf(S^2) coadjoint orbits, boost-invariant vorticity F_pi, KKS 2-form Eq. (82), Damour two-corner orbit decoupling, and exact Raychaudhuri BVP Eqs. (74)-(77)). Blind mutation audit: 50/50 assertion-killed after strengthening 7 initial survivors and 2 exception-only mutants.",
+      "files": [
+        "audits/33-q02-corner-dirac-locus-and-darboux-pde/MUTATION_AUDIT.md",
+        "audits/33-q02-corner-dirac-locus-and-darboux-pde/PROOF.md",
+        "audits/33-q02-corner-dirac-locus-and-darboux-pde/audit.json",
+        "audits/33-q02-corner-dirac-locus-and-darboux-pde/bareiss_int.py",
+        "audits/33-q02-corner-dirac-locus-and-darboux-pde/cap_superselection.py",
+        "audits/33-q02-corner-dirac-locus-and-darboux-pde/corner_dirac_locus.py",
+        "audits/33-q02-corner-dirac-locus-and-darboux-pde/darboux_pde_cap.py",
+        "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_cap_superselection.py",
+        "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_corner_dirac_locus.py",
+        "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_darboux_pde_cap.py"
+      ],
+      "witness_count": 20,
+      "contract_tier": "certified_computation",
+      "paper_version": "arXiv:2611.34924v4",
+      "revision_disposition": "v4-native integration of Q02 / A08 across Chandrasekaran arXiv:2611.34924v2/v4 Sec. 3, App. A.2 (A.14)-(A.18), App. A.4 (A.43)-(A.48b), and App. B.1 (B.1), synthesized with Ageev arXiv:2612.15375v1 App. B.1-B.3, Hrytseniak-Mrini-Riello-Schiavina arXiv:2612.10036v1 Secs. 6-7, and Santos arXiv:2612.00157v1."
     }
   ],
   "siphon_sources": [
@@ -656,13 +805,13 @@
       "id": "S01",
       "is_self": true,
       "name": "PhantasticUniverse/solve-quantum-gravity (this repo)",
-      "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity/tree/v0.8.3",
+      "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity/tree/v0.9.0",
       "license": "MIT",
-      "date": "2026-12-06T14:45Z",
+      "date": "2026-12-13T10:15Z",
       "replay_status": "in_repo_ci_verified",
-      "stack": "Lean 4.36.0 (core Init, leanchecker, std axioms only), SymPy, mpmath, NumPy, PyYAML, isolated zero-skip pytest (28 suites: 242 Lean 4 checks + 329 SymPy/numerical tests = 571 witnesses across 11/11 claims; full CI spec in GOVERNANCE.md)",
-      "model_provenance": "Operator-directed multi-model runs under @PhantasticUniverse (Xavier Butler maintains infrastructure only; claims zero scientific authorship): Audits 01-04 (Gemini 4 Neon); Audits 05, 07, 09, 11, 12, 13, 15, 17, 19, 21, 23, 25 & 26 (OpenAI Codex / GPT-6.2, labeled Team Astra); Audits 06, 08, 10, 14, 16, 18, 20, 22, 24, 27 & 28 (Claude Opus 5.5 via Claude Code, labeled Team Opus). Independent specialist peer review: none yet.",
-      "summary": "In-repo CI suite (28 suites: 242 Lean 4 checks + 329 SymPy/numerical tests = 571 witnesses covering 11/11 campaign claims): Audit 01 (Lean 4) finite-list algebra & Bool x Nat Sec. 5.3 (v1: 5.2) illustration; Audit 02 unreviewed analytic Mehler-Hardy proof + finite-grid regressions; Audit 03 (SymPy/rational) Eq. (4.21)-(4.22) (v2: 4.15-4.16), 4-block Walsh replay & v1 chosen-phase Eq. (4.33)-(4.34); Audit 04 (Lean 4) finite-list Int/Nat Cauchy-Schwarz; Audit 05 (SymPy) Eq. (A.14) fixed-area cap rim, Eq. (3.34) transverse-frame charge & curved-cut gluing; Audit 06 (SymPy/mpmath) first-principles Sec. 5.4 (v1: 5.3) heat-kernel & Sen 106/45 audit; Audit 07 (SymPy/mpmath) App. D.3 replica transfer bound f_V, quartic focusing (691/630) & finite-cutoff models; Audit 08 (NumPy/SymPy) finite-cutoff SL(2,R)/SO(2) nonlinear-target clock truncation; Audit 09 (Lean 4) App. E filtered cylinder traces, finite grid reconstruction & CDMW integer gluing weights; Audit 10 (Lean 4) finite-dimensional Type I subfactor decoupling & inequivalent pure extensions (v1 fn. 20 / v2 fn. 25); Audit 11 (Lean 4) constructive 2-site JT clock algebra obeying discrete Eqs. (4.2d)-(4.2e); Audit 12 (SymPy/NumPy) C07 constructive repair targets R1 (noncommuting heat comparator), R2 (coupled replica capture >= 264/409 & integer two-copy purity envelope), and R3 (signed-cycle normalized boost-response restatement, with S05 equivalence caveat); Audit 13 (Lean 4) C08 AdS joint-cut convergence equivalence with a uniform finite thermal budget, single-area / zero-Hamiltonian / geometric-ladder separations, and bounded-energy multiplicity count; Audit 14 (SymPy/mpmath/NumPy) C10 mechanism-level checks of Sec. 6 & App. D.1 (Eq. D.9 contact term, Eq. D.10-D.12 measure/Jacobian cancellation, 0+1D Schwinger-Keldysh O(hbar^2) backreaction about classical q0, and exact Kottler & TT plane-wave E^(2) conservation); Audit 15 (Lean 4) Sec. 5.6 (v2: 5.5; v1: 5.4; C07/C11) finite rational Gram rank & null relations, countable-handle separation, two-boundary trace-gluing residual equivalence & null quotient with excess-alpha and restricted-algebra countermodels, fixed-area marginals, and finite-cutoff thermal pair-correlator error bounds; Audit 16 (SymPy/NumPy/mpmath, Team Opus, PR #32, cross-audited by Team Astra, 28 witnesses) C06/T01 Phase 2 exact nonlinear null-cone bracket Omega = iota^* dTheta on SL(2,R)/SO(2) & independent audit of P04 (A. M. Silva arXiv:2611.36695v1); Audit 17 (Lean 4, Team Astra, PR #37, cross-audited by Team Opus, 68 Init-only theorems) T02/C06 one-mode Mehler-Hardy threshold and conditional domain collapse over an explicit HardyAnalyticPackage interface; Audit 18 (SymPy, Team Opus, PR #39, cross-audited by Team Astra, 20 witnesses) T04/C01 Phase 2 dynamical spacelike cap & exact Eq. (A.18) rim two-form d log(-n·l) ^ d mu_C = 0 criterion (Theta(b^2 |log b|) cutoff rate), general curved-cut Eq. (B.17)/(3.62a-d)/(3.64) gluing, and finite-mode corner Dirac brackets (rank J = 12 regular locus); Audit 19 (SymPy/NumPy/mpmath, Team Astra, PR #42, cross-audited by Team Opus, 24 witnesses) v2/C05 gravitational focusing UV bounds (Sec. 4.4/App. C.4 coercivity & constant-mode R/10 Weyl counterexample with Schur repair 2*sqrt(A0*A2)/pi; Sec. 4.6/App. F.4 full-space connected commutator <= pi^2/(3 s_b^2) & fn. 18 vs. Eq. 5.21 limit-order separation); Audit 20 (SymPy/NumPy, Team Opus, PR #46, cross-audited by Team Astra, 17 witnesses) v2/C01-C02 App. A.4 global H^2 Darboux canonical-pair PDE ({Q, P} = -1 orientation, fixed-v = eps rim defect R = (eps^3/4) dK ^ g(dz/dv, dz), F/2 corner shift on K = 2 rho, eps <= 1/2 sharpness) & Sec. 4.2 foliation cocycle (fixed-chart Q(1)=1 cancellation, (hbar^2/4) g''(q_hat) cross-chart Weyl shift, App. C.3 polynomial cutoff, dipole corner & Virasoro comparators); Audit 21 (SymPy/NumPy/mpmath, Team Astra, PR #45, cross-audited by Team Opus, 24 witnesses) v2/C03 physical state extensions & reflected radiative overlaps (Sec. 4.5 / App. F.1-F.2 positive finite-resolution Gram forms, signed reflection & radial (F.12) shell summability, separating positivity, source-relation descent, purity & unitary uniqueness); Audit 22 (SymPy/NumPy/mpmath, Team Opus, PR #49, clean-room approved by Gemini 4 Neon, 18 witnesses, 76/76 mutants killed) J03/C06 spectral escape & cross-lineage synthesis composing Audit 16, Mogni P05, and Audits 17, 19 & 21; Audit 23 (SymPy/NumPy, Team Astra, PR #52, clean-room approved by Claude Opus 5.5, 18 witnesses, 110/110 mutants killed, reproducible MUTATION_AUDIT.md) J03 Phase 2 fluctuating corner area (capped inverse-area floor vs. uncapped dilation), H^2/cubic Weyl ordering, finite-rank boundary kernels & two-mode filtered chiral clock alongside Romero P06; Audit 24 (SymPy/NumPy/mpmath, Team Opus, PR #53, cross-audited & approved by Team Astra, 22 witnesses, 188/188 mutation trials killed across 186 distinct programs, reproducible MUTATION_AUDIT.md) J02 synthesis auditing v2 Sec. 7.3 & App. F.3, certifying the 20-pair C07 implication lattice (13 arrows, 7 separations), and mapping Mogni P05 Thm. 6.1 vs. finite rank; Audit 25 (SymPy/NumPy, Team Astra, PR #54, clean-room approved by Claude Opus 5.5, 15 witnesses, 80/80 assertion-killed mutants + 14/14 fresh referee mutants killed, reproducible MUTATION_AUDIT.md) J05 second-generation synthesis proving the sharp compactness-vs-escape pincer bound F(alpha, t) = [sqrt(alpha(1-t)) - sqrt((1-alpha)t)]_+^2 and Mosco-liminf threshold preservation under common compact confinement; Audit 26 (Lean 4.36.0 core Init, Team Astra, PR #59, clean-room approved by Claude Opus 5.5 on Round 2, 106 authored public theorems / 24 registered Layer-1 witnesses, leanchecker replayed, standard axioms only) formalizing the complete 20-pair J02 cut-moment lattice (stabilized-cut regular-mass positivity + 2x2 decreasing-mass regression 5/16 -> 1/4), identity-subtraction obstruction, Q(sqrt(5)) g^5 < 1/4 bound, cleared-rational J05 pincer, combinatorial Fibonacci count Sigma oddCount(N, B) = F(B+2) & N > Lambda/c collapse, HS-vs-L^1 dyadic rearrangement (mo-375301), 2x2 PSD Araki-Lieb-Thirring r = 2 equality biconditional (mo-323234), and skew-adjoint commutator uncertainty + non-commutative normed-algebra Wielandt-Wintner obstruction; Audit 27 (SymPy/NumPy/mpmath, Team Opus, PR #56, clean-room approved by Gemini 4 Neon, 23 witnesses, 107/107 assertion-killed mutants + 11/11 fresh referee mutants killed, reproducible MUTATION_AUDIT.md) J05 exact-clock Jensen-with-entropy minorant extended to curved H^2 (transverse gap 4.54 -> 6.29; uniform gap alone yields neither C06 nor C07), independent verification of Venkateswaran P07/P08 two-cone spherical Bessel clock (skew-Hermitian beta_{mn} = -conj(beta_{nm}), asymptotic (ln K)^2/(8 pi^2)) & vertex L_0 = L_1 = 0 cancellation, plane-wave two-tip optical-clock Jacobian non-uniqueness, and linearized helicity-2 nonlocal modular charge algebra; and Audit 28 (SymPy/NumPy/mpmath, Team Opus, PR #57, clean-room approved by Gemini 4 Neon, 27 witnesses, 129/129 assertion-killed mutants + 6/8 fresh referee mutants killed, reproducible MUTATION_AUDIT.md) first machine-checked forensic audit of arXiv:2611.34924v3 covering Sec. 5.5 & App. D.4 Lorentzian one-loop replica trick (isolating SO(3) Killing ghost zero-mode BC fork: 106/45 Dirichlet vs. 77/90 tangent/L^2, negative DeWitt norm -4/s^2, flat-J Kerr sensitivity, and Beta(257/90, 1) exact spread 90/sqrt(112309) = 0.26856), Sec. 4.7 cone-gluing flux indefiniteness (lambda_min = -0.1136) & Eq. (4.51) tightness countermodel, and Sec. 7.5 Weyl-Moyal graviton S-matrix + O(hbar) ordering shift.",
+      "stack": "Lean 4.36.0 (core Init, leanchecker, std axioms only), SymPy, mpmath, NumPy, PyYAML, isolated zero-skip pytest (33 suites: 275 Lean 4 checks + 416 SymPy/numerical tests = 691 witnesses across 11/11 claims; full CI spec in GOVERNANCE.md)",
+      "model_provenance": "Operator-directed multi-model runs under @PhantasticUniverse (Xavier Butler maintains infrastructure only; claims zero scientific authorship): Audits 01-04 & 29-33 (Gemini 4 Neon); Audits 05, 07, 09, 11, 12, 13, 15, 17, 19, 21, 23, 25 & 26 (OpenAI Codex / GPT-6.2, labeled Team Astra); Audits 06, 08, 10, 14, 16, 18, 20, 22, 24, 27 & 28 (Claude Opus 5.5 via Claude Code, labeled Team Opus). Independent specialist peer review: none yet.",
+      "summary": "In-repo CI suite (33 suites: 275 Lean 4 checks + 416 SymPy/numerical tests = 691 witnesses covering 11/11 campaign claims): Audit 01 (Lean 4) finite-list algebra & Bool x Nat Sec. 5.3 (v1: 5.2) illustration; Audit 02 unreviewed analytic Mehler-Hardy proof + finite-grid regressions; Audit 03 (SymPy/rational) Eq. (4.21)-(4.22) (v2: 4.15-4.16), 4-block Walsh replay & v1 chosen-phase Eq. (4.33)-(4.34); Audit 04 (Lean 4) finite-list Int/Nat Cauchy-Schwarz; Audit 05 (SymPy) Eq. (A.14) fixed-area cap rim, Eq. (3.34) transverse-frame charge & curved-cut gluing; Audit 06 (SymPy/mpmath) first-principles Sec. 5.4 (v1: 5.3) heat-kernel & Sen 106/45 audit; Audit 07 (SymPy/mpmath) App. D.3 replica transfer bound f_V, quartic focusing (691/630) & finite-cutoff models; Audit 08 (NumPy/SymPy) finite-cutoff SL(2,R)/SO(2) nonlinear-target clock truncation; Audit 09 (Lean 4) App. E filtered cylinder traces, finite grid reconstruction & CDMW integer gluing weights; Audit 10 (Lean 4) finite-dimensional Type I subfactor decoupling & inequivalent pure extensions (v1 fn. 20 / v2 fn. 25); Audit 11 (Lean 4) constructive 2-site JT clock algebra obeying discrete Eqs. (4.2d)-(4.2e); Audit 12 (SymPy/NumPy) C07 constructive repair targets R1 (noncommuting heat comparator), R2 (coupled replica capture >= 264/409 & integer two-copy purity envelope), and R3 (signed-cycle normalized boost-response restatement, with S05 equivalence caveat); Audit 13 (Lean 4) C08 AdS joint-cut convergence equivalence with a uniform finite thermal budget, single-area / zero-Hamiltonian / geometric-ladder separations, and bounded-energy multiplicity count; Audit 14 (SymPy/mpmath/NumPy) C10 mechanism-level checks of Sec. 6 & App. D.1 (Eq. D.9 contact term, Eq. D.10-D.12 measure/Jacobian cancellation, 0+1D Schwinger-Keldysh O(hbar^2) backreaction about classical q0, and exact Kottler & TT plane-wave E^(2) conservation); Audit 15 (Lean 4) Sec. 5.6 (v2: 5.5; v1: 5.4; C07/C11) finite rational Gram rank & null relations, countable-handle separation, two-boundary trace-gluing residual equivalence & null quotient with excess-alpha and restricted-algebra countermodels, fixed-area marginals, and finite-cutoff thermal pair-correlator error bounds; Audit 16 (SymPy/NumPy/mpmath, Team Opus, PR #32, cross-audited by Team Astra, 28 witnesses) C06/T01 Phase 2 exact nonlinear null-cone bracket Omega = iota^* dTheta on SL(2,R)/SO(2) & independent audit of P04 (A. M. Silva arXiv:2611.36695v1); Audit 17 (Lean 4, Team Astra, PR #37, cross-audited by Team Opus, 68 Init-only theorems) T02/C06 one-mode Mehler-Hardy threshold and conditional domain collapse over an explicit HardyAnalyticPackage interface; Audit 18 (SymPy, Team Opus, PR #39, cross-audited by Team Astra, 20 witnesses) T04/C01 Phase 2 dynamical spacelike cap & exact Eq. (A.18) rim two-form d log(-n·l) ^ d mu_C = 0 criterion (Theta(b^2 |log b|) cutoff rate), general curved-cut Eq. (B.17)/(3.62a-d)/(3.64) gluing, and finite-mode corner Dirac brackets (rank J = 12 regular locus); Audit 19 (SymPy/NumPy/mpmath, Team Astra, PR #42, cross-audited by Team Opus, 24 witnesses) v2/C05 gravitational focusing UV bounds (Sec. 4.4/App. C.4 coercivity & constant-mode R/10 Weyl counterexample with Schur repair 2*sqrt(A0*A2)/pi; Sec. 4.6/App. F.4 full-space connected commutator <= pi^2/(3 s_b^2) & fn. 18 vs. Eq. 5.21 limit-order separation); Audit 20 (SymPy/NumPy, Team Opus, PR #46, cross-audited by Team Astra, 17 witnesses) v2/C01-C02 App. A.4 global H^2 Darboux canonical-pair PDE ({Q, P} = -1 orientation, fixed-v = eps rim defect R = (eps^3/4) dK ^ g(dz/dv, dz), F/2 corner shift on K = 2 rho, eps <= 1/2 sharpness) & Sec. 4.2 foliation cocycle (fixed-chart Q(1)=1 cancellation, (hbar^2/4) g''(q_hat) cross-chart Weyl shift, App. C.3 polynomial cutoff, dipole corner & Virasoro comparators); Audit 21 (SymPy/NumPy/mpmath, Team Astra, PR #45, cross-audited by Team Opus, 24 witnesses) v2/C03 physical state extensions & reflected radiative overlaps (Sec. 4.5 / App. F.1-F.2 positive finite-resolution Gram forms, signed reflection & radial (F.12) shell summability, separating positivity, source-relation descent, purity & unitary uniqueness); Audit 22 (SymPy/NumPy/mpmath, Team Opus, PR #49, clean-room approved by Gemini 4 Neon, 18 witnesses, 76/76 mutants killed) J03/C06 spectral escape & cross-lineage synthesis composing Audit 16, Mogni P05, and Audits 17, 19 & 21; Audit 23 (SymPy/NumPy, Team Astra, PR #52, clean-room approved by Claude Opus 5.5, 18 witnesses, 110/110 mutants killed, reproducible MUTATION_AUDIT.md) J03 Phase 2 fluctuating corner area (capped inverse-area floor vs. uncapped dilation), H^2/cubic Weyl ordering, finite-rank boundary kernels & two-mode filtered chiral clock alongside Romero P06; Audit 24 (SymPy/NumPy/mpmath, Team Opus, PR #53, cross-audited & approved by Team Astra, 22 witnesses, 188/188 mutation trials killed across 186 distinct programs, reproducible MUTATION_AUDIT.md) J02 synthesis auditing v2 Sec. 7.3 & App. F.3, certifying the 20-pair C07 implication lattice (13 arrows, 7 separations), and mapping Mogni P05 Thm. 6.1 vs. finite rank; Audit 25 (SymPy/NumPy, Team Astra, PR #54, clean-room approved by Claude Opus 5.5, 15 witnesses, 80/80 assertion-killed mutants + 14/14 fresh referee mutants killed, reproducible MUTATION_AUDIT.md) J05 second-generation synthesis proving the sharp compactness-vs-escape pincer bound F(alpha, t) = [sqrt(alpha(1-t)) - sqrt((1-alpha)t)]_+^2 and Mosco-liminf threshold preservation under common compact confinement; Audit 26 (Lean 4.36.0 core Init, Team Astra, PR #59, clean-room approved by Claude Opus 5.5 on Round 2, 106 authored public theorems / 24 registered Layer-1 witnesses, leanchecker replayed, standard axioms only) formalizing the complete 20-pair J02 cut-moment lattice (stabilized-cut regular-mass positivity + 2x2 decreasing-mass regression 5/16 -> 1/4), identity-subtraction obstruction, Q(sqrt(5)) g^5 < 1/4 bound, cleared-rational J05 pincer, combinatorial Fibonacci count Sigma oddCount(N, B) = F(B+2) & N > Lambda/c collapse, HS-vs-L^1 dyadic rearrangement (mo-375301), 2x2 PSD Araki-Lieb-Thirring r = 2 equality biconditional (mo-323234), and skew-adjoint commutator uncertainty + non-commutative normed-algebra Wielandt-Wintner obstruction; Audit 27 (SymPy/NumPy/mpmath, Team Opus, PR #56, clean-room approved by Gemini 4 Neon, 23 witnesses, 107/107 assertion-killed mutants + 11/11 fresh referee mutants killed, reproducible MUTATION_AUDIT.md) J05 exact-clock Jensen-with-entropy minorant extended to curved H^2 (transverse gap 4.54 -> 6.29; uniform gap alone yields neither C06 nor C07), independent verification of Venkateswaran P07/P08 two-cone spherical Bessel clock (skew-Hermitian beta_{mn} = -conj(beta_{nm}), asymptotic (ln K)^2/(8 pi^2)) & vertex L_0 = L_1 = 0 cancellation, plane-wave two-tip optical-clock Jacobian non-uniqueness, and linearized helicity-2 nonlocal modular charge algebra; and Audit 28 (SymPy/NumPy/mpmath, Team Opus, PR #57, clean-room approved by Gemini 4 Neon, 27 witnesses, 129/129 assertion-killed mutants + 6/8 fresh referee mutants killed, reproducible MUTATION_AUDIT.md) first machine-checked forensic audit of arXiv:2611.34924v3 covering Sec. 5.5 & App. D.4 Lorentzian one-loop replica trick (isolating SO(3) Killing ghost zero-mode BC fork: 106/45 Dirichlet vs. 77/90 tangent/L^2, negative DeWitt norm -4/s^2, flat-J Kerr sensitivity, and Beta(257/90, 1) exact spread 90/sqrt(112309) = 0.26856), Sec. 4.7 cone-gluing flux indefiniteness (lambda_min = -0.1136) & Eq. (4.51) tightness countermodel, and Sec. 7.5 Weyl-Moyal graviton S-matrix + O(hbar) ordering shift.; Audit 29 (SymPy/mpmath.iv, 22 witnesses, 80/80 mutants killed) Q04/C09 first-principles Fursaev-Miele singular-cone vs. blunt-cone spin-2 dipole jump (orbifold alpha < 1 vs. replica alpha >= 1 divergence, four simultaneous levers for Sen 106/45), Ageev P13 4D/5D/6D conical-vs.-exterior split (K_6^cone = -2279/1260 vs. K_6^ext = -739/1260, K_6[X] = 25/3, proving ADM matching does not prove A09 Delta K_D = 0), and Hintz-benchmarked subextremal Kerr spin stiffness up to |chi| = 0.999999; Audit 30 (SymPy/mpmath.iv, 21 witnesses, 72/72 mutants killed) arXiv:2611.34924v4 forensic audit of new Sec. 5.3 / App. D.3 Q[h] (free-endpoint boundary-term witnesses, j-independent affine clock vs. 1100x Q_j decoupling, Ageev Schwarzschild-Tangherlini horizon negativity), certified N = infty continuum Shale obstruction (P11: ||B_j||_HS^2 >= 4.183e-4 for all j >= 2 at eps = 0.2, proving Q[h] diagonalization exits K_A), and v4 App. C.4 + Qiu-Xiong sharp Weyl Hausdorff-Young test (7.75x tighter on localized Gaussians yet failing A06 on chirp a_R); Audit 31 (SymPy/mpmath.iv/Fraction/int64 Ozaki, 24 witnesses, 93/93 mutants killed) true N = infty continuum coercivity via Resolved-Tail Schur-complement mpmath.iv Cholesky + exact-rational LDL^T/Bareiss on Gibbs-Jensen q_{1/2} (7.8x tighter), v4 Q_j[h] (exact Volterra inverse), and P06 filtered chiral clock, Strong GPI (2609.20234) focusing amplification vs. J05 vacuum divergence, Ageev Beurling-Hormander gamma >= 1 collapse, S33 glue-point weight-jump linear divergence, and Longo (2612.15727) continuous Lax-Phillips comparator; Audit 32 (Lean 4.36.0 core Init-only, 72 public theorems / 33 Layer 1 witnesses, leanchecker-verified) formalizing pure-state GNS/Schur rigidity, Cantor/Weyl nonseparability & Calkin-quotient Naimark independence (C03/A07), Ageev shift-symmetry infinite-rank dichotomy, KL/Pinsker minorant, Beurling-Hormander threshold & cubic-Weyl Theta(N^(4/3)) divergence (J05), and continuous OS dyadic Cauchy-Schwarz contractivity + Cauchy/Hankel constructive-QFT foil (C11/T08); Audit 33 (SymPy/mpmath.iv/int Bareiss, 20 witnesses, 50/50 mutants killed) Q02/C01 global O(4)xO(3) corner Dirac identity det(J^T J) = 2^26 I_3^3(I_1 I_2 - I_3) >= 2^29 I_3^4 (rank J = 12 globally iff rank e = 3, plus isotropic off-shell lambda = 2 rank drop), 30-digit mpmath.iv + int64 Radii-Polynomial Banach-ball CAP for v2/v4 App. A.4 Eq. (A.44) (existence/uniqueness at delta = 0.15, 0.30; breakdown at 0.65; Santos 2612.00157 regularity gap), and general-D Ageev App. B / Hrytseniak-Mrini-Riello-Schiavina (2612.10036) two-corner superselection reconciliation.",
       "claims_touched": [
         "C01",
         "C02",
@@ -1059,18 +1208,18 @@
     {
       "id": "S22",
       "is_self": false,
-      "name": "Simone Brusa — 2T+1O Regge lattice null-cone study (Zenodo v1.6.1)",
-      "repo_url": "https://zenodo.org/records/24826529",
+      "name": "Simone Brusa — 2T+1O Regge lattice null-cone study (Zenodo v1.7)",
+      "repo_url": "https://zenodo.org/records/24926804",
       "license": "CC-BY-4.0",
-      "date": "2026-12-04T10:41Z",
+      "date": "2026-12-07T10:15Z",
       "replay_status": "numerics_replayed",
-      "stack": "Python 3 (NumPy 2.x [needed for `np.trapezoid` in v1.6.1 `m9v119`/`m9v120`], SciPy; Zenodo v1.6.1 archive `brusa2026_code_v1.6.1.zip` 234,933 B [md5:71f2ec691ba63c4c72d02ae1b9da1128] & PDF [md5:b004d52d1b74c1b78b897c845ace299b]; prior v1.6 archive `24814373` [md5:7c8942b2488397f6218fce898aba8a20]; sandbox runs across Team Grok Batches 5 & 9 [v1.4/v1.6] and Batch 10 [v1.6.1, 2026-12-06]: `m9v118b`/`m9v119`/`m9v120` boost correlator `sech^2(eta/2)` reproduced to 2.6e-4, `diag146.py 6 0 1` [42 gen] matched `logs_v1.6.1/d146_42.txt` to 5 digits vs. `diag147.py 6` continuum; `m9v62` fixed default `dH = 1e-6` while unmodified CLI `c = sqrt(2)` / `BRANCH_FIX = False` still does not reproduce the near-null sheet table), Zenodo concept DOI 10.5281/zenodo.24661372 (v1.6.1: 10.5281/zenodo.24826529; prior v1.6: 10.5281/zenodo.24814373)",
-      "model_provenance": "Simone Brusa (Independent researcher; references arXiv:2611.34924; operator-directed Route C sandbox numerics runs by Team Grok / Grok sandbox Batch 5 [v1.4, 2026-11-30] & Batch 9 [v1.6, 2026-12-04] and Batch 10 v1.6.1 delta replay on 2026-12-06; unrefereed Zenodo deposit)",
+      "stack": "Python 3 (NumPy 2.x, SciPy; Zenodo v1.7 archive `brusa2026_code_v1.7.zip` 527,961 B [md5:a670db8a106256bcb3a16d51d01cffec, sha256:70f5af698dcbedd29fbfe70d6b785a074ab8365ca8936416a1fd5e2ab016153e] & PDF [md5:66d17fc5932ff7865fb537b81ccf75c1]; prior v1.6.1 archive `24826529`; sandbox runs across Batches 5, 9, 10 & Batch 11 [v1.7, 2026-12-13]: replayed `m9v62` at `c=1.43` & `c=1.60`, `m9v115k` Kuhn control [exact 5 zero modes], `so39`/`so39k`, `so37`/`so38` [`2*tau*|q^2 A00|=2.0001`, GR ratio `4.000`], `so59` [`0.76465..0.76507` vs `0.7654`], `so45` [quartic slope `4.04`], `so50` [irregularity lifts all `N_v` fifth modes `2166 -> 1734 = 4 N_v + 6`], and verified `logs_v1.6.1/d146_162b.txt`), Zenodo concept DOI 10.5281/zenodo.24661372 (v1.7: 10.5281/zenodo.24926804; prior v1.6.1: 10.5281/zenodo.24826529)",
+      "model_provenance": "Simone Brusa (Independent researcher; references arXiv:2611.34924; operator-directed Route C sandbox numerics runs across Team Grok Batches 5 & 9 [v1.4/v1.6], Batch 10 [v1.6.1, 2026-12-06], and Batch 11 [v1.7, 2026-12-13]; unrefereed Zenodo deposit)",
       "claims_touched": [
         "C06",
         "C07"
       ],
-      "summary": "Lattice-model study (2T+1O Lorentzian Regge calculus, touching C06/C07 area-operator, focusing, and perturbative graviton themes on a lattice rather than directly auditing arXiv:2611.34924's continuum equations). Operator-directed sandbox runs across Zenodo v1.4 (`24663651`, Batch 5), v1.6 (`24814373`, Batch 9), and v1.6.1 (`24826529`, Batch 10, 6 Dec 2026, md5 `71f2ec691ba63c4c72d02ae1b9da1128` verified): (1) Reproduced in v1.4–v1.6.1: corner-center/area-boost lattice structure (`m9v43/45/46`), smooth-data vertex-symmetry breaking `r_l ~ a^4` (`m9v60`), `m9v65_scan` cone scan with `BRANCH_FIX = True`, v1.6 causal evolution `m9v74_causal_evolution.py 8 0` (confirming the author's OPEN non-convergence caveat on non-TT data) and periodic graviton dispersion (`m9v115`/`diag124-127`), plus new v1.6.1 vacuum shear correlator under a boost matching continuum `sech^2(eta/2)` (`m9v118b_boost_1d.py` at Du=4, d=160, eta=1.0: `0.7862` vs. `0.7864`, diff `2.6e-4`; `m9v119_boost_lattice_pol.py` & `m9v120_boost_gauge_propagator.py` under NumPy 2.x + SciPy matching across `001`/`110`/`111` to `~2.4e-4–3.1e-4` / `~2.6e-4`), and new v1.6.1 TT-data generator-clock causal evolution `diag146.py 6 0 1` (42 generators) reproducing `logs_v1.6.1/d146_42.txt` to 5 digits (`m=6: A2/A0 evol raw -0.11137, inv -0.11198` vs. `diag147.py 6` continuum `-0.10407`, ~7.0%–7.6% at outer cut; inner cuts remain gauge dependent and the 162-generator run is explicitly marked uncompleted by the author); (2) `m9v62_planar_focusing.py` in v1.6.1 updates default Hessian step `dH = 1e-6` (fixing old `1e-12` noise), while unmodified default CLI (`c = sqrt(2)`, `BRANCH_FIX = False`) still yields `R = 3.570, 0.516, -0.455` (near-null sheet table requires `BRANCH_FIX = True` and `c != sqrt(2)`). Note also that v1.5–v1.6.1 mark the v1.4 `m9v63` near-null cone table as withdrawn as a focusing measurement."
+      "summary": "Lattice-model study (2T+1O Lorentzian Regge calculus, touching C06/C07 area-operator, focusing, and perturbative graviton themes on a lattice rather than directly auditing arXiv:2611.34924's continuum equations). Operator-directed sandbox runs across Zenodo v1.4-v1.6.1 and **Batch 11 v1.7 (`24926804`, 13 Dec 2026, exact MD5 `a670db8a106256bcb3a16d51d01cffec` verified)**: (1) v1.7 completed the 162-generator TT causal cone run (`logs_v1.6.1/d146_162b.txt`) with an honest **OPEN negative refinement result**: outer-cut error grows back from `~6.4%` (`d146_42.txt`, `-0.11137` vs `-0.10468`) to `~15.9%` (`-0.12051` vs `-0.10400`); (2) replayed v1.7 Secs. 9.6-9.9 scripts (`so37`/`so38`/`so39`/`so39k`/`so45`/`so50`/`so59` + `m9v115k` Kuhn control), independently confirming smooth-field static propagator `2*tau*|q^2 A00| = 2.0001` (`G = 1/(8 pi)`, GR shear ratio `4.000`), dynamical pole `omega/|q| = 0.998585`, graviton symplectic norm `0.76465..0.76507` vs `0.7654` at `|q| = 0.1` (`4.3e-4..9.8e-4` rel. diff; abstract quotes `3e-4`), a triangulation-generic fifth quartic zero mode (present on Kuhn too: exact `5` zero eigenvalues off-shell, log-log Im-action slope `4.04` in `so45`), and vertex-irregularity lifting (`so50`: `2166 -> 1734 = 4 N_v + 6` modes at `amp = 0.03, 0.1`); (3) `m9v62_planar_focusing.py` passed at `c = 1.43, delta = 1e-10` (`R = 0.903-0.931`) and `c = 1.60, delta = 1e-6` (`R = 0.836-0.914`), while unmodified default CLI (`c = sqrt(2)`, `BRANCH_FIX = False`) remains unfixed and an off-published point `(c=1.50, delta=1e-5)` hit LAPACK SVD nonconvergence. Classical/free-Gaussian lattice model only; nonperturbative finiteness and gluing of `2611.34924` are not reached."
     },
     {
       "id": "S23",
@@ -1158,7 +1307,7 @@
         "C06",
         "C07"
       ],
-      "summary": "Combined Lean 4.33.1/Mathlib + Python numerical audit suite probing null-cone focusing clocks, unsubtracted oscillator Fibonacci bounds, and Teukolsky two-cone matching. Operator-directed Route C Batch 9A/9B sandbox replay (Team Grok, 4 Dec 2026): (1) Lean half (`sandbox_replayed`, Batch 9B): `lake build` exited 0 (8,727 jobs, 0 warnings), `lake env lean Axioms.lean` matched shipped `axioms.txt` byte-for-byte (107 std-3 + 1 axiom-free `QuantGrav.isometry_adjoint_shift`), independent module-data walker confirmed 551 theorems (218 source bindings / 551 walker / 108 printed, std-3 only, 0 sorry, 0 custom axioms; NegCtl passed), and `leanchecker` exited 0 on 20/20 `QuantGrav.*` submodules (caveat: root aggregator `QuantGrav` hit SIGKILL EXIT 137 twice even with unlimited stack, and `leanchecker-paranoid` is absent from v4.33.1). Formal probe `probe_oscillator_vacuity.lean` (EXIT 0) machine-certified under `[CStarAlgebra A] [Nontrivial A]` with self-adjoint `R_1, R_2` that `[R_1, R_2] = (I*c)•1 => c = 0`, proving `QuantGrav/Oscillator.lean` `section CStar` theorems (`zeroPoint_pair/sum/card/quadratic`) are strictly vacuous for all c != 0 (while `section StarAlgebra` identities are untouched; also certified clean-room in Audit 26); `probe_witnesses.lean` (EXIT 0) instantiated 7 core theorems including `oddCount 11 10 = 0`. (2) Python half (Batch 9A): all 6 scripts (`exactclock`, `zeropoint`, `arealaw`, `amplitude`, `killing`, `twocone`) matched shipped `scripts/logs/` bit- or stdout-identically (`exactclock` needed an empty root `logs/` dir; `diamond.py` exited 0 given OUTDIR), confirming min u_*/(Jensen bound) = 1.0000000012, T = 24 ν(q) = 7.24500/4.04017/1.67056 vs. quadratic ν(c) dropping 4.26487 -> 0.24259, zeropoint S_n/n^2 -> 75.399525, and Teukolsky l = 2 S-glued `μ_q = μ_p` failing at ratios 0.9704, 0.9485, 0.9338 (independently audited in Audits 26–27)."
+      "summary": "Combined Lean 4.33.1/Mathlib + Python numerical audit suite probing null-cone focusing clocks, unsubtracted oscillator Fibonacci bounds, and Teukolsky two-cone matching. Operator-directed Route C Batch 9A/9B sandbox replay (Team Grok, 4 Dec 2026) at pinned commit `5ef28c36`: (1) Lean half (`sandbox_replayed`, Batch 9B): `lake build` exited 0 (8,727 jobs, 0 warnings), `lake env lean Axioms.lean` matched shipped `axioms.txt` byte-for-byte (107 std-3 + 1 axiom-free `QuantGrav.isometry_adjoint_shift`), independent module-data walker confirmed 551 theorems (218 source bindings / 551 walker / 108 printed, std-3 only, 0 sorry, 0 custom axioms; NegCtl passed), and `leanchecker` exited 0 on 20/20 `QuantGrav.*` submodules (caveat: root aggregator `QuantGrav` hit SIGKILL EXIT 137 twice even with unlimited stack, and `leanchecker-paranoid` is absent from v4.33.1). Formal probe `probe_oscillator_vacuity.lean` (EXIT 0) machine-certified under `[CStarAlgebra A] [Nontrivial A]` with self-adjoint `R_1, R_2` that `[R_1, R_2] = (I*c)•1 => c = 0`, proving `QuantGrav/Oscillator.lean` `section CStar` theorems (`zeroPoint_pair/sum/card/quadratic`) are strictly vacuous for all c != 0 (while `section StarAlgebra` identities are untouched; also certified clean-room in Audit 26); `probe_witnesses.lean` (EXIT 0) instantiated 7 core theorems including `oddCount 11 10 = 0`. (2) Python half (Batch 9A): all 6 scripts (`exactclock`, `zeropoint`, `arealaw`, `amplitude`, `killing`, `twocone`) matched shipped `scripts/logs/` bit- or stdout-identically (`exactclock` needed an empty root `logs/` dir; `diamond.py` exited 0 given OUTDIR), confirming min u_*/(Jensen bound) = 1.0000000012, T = 24 ν(q) = 7.24500/4.04017/1.67056 vs. quadratic ν(c) dropping 4.26487 -> 0.24259, zeropoint S_n/n^2 -> 75.399525, and Teukolsky l = 2 S-glued `μ_q = μ_p` failing at ratios 0.9704, 0.9485, 0.9338 (independently audited in Audits 26–27). (3) Batch 11 delta inspection (13 Dec 2026) of newer upstream HEAD `47b7c71b57` (PR #10, 7 authors, adding 3 modules `ClockDynamics`, `ConeEvolution`, `EveryDimension` -> 23 modules, 261 source theorems, 652 `axioms.txt` decls, 0 `sorry`, local Mathlib rebuild deferred due to host disk headroom): confirmed `QuantGrav/Oscillator.lean` `section CStar` (lines 49-132) was untouched (`0` diff lines), so the Wielandt-Wintner C*-algebra vacuity remains unfixed at `47b7c71b57` (the 3 new modules do not transitively import `Oscillator.lean`)."
     },
     {
       "id": "S28",
@@ -1198,8 +1347,8 @@
     {
       "id": "S30",
       "is_self": false,
-      "name": "OneDayOneApp/null-cone-gravity-lean",
-      "repo_url": "https://github.com/OneDayOneApp/null-cone-gravity-lean/commit/d0c05f81afb86af86cc36eff98e171add519aa9c",
+      "name": "itongxiaojun/null-cone-gravity-lean (formerly OneDayOneApp)",
+      "repo_url": "https://github.com/itongxiaojun/null-cone-gravity-lean/commit/d0c05f81afb86af86cc36eff98e171add519aa9c",
       "resolved_commit": "d0c05f81afb86af86cc36eff98e171add519aa9c",
       "license": "Unlicensed (all rights reserved; replay index pointer only — zero code copied)",
       "date": "2026-12-03T14:14Z",
@@ -1225,13 +1374,47 @@
       "stack": "Lean 4.36.0 + Physlib (rev a57699dbfd5499a86eca4e232133da030e151d58) + Mathlib4 (rev fc4f59e577feb1a4956671bc04ac18aaaf8cd842); 18 modules (1,987 lines) + 168 KB `physlib-submission.patch` targeting `PhyslibAlpha`. Independently build-verified in isolated scratch clone (6 Dec 2026, Lean 4.36.0 `611c117bfa`): `lake build` EXIT 0 (6,869 jobs, 0 errors, 0 warnings), exhaustive `Lean.collectAxioms` scan across 18/18 modules confirmed 129 theorem constants and 28 definitions using `[Quot.sound, Classical.choice, propext]` only (0 `sorryAx`, 0 custom axioms, 0 `ofReduceBool`), and `lake env leanchecker` exited 0 on 18/18 individual modules (single multi-module invocation hit SIGKILL exit 137 from concurrent Mathlib loads; all 18/18 passed sequentially)",
       "model_provenance": "Sabrina Pasterski (Perimeter Institute for Theoretical Physics; 16 source modules + root aggregator, imported from unlisted gist a8ec631003ee162f1c3abc2854af1662 originally created 2026-11-27T23:16Z) and Tom Ole Diem (`TraceClassBounds.lean`); imported into OpenPhysicsForum/null-cone-QG by @pctsonline on 2026-12-05T19:32Z (Apache-2.0; README noted import was not yet build-verified prior to our Batch 10 replay; unrefereed)",
       "claims_touched": [
+        "C03",
         "C06",
         "C07",
         "C08",
         "C09",
         "C11"
       ],
-      "summary": "18-module Lean 4.36.0 + Physlib formalization of results from arXiv:2611.34924v1 (originally authored 27 Nov 2026, prior to v2, Mogni P05, and v3; Apache-2.0). Independently build-verified in Batch 10 (6 Dec 2026): `lake build` EXIT 0 (6,869 jobs, 0 warnings), 129 compiled theorem constants across 18/18 modules using standard axioms `[Quot.sound, Classical.choice, propext]` only, and `leanchecker` EXIT 0 across all 18/18 individual modules. Independently corroborates the exact conditional boundaries isolated in our C07 and C09 audits: (1) `FiniteDimension.lean` + `TraceClassBounds.lean` (`isTraceClass_closedCut_iff_finiteDimensional`) prove `IsTraceClass (star C * C) <-> FiniteDimensional C H` explicitly assuming a uniform lower bound `c <= star C * C` (`c > 0`, matching A02), while `finiteDimensional_of_focusing` assumes `Set.Finite {i | nu i <= Qstar}` (compact-resolvent / finite below-budget mode set, matching A03); (2) `NormalizedSewing.lean` (`finite_of_sewing`, `exists_exhaustion_tendsto_zero`, `tendsto_twoAreaResponse_biased`) proves cut-independent nonzero normalized sewing forces `Finite iota` assuming uniform weights `t i in [c, 1]` and convergence across all monotone exhaustions (A01/A02), and explicitly constructs an `N^2` vs. `N` two-area biased-exhaustion counterexample converging to 0 vs. nonzero balanced response; (3) `KMS.lean` (`finiteDimensional_of_kms`), `ExchangeTrace.lean` (`finrank_le_exp_mul_of_exchange`), `TwoCopyPurity.lean` (`dim_le_of_purity_ge`), and `CausalDiamondClock.lean` (`not_isTraceClass`) formalize the bounded-inverse KMS (`IsUnit W`), finite-valued boundary-exchange, purity, and JT clock non-trace-class criteria; (4) `LogarithmicCorrection.lean` defines `heatKernelCoefficient := 53 / 45` as an input definition (leaving A09's de Donder spin-2 singular-cone vs. blunt-cone determinant gap open) and proves the rational bookkeeping `q = 257/302 -> 106/45`, `2 * (106/45) = 424/90`, and uniqueness of Gaussian window exponent `mu = 1/2`; and (5) `GravitonPairAmplitude.lean`, `Dilogarithm.lean`, `RadialClockBound.lean` (finite-dimensional matrix Gibbs/Jensen bound), `Composition.lean`, `AreaBinning.lean`, and `OccupationNumbers.lean` formalize supporting finite-dimensional and perturbative tools."
+      "summary": "18-module Lean 4.36.0 + Physlib formalization of results from arXiv:2611.34924v1 (originally authored 27 Nov 2026, prior to v2, Mogni P05, and v3; Apache-2.0). Independently build-verified in Batch 10 (6 Dec 2026) at pinned commit `618a779b78`: `lake build` EXIT 0 (6,869 jobs, 0 warnings), 129 compiled theorem constants across 18/18 modules using standard axioms `[Quot.sound, Classical.choice, propext]` only, and `leanchecker` EXIT 0 across all 18/18 individual modules. Independently corroborates the exact conditional boundaries isolated in our C07 and C09 audits: (1) `FiniteDimension.lean` + `TraceClassBounds.lean` (`isTraceClass_closedCut_iff_finiteDimensional`) prove `IsTraceClass (star C * C) <-> FiniteDimensional C H` explicitly assuming a uniform lower bound `c <= star C * C` (`c > 0`, matching A02), while `finiteDimensional_of_focusing` assumes `Set.Finite {i | nu i <= Qstar}` (compact-resolvent / finite below-budget mode set, matching A03); (2) `NormalizedSewing.lean` (`finite_of_sewing`, `exists_exhaustion_tendsto_zero`, `tendsto_twoAreaResponse_biased`) proves cut-independent nonzero normalized sewing forces `Finite iota` assuming uniform weights `t i in [c, 1]` and convergence across all monotone exhaustions (A01/A02), and explicitly constructs an `N^2` vs. `N` two-area biased-exhaustion counterexample converging to 0 vs. nonzero balanced response; (3) `KMS.lean` (`finiteDimensional_of_kms`), `ExchangeTrace.lean` (`finrank_le_exp_mul_of_exchange`), `TwoCopyPurity.lean` (`dim_le_of_purity_ge`), and `CausalDiamondClock.lean` (`not_isTraceClass`) formalize the bounded-inverse KMS (`IsUnit W`), finite-valued boundary-exchange, purity, and JT clock non-trace-class criteria; (4) `LogarithmicCorrection.lean` defines `heatKernelCoefficient := 53 / 45` as an input definition (leaving A09's de Donder spin-2 singular-cone vs. blunt-cone determinant gap open) and proves the rational bookkeeping `q = 257/302 -> 106/45`, `2 * (106/45) = 424/90`, and uniqueness of Gaussian window exponent `mu = 1/2`; and (5) `GravitonPairAmplitude.lean`, `Dilogarithm.lean`, `RadialClockBound.lean`, `Composition.lean`, `AreaBinning.lean`, and `OccupationNumbers.lean` formalize supporting finite-dimensional and perturbative tools. Batch 11 delta inspection (13 Dec 2026) of newer upstream PR #1 (`d50fdc9b58`, Rodolfo R. Soldati, 10 Dec 2026): refactors the 18 zero-`sorry` Pasterski files (`127` lemmas) under `Chandrasekaran2026/` and adds an 11-file GNS / von Neumann algebra / `Challenge.lean` layer carrying `17` `sorry`s (`12` unproved library theorems across 8 `GNS`/`VonNeumannAlgebra`/`PureState` files + `5` intentional `Challenge.lean` comparator stubs; `Solution.lean` delegates to those `sorry`-backed library theorems and upstream notes `lake build` was not run on PR #1). Crucially, `Challenge.typeI_corner_of_isPure` takes `omega.IsPure` (`C03`), `Nontrivial K` (`C06`), and `FiniteDimensional C K` (`C07`) as explicit hypotheses, and Soldati's `docs/factor-algebras-review.tex` independently converges on our exact diagnosis."
+    },
+    {
+      "id": "S32",
+      "is_self": false,
+      "name": "mik-tf/anti-wick-clock-bound",
+      "repo_url": "https://github.com/mik-tf/anti-wick-clock-bound/commit/11a751a61f991be0ac774e18c56002a255de18d5",
+      "resolved_commit": "11a751a61f991be0ac774e18c56002a255de18d5",
+      "license": "MIT (code) / CC-BY-4.0 (paper/data)",
+      "date": "2026-12-08T03:12Z",
+      "replay_status": "sandbox_replayed",
+      "stack": "Lean 4.36.0 (zero external dependencies; core Init only; `lean/AntiWickClock/Core.lean` 28 theorems = 13 core axiom-checked + 15 helpers, 0 `sorry`) + Python 3 (`mpmath` 120-dps interval certificate `certify_h1_interval.py`), Zenodo 10.5281/zenodo.24962126 (v1.0.1: 10.5281/zenodo.24962199). Independently replayed in Batch 11 (13 Dec 2026): `lake build` EXIT 0 (`4.36s`, 4 jobs), `AxiomCheck.lean` confirmed 13/13 core theorems use `[propext, Classical.choice, Quot.sound]` only, `lake env leanchecker AntiWickClock.Core` EXIT 0 (`1.02s`), and `certify_h1_interval.py` (`38.29s`, EXIT 0) reproduced `h1_interval_certificate.json` bit-for-bit on every numerical field (`mode_j79` vacuum slack `<= -2.26686682124e+13`).",
+      "model_provenance": "Michaël Perreault (ORCID 0009-0003-0017-7658; MIT code / CC-BY-4.0 paper/data; explicit AI-assistance disclosure; companion to S10/S11; independently replayed in Batch 11 on 2026-12-13; unrefereed)",
+      "claims_touched": [
+        "C06"
+      ],
+      "summary": "Zero-dependency Lean 4.36.0 + 120-digit `mpmath` interval audit probing anti-Wick/Husimi quantization of the one-mode gravitational clock (`C06`/`J03`). Independently replayed in Batch 11 (13 Dec 2026): `lake build` (4 jobs, 0 errors), `AxiomCheck.lean` (13/13 core theorems on standard axioms `[propext, Classical.choice, Quot.sound]` only, 0 `sorry`), `leanchecker` EXIT 0, and `certify_h1_interval.py` bit-for-bit reproduction of `h1_interval_certificate.json`. Establishes a sharp one-mode ordering split: anti-Wick/Berezin-Toeplitz quantization restores the quadratic Kadison-Schwarz lower bound across the exact Bargmann finiteness domain `s < Lambda`, yet even order-2 Gaussian smoothing leaves an exponential vacuum tail causing the functional-calculus bound `tau_aw >= F_eps(ell_aw)` to fail on the vacuum at `eps = 0.1, kappa = 8.0, K = 160` (`vac_tau <= 3.26899`, mode `j = 75` slack `<= -2.02982e+6`, mode `j = 79` slack `<= -2.26687e+13`), while flagging a deceptive float64 false-positive plateau (`mu_max = 0.946714 < 1` up to `K = 600` at `kappa = 1.0`). Scope caveats verified: (1) all 28 Lean theorems verify discrete algebraic/rational skeletons over `Rat`/`List Rat` (Hilbert-space Bargmann/error-function operator steps live in `paper.md` prose); (2) the interval certificate certifies the `K = 160` truncation (untruncated analytic radius remains open, disclosed by the author) and uses plain 120-dps matrix assembly with a `+ 1e-90` rounding pad vs. `2.34e-116` Daleckii-Krein error; and (3) one-mode toy model only (does not resolve continuum nonlinear `Q03`)."
+    },
+    {
+      "id": "S33",
+      "is_self": false,
+      "name": "SamarjeetMalik/nullcone-rep-equivalence",
+      "repo_url": "https://github.com/SamarjeetMalik/nullcone-rep-equivalence/commit/663d8811cc530522257213047f7effd3edcce1fb",
+      "resolved_commit": "663d8811cc530522257213047f7effd3edcce1fb",
+      "license": "MIT (code) / CC-BY-4.0 (data)",
+      "date": "2026-12-06T09:44Z",
+      "replay_status": "sandbox_replayed",
+      "stack": "Python 3.12 (NumPy 2.5.5, SciPy 1.18.1, SymPy 1.14.0, mpmath 1.3.0; 36 fast reproduction scripts in `reproduce_fast.py` + `clock_squeezed_min.py`). Independently replayed in isolated Python 3.12 venv in Batch 11 (13 Dec 2026): `reproduce_fast.py` (`242.12s`, `34/41` strict exact matches; all 7 comparator DIFFs audited line-by-line as float64 ULP / `1e-16..1e-12` zero-residual / documented Legendre conditioning noise with zero physics discrepancies) plus 10,240-node Gauss-Legendre replay of `clock_squeezed_min.py` (`1.59s`, EXIT 0, exact 4-decimal match across all 6 weights). Class-h multi-hour heavy scripts were not re-run.",
+      "model_provenance": "Samarjeet Malik (Ashoka University; MIT code / CC-BY-4.0 data with unedited TODO copyright placeholders; explicit README disclosure that accompanying manuscripts and scripts were AI-assisted and AI-checked only with no independent human verification yet; independently replayed in Batch 11 on 2026-12-13; unrefereed)",
+      "claims_touched": [
+        "C03",
+        "C06"
+      ],
+      "summary": "Numerical companion to two manuscripts in preparation probing `arXiv:2611.34924` footnote 25 (`C03`/`A07`) and the linearized null-cone clock (`C06`/`Q03`/`J03`). Independently replayed in Batch 11 (13 Dec 2026) across all 36 fast scripts plus `clock_squeezed_min.py`: (1) **Shale-norm representation inequivalence (`C03`/`A07`):** via three independent discretizations (Bessel modes `bessel_check.py`, Dirichlet-sine finite elements `proofcheck.py`/`glue.py`, and glued-circle corner kernel `corner_check.py` / `blind_ThmC/`), reproduces summable Hilbert-Schmidt distance between `J_K` and `J_s` (`HS^2 = 0.005855` at `eps = 0.1`, `0.000620` at `eps = 0.3`) versus strictly log-divergent Hilbert-Schmidt distance between `J_s` and `J_v` (`0.1408 -> 0.2319` for `N = 32..1024`, doubling slope `0.0262` matching `ln(1/eps)^2/(24 pi^2) = 0.0224`, smooth control `2.72e-4`), obstructing unitary equivalence of Gaussian incoming states for `eps != 1`, and reproduces `silva_packet_ratio.py` `(c + 1/c)/2` to 6 decimals; (2) **Glue-point weight-jump clock unboundedness (`C06`/`Q03`):** reproduces linear-in-`N` negative growth of squeezed-state expectations for the normal-ordered linear clock (`-3.5709 -> -58.7017` for `N = 25..400`, with potential `-3.2184 -> -58.1380`, `Xi` weight `-2.3672 -> -38.7813`, smooth periodic control `0.0000`), isolating the `sqrt(a) notin H^1` weight-jump threshold at the gluing cut. Scope caveats: linearized single-generator, single-harmonic, single-polarization Dirichlet-sine model on `[eps, 1]` only; accompanying manuscripts are unpublished and not included in the repo."
     }
   ],
   "published_commentary": [
@@ -1378,6 +1561,77 @@
         "C07"
       ],
       "summary": "Unrefereed 8-page research note (Zenodo 10.5281/zenodo.24864794, v2.1, concept 17776540, CC-BY-4.0; PDF-only Zenodo deposit — description references a script `verify_null_cone_optics_v2_1.py` which is not attached to the Zenodo record, so indexed in commentary rather than the executable siphon). Formally withdraws the author's preliminary December 2025 Bulk Network Cosmology (BNC v1.0) scalar wave ansatz via a three-point No-Go audit (vacuum decoupling at n = 1, spin-0 vs. spin-2 mismatch, no action principle) and builds an effective optical reinterpretation on top of Chandrasekaran (arXiv:2611.34924v1) extended with nonnegative null matter flux. Defines dual generator refractive indices n_clock(v, y) = exp(Xi_y(v)) >= 1 and n_lapse(v, y) = exp(Xi_y(1) - Xi_y(v)) >= 1 obeying n_clock n_lapse = exp(Xi_y(1)), derives a Cauchy–Schwarz duality gap whose logarithm expands in even cumulants (Var(Xi) + kappa_4/12 + ...), and notes a Planckian O(l_P^2 / A) BCH factorization anomaly. Explicitly disclaims proposing an independent theory of quantum gravity; adopts arXiv:2611.34924v1's finite-area and finite-microstate projection framing in Eq. (19) without engaging the C06/C07 continuum-clock or closed-cut trace obstructions."
+    },
+    {
+      "id": "P11",
+      "author": "abelest (Ashinofumiba Research)",
+      "affiliation": "Ashinofumiba Research (ORCID 0009-0005-9283-6538)",
+      "title": "Diagonalization of the null-cone radiation cost: an obstruction to implementation in the original Fock representation with all radial and angular modes",
+      "venue": "Zenodo preprint v1 (10.5281/zenodo.24905601, CC-BY-4.0, unrefereed)",
+      "date": "2026-12-06T20:48Z",
+      "url": "https://doi.org/10.5281/zenodo.24905601",
+      "claims_touched": [
+        "C06",
+        "C07"
+      ],
+      "summary": "Unrefereed sequel to P09 (Zenodo 10.5281/zenodo.24905601, concept 24905600, v1, CC-BY-4.0; verified via DataCite and OpenAlex metadata/verbatim abstract while direct automated Zenodo PDF fetch returned HTTP 403). Directly collides with arXiv:2611.34924v4 Sec. 5.3 / App. D.3 (`Eqs. 5.27-5.29`, `D.45`), which diagonalizes the quadratic radiation cost `Q[h]` into oscillators to count graviton states at one loop: under Chandrasekaran's exact boundary conditions (`h(eps) = h(1) = 0`, `varpi(eps) = 0`) for every `0 < eps < 1` and `s > 0`, proves via a finite-support domain vector, an angular-degree-independent positive lower bound on the antilinear Bogoliubov Hilbert-Schmidt norm per harmonic, Shale's criterion, and Derezinski's form-diagonalization theorem that no bounded invertible real symplectic transformation taking `Q[h]` over all radial and angular modes to a positive self-adjoint operator commuting with the original complex structure is unitarily implementable in the original incoming Fock representation `K_A` (even allowing angular-mode mixing). The resulting product vacuum defines a unitarily inequivalent representation on the Weyl algebra."
+    },
+    {
+      "id": "P12",
+      "author": "Hang-Ming Zhang and Lei-Hua Liu",
+      "affiliation": "College of Physics, Jishou University",
+      "title": "Probing Black Hole Area Quantization with Horizon Shear Correlations and Krylov Dynamics",
+      "venue": "arXiv:2612.07567v1 [hep-th] (unrefereed preprint)",
+      "date": "2026-12-04T12:00Z",
+      "url": "https://arxiv.org/abs/2612.07567v1",
+      "claims_touched": [
+        "C07"
+      ],
+      "summary": "40-page unrefereed downstream application (InspireHEP recid 3237855; cites arXiv:2611.34924 as [15], along with Chandrasekaran-Flanagan [13, 14]). Applies Chandrasekaran's bounded relative-boost sine probe `O_eta = sin(j X_L) alpha_eta(sin(j X_R))` and App. D.2 focusing inequality to test equally spaced black-hole area spectra (`spec(H_B) subset h_* + delta Z`, recurrence rapidity `T = 2 pi / delta`) against semiclassical Schwarzschild Hartle-Hawking quadrupole shear correlations `G_sigma = -c_2 / (u_L + u_R)^2`, deriving an `r_h`-independent matching-error lower bound `D_1(2 pi) ~ 0.02433` and SU(1,1) Lanczos/Krylov complexity diagnostics (`C_K^(2)(eta) = 2 C_K^(1)(eta) = 4 sinh^2(eta/2)`). Scope note: inherits `[15]`'s local sine-probe and focusing machinery as inputs rather than auditing Q01-Q04 or C01-C11."
+    },
+    {
+      "id": "P13",
+      "author": "Dmitry S. Ageev",
+      "affiliation": "Steklov Mathematical Institute of Russian Academy of Sciences & Institute for Theoretical and Mathematical Physics (ITMP), Lomonosov Moscow State University",
+      "title": "On the Null-Cone Description of Gravity with Matter in Higher Dimensions",
+      "venue": "arXiv:2612.15375v1 [hep-th] (unrefereed preprint; AI-tool disclosure fn. 1)",
+      "date": "2026-12-09T17:50Z",
+      "url": "https://arxiv.org/abs/2612.15375v1",
+      "claims_touched": [
+        "C01",
+        "C06",
+        "C07",
+        "C09"
+      ],
+      "summary": "116-page higher-dimensional Einstein + nonlinear-sigma-model generalization and systematic assumption audit of arXiv:2611.34924 (InspireHEP recid 3240113; cites Chandrasekaran v2/v3, Mogni P05 [16], and Silva P04 [17]; fn. 1 discloses AI-tool assistance). Explicitly turns Chandrasekaran's core steps into conditional obligations and establishes four sharp findings across Q01-Q04: (1) C01/App. B.1-B.3 independently confirms the finite-cap rim dichotomy in `D = n + 2 >= 3` while working in invertible coframes without addressing Q02's corner Dirac `rank J = 12` locus; (2) C06/Sec. 4.1 & Sec. 5 proves exact 1-mode Beurling-Hormander domain collapse (`hbar^2 alpha beta >= 1 -> {0}`, citing Hormander), flags sharp-null composite-operator distributional obstructions, and proves a general matter infinite-rank theorem (`Eq. 366`): any nonzero geometric projector commuting with noncompact global scalar shifts `V(a)` (`a in R`) carrying a covariant POVM must have `rank P = infty` (finite rank requires compact target `S^1`); (3) C07/Sec. 5 & App. D extends `Q[h]` one-loop mode counting to `log d_rad <= 1 + (s Q_*)^((m+1)/(m+2))` while explicitly showing it requires stronger endpoint BCs than the affine cutoff alone and breaks down across Schwarzschild-Tangherlini horizons where `v(v^(m-1) - a_0)|h'|^2` changes sign; and (4) C09/Sec. 4.2 & Apps. E-F computes exact blunt-cone heat kernels (`K_4^cone = 212/45`, `K_5^cone = 0`, `K_6^cone = -2279/1260`; `c_4 = 257/90`, `c_5 = 1/2`, `c_6 = 241/5040`), uncovers a 6D off-shell conical-vs.-exterior split (`K_6[X] = 25/3 -> K_6^ext = -739/1260`, reconciled to Sen's fixed-ADM-mass `c_6^ADM = -1999/5040` via `delta s_geom|_M = (11/9) log(b/ell_P)`), and explicitly flags reduced-vs.-covariant measure equality `Delta K_D = 0` (`Eq. 281`) as an unproved assumption (`A09`)."
+    },
+    {
+      "id": "P14",
+      "author": "Balaji Venkateswaran",
+      "affiliation": "Independent Researcher",
+      "title": "Relational Einstein-Scalar Dynamics on Null Diamonds: Quartic Gravitational Interactions, Ultraviolet Obstructions and Smooth Localization",
+      "venue": "Zenodo preprint v1.0.0 (10.5281/zenodo.25006554, CC-BY-4.0, unrefereed)",
+      "date": "2026-12-09T09:57Z",
+      "url": "https://doi.org/10.5281/zenodo.25006554",
+      "claims_touched": [
+        "C05",
+        "C06"
+      ],
+      "summary": "Unrefereed sequel to P07/P08 (Zenodo 10.5281/zenodo.25006554, v1.0.0, CC-BY-4.0; verified via DataCite metadata/verbatim abstract while direct automated Zenodo PDF fetch returned HTTP 403). Analyzes small-data real-analytic relational Einstein-scalar transport on a spherical null diamond generated at `O(G)` by the negative quartic Hamiltonian `H_4 = -2 pi int_T M^2 du dv <= 0`, and reports that for a sharp diamond boundary the 4-creation kernel's dyadic blocks grow as `N^4`, so normal-ordered `:H_4:` fails to map the vacuum into Minkowski s-wave Fock space for every ordering or lower-degree counterterm until smoothly localized in retarded time."
+    },
+    {
+      "id": "P15",
+      "author": "Balaji Venkateswaran",
+      "affiliation": "Independent Researcher",
+      "title": "Multiscale Hilbert-Schmidt Divergence and Edge Separation for Time-Smeared Regional Gaussian Operators in a Reflecting Einstein-Scalar Model",
+      "venue": "Zenodo preprint v1.0.0 (10.5281/zenodo.24993135, CC-BY-4.0, unrefereed)",
+      "date": "2026-12-09T04:46Z",
+      "url": "https://doi.org/10.5281/zenodo.24993135",
+      "claims_touched": [
+        "C03",
+        "C06"
+      ],
+      "summary": "Unrefereed sequel to P07/P08 (Zenodo 10.5281/zenodo.24993135, v1.0.0, CC-BY-4.0; verified via DataCite metadata/verbatim abstract while direct automated Zenodo PDF fetch returned HTTP 403). Reports that Gaussian time smearing of width `tau > 0` does not remove sharp-edge UV squeezing in a reflecting Einstein-scalar null-diamond model, giving a multiscale Hilbert-Schmidt lower bound `||Phi_{K,tau}(s)||_HS^2 >= c_1 log(1/tau) - c_1 log log(1/tau) - C_J` and Hilbert-Schmidt edge separation between distinct sharp edges."
     }
   ],
   "specialist_reviews": [],
@@ -1386,13 +1640,13 @@
       "id": "C01",
       "title": "Classical null-cone symplectic reduction & edge-mode corner charges",
       "short_label": "Classical null-cone\nsymplectic reduction",
-      "location": "v2 Sec. 3 Eqs. (3.34)–(3.42), (3.62)–(3.66), App. A.1–A.4 Eqs. (A.14), (A.18), (A.43)–(A.48b), App. B (B.17), Sec. 4.4 (4.15)–(4.16) (v1: Sec. 3 pp. 11–24, App. A–B, Eqs. 4.21–4.22)",
+      "location": "v2/v4 Sec. 3 Eqs. (3.34)–(3.42), (3.62)–(3.66), App. A.1–A.4 Eqs. (A.14), (A.18), (A.43)–(A.48b), App. B (B.1), (B.17), Sec. 4.4 (4.15)–(4.16) (v1: Sec. 3 pp. 11–24, App. A–B, Eqs. 4.21–4.22)",
       "statement": "Solving the first-order gravitational constraints on intersecting null cones yields a reduced phase space at finite G_N whose symplectic form couples corner boost charge K(y) = ρ_S(y)²/(8π G_N) to radiative shear modes α = (1/4) ∫ v² (∂_v q̄)^{AB} δq̄_{AB} dv, with internal boundary terms canceling upon gluing.",
       "depends_on": [],
       "status": "open_or_blocked",
       "substatus": "partial_audit",
       "horizon": "incremental",
-      "epistemic_note": "Finite-cap rim (d log(−n_C·ℓ) ∧ dμ_C = 0) & v2 App. A.4 Darboux PDE/shift ({Q, P} = −1, F/2 on K = 2ρ) audited in Audits 05, 18 & 20; continuum function-space PDE, inverse-chart stability & angular Dirac invertibility remain open.",
+      "epistemic_note": "Audits 05, 18, 20 & 33 verify finite-cap rim cancellation under d log(−n_C·ℓ) ∧ dμ_C = 0 (reconciled across D = 4, 5, 6 with Ageev P13 App. B and Hrytseniak–Mrini–Riello–Schiavina arXiv:2612.10036 two-corner Diff(S²) ⋉ C^∞(S²) superselection), prove globally on shell that det(J^T J) = 2²⁶ I₃³(I₁I₂ − I₃) ≥ 2²⁹ I₃⁴ (rank J = 12 iff rank e = 3, plus isotropic off-shell λ = 2 rank drop), and certify small/moderate-shear Banach-ball CAP existence for App. A.4 Eq. (A.44) (δ = 0.15, 0.30; breakdown at δ = 0.65; corroborating Santos arXiv:2612.00157 higher radial/angular regularity beyond ultralocal shear data). Global large-shear PDE & full 4D inverse-chart stability remain open (Q02).",
       "conditional_assumptions": [
         "Caustic-free finite cap v = eps > 0",
         "Differentiated normal-data matching across internal cuts (Eq. 3.62)"
@@ -1442,7 +1696,17 @@
         "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_exact_clock_jensen.py",
         "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_geometric_clock_and_modular.py",
         "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_two_cone_bessel.py",
-        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/two_cone_bessel.py"
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/two_cone_bessel.py",
+        "audits/33-q02-corner-dirac-locus-and-darboux-pde/MUTATION_AUDIT.md",
+        "audits/33-q02-corner-dirac-locus-and-darboux-pde/PROOF.md",
+        "audits/33-q02-corner-dirac-locus-and-darboux-pde/audit.json",
+        "audits/33-q02-corner-dirac-locus-and-darboux-pde/bareiss_int.py",
+        "audits/33-q02-corner-dirac-locus-and-darboux-pde/cap_superselection.py",
+        "audits/33-q02-corner-dirac-locus-and-darboux-pde/corner_dirac_locus.py",
+        "audits/33-q02-corner-dirac-locus-and-darboux-pde/darboux_pde_cap.py",
+        "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_cap_superselection.py",
+        "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_corner_dirac_locus.py",
+        "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_darboux_pde_cap.py"
       ],
       "layer1_witnesses": [
         {
@@ -1780,6 +2044,132 @@
           "symbol": "test_nonperturbative_rays_converge_to_the_exact_coefficients",
           "scope": "Taylor-series Jacobi fields and per-ray Newton solves converge to the exact eta^2 coefficients with O(eta^2) error. The areas from both tips agree to 1e-14 and quadrature refinement changes Y by less than 1e-13.",
           "audit_id": "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_corner_dirac_locus.py",
+          "symbol": "test_bareiss_integer_determinant_rank_and_pfaffian_invariants",
+          "scope": "Exact division-free Python int Bareiss determinant (with row swaps), complete-pivoting rank and certified nonzero minor, exact skew-symmetric Bareiss Pfaffian satisfying Pf(A)^2 == det(A) and swap sign flip, exact LCM rational scaling, and type/skew validation.",
+          "audit_id": "33-q02-corner-dirac-locus-and-darboux-pde"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_corner_dirac_locus.py",
+          "symbol": "test_ultralocal_gram_determinant_global_o4_o3_invariant_factorization",
+          "scope": "Proves global O(4) x O(3) identity det(J(e)^T J(e)) = 2^26 * I_3^3 * (I_1 I_2 - I_3) >= 2^29 I_3^4, pins the Eq. (3.4) eps_{0123} = +1 time-gauge orientation, checks Cauchy-Binet I_3 = sum_I N_I(e)^2, and matches exact Bareiss determinants across spacelike, null, timelike, isotropic, dense integer, and bifurcation coframes.",
+          "audit_id": "33-q02-corner-dirac-locus-and-darboux-pde"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_corner_dirac_locus.py",
+          "symbol": "test_null_cone_coframe_factorization_and_on_shell_rank_drop_strata",
+          "scope": "Exact null-cone coframe factorization det(J^T J) = 2^26 rho_{nl}^6 (det q)^3 tr(q)(rho_{nl}^4 + rho_{nl}^2 tr(q) + det q), explicit 24x24 skew-symmetry check, and exact Bareiss certification of all on-shell rank strata: regular/bifurcation (rank J=12, M=24), null-generator collapse & 1D caustic pinch (rank J=9, M=18), apex collapse (rank J=6, M=12), and zero coframe (rank 0).",
+          "audit_id": "33-q02-corner-dirac-locus-and-darboux-pde"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_corner_dirac_locus.py",
+          "symbol": "test_off_shell_dirac_locus_complete_factorization_and_isotropic_coalescence",
+          "scope": "Complete symbolic factorization of det(d_e Phi)|_{pi = lam P(e)} into Euler (lam - 3), six shear factors (lam-1)^2 s_i^2 s_j^2 - s_k^4, and quadratic Q(lam) = 2 I_3 lam^2 + (lam - 1)(I_1 I_2 - 9 I_3); exact Bareiss certification on isotropic slice showing rank M = 14 (lam=0), 24 (lam=1), 18 (lam=2), and 22 (lam=3).",
+          "audit_id": "33-q02-corner-dirac-locus-and-darboux-pde"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_corner_dirac_locus.py",
+          "symbol": "test_off_shell_anisotropic_shear_and_quadratic_hypersurfaces_bareiss",
+          "scope": "Exact Bareiss certification of every rational off-shell rank-drop hypersurface on anisotropic coframe diag(2, 1, 1): regular on-shell lam=1 (rank M=24), quadratic root lam=3/4 in (0,1) (rank M=22), shear roots lam=1/2, 3/2 (rank M=20) and lam=5 (rank M=22), Euler lam=3 (rank M=22), shear-quadratic intersection lam=-3 (rank M=20), and off-locus lam=2 (rank M=24).",
+          "audit_id": "33-q02-corner-dirac-locus-and-darboux-pde"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_corner_dirac_locus.py",
+          "symbol": "test_sector_b_12x12_corner_radiative_pfaffian_and_real_positivity",
+          "scope": "Exact symbolic factorization of det(M_B) for Sector B n = 2, 4, 6 (exact 12x12 at n = 6) into K_+^n times squared quadratics in b with strictly negative discriminants (-3, -27, -75) and explicit sum-of-squares positivity over R, plus oriented corner boost pairing and first-class common-boost kernel checks.",
+          "audit_id": "33-q02-corner-dirac-locus-and-darboux-pde"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_corner_dirac_locus.py",
+          "symbol": "test_sector_b_bareiss_rank_drop_at_area_collapse_and_odd_mode_staggered_kernel",
+          "scope": "Exact integer Bareiss certification of Sector B M_B across n = 2..6 (dim 8..12) at K_+ = 3/2 vs K_+ = 0 (corner area collapse drops rank to 6 for every n; odd n = 3, 5 drop rank by 1 due to staggered zero mode), plus exact rational pin of the -2 K_+ dJ shear dressing entry M_B[0,4] = 17(z1 - z0)/64.",
+          "audit_id": "33-q02-corner-dirac-locus-and-darboux-pde"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_darboux_pde_cap.py",
+          "symbol": "test_simplex_wiener_algebra_and_bit_exact_radix_int64_matmul",
+          "scope": "Verifies exact Vandermonde submultiplicativity of simplex weights w_{m,n}, integral-operator degree decay nu/(m+n+1), closed-form pole norm & tail of W = a/(1 - a(tr + tl)), bit-exact radix-2^18 int64 matrix multiplication and residual 2^{2S} I - A_int J_int against Python int, and pre-matmul overflow guard.",
+          "audit_id": "33-q02-corner-dirac-locus-and-darboux-pde"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_darboux_pde_cap.py",
+          "symbol": "test_darboux_pde_cap_certifies_asymmetric_curved_small_shear_solution",
+          "scope": "100% rigorous mpmath.iv + bit-exact int64 Radii-Polynomial CAP certifying existence, uniqueness, and real-analyticity of asymmetric two-polarization curved H^2 Eq. (A.44) on T_{0.5} at delta = 0.15, N = 14 (Z_0 < 1e-5, Z_1^{tot} < 0.40 with analytical lower-floor soundness check, r_* = 3.00e-3, p(r_*) < 0, and consistent E = exp(2 Z^1) > 0).",
+          "audit_id": "33-q02-corner-dirac-locus-and-darboux-pde"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_darboux_pde_cap.py",
+          "symbol": "test_darboux_pde_cap_encloses_exact_curved_hyperbolic_geodesic_solution",
+          "scope": "Certifies the exact closed-form curved 2D H^2 geodesic solution Z = (log cosh U, tanh U) with w U = delta*(r(1-r) + l(1-l)) at eps = 0.5, delta = 0.15, N = 14 (r_* = 3.93e-3, p(r_*) < 0), verifying exact containment of all 7 fields (Z^1, Z^2, u^1, u^2, v^1, v^2, E) inside certified mpmath.iv boxes at 5 interior and hypotenuse points.",
+          "audit_id": "33-q02-corner-dirac-locus-and-darboux-pde"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_darboux_pde_cap.py",
+          "symbol": "test_darboux_pde_cap_moderate_shear_certification_and_large_shear_breakdown",
+          "scope": "Maps certified curved small/moderate shear existence (delta = 0.15, N = 14 and delta = 0.30, N = 16 both certified) against large-shear Radii-Polynomial breakdown (delta = 0.65, N = 14 uncertified) with monotonic growth of Z_1^{tot} and nonlinear Lipschitz constant Z_2.",
+          "audit_id": "33-q02-corner-dirac-locus-and-darboux-pde"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_darboux_pde_cap.py",
+          "symbol": "test_darboux_pde_cap_rejects_inadmissible_domain_and_tightens_with_degree",
+          "scope": "Verifies fail-fast rejection of inadmissible analyticity parameters (a*nu >= 1 or nu <= 1) and strict monotonic tightening of Y_0, Z_1^{tot}, and certified Banach-ball radius r_* (>2x reduction) under degree refinement N = 14 -> 16.",
+          "audit_id": "33-q02-corner-dirac-locus-and-darboux-pde"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_darboux_pde_cap.py",
+          "symbol": "test_santos_bondi_sachs_second_radial_and_angular_regularity_obstruction",
+          "scope": "Derives exact principal second-derivative coefficients of R_{xx} for App. B.1 Eq. (B.1) Bondi-Sachs metric on a general non-axisymmetric background and verifies the angular-radial commutator [d_x, d_t - (F/2) d_r - V^1 d_x] sources -(d_x F/2) d_r^2 q_11 - (d_x V^1) d_r d_x q_11, contrasting App. A.4's ultralocal shear regularity with Santos arXiv:2612.00157v1.",
+          "audit_id": "33-q02-corner-dirac-locus-and-darboux-pde"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_cap_superselection.py",
+          "symbol": "test_ageev_general_d_b2_b3_identity_and_fixed_area_rim_annihilation",
+          "scope": "Proves Ageev arXiv:2612.15375v1 Eqs. (B.1)-(B.4) symbolically on a curved H^2 target in D = 4, 5, 6 (n = 2, 3, 4), verifying exact fixed-physical-area rim annihilation, nonzero fixed-fraction rim bracket, and exact shear-dependent moving-rim mu = (n-1)/v + kappa term (+1/10 at n=3, zero shear).",
+          "audit_id": "33-q02-corner-dirac-locus-and-darboux-pde"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_cap_superselection.py",
+          "symbol": "test_general_d_closure_defect_and_audit05_1_over_256_specialization",
+          "scope": "Proves exact closure defect d(Omega_literal) = -d(R_frac) = eps^{n+1}(eps - 1)^4 / n in D = 4, 5, 6 (reproducing Audit 05's +1/256 at D = 4, eps = 1/2, plus 1/768 at D = 5 and 1/2048 at D = 6), exact cancellation d(Omega_literal + R_frac) = 0, and exact closure d(Omega_literal) = 0 under fixed physical cap area.",
+          "audit_id": "33-q02-corner-dirac-locus-and-darboux-pde"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_cap_superselection.py",
+          "symbol": "test_general_d_a18_rim_two_form_admissibility_and_cutoff_scaling",
+          "scope": "Proves general-D Eq. (A.18) rim two-form -2 d log(-n_C.ell) ^ d mu_C has fixed-fraction component -alpha b^n log(b)/n = Theta(b^n |log b|) (not O(b^n)) and tilting component b^n/tau in D = 4, 5, 6, and vanishes identically under either fixed physical cap area A b^n = C or fixed boost tilt tau = 2 exp(L(b)).",
+          "audit_id": "33-q02-corner-dirac-locus-and-darboux-pde"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_cap_superselection.py",
+          "symbol": "test_hrytseniak_flux_algebra_coadjoint_action_vorticity_and_kks_form",
+          "scope": "Verifies Hrytseniak-Mrini-Riello-Schiavina arXiv:2612.10036v1 Sec. 6.1-6.4: exact Diff(S^2) x| C^inf(S^2) Jacobi identity, coadjoint representation Eq. (73), boost-invariance of vorticity F_pi = d pi / eps_C, KKS 2-form Eq. (82) divergence identity (stabilizer invariance), zero total S^2 vorticity, and Arnold-Khesin SDiff restriction (-pi^2/2).",
+          "audit_id": "33-q02-corner-dirac-locus-and-darboux-pde"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_cap_superselection.py",
+          "symbol": "test_hrytseniak_damour_two_corner_orbit_decoupling_and_raychaudhuri_bvp",
+          "scope": "Verifies arXiv:2612.10036v1 Sec. 6.3 Eqs. (74)-(77): zero-shear Damour two-corner orbit decoupling (vorticity 0 at C^+ mapping to sin(theta) sin(phi) != 0 at C^-), exact positive-shear Raychaudhuri BVP solution, Wronskian identity, balance laws (74)-(75), stationary-corner area gain (77) E^+/E^- = sec(omega), and non-existence of simultaneous theta = 0 at both corners for omega > 0.",
+          "audit_id": "33-q02-corner-dirac-locus-and-darboux-pde"
         }
       ],
       "layer2_review": {
@@ -1859,7 +2249,17 @@
         "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_gluing_and_smatrix.py",
         "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_replica_oneloop.py",
         "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/v3_gluing_and_smatrix.py",
-        "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/v3_replica_oneloop.py"
+        "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/v3_replica_oneloop.py",
+        "audits/33-q02-corner-dirac-locus-and-darboux-pde/MUTATION_AUDIT.md",
+        "audits/33-q02-corner-dirac-locus-and-darboux-pde/PROOF.md",
+        "audits/33-q02-corner-dirac-locus-and-darboux-pde/audit.json",
+        "audits/33-q02-corner-dirac-locus-and-darboux-pde/bareiss_int.py",
+        "audits/33-q02-corner-dirac-locus-and-darboux-pde/cap_superselection.py",
+        "audits/33-q02-corner-dirac-locus-and-darboux-pde/corner_dirac_locus.py",
+        "audits/33-q02-corner-dirac-locus-and-darboux-pde/darboux_pde_cap.py",
+        "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_cap_superselection.py",
+        "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_corner_dirac_locus.py",
+        "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_darboux_pde_cap.py"
       ],
       "layer1_witnesses": [
         {
@@ -2204,6 +2604,20 @@
           "symbol": "test_operator_ordering_shifts_the_two_to_two_amplitude_at_order_hbar",
           "scope": "Weyl vs normal ordering of g X (1 + mu sum |z|^2) + kappa sum |z|^4: <34|H_W - H_N|12> = 4 g mu hbar^3 from general symmetrisation; S_N = -i sin theta, S_W = -i sin(theta(1 + 4 mu hbar)), difference -4 i mu theta cos theta hbar; both satisfy (7.6); the quartic term re-phases by e^{-6 i kappa hbar T}.",
           "audit_id": "28-v3-c09-replica-zero-modes-and-sec47-gluing"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_darboux_pde_cap.py",
+          "symbol": "test_darboux_pde_cap_hypotenuse_canonical_pair_and_a47_derivative_bounds",
+          "scope": "Certifies Eq. (A.45b) hypotenuse canonical pair (Q^a, P_a) enclosures, outer-cut matching Q(0) = z_R(eps) and Q(a) = z_L(eps), single-cone reflection symmetry, Eq. (A.47) forward derivative bound <= M_0/eps^2, and strict disjointness of curved H^2 momentum P_2 and norm |d_r Z|_g from flat-metric formulas at delta = 0.30.",
+          "audit_id": "33-q02-corner-dirac-locus-and-darboux-pde"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_cap_superselection.py",
+          "symbol": "test_adm_compatible_corner_form_reconciles_a18_and_superselection_leaves",
+          "scope": "Verifies arXiv:2612.10036v1 Prop. 7.3, Prop. 7.8, and Remark 7.9: exact boost-shift gauge invariance of the ADM-compatible corner two-form matching Chandrasekaran Eq. (A.18), and exact collapse of the cap-rim two-form under fixed physical cap area or frozen cap normal to isolate cleanly defined two-corner symplectic superselection leaves.",
+          "audit_id": "33-q02-corner-dirac-locus-and-darboux-pde"
         }
       ],
       "layer2_review": {
@@ -2238,7 +2652,7 @@
       "id": "C03",
       "title": "GNS Hilbert space H_ω and Type I factor via pure extension ω",
       "short_label": "GNS Hilbert space H_ω\n& Type I factor",
-      "location": "v2 Sec. 4.3 (4.9)–(4.13), REVISED Sec. 4.5 (4.21)–(4.30) Fig. 18 (pp. 34–36), App. F.1–F.2 (pp. 93–96), fn. 25 (p. 45), Sec. 7.2 (p. 61) (v1: Sec. 4.2 Eqs. 4.7–4.19b, fn. 20)",
+      "location": "v2/v4 Sec. 4.3 (4.9)–(4.13), REVISED Sec. 4.5 (4.21)–(4.30) Fig. 18 (pp. 34–36), App. F.1–F.2 (pp. 93–96), fn. 25 (p. 45), Sec. 7.2 (p. 68) (v1: Sec. 4.2 Eqs. 4.7–4.19b, fn. 20)",
       "statement": "Extending the incoming fixed-area Gaussian state on the incoming C*-subalgebra (generating M_A = B(K_A)) to a pure state ω on A produces an irreducible GNS representation H_ω with π_ω(A)'' = B(H_ω) (a Type I factor); separately, cap-deformation conditions yield the algebra unitary U_M (before Eq. 4.18), which acts unitarily on H_ω.",
       "depends_on": [
         "C02"
@@ -2246,7 +2660,7 @@
       "status": "open_or_blocked",
       "substatus": "partial_audit",
       "horizon": "conditional",
-      "epistemic_note": "Subfactor decoupling (Audit 10) & v2 Sec. 4.5/App. F physical overlap & (F.12) shells (Audit 21) verified while separating positivity, source-relation descent, purity & uniqueness; continuum fn. 25/Sec. 7.2 equivalence remains open (T06).",
+      "epistemic_note": "Audits 10, 21 & 32 (Lean 4) verify subfactor decoupling, finite-resolution overlap positivity & (F.12) shells, while formally separating purity, norm-discontinuous Weyl families, and ZFC Naimark nonseparability (Tanaka arXiv:2609.26930; Fewster–Janssen–Rejzner arXiv:2611.36243). External replay S33 (SamarjeetMalik) further exhibits log-divergent Shale norms between incoming linear Gaussian states (fn. 25), and Audit 30 certifies P11's continuum Shale obstruction on v4 Sec. 5.3 Q[h]. Continuum fn. 25/Sec. 7.2 equivalence remains open (T06).",
       "conditional_assumptions": [
         "Kadison-Singer (1959) guarantees existence of a pure extension, not unitary equivalence when relative commutant M_A' cap A is nontrivial (cf. Marcus-Spielman-Srivastava arXiv:1306.3969 for abelian MASAs only)"
       ],
@@ -2269,7 +2683,13 @@
         "audits/21-v2-c03-physical-state-extension/test_insertion.py",
         "audits/21-v2-c03-physical-state-extension/test_overlap.py",
         "audits/21-v2-c03-physical-state-extension/test_reflection.py",
-        "audits/21-v2-c03-physical-state-extension/test_shells.py"
+        "audits/21-v2-c03-physical-state-extension/test_shells.py",
+        "audits/32-lean-c03-j05-c11-formal-synthesis-lean/GNSIntertwinerAudit.lean",
+        "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
+        "audits/32-lean-c03-j05-c11-formal-synthesis-lean/ContinuousOSBridgeAudit.lean",
+        "audits/32-lean-c03-j05-c11-formal-synthesis-lean/VerifyAxioms.lean",
+        "audits/32-lean-c03-j05-c11-formal-synthesis-lean/PROOF.md",
+        "audits/32-lean-c03-j05-c11-formal-synthesis-lean/lakefile.toml"
       ],
       "layer1_witnesses": [
         {
@@ -2551,6 +2971,83 @@
           "symbol": "test_smoothed_shell_fourier_locality_and_dyadic_majorant",
           "scope": "Compares the position-space quadratic shell integrated against a fixed Poisson profile with its Fourier contraction, tests its local leading coefficient at five cutoffs, and checks the finite dyadic geometric majorant.",
           "audit_id": "21-v2-c03-physical-state-extension"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/GNSIntertwinerAudit.lean",
+          "symbol": "GNSIntertwiner.gns_canonical_unitary_equivalence",
+          "scope": "Two cyclic *-representations of an abstract rational *-algebra implementing the same vector state are intertwined by a unique unitary intertwiner sending om1 to om2.",
+          "audit_id": "32-lean-c03-j05-c11-formal-synthesis-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/GNSIntertwinerAudit.lean",
+          "symbol": "GNSIntertwiner.schur_intertwiner_zero_or_bijective",
+          "scope": "Schur's lemma: every linear intertwiner between two algebraically irreducible *-representations is either identically zero or bijective.",
+          "audit_id": "32-lean-c03-j05-c11-formal-synthesis-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/GNSIntertwinerAudit.lean",
+          "symbol": "GNSIntertwiner.schur_commutant_eigenvalue_forces_scalar",
+          "scope": "Any commutant intertwiner of an irreducible *-representation that admits a rational eigenvalue is globally scalar.",
+          "audit_id": "32-lean-c03-j05-c11-formal-synthesis-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/GNSIntertwinerAudit.lean",
+          "symbol": "GNSIntertwiner.pure_isometric_intertwiner_phase_rigidity",
+          "scope": "Two isometric intertwiners out of an irreducible rational *-representation aligned up to a scalar on one nonzero vector agree everywhere up to sign (+1 or -1).",
+          "audit_id": "32-lean-c03-j05-c11-formal-synthesis-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/GNSIntertwinerAudit.lean",
+          "symbol": "GNSIntertwiner.mat2_commutant_is_scalar",
+          "scope": "Non-vacuity witness: every commutant intertwiner of the defining irreducible *-representation of M_2(Q) on Q^2 is an exact scalar multiple of the identity.",
+          "audit_id": "32-lean-c03-j05-c11-formal-synthesis-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/GNSIntertwinerAudit.lean",
+          "symbol": "GNSIntertwiner.uncountable_separated_family_nonseparable",
+          "scope": "Any uniformly delta-separated family (delta > 0) indexed by an uncountable type admits no countable dense approximating sequence in a rational-valued metric space.",
+          "audit_id": "32-lean-c03-j05-c11-formal-synthesis-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/GNSIntertwinerAudit.lean",
+          "symbol": "GNSIntertwiner.weyl_cantor_family_nonseparable",
+          "scope": "Concrete Weyl norm-separation witness: the uncountable binary-sequence family at pairwise distance 2 has no countable dense subset.",
+          "audit_id": "32-lean-c03-j05-c11-formal-synthesis-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/GNSIntertwinerAudit.lean",
+          "symbol": "GNSIntertwiner.weyl_rat_line_nowhere_continuous",
+          "scope": "Any uniformly separated Weyl family parametrized by Q is discontinuous at every rational parameter value, obstructing norm integration.",
+          "audit_id": "32-lean-c03-j05-c11-formal-synthesis-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/GNSIntertwinerAudit.lean",
+          "symbol": "GNSIntertwiner.separated_family_no_continuous_map_from_connected",
+          "scope": "No connected metric space with two distinct points (including every Dedekind-complete ordered interval) admits a continuous uniformly separated map.",
+          "audit_id": "32-lean-c03-j05-c11-formal-synthesis-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/GNSIntertwinerAudit.lean",
+          "symbol": "GNSIntertwiner.powerNatModFin_no_minimal_proj",
+          "scope": "Concrete atomless projection algebra P(N)/Fin constructed via parity halving has zero minimal (rank-1 / compact) projections.",
+          "audit_id": "32-lean-c03-j05-c11-formal-synthesis-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/GNSIntertwinerAudit.lean",
+          "symbol": "GNSIntertwiner.naimark_unique_irrep_independent_of_minimal_proj",
+          "scope": "Model-theoretic Naimark separation: UniqueIrrepClass is consistent with both HasMinimalProj (M_2(Q)) and its negation (atomless P(N)/Fin foil) without a separability axiom (A07 narrowing).",
+          "audit_id": "32-lean-c03-j05-c11-formal-synthesis-lean"
         }
       ],
       "layer2_review": {
@@ -2567,7 +3064,9 @@
         "S08",
         "S12",
         "S13",
-        "S21"
+        "S21",
+        "S31",
+        "S33"
       ],
       "open_obligations": [
         "Merged partial milestone (Audit 10, Claude Opus 5.5, T06, 16 core Lean 4 checks): proves finite-dimensional decoupling showing positive extensions of a pure incoming vector state on M_n ⊗ 1 are parametrized exactly by states of the relative commutant 1 ⊗ B, proves an abstract central-support theorem killing all intertwiners (and all clock-compressed intertwiners), exhibits two irreducible mutually inequivalent pure extensions in M_2 ⊕ M_2 agreeing on the whole incoming algebra and clock projection, and proves simple-commutant conjugacy and diagonal-MASA uniqueness contrasts.",
@@ -2672,7 +3171,7 @@
       "id": "C05",
       "title": "Gravitational-focusing UV bounds (v2 Sec. 4.4/4.6; supersedes v1 Li₂ pair overlap)",
       "short_label": "Gravitational-focusing\nUV bounds (v2)",
-      "location": "v2/v3 Sec. 4.4 Eqs. (4.14)–(4.20) + App. C.4 (C.24a)–(C.27) & Sec. 4.6 (4.31)–(4.40) + App. F.4 + v3 NEW Sec. 4.7 Eqs. (4.41)–(4.51) pp. 39–40 (v1: Sec. 4.4 Li₂ Eqs. 4.32–4.34 deleted)",
+      "location": "v4 Sec. 4.4 Eqs. (4.14)–(4.20) + UNPACKED App. C.4 (C.24)–(C.34) (v3: C.24a–C.27) & Sec. 4.6 (4.31)–(4.40) + App. F.4 + v3/v4 Sec. 4.7 Eqs. (4.41)–(4.51) (v1: Sec. 4.4 Li₂ deleted)",
       "statement": "With the specified Gaussian variance (Δq_k)² = 1/(2sk) and boundary mode-rotation unitary in Eq. (4.32), the centered mode sum yields Li₂(e^{-2i/s})/(2s²) at finite G_N while expanding inside the sum to O(G_N³) yields -i/s³ [log N + O(1)].",
       "depends_on": [
         "C03"
@@ -2680,7 +3179,7 @@
       "status": "open_or_blocked",
       "substatus": "partial_audit",
       "horizon": "sharp",
-      "epistemic_note": "v1 Li₂ sum deleted in v2 (Audit 03 archived as v1-only, G04); v2 Audit 19 isolates constant-mode Weyl midpoint control (a_R ~ R/10), and v3 Audit 28 audits NEW Sec. 4.7 cone-gluing energy (exposing quantum indefiniteness λ_min = −0.1136 and an N-mode Eq. 4.51 tightness countermodel).",
+      "epistemic_note": "v1 Li₂ sum deleted in v2 (Audit 03 archived, G04); v2 Audit 19 isolates the constant-mode Weyl midpoint obstruction (a_R ~ R/10), v3 Audit 28 exposes Sec. 4.7 quantum indefiniteness (λ_min = −0.1136) and Eq. (4.51) countermodel, and v4 Audit 30 confirms unpacked App. C.4 (C.24)–(C.34) leaves A06 unresolved: even Qiu–Xiong's sharp Weyl Hausdorff–Young inequality (arXiv:2609.10424v3; 7.75× tighter on localized Gaussians) diverges as Θ(R^(1/p)) on chirp a_R (see also Venkateswaran P14–P15).",
       "conditional_assumptions": [
         "Assumes chosen linear-in-k boundary phase unitary (p. 33), (Delta q_k)^2 = 1/(2sk), Eq. (4.9) pair amplitude, and Wick factor 2"
       ],
@@ -2710,7 +3209,17 @@
         "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_gluing_and_smatrix.py",
         "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_replica_oneloop.py",
         "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/v3_gluing_and_smatrix.py",
-        "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/v3_replica_oneloop.py"
+        "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/v3_replica_oneloop.py",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/MUTATION_AUDIT.md",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/PROOF.md",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/audit.json",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/iv_quad.py",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/shale_obstruction.py",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_shale_obstruction.py",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_app_c4_weyl.py",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_sec53_qh.py",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/v4_app_c4_weyl.py",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/v4_sec53_qh.py"
       ],
       "layer1_witnesses": [
         {
@@ -2943,6 +3452,55 @@
           "symbol": "test_positive_matching_weight_drives_glued_area_to_infinity",
           "scope": "Weight (s/s_ref)^{alpha N} with a fixed 1.55% packet change: closed-form check at alpha N = 0, Pr(s <= 12) from 0.856 to 7e-124 under an exact (s0/s1)^{alpha N} bound, exponential rates, <s> within 1% of the saddle (33.7 at alpha N = 400); (4.51) holds with right side 4e124.",
           "audit_id": "28-v3-c09-replica-zero-modes-and-sec47-gluing"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_app_c4_weyl.py",
+          "symbol": "test_v4_c28_c29_c33_exact_identities_and_iv_quadrature",
+          "scope": "Verifies v4 (C.28) pi e^{-2 Qbar}, (C.29) sharp sqrt(D/3) bound and Gram log-determinants, (C.33) closed F_eps(r) against mpmath.iv quadrature, delta h_S = F_eps(h_S' - h_S/v), and symmetrized kernel |k|k' - k|k'| = 0 on same-sign frequencies.",
+          "audit_id": "30-v4-sec53-qh-and-app-c4-weyl-focusing"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_app_c4_weyl.py",
+          "symbol": "test_v4_c34_sign_and_minus_lambda_over_two_coefficient",
+          "scope": "Verifies v4 (C.34) strict negativity and -(lambda/2) int F_eps v psi^2 dr asymptote on a smooth compact bump at J = 128, 512, 2048: derivative term cancels to < 1e-5 and ratio to mpmath.iv leading term converges to 1.00066.",
+          "audit_id": "30-v4-sec53-qh-and-app-c4-weyl-focusing"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_app_c4_weyl.py",
+          "symbol": "test_v4_c28_c30_separable_midpoint_amplification_vs_naive_density",
+          "scope": "Proves symbolically (cross-checked by 2D quadrature to 1e-12) that Op_W(e^{alpha q - p^2/(2 sigma^2)}) chi_0 carries exact Weyl-midpoint amplification exp(alpha^2 hbar^2/(4 sigma^2)) > 1 missed by naive |chi_0(Qbar^1)|^2 density averaging.",
+          "audit_id": "30-v4-sec53-qh-and-app-c4-weyl-focusing"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_app_c4_weyl.py",
+          "symbol": "test_v4_c28_c30_chirp_family_refutes_naive_plancherel_density_mixing",
+          "scope": "Certifies in mpmath.iv (cross-checked by 2D quadrature to 1e-12) that Audit 19's chirp a_R has full Weyl output norm^2 > R/10 (> 100.2 at R=1000) while v4's naive Plancherel + Qbar^1-density bound stays fixed at 1/(2 sqrt(pi)) ~ 0.282.",
+          "audit_id": "30-v4-sec53-qh-and-app-c4-weyl-focusing"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_app_c4_weyl.py",
+          "symbol": "test_qiu_xiong_weyl_hausdorff_young_gaussian_control_and_saturation",
+          "scope": "Certifies Qiu-Xiong Eq. (2) (arXiv:2609.10424v3) in mpmath.iv on Gaussian Weyl symbols a_gamma: strict bound < C_p^2 ||f||_{L^p} = (p' gamma)^{-1/p'}, saturation -> 1 as gamma -> 0^+, and > 7.7x gain over Plancherel at gamma=0.001, p=1.25.",
+          "audit_id": "30-v4-sec53-qh-and-app-c4-weyl-focusing"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_app_c4_weyl.py",
+          "symbol": "test_qiu_xiong_quantum_sharp_young_beam_splitter_saturation",
+          "scope": "Certifies Qiu-Xiong Quantum Sharp Young inequality (arXiv:2612.16469v1, Eq. 1.2) in mpmath.iv on 1-mode thermal Gaussians through a beam splitter B_eta across three (p, q, eta) tuples, saturating > 0.9999999 as nbar -> oo.",
+          "audit_id": "30-v4-sec53-qh-and-app-c4-weyl-focusing"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_app_c4_weyl.py",
+          "symbol": "test_qiu_xiong_lp_weyl_bounds_cannot_rescue_a06_chirp_obstruction",
+          "scope": "Checks closed symplectic FT f_R of a_R against 96x96 2D Gauss-Hermite to < 1e-13 and certifies in mpmath.iv that ||f_R||_{L^p} = Theta(R^{1/p}) -> +oo for all 1 <= p <= 2 while ||Op_W(a_R)||_op = Omega(sqrt(R)) -> +oo despite ||a_R||_{L^oo} = 1, proving L^p Weyl bounds do not close A06.",
+          "audit_id": "30-v4-sec53-qh-and-app-c4-weyl-focusing"
         }
       ],
       "layer2_review": {
@@ -2986,7 +3544,7 @@
       "id": "C06",
       "title": "Existence of states in causal diamond Hilbert space H_D = P_D H_ω",
       "short_label": "Causal diamond\nclock-state existence",
-      "location": "v2/v3 Sec. 5.1–5.2 Eqs. (5.1)–(5.25), fn. 22–23, App. C.2 (C.11)–(C.18); v3 Sec. 7.2 Eq. (7.2) pp. 67–68; tension with Sec. 4.6 fn. 18 (v1: Sec. 4.3/5.1, fn. 18)",
+      "location": "v4 Sec. 5.1–5.2 Eqs. (5.1)–(5.25), fn. 22–23, App. C.2 (C.11)–(C.18); Sec. 7.2 Eq. (7.2) p. 68 (unchanged in v4); tension with Sec. 4.6 fn. 18 (v1: Sec. 4.3/5.1, fn. 18)",
       "statement": "Taking Ξ_* → ∞ at fixed L > 0 yields |Ψ_L⟩ = L(L + U)⁻¹ P_M |Ω_A⟩ (Eq. C.13), and then taking L → ∞ yields lim_{L→∞} lim_{Ξ_*→∞} ⟨Ω_A | U(Ξ_*)(L + U(Ξ_*))⁻¹ | Ω_A⟩ = lim_{L→∞}(1 - ⟨Ω_A | Ψ_L⟩) = ‖(1 - P_M)|Ω_A⟩‖² (Eq. C.14 and the following sentence); Sec. 5.1 offers 'strong evidence' (p. 37) via the cutoff-plus-focusing-tail estimate Eq. (5.16) (flagged heuristic in fn. 18) that this limit vanishes so ‖P_D |Ω_A⟩‖² → 1 as ℓ(D) → ∞ and H_D is non-empty.",
       "depends_on": [
         "C03"
@@ -2994,7 +3552,7 @@
       "status": "acknowledged_obligation",
       "substatus": "author_flagged_heuristic",
       "horizon": "programme",
-      "epistemic_note": "Author-flagged heuristic (v2/v3 fn. 23; v3 Sec. 7.2 concedes M = K_A unproved and links C06 + C07 to discrete unbounded clock spectrum = A03); Audits 02, 08, 16, 17, 22, 23, 25, 26 (Lean 4) & 27 (J03/J05) prove finite-cutoff escape, exact-clock Jensen-minorant gap plateau on H² vs. unsubtracted Fibonacci collapse / angular degeneracy, flat s-wave two-cone Bessel vacuum disjointness (P07/P08), and the sharp A03 compactness-vs-escape pincer — continuum quantum multi-mode nonlinear Ω remains open (T01).",
+      "epistemic_note": "Author-flagged heuristic (fn. 23; Sec. 7.2 unchanged in v4 concedes M = K_A unproved). Audits 02, 08, 16, 17, 22, 23, 25–27 & 30–32 (incl. 72 new Lean 4 theorems in Audit 32 and true N = ∞ continuum Schur-complement certificates in Audit 31) certify finite-cutoff escape, Strong GPI focusing amplification vs. J05 vacuum divergence, Ageev's Beurling–Hörmander γ ≥ 1 collapse & noncompact shift rank P = ∞ (P13 Eq. 366), S32 anti-Wick vacuum failure (≤ −2.27×10¹³), S33 glue-point weight-jump linear divergence, and Longo's continuous Lax–Phillips spectrum (arXiv:2612.15727) — continuum quantum multi-mode nonlinear Ω remains open (Q03/T01).",
       "conditional_assumptions": [
         "Fn. 18 explicitly flags transferring classical estimate to noncommuting operators in Eq. (4.26) as heuristic; clock self-adjointness on K_A requires density (fn. 14, p. 32); linearized single-ray QNEI fails in 4D (Fewster-Roman gr-qc/0209036, Simon 1978)"
       ],
@@ -3082,7 +3640,33 @@
         "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_exact_clock_jensen.py",
         "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_geometric_clock_and_modular.py",
         "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_two_cone_bessel.py",
-        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/two_cone_bessel.py"
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/two_cone_bessel.py",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/MUTATION_AUDIT.md",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/PROOF.md",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/audit.json",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/iv_quad.py",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/shale_obstruction.py",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_shale_obstruction.py",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_app_c4_weyl.py",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_sec53_qh.py",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/v4_app_c4_weyl.py",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/v4_sec53_qh.py",
+        "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/MUTATION_AUDIT.md",
+        "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/PROOF.md",
+        "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/audit.json",
+        "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/certified_linalg.py",
+        "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/clock_obstructions.py",
+        "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/continuum_coercivity.py",
+        "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/strong_gpi_and_pincer.py",
+        "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_clock_obstructions.py",
+        "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_continuum_coercivity.py",
+        "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_strong_gpi_and_pincer.py",
+        "audits/32-lean-c03-j05-c11-formal-synthesis-lean/GNSIntertwinerAudit.lean",
+        "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
+        "audits/32-lean-c03-j05-c11-formal-synthesis-lean/ContinuousOSBridgeAudit.lean",
+        "audits/32-lean-c03-j05-c11-formal-synthesis-lean/VerifyAxioms.lean",
+        "audits/32-lean-c03-j05-c11-formal-synthesis-lean/PROOF.md",
+        "audits/32-lean-c03-j05-c11-formal-synthesis-lean/lakefile.toml"
       ],
       "layer1_witnesses": [
         {
@@ -4351,6 +4935,174 @@
           "symbol": "test_two_waves_share_both_tip_clocks_but_not_the_area",
           "scope": "Newton on the exact map gives two distinct plane waves with both tip clocks equal to 1e-12 and A/2pi differing by 1e-6, along the predicted leading-order direction.",
           "audit_id": "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_sec53_qh.py",
+          "symbol": "test_affine_clock_decouples_from_qh_across_angular_degree",
+          "scope": "Certified mpmath.iv Dirichlet witness (h(eps)=h(1)=varpi(eps)=0) keeping affine clock ubar_*/b < 0.801 uniformly in j while Q_j grows > 1100x from j=2 to j=200 (cross-checked against 200-node nested Gauss-Legendre).",
+          "audit_id": "30-v4-sec53-qh-and-app-c4-weyl-focusing"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_continuum_coercivity.py",
+          "symbol": "test_taylor_iv_certified_quadrature_matches_closed_forms",
+          "scope": "Order-4 TaylorIV automatic differentiation jets (sin, cos, exp, artanh, sqrt) checked against 48-digit SymPy derivatives and 5th-order certified Lagrange-remainder quadrature verified against exact closed-form integrals.",
+          "audit_id": "31-q03-j05-continuum-coercivity-and-qh-bounds"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_continuum_coercivity.py",
+          "symbol": "test_p06_filtered_chiral_continuum_coercivity_shale_and_concentration",
+          "scope": "Romero P06 chiral clock: unfiltered (eta = 0) logarithmic non-HS Shale-Stinespring divergence, filtered (eta = 1/4) true N = infinity dual-engine coercivity D +- B_eta >= (1/4) diag(n) (compact resolvent), and Bogoliubov vacuum-shift c/eta concentration scaling.",
+          "audit_id": "31-q03-j05-continuum-coercivity-and-qh-bounds"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_continuum_coercivity.py",
+          "symbol": "test_int64_ozaki_split_gram_certificate_on_j05_pincer_and_overflow_trap",
+          "scope": "Demonstrates silent naive int64 Gram wrap-around to negative diagonals vs. exact bit-for-bit overflow-guarded Ozaki-split int64 Gram, certifying Audit 25's exact 2x2 and multi-slice 4x4 J05 pincer duals (1089/4225) and rejecting weakened factors.",
+          "audit_id": "31-q03-j05-continuum-coercivity-and-qh-bounds"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_strong_gpi_and_pincer.py",
+          "symbol": "test_ouimet_greaves_orthogonal_matrix_and_kernel_excess",
+          "scope": "High-precision verification of Ouimet-Greaves (arXiv:2609.20234v1 Thm. 1) 2^n x 2^n orthogonal branch matrix U (n = 2, 3; orthogonality and covariance errors < 1e-30), exact zero Jensen excess at R = I, and strict positive excess on correlated null-cone covariances.",
+          "audit_id": "31-q03-j05-continuum-coercivity-and-qh-bounds"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_strong_gpi_and_pincer.py",
+          "symbol": "test_strong_gpi_exact_rational_hafnian_and_renyi_d2",
+          "scope": "Exact-rational Hafnian certification (2609.20234v1 Cor. 4) on n = 2, 3, 4 covariances (equality iff diagonal, strict inequality with signed/positive correlations, closed-form Wick cross-checks) and Renyi-D_2 total-correlation lower bounds (Cor. 6).",
+          "audit_id": "31-q03-j05-continuum-coercivity-and-qh-bounds"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_strong_gpi_and_pincer.py",
+          "symbol": "test_strong_gpi_fractional_exponents_nabeya_iv",
+          "scope": "Certified mpmath.iv fractional-exponent Strong GPI (alpha in {1/2, 1, 3/2}) via Nabeya _2F_1 and Euler transformation, matching exact sqrt(1-rho^2) + rho arcsin(rho) at (1, 1) and verifying strict monotonicity in |rho|.",
+          "audit_id": "31-q03-j05-continuum-coercivity-and-qh-bounds"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_strong_gpi_and_pincer.py",
+          "symbol": "test_exponential_focusing_gpi_correlation_amplification",
+          "scope": "Exact-rational and mpmath.iv certification of correlated Gaussian exponential focusing E[exp(sum c_i X_i^2)] >= prod E[exp(c_i X_i^2)] (exact equality iff diagonal, strict 144/125 squared-ratio amplification on correlated null-cone covariance, and supercritical divergence detection).",
+          "audit_id": "31-q03-j05-continuum-coercivity-and-qh-bounds"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_strong_gpi_and_pincer.py",
+          "symbol": "test_strong_gpi_logarithmic_variance_cor5_iv",
+          "scope": "Certified mpmath.iv verification of Ouimet-Greaves Cor. 5 Var(sum a_i log|X_i|) >= (pi^2/8) sum a_i^2 (equality at R = I, strict excess when correlated) and 18-digit polar quadrature check of Cov(log|X_1|, log|X_2|) = (1/2) arcsin^2(rho).",
+          "audit_id": "31-q03-j05-continuum-coercivity-and-qh-bounds"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_clock_obstructions.py",
+          "symbol": "test_ageev_beurling_hormander_subcritical_core_and_brackets_iv",
+          "scope": "Certified mpmath.iv verification of Ageev (2612.15375v1 Sec. 5) subcritical core window (hbar^2 beta, 1/alpha), compact-resolvent oscillator ladder, global four-sector Bazley-Fox + Hermite two-sided brackets (e.g. [2.75, 2.778] at r = 1/2), and asymmetric (u, v, alpha, beta, hbar) dilation invariance.",
+          "audit_id": "31-q03-j05-continuum-coercivity-and-qh-bounds"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_clock_obstructions.py",
+          "symbol": "test_ageev_beurling_hormander_threshold_collapse_and_cutoff_divergence",
+          "scope": "Certified mpmath.iv threshold collapse of Ageev's Beurling-Hormander form as hbar^2 alpha beta -> 1^- (Hermite energy > 16 at r = 0.99), exact critical (r = 1) cutoff divergence (4/sqrt(pi)) sqrt(Xi_*) + 2 e^{Xi_*} erfc(sqrt(Xi_*)), and supercritical (r = 3/2) exponential divergence verified against direct quadrature.",
+          "audit_id": "31-q03-j05-continuum-coercivity-and-qh-bounds"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_clock_obstructions.py",
+          "symbol": "test_glue_point_pure_step_jump_unbounded_below_iv_and_fock",
+          "scope": "Symbolic, mpmath.iv, and truncated Fock-matrix (< 1e-12 agreement) certification of linear divergence to -infinity of <Psi_k | T_{g_step} | Psi_k> for both half-line (0 -> 1) and strictly positive (1 -> 2) glue-point weight jumps, vs. exact zero when Delta g = 0.",
+          "audit_id": "31-q03-j05-continuum-coercivity-and-qh-bounds"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_clock_obstructions.py",
+          "symbol": "test_glue_point_compact_single_jump_diverges_to_minus_infinity",
+          "scope": "Certified mpmath.iv linear divergence to -infinity on the compactly supported C^2-right single-jump weight (1 - x/L)^3 1_{[0, L]}, cross-checked against direct quadrature and converging to the exact step slope -(2 - sqrt(3))/8.",
+          "audit_id": "31-q03-j05-continuum-coercivity-and-qh-bounds"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_clock_obstructions.py",
+          "symbol": "test_smooth_qei_finite_floor_and_ramp_sharpening_contrast",
+          "scope": "Certifies the exact Fewster-Eveson QEI floor -64/(105 pi) on smooth C_c^2 weight (1 - x^2)^4 1_{[-1, 1]} (localized squeezed energies staying above floor and decaying to 0^- as k -> infinity) contrasted with the smooth-ramp floor -1/(16 pi delta) -> -infinity as delta -> 0^+.",
+          "audit_id": "31-q03-j05-continuum-coercivity-and-qh-bounds"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_clock_obstructions.py",
+          "symbol": "test_longo_hmi_modular_difference_and_borchers_covariance_symbolic",
+          "scope": "Exact SymPy verification of Longo (2612.15727v1) scalar outgoing-triple modular difference (B - m_1 B m_1^*) f = e^theta f, Borchers-Wiesbrock affine covariance, deficiency-index ODEs, and exact bump expectation integral 4 pi^2 (e - 1)/(1 + 4 pi^2).",
+          "audit_id": "31-q03-j05-continuum-coercivity-and-qh-bounds"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
+          "symbol": "J05Synthesis.ordered_field_log_midpoint_lower",
+          "scope": "Ordered-field logarithm bridge: L(ab) = L(a) + L(b) and L(t) <= t - 1 entail the midpoint-split lower bound ((x - 1)/(2x) + (x - 1)/(x + 1)) <= L(x) for every x > 0.",
+          "audit_id": "32-lean-c03-j05-c11-formal-synthesis-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
+          "symbol": "J05Synthesis.gibbs_kl_quadratic_minorant",
+          "scope": "Every function in the non-vacuous rational logarithm bracket satisfies x*L(x) - x + 1 >= (x - 1)^2 / (2*(x + 1)) >= 0 for x > 0, strictly positive for x != 1.",
+          "audit_id": "32-lean-c03-j05-c11-formal-synthesis-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
+          "symbol": "J05Synthesis.discrete_kl_pinsker_l1_bound",
+          "scope": "Algebraic Le Cam-Pinsker bound for positive finite distributions: (sum_i |p_i - q_i|)^2 <= 4 * D_KL(p || q) for every L in LogBracket.",
+          "audit_id": "32-lean-c03-j05-c11-formal-synthesis-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
+          "symbol": "J05Synthesis.discrete_jensen_entropy_gap",
+          "scope": "Discrete relative-entropy Jensen gap: probability-weighted sum w_i x_i L(x_i / mu) is bounded below by sum w_i (x_i - mu)^2 / (2*(x_i + mu)) >= 0.",
+          "audit_id": "32-lean-c03-j05-c11-formal-synthesis-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
+          "symbol": "J05Synthesis.beurling_hormander_threshold_dichotomy",
+          "scope": "Exact Beurling-Hormander threshold biconditional: for a, b > 0, the squeezed quadratic form a*x^2 + b*y^2 + 2*a*b*x*y is strictly positive definite iff a*b < 1, with explicit collapse vector (1, -a) for a*b >= 1.",
+          "audit_id": "32-lean-c03-j05-c11-formal-synthesis-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
+          "symbol": "J05Synthesis.beurling_geometric_series_dichotomy",
+          "scope": "Geometric-series threshold dichotomy: for q >= 0, partial sums sum_{k<N} q^k are uniformly bounded iff q < 1.",
+          "audit_id": "32-lean-c03-j05-c11-formal-synthesis-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
+          "symbol": "J05Synthesis.weyl_cubic_zero_point_lower_bound",
+          "scope": "Cleared-radical Weyl cubic scaling nu_k^3 >= c^3 (k + 1) implies exact Theta(N^(4/3)) zero-point sum growth sum_{k < 2*M^3} nu_k >= c * M^4.",
+          "audit_id": "32-lean-c03-j05-c11-formal-synthesis-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
+          "symbol": "J05Synthesis.weyl_unsubtracted_clock_collapse",
+          "scope": "Under 3+1D Weyl cubic frequency scaling nu_k >= c*(k+1)^(1/3), every finite energy budget Lambda is exceeded by every unsubtracted N-mode occupation state for all sufficiently large N.",
+          "audit_id": "32-lean-c03-j05-c11-formal-synthesis-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
+          "symbol": "J05Synthesis.weylStepFreq_satisfies_scaling",
+          "scope": "Concrete non-vacuity witness: nu_k = ceil((k + 1)^(1/3)) / s satisfies WeylCubicScaling with c = 1 / s for every s > 0.",
+          "audit_id": "32-lean-c03-j05-c11-formal-synthesis-lean"
         }
       ],
       "layer2_review": {
@@ -4385,7 +5137,9 @@
         "S28",
         "S29",
         "S30",
-        "S31"
+        "S31",
+        "S32",
+        "S33"
       ],
       "open_obligations": [
         "Author-acknowledged heuristic & exact two-stage limit: Footnote 18 (p. 37) notes that integrating (C.16c) against W_{Ω_A} bounds the change in the classical expectation value of ū_*/(L + ū_*) as Ξ_* increases from (1/2) log(L/b) to ∞ at fixed L, and states verbatim that 'using it to estimate the increase of the exact matrix element (5.7) is a heuristic for the noncommuting operators in (4.26)' (note: (C.16a) is an operator-monotonicity bound, not a classical Wigner integral, and p. 37 itself notes that order-by-order derivatives in (C.15e) do not suffice at finite ℏ while calling the overall estimate 'strong evidence'). By Eq. (C.13)-(C.14) and the following sentence (p. 66), taking Ξ_* → ∞ at fixed L > 0 gives |Ψ_L⟩ = L(L+U)⁻¹ P_M|Ω⟩, and then taking L → ∞ gives R = 1 - ⟨Ω|Ψ_L⟩ → ‖(1 - P_M)|Ω⟩‖²; when Dom(Q) = {0} (P_M = 0), the first limit already drives |Ψ_L⟩ → 0 and R → 1 for every fixed L > 0 (whereas for Eq. 5.19 it suffices that |Ω_A⟩ ∈ M, or even P_M|Ω_A⟩ ≠ 0 for a nonzero finite-reading projection; p. 67 treats full density M = K_A as a further argument).",
@@ -4408,7 +5162,7 @@
       "id": "C07",
       "title": "Finite-dimensionality of causal diamond Hilbert space dim H_D < ∞ & discrete area spectrum",
       "short_label": "Finite dim H_D &\ndiscrete area",
-      "location": "v2 Sec. 5.3 Eqs. (5.26a)–(5.46) Figs. 29, 31 (pp. 45–50), App. D.2–D.3 (D.22)–(D.55) (p. 88), App. E Cond. 1, Sec. 7.3 (p. 62) & App. F.3 (v1: Sec. 5.2 Eqs. 5.21a–5.41, Figs. 28, 30)",
+      "location": "v4 NEW Sec. 5.3 Eqs. (5.26)–(5.29) Fig. 27 pp. 47–48 + Sec. 5.4 Eqs. (5.30a)–(5.50) (v2/v3: Sec. 5.3) + REWRITTEN App. D.3 Eqs. (D.37a)–(D.49) (v3 D.50–D.55 deleted) + App. E Cond. 1, Sec. 7.3 & App. F.3",
       "statement": "Assuming dim H_D = ∞ allows partitioning the basis into length-r cycles whose finite unions P satisfy Z_P[X] ≤ 0 < Z[X] (Eq. 5.38). Page 42 invokes cut-independence via diffeomorphism invariance ('closing this internal cut with C_b and both insertions fixed must reproduce the unnormalized amplitude on the uncut preparation (Section 3.6)', Fig. 28, App. E Cond. 1), and p. 43 implicitly treats the uncut preparation as having finite squared norm and cites Eq. (4.29) to require Z_P[X] → Z[X], concluding dim H_D < ∞.",
       "depends_on": [
         "C04",
@@ -4417,7 +5171,7 @@
       "status": "candidate_derivation_gap",
       "substatus": "unestablished_premise",
       "horizon": "conditional",
-      "epistemic_note": "Valid conditional reductio resting on an unestablished finite-trace premise (v2 App. E Cond. 1 p. 90 / Eq. E.15a p. 92); SHIN09-git (S02) & Audit 01 refute open-cut Cauchy–Schwarz => closed-cut convergence, Audits 24 & 26 (J02; Python + 106 core Lean 4 theorems) verify v2 App. F.3 supports only Z[X] > 0 while certifying the 13-arrow / 7-separation lattice among {F, A01(i), A01(ii), A02, lower-semibounded A03}, and Audits 25–26 (J05) prove A03 triggers a sharp dark-sector pincer against C06.",
+      "epistemic_note": "Valid conditional reductio resting on unestablished finite-trace premises (A01/A02/A03). Audits 01, 24–26 & 32 (Lean 4) refute A04 and certify the 20-pair J02 lattice & J05 pincer. Audit 30 (v4) verifies new Sec. 5.3's cleaned non-affine Q[h] algebra under full clamping while exposing free-endpoint boundary terms, j-independent affine-clock vs. 1100× Q_j decoupling, Ageev's Schwarzschild–Tangherlini horizon negativity, and a certified N = ∞ continuum Shale obstruction (P11: ||B_j||_HS² ≥ 4.183×10⁻⁴ for all j ≥ 2) showing Q[h] diagonalization exits K_A; v4's deletion of v3 (D.50)–(D.55) leaves A02 (f_V ≥ f_0 > 0) unclosed (Q01).",
       "conditional_assumptions": [
         "Requires independent nonperturbative proof of finite closed trace or uniform regular-sector weight fraction f_V in Eq. (D.47) ruling out Type II_1 mimicry (CLPW 2206.10780, Jensen-Sorce-Speranza 2306.01837) and Type I_infinity (CDMW arXiv:2310.02189v3 §3.5, Eq. 3.56, p. 29)"
       ],
@@ -4483,7 +5237,33 @@
         "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_exact_clock_jensen.py",
         "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_geometric_clock_and_modular.py",
         "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/test_two_cone_bessel.py",
-        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/two_cone_bessel.py"
+        "audits/27-j05-exact-clock-jensen-minorant-and-two-cone-bessel/two_cone_bessel.py",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/MUTATION_AUDIT.md",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/PROOF.md",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/audit.json",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/iv_quad.py",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/shale_obstruction.py",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_shale_obstruction.py",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_app_c4_weyl.py",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_sec53_qh.py",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/v4_app_c4_weyl.py",
+        "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/v4_sec53_qh.py",
+        "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/MUTATION_AUDIT.md",
+        "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/PROOF.md",
+        "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/audit.json",
+        "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/certified_linalg.py",
+        "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/clock_obstructions.py",
+        "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/continuum_coercivity.py",
+        "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/strong_gpi_and_pincer.py",
+        "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_clock_obstructions.py",
+        "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_continuum_coercivity.py",
+        "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_strong_gpi_and_pincer.py",
+        "audits/32-lean-c03-j05-c11-formal-synthesis-lean/GNSIntertwinerAudit.lean",
+        "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
+        "audits/32-lean-c03-j05-c11-formal-synthesis-lean/ContinuousOSBridgeAudit.lean",
+        "audits/32-lean-c03-j05-c11-formal-synthesis-lean/VerifyAxioms.lean",
+        "audits/32-lean-c03-j05-c11-formal-synthesis-lean/PROOF.md",
+        "audits/32-lean-c03-j05-c11-formal-synthesis-lean/lakefile.toml"
       ],
       "layer1_witnesses": [
         {
@@ -5136,6 +5916,202 @@
           "symbol": "test_area_bounds_between_the_two_clocks_at_second_order",
           "scope": "Exact Hessians: pi T^2 <= A and A <= 4 pi C_p^2/(1-eps)^2 hold as positive definite quadratic forms for every eps in (0, 1) (Sturm-certified minors) and non-perturbatively at two cap fractions.",
           "audit_id": "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_sec53_qh.py",
+          "symbol": "test_iv_jet_quadrature_enclosures_and_jet_chain_rules",
+          "scope": "Rigorous mpmath.iv composite midpoint 2-jet integrator validated against exact integrals of exp(t)sin(pi t), log(1+t)/(1+t)^2, t^3 cos(t)/(2+t), and (1+t)^{-2} with guaranteed inclusion and O(h^2) width contraction.",
+          "audit_id": "30-v4-sec53-qh-and-app-c4-weyl-focusing"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_sec53_qh.py",
+          "symbol": "test_s2_tensor_harmonic_tj_squared_even_and_odd",
+          "scope": "Direct unit S^2 covariant-derivative verification of t_j^2 = (j-1)(j+2)/2 = 2, 5, 9 and Tr_gamma = 0 for both even (electric) and odd (magnetic) zonal tensor harmonics at j = 2, 3, 4.",
+          "audit_id": "30-v4-sec53-qh-and-app-c4-weyl-focusing"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_sec53_qh.py",
+          "symbol": "test_v4_nonaffine_derivation_d37_to_d42b",
+          "scope": "Symbolic verification of v4 (D.37a-d) background balance, Gauss-Bonnet 8 pi, exact 1/(8 pi) delta^2 second variation yielding Q[h] in (D.40), (D.41) Volterra solution of (5.26), and exact IBP factor 2/t_j in (D.42b).",
+          "audit_id": "30-v4-sec53-qh-and-app-c4-weyl-focusing"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_sec53_qh.py",
+          "symbol": "test_free_endpoint_boundary_term_breaks_d42b_with_arbitrary_sign",
+          "scope": "Exact polynomial & mpmath.iv witnesses showing unclamped corner h(1), g(1) != 0 or cap varpi_I(eps) != 0 leave [-(2/t_j) v^2 varpi_I[h] g]_eps^1 nonzero (+1984/9375 at eps=1/5), reversing LHS (+5312/46875) vs RHS (-1536/15625) of (D.42b) independently of j.",
+          "audit_id": "30-v4-sec53-qh-and-app-c4-weyl-focusing"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_sec53_qh.py",
+          "symbol": "test_free_cap_constant_mode_breaks_d42c_symplectic_bound",
+          "scope": "Shear-free constant mode h(v) = 1 (unclamped h(eps)) has Q[h] = 0 and Xi[h] = 0 while pairing with g(v) = v - eps gives exact Omega_raw = -(1 - eps^3)/3 != 0 and finite Q[g] > 0, breaking (D.42c).",
+          "audit_id": "30-v4-sec53-qh-and-app-c4-weyl-focusing"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_sec53_qh.py",
+          "symbol": "test_ageev_tangherlini_horizon_sign_change_and_negative_q_witness",
+          "scope": "Derives Ageev's D=m+2 radial weight v(v^{m-1}-a_0) from Schwarzschild-Tangherlini in D=4,5,6 and certifies in mpmath.iv that Dirichlet high-frequency witnesses give Q_ST < -14.1, -22.0, -26.8 at R=b (a_0=1) vs Q_flat > 0 at a_0=0, cross-checking both radial & angular integrals.",
+          "audit_id": "30-v4-sec53-qh-and-app-c4-weyl-focusing"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_sec53_qh.py",
+          "symbol": "test_vacuum_zpe_divergence_bose_saddle_and_a02_nonregular_floor_gap",
+          "scope": "Verifies (D.45)-(D.46b) Bose sum pi^4/15 and (s Q_*)^{3/4} saddle, proves ZPE lower integral 3 M^{4/3}/(8 C^{1/3} s) -> +oo (confirming (5.29) is vacuum-subtracted, leaving J05 intact), and certifies an A02 countermodel with R_2^reg > 0, f_V < 0.005, R_V(2) < 2e-6.",
+          "audit_id": "30-v4-sec53-qh-and-app-c4-weyl-focusing"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_shale_obstruction.py",
+          "symbol": "test_x_reduction_darboux_basis_and_nonoscillatory_endpoint_term",
+          "scope": "Symbolic verification of x=vh symplectic/shear identities, endpoint vanishing and exact Darboux diagonalization of omega in psi_n^(c,s), J_in-invariance of D_0, and exact non-oscillatory term sqrt(2)(2 eps - v)/(2 v^2) in T psi_n^(c).",
+          "audit_id": "30-v4-sec53-qh-and-app-c4-weyl-focusing"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_shale_obstruction.py",
+          "symbol": "test_harmonic_symplectic_spectrum_scaling_and_covariance_invariance",
+          "scope": "Verifies exact 1/alpha_s scaling of symplectic spectrum nu_{j,k}, strict s-invariance of K_j and ||B_j||_HS^2 across v4 (3.42b) and unit normalizations, K_j M_tilde K_j = M_j, J_symp J_in = I, and ||B_j||_{HS,R}^2 = 2 ||B_j||_{HS,C}^2 to < 1e-12.",
+          "audit_id": "30-v4-sec53-qh-and-app-c4-weyl-focusing"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_shale_obstruction.py",
+          "symbol": "test_derezinski_single_harmonic_convergence_and_growth_in_j",
+          "scope": "Confirms finite-N convergence of ||B_2||_{HS,C}^2 at fixed j=2 (Dereziński single-harmonic implementability) alongside strict monotonic growth across j = 2, 3, 5, 10, 20, 40 driving sum 2(2j+1) ||B_j||_{HS,C}^2 -> +oo.",
+          "audit_id": "30-v4-sec53-qh-and-app-c4-weyl-focusing"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_shale_obstruction.py",
+          "symbol": "test_continuum_mpmath_iv_shale_lower_bound_uniform_in_j",
+          "scope": "End-to-end mpmath.iv continuum (N = oo) certification via 2-component domain vector u* (C(u*)=0) + Parseval tail: ||B_j||_{HS,C}^2 >= 4.183e-4 and ||(J_in - J_Q) u_I|| >= 0.04175 for all j >= 2 at eps=0.2 (and > 5.0e-6 at eps=0.5), proving P11 Shale obstruction & global noncompactness.",
+          "audit_id": "30-v4-sec53-qh-and-app-c4-weyl-focusing"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_shale_obstruction.py",
+          "symbol": "test_weyl_mode_count_cubic_scaling_and_exact_zpe_growth",
+          "scope": "Computes exact mode count N(nu) and ZPE partial sum from Williamson eigenvalues nu_{j,k}, verifying exact alpha_s * nu invariance, cubic growth of N(nu), and quartic growth of vacuum zero-point energy.",
+          "audit_id": "30-v4-sec53-qh-and-app-c4-weyl-focusing"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_shale_obstruction.py",
+          "symbol": "test_dirichlet_h1_vacuum_crosscheck_confirms_basis_independence",
+          "scope": "Cross-checks Shale obstruction in the alternative Dirichlet-sine H^1 Fock vacuum J_in^(H1), confirming Omega[0,1] = 16/3, < 5% match to chiral vacuum at j = 2, 5, and monotonic growth across j = 2..20.",
+          "audit_id": "30-v4-sec53-qh-and-app-c4-weyl-focusing"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_continuum_coercivity.py",
+          "symbol": "test_exact_rational_ldlt_bareiss_and_negative_index",
+          "scope": "Exact rational LDL^T factorization with full reconstruction, fraction-free Bareiss leading principal minors cross-checked against SymPy on Hilbert-4 (det = 1/6048000), exact Sylvester negative-index inertia, and singular/asymmetric rejection guards.",
+          "audit_id": "31-q03-j05-continuum-coercivity-and-qh-bounds"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_continuum_coercivity.py",
+          "symbol": "test_iv_cholesky_rational_ball_and_abstract_schur_theorem",
+          "scope": "Outward-rounded mpmath.iv interval Cholesky certification, exact rational Frobenius-ball lower bound S_Q <= [A], and Theorem I.1 Resolved-Tail Schur-complement continuum coercivity pass/fail boundary checks.",
+          "audit_id": "31-q03-j05-continuum-coercivity-and-qh-bounds"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_continuum_coercivity.py",
+          "symbol": "test_jensen_minorant_true_continuum_gap_beats_audit27_floor",
+          "scope": "True N = infinity Liouville Resolved-Tail Schur-complement certification (mpmath.iv Cholesky + exact-rational LDL^T/Bareiss) of Audit 27's Gibbs-Jensen minorant q_{1/2} at eps = 1/5: nu_1^{cont} in [4.20, 4.539] (> 7.8x tighter than Audit 27's 0.5355 floor), plus negative control at nu = 4.70.",
+          "audit_id": "31-q03-j05-continuum-coercivity-and-qh-bounds"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_continuum_coercivity.py",
+          "symbol": "test_v4_completed_square_ageev_factorization_and_volterra_inverse",
+          "scope": "Exact symbolic proof of v4 Sec. 5.3 completed-square identity (1/36 mass constant), Ageev App. D higher-dimensional scalar factorization for general m and m = 2..5, closed-form Volterra inverse h = (I + 2 K~) g, and direct numerical tests with and without varpi_j(1) = 0.",
+          "audit_id": "31-q03-j05-continuum-coercivity-and-qh-bounds"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_continuum_coercivity.py",
+          "symbol": "test_v4_qj_continuum_symplectic_gap_both_endpoint_regimes",
+          "scope": "True N = infinity Resolved-Tail Schur-complement certification (mpmath.iv Cholesky + exact-rational LDL^T/Bareiss) of v4 Sec. 5.3 Q_j[h] symplectic gap across j = 2, 12 in both fixed-varpi(1) and free-H_0^1 regimes, growing strictly with j and exceeding the exact AM-GM analytic floor 1/6 by 7.2x at j = 2.",
+          "audit_id": "31-q03-j05-continuum-coercivity-and-qh-bounds"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_continuum_coercivity.py",
+          "symbol": "test_radial_clock_pure_exact_rational_two_sided_bracket",
+          "scope": "Pure exact-rational (zero-float) two-sided continuum eigenvalue bracket on radial L_2[h] on H_0^1([1/5, 1]): Bernstein completed-square lower bound lambda_1 >= 197/100 (beating bare kinetic 25 pi^2/128) paired with weighted-residual negative-index upper bounds lambda_1 < 212/100, lambda_2 < 8, lambda_3 < 18.",
+          "audit_id": "31-q03-j05-continuum-coercivity-and-qh-bounds"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_strong_gpi_and_pincer.py",
+          "symbol": "test_v4_weyl_growth_normal_ordered_vs_unsubtracted_zero_point_divergence",
+          "scope": "Certified mpmath.iv comparison of v4 Sec. 5.3 (D = 4) and Ageev (D = 5, 6) finite normal-ordered Gibbs entropy (exponents 3/4, 4/5, 5/6) against divergent unsubtracted zero-point energy E_vac(N) > (3 c_0/(8 s)) N^{4/3} -> +infinity and exact empty-window cutoff N_empty = 372.",
+          "audit_id": "31-q03-j05-continuum-coercivity-and-qh-bounds"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_strong_gpi_and_pincer.py",
+          "symbol": "test_j05_compactness_escape_pincer_trichotomy_iv",
+          "scope": "Certified mpmath.iv J05 pincer trichotomy (exact attainment 1089/4225, bright-head collapse P_N = 0, and monotone dark-defect floor approaching 1 - E/L = 3/4 as eps_N -> 0) locking A03 compactness against A05 survival.",
+          "audit_id": "31-q03-j05-continuum-coercivity-and-qh-bounds"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_clock_obstructions.py",
+          "symbol": "test_longo_continuous_spectrum_weyl_sequences_noncompact_resolvent_iv",
+          "scope": "Certified mpmath.iv normalized Weyl sequences for BOTH B = -i d_theta and M_{e^theta} (vanishing residuals and weak overlaps alongside non-vanishing resolvent norms), cross-checked against direct mp.quad integration.",
+          "audit_id": "31-q03-j05-continuum-coercivity-and-qh-bounds"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_clock_obstructions.py",
+          "symbol": "test_longo_infinite_rank_bounded_window_separates_v4_sec72_from_a03",
+          "scope": "Certifies an explicit infinite orthonormal family inside Ran(1_{[0, ell]}(M_{e^theta})) cap Dom(A_{H_*}) cap Dom(A_{K_*}) even at ell = 1/1000, separating v4 Sec. 7.2 essential self-adjointness / dense domain (M = H_*) from A03 compact resolvent / finite rank.",
+          "audit_id": "31-q03-j05-continuum-coercivity-and-qh-bounds"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
+          "symbol": "J05Synthesis.shift_symmetry_finite_rank_forces_zero",
+          "scope": "Ageev shift-symmetry infinite-rank theorem: a nonnegative shift-invariant trace weight sequence with uniformly bounded partial sums must vanish identically.",
+          "audit_id": "32-lean-c03-j05-c11-formal-synthesis-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
+          "symbol": "J05Synthesis.int_shift_symmetry_infinite_rank",
+          "scope": "Bi-infinite Z-shift-invariant weights with w 0 > 0 have symmetric window sum (2N + 1) * w 0 exceeding every finite rank ceiling.",
+          "audit_id": "32-lean-c03-j05-c11-formal-synthesis-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
+          "symbol": "J05Synthesis.compact_vs_noncompact_symmetry_dichotomy",
+          "scope": "Exact symmetry dichotomy: finite compact order M > 0 permits finite rank M * c > 0, whereas noncompact Z-shift symmetry precludes every finite rank bound.",
+          "audit_id": "32-lean-c03-j05-c11-formal-synthesis-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
+          "symbol": "J05Synthesis.mosco_comparator_tail_bound",
+          "scope": "Under a common lower-semibounded comparator a*<H0> - b <= q <= ell (a > 0), spectral tail mass above cutoff L > 0 is bounded by ((ell + b) / a) / L.",
+          "audit_id": "32-lean-c03-j05-c11-formal-synthesis-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/ContinuousOSBridgeAudit.lean",
+          "symbol": "ContinuousOS.trace_class_implies_compact_resolvent",
+          "scope": "For any positive Euclidean time-shift operator T_t in an abstract OS system, closed-cut trace finiteness (A01) implies compact resolvent (A03).",
+          "audit_id": "32-lean-c03-j05-c11-formal-synthesis-lean"
         }
       ],
       "layer2_review": {
@@ -5433,7 +6409,7 @@
       "id": "C09",
       "title": "Bekenstein-Hawking entropy and Sen's one-loop logarithmic correction",
       "short_label": "BH entropy &\nSen 1-loop log",
-      "location": "v3 Sec. 5.4–5.5 Eqs. (5.55)–(5.104), Fig. 35, App. D.4 Eqs. (D.56)–(D.78) pp. 54–62, 96–98 (v2: Sec. 5.4 Eqs. 5.55–5.74; v1: Sec. 5.3 Eqs. 5.50–5.69)",
+      "location": "v4 Sec. 5.5–5.6 Eqs. (5.58)–(5.108), Fig. 36, App. D.4 Eqs. (D.50)–(D.72) pp. 56–64, 96–98 (v3: Sec. 5.4–5.5 Eqs. 5.55–5.104, App. D.4 D.56–D.78; v2: Sec. 5.4; v1: Sec. 5.3)",
       "statement": "For 4D Schwarzschild causal diamonds, the clock-weighted one-loop graviton+ghost opening-angle calculation (Eqs. 5.65-5.69, with Eqs. 5.61 & 5.63 pinning l(D)/r_h = (1-eps)*sqrt(347/257) at one loop rather than leaving it free) yields q = 257/302 and matches Sen's mixed-ensemble (106/45) log A coefficient (arXiv:1205.0971v2 Eq. 1.4).",
       "depends_on": [
         "C07"
@@ -5441,7 +6417,7 @@
       "status": "open_or_blocked",
       "substatus": "blocked_upstream",
       "horizon": "conditional",
-      "epistemic_note": "One-loop heat-kernel & Sen mixed-ensemble match verified structurally (Audit 06); v3 Sec. 5.5 & App. D.4 audited in Audit 28 (exposing an unspecified SO(3) ghost zero-mode BC fork: 106/45 Dirichlet vs. 77/90 tangent/L², flat-J spin sensitivity, and Beta(257/90, 1) 26.86% area spread); blocked upstream on C07 & spin-2 singular-cone contact-term Layer 2 obligation (Q04).",
+      "epistemic_note": "Audits 06, 28 & 29 prove that matching Sen's 106/45 simultaneously requires blunt-cone/$n$-fold regularization (Audit 29 derives Fursaev–Miele's spin-2 dipole jump +2/3 for orbifold α < 1 vs. replica α ≥ 1 divergence), SO(3) Dirichlet ghost BC (vs. tangent/L² → 77/90), matched reduced/covariant measure (ΔK_4 = 0), and cap spin stiffness (Hintz-benchmarked Kerr spin moduli stay bulk zero modes, so O(s) stiffness must come from Σ_1). Audit 29 independently derives Ageev's 6D split (K_6^cone = −2279/1260 vs. K_6^ext = −739/1260, K_6[X] = 25/3), proving ADM matching does not prove A09 (ΔK_D = 0). Blocked upstream on C07 & Q04.",
       "conditional_assumptions": [
         "Depends on C07; requires Layer 2 justification for Lorentzian-to-Euclidean identification (F5) and spin-2 singular-cone vs. blunt-cone contact terms (Fursaev-Miele hep-th/9605153, Solodukhin 1502.03758)"
       ],
@@ -5469,7 +6445,16 @@
         "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_gluing_and_smatrix.py",
         "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/test_v3_replica_oneloop.py",
         "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/v3_gluing_and_smatrix.py",
-        "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/v3_replica_oneloop.py"
+        "audits/28-v3-c09-replica-zero-modes-and-sec47-gluing/v3_replica_oneloop.py",
+        "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/MUTATION_AUDIT.md",
+        "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/PROOF.md",
+        "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/audit.json",
+        "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/conical_spin2_heat_kernel.py",
+        "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/higher_d_conical_split.py",
+        "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/kerr_spin_stiffness.py",
+        "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_conical_spin2_heat_kernel.py",
+        "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_higher_d_conical_split.py",
+        "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_kerr_spin_stiffness.py"
       ],
       "layer1_witnesses": [
         {
@@ -5667,6 +6652,160 @@
           "symbol": "test_broad_spin_measure_shifts_c_m_by_three_halves_gamma_minus_one",
           "scope": "Exact ball averages (checked against quadrature where a R^2 = O(1)) give log-slope -3(gamma - 1)/2 for gamma = 3/2, 2, 3 and 0 for gamma = 1; the Kerr ball |j| <= s/(2 pi) gives -3/2, so c_M = 77/90 = Sen singlet; Gaussian C ~ s gives the same.",
           "audit_id": "28-v3-c09-replica-zero-modes-and-sec47-gluing"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_conical_spin2_heat_kernel.py",
+          "symbol": "test_s2_gilkey_matches_exact_spectral_coefficients_all_spins",
+          "scope": "Exact 2D round S^2 (A_0, A_1, A_2) computed independently by Gilkey a_4 bundle traces and spectral/FM mode decompositions for scalar (4pi/15), Hodge 1-form (8pi/15), de Donder gravity ghost (88pi/15), and Lichnerowicz spin-2 (244pi/5).",
+          "audit_id": "29-q04-conical-spin2-heat-kernel-and-6d-split"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_conical_spin2_heat_kernel.py",
+          "symbol": "test_fursaev_miele_dipole_mode_norm_and_orbifold_vs_nfold_threshold",
+          "scope": "First-principles S^2_beta metric derivation of Fursaev-Miele (hep-th/9605153 Sec. 3.2) spin-2 dipole mode: eigenvalue gamma(gamma+1), div=tr=0, vanishes at gamma=1, exact norm density 2*gamma^2*(gamma-1)^2*cos^(2*gamma-3)*(cos^4-8*cos^2+8), exact Beta/Gamma norm matching Eq. (3.24), normalizable iff alpha < 1 (divergent on all n-fold covers alpha = n >= 1).",
+          "audit_id": "29-q04-conical-spin2-heat-kernel-and-6d-split"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_conical_spin2_heat_kernel.py",
+          "symbol": "test_fursaev_miele_dipole_delta_concentration_certified_interval",
+          "scope": "Outward-rounded mpmath.iv interval enclosure with explicit analytic series tail bound certifying monotonic convergence of the dipole mode north-pole cap mass fraction toward 1/2 as gamma -> 1^+ (alpha -> 1^-), certifying FM Eq. (3.28) delta-function concentration.",
+          "audit_id": "29-q04-conical-spin2-heat-kernel-and-6d-split"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_conical_spin2_heat_kernel.py",
+          "symbol": "test_conical_product_c_alpha_s2_a2_and_a4_singular_vs_blunt",
+          "scope": "Exact C_alpha x S^2 conical a_2 and a_4 coefficients comparing FM singular-cone product kernel, Solodukhin analytic n-fold branch, and blunt-cone tilde{C}_alpha x S^2 Gilkey cross-terms: scalar (1/18), Hodge vector (-4/9), Lichnerowicz analytic (-13/9), and FM singular orbifold contact jump +8*pi in A_1 -> +2/3 in A_2/(4pi)^2 shifting (alpha d_alpha - 1) by -2/3.",
+          "audit_id": "29-q04-conical-spin2-heat-kernel-and-6d-split"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_conical_spin2_heat_kernel.py",
+          "symbol": "test_fursaev_1994_exact_scalar_conical_a4_matches_schwarzschild_bulk",
+          "scope": "Exact Fursaev (hep-th/9405143 Eqs. 2.12, 3.10) scalar conical a_4 on 4D Schwarzschild reproduces K_4^{scalar,cone} = K_4^{scalar,bulk} = 1/45 at O(1-alpha) with nonzero O((1-alpha)^2) conical curvature correction.",
+          "audit_id": "29-q04-conical-spin2-heat-kernel-and-6d-split"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_conical_spin2_heat_kernel.py",
+          "symbol": "test_schwarzschild_4d_offshell_de_donder_vs_lichnerowicz_a4",
+          "scope": "Exact 4D Euclidean Schwarzschild horizon off-shell a_4(eps) for off-shell de Donder D_2 vs. Lichnerowicz Delta_L and gravity ghost (-nabla^2 - Ric) vs. Hodge 1-form (-nabla^2 + Ric): exact O(eps) coincidence K_4^{cone} = 38/9 - 2*(-11/45) = 212/45 = K_4^{bulk} and explicit O(eps^2) off-shell divergence.",
+          "audit_id": "29-q04-conical-spin2-heat-kernel-and-6d-split"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_conical_spin2_heat_kernel.py",
+          "symbol": "test_four_lever_sen_decomposition_and_all_failure_branches",
+          "scope": "Exact 4D four-lever decomposition certifying c_M = +106/45 (W_log = -106/45, c_D = 257/90, q = 257/302) under blunt-cone/Dirichlet/Delta K_4=0/gamma=1, vs. FM orbifold jump -> 91/45 (-1/3 shift), tangent/L^2 SO(3) ghost BC -> 77/90 (-3/2 shift), broad Kerr-ball spin -> 77/90, and Delta K_4 != 0 cancellation non-uniqueness.",
+          "audit_id": "29-q04-conical-spin2-heat-kernel-and-6d-split"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_conical_spin2_heat_kernel.py",
+          "symbol": "test_fursaev_miele_all_spins_a1_uniqueness_of_spin2_entropy_shift",
+          "scope": "Exact comparison of Fursaev-Miele Eqs. (2.9)-(2.12) & (5.3)-(5.10b) across spins 0, 1/2, 1, 3/2, 2 in 4D: spins 0, 1/2, 1 have zero jump; spin 3/2 has linear-in-beta jump +16*pi dropping out of entropy (shifting energy by +4); ONLY spin-2 shifts conical entropy (by +2, c^{(2)} = -13/3 -> -7/3).",
+          "audit_id": "29-q04-conical-spin2-heat-kernel-and-6d-split"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_higher_d_conical_split.py",
+          "symbol": "test_tangherlini_spin_connection_derives_6d_grad_riem_sq_and_laplacian",
+          "scope": "First-principles orthonormal-frame spin connection of D=6 (and D=4) Tangherlini Schwarzschild derives Ricci-flatness, sectional curvatures Ageev Eq. (E.6), |nabla R|^2 = 8400 f X^2 / r^2 (Eq. F.1), and (nabla^2 R)_{0101} = -90 b^6 / r^{10} -> -90/b^4 at r = b (Eq. E.10).",
+          "audit_id": "29-q04-conical-spin2-heat-kernel-and-6d-split"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_higher_d_conical_split.py",
+          "symbol": "test_general_d_smooth_f4_matches_exact_bundle_traces_d4_d5_d6",
+          "scope": "Explicit 10x10, 15x15, and 21x21 symmetric-tensor plus vector matrices in D=4,5,6 verify Str E^2 = 3 C_2, Str Omega^2 = -D C_2, and Ageev Eq. (E.5) F_4 = (D^2 - 33D + 540)/360 C_2 (53/45, 10/9, 21/20).",
+          "audit_id": "29-q04-conical-spin2-heat-kernel-and-6d-split"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_higher_d_conical_split.py",
+          "symbol": "test_isolated_area_hessian_diagnostic_eqs_e3_e4",
+          "scope": "Explicit matrix traces of B = C^{-1}(|P_T><P_T| - 2 Q_T) verify Ageev Eqs. (E.3)-(E.4) in D=4 (tr B = -4, tr BE = 8 k_s, delta K_4 = -4) and D=6 (tr B = -18, four [a_2] traces (-24, -120, 72, 48), delta K_6 = +2).",
+          "audit_id": "29-q04-conical-spin2-heat-kernel-and-6d-split"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_higher_d_conical_split.py",
+          "symbol": "test_six_d_table3_all_six_rows_and_k6_cone_exact_rationals",
+          "scope": "First-principles 21x21 + 6x6 off-shell contractions at k_{01} = 6 + eps reproduce all 6 rows of Ageev Table 3 (F and d01 F), derivative coefficient -317/1680 (Eq. E.9), and exact K_6^{cone} = -2279/1260 (Eq. E.11).",
+          "audit_id": "29-q04-conical-spin2-heat-kernel-and-6d-split"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_higher_d_conical_split.py",
+          "symbol": "test_six_d_offshell_invariant_X_and_conical_vs_exterior_split",
+          "scope": "Exact certification of 6D on-shell-vanishing X = (P_{ab} - R/6 g_{ab}) T^a_{cde} T^{bcde} yielding d01 X = 100 and K_6[X] = 25/3 != 0 (Eq. E.12), smooth exterior K_6^{ext} = -739/1260 from spin-connection |nabla R|^2 (Eq. F.2), and geometric area shift K_6^{ext} - K_6^{cone} = 11/9 (Eq. F.4).",
+          "audit_id": "29-q04-conical-spin2-heat-kernel-and-6d-split"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_higher_d_conical_split.py",
+          "symbol": "test_universal_collective_radius_mode_minus_half_log_s_all_d",
+          "scope": "Symbolic proof in arbitrary D >= 4 (Ageev Eqs. 287-293) that J_1 ~ (b/l_P)^{(4-D)/2} (b-independent only in D=4) combines with -log(b/l_P) to yield universal Delta S_radius = -(D-2)/2 log(b/l_P) = -(1/2) log s.",
+          "audit_id": "29-q04-conical-spin2-heat-kernel-and-6d-split"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_higher_d_conical_split.py",
+          "symbol": "test_higher_d_bounded_clock_and_adm_mass_tables_plus_6d_median_interval",
+          "scope": "Exact rational verification of Ageev Tables 1 & 2 for D=4,5,6 (and odd D=7): c_D = (257/90, 1/2, 241/5040), c_M^{cl} = (106/45, -1/6, -3539/5040), c_M^{ADM} = (106/45, -1/6, -1999/5040) matching Sen mixed ensemble, plus mpmath.iv enclosure of 6D median 2^{-5040/241} in [5.0652e-7, 5.0653e-7] vs. mean 241/5281 in [0.04563, 0.04564].",
+          "audit_id": "29-q04-conical-spin2-heat-kernel-and-6d-split"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_higher_d_conical_split.py",
+          "symbol": "test_parametric_delta_k_measure_and_offshell_redefinition_invariance",
+          "scope": "Parametric certification of Ageev Eqs. (281)-(282): Delta K_D != 0 shifts w_D, c_D, c_M^{cl}, c_M^{ADM} by Delta K_D/m (with Delta K_6 < -241/1260 violating c_6 > 0), while off-shell X redefinitions shift c_D and delta s_{geom}|_M oppositely leaving c_M^{ADM} = -1999/5040 identically invariant (leaving A09 unproved by fixed-mass matching).",
+          "audit_id": "29-q04-conical-spin2-heat-kernel-and-6d-split"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_kerr_spin_stiffness.py",
+          "symbol": "test_kerr_horizon_area_christodoulou_expansion_and_first_law",
+          "scope": "Exact Kerr horizon area 8 pi M (M + sqrt(M^2 - a^2)), Christodoulou mass identity s_M - s = 4 pi^2 j^2 / s (v4 Eq. 5.105), O(j^8) spin series in s_M, and exact Kerr first law ds/dj|_M = -Omega_H/T_H = -2 pi chi / sqrt(1 - chi^2).",
+          "audit_id": "29-q04-conical-spin2-heat-kernel-and-6d-split"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_kerr_spin_stiffness.py",
+          "symbol": "test_kerr_full_subextremal_spin_stiffness_hessian_and_iv_bounds",
+          "scope": "Exact 3D Kerr spin-action Hessian eigenvalues lambda_parallel = 8 pi^2/(s_M (1-chi^2)^{3/2}) and lambda_perp = 8 pi^2/(s_M sqrt(1-chi^2)), strict monotonicity in chi^2, and outward-rounded mpmath.iv certification of strict positive-definiteness and extremal (1-chi^2)^{-3/2} blow-up across 0 <= |chi| <= 0.999999.",
+          "audit_id": "29-q04-conical-spin2-heat-kernel-and-6d-split"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_kerr_spin_stiffness.py",
+          "symbol": "test_myers_perry_higher_d_spin_deficit_and_generating_function",
+          "scope": "Exact Myers-Perry horizon expansion in D=4,5,6 deriving Ageev Eq. (354) s_M - s = 4 pi^2/((m-1) s_M) sum J_I^2 and ds_M/dM = 4 pi b/((m-1) hbar), plus Eq. (355) Gaussian generating function verified against direct square completion and high-precision mpmath quadrature to < 1e-13.",
+          "audit_id": "29-q04-conical-spin2-heat-kernel-and-6d-split"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_kerr_spin_stiffness.py",
+          "symbol": "test_linearized_kerr_spin_and_mass_modes_are_exact_bulk_zero_modes",
+          "scope": "Exact 4D Schwarzschild tensor-calculus proof that linearized Kerr spin perturbation h^{(J)}_{t phi} = -(b/r) sin^2(theta) is traceless, de Donder, and Lichnerowicz-harmonic (Delta_L h^{(J)} = 0), and linearized mass mode h^{(M)} = d_b g satisfies delta R_{ab} = 0 (nonzero de Donder vector), proving bulk Einstein Hessian vanishes on the 4 Kerr moduli.",
+          "audit_id": "29-q04-conical-spin2-heat-kernel-and-6d-split"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_kerr_spin_stiffness.py",
+          "symbol": "test_v4_app_d4_sylvester_identity_and_soft_spin_mode_shifts",
+          "scope": "Verification of v4 App. D.4 Eq. (D.72) Sylvester determinant identity on a coupled 5D cap+spin Hessian to < 1e-14 and exact symbolic asymptotic log-slope Delta c_M^{spin} = -k(gamma - 1)/2 for k in {0,1,2,3} soft cap spin modes (k=3, gamma=2 -> c_M = 77/90).",
+          "audit_id": "29-q04-conical-spin2-heat-kernel-and-6d-split"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_kerr_spin_stiffness.py",
+          "symbol": "test_hintz_constraint_damping_indicial_gap_preserves_4d_kerr_moduli",
+          "scope": "Symbolic benchmark of Hintz (arXiv:2606.27658, arXiv:2606.28253v2): enhanced constraint damping opens an arbitrarily large zero-energy constraint indicial gap (linear slope 1 in gamma_c -> oo, eliminating ell=0 zero-energy root) while the block-triangular gauge-fixed operator preserves the exact 4D physical Kerr moduli (delta M, delta J) in its kernel with zero constraint violation.",
+          "audit_id": "29-q04-conical-spin2-heat-kernel-and-6d-split"
         }
       ],
       "layer2_review": {
@@ -5906,7 +7045,7 @@
       "id": "C11",
       "title": "Axiomatic Lorentzian-Euclidean reconstruction (E.1-E.14, partial Lean audit) & gravitational realization (E.17, blocked)",
       "short_label": "Axiomatic Lorentzian\nQG (Cond. 1-5)",
-      "location": "v2 App. E Eqs. (E.1)–(E.18) (pp. 89–93, CDMW [51] p. 101) & Sec. 5.5 Eqs. (5.75)–(5.82b) (v1: App. E pp. 76–80, Sec. 5.4)",
+      "location": "v2/v4 App. E Eqs. (E.1)–(E.18) (pp. 89–93, CDMW [51]) & v4 Sec. 5.7 Eqs. (5.109)–(5.115) (v2: Sec. 5.5; v1: Sec. 5.4)",
       "statement": "Two distinct parts: (1) Abstractly (Eqs. E.1-E.14, Task T08), Lorentzian Conditions 1-5 (where Condition 5 requires a lower spectral bound and finite contractions after smooth energy filtering, while App. E.2 separately requires finite cylinder trace to remove the filter in the Euclidean correspondence) yield an isometric Euclidean reconstruction with integer weights; (2) Gravitationally (App. E.2–E.3, Eq. E.17, blocked by upstream C07/C08), Chandrasekaran proposes that null-cone gravity realizes Condition 5 using dim H_D < ∞ (C07) and AdS trace finiteness (C08).",
       "depends_on": [
         "C07",
@@ -5915,7 +7054,7 @@
       "status": "open_or_blocked",
       "substatus": "mixed_open_and_blocked",
       "horizon": "conditional",
-      "epistemic_note": "Finite rational App. E cylinder traces & CDMW integer-weight criterion formalized in Lean 4 (Audit 09, 24 checks); continuum reconstruction & gravitational E.17 realization remain open/blocked (T08).",
+      "epistemic_note": "Finite rational App. E cylinder traces & CDMW integer-weight criterion formalized in Lean 4 (Audit 09, 24 checks), and Audit 32 (Lean 4) formally proves the continuous OS dyadic Cauchy–Schwarz contractivity engine alongside an explicit Cauchy/Hankel constructive-QFT foil (echoing 4D Yang–Mills OS reconstruction) showing reflection positivity + thin-slab decay still fail A01/A03; gravitational E.17 realization remains blocked (T08).",
       "conditional_assumptions": [
         "Abstract theorem requires Condition 5 energy filtering, finite cylinder-trace hypothesis to remove filter, and 4-boundary/n-boundary RP & factorization; gravitational realization imports dim H_D < infinity from C07"
       ],
@@ -5940,7 +7079,13 @@
         "audits/24-j02-c07-routes-equivalence-and-v2-gluing/test_displacement_clock.py",
         "audits/24-j02-c07-routes-equivalence-and-v2-gluing/test_f3_steps.py",
         "audits/24-j02-c07-routes-equivalence-and-v2-gluing/test_gluing_bridge.py",
-        "audits/24-j02-c07-routes-equivalence-and-v2-gluing/test_route_lattice.py"
+        "audits/24-j02-c07-routes-equivalence-and-v2-gluing/test_route_lattice.py",
+        "audits/32-lean-c03-j05-c11-formal-synthesis-lean/GNSIntertwinerAudit.lean",
+        "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
+        "audits/32-lean-c03-j05-c11-formal-synthesis-lean/ContinuousOSBridgeAudit.lean",
+        "audits/32-lean-c03-j05-c11-formal-synthesis-lean/VerifyAxioms.lean",
+        "audits/32-lean-c03-j05-c11-formal-synthesis-lean/PROOF.md",
+        "audits/32-lean-c03-j05-c11-formal-synthesis-lean/lakefile.toml"
       ],
       "layer1_witnesses": [
         {
@@ -6306,6 +7451,62 @@
           "symbol": "test_e15b_uncut_norm_and_e17_closed_contraction_are_a01i",
           "scope": "C11 x J02. (E.17)'s |Tr_{H_D} a| <= d_D ||a|| on random matrices, sharp at a = +-1; P05 sandwich c d <= Tr W <= d. With ordinary trace gluing and W among the admissible filtered operators, the closed contraction of W under the floor has exact partial sums (5n/8 >= n/4), so the finite-trace part of Condition 5 for W holds iff Tr W < infinity iff dim H_D < infinity; Model A's separately normalised uncut vector keeps delta = 1 at dim H_D = infinity.",
           "audit_id": "24-j02-c07-routes-equivalence-and-v2-gluing"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/ContinuousOSBridgeAudit.lean",
+          "symbol": "ContinuousOS.os_semigroup_respects_quotient",
+          "scope": "In any abstract reflection-positive OS system, the time-translation semigroup preserves the OS null subspace and descends cleanly to the OS quotient.",
+          "audit_id": "32-lean-c03-j05-c11-formal-synthesis-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/ContinuousOSBridgeAudit.lean",
+          "symbol": "ContinuousOS.os_dyadic_cauchy_schwarz",
+          "scope": "Iterated dyadic OS Cauchy-Schwarz engine: (||T_t f||^2)^(2^k) <= (||f||^2)^(2^k - 1) * ||T_{2^k t} f||^2 for all k and additive time t.",
+          "audit_id": "32-lean-c03-j05-c11-formal-synthesis-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/ContinuousOSBridgeAudit.lean",
+          "symbol": "ContinuousOS.os_contraction_of_bounded_orbit",
+          "scope": "Any uniformly bounded dyadic OS orbit obeys exact contraction ||T_t f||_OS^2 <= ||f||_OS^2.",
+          "audit_id": "32-lean-c03-j05-c11-formal-synthesis-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/ContinuousOSBridgeAudit.lean",
+          "symbol": "ContinuousOS.os_contraction_of_poly_growth",
+          "scope": "Polynomial-growth OS contraction theorem: arbitrary-degree polynomial slab growth C*(1 + 2^k*s)^d forces exact contractivity ||T_t f||_OS^2 <= ||f||_OS^2.",
+          "audit_id": "32-lean-c03-j05-c11-formal-synthesis-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/ContinuousOSBridgeAudit.lean",
+          "symbol": "ContinuousOS.os_semibounded_of_exp_growth",
+          "scope": "Exponential-growth OS semiboundedness: ||T_{2^k t} f||^2 <= C * M^(2^k) (M > 0) forces ||T_t f||^2 <= M * ||f||^2.",
+          "audit_id": "32-lean-c03-j05-c11-formal-synthesis-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/ContinuousOSBridgeAudit.lean",
+          "symbol": "ContinuousOS.cauchy_kernel_psd",
+          "scope": "Exact rational reflection positivity of the Cauchy/Hankel kernel 1/(a_i + a_j) for arbitrary finite positive pole lists, proved by Schur-complement induction.",
+          "audit_id": "32-lean-c03-j05-c11-formal-synthesis-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/ContinuousOSBridgeAudit.lean",
+          "symbol": "ContinuousOS.os_plus_slab_not_trace_class",
+          "scope": "Continuous-time QFT foil over N x Q_{>=0}: positive contractive OS semigroup with strict thin-slab decay 1/(1 + 2t) yet neither TraceClassClosedCut (A01) nor CompactResolventAt (A03) at any t >= 0.",
+          "audit_id": "32-lean-c03-j05-c11-formal-synthesis-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/ContinuousOSBridgeAudit.lean",
+          "symbol": "ContinuousOS.massGap_foil_not_trace_class_or_compact",
+          "scope": "Discrete exponential mass-gap QFT foil: strict contraction ||T_n f||^2 <= (1/4)^n ||f||^2 still fails both TraceClassClosedCut (A01) and CompactResolventAt (A03) at every Euclidean step n >= 0.",
+          "audit_id": "32-lean-c03-j05-c11-formal-synthesis-lean"
         }
       ],
       "layer2_review": {
@@ -6342,8 +7543,8 @@
       ]
     }
   ],
-  "latest_detected_arxiv_id": "2611.34924v3",
-  "revision_status": "v2_reanchored_and_v3_audited",
+  "latest_detected_arxiv_id": "2611.34924v4",
+  "revision_status": "v2_reanchored_and_v4_audited",
   "lean_kernel_policy": {
     "toolchain": "leanprover/lean4:v4.36.0",
     "allowed_axioms": [

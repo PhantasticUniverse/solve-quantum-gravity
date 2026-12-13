@@ -1,0 +1,183 @@
+{
+  "audit_id": "30-v4-sec53-qh-and-app-c4-weyl-focusing",
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "title": "Audit 30 (v4): Sec. 5.3 / App. D.3 quadratic form Q[h], certified continuum Shale obstruction (P11), Ageev horizon breakdown, and App. C.4 / Qiu-Xiong Weyl bounds",
+  "claim_ids": [
+    "C05",
+    "C06",
+    "C07"
+  ],
+  "task_id": null,
+  "date": "2026-12-13T09:45Z",
+  "paper_version": "arXiv:2611.34924v4",
+  "contract_tier": "certified_computation",
+  "acknowledges": [
+    "G01",
+    "G02",
+    "G04"
+  ],
+  "provenance": "Gemini 4 Neon (operator-directed), Route A, clean room. Clean-room Route A audit of arXiv:2611.34924v4 Sec. 5.3 (5.26)-(5.29), App. D.3 (D.37a)-(D.49), and App. C.4 (C.24)-(C.34), verified against primary sources read in full before coding: Chandrasekaran arXiv:2611.34924v4 and its v3->v4 diff; Dmitry S. Ageev arXiv:2612.15375v1 Eqs. (197)-(201) & App. D pp. 104-107; abelest Zenodo 10.5281/zenodo.24905601 (P11) DataCite abstract; Hongsen Qiu & Xiao Xiong arXiv:2609.10424v3 Eq. (1)-(2) / Thm. 1.1 and arXiv:2612.16469v1 Eq. (1.2) / Thm. 1.1 (retrieved via arXiv API: https://arxiv.org/pdf/2609.10424v3.pdf and https://arxiv.org/pdf/2612.16469v1.pdf); Audit 19 for the A06 chirp family conventions. All symbolic identities use SymPy and all certified numerical bounds use rigorous mpmath.iv midpoint 2-jet quadrature and exact Parseval tail enclosures (stdlib + numpy + sympy + mpmath + pytest only; zero scipy). Passed 72/72 blind single-edit mutation audit (100% assertion-killed after hardening against 7 Round-1 survivors). No external code was copied or run; no ledger statuses are modified here.",
+  "summary": "Part I (v4 Sec. 5.3 & App. D.3): symbolically confirms v4's cleaned non-affine derivation (D.37a-d)-(D.42b), including S^2 even/odd tensor-harmonic divergence t_j^2 = (j-1)(j+2)/2 and the exact 1/(8 pi) delta^2 second-variation factor in (D.40), then proves four structural limits: (1) unclamped corner/cap data leave the IBP boundary term [-(2/t_j) v^2 varpi_I[h] g]_eps^1 with arbitrary sign/magnitude, reversing LHS vs RHS of (D.42b) (+5312/46875 vs -1536/15625 at eps=1/5) while shear-free constant modes break (D.42c) (Q[h]=0, Omega!=0); (2) on fixed-endpoint Dirichlet modes, the affine clock ubar_*/b stays < 0.801 independently of j while Q_j ~ j^2 grows > 1100x from j=2 to j=200, proving Q[h] <= Q_* requires prescribing Theta_(n)|_S beyond ubar_* <= ell(D); (3) Ageev's Schwarzschild-Tangherlini D=m+2 radial weight v(v^{m-1}-a_0) turns strictly negative on (eps, 1) at R=b (a_0=1), with mpmath.iv-certified Dirichlet witnesses yielding Q_ST < -14.1, -22.0, -26.8 in D=4,5,6; (4) N(nu) ~ (s nu)^3 forces vacuum ZPE sum nu_i/2 >= (3/(8 C^{1/3} s)) M^{4/3} -> +oo (confirming (5.29) is strictly vacuum-subtracted, leaving J05 intact) and v4's silent deletion of v3 (D.50)-(D.55) leaves the A02 regular-weight floor f_V >= f_0 > 0 untouched (explicit countermodel with R_2^reg > 0, f_V < 0.005, R_V(2) < 2e-6). Part II (P11 Shale obstruction): proves x=vh reduces Q_j to J_in-invariant shear D_0 plus t_j^2 W with exact non-oscillatory endpoint piece sqrt(2)(2 eps - v)/(2 v^2) in T psi_n^(c), verifies exact s-invariance of K_j and 1/s scaling of nu_{j,k}, confirms finite-N single-harmonic convergence alongside monotonic growth of ||B_j||_{HS,C}^2 across j=2..40 (and basis independence via Dirichlet H^1 vacuum), and certifies end-to-end in mpmath.iv via a 2-component domain vector u* (C(u*)=0) + exact Parseval tail that ||B_j||_{HS,C}^2 >= 4.183e-4 (||B_j||_{HS,R}^2 >= 8.367e-4) and ||(J_in - J_Q) u_I|| >= 0.04175 uniformly for ALL j >= 2, ALL s > 0, and N = oo at eps = 0.2 (and > 5.0e-6 at eps = 0.5), proving sum_{j>=2} 2(2j+1) ||B_j||_{HS,C}^2 = +oo and global noncompactness of K - I even with angular mixing. Part III (v4 App. C.4 & Qiu-Xiong): confirms exact (C.28), (C.29) sharp sqrt(D/3), (C.33) closed F_eps(r), and (C.34) sign/coefficient -(lambda/2) (converging to ratio 1.00066 at J=2048 with derivative term < 1e-6); shows v4's (C.28)-(C.30) Plancherel + Qbar^1-density mixing misses an exact exp(alpha^2 hbar^2/(4 sigma^2)) midpoint factor on separable symbols and is refuted > 350x by Audit 19's chirp a_R at R=1000; certifies Qiu-Xiong's sharp Weyl Hausdorff-Young (2609.10424v3 Eq. 2) and Quantum Sharp Young (2612.16469v1 Eq. 1.2) on Gaussian/thermal states (7.75x sharper than Plancherel at gamma=0.001, p=1.25), and proves they cannot rescue A06 because ||f_R||_{L^p} = Theta(R^{1/p}) -> +oo for all 1 <= p <= 2 while ||Op_W(a_R)||_op = Omega(sqrt(R)) -> +oo despite ||a_R||_{L^oo} = 1.",
+  "files": [
+    "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/MUTATION_AUDIT.md",
+    "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/PROOF.md",
+    "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/audit.json",
+    "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/iv_quad.py",
+    "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/shale_obstruction.py",
+    "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_shale_obstruction.py",
+    "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_app_c4_weyl.py",
+    "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_sec53_qh.py",
+    "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/v4_app_c4_weyl.py",
+    "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/v4_sec53_qh.py"
+  ],
+  "layer1_witnesses": [
+    {
+      "claim_id": "C07",
+      "kind": "numerical",
+      "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_sec53_qh.py",
+      "symbol": "test_iv_jet_quadrature_enclosures_and_jet_chain_rules",
+      "scope": "Rigorous mpmath.iv composite midpoint 2-jet integrator validated against exact integrals of exp(t)sin(pi t), log(1+t)/(1+t)^2, t^3 cos(t)/(2+t), and (1+t)^{-2} with guaranteed inclusion and O(h^2) width contraction."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "symbolic",
+      "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_sec53_qh.py",
+      "symbol": "test_s2_tensor_harmonic_tj_squared_even_and_odd",
+      "scope": "Direct unit S^2 covariant-derivative verification of t_j^2 = (j-1)(j+2)/2 = 2, 5, 9 and Tr_gamma = 0 for both even (electric) and odd (magnetic) zonal tensor harmonics at j = 2, 3, 4."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "symbolic",
+      "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_sec53_qh.py",
+      "symbol": "test_v4_nonaffine_derivation_d37_to_d42b",
+      "scope": "Symbolic verification of v4 (D.37a-d) background balance, Gauss-Bonnet 8 pi, exact 1/(8 pi) delta^2 second variation yielding Q[h] in (D.40), (D.41) Volterra solution of (5.26), and exact IBP factor 2/t_j in (D.42b)."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "symbolic",
+      "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_sec53_qh.py",
+      "symbol": "test_free_endpoint_boundary_term_breaks_d42b_with_arbitrary_sign",
+      "scope": "Exact polynomial & mpmath.iv witnesses showing unclamped corner h(1), g(1) != 0 or cap varpi_I(eps) != 0 leave [-(2/t_j) v^2 varpi_I[h] g]_eps^1 nonzero (+1984/9375 at eps=1/5), reversing LHS (+5312/46875) vs RHS (-1536/15625) of (D.42b) independently of j."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "symbolic",
+      "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_sec53_qh.py",
+      "symbol": "test_free_cap_constant_mode_breaks_d42c_symplectic_bound",
+      "scope": "Shear-free constant mode h(v) = 1 (unclamped h(eps)) has Q[h] = 0 and Xi[h] = 0 while pairing with g(v) = v - eps gives exact Omega_raw = -(1 - eps^3)/3 != 0 and finite Q[g] > 0, breaking (D.42c)."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_sec53_qh.py",
+      "symbol": "test_affine_clock_decouples_from_qh_across_angular_degree",
+      "scope": "Certified mpmath.iv Dirichlet witness (h(eps)=h(1)=varpi(eps)=0) keeping affine clock ubar_*/b < 0.801 uniformly in j while Q_j grows > 1100x from j=2 to j=200 (cross-checked against 200-node nested Gauss-Legendre)."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "numerical",
+      "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_sec53_qh.py",
+      "symbol": "test_ageev_tangherlini_horizon_sign_change_and_negative_q_witness",
+      "scope": "Derives Ageev's D=m+2 radial weight v(v^{m-1}-a_0) from Schwarzschild-Tangherlini in D=4,5,6 and certifies in mpmath.iv that Dirichlet high-frequency witnesses give Q_ST < -14.1, -22.0, -26.8 at R=b (a_0=1) vs Q_flat > 0 at a_0=0, cross-checking both radial & angular integrals."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "symbolic",
+      "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_sec53_qh.py",
+      "symbol": "test_vacuum_zpe_divergence_bose_saddle_and_a02_nonregular_floor_gap",
+      "scope": "Verifies (D.45)-(D.46b) Bose sum pi^4/15 and (s Q_*)^{3/4} saddle, proves ZPE lower integral 3 M^{4/3}/(8 C^{1/3} s) -> +oo (confirming (5.29) is vacuum-subtracted, leaving J05 intact), and certifies an A02 countermodel with R_2^reg > 0, f_V < 0.005, R_V(2) < 2e-6."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "symbolic",
+      "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_shale_obstruction.py",
+      "symbol": "test_x_reduction_darboux_basis_and_nonoscillatory_endpoint_term",
+      "scope": "Symbolic verification of x=vh symplectic/shear identities, endpoint vanishing and exact Darboux diagonalization of omega in psi_n^(c,s), J_in-invariance of D_0, and exact non-oscillatory term sqrt(2)(2 eps - v)/(2 v^2) in T psi_n^(c)."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "numerical",
+      "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_shale_obstruction.py",
+      "symbol": "test_harmonic_symplectic_spectrum_scaling_and_covariance_invariance",
+      "scope": "Verifies exact 1/alpha_s scaling of symplectic spectrum nu_{j,k}, strict s-invariance of K_j and ||B_j||_HS^2 across v4 (3.42b) and unit normalizations, K_j M_tilde K_j = M_j, J_symp J_in = I, and ||B_j||_{HS,R}^2 = 2 ||B_j||_{HS,C}^2 to < 1e-12."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "numerical",
+      "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_shale_obstruction.py",
+      "symbol": "test_derezinski_single_harmonic_convergence_and_growth_in_j",
+      "scope": "Confirms finite-N convergence of ||B_2||_{HS,C}^2 at fixed j=2 (Dereziński single-harmonic implementability) alongside strict monotonic growth across j = 2, 3, 5, 10, 20, 40 driving sum 2(2j+1) ||B_j||_{HS,C}^2 -> +oo."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "numerical",
+      "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_shale_obstruction.py",
+      "symbol": "test_continuum_mpmath_iv_shale_lower_bound_uniform_in_j",
+      "scope": "End-to-end mpmath.iv continuum (N = oo) certification via 2-component domain vector u* (C(u*)=0) + Parseval tail: ||B_j||_{HS,C}^2 >= 4.183e-4 and ||(J_in - J_Q) u_I|| >= 0.04175 for all j >= 2 at eps=0.2 (and > 5.0e-6 at eps=0.5), proving P11 Shale obstruction & global noncompactness."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "numerical",
+      "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_shale_obstruction.py",
+      "symbol": "test_weyl_mode_count_cubic_scaling_and_exact_zpe_growth",
+      "scope": "Computes exact mode count N(nu) and ZPE partial sum from Williamson eigenvalues nu_{j,k}, verifying exact alpha_s * nu invariance, cubic growth of N(nu), and quartic growth of vacuum zero-point energy."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "numerical",
+      "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_shale_obstruction.py",
+      "symbol": "test_dirichlet_h1_vacuum_crosscheck_confirms_basis_independence",
+      "scope": "Cross-checks Shale obstruction in the alternative Dirichlet-sine H^1 Fock vacuum J_in^(H1), confirming Omega[0,1] = 16/3, < 5% match to chiral vacuum at j = 2, 5, and monotonic growth across j = 2..20."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "symbolic",
+      "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_app_c4_weyl.py",
+      "symbol": "test_v4_c28_c29_c33_exact_identities_and_iv_quadrature",
+      "scope": "Verifies v4 (C.28) pi e^{-2 Qbar}, (C.29) sharp sqrt(D/3) bound and Gram log-determinants, (C.33) closed F_eps(r) against mpmath.iv quadrature, delta h_S = F_eps(h_S' - h_S/v), and symmetrized kernel |k|k' - k|k'| = 0 on same-sign frequencies."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "numerical",
+      "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_app_c4_weyl.py",
+      "symbol": "test_v4_c34_sign_and_minus_lambda_over_two_coefficient",
+      "scope": "Verifies v4 (C.34) strict negativity and -(lambda/2) int F_eps v psi^2 dr asymptote on a smooth compact bump at J = 128, 512, 2048: derivative term cancels to < 1e-5 and ratio to mpmath.iv leading term converges to 1.00066."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "symbolic",
+      "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_app_c4_weyl.py",
+      "symbol": "test_v4_c28_c30_separable_midpoint_amplification_vs_naive_density",
+      "scope": "Proves symbolically (cross-checked by 2D quadrature to 1e-12) that Op_W(e^{alpha q - p^2/(2 sigma^2)}) chi_0 carries exact Weyl-midpoint amplification exp(alpha^2 hbar^2/(4 sigma^2)) > 1 missed by naive |chi_0(Qbar^1)|^2 density averaging."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "numerical",
+      "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_app_c4_weyl.py",
+      "symbol": "test_v4_c28_c30_chirp_family_refutes_naive_plancherel_density_mixing",
+      "scope": "Certifies in mpmath.iv (cross-checked by 2D quadrature to 1e-12) that Audit 19's chirp a_R has full Weyl output norm^2 > R/10 (> 100.2 at R=1000) while v4's naive Plancherel + Qbar^1-density bound stays fixed at 1/(2 sqrt(pi)) ~ 0.282."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "numerical",
+      "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_app_c4_weyl.py",
+      "symbol": "test_qiu_xiong_weyl_hausdorff_young_gaussian_control_and_saturation",
+      "scope": "Certifies Qiu-Xiong Eq. (2) (arXiv:2609.10424v3) in mpmath.iv on Gaussian Weyl symbols a_gamma: strict bound < C_p^2 ||f||_{L^p} = (p' gamma)^{-1/p'}, saturation -> 1 as gamma -> 0^+, and > 7.7x gain over Plancherel at gamma=0.001, p=1.25."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "numerical",
+      "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_app_c4_weyl.py",
+      "symbol": "test_qiu_xiong_quantum_sharp_young_beam_splitter_saturation",
+      "scope": "Certifies Qiu-Xiong Quantum Sharp Young inequality (arXiv:2612.16469v1, Eq. 1.2) in mpmath.iv on 1-mode thermal Gaussians through a beam splitter B_eta across three (p, q, eta) tuples, saturating > 0.9999999 as nbar -> oo."
+    },
+    {
+      "claim_id": "C05",
+      "kind": "numerical",
+      "file": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/test_v4_app_c4_weyl.py",
+      "symbol": "test_qiu_xiong_lp_weyl_bounds_cannot_rescue_a06_chirp_obstruction",
+      "scope": "Checks closed symplectic FT f_R of a_R against 96x96 2D Gauss-Hermite to < 1e-13 and certifies in mpmath.iv that ||f_R||_{L^p} = Theta(R^{1/p}) -> +oo for all 1 <= p <= 2 while ||Op_W(a_R)||_op = Omega(sqrt(R)) -> +oo despite ||a_R||_{L^oo} = 1, proving L^p Weyl bounds do not close A06."
+    }
+  ],
+  "revision_disposition": "v4-native. Directly audits the new Sec. 5.3 (5.26)-(5.29), rewritten App. D.3 (D.37a)-(D.49) (including silent deletion of v3 D.50-D.55), and unpacked App. C.4 (C.24)-(C.34) introduced in arXiv:2611.34924v4 (9 Dec 2026), together with P11 (abelest 10.5281/zenodo.24905601), Ageev (arXiv:2612.15375v1), and Qiu-Xiong (arXiv:2609.10424v3, arXiv:2612.16469v1)."
+}

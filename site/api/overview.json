@@ -1,7 +1,7 @@
 {
   "license": "MIT",
-  "version": "0.8.3",
-  "updated_utc": "2026-12-06T14:45Z",
+  "version": "0.9.0",
+  "updated_utc": "2026-12-13T10:15Z",
   "site_url": "https://solvequantumgravity.com",
   "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity",
   "primary_campaign_id": "001-chandrasekaran-2611.34924",
@@ -9,20 +9,20 @@
     "author": "Venkatesa Chandrasekaran",
     "title": "An algebraic quantization of gravity from the null cone",
     "baseline_arxiv_id": "2611.34924v1",
-    "latest_audited_arxiv_id": "2611.34924v3",
-    "revision_status": "v2_reanchored_and_v3_audited"
+    "latest_audited_arxiv_id": "2611.34924v4",
+    "revision_status": "v2_reanchored_and_v4_audited"
   },
-  "plain_english_standing": "This ledger does not claim quantum gravity is solved. Finite-model, one-loop, Darboux, and toy calculations held up across 28 Layer 1 audit suites, while the central finite-dimensionality step (Sec. 5.3 / C07) still depends on an unestablished finite-trace premise (A01–A03) and continuum clock survival (C06 / A05), leaving 4D quantum gravity open pending independent specialist review.",
+  "plain_english_standing": "This ledger does not claim quantum gravity is solved. Finite-model, one-loop, Darboux, and toy calculations held up across 33 Layer 1 audit suites, while the central finite-dimensionality step (Sec. 5.3 / C07) still depends on an unestablished finite-trace premise (A01–A03) and continuum clock survival (C06 / A05), leaving 4D quantum gravity open pending independent specialist review.",
   "epistemic_boundary": {
     "layer1_automated_ci": {
       "campaigns": 1,
       "claims_covered": "11/11",
-      "audit_suites": 28,
-      "witnesses": 571,
-      "lean_checks": 242,
-      "python_checks": 329,
-      "external_archives": 30,
-      "replayed_external": 30,
+      "audit_suites": 33,
+      "witnesses": 691,
+      "lean_checks": 275,
+      "python_checks": 416,
+      "external_archives": 32,
+      "replayed_external": 32,
       "cross_repo_junctions": 5
     },
     "layer2_specialist_physics_reviews": 0,
@@ -109,6 +109,50 @@
   ],
   "recent_transitions": [
     {
+      "id": "E26",
+      "date_utc": "2026-12-13T10:15Z",
+      "transition_type": "gap_narrowed",
+      "headline": "Audits 29–33 audit arXiv:2611.34924v4, P11/P13 & Q01–Q04 (+120 witnesses, 72 Lean 4 theorems)",
+      "claims": [
+        "C01",
+        "C02",
+        "C03",
+        "C05",
+        "C06",
+        "C07",
+        "C09",
+        "C11"
+      ],
+      "url": "https://solvequantumgravity.com/campaigns/001/#event-E26"
+    },
+    {
+      "id": "E25",
+      "date_utc": "2026-12-13T09:26Z",
+      "transition_type": "independent_convergence",
+      "headline": "Batch 11 replays S32 (mik-tf) & S33 (SamarjeetMalik), refreshes S22 v1.7 & audits S31 PR #1",
+      "claims": [
+        "C03",
+        "C06",
+        "C07"
+      ],
+      "url": "https://solvequantumgravity.com/campaigns/001/#event-E25"
+    },
+    {
+      "id": "E24",
+      "date_utc": "2026-12-13T09:20Z",
+      "transition_type": "upstream_revision",
+      "headline": "arXiv:2611.34924v4 diff logged (new Sec. 5.3 Q[h], deleted v3 D.50-D.55) & P11-P15 indexed",
+      "claims": [
+        "C01",
+        "C03",
+        "C05",
+        "C06",
+        "C07",
+        "C09"
+      ],
+      "url": "https://solvequantumgravity.com/campaigns/001/#event-E24"
+    },
+    {
       "id": "E23",
       "date_utc": "2026-12-06T14:45Z",
       "transition_type": "independent_convergence",
@@ -147,44 +191,6 @@
         "C09"
       ],
       "url": "https://solvequantumgravity.com/campaigns/001/#event-E21"
-    },
-    {
-      "id": "E20",
-      "date_utc": "2026-12-04T08:11Z",
-      "transition_type": "gap_narrowed",
-      "headline": "Audit 26 formalizes J02/J05 synthesis, Fibonacci collapse & operator obstructions in 106 Lean 4 theorems",
-      "claims": [
-        "C06",
-        "C07"
-      ],
-      "url": "https://solvequantumgravity.com/campaigns/001/#event-E20"
-    },
-    {
-      "id": "E19",
-      "date_utc": "2026-12-04T06:23Z",
-      "transition_type": "gap_isolated",
-      "headline": "Audit 28 (v3) isolates SO(3) ghost fork (106/45 vs. 77/90), Sec. 4.7 indefiniteness & Eq. (4.51) model",
-      "claims": [
-        "C02",
-        "C05",
-        "C09"
-      ],
-      "url": "https://solvequantumgravity.com/campaigns/001/#event-E19"
-    },
-    {
-      "id": "E18",
-      "date_utc": "2026-12-04T03:51Z",
-      "transition_type": "upstream_revision",
-      "headline": "arXiv:2611.34924v3 published (+10 pp. to 115 pp.): adds Sec. 5.5 replica loop, Sec. 4.7 & Sec. 7.5",
-      "claims": [
-        "C02",
-        "C03",
-        "C05",
-        "C06",
-        "C07",
-        "C09"
-      ],
-      "url": "https://solvequantumgravity.com/campaigns/001/#event-E18"
     }
   ],
   "endpoints": {

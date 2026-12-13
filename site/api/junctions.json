@@ -1,8 +1,8 @@
 {
   "campaign_id": "001-chandrasekaran-2611.34924",
   "license": "MIT",
-  "version": "0.8.3",
-  "updated_utc": "2026-12-06T14:45Z",
+  "version": "0.9.0",
+  "updated_utc": "2026-12-13T10:15Z",
   "schema_version": 6,
   "junctions": [
     {
@@ -164,6 +164,27 @@
           "role": "Proposition 5.1 & Corollary 5.2 proving c dim H_D ≤ Tr(C_b† C_b) ≤ dim H_D under Eq. (5.35c)",
           "relationship": "alternative_proof",
           "result_anchor": "P05 arXiv:2611.40520v1 Sec. 5 Prop. 5.1 & Cor. 5.2"
+        },
+        {
+          "kind": "audit",
+          "id": "30-v4-sec53-qh-and-app-c4-weyl-focusing",
+          "role": "Audits v4 new Sec. 5.3 / App. D.3 Q[h] mode bound, exposes free-endpoint boundary-term decoupling & Ageev horizon sign change, and certifies P11's N = infty continuum Shale obstruction proving Q[h] diagonalization exits K_A (while v4's deletion of v3 D.50-D.55 leaves A02 unclosed)",
+          "relationship": "composes_with",
+          "result_anchor": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/PROOF.md Parts I-II; test_v4_sec53_qh.py; test_shale_obstruction.py"
+        },
+        {
+          "kind": "audit",
+          "id": "32-lean-c03-j05-c11-formal-synthesis-lean",
+          "role": "Zero-dependency core Lean 4.36.0 formalization of continuous OS dyadic Cauchy-Schwarz contractivity alongside an explicit Cauchy/Hankel constructive-QFT foil (os_plus_slab_not_trace_class) proving reflection positivity + thin-slab decay fail both A01 and A03",
+          "relationship": "composes_with",
+          "result_anchor": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/ContinuousOSBridgeAudit.lean :: os_contraction_of_poly_growth, os_plus_slab_not_trace_class, massGap_foil_not_trace_class_or_compact"
+        },
+        {
+          "kind": "commentary",
+          "id": "P11",
+          "role": "Proves via Shale's criterion and Derezinski's theorem that diagonalizing v4 Sec. 5.3's Q[h] across all radial and angular modes exits the original incoming Fock representation K_A",
+          "relationship": "composes_with",
+          "result_anchor": "P11 abelest Zenodo 10.5281/zenodo.24905601 (2026-12-06)"
         }
       ],
       "synthesis_statement": "Composing seven in-repo audits (including Audit 24's full J02 synthesis and Audit 26's 106-theorem zero-dependency Lean 4.36.0 formalization), three external Lean repositories, and three published commentaries demonstrates that all four proof routes to dim H_D < ∞ (Sec. 5.3 boost reductio, App. D.3 replica ratio, App. E CDMW reconstruction, and Mogni Prop. 5.1) hit the exact same bottleneck: open-cut Cauchy–Schwarz (A04) cannot supply closed trace convergence. Audit 24 verifies v2 App. F.3's exact algebraic steps (confirming F.3 supports Z[X] > 0 while separating closed-cut convergence ii-conv from uncut identification ii-id), certifies the complete 20-ordered-pair implication lattice (13 arrows, 7 separations) under the uniform floor (5.35c) showing {F, A01(i), A02} are equivalent, lower-semibounded A03 (full-domain compact resolvent) is strictly stronger, and A01(ii) without margin is strictly weaker, and verifies Mogni P05 Thm. 6.1's C06/C07 trade-off alongside J05 (Audits 25–27). Audit 26 machine-certifies the complete 20-pair lattice, identity-subtraction obstruction, Q(√5) g⁵ < 1/4 bound, HS-vs-L¹ dyadic rearrangement, and 2×2 PSD Araki–Lieb–Thirring equality biconditional in core Lean 4.36.0 + leanchecker.",
@@ -289,6 +310,27 @@
           "role": "Minkowski s-wave vertex UV moment-cancellation criterion L_0 = L_1 = 0 for pair-kernel L² finiteness and essential self-adjointness (L_1 < 0 for any difference of ordered disjoint positive unit windows; verified in Audit 27 Part II)",
           "relationship": "composes_with",
           "result_anchor": "P08 Venkateswaran Zenodo 10.5281/zenodo.24744631 (v1.1, 2026-12-02) Thms. 3.2–3.4, Prop. 3.6 & Thms. 3.7–3.10"
+        },
+        {
+          "kind": "audit",
+          "id": "31-q03-j05-continuum-coercivity-and-qh-bounds",
+          "role": "Certifies Ageev's 1-mode Beurling-Hormander gamma >= 1 collapse, S33's glue-point weight-jump linear divergence vs. smooth Fewster-Eveson QEI floor, and Longo's continuous Lax-Phillips outgoing triple separating v4 Sec. 7.2 domain density from A03 compactness",
+          "relationship": "composes_with",
+          "result_anchor": "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/PROOF.md Part III; test_clock_obstructions.py"
+        },
+        {
+          "kind": "siphon",
+          "id": "S32",
+          "role": "Zero-dep Lean 4.36.0 + 120-dps mpmath audit showing anti-Wick/Husimi quantization restores quadratic bounds on s < Lambda yet still fails functional-calculus vacuum positivity (mode j = 79 slack <= -2.27e+13)",
+          "relationship": "composes_with",
+          "result_anchor": "S32 mik-tf/anti-wick-clock-bound @ 11a751a61f (v1.0.1, Zenodo 24962126)"
+        },
+        {
+          "kind": "siphon",
+          "id": "S33",
+          "role": "Replayed numerical companion showing Shale-norm inequivalence across incoming Gaussian states (fn. 25) and linear-in-N negative clock growth from a glue-point weight jump",
+          "relationship": "composes_with",
+          "result_anchor": "S33 SamarjeetMalik/nullcone-rep-equivalence @ 663d8811cc"
         }
       ],
       "synthesis_statement": "Directly composed in Audits 22 and 23 (drawing on Audits 16, 17, 19, 20, 21, Mogni P05, and Romero P06; note that P04, S04, S10, and S15 remain prospective background sources not yet formally composed into a single operator model here). Audit 22 verifies Audit 16's kernel equals Mogni's Eq. (13), reconciles Audit 16's ⟨cos⟩ = 0.12 with Mogni via scale separation D_M ≤ (2δ/a)Ξ⁽²⁾, removes √(N/2) from Mogni's classical Eq. (24), proves rank P_N ≥ 1 escapes strongly even with summable (F.12) shells, separates Σa_k vs. Σa_k² survival, and proves the positive-rank escape bound P_N A_N P_N ≤ ((βℓ + r_N)/Λ_N) P_N. Audit 23 (J03 Phase 2) then tests quantum Assumption 1 across four mechanisms: a capped angular patch preserves an inverse-area commutator floor (Λ_N^(0)/K_max) while uncapped area-fibre dilation escapes in the corner coordinate (and Eq. 5.26d's integrated area cap imposes no pointwise continuum ceiling), curved H² volume measure shifts by +ħ²/4 while independent cubic Weyl reordering can cancel a constant classical bracket when coefficients grow with resolution, finite-rank same-branch boundary kernels yield distinct shrinking-cell rates, and a two-mode normally ordered chiral clock (motivated by P06) drops below the coherent minimum already at zero filter strength. Companion junction J05 (Audit 25) further shows that adding common compact confinement (A03) preserves the original threshold ℓ even under weak Mosco liminf alone, while triggering a sharp dark-sector pincer against A05.",
@@ -446,6 +488,27 @@
           "role": "Minkowski s-wave vertex UV moment-cancellation criterion L_0 = L_1 = 0 and failure L_1 < 0 for ordered disjoint two-window differences",
           "relationship": "composes_with",
           "result_anchor": "P08 Venkateswaran Zenodo 10.5281/zenodo.24744631 (v1.1, 2026-12-02) Thms. 3.2–3.4, Prop. 3.6 & Thms. 3.7–3.10"
+        },
+        {
+          "kind": "audit",
+          "id": "31-q03-j05-continuum-coercivity-and-qh-bounds",
+          "role": "Upgrades J05 from finite matrices to true N = infty continuum Schur-complement mpmath.iv Cholesky + exact-rational LDL^T/Bareiss coercivity on Gibbs-Jensen q_{1/2} (7.8x tighter), v4 Q_j[h] (exact Volterra inverse), and P06, proves Strong GPI focusing amplification vs. cubic-Weyl ZPE divergence, and certifies Ageev Beurling-Hormander collapse & Longo continuous Lax-Phillips comparator",
+          "relationship": "composes_with",
+          "result_anchor": "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/PROOF.md Parts I-III; test_continuum_coercivity.py; test_strong_gpi_and_pincer.py; test_clock_obstructions.py"
+        },
+        {
+          "kind": "audit",
+          "id": "32-lean-c03-j05-c11-formal-synthesis-lean",
+          "role": "Formalizes Ageev's shift-symmetry infinite-rank dichotomy (compact_vs_noncompact_symmetry_dichotomy), Le Cam-Pinsker KL minorant, Beurling-Hormander ab < 1 biconditional, and v4 Sec. 5.3 Theta(N^(4/3)) zero-point collapse in core Lean 4.36.0",
+          "relationship": "composes_with",
+          "result_anchor": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean"
+        },
+        {
+          "kind": "commentary",
+          "id": "P13",
+          "role": "Proves Beurling-Hormander 1-mode collapse (Sec. 5 p. 88), general noncompact scalar-shift rank P = infty theorem (Eq. 366), and Schwarzschild-Tangherlini Q[h] horizon sign-change breakdown",
+          "relationship": "composes_with",
+          "result_anchor": "P13 Ageev arXiv:2612.15375v1 Sec. 5 Eqs. (365)-(366) & App. D pp. 87-89, 103-107"
         }
       ],
       "synthesis_statement": "Second-generation synthesis composing Audit 12's R1/A03 compact-resolvent confiner (proposed to rescue C07) with Audit 22 Thms. I.2 & II.3 and Audit 23 Part I on the same embedded vectors. Audit 25 proves two coupled results: (1) common lower-semibounded compact confinement q_N(x) ≥ a‖H^{1/2}V_N x‖² − b‖x‖² bounds window rank by rank Q_E (E = (ℓ+b)/a) and preserves the original reading threshold ℓ even under weak Mosco liminf alone (standard form-norm precompactness yields strong norm convergence ‖y‖ = 1, contrasting with a single fixed trapped head where weak norm loss produces limiting reading ℓ/s = 25/6 from 3/2); (2) when combined with a vanishing accepted-window signal P̂_N A_N P̂_N ≤ ε_N P̂_N, any surviving accepted state obeys the exact sharp pincer bound ε_N ≥ F(α, t) = [√(α(1−t)) − √((1−α)t)]₊² (t = E/L, α = λ_min(Q_L A_N Q_L|_{ran Q_L}), strictly sharpening Audit 22 Thm. II.3(ii)'s √ε_N ≥ √(1−t) − δ). Consequently, if ε_N → 0 and liminf α_L(N) > E/L, every sufficiently late window collapses to zero (P_N = 0); conversely, survival forces liminf ‖Q_L(I − A_N)Q_L‖ ≥ 1 − E/L on the low-energy comparison head. Four operator models separate bright collapse (first empty N = 10; pincer certifies N = 12), tilted dark-line survival approaching the 1/2 dark floor within 2×10⁻¹³, noncompact escape against strongly bright fixed observers, and capped inverse-area collapse (N = 18) versus uncapped area-fibre migration (which reopens the window only by losing common compact confinement).",

@@ -1,8 +1,8 @@
 {
   "campaign_id": "001-chandrasekaran-2611.34924",
   "license": "MIT",
-  "version": "0.8.3",
-  "updated_utc": "2026-12-06T14:45Z",
+  "version": "0.9.0",
+  "updated_utc": "2026-12-13T10:15Z",
   "schema_version": 6,
   "assumptions": [
     {
@@ -26,19 +26,24 @@
           "13-sec52-ads-thermal-trace-lean",
           "15-sec54-spatial-topology-null-states-lean",
           "24-j02-c07-routes-equivalence-and-v2-gluing",
-          "26-j02-j05-formal-lean-synthesis"
+          "26-j02-j05-formal-lean-synthesis",
+          "30-v4-sec53-qh-and-app-c4-weyl-focusing",
+          "32-lean-c03-j05-c11-formal-synthesis-lean"
         ],
         "siphons": [
           "S02",
           "S05",
           "S16",
           "S17",
-          "S18"
+          "S18",
+          "S31"
         ],
         "commentaries": [
           "P01",
           "P03",
-          "P05"
+          "P05",
+          "P11",
+          "P13"
         ]
       },
       "obstruction_refs": [
@@ -66,13 +71,18 @@
           "07-app-d3-replica-ratio",
           "12-c07-constructive-repair-probe",
           "24-j02-c07-routes-equivalence-and-v2-gluing",
-          "26-j02-j05-formal-lean-synthesis"
+          "26-j02-j05-formal-lean-synthesis",
+          "30-v4-sec53-qh-and-app-c4-weyl-focusing"
         ],
         "siphons": [
-          "S18"
+          "S18",
+          "S31"
         ],
         "commentaries": [
-          "P03"
+          "P03",
+          "P09",
+          "P11",
+          "P13"
         ]
       },
       "obstruction_refs": [
@@ -100,14 +110,20 @@
           "12-c07-constructive-repair-probe",
           "24-j02-c07-routes-equivalence-and-v2-gluing",
           "25-j05-compactness-vs-spectral-escape",
-          "26-j02-j05-formal-lean-synthesis"
+          "26-j02-j05-formal-lean-synthesis",
+          "30-v4-sec53-qh-and-app-c4-weyl-focusing",
+          "31-q03-j05-continuum-coercivity-and-qh-bounds",
+          "32-lean-c03-j05-c11-formal-synthesis-lean"
         ],
         "siphons": [
-          "S27"
+          "S27",
+          "S31"
         ],
         "commentaries": [
           "P03",
-          "P06"
+          "P06",
+          "P11",
+          "P13"
         ]
       },
       "obstruction_refs": [
@@ -175,7 +191,10 @@
           "24-j02-c07-routes-equivalence-and-v2-gluing",
           "25-j05-compactness-vs-spectral-escape",
           "26-j02-j05-formal-lean-synthesis",
-          "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel"
+          "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel",
+          "30-v4-sec53-qh-and-app-c4-weyl-focusing",
+          "31-q03-j05-continuum-coercivity-and-qh-bounds",
+          "32-lean-c03-j05-c11-formal-synthesis-lean"
         ],
         "siphons": [
           "S04",
@@ -185,14 +204,20 @@
           "S21",
           "S27",
           "S28",
-          "S29"
+          "S29",
+          "S32",
+          "S33"
         ],
         "commentaries": [
           "P04",
           "P05",
           "P06",
           "P07",
-          "P08"
+          "P08",
+          "P11",
+          "P13",
+          "P14",
+          "P15"
         ]
       },
       "obstruction_refs": [
@@ -218,10 +243,13 @@
       "tested_by": {
         "audits": [
           "19-v2-c05-focusing-uv-finiteness",
-          "28-v3-c09-replica-zero-modes-and-sec47-gluing"
+          "28-v3-c09-replica-zero-modes-and-sec47-gluing",
+          "30-v4-sec53-qh-and-app-c4-weyl-focusing"
         ],
         "siphons": [],
-        "commentaries": []
+        "commentaries": [
+          "P14"
+        ]
       },
       "obstruction_refs": [
         "G04"
@@ -243,14 +271,20 @@
       "tested_by": {
         "audits": [
           "10-sec42-pure-extension-inequivalence-lean",
-          "21-v2-c03-physical-state-extension"
+          "21-v2-c03-physical-state-extension",
+          "32-lean-c03-j05-c11-formal-synthesis-lean"
         ],
         "siphons": [
           "S06",
           "S12",
-          "S21"
+          "S21",
+          "S31",
+          "S33"
         ],
-        "commentaries": []
+        "commentaries": [
+          "P11",
+          "P15"
+        ]
       },
       "obstruction_refs": [],
       "task_refs": [
@@ -273,13 +307,16 @@
         "audits": [
           "05-finite-cap-rim",
           "18-t04-spacelike-cap-and-corner-dirac",
-          "20-v2-c01-c02-darboux-pde-and-cocycle"
+          "20-v2-c01-c02-darboux-pde-and-cocycle",
+          "33-q02-corner-dirac-locus-and-darboux-pde"
         ],
         "siphons": [
           "S05",
           "S06"
         ],
-        "commentaries": []
+        "commentaries": [
+          "P13"
+        ]
       },
       "obstruction_refs": [],
       "task_refs": [
@@ -301,16 +338,19 @@
       "tested_by": {
         "audits": [
           "06-sec53-sen-log-heat-kernel",
-          "28-v3-c09-replica-zero-modes-and-sec47-gluing"
+          "28-v3-c09-replica-zero-modes-and-sec47-gluing",
+          "29-q04-conical-spin2-heat-kernel-and-6d-split"
         ],
         "siphons": [
           "S03",
           "S06",
           "S09",
-          "S23"
+          "S23",
+          "S31"
         ],
         "commentaries": [
-          "P01"
+          "P01",
+          "P13"
         ]
       },
       "obstruction_refs": [],
