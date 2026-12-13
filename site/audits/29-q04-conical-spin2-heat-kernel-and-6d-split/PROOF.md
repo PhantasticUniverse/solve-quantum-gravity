@@ -2,7 +2,7 @@
 
 ## Executive Summary & Scope
 
-This audit investigates open question **`Q04`** and unestablished assumption **`A09`** under claim **`C09`** across four primary technical threads:
+This audit investigates open question **`Q04`** and unestablished assumption **`A09`** under claim **`C09`** in three parts:
 
 1. **Part I (`conical_spin2_heat_kernel.py`):** First-principles symbolic and outward-rounded interval (`mpmath.iv`) audit of the **singular-cone** (Fursaev–Miele `hep-th/9605153`) vs. **blunt-cone** (Fursaev–Patrushev–Solodukhin `arXiv:1306.4000`; Chandrasekaran `arXiv:2611.34924v4` Sec. 5.6) de Donder spin-2 + vector-ghost heat kernel on $C_\alpha \times S^2$ and 4D Euclidean Schwarzschild, quantifying the exact algebraic decomposition of Sen's mixed-ensemble logarithmic coefficient ($c_M = +\frac{106}{45}$ in entropy $S = s_M + c_M \log s_M$; equivalently $-\frac{106}{45}\log(A/G_N)$ in the Euclidean effective action $W = -\log Z$).
 2. **Part II (`higher_d_conical_split.py`):** Independent first-principles exact rational verification of **Ageev** (`arXiv:2612.15375v1` Sec. 4.2–4.4 & Apps. E–F) in $D = 4, 5, 6$, re-deriving every curvature derivative from the Tangherlini spin connection and every row of Ageev's Table 3 from explicit $21 \times 21$ symmetric-tensor and $6 \times 6$ vector matrices without importing derived constants.
@@ -39,8 +39,8 @@ In `arXiv:2611.34924v4` (9 Dec 2026), inserting a new Sec. 5.3 (*Gravitational c
 | # | Module / Witness | Kind | Certified Result |
 |---|---|---|---|
 | 1 | `test_s2_gilkey_matches_exact_spectral_coefficients_all_spins` | symbolic | Exact 2D $S^2$ $(A_0, A_1, A_2)$ via Gilkey traces = spectral/FM routes for scalar, Hodge 1-form, gravity ghost, Lichnerowicz ($244\pi/5$). |
-| 2 | `test_fursaev_miele_dipole_mode_norm_and_orbifold_vs_nfold_threshold` | symbolic | Metric derivation of FM (`hep-th/9605153`) $S^2_\beta$ dipole mode: exact norm density, Eq. `(3.24)` norm, $L^2$-normalizable iff $\alpha < 1$ (divergent on $n$-fold covers). |
-| 3 | `test_fursaev_miele_dipole_delta_concentration_certified_interval` | numerical | `mpmath.iv` proof with analytic tail bound: dipole north-pole mass fraction converges monotonically to $1/2$ as $\gamma \to 1^+$ ($\alpha \to 1^-$). |
+| 2 | `test_fursaev_miele_dipole_mode_norm_and_orbifold_vs_nfold_threshold` | symbolic | Metric derivation of FM (`hep-th/9605153`) $S^2_\beta$ dipole mode: exact norm density, Eq. `(3.24)` norm, $L^2$-normalizable iff $\alpha < 1$ (zero tensor at $\alpha=1$, divergent for $\alpha>1$). |
+| 3 | `test_fursaev_miele_dipole_delta_concentration_certified_interval` | numerical | Interval enclosures place the mass fraction in increasing order at four sampled values of $\gamma$ for a cap of half-angle $0.25$. |
 | 4 | `test_conical_product_c_alpha_s2_a2_and_a4_singular_vs_blunt` | symbolic | Exact $C_\alpha \times S^2$ $a_2, a_4$: scalar ($1/18$), Hodge ($-4/9$), Lichnerowicz analytic ($-13/9$) match blunt cone; FM singular orbifold adds $+8\pi$ in $A_1$ and $+2/3$ in $A_2/(4\pi)^2$. |
 | 5 | `test_fursaev_1994_exact_scalar_conical_a4_matches_schwarzschild_bulk` | symbolic | Exact Fursaev (`hep-th/9405143`) scalar conical $a_4$ reproduces $K_4^{\text{scalar}} = 1/45$ on 4D Schwarzschild, with nonzero $O((1-\alpha)^2)$ correction. |
 | 6 | `test_schwarzschild_4d_offshell_de_donder_vs_lichnerowicz_a4` | symbolic | 4D Schwarzschild off-shell $a_4(\varepsilon)$: $D_2$ and $\Delta_L$ agree at $O(\varepsilon)$ ($K_4 = 38/9 - 2(-11/45) = 212/45$) but diverge at $O(\varepsilon^2)$. |
@@ -59,7 +59,7 @@ In `arXiv:2611.34924v4` (9 Dec 2026), inserting a new Sec. 5.3 (*Gravitational c
 | 19 | `test_myers_perry_higher_d_spin_deficit_and_generating_function` | numerical | Exact $D=4,5,6$ Myers–Perry deficit $s_M - s = \frac{4\pi^2}{(m-1)s_M}\sum J_I^2$ (Ageev Eq. `354`) and Gaussian generating function `(355)` verified to $< 10^{-13}$. |
 | 20 | `test_linearized_kerr_spin_and_mass_modes_are_exact_bulk_zero_modes` | symbolic | On 4D Schwarzschild: linearized Kerr spin $h^{(J)}_{t\phi} = -(b/r)\sin^2\theta$ has $\operatorname{tr}=0$, de Donder $=0$, $\Delta_L h^{(J)}=0$; mass $h^{(M)} = \partial_b g$ has $\delta R_{ab}=0$. |
 | 21 | `test_v4_app_d4_sylvester_identity_and_soft_spin_mode_shifts` | numerical | `v4` Eq. `(D.72)` Sylvester identity on coupled 5D cap+spin Hessian to $< 10^{-14}$ and exact soft-mode slope $\Delta c_M^{\text{spin}} = -k(\gamma-1)/2$. |
-| 22 | `test_hintz_constraint_damping_indicial_gap_preserves_4d_kerr_moduli` | symbolic | Hintz (`2606.27658`, `2606.28253v2`) benchmark: constraint damping opens arbitrarily large zero-energy indicial gap while preserving 4D Kerr moduli $(\delta M, \delta\vec{J})$ in $\ker(L_{\text{cd}})$. |
+| 22 | `test_hintz_constraint_damping_indicial_gap_preserves_4d_kerr_moduli` | symbolic | The model polynomial gives a growing gap. A block-triangular example with an invertible constraint block preserves the prescribed kernel. |
 
 ---
 
@@ -84,18 +84,18 @@ Using the heat-trace normalization $\operatorname{Tr} e^{-s \Delta^{(j)}} \sim (
 | de Donder ghost $-\nabla^2 - \mathrm{Ric}$ | $+\mathrm{Ric}$ | $8\pi b^2$ | $+\frac{32\pi}{3}$ | $\frac{88\pi}{15 b^2}$ |
 | Lichnerowicz spin-2 $\Delta_L$ | $2R_{acbd} - R_a^c - R_b^c$ | $12\pi b^2$ | $-28\pi$ | $\frac{244\pi}{5 b^2}$ |
 
-On the singular 2-sphere $S^2_\beta$ ($ds^2 = d\theta^2 + \cos^2\theta\,d\tau^2$, $\tau \sim \tau + \beta$, $\beta = 2\pi\alpha$, $\gamma = 2\pi/\beta = 1/\alpha$), the four dipole scalar eigenfunctions $\phi_\beta^\pm = \cos^\gamma\theta\,e^{\pm i\gamma\tau}$ satisfy $-\nabla^2 \phi_\beta^\pm = \gamma(\gamma + 1)\phi_\beta^\pm$. Constructing $V_\mu^+ = \epsilon_\mu{}^\nu \nabla_\nu \phi_\beta^+$ and $h_{\mu\nu}^+ = \nabla_\mu V_\nu^+ + \nabla_\nu V_\mu^+$ directly from the Christoffel symbols proves:
+On the singular 2-sphere $S^2_\beta$ ($ds^2 = d\theta^2 + \cos^2\theta\,d\tau^2$, $\tau \sim \tau + \beta$, $\beta = 2\pi\alpha$, $\gamma = 2\pi/\beta = 1/\alpha$), the dipole scalar eigenfunctions $\phi_\beta^\pm = \cos^\gamma\theta\,e^{\pm i\gamma\tau}$ satisfy $-\nabla^2 \phi_\beta^\pm = \gamma(\gamma + 1)\phi_\beta^\pm$. Constructing $V_\mu^+ = \epsilon_\mu{}^\nu \nabla_\nu \phi_\beta^+$ and $h_{\mu\nu}^+ = \nabla_\mu V_\nu^+ + \nabla_\nu V_\mu^+$ directly from the Christoffel symbols proves:
 
 1. $\nabla^\mu V_\mu^+ = 0$ and $g^{\mu\nu} h_{\mu\nu}^+ = 0$.
 2. The exact squared norm density is
    $$\sqrt{g}\, h_{\mu\nu}^+ (h^+)^{*\mu\nu} = 2\gamma^2 (\gamma - 1)^2 \cos^{2\gamma - 3}\theta \,(\cos^4\theta - 8\cos^2\theta + 8).$$
    At the smooth sphere $\gamma = 1$ ($\alpha = 1$), $h_{\mu\nu}^+ \equiv 0$ identically because $V^+$ becomes an $SO(3)$ Killing field.
-3. Near the conical poles $\theta \to \pm \pi/2$, $\cos\theta \sim \frac{\pi}{2} - |\theta|$, so $\sqrt{g}\,|h^+|^2 \sim 16\gamma^2(\gamma - 1)^2 (\frac{\pi}{2} - |\theta|)^{2\gamma - 3}$. Thus the $L^2$ norm **converges if and only if**
+3. Near the conical poles $\theta \to \pm \pi/2$, $\cos\theta \sim \frac{\pi}{2} - |\theta|$, so $\sqrt{g}\,|h^+|^2 \sim 16\gamma^2(\gamma - 1)^2 (\frac{\pi}{2} - |\theta|)^{2\gamma - 3}$. For the nonzero tensor ($\gamma\ne1$), the $L^2$ norm converges exactly when
    $$2\gamma - 3 > -1 \iff \gamma > 1 \iff \alpha = \frac{\beta}{2\pi} < 1 \quad (\text{orbifold / conical deficit}).$$
-   For **every** $\alpha \ge 1$ — including all replica $n$-fold branched covers $\alpha = n \in \{2, 3, \dots\}$ — the dipole modes are **non-normalizable** ($2\gamma - 3 \le -2$) and drop out of the $L^2$ spectrum (Solodukhin `arXiv:1502.03758` Sec. 7.3).
+   For $\alpha>1$ the exponent is strictly below $-1$, so the nonzero dipole has divergent norm. The stronger inequality $2\gamma-3\le -2$ holds for replica covers $\alpha=n\ge2$. At $\alpha=1$ the prefactor vanishes and the tensor is zero.
 4. Integrating over $S^2_\beta$ for $\gamma > 1$ reproduces Fursaev–Miele Eq. `(3.24)` identically:
    $$\|h_\beta^+\|^2 = 4\pi^{3/2}(\gamma - 1)\frac{\Gamma(\gamma + 3)}{\Gamma(\gamma + 3/2)}.$$
-5. For any fixed polar cap half-angle $\delta > 0$, outward-rounded `mpmath.iv` integration with an explicit binomial tail bound certifies monotonic convergence of the north-pole mass fraction toward $1/2$ as $\gamma \to 1^+$ ($\delta = 0.25$: $< 0.49$ at $\gamma = 1.5$, $> 0.47$ at $1.01$, $> 0.499$ at $1.0001$, $> 0.49999$ at $1.000001$), proving FM Eq. `(3.28)` $\lim_{\beta \to 2\pi^-} \operatorname{Tr}_i f_\beta^\pm(x, x) = \frac{1}{2}(\delta(x, x_1) + \delta(x, x_2))$.
+5. For cap half-angle $\delta=0.25$, the interval enclosures for the north-pole mass fraction increase at the four tested values of $\gamma$. The fraction is below $0.49$ at $\gamma=1.5$ and exceeds $0.49999$ at $\gamma=1.000001$. These samples illustrate the limit in Fursaev–Miele Eq. `(3.28)`. Analytically, outside fixed caps of radius $0<\delta<\pi/2$ the squared density integrates to $O((\gamma-1)^2)$. The total squared norm from Eq. `(3.24)` is of order $\gamma-1$. Thus the normalized mass outside the caps tends to zero from the deficit side, and reflection symmetry gives equal mass to the two poles.
 
 ### I.3 Conical $a_2$ and $a_4$ on $C_\alpha \times S^2$ and 4D Schwarzschild
 
@@ -127,7 +127,7 @@ $$c_4^{\text{ADM}} = \frac{K_4^{\text{blunt}} - \Delta_{\text{FM}} + \Delta K_4}
 | Broad Kerr-ball spin ($\gamma = 2$) | $(0,\; 0,\; -,\; 0,\; 2)$ | $257/90$ | $257/302$ | **$+77/90$** | $-77/90$ |
 | Accidental cancellation ($\Delta K_4 = 2/3$) | $(2/3,\; 0,\; -,\; 2/3,\; 1)$ | $257/90$ | $257/302$ | $+106/45$ | $-106/45$ |
 
-Thus reproducing Sen's $+106/45$ requires all four choices simultaneously (and accidental cancellation with $\Delta K_4 \neq 0$ shows why $4D$ numerical agreement cannot by itself certify `A09`).
+The first row gives sufficient choices for $+106/45$. The last row shows that different inputs can cancel. Matching this coefficient alone cannot identify the measure correction or settle `A09`.
 
 ---
 
@@ -186,20 +186,20 @@ From the exact Kerr horizon area $A(M, a) = 8\pi M(M + \sqrt{M^2 - a^2})$ ($G_N 
 $$s_M - s = \frac{4\pi^2 j^2}{s_M} + \frac{16\pi^4 j^4}{s_M^3} + \frac{128\pi^6 j^6}{s_M^5} + \frac{1280\pi^8 j^8}{s_M^7} + O(j^{10}),$$
 the exact Kerr first law $\frac{\partial s}{\partial j}\big|_M = -\frac{\Omega_H \hbar}{T_H} = -\frac{2\pi\chi}{\sqrt{1-\chi^2}}$ ($\chi = 4\pi j / s_M$), and the exact 3D spin-action Hessian $H_{ab}(\vec{j}) = \frac{\partial^2(s_M - s)}{\partial j_a \partial j_b}\big|_M$ with eigenvalues:
 $$\lambda_\parallel(\chi) = \frac{8\pi^2}{s_M (1 - \chi^2)^{3/2}} \quad (\text{mult. } 1), \qquad \lambda_\perp(\chi) = \frac{8\pi^2}{s_M \sqrt{1 - \chi^2}} \quad (\text{mult. } 2), \qquad \frac{\lambda_\parallel}{\lambda_\perp} = \frac{1}{1 - \chi^2}.$$
-Outward-rounded `mpmath.iv` enclosures certify strict positive-definiteness ($\lambda_\parallel \ge \lambda_\perp \ge 8\pi^2/s_M > 0$) and strict monotonicity across $0 \le |\chi| \le 0.999999$, with exact $(1-\chi^2)^{-3/2}$ blow-up ($> 3.5\times 10^8$ times the Schwarzschild value at $|\chi| = 0.999999$) as the extremal branch point $|\chi| \to 1^-$ is approached. In higher dimensions $D = 4, 5, 6$, Myers–Perry horizon expansion independently derives $s_M - s = \frac{4\pi^2}{(m-1)s_M}\sum_I (J_I/\hbar)^2$ and $ds_M/dM = \frac{4\pi b}{(m-1)\hbar}$ (Ageev Eq. `(354)`), with the Gaussian generating function `(355)` verified against direct square completion and `mpmath` quadrature to $< 10^{-13}$.
+The symbolic formulas imply strict positive-definiteness ($\lambda_\parallel \ge \lambda_\perp \ge 8\pi^2/s_M > 0$) and strict monotonicity for $0\le|\chi|<1$. Interval checks sample seven points through $|\chi|=0.999999$, with exact $(1-\chi^2)^{-3/2}$ blow-up ($> 3.5\times 10^8$ times the Schwarzschild value at $|\chi| = 0.999999$) as the extremal branch point $|\chi| \to 1^-$ is approached. In higher dimensions $D = 4, 5, 6$, Myers–Perry horizon expansion independently derives $s_M - s = \frac{4\pi^2}{(m-1)s_M}\sum_I (J_I/\hbar)^2$ and $ds_M/dM = \frac{4\pi b}{(m-1)\hbar}$ (Ageev Eq. `(354)`), with the Gaussian generating function `(355)` verified against direct square completion and `mpmath` quadrature to $< 10^{-13}$.
 
 ### III.2 Bulk Zero Modes vs. `v4` App. D.4 Cap Stiffness & Hintz Constraint-Damping Benchmark
 
 On 4D Schwarzschild, explicit Christoffel + Riemann tensor calculus proves that:
-1. The exact linearized Kerr spin perturbation $h^{(J)}_{t\phi} = -\frac{b}{r}\sin^2\theta$ satisfies $\operatorname{tr}(h^{(J)}) = 0$, de Donder gauge $\nabla^a h^{(J)}_{ab} = 0$, AND **$\Delta_L h^{(J)} = 0$ identically**!
+1. The exact linearized Kerr spin perturbation $h^{(J)}_{t\phi} = -\frac{b}{r}\sin^2\theta$ satisfies $\operatorname{tr}(h^{(J)}) = 0$, de Donder gauge $\nabla^a h^{(J)}_{ab} = 0$, and **$\Delta_L h^{(J)} = 0$ identically**.
 2. The mass perturbation $h^{(M)} = \partial_b g_{\text{Schw}}$ satisfies the exact linearized vacuum Einstein equation $\delta R_{ab} = \frac{1}{2}(\Delta_L h_{ab} + 2\nabla_{(a}\mathcal{G}_{b)}) = 0$ (with nonzero de Donder vector $\mathcal{G}_r = \frac{1}{r(r-b)}$).
 
 In `v4` App. D.4 `(D.69)–(D.72)`, the spin-reweighting ratio $\left[\det\bar{H}_\perp / \det(\bar{H}_\perp + 8\pi^2 B^T B)\right]^{1/2} = \det(I_3 + 8\pi^2 C)^{-1/2}$ is verified via the Sylvester identity to $< 10^{-14}$ on coupled 5D cap+spin Hessians, and $k \in \{0, 1, 2, 3\}$ soft cap spin modes with $C_i \sim s^{\gamma - 1}$ shift $c_M$ by $-\frac{k(\gamma - 1)}{2}$ ($k=3, \gamma=2 \implies c_M = 77/90$).
 
-**Structural Verdict Relative to Hintz (`arXiv:2606.27658`, `arXiv:2606.28253v2`):**
-- Hintz proves that on any subextremal Kerr spacetime ($0 \le |a|/M < 1$), enhanced constraint damping produces a constraint-propagation wave operator with mode stability and an **arbitrarily large zero-energy indicial gap** (modeled symbolically by $\Delta\nu(\gamma_c) = \sqrt{(1+\gamma_c)^2 + 4\ell(\ell+1) + 4\gamma_c \kappa_0} \sim \gamma_c \to \infty$, lifting the undamped $\ell=0$ zero-energy root), closing the unphysical gauge/constraint zero-mode problem across the entire subextremal range.
-- Simultaneously, the block-triangular structure of constraint-damped harmonic gauge leaves the **4-dimensional physical Kerr moduli $(\delta M, \delta\vec{J})$** (satisfying $C_a = 0$ and $\Delta_L h^{(J)} = 0$) untouched as **exact bulk zero modes** for every $\gamma_c \ge 0$.
-- Consequently, the nondegenerate $O(s)$ spin stiffness $\bar{H}_\perp > 0$ required by `v4` Eq. `(D.70)` to prevent $c_M$ from shifting away from $106/45$ **cannot** arise from the bulk Einstein–Hilbert Hessian or bulk constraint damping; it remains an explicit **cap boundary-action obligation** on $\Sigma_1$.
+**Scope of the constraint-damping comparison** (`arXiv:2606.27658` and `arXiv:2606.28253v2`)
+- The symbolic model uses $\Delta\nu(\gamma_c)=\sqrt{(1+\gamma_c)^2+4\ell(\ell+1)+4\gamma_c\kappa_0}$. Its gap grows linearly at large damping.
+- In the block-triangular example, an invertible constraint block leaves the prescribed four-dimensional physical kernel unchanged. This models one mechanism without proving stability for the full Kerr operator.
+- The calculation leaves the nondegeneracy of the cap spin covariance in Eq. `(D.70)` open. A derivation from the physical boundary problem is still required.
 
 ---
 

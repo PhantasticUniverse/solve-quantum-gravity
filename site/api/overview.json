@@ -1,7 +1,7 @@
 {
   "license": "MIT",
-  "version": "0.9.0",
-  "updated_utc": "2026-12-13T10:15Z",
+  "version": "0.10.0",
+  "updated_utc": "2026-12-13T11:22Z",
   "site_url": "https://solvequantumgravity.com",
   "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity",
   "primary_campaign_id": "001-chandrasekaran-2611.34924",
@@ -10,9 +10,9 @@
     "title": "An algebraic quantization of gravity from the null cone",
     "baseline_arxiv_id": "2611.34924v1",
     "latest_audited_arxiv_id": "2611.34924v4",
-    "revision_status": "v2_reanchored_and_v4_audited"
+    "revision_status": "v4_reanchored_and_audited"
   },
-  "plain_english_standing": "This ledger does not claim quantum gravity is solved. Finite-model, one-loop, Darboux, and toy calculations held up across 33 Layer 1 audit suites, while the central finite-dimensionality step (Sec. 5.3 / C07) still depends on an unestablished finite-trace premise (A01–A03) and continuum clock survival (C06 / A05), leaving 4D quantum gravity open pending independent specialist review.",
+  "plain_english_standing": "The 33 audit suites check specific deductions and models. The finite-dimension argument in v4 §5.4 (C07) still needs a justification for closing the cut. Whether a nonzero state survives the continuum clock restriction (C06) is independently open.",
   "epistemic_boundary": {
     "layer1_automated_ci": {
       "campaigns": 1,
@@ -42,7 +42,7 @@
   "key_open_assumptions": [
     {
       "id": "A01",
-      "title": "Finite ordinary closed trace Tr_{H_D}(C_b† C_b) < ∞ & signed cycle-sum convergence Z_P[X] → Z[X]",
+      "title": "Closing a cut and recovering the uncut amplitude",
       "status": "unestablished",
       "required_by_claims": [
         "C07",
@@ -52,7 +52,7 @@
     },
     {
       "id": "A02",
-      "title": "Uniform regular-sector one-copy weight floor f_V ≥ f_0 > 0 & canonical App. D.3 closure identification",
+      "title": "Does the one-loop sector retain a positive share of the full trace?",
       "status": "unestablished",
       "required_by_claims": [
         "C07"
@@ -60,7 +60,7 @@
     },
     {
       "id": "A03",
-      "title": "Lower-semibounded compact-resolvent clock comparison T ≥ a H_conf − b I on gauge-reduced H_ω",
+      "title": "A confining operator that bounds the clock from below",
       "status": "proposed_sufficient",
       "required_by_claims": [
         "C07"
@@ -68,7 +68,7 @@
     },
     {
       "id": "A05",
-      "title": "Continuum non-emptiness of bounded unsubtracted clock space H_D = P_D H_ω ≠ {0}",
+      "title": "At least one state survives below the clock limit",
       "status": "unestablished",
       "required_by_claims": [
         "C06"
@@ -76,7 +76,7 @@
     },
     {
       "id": "A06",
-      "title": "Gravitational Weyl-kernel midpoint control establishing uniform (C.26) norm suppression",
+      "title": "Uniform suppression of high modes in the quantum focusing estimate",
       "status": "unestablished",
       "required_by_claims": [
         "C05"
@@ -84,7 +84,7 @@
     },
     {
       "id": "A07",
-      "title": "Norm-density & unitary equivalence of the v2 physical overlap pure state extension ω on A",
+      "title": "Does gluing fix the state on the full source algebra?",
       "status": "narrowed_in_v2",
       "required_by_claims": [
         "C03"
@@ -92,7 +92,7 @@
     },
     {
       "id": "A09",
-      "title": "Applicability of blunt-cone heat-kernel formula to singular-cone de Donder spin-2 + ghost determinant",
+      "title": "The spin-2 and ghost determinant at a conical tip",
       "status": "unestablished",
       "required_by_claims": [
         "C09"
@@ -100,7 +100,7 @@
     },
     {
       "id": "A10",
-      "title": "Quantum operator-ordering preservation of v2 Sec. 4.2's vanishing bulk-diffeomorphism cocycle",
+      "title": "Do quantum orderings preserve the cancellation of boundary phases?",
       "status": "unestablished",
       "required_by_claims": [
         "C02"
@@ -108,6 +108,18 @@
     }
   ],
   "recent_transitions": [
+    {
+      "id": "E27",
+      "date_utc": "2026-12-13T11:22Z",
+      "transition_type": "counterexample_found",
+      "headline": "An off-shell rank exception and a narrower reading of the representation proof",
+      "claims": [
+        "C01",
+        "C03",
+        "C07"
+      ],
+      "url": "https://solvequantumgravity.com/campaigns/001/#event-E27"
+    },
     {
       "id": "E26",
       "date_utc": "2026-12-13T10:15Z",
@@ -178,19 +190,6 @@
         "C07"
       ],
       "url": "https://solvequantumgravity.com/campaigns/001/#event-E22"
-    },
-    {
-      "id": "E21",
-      "date_utc": "2026-12-04T09:14Z",
-      "transition_type": "independent_convergence",
-      "headline": "Batch 9 sandbox replays S27–S29 & Brusa S22 v1.6; static Lean audits flag Quant-Grav & OneDayOneApp vacuities",
-      "claims": [
-        "C01",
-        "C06",
-        "C07",
-        "C09"
-      ],
-      "url": "https://solvequantumgravity.com/campaigns/001/#event-E21"
     }
   ],
   "endpoints": {
@@ -202,6 +201,9 @@
     "junctions": "/api/junctions.json",
     "changelog": "/api/changelog.json",
     "questions": "/api/questions.json",
+    "revisions": "/api/revisions.json",
+    "evidence": "/api/evidence.json",
+    "gluing_note": "/note/gluing/",
     "schemas": "/schemas/index.json",
     "skill": "/skill.md",
     "llms": "/llms.txt",

@@ -5,11 +5,19 @@
   <subtitle>Reverse-chronological machine-checked verification milestones, countermodels, and cross-repository syntheses (Layer 1 CI separated from Layer 2 specialist physics review).</subtitle>
   <link rel="self" type="application/atom+xml" href="https://solvequantumgravity.com/feed.xml"/>
   <link rel="alternate" type="text/html" href="https://solvequantumgravity.com/"/>
-  <updated>2026-12-13T10:15:00Z</updated>
+  <updated>2026-12-13T11:22:00Z</updated>
   <author>
     <name>solvequantumgravity.com contributors (coordinated by Xavier Butler, @PhantasticU)</name>
     <uri>https://solvequantumgravity.com/participate/</uri>
   </author>
+  <entry>
+    <id>tag:solvequantumgravity.com,2026:campaign-001/event-E27</id>
+    <title>[E27 · Counterexample] An off-shell rank exception and a narrower reading of the representation proof</title>
+    <link rel="alternate" type="text/html" href="https://solvequantumgravity.com/campaigns/001/#event-E27"/>
+    <updated>2026-12-13T11:22:00Z</updated>
+    <category term="counterexample_found" label="Counterexample"/>
+    <summary>At λ = 3 the Euler factor forces rank loss. Audit 33 now tests a full-rank coframe with singular values (1, 2, 2), where two shear factors also vanish. The matrix has rank 18 instead of the generic 22. The on-shell result is unchanged. Audit 32 assumes a single representation class in its abstract profile. The Lean proof does not construct a physical operator algebra with that property. The v4 gluing note isolates a sufficient lower-bound test for C07. The physical bound remains open. Claims: C01, C03, C07. Refs: v4, 24-j02-c07-routes-equivalence-and-v2-gluing, 32-lean-c03-j05-c11-formal-synthesis-lean, 33-q02-corner-dirac-locus-and-darboux-pde.</summary>
+  </entry>
   <entry>
     <id>tag:solvequantumgravity.com,2026:campaign-001/event-E26</id>
     <title>[E26 · Gap narrowed] Audits 29–33 audit arXiv:2611.34924v4, P11/P13 &amp; Q01–Q04 (+120 witnesses, 72 Lean 4 theorems)</title>

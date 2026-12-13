@@ -1,0 +1,200 @@
+{
+  "01": {
+    "scope": "Abstract proof",
+    "checked": "Three ways of summing over the same model basis give a growing positive value, a constant and a growing negative magnitude.",
+    "limit": "The model has no gravitational dynamics or independently prepared positive uncut amplitude.",
+    "source": "Sec52Audit.lean"
+  },
+  "02": {
+    "scope": "Numerical test",
+    "checked": "At the critical squeezing threshold, ordinary and squeezed vacuum readings grow at different rates over the tested cutoffs.",
+    "limit": "Finite matrices cannot establish the domain of the untruncated clock.",
+    "source": "test_clock_domain_audit.py"
+  },
+  "03": {
+    "scope": "Finite model",
+    "checked": "In four Walsh blocks, taking absolute values before summing gives a larger result than summing signed paths.",
+    "limit": "These finite sums illustrate cancellation without deciding convergence for a gravitational cut.",
+    "source": "test_symbolic_checks.py"
+  },
+  "04": {
+    "scope": "Abstract proof",
+    "checked": "Given bounds on two sums of squares, the Cauchy–Schwarz inequality bounds their finite integer dot product.",
+    "limit": "The theorem leaves infinite sums over complex Hilbert spaces outside its scope.",
+    "source": "OpenCutAudit.lean"
+  },
+  "05": {
+    "scope": "Symbolic check",
+    "checked": "A polynomial shear profile leaves a rim term at fixed coordinate fraction that cancels at fixed physical cap area.",
+    "limit": "This calculation leaves the choice of physical boundary conditions open.",
+    "source": "test_cap_pullback.py"
+  },
+  "06": {
+    "scope": "Symbolic check",
+    "checked": "The graviton and ghost contributions on a smooth Schwarzschild background reproduce the combined heat coefficient 212/180.",
+    "limit": "Extending this calculation through a conical singularity requires a prescription for the modes at the tip.",
+    "source": "test_sen_log_heat_kernel.py"
+  },
+  "07": {
+    "scope": "Finite model",
+    "checked": "Two matrices agree on the same regular block yet give different purities when all states are included.",
+    "limit": "A bound on the weight of the regular sector in the full gravitational state remains open.",
+    "source": "test_replica_transfer.py"
+  },
+  "08": {
+    "scope": "Numerical test",
+    "checked": "A bracket term omitted by linearization stays sizable across the tested radial cutoffs and areas.",
+    "limit": "These finite tests leave the spectrum of the exact nonlinear clock undetermined.",
+    "source": "test_nonlinear_clock.py"
+  },
+  "09": {
+    "scope": "Abstract proof",
+    "checked": "In the pairing model, normalization, factorization, idempotence and positivity force a positive rational gluing weight to be an integer.",
+    "limit": "Applying this criterion to gravity requires showing that its amplitudes obey those hypotheses.",
+    "source": "AppEAudit.lean"
+  },
+  "10": {
+    "scope": "Finite model",
+    "checked": "Two inequivalent representations of a two-block matrix algebra agree on all incoming state measurements.",
+    "limit": "Whether the physical null-cone algebra permits such extensions remains open.",
+    "source": "PureExtensionAudit.lean"
+  },
+  "11": {
+    "scope": "Finite model",
+    "checked": "In a two-level clock, sewing two filtered cylinders multiplies their filter weights exactly.",
+    "limit": "The finite clock does not capture every state of the continuum theory.",
+    "source": "JTAlgebraAudit.lean"
+  },
+  "12": {
+    "scope": "Finite model",
+    "checked": "In a product model, the omitted weight bounds the error from summing only selected cycles.",
+    "limit": "A corresponding summable tail bound for the physical preparation is still needed.",
+    "source": "test_r3_cycle_gluing.py"
+  },
+  "13": {
+    "scope": "Abstract proof",
+    "checked": "For a nondegenerate rational area profile with nonnegative boundary weights, joint sums approach zero exactly when finite weight sums stay uniformly bounded.",
+    "limit": "The argument assumes that profile and leaves the physical thermal weights undetermined.",
+    "source": "AdSThermalAudit.lean"
+  },
+  "14": {
+    "scope": "Symbolic check",
+    "checked": "In a three-mode Gaussian model, dropping the contact term changes a second derivative of the generating function.",
+    "limit": "The calculation leaves the four-dimensional gravitational measure and renormalization open.",
+    "source": "test_saddle_models.py"
+  },
+  "15": {
+    "scope": "Abstract proof",
+    "checked": "More filling vectors than coordinates force a nonzero combination with zero norm in the rational Gram model.",
+    "limit": "Finiteness of the physical state space is a separate question.",
+    "source": "SpatialTopologyAudit.lean"
+  },
+  "16": {
+    "scope": "Symbolic check",
+    "checked": "Varying the null-cone potential recovers the covariant symplectic integrand, including its nonlinear cross term.",
+    "limit": "A pointwise classical identity leaves the quantum operator domain open.",
+    "source": "test_exact_bracket.py"
+  },
+  "17": {
+    "scope": "Abstract proof",
+    "checked": "For an abstract oscillator pair satisfying the stated analytic bounds, only the zero vector remains in the common domain at or above threshold.",
+    "limit": "The proof assumes the Mehler estimates and Hardy classification needed for the reduction.",
+    "source": "HardyReduction.lean"
+  },
+  "18": {
+    "scope": "Symbolic check",
+    "checked": "On the tested null sheet, fixing either the physical cap area or the boost factor removes the rim two-form.",
+    "limit": "The calculation does not select which cap data gravity must hold fixed.",
+    "source": "test_spacelike_cap_dirac.py"
+  },
+  "19": {
+    "scope": "Symbolic check",
+    "checked": "A family of oscillating Weyl symbols shares one momentum bound while its output on a Gaussian grows without bound.",
+    "limit": "The physical source may satisfy additional constraints on its midpoint dependence.",
+    "source": "test_fock_bound.py"
+  },
+  "20": {
+    "scope": "Numerical test",
+    "checked": "At fixed coordinate cuts, adding the rim term restores closure of the symplectic form in the tested profiles.",
+    "limit": "The examples leave general existence of the continuum canonical coordinates open.",
+    "source": "test_closure_shift.py"
+  },
+  "21": {
+    "scope": "Finite model",
+    "checked": "Reassigning one matrix product preserves positivity of the overlap matrix but breaks an algebraic relation.",
+    "limit": "Consistency with all physical source relations and uniqueness of the state require separate arguments.",
+    "source": "test_overlap.py"
+  },
+  "22": {
+    "scope": "Finite model",
+    "checked": "A moving clock mode keeps a zero eigenvalue while its overlap with a fixed probe shrinks across cutoffs.",
+    "limit": "Survival of a bounded-clock state in the continuum requires control across resolutions.",
+    "source": "test_spectral_escape.py"
+  },
+  "23": {
+    "scope": "Finite model",
+    "checked": "In a superposition of three area sectors, the model commutator averages the inverse area with the sector probabilities.",
+    "limit": "This uses an observable that preserves each area sector.",
+    "source": "test_area_model.py"
+  },
+  "24": {
+    "scope": "Finite model",
+    "checked": "In the reflection example, the separately prepared uncut amplitude is positive while the tested finite cycle sums are negative.",
+    "limit": "The model leaves open whether gravitational gluing requires these sums to recover that same amplitude.",
+    "source": "test_gluing_bridge.py"
+  },
+  "25": {
+    "scope": "Numerical test",
+    "checked": "A two-dimensional optimization reproduces the minimum detectable signal at fixed overlap and leakage.",
+    "limit": "Applying the bound to a gravitational clock requires a physically justified detector and confinement estimate.",
+    "source": "test_pincer.py"
+  },
+  "26": {
+    "scope": "Abstract proof",
+    "checked": "In the rational cut model with unbounded rank and a positive weight floor, a nonzero identity subtraction destroys a convergent signed limit.",
+    "limit": "Whether the original signed gravitational sums converge remains open.",
+    "source": "J02Lattice.lean"
+  },
+  "27": {
+    "scope": "Numerical test",
+    "checked": "Sampled profiles obey the entropy lower bound for the focusing clock and attain equality at the Gibbs density.",
+    "limit": "Transferring the classical bound to a quantum operator requires additional assumptions.",
+    "source": "test_exact_clock_jensen.py"
+  },
+  "28": {
+    "scope": "Symbolic check",
+    "checked": "Combining the curvature and zero-mode terms reproduces the logarithmic coefficient in the third revision.",
+    "limit": "The coefficient depends on the boundary prescription and treatment of zero modes.",
+    "source": "test_v3_replica_oneloop.py"
+  },
+  "29": {
+    "scope": "Symbolic check",
+    "checked": "The spin-2 dipole vanishes on the smooth sphere and has divergent norm on branched covers with multiple sheets.",
+    "limit": "The physical choice of continuation between cone geometries remains open.",
+    "source": "test_conical_spin2_heat_kernel.py"
+  },
+  "30": {
+    "scope": "Symbolic check",
+    "checked": "Releasing an endpoint in the radiation cost calculation leaves a boundary term that can take either sign.",
+    "limit": "This tests the importance of fixing the endpoint and leaves the fixed-endpoint calculation intact.",
+    "source": "test_v4_sec53_qh.py"
+  },
+  "31": {
+    "scope": "Interval bound",
+    "checked": "Interval and rational matrix tests verify a lower bound of 4.20 for the specified Jensen model at cutoff 1/5, given the analytic tail bounds.",
+    "limit": "This comparison concerns a quadratic form and leaves the full nonlinear clock spectrum open.",
+    "source": "test_continuum_coercivity.py"
+  },
+  "32": {
+    "scope": "Abstract proof",
+    "checked": "The projection model has no minimal projection even when the abstract profile assigns a single representation class.",
+    "limit": "The profile assumes uniqueness by construction. The proof does not derive it for a physical operator algebra.",
+    "source": "GNSIntertwinerAudit.lean"
+  },
+  "33": {
+    "scope": "Symbolic check",
+    "checked": "The local on-shell Jacobian has full rank for nondegenerate coframes. Off shell at λ = 3, the exact example with singular values (1, 2, 2) gives rank 18 for the Dirac matrix, below the generic 22.",
+    "limit": "Pointwise rank leaves global invertibility of the continuum constraint operator open.",
+    "source": "test_corner_dirac_locus.py"
+  }
+}

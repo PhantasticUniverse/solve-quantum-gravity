@@ -1,9 +1,9 @@
 {
   "campaign_id": "001-chandrasekaran-2611.34924",
   "license": "MIT",
-  "version": "0.9.0",
-  "updated_utc": "2026-12-13T10:15Z",
-  "schema_version": 6,
+  "version": "0.10.0",
+  "updated_utc": "2026-12-13T11:22Z",
+  "schema_version": 7,
   "junctions": [
     {
       "id": "J01",

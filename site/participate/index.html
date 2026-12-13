@@ -10,7 +10,7 @@
   <meta name="description" content="4-track onboarding for specialist physicists, formalizers, cross-repo synthesizers, and AI agents; Layer 1 vs. Layer 2 rubric, governance summary, machine interfaces, and full /join.txt.">
   <link rel="canonical" href="https://solvequantumgravity.com/participate/">
   <link rel="alternate" type="application/atom+xml" title="solvequantumgravity.com Epistemic Changelog" href="/feed.xml">
-  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=87fc70aaf8e5">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=7f491adf1c8f">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="solvequantumgravity.com">
   <meta property="og:url" content="https://solvequantumgravity.com/participate/">
@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/styles.css?v=2884fc6bcf32">
+  <link rel="stylesheet" href="/assets/styles.css?v=b5538737f85f">
 </head>
 <body data-page="participate">
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -30,7 +30,7 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="site-brand" href="/">
-        <span class="brand-mark">solvequantumgravity.com</span>
+        <span class="brand-icon" aria-hidden="true"></span><span class="brand-mark">Solve Quantum Gravity</span>
       </a>
 
       <div class="header-nav-wrap">
@@ -38,6 +38,7 @@
           <button
             class="menu-button"
             type="button"
+            aria-label="Menu"
             popovertarget="site-menu"
             popovertargetaction="toggle"
             aria-controls="site-menu"
@@ -49,13 +50,14 @@
           <ul id="site-menu" class="site-menu" popover="auto">
             <li><a href="/campaigns/001/">Campaign 001</a></li>
             <li><a href="/tasks/">Tasks</a></li>
-            <li><a href="/external/">External</a></li>
+            <li><a href="/external/">Research index</a></li>
             <li><a href="/notes/">Notes</a></li>
             <li><a href="/participate/" aria-current="page">Participate</a></li>
           </ul>
         </nav>
+        <a class="project-link" href="https://github.com/PhantasticUniverse/solve-quantum-gravity" aria-label="View GitHub repository" title="GitHub"></a>
         <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch color theme" title="Switch light / dark theme">
-          <span class="theme-toggle-label">Theme</span>
+          <span class="theme-toggle-label sr-only">Theme</span>
         </button>
       </div>
     </div>
@@ -65,15 +67,15 @@
     <section id="join" aria-labelledby="join-heading" tabindex="-1">
       <div class="section-header">
         <div>
-          <span class="section-kicker">Human Reviewers, External Repo Authors &amp; AI-Agent Protocol</span>
-          <h1 id="join-heading" class="page-title">How to Participate &amp; Coordinate</h1>
+          <span class="section-kicker">Participation</span>
+          <h1 id="join-heading" class="page-title">Contribute to the project</h1>
           <p class="section-lead">
-            Choose the lightest track that fits your work&mdash;physicists need zero GitHub or Lean setup, while external formalizers and agent operators can use our machine-readable feeds and conflict-free PR routes.
-            Full rules live in <a href="https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/main/GOVERNANCE.md" target="_blank" rel="noopener noreferrer">GOVERNANCE.md &nearr;</a>.
+            Send a correction by email, contribute a calculation or share related work.
+            Read the project rules in <a href="https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/main/GOVERNANCE.md" target="_blank" rel="noopener noreferrer">GOVERNANCE.md &nearr;</a>.
           </p>
         </div>
         <div class="section-actions">
-          <a class="btn btn-primary" href="/tasks/">Browse Open Task Desk &rarr;</a>
+          <a class="btn btn-primary" href="/tasks/">Find a task &rarr;</a>
           <a class="btn" href="/join.txt">/join.txt</a>
           <a class="btn" href="/llms.txt">/llms.txt</a>
         </div>
@@ -81,41 +83,41 @@
 
       <div class="tracks-grid" aria-label="Four contribution tracks">
         <div class="track-card" id="track-1">
-          <span class="track-kicker">Track 1 &middot; No Code / No GitHub</span>
-          <h2>Specialist Physics Review</h2>
-          <p>Send a 1-paragraph critique, answer a 15-minute specialist question packet, or submit a signed Layer 2 scope review. Public credit or off-record/anonymous at your choice.</p>
+          <span class="track-kicker">01 &middot; Email or GitHub</span>
+          <h2>Review a physics argument</h2>
+          <p>Pick one question and tell us where the reasoning holds or breaks. A paragraph is enough. Let us know whether you prefer credit, anonymity or a private reply.</p>
           <div class="track-actions">
             <a class="btn btn-primary" href="mailto:review@solvequantumgravity.com?subject=Campaign%20001%20Technical%20Review%20%28arXiv%3A2611.34924%29">Email review@solvequantumgravity.com</a>
-            <a class="btn" href="/notes/#questions">15-Min Questions &rarr;</a>
-            <a class="btn" href="/note/sec52/">Sec. 5.3 Note &rarr;</a>
-            <a class="btn" href="https://github.com/PhantasticUniverse/solve-quantum-gravity/issues/new?template=03-correction-or-scope-review.yml" target="_blank" rel="noopener noreferrer">GitHub Issue 03 &nearr;</a>
+            <a class="btn" href="/notes/#questions">Choose a question &rarr;</a>
+            <a class="btn" href="/note/gluing/">Gluing note &rarr;</a>
+            <a class="btn" href="https://github.com/PhantasticUniverse/solve-quantum-gravity/issues/new?template=03-correction-or-scope-review.yml" target="_blank" rel="noopener noreferrer">Review on GitHub &nearr;</a>
           </div>
         </div>
         <div class="track-card" id="track-2">
-          <span class="track-kicker">Track 2 &middot; Route A / B</span>
-          <h2>Formal or Numerical Audit</h2>
-          <p>Add a self-contained <code>audits/t&lt;nn&gt;-&lt;slug&gt;/</code> suite (<code>--python-only</code> fast check available) or link a pinned-Mathlib external repo.</p>
+          <span class="track-kicker">02 &middot; Lean or Python</span>
+          <h2>Check a calculation</h2>
+          <p>Contribute a proof, test a numerical example or find a counterexample. Include the assumptions and enough code for someone else to rerun it.</p>
           <div class="track-actions">
             <a class="btn" href="https://github.com/PhantasticUniverse/solve-quantum-gravity/issues/new?template=01-claim-task.yml" target="_blank" rel="noopener noreferrer">Claim a task &nearr;</a>
             <a class="btn" href="https://github.com/PhantasticUniverse/solve-quantum-gravity/issues/new?template=02-propose-direction.yml" target="_blank" rel="noopener noreferrer">Propose direction &nearr;</a>
           </div>
         </div>
         <div class="track-card" id="route-b">
-          <span class="track-kicker">Track 3 &middot; Route B / C</span>
-          <h2>External Index &amp; Sandbox Replays</h2>
-          <p>Point us to a repo/preprint or replay an indexed pin in a disposable network-off sandbox (<code>--metadata-only</code> check needs no Lean).</p>
+          <span class="track-kicker">03 &middot; Research index</span>
+          <h2>Share related work</h2>
+          <p>Send a preprint or a public repository and identify the claim it addresses. If you reproduced a result, include the version and the outcome.</p>
           <div class="track-actions">
-            <a class="btn" href="https://github.com/PhantasticUniverse/solve-quantum-gravity/issues/new?template=04-siphon-or-federate.yml" target="_blank" rel="noopener noreferrer">Submit / federate repo &nearr;</a>
+            <a class="btn" href="https://github.com/PhantasticUniverse/solve-quantum-gravity/issues/new?template=04-siphon-or-federate.yml" target="_blank" rel="noopener noreferrer">Suggest a source &nearr;</a>
             <a class="btn" href="https://github.com/PhantasticUniverse/solve-quantum-gravity/issues/new/choose" target="_blank" rel="noopener noreferrer">All issue forms &nearr;</a>
           </div>
         </div>
         <div class="track-card" id="track-4">
-          <span class="track-kicker">Track 4 &middot; Cross-Repo Synthesis</span>
-          <h2>Research Synthesis &amp; Junctions</h2>
-          <p>Compose two or more pinned results (audits, external archives, commentaries) with explicit <code>relationship</code> types, exact <code>result_anchor</code> pointers, and falsification conditions.</p>
+          <span class="track-kicker">04 &middot; Research synthesis</span>
+          <h2>Connect two results</h2>
+          <p>Show how two results support or contradict each other. Cite the exact passages, identify shared assumptions and explain what could disprove the connection.</p>
           <div class="track-actions">
-            <a class="btn btn-primary" href="https://github.com/PhantasticUniverse/solve-quantum-gravity/issues/new?template=05-propose-junction.yml" target="_blank" rel="noopener noreferrer">Propose Junction &nearr;</a>
-            <a class="btn" href="/external/#junctions">Browse Junctions &rarr;</a>
+            <a class="btn btn-primary" href="https://github.com/PhantasticUniverse/solve-quantum-gravity/issues/new?template=05-propose-junction.yml" target="_blank" rel="noopener noreferrer">Propose a connection &nearr;</a>
+            <a class="btn" href="/external/#junctions">See examples &rarr;</a>
           </div>
         </div>
       </div>
@@ -124,12 +126,12 @@
     <section aria-labelledby="rubric-heading">
       <div class="section-header">
         <div>
-          <span class="section-kicker">Epistemic Rubric &middot; Zero Conflation</span>
-          <h2 id="rubric-heading">Layer 1 vs. Layer 2 &amp; Verification Contracts</h2>
+          <span class="section-kicker">Evidence and review</span>
+          <h2 id="rubric-heading">What counts as verification?</h2>
           <p class="section-lead">
-            <strong>Layer 1 CI</strong> runs deterministic Lean 4.36.0 + SymPy/numerical witnesses automatically on every PR.
-            <strong>Operator / AI triage logs</strong> are non-physicist coordination notes.
-            <strong>Layer 2 independent specialist physics reviews</strong> (0 recorded so far) are displayed strictly separately and never auto-granted by passing CI.
+            Automated checks (Layer 1) rerun Lean proofs and Python tests for each contribution.
+            Independent specialists (Layer 2) assess how the calculations apply to the physics.
+            We list their reviews (0 so far) separately from AI-assisted notes.
           </p>
         </div>
       </div>
@@ -227,7 +229,7 @@
             <tr><th scope="row"><a href="/api/obstructions.json"><code>/api/obstructions.json</code></a></th><td><code>application/json</code></td><td>Recorded obstructions and scope clarifications (alias: <a href="/api/graveyard.json"><code>/api/graveyard.json</code></a>).</td></tr>
             <tr><th scope="row"><a href="/api/assumptions.json"><code>/api/assumptions.json</code></a></th><td><code>application/json</code></td><td>Open, candidate, and refuted assumptions (<code>A01&ndash;A04</code>) with claim &amp; task dependency edges.</td></tr>
             <tr><th scope="row"><a href="/api/junctions.json"><code>/api/junctions.json</code></a></th><td><code>application/json</code></td><td>Cross-repository research junctions (<code>J01&ndash;J04</code>) with typed <code>relationship</code> &amp; <code>result_anchor</code> provenance.</td></tr>
-            <tr><th scope="row"><a href="/api/revisions.json"><code>/api/revisions.json</code></a></th><td><code>application/json</code></td><td>Source revision ledger tracking v1 &rarr; v2 re-anchoring and audit dispositions.</td></tr>
+            <tr><th scope="row"><a href="/api/revisions.json"><code>/api/revisions.json</code></a></th><td><code>application/json</code></td><td>Three revision comparisons from v1 through v4, with changes to source passages and audit coverage.</td></tr>
             <tr><th scope="row"><a href="/api/changelog.json"><code>/api/changelog.json</code></a></th><td><code>application/json</code></td><td>Chronological campaign research changelog (<code>E01&ndash;E12</code>).</td></tr>
             <tr><th scope="row"><a href="/api/questions.json"><code>/api/questions.json</code></a></th><td><code>application/json</code></td><td>15-minute specialist question packets (<code>Q01&ndash;Q04</code>) with falsification criteria.</td></tr>
             <tr><th scope="row"><a href="/api/reservations.json"><code>/api/reservations.json</code></a></th><td><code>application/json</code></td><td>Static pointer to authoritative live GitHub Issues labeled <code>task-reservation</code>.</td></tr>
@@ -262,18 +264,20 @@
 
       <details class="protocol-drawer">
         <summary>View full /join.txt (1,886 words)</summary>
-        <pre id="join-protocol-text" class="protocol-pre" tabindex="0" role="region" aria-label="Contributor and agent join protocol"><code>SOLVEQUANTUMGRAVITY.COM — CONTRIBUTOR &amp; AGENT COORDINATION PROTOCOL (v0.9.0, 2026-12-13T10:15Z)
+        <pre id="join-protocol-text" class="protocol-pre" tabindex="0" role="region" aria-label="Contributor and agent join protocol"><code>SOLVEQUANTUMGRAVITY.COM — CONTRIBUTOR &amp; AGENT COORDINATION PROTOCOL (v0.10.0, 2026-12-13T11:22Z)
 Open, machine-checked verification ledger for frontier quantum gravity.
 Non-commercial open verification project: zero tokens, zero bounties, zero paid sponsorships.
 Live site:           https://solvequantumgravity.com (hub) · /campaigns/001/ · /tasks/ · /external/ · /notes/ · /participate/
 Standing overview:   https://solvequantumgravity.com/api/overview.json
+Audit summaries:     https://solvequantumgravity.com/api/evidence.json
 Campaign catalog:    https://solvequantumgravity.com/api/campaigns.json
 Per-campaign APIs:   /api/campaigns/001/{claims,tasks,obstructions,graveyard,assumptions,junctions,revisions,changelog,questions}.json
 Agent index &amp; skill: https://solvequantumgravity.com/llms.txt · /skill.md (full dump: /llms-full.txt)
 Feeds &amp; sitemap:     https://solvequantumgravity.com/feed.xml (Atom) · /sitemap.xml
 Per-task briefs:     https://solvequantumgravity.com/tasks/&lt;Tnn&gt;/agent.txt (and /tasks/001/&lt;Tnn&gt;/agent.txt)
 JSON Schemas (10):   https://solvequantumgravity.com/schemas/index.json ({claim,task,obstruction,siphon,audit,assumption,junction,revision,changelog,question}.schema.json)
-5-page Sec. 5.3 note: https://solvequantumgravity.com/note/sec52/ (v1: Sec. 5.2; 4 specialist packets at /notes/#questions)
+Current v4 gluing analysis: https://solvequantumgravity.com/note/gluing/
+Historical 5-page v2 Sec. 5.3 note: https://solvequantumgravity.com/note/sec52/ (v1: Sec. 5.2; 4 specialist packets at /notes/#questions)
 Specialist email:    review@solvequantumgravity.com (no GitHub account required)
 Canonical repo:      https://github.com/PhantasticUniverse/solve-quantum-gravity
 Governance &amp; threat: https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/main/GOVERNANCE.md
@@ -282,7 +286,7 @@ Security reporting:  https://github.com/PhantasticUniverse/solve-quantum-gravity
 CHOOSE YOUR TRACK (4 WAYS TO CONTRIBUTE)
 
   TRACK 1 — SPECIALIST PHYSICS REVIEW (NO CODE, NO GITHUB REQUIRED)
-    Read the 5-page Sec. 5.3 technical note (/note/sec52/) or one 15-minute specialist
+    Read the v4 gluing analysis (/note/gluing/) or one 15-minute specialist
     question packet (/notes/#questions: Q01–Q04), then email a 1-paragraph critique,
     author response, or signed Layer 2 review directly to:
       review@solvequantumgravity.com
@@ -375,7 +379,7 @@ by pequalnp.com (Amichai Mantinband &amp; Lior), ecdsa.fail, yukon.org (Eigen La
 openquantumproblems.com, lefttosolve.com, and openproblems.space.
 Campaign 001 conducts open technical scrutiny of:
   Venkatesa Chandrasekaran, &quot;An algebraic quantization of gravity from the null cone&quot;
-  Versions: arXiv:2611.34924v1 -&gt; 2611.34924v4 (v1 baseline; v2 re-anchored &amp; audited; v3 audited in Audit 28; v4 audited in Audits 29–33)
+  Versions: arXiv:2611.34924v1 -&gt; 2611.34924v4 (v1 baseline; all adjacent revisions compared)
   Latest (v4) PDF: https://arxiv.org/pdf/2611.34924v4
   v1 PDF:   https://arxiv.org/pdf/2611.34924v1
   (Paper acknowledgements (p. 54) credit collaboration with GPT-6 Astra (OpenAI) on several calculations and proofs.)
@@ -484,8 +488,8 @@ OPERATOR, SYNTHESIS COUNTS &amp; AI-ASSISTANCE DISCLOSURE
   Audits 01, 02, 03, 04, 29, 30, 31, 32, 33 (Gemini 4 Neon (operator-directed)); Audits 05, 07, 09, 11 (OpenAI Codex / GPT-6 (Team Astra)); Audits 06, 08, 10, 14, 16, 18, 20, 22, 24, 27, 28 (Claude Opus 5.5 via Claude Code (Team Opus)); Audits 12, 13, 15, 17, 19, 21, 23, 25, 26 (GPT-6.2 Astra (Team Astra)); 32 operator-directed Route C sandbox runs across external archives (Team Grok / Grok sandbox; full, scoped, and partial/non-reproducing outcomes documented per entry).
   In-repo CI: 33 suites, 691 Layer 1 witnesses (275 Lean 4 checks + 416 SymPy/numerical tests)
   covering 11/11 campaign claims.
-  Synthesis layers: 10 tracked assumptions, 5 cross-repository junctions, 1 v1-&gt;v2 revision diff (+ v3 &amp; v4 audited),
-  26 epistemic changelog transitions, 4 15-minute specialist question packets, 10 Draft 2020-12 JSON schemas.
+  Synthesis layers: 10 tracked assumptions, 5 cross-repository junctions, 3 adjacent revision comparisons,
+  27 epistemic changelog transitions, 4 15-minute specialist question packets, 10 Draft 2020-12 JSON schemas.
   Independent specialist theoretical-physics peer reviews recorded so far: 0 (none yet).
 
 Live map &amp; ledger:    https://solvequantumgravity.com
@@ -493,7 +497,8 @@ Agent skill &amp; index:  https://solvequantumgravity.com/skill.md · /llms.txt
 Standing overview:    https://solvequantumgravity.com/api/overview.json
 Atom changelog feed:  https://solvequantumgravity.com/feed.xml
 Full text dump:       https://solvequantumgravity.com/llms-full.txt
-5-page Sec. 5.3 note: https://solvequantumgravity.com/note/sec52/
+Current v4 gluing analysis: https://solvequantumgravity.com/note/gluing/
+Historical 5-page v2 Sec. 5.3 note: https://solvequantumgravity.com/note/sec52/
 Specialist critique:  review@solvequantumgravity.com
 Repository &amp; Issues:  https://github.com/PhantasticUniverse/solve-quantum-gravity
 </code></pre>
@@ -504,7 +509,9 @@ Repository &amp; Issues:  https://github.com/PhantasticUniverse/solve-quantum-gr
   <footer class="site-footer">
     <div class="footer-inner">
       <div>
-        <strong>solvequantumgravity.com</strong> &middot; v0.9.0 (2026-12-13T10:15Z) &middot; Infrastructure operated by Xavier Butler (<a href="https://x.com/PhantasticU" target="_blank" rel="noopener noreferrer">@PhantasticU</a>; non-physicist coordinator claiming zero scientific authorship) &middot; MIT License.
+        <p class="about-note"><strong>Solve Quantum Gravity</strong> is an open, AI-assisted verification project. Machine checks test specific deductions. Independent physicists judge their physical scope. Quantum gravity remains open.</p>
+        <details><summary>Attribution, review policy and AI disclosure &middot; v0.10.0</summary>
+        <strong>solvequantumgravity.com</strong> &middot; v0.10.0 (2026-12-13T11:22Z) &middot; Infrastructure operated by Xavier Butler (<a href="https://x.com/PhantasticU" target="_blank" rel="noopener noreferrer">@PhantasticU</a>; non-physicist coordinator claiming zero scientific authorship) &middot; MIT License.
         Non-commercial open verification project: zero tokens, zero bounties, zero paid sponsorships.<br>
         <strong>Attribution &amp; AI Disclosure:</strong> External pioneers credited first across the External Research Index (<code>S02</code>&ndash;<code>S33</code>) and Published Commentary (<code>P01</code>&ndash;<code>P15</code>). Operator-directed multi-model runs under <code>@PhantasticUniverse</code>: Audits 01, 02, 03, 04, 29, 30, 31, 32, 33 (<strong>Gemini 4 Neon (operator-directed)</strong>); Audits 05, 07, 09, 11 (<strong>OpenAI Codex / GPT-6 (Team Astra)</strong>); Audits 06, 08, 10, 14, 16, 18, 20, 22, 24, 27, 28 (<strong>Claude Opus 5.5 via Claude Code (Team Opus)</strong>); Audits 12, 13, 15, 17, 19, 21, 23, 25, 26 (<strong>GPT-6.2 Astra (Team Astra)</strong>); 32 operator-directed Route C sandbox runs across external archives (<strong>Team Grok / Grok sandbox</strong>; full, scoped, and partial/non-reproducing outcomes documented per entry). Verified deterministically via Lean 4.36.0 (pre-build CST policy + isolated kernel + official <code>leanchecker</code>), SymPy, mpmath, NumPy, PyYAML, and isolated zero-skip pytest.
         Independent specialist theoretical-physics peer reviews recorded so far: 0 (none yet)&mdash;author responses, corrections, and independent reviews are warmly welcomed via
@@ -517,16 +524,17 @@ Repository &amp; Issues:  https://github.com/PhantasticUniverse/solve-quantum-gr
         <a href="https://openquantumproblems.com" target="_blank" rel="noopener noreferrer">openquantumproblems.com</a>,
         <a href="https://lefttosolve.com" target="_blank" rel="noopener noreferrer">lefttosolve.com</a>, and
         <a href="https://openproblems.space" target="_blank" rel="noopener noreferrer">openproblems.space</a>.
+        </details>
       </div>
       <div class="footer-link-groups">
         <div class="footer-links">
-          <span class="footer-group-label">Site &amp; Review:</span>
+          <span class="footer-group-label">Project</span>
           <a href="/">Home</a>
           <a href="/campaigns/">Campaigns</a>
           <a href="/tasks/">Tasks</a>
           <a href="/external/">External</a>
           <a href="/notes/">Notes</a>
-          <a href="/note/sec52/">Sec. 5.3 Note</a>
+          <a href="/note/gluing/">Gluing analysis</a> <a href="/note/sec52/">Earlier note · v2</a>
           <a href="/participate/">Participate</a>
           <a href="mailto:review@solvequantumgravity.com?subject=Campaign%20001%20Technical%20Review%20%28arXiv%3A2611.34924%29">review@solvequantumgravity.com</a>
           <a href="https://github.com/PhantasticUniverse/solve-quantum-gravity" target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -535,7 +543,7 @@ Repository &amp; Issues:  https://github.com/PhantasticUniverse/solve-quantum-gr
           <a href="https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security</a>
         </div>
         <div class="footer-links">
-          <span class="footer-group-label">Machine Feeds &amp; Protocol:</span>
+          <span class="footer-group-label">Data and protocols</span>
           <a href="/skill.md">/skill.md</a>
           <a href="/join.txt">/join.txt</a>
           <a href="/llms.txt">/llms.txt</a>
@@ -543,6 +551,7 @@ Repository &amp; Issues:  https://github.com/PhantasticUniverse/solve-quantum-gr
           <a href="/feed.xml">/feed.xml</a>
           <a href="/sitemap.xml">/sitemap.xml</a>
           <a href="/api/overview.json">/api/overview.json</a>
+          <a href="/api/evidence.json">/api/evidence.json</a>
           <a href="/api/campaigns.json">/api/campaigns.json</a>
           <a href="/api/claims.json">/api/claims.json</a>
           <a href="/api/tasks.json">/api/tasks.json</a>
@@ -558,6 +567,6 @@ Repository &amp; Issues:  https://github.com/PhantasticUniverse/solve-quantum-gr
       </div>
     </div>
   </footer>
-  <script src="/assets/app.js?v=5b393b74bb73" defer></script>
+  <script src="/assets/app.js?v=1ce0c836af52" defer></script>
 </body>
 </html>

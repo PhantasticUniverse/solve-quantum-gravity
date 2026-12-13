@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src &#x27;self&#x27;; script-src &#x27;self&#x27;; style-src &#x27;self&#x27; https://fonts.googleapis.com; font-src &#x27;self&#x27; https://fonts.gstatic.com; img-src &#x27;self&#x27; data:; object-src &#x27;none&#x27;; frame-src &#x27;none&#x27;; base-uri &#x27;self&#x27;; form-action &#x27;self&#x27;">
+  <script src="/assets/theme-init.js?v=4c2a5f988d78"></script>
+  <title>How much gluing does the finite-dimension argument need? — Solve Quantum Gravity</title>
+  <meta name="description" content="A conditional test for closed-cut gluing in Section 5.4 of Chandrasekaran’s fourth version.">
+  <link rel="canonical" href="https://solvequantumgravity.com/note/gluing/">
+  <link rel="alternate" type="application/atom+xml" title="solvequantumgravity.com Epistemic Changelog" href="/feed.xml">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=7f491adf1c8f">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="solvequantumgravity.com">
+  <meta property="og:url" content="https://solvequantumgravity.com/note/gluing/">
+  <meta property="og:title" content="How much gluing does the finite-dimension argument need? — Solve Quantum Gravity">
+  <meta property="og:description" content="A conditional test for closed-cut gluing in Section 5.4 of Chandrasekaran’s fourth version.">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="How much gluing does the finite-dimension argument need? — Solve Quantum Gravity">
+  <meta name="twitter:description" content="A conditional test for closed-cut gluing in Section 5.4 of Chandrasekaran’s fourth version.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/styles.css?v=b5538737f85f">
+</head>
+<body class="note-page" data-page="note">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-icon" aria-hidden="true"></span><span class="brand-mark">Solve Quantum Gravity</span>
+      </a>
+
+      <div class="header-nav-wrap">
+        <nav class="site-nav" aria-label="Primary">
+          <button
+            class="menu-button"
+            type="button"
+            aria-label="Menu"
+            popovertarget="site-menu"
+            popovertargetaction="toggle"
+            aria-controls="site-menu"
+          >
+            <span class="menu-icon" aria-hidden="true"></span>
+            <span>Menu</span>
+          </button>
+
+          <ul id="site-menu" class="site-menu" popover="auto">
+            <li><a href="/campaigns/001/">Campaign 001</a></li>
+            <li><a href="/tasks/">Tasks</a></li>
+            <li><a href="/external/">Research index</a></li>
+            <li><a href="/notes/" aria-current="page">Notes</a></li>
+            <li><a href="/participate/">Participate</a></li>
+          </ul>
+        </nav>
+        <a class="project-link" href="https://github.com/PhantasticUniverse/solve-quantum-gravity" aria-label="View GitHub repository" title="GitHub"></a>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch color theme" title="Switch light / dark theme">
+          <span class="theme-toggle-label sr-only">Theme</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="note-shell" tabindex="-1">
+<nav class="note-source-links" aria-label="Technical note links">
+            <a href="/notes/">← Notes</a><a href="https://arxiv.org/html/2611.34924v4#S5.SS4">Paper · v4 ↗</a>
+            <a href="/campaigns/001/#claim-C07">Inspect C07</a><a href="/notes/#question-Q01">Review Q01 →</a></nav>
+            <article class="note-article"><h1 class="note-title">How much gluing does the finite-dimension argument need?</h1><p><strong>Campaign 001 · 13 December 2026 · Technical note for review</strong></p><p>AI-assisted analysis coordinated by Xavier Butler, solvequantumgravity.com. No independent specialist review has been recorded.</p><p>In <a href="https://arxiv.org/html/2611.34924v4#S5.SS4" target="_blank" rel="noopener noreferrer">§5.4 of Chandrasekaran’s paper, v4</a>, the uncut amplitude is positive while every finite union of complete cycles gives a nonpositive sum. Under the paper’s finite-cut estimates, one can sharpen this result. <strong>A uniform lower bound on the signed sums along arbitrarily large cycle cuts would already suffice.</strong> Is there a physical reason to expect such a bound?</p><h2 id="the-strongest-reading-of-the-gluing-argument">The strongest reading of the gluing argument</h2><p>Fix the external states and both radiative insertions as in the paper. <a href="https://arxiv.org/html/2611.34924v4#S5.F30" target="_blank" rel="noopener noreferrer">Figure 30</a> suggests that changing the cut inserts a resolution of the identity. For a fixed preparation on each side, <a href="https://arxiv.org/html/2611.34924v4#S4.E52" target="_blank" rel="noopener noreferrer">Eqs. (4.52)–(4.54)</a> control the truncation error. Each omitted projection acts on a fixed vector whose tail tends to zero.</p><p>One way to make this precise would be to find two fixed finite-norm vectors <span class="math-inline"><i>u</i>,<i>v</i></span> and a bounded operator <span class="math-inline"><i>B</i></span> for the chosen insertion <span class="math-inline"><i>X</i></span>. Suppose the two diagrams give</p><div class="note-math-display"><i>Z</i><sub><i>P</i></sub>[<i>X</i>]&thinsp;=&thinsp;&lang; <i>Q</i><sub><i>P</i></sub> <i>u</i>,<i>B</i> <i>R</i><sub><i>P</i></sub> <i>v</i>&rang;,&emsp;&emsp; <i>Z</i>[<i>X</i>]&thinsp;=&thinsp;&lang; <i>u</i>,<i>B</i><i>v</i>&rang;,</div><p>where <span class="math-inline"><i>Q</i><sub><i>P</i></sub>,<i>R</i><sub><i>P</i></sub></span> are orthogonal projections tending strongly to the identity. Then</p><div class="note-math-display">|<i>Z</i><sub><i>P</i></sub>[<i>X</i>]&minus;<i>Z</i>[<i>X</i>]| &thinsp;&le;&thinsp; &Vert;<i>B</i>&Vert;(&Vert;(<i>I</i>&minus;<i>Q</i><sub><i>P</i></sub>)<i>u</i>&Vert;&Vert;<i>v</i>&Vert;+&Vert;<i>u</i>&Vert;&Vert;(<i>I</i>&minus;<i>R</i><sub><i>P</i></sub>)<i>v</i>&Vert;).</div><p>This would justify the inference after <a href="https://arxiv.org/html/2611.34924v4#S5.E47" target="_blank" rel="noopener noreferrer">Eq. (5.47)</a>. The missing step in this reading is to derive the two diagram identities for the same physical boundary data.</p><h2 id="what-happens-to-the-paired-vectors">What happens to the paired vectors</h2><p>Let <span class="math-inline"><i>W</i>&thinsp;=&thinsp;<i>C</i><sub><i>b</i></sub><sup>&dagger;</sup> <i>C</i><sub><i>b</i></sub></span>. Write <span class="math-inline"><i>c</i>&thinsp;=&thinsp;<i>e</i><sup>&minus;<i>s</i><sub>*</sub></sup><i>m</i><sub><i>b</i>,𝒟</sub>&thinsp;&gt;&thinsp;0</span> for the weight floor in <a href="https://arxiv.org/html/2611.34924v4#S5.E39" target="_blank" rel="noopener noreferrer">Eq. (5.39c)</a>. Let <span class="math-inline"><i>P</i></span> project onto a finite set of basis vectors. Before normalization, the paired state in <a href="https://arxiv.org/html/2611.34924v4#A4.E22" target="_blank" rel="noopener noreferrer">Eq. (D.22)</a> is</p><div class="note-math-display"><i>w</i><sub><i>P</i></sub>&thinsp;=&thinsp;&sum;<sub><i>i</i>&isin; <i>P</i></sub><i>C</i><sub><i>b</i></sub>|<i>i</i>&rang;&otimes;|<i>i</i><sup>*</sup>&rang;,&emsp;&emsp; &Vert;<i>w</i><sub><i>P</i></sub>&Vert;<sup>2</sup>&thinsp;=&thinsp;<span class="math-op">Tr</span>(<i>P</i><i>W</i>)&thinsp;&ge;&thinsp; <i>c</i>&thinsp;<span class="math-op">rank</span><i>P</i> .</div><p>Under the ordinary tensor product norm, these vectors cannot be projections of one fixed vector at unbounded rank. A finite ordinary trace would itself bound the dimension, as <a href="https://arxiv.org/pdf/2611.40520v1#page=10" target="_blank" rel="noopener noreferrer">Mogni, Proposition 5.1</a> observes for the earlier numbering. <a href="https://arxiv.org/html/2611.34924v4#A5.E17" target="_blank" rel="noopener noreferrer">Eq. (E.17)</a> uses finiteness from §5.4. The question is whether the specific insertion admits a different representation or an independent bound.</p><h2 id="a-weaker-test-on-the-same-cuts">A weaker test on the same cuts</h2><p>Assume for contradiction that the accepted space has infinite dimension. Keep the preparation and the boost fixed. Choose the source sign so that <span class="math-inline">&delta;&thinsp;=&thinsp;&delta;<sub>&eta;</sub>&thinsp;&gt;&thinsp;0</span> as in <a href="https://arxiv.org/html/2611.34924v4#S5.E46" target="_blank" rel="noopener noreferrer">Eq. (5.46)</a>. Set <span class="math-inline"><i>K</i>&thinsp;=&thinsp;|&eta;|&Vert;𝒪&#770;&Vert;/&pi;</span>.</p><p>For <span class="math-inline"><i>K</i>&thinsp;&gt;&thinsp;0</span> choose</p><div class="note-math-display">0&thinsp;&lt;&thinsp;&Delta; <i>s</i>&thinsp;&le;&thinsp; <span class="math-frac"><span class="math-num">&delta;</span><span class="math-den">4<span class="math-sqrt">&radic;<span class="math-rad">2</span></span><i>K</i></span></span>,&emsp;&emsp; <i>r</i>&thinsp;&ge;&thinsp; <span class="math-frac"><span class="math-num">32 <i>K</i><sup>2</sup><i>s</i><sub>*</sub><sup>2</sup></span><span class="math-den"><i>c</i>&delta;<sup>2</sup></span></span></div><p>with integer <span class="math-inline"><i>r</i>&thinsp;&ge;&thinsp; 2</span>. Partition the bounded area spectrum into finitely many intervals of width at most <span class="math-inline">&Delta; <i>s</i></span>. Some interval has a spectral subspace with the same infinite dimension as the whole space. As in <a href="https://arxiv.org/html/2611.34924v4#A4.E25" target="_blank" rel="noopener noreferrer">Appendix D.2</a>, each cycle contains at most one state outside the interval. In <a href="https://arxiv.org/html/2611.34924v4#S5.E41" target="_blank" rel="noopener noreferrer">Eq. (5.41)</a>, the width and the outlying states each contribute at most <span class="math-inline">&delta;<sup>2</sup>/32</span> to the squared bound. Consequently</p><div class="note-math-display">|&lang;&Delta;<sub>&eta;</sub>𝒪&#770;&rang;<sub><i>P</i></sub>| &thinsp;&le;&thinsp; <i>K</i><span class="math-sqrt">&radic;<span class="math-rad">(&Delta; <i>s</i>)<sup>2</sup>+<i>s</i><sub>*</sub><sup>2</sup>/(<i>r</i><i>c</i>)</span></span> &thinsp;&le;&thinsp; &delta;/4 .</div><p>For every nonempty finite union of these cycles, Eq. (5.47) now gives</p><div class="note-math-display"><i>Z</i><sub><i>P</i></sub>[<i>X</i>]&thinsp;&le;&thinsp; &minus;<span class="math-frac math-tfrac"><span class="math-num">&delta;</span><span class="math-den">4</span></span><span class="math-op">Tr</span>(<i>P</i><i>W</i>) &thinsp;&le;&thinsp; &minus;<span class="math-frac math-tfrac"><span class="math-num"><i>c</i>&delta;</span><span class="math-den">4</span></span><span class="math-op">rank</span><i>P</i> .</div><p>This is the uniform-margin mechanism highlighted by <a href="https://github.com/MBasala/lean_proof_an_algebraic_quantization_of_gravity_from_the_null_cone/blob/8a53ac06c587b2d8dfe75b91751a93554640bbc5/QuantGrav/Diamond/OrderOfExhaustion.lean#L78-L85" target="_blank" rel="noopener noreferrer">Michael Basala</a> and examined in <a href="/audits/24-j02-c07-routes-equivalence-and-v2-gluing/PROOF.md" target="_blank" rel="noopener noreferrer">Audit 24</a>. It gives a specific target. Derive <span class="math-inline"><i>Z</i><sub><i>P</i></sub>[<i>X</i>]&thinsp;&ge;&thinsp; &minus;<i>M</i></span> with fixed finite <span class="math-inline"><i>M</i></span> for arbitrarily large finite unions of these cycles. Every such cut would then have rank at most <span class="math-inline">4<i>M</i>/(<i>c</i>&delta;)</span>, a contradiction. A bound on the <strong>normalized</strong> expectation allows linear growth of the unnormalized sum and cannot perform this step.</p><p>The bound would rule out infinite dimension without identifying a limit. Establishing it from the gravitational dynamics could still be as difficult as proving finite dimension directly.</p><h2 id="a-second-route-through-the-replica-ratio">A second route through the replica ratio</h2><p>An alternative is to estimate the two-copy replica ratio in <a href="https://arxiv.org/html/2611.34924v4#A4.E47" target="_blank" rel="noopener noreferrer">Eq. (D.47)</a> on the same physical cuts. For <span class="math-inline"><i>W</i><sub><i>P</i></sub>&thinsp;=&thinsp;<i>P</i><i>W</i><i>P</i></span> and <span class="math-inline"><i>Z</i><sub><i>P</i></sub>&thinsp;=&thinsp;<span class="math-op">Tr</span><i>W</i><sub><i>P</i></sub>&thinsp;&gt;&thinsp;0</span>, the contraction bound <span class="math-inline">0&thinsp;&le;&thinsp; <i>W</i><sub><i>P</i></sub>&thinsp;&le;&thinsp; <i>I</i></span> implies</p><div class="note-math-display"><i>R</i><sub><i>P</i></sub>(2)&thinsp;=&thinsp;<span class="math-op">Tr</span>(<i>W</i><sub><i>P</i></sub><sup>2</sup>)/<i>Z</i><sub><i>P</i></sub><sup>2</sup>&thinsp;&le;&thinsp; 1/<i>Z</i><sub><i>P</i></sub> .</div><p>A fixed lower bound <span class="math-inline"><i>R</i><sub><i>P</i></sub>(2)&thinsp;&ge;&thinsp; <i>q</i>&thinsp;&gt;&thinsp;0</span> would force <span class="math-inline"><span class="math-op">rank</span><i>P</i>&thinsp;&le;&thinsp; 1/(<i>c</i><i>q</i>)</span>. <a href="https://arxiv.org/html/2611.34924v4#A4.E49" target="_blank" rel="noopener noreferrer">Eq. (D.49)</a> gives a lower bound for smooth one-loop saddles. Transferring it requires identifying their contribution to the exact physical ratio and controlling the share of weight outside that sector.</p><h2 id="a-separate-test-for-the-clock">A separate test for the clock</h2><p>The dimension bound also permits a zero-dimensional space. <a href="https://arxiv.org/html/2611.34924v4#S7.SS2" target="_blank" rel="noopener noreferrer">Section 7.2</a> describes the stronger problem of proving a dense quantum clock domain. For non-emptiness alone, test the projection below one fixed reading limit.</p><p><a href="/audits/25-j05-compactness-vs-spectral-escape/PROOF.md" target="_blank" rel="noopener noreferrer">Audit 25, Part I</a> suggests a joint test of claims C06 and C07. Embed the regulated states isometrically in one physical Hilbert space. Suppose their positive clocks dominate <span class="math-inline"><i>a</i><i>H</i>&minus;<i>b</i><i>I</i></span> as forms, with <span class="math-inline"><i>a</i>&thinsp;&gt;&thinsp;0</span> and a common nonnegative operator <span class="math-inline"><i>H</i></span> of compact resolvent. Every accepted unit vector at reading limit <span class="math-inline">&#8467;</span> then has weight at most <span class="math-inline">(&#8467;+<i>b</i>)/(<i>a</i><i>L</i>)</span> above comparison energy <span class="math-inline"><i>L</i>&thinsp;&gt;&thinsp;0</span>.</p><p>This gives a finite-dimensional approximation uniform in the regulator. If accepted vectors persist, a subsequence converges in norm to a unit vector. Suppose the limiting clock form on this vector never exceeds the lower limit of the regulated forms along the subsequence. Then its mean reading is at most <span class="math-inline">&#8467;</span>. The spectral theorem then gives a nonzero projection onto <span class="math-inline">[0,&#8467;]</span>. <a href="https://solvequantumgravity.com/external/#junction-J05" target="_blank" rel="noopener noreferrer">J05</a> also tests when a commutator bound excludes such survival. The physical comparison, persistence and limiting inequality all need justification. Neither argument here decides the dimension of the physical space.</p><p><strong>A useful reply</strong> would identify the fixed vectors in the cut geometry, provide a lower bound for the unnormalized signed sum, or explain a flaw in the cycle estimate. <a href="mailto:review@solvequantumgravity.com">Send a comment on Q01</a>.</p></article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <p class="about-note"><strong>Solve Quantum Gravity</strong> is an open, AI-assisted verification project. Machine checks test specific deductions. Independent physicists judge their physical scope. Quantum gravity remains open.</p>
+        <details><summary>Attribution, review policy and AI disclosure &middot; v0.10.0</summary>
+        <strong>solvequantumgravity.com</strong> &middot; v0.10.0 (2026-12-13T11:22Z) &middot; Infrastructure operated by Xavier Butler (<a href="https://x.com/PhantasticU" target="_blank" rel="noopener noreferrer">@PhantasticU</a>; non-physicist coordinator claiming zero scientific authorship) &middot; MIT License.
+        Non-commercial open verification project: zero tokens, zero bounties, zero paid sponsorships.<br>
+        <strong>Attribution &amp; AI Disclosure:</strong> External pioneers credited first across the External Research Index (<code>S02</code>&ndash;<code>S33</code>) and Published Commentary (<code>P01</code>&ndash;<code>P15</code>). Operator-directed multi-model runs under <code>@PhantasticUniverse</code>: Audits 01, 02, 03, 04, 29, 30, 31, 32, 33 (<strong>Gemini 4 Neon (operator-directed)</strong>); Audits 05, 07, 09, 11 (<strong>OpenAI Codex / GPT-6 (Team Astra)</strong>); Audits 06, 08, 10, 14, 16, 18, 20, 22, 24, 27, 28 (<strong>Claude Opus 5.5 via Claude Code (Team Opus)</strong>); Audits 12, 13, 15, 17, 19, 21, 23, 25, 26 (<strong>GPT-6.2 Astra (Team Astra)</strong>); 32 operator-directed Route C sandbox runs across external archives (<strong>Team Grok / Grok sandbox</strong>; full, scoped, and partial/non-reproducing outcomes documented per entry). Verified deterministically via Lean 4.36.0 (pre-build CST policy + isolated kernel + official <code>leanchecker</code>), SymPy, mpmath, NumPy, PyYAML, and isolated zero-skip pytest.
+        Independent specialist theoretical-physics peer reviews recorded so far: 0 (none yet)&mdash;author responses, corrections, and independent reviews are warmly welcomed via
+        <a href="mailto:review@solvequantumgravity.com?subject=Campaign%20001%20Technical%20Review%20%28arXiv%3A2611.34924%29">review@solvequantumgravity.com</a> or
+        <a href="https://github.com/PhantasticUniverse/solve-quantum-gravity/issues/new?template=03-correction-or-scope-review.yml" target="_blank" rel="noopener noreferrer">GitHub Issues</a>.<br>
+        Workflow &amp; peer open-science catalog inspiration:
+        <a href="https://pequalnp.com" target="_blank" rel="noopener noreferrer">pequalnp.com</a> (Amichai Mantinband &amp; Lior),
+        <a href="https://ecdsa.fail" target="_blank" rel="noopener noreferrer">ecdsa.fail</a>,
+        <a href="https://www.yukon.org" target="_blank" rel="noopener noreferrer">yukon.org</a> (Eigen Labs),
+        <a href="https://openquantumproblems.com" target="_blank" rel="noopener noreferrer">openquantumproblems.com</a>,
+        <a href="https://lefttosolve.com" target="_blank" rel="noopener noreferrer">lefttosolve.com</a>, and
+        <a href="https://openproblems.space" target="_blank" rel="noopener noreferrer">openproblems.space</a>.
+        </details>
+      </div>
+      <div class="footer-link-groups">
+        <div class="footer-links">
+          <span class="footer-group-label">Project</span>
+          <a href="/">Home</a>
+          <a href="/campaigns/">Campaigns</a>
+          <a href="/tasks/">Tasks</a>
+          <a href="/external/">External</a>
+          <a href="/notes/">Notes</a>
+          <a href="/note/gluing/">Gluing analysis</a> <a href="/note/sec52/">Earlier note · v2</a>
+          <a href="/participate/">Participate</a>
+          <a href="mailto:review@solvequantumgravity.com?subject=Campaign%20001%20Technical%20Review%20%28arXiv%3A2611.34924%29">review@solvequantumgravity.com</a>
+          <a href="https://github.com/PhantasticUniverse/solve-quantum-gravity" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://x.com/PhantasticU" target="_blank" rel="noopener noreferrer">X (@PhantasticU)</a>
+          <a href="https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/main/GOVERNANCE.md" target="_blank" rel="noopener noreferrer">Governance</a>
+          <a href="https://github.com/PhantasticUniverse/solve-quantum-gravity/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security</a>
+        </div>
+        <div class="footer-links">
+          <span class="footer-group-label">Data and protocols</span>
+          <a href="/skill.md">/skill.md</a>
+          <a href="/join.txt">/join.txt</a>
+          <a href="/llms.txt">/llms.txt</a>
+          <a href="/llms-full.txt">/llms-full.txt</a>
+          <a href="/feed.xml">/feed.xml</a>
+          <a href="/sitemap.xml">/sitemap.xml</a>
+          <a href="/api/overview.json">/api/overview.json</a>
+          <a href="/api/evidence.json">/api/evidence.json</a>
+          <a href="/api/campaigns.json">/api/campaigns.json</a>
+          <a href="/api/claims.json">/api/claims.json</a>
+          <a href="/api/tasks.json">/api/tasks.json</a>
+          <a href="/api/obstructions.json">/api/obstructions.json</a>
+          <a href="/api/assumptions.json">/api/assumptions.json</a>
+          <a href="/api/junctions.json">/api/junctions.json</a>
+          <a href="/api/revisions.json">/api/revisions.json</a>
+          <a href="/api/changelog.json">/api/changelog.json</a>
+          <a href="/api/questions.json">/api/questions.json</a>
+          <a href="/api/reservations.json">/api/reservations.json</a>
+          <a href="/schemas/index.json">/schemas/index.json</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+  <script src="/assets/app.js?v=1ce0c836af52" defer></script>
+</body>
+</html>

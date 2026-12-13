@@ -1,18 +1,19 @@
 {
   "campaign_id": "001-chandrasekaran-2611.34924",
   "license": "MIT",
-  "version": "0.9.0",
-  "updated_utc": "2026-12-13T10:15Z",
-  "schema_version": 6,
+  "version": "0.10.0",
+  "updated_utc": "2026-12-13T11:22Z",
+  "schema_version": 7,
   "assumptions": [
     {
       "id": "A01",
-      "title": "Finite ordinary closed trace Tr_{H_D}(C_b† C_b) < ∞ & signed cycle-sum convergence Z_P[X] → Z[X]",
-      "statement": "Two distinct non-circular premises enter Sec. 5.3 prior to invoking dim H_D < ∞: (i) finiteness of the ordinary closed diagonal trace Tr_{H_D}(W) < ∞ (with W = C_b† C_b, equivalent to dim H_D < ∞ under the uniform lower weight floor c > 0 in Eq. 5.35c), and (ii) exhaustion-independent convergence of signed finite-cut cycle sums Z_P[X] → Z[X] along the (D.24)–(D.25) unions, which splits into convergence (ii-conv) and identification with the uncut amplitude (ii-id). Audit 24 certifies that under the uniform floor A01(i) is equivalent to dim H_D < ∞ and A02, while A01(ii) without a uniform negative cycle margin is strictly weaker (signed convergent sums can coexist with infinite trace and dim H_D = ∞).",
+      "title": "Closing a cut and recovering the uncut amplitude",
+      "statement": "A01(i) requires a finite ordinary trace of W = C_b† C_b on the accepted space. Since c I ≤ W ≤ I with c > 0, this is equivalent to finite dimension. A01(ii) asks whether the signed sums Z_P[X] over finite unions of cycles converge and whether their limit equals Z[X]. The sign argument uses this second assertion. Convergence alone does not identify the limit.",
       "status": "unestablished",
       "paper_anchors": {
         "v1": "Sec. 5.2 Eqs. (5.30c), (5.38), (5.39c) pp. 41–43; App. E Cond. 1 & 5, Eqs. (E.15a), (E.17) pp. 76–79",
-        "v2": "Sec. 5.3 Eqs. (5.35c), (5.43), (5.44c) pp. 48–50; Sec. 7.3 p. 62; App. E Cond. 1 & 5, Eqs. (E.15a), (E.17) pp. 89–92"
+        "v2": "Sec. 5.3 Eqs. (5.35c), (5.43), (5.44c) pp. 48–50; Sec. 7.3 p. 62; App. E Cond. 1 & 5, Eqs. (E.15a), (E.17) pp. 89–92",
+        "v4": "§4.8 Eqs. (4.52)–(4.54), §5.4 Eqs. (5.39c), (5.40), (5.47)–(5.48c), Appendix E.3 Eqs. (E.15)–(E.17)"
       },
       "required_by_claims": [
         "C07",
@@ -56,12 +57,13 @@
     },
     {
       "id": "A02",
-      "title": "Uniform regular-sector one-copy weight floor f_V ≥ f_0 > 0 & canonical App. D.3 closure identification",
-      "statement": "In the Appendix D.3 replica ratio, the regular-sector one-copy weight fraction satisfies a uniform positive lower bound f_V ≥ f_0 > 0 across all V ∈ F_V, and the two one-loop closures in Eqs. (D.47) and (D.49) correspond canonically to the same physical operator trace.",
+      "title": "Does the one-loop sector retain a positive share of the full trace?",
+      "statement": "For every admissible finite cut V, the regular sector must carry a fraction f_V ≥ f_0 > 0 of its one-copy weight. The regular replica ratio must also stay uniformly positive. Applying the one-loop estimate requires identifying the regular and full closures with compressions of the same physical operator. The bound in Eq. (D.49) alone addresses the regular saddles.",
       "status": "unestablished",
       "paper_anchors": {
         "v1": "App. D.3 Eqs. (D.47)–(D.49) p. 75",
-        "v2": "App. D.3 Eqs. (D.47)–(D.49) p. 88"
+        "v2": "App. D.3 Eqs. (D.47)–(D.49) p. 88",
+        "v4": "§5.3 Eq. (5.29), §5.4 after Eq. (5.48c), Appendix D.3 Eqs. (D.47)–(D.49)"
       },
       "required_by_claims": [
         "C07"
@@ -94,12 +96,13 @@
     },
     {
       "id": "A03",
-      "title": "Lower-semibounded compact-resolvent clock comparison T ≥ a H_conf − b I on gauge-reduced H_ω",
-      "statement": "A proposed constructive sufficient repair criterion (not claimed in the paper): if the closed clock form dominates a lower-semibounded confining operator H_conf with compact resolvent and full closed quadratic-form domain inclusion D(q_T) ⊆ D(|H_conf|^{1/2}) on the gauge-reduced physical Hilbert space, then every bounded-clock spectral projection P_D = 1_{[0, ℓ]}(T) has finite rank without invoking closed-cut gluing. Audit 24 certifies A03 is strictly stronger than {dim H_D < ∞, A01(i), A02} (and distinguishes full-domain inclusion from a weaker common-core comparison where unbounded-below negative ladders fail), while Audit 25 (J05) proves common compact confinement preserves the threshold ℓ under weak Mosco liminf alone yet triggers a sharp dark-sector pincer against A05 whenever accepted-window signals vanish (ε_N → 0).",
+      "title": "A confining operator that bounds the clock from below",
+      "statement": "Suppose the physical clock T satisfies T ≥ a H_conf − b I with a > 0 as closed quadratic forms. Require the clock form domain to lie in that of a self-adjoint, lower-bounded H_conf with compact resolvent. Then every bounded clock interval has finite rank. This proposed sufficient criterion leaves open whether the interval contains any states. J05 tests compatibility with survival under additional hypotheses.",
       "status": "proposed_sufficient",
       "paper_anchors": {
         "v1": "Not claimed in v1; proposed sufficient criterion replacing Sec. 5.2 closed-cut gluing (Technical Note §'Two sufficient repairs')",
-        "v2": "Not claimed in v2; proposed sufficient criterion replacing Sec. 5.3 closed-cut gluing (Technical Note §'Two sufficient repairs')"
+        "v2": "Not claimed in v2; proposed sufficient criterion replacing Sec. 5.3 closed-cut gluing (Technical Note §'Two sufficient repairs')",
+        "v4": "Proposed alternative to the gluing argument in §5.4, using the clock in Eqs. (5.4)–(5.7). The paper does not assume this comparison."
       },
       "required_by_claims": [
         "C07"
@@ -135,12 +138,13 @@
     },
     {
       "id": "A04",
-      "title": "Open-cut Cauchy–Schwarz convergence (4.41)–(4.42) implies closed-cut diagonal trace convergence",
-      "statement": "The inference that uniform open-cut vector transition convergence ∑ |⟨ψ_f|e_k⟩⟨e_k|ψ_i⟩| ≤ ‖ψ_f‖‖ψ_i‖ automatically implies convergence of the closed-cut diagonal trace Tr_{H_D}(C_b† C_b) without a separate trace-class or finite-dimension premise. Refuted in general by infinite-dimensional countermodels (e.g. identity on ℓ² and Audit 01's Bool × Nat exhaustion).",
+      "title": "Can the open-cut bound alone guarantee a finite closed trace?",
+      "statement": "Cauchy–Schwarz controls a sum between two fixed vectors. A closed trace sums diagonal weights over a whole basis. The identity on an infinite-dimensional Hilbert space satisfies the first bound and has infinite trace. This refutes the general inference and leaves the specific gravitational gluing rule open.",
       "status": "refuted_in_general",
       "paper_anchors": {
         "v1": "Sec. 4.4 Eqs. (4.29)–(4.30) p. 32; Sec. 5.2 pp. 42–43",
-        "v2": "Sec. 4.7 Eqs. (4.41)–(4.42) p. 40; Sec. 5.3 p. 50"
+        "v2": "Sec. 4.7 Eqs. (4.41)–(4.42) p. 40; Sec. 5.3 p. 50",
+        "v4": "§4.8 Eqs. (4.52)–(4.54), §5.4 Figs. 30 and 32 and the inference after Eq. (5.47)"
       },
       "required_by_claims": [],
       "disputed_in_claims": [
@@ -169,12 +173,13 @@
     },
     {
       "id": "A05",
-      "title": "Continuum non-emptiness of bounded unsubtracted clock space H_D = P_D H_ω ≠ {0}",
-      "statement": "The unsubtracted, noncommuting gravitational clock operator T admits nonzero vectors in its bounded spectral subspace H_D = 1_{T ≤ ℓ} H_ω as radial and UV resolution cutoffs are removed (requiring cutoff-independent survival beyond finite-N positive rank, overcoming linearized Fock Mehler–Hardy domain collapse, spectral escape, and the v2 fn. 18 vs. Eq. (5.21) limit-order tension).",
+      "title": "At least one state survives below the clock limit",
+      "statement": "For the positive, unsubtracted gravitational clock, H_D = P_D H_ω must contain a nonzero vector at the chosen macroscopic bound after the cutoffs are removed. Positive rank at finite resolution can disappear in the limit. The stronger claim that the form domain is dense in the incoming space needs a quantum overlap estimate at fixed coupling.",
       "status": "unestablished",
       "paper_anchors": {
         "v1": "Sec. 4.3 Eq. (4.26) p. 31; Sec. 5.1 Eqs. (5.1)–(5.20), fn. 18 pp. 35–38; App. C.2 Eqs. (C.10)–(C.17) pp. 65–67",
-        "v2": "Sec. 5.1–5.2 Eqs. (5.4), (5.21), fn. 23 pp. 41–44; Sec. 4.6 fn. 18 p. 37; App. C.2 Eqs. (C.11)–(C.18) pp. 76–78"
+        "v2": "Sec. 5.1–5.2 Eqs. (5.4), (5.21), fn. 23 pp. 41–44; Sec. 4.6 fn. 18 p. 37; App. C.2 Eqs. (C.11)–(C.18) pp. 76–78",
+        "v4": "§§5.1–5.2 Eqs. (5.4)–(5.7), (5.21)–(5.24), §7.2 Eq. (7.2), Appendix C.2 Eqs. (C.14)–(C.18)"
       },
       "required_by_claims": [
         "C06"
@@ -230,12 +235,13 @@
     },
     {
       "id": "A06",
-      "title": "Gravitational Weyl-kernel midpoint control establishing uniform (C.26) norm suppression",
-      "statement": "For the v2 fixed-area gravitational focusing estimate, the reduced constant-mode Weyl symbol obeys a uniform midpoint/Schur operator bound (beyond a modulus-only Gaussian momentum envelope, which Audit 19 refutes via a_R with norm ~ R/10), establishing uniform C_0 (C_1/N)^N suppression in Eq. (C.26) alongside controlled higher nonlinear contractions.",
+      "title": "Uniform suppression of high modes in the quantum focusing estimate",
+      "statement": "The squared norm in Eq. (C.30) must obey the bound C_0 (C_1/N)^N uniformly in L for the specified incoming states. Moving from the momentum integral to this estimate requires controlling the dependence of the Weyl kernel on its midpoint. Audits 19 and 30 test why bounds on the symbol’s magnitude alone can be insufficient. The physical symbol may have further structure.",
       "status": "unestablished",
       "paper_anchors": {
         "v1": "Not present in v1 (v1 Sec. 4.4 Eqs. 4.32–4.34 used a Li_2 graviton-pair overlap, deleted in v2)",
-        "v2": "Sec. 4.4 Eqs. (4.14)–(4.20) pp. 31–33; App. C.4 Eqs. (C.24a)–(C.27) pp. 79–81; Sec. 4.6 Eqs. (4.31)–(4.40) pp. 37–39; v3 adds Sec. 4.7 Eqs. (4.41)–(4.51) pp. 39–40"
+        "v2": "Sec. 4.4 Eqs. (4.14)–(4.20) pp. 31–33; App. C.4 Eqs. (C.24a)–(C.27) pp. 79–81; Sec. 4.6 Eqs. (4.31)–(4.40) pp. 37–39; v3 adds Sec. 4.7 Eqs. (4.41)–(4.51) pp. 39–40",
+        "v4": "§4.4 Eqs. (4.14)–(4.20), §4.6 Eqs. (4.31)–(4.40), §4.7 Eqs. (4.41)–(4.51), Appendix C.4 Eqs. (C.24)–(C.34)"
       },
       "required_by_claims": [
         "C05"
@@ -258,12 +264,13 @@
     },
     {
       "id": "A07",
-      "title": "Norm-density & unitary equivalence of the v2 physical overlap pure state extension ω on A",
-      "statement": "The v2 physical-overlap prescription Eq. (4.22)/(F.8d) yields a well-defined, compatible pure state extension ω on the full universal C*-algebra A whose GNS representation is norm-dense and unitarily unique across admissible extensions (both left explicitly open in v2 fn. 25 p. 45 and Sec. 7.2 p. 61; Audit 21 verifies positive finite-resolution Gram forms and radial (F.12) shell summability while separating positivity, source-relation descent, purity, and unitary uniqueness).",
+      "title": "Does gluing fix the state on the full source algebra?",
+      "statement": "A pure extension of the incoming Gaussian must reproduce the prescribed overlaps and respect the source relations. Section 7.1 explains uniqueness given the full state for the quadratic action. Whether the incoming state and gluing alone fix the same matrix elements remains open. Equality of states is stronger than unitary equivalence of the representations. Finite Gram matrix tests and abstract representation models leave this physical identification unresolved.",
       "status": "narrowed_in_v2",
       "paper_anchors": {
         "v1": "Sec. 4.2 Eqs. (4.7)–(4.19b) pp. 26–29; fn. 20 p. 38",
-        "v2": "Sec. 4.3 Eqs. (4.9)–(4.13); Sec. 4.5 Eqs. (4.21)–(4.30) Fig. 18 pp. 34–36; fn. 25 p. 45; Sec. 7.2 p. 61; App. F.1–F.2 pp. 93–96"
+        "v2": "Sec. 4.3 Eqs. (4.9)–(4.13); Sec. 4.5 Eqs. (4.21)–(4.30) Fig. 18 pp. 34–36; fn. 25 p. 45; Sec. 7.2 p. 61; App. F.1–F.2 pp. 93–96",
+        "v4": "§§4.3 and 4.5 Eqs. (4.13), (4.22), (4.27)–(4.28), §7.1 Eq. (7.1), Appendices F.1–F.2"
       },
       "required_by_claims": [
         "C03"
@@ -293,12 +300,13 @@
     },
     {
       "id": "A08",
-      "title": "Admissible finite-cap rim condition d log(−n·ℓ) ∧ dμ_C = 0 & regular corner Dirac locus (rank J = 12)",
-      "statement": "At the finite null-cap rim, the radiative + ADM split eliminates the Eq. (A.18) rim two-form iff d log(−n_C·ℓ) ∧ dμ_C = 0 (satisfied by fixed physical cap area C = A b² or fixed boost tilt τ = 2 e^{L(b)}), while the corner second-class Dirac matrix stays on its regular on-shell locus (rank J = 12) and v2 App. A.4's Darboux canonical-pair PDE (Audit 20: {Q, P} = −1 orientation, fixed-v = ε closure defect R = (ε³/4) dK ∧ g(dz/dv, dz), and F/2 corner shift on K = 2ρ) extends from finite-mode models to continuum function spaces.",
+      "title": "Finite-cap boundary data and the regular corner constraints",
+      "statement": "In the finite model the rim two-form vanishes when d log(−n_C·ℓ) ∧ dμ_C = 0. Fixing the local physical area element suffices. The on-shell corner calculation tests rank J = 12 for nondegenerate data. Applying these checks to the full problem requires admissible boundary conditions, an invertible continuum constraint bracket and a well-posed canonical coordinate map.",
       "status": "discharged_finite_model",
       "paper_anchors": {
         "v1": "Sec. 3 Eqs. (3.34), (3.42a–d), (3.62)–(3.66) pp. 11–24; App. A–B Eqs. (A.14), (A.18), (B.17) pp. 54–63",
-        "v2": "Sec. 3 Eqs. (3.34), (3.42a–d), (3.62)–(3.66); App. A.1–A.3 & B unchanged + App. A.4 Eqs. (A.43)–(A.48b) Fig. 36 pp. 68–70"
+        "v2": "Sec. 3 Eqs. (3.34), (3.42a–d), (3.62)–(3.66); App. A.1–A.3 & B unchanged + App. A.4 Eqs. (A.43)–(A.48b) Fig. 36 pp. 68–70",
+        "v4": "§3 Eqs. (3.16), (3.34), (3.42), (3.62)–(3.66), Appendix A Eqs. (A.14), (A.18), (A.43)–(A.48), Appendix B.1 Eq. (B.1)"
       },
       "required_by_claims": [
         "C01"
@@ -325,12 +333,13 @@
     },
     {
       "id": "A09",
-      "title": "Applicability of blunt-cone heat-kernel formula to singular-cone de Donder spin-2 + ghost determinant",
-      "statement": "Applying the Fursaev–Patrushev–Solodukhin blunt-cone curvature formula directly to the singular-cone de Donder spin-2 + vector-ghost one-loop determinant yields Sen's −(106/45) log(A/G_N) coefficient (q = 257/302) without an uncancelled singular-cone vs. blunt-cone discrepancy relative to Fursaev–Miele (hep-th/9605153).",
+      "title": "The spin-2 and ghost determinant at a conical tip",
+      "statement": "The smoothed curvature calculation must reproduce the derivative of the combined graviton and ghost determinant at one replica, including any surface terms. The fixed-mass entropy coefficient +106/45 multiplying log s_M also depends on the shared zero modes and a nondegenerate angular momentum action on the cap.",
       "status": "unestablished",
       "paper_anchors": {
         "v1": "Sec. 5.3 Eqs. (5.50)–(5.69), fn. 23–24 pp. 45–49",
-        "v2": "Sec. 5.4 Eqs. (5.55)–(5.74), fn. 28–30 pp. 52–56; v3 expands into Sec. 5.5 Eqs. (5.71)–(5.104) pp. 57–62 & App. D.4 Eqs. (D.56)–(D.78) pp. 96–98"
+        "v2": "Sec. 5.4 Eqs. (5.55)–(5.74), fn. 28–30 pp. 52–56; v3 expands into Sec. 5.5 Eqs. (5.71)–(5.104) pp. 57–62 & App. D.4 Eqs. (D.56)–(D.78) pp. 96–98",
+        "v4": "§5.6 Eqs. (5.86)–(5.99), (5.105)–(5.108), Appendix D.4 Eqs. (D.67)–(D.72)"
       },
       "required_by_claims": [
         "C09"
@@ -360,12 +369,13 @@
     },
     {
       "id": "A10",
-      "title": "Quantum operator-ordering preservation of v2 Sec. 4.2's vanishing bulk-diffeomorphism cocycle",
-      "statement": "The classical vanishing bulk-diffeomorphism cocycle introduced in v2 Sec. 4.2 Eqs. (4.7a)–(4.8c) survives quantum operator ordering in H_c (flagged in v2 Sec. 7.4 p. 62; Audit 20 verifies c-number cancellation in one common chart for linear Q(1)=1 orderings while showing independent Weyl reordering across a nonlinear canonical map leaves (ℏ²/4)g″(q̂), and confirms dipole corner-support and constraint-first Virasoro obstructions) and admits a nontrivial 4D representation of the universal C*-algebra A of source operators S_I(F) beyond the 2-site JT toy model (Audit 11).",
+      "title": "Do quantum orderings preserve the cancellation of boundary phases?",
+      "statement": "The source relations must admit a nontrivial representation in four dimensions with the required phase cancellation under changes of foliation. A common canonical chart can preserve the cancellation for several orderings. Quantizing again after a nonlinear canonical transformation may give different correlation functions. Section 7.3 asks whether gluing fixes their equivalence.",
       "status": "unestablished",
       "paper_anchors": {
         "v1": "Sec. 2 pp. 5–11; Sec. 4.1 Eqs. (4.1)–(4.5) pp. 25–26; App. C.1",
-        "v2": "Sec. 2 & Sec. 4.1 unchanged + Sec. 4.2 Eqs. (4.7a)–(4.8c) pp. 28–29; App. C.3; Sec. 7.4 p. 62"
+        "v2": "Sec. 2 & Sec. 4.1 unchanged + Sec. 4.2 Eqs. (4.7a)–(4.8c) pp. 28–29; App. C.3; Sec. 7.4 p. 62",
+        "v4": "§4.1 Eqs. (4.2d)–(4.5), §4.2 Eqs. (4.7)–(4.8), §7.3 Eq. (7.3), Appendices C.1 and C.3"
       },
       "required_by_claims": [
         "C02"
