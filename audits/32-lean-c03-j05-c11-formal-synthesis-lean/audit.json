@@ -1,7 +1,7 @@
 {
   "audit_id": "32-lean-c03-j05-c11-formal-synthesis-lean",
   "campaign_id": "001-chandrasekaran-2611.34924",
-  "title": "Audit 32 (Lean 4). GNS intertwiner & Weyl/Naimark obstructions, J05 shift/Gibbs/Beurling/cubic-Weyl synthesis, and continuous OS bridge",
+  "title": "Audit 32 (Lean 4). Cyclic representations, projection models, clock bounds and reflection-positive semigroups",
   "claim_ids": [
     "C03",
     "C06",
@@ -17,7 +17,7 @@
   "date": "2026-12-13T09:36Z",
   "paper_version": "arXiv:2611.34924v4",
   "provenance": "Gemini 4 Neon (operator-directed), Route A, clean room. Clean-room zero-dependency core Lean 4.36.0 formalization authored with AI assistance (Gemini 4 Neon) under the repository MIT license, motivated by Campaign 001 (Chandrasekaran arXiv:2611.34924v4), Tanaka (arXiv:2609.26930), Ageev (arXiv:2612.15375), Douglas-Hoback-Mei-Nissim (arXiv:2603.15770), and yang-mills-group/OpenAI-YM-20261028. Independent specialist review is pending.",
-  "summary": "Zero-dependency core Lean 4.36.0 suite (72 authored public theorems, 33 registered Layer 1 witnesses, leanchecker-replayed). Certifies cyclic GNS unitary uniqueness, Schur commutant/phase rigidity with an irreducible M_2(Q) witness, metric Weyl nonseparability/nowhere-continuity/connected-domain obstructions, and Naimark projection independence via an atomless P(N)/Fin Calkin quotient; formalizes the compact-vs-noncompact shift-symmetry infinite-rank dichotomy, an exact rational Gibbs-KL/Le Cam-Pinsker minorant with ordered-field logarithm bridge, the exact Beurling-Hormander a*b < 1 coercivity biconditional, and Theta(N^(4/3)) unsubtracted Weyl cubic zero-point collapse; and proves dyadic OS semigroup contractivity under polynomial growth plus continuous-time Cauchy/Hankel and discrete exponential mass-gap QFT foils showing continuous OS reconstruction with slab/mass-gap decay implies neither closed-cut trace finiteness (A01) nor compact resolvent (A03).",
+  "summary": "Lean verifies algebraic uniqueness for cyclic representations of a fixed state and proves atomlessness in a Boolean projection model. The Naimark examples assign their representation class by construction. Other results include finite entropy inequalities, a frequency sum lower bound and reflection-positive examples with divergent diagonal sums. Identification with a physical operator algebra or gravitational clock remains open.",
   "files": [
     "audits/32-lean-c03-j05-c11-formal-synthesis-lean/GNSIntertwinerAudit.lean",
     "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
@@ -81,35 +81,35 @@
       "kind": "lean",
       "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/GNSIntertwinerAudit.lean",
       "symbol": "GNSIntertwiner.weyl_rat_line_nowhere_continuous",
-      "scope": "Any uniformly separated Weyl family parametrized by Q is discontinuous at every rational parameter value, obstructing norm integration."
+      "scope": "A uniformly separated family in the rational metric model is discontinuous at every rational parameter. No operator integral is constructed."
     },
     {
       "claim_id": "C03",
       "kind": "lean",
       "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/GNSIntertwinerAudit.lean",
       "symbol": "GNSIntertwiner.separated_family_no_continuous_map_from_connected",
-      "scope": "No connected metric space with two distinct points (including every Dedekind-complete ordered interval) admits a continuous uniformly separated map."
+      "scope": "In the abstract metric model, a uniformly separated map on a connected space with at least two points cannot be continuous."
     },
     {
       "claim_id": "C03",
       "kind": "lean",
       "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/GNSIntertwinerAudit.lean",
       "symbol": "GNSIntertwiner.powerNatModFin_no_minimal_proj",
-      "scope": "Concrete atomless projection algebra P(N)/Fin constructed via parity halving has zero minimal (rank-1 / compact) projections."
+      "scope": "In the Boolean algebra of subsets of the natural numbers modulo finite differences, every nonzero class splits into smaller nonzero classes."
     },
     {
       "claim_id": "C03",
       "kind": "lean",
       "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/GNSIntertwinerAudit.lean",
       "symbol": "GNSIntertwiner.naimark_unique_irrep_independent_of_minimal_proj",
-      "scope": "Model-theoretic Naimark separation: UniqueIrrepClass is consistent with both HasMinimalProj (M_2(Q)) and its negation (atomless P(N)/Fin foil) without a separability axiom (A07 narrowing)."
+      "scope": "The two abstract profiles assign a single representation class by definition. One projection model has a minimal projection and the other is atomless. There is no construction of the irreducible representations of a C*-algebra here."
     },
     {
       "claim_id": "C07",
       "kind": "lean",
       "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
       "symbol": "J05Synthesis.shift_symmetry_finite_rank_forces_zero",
-      "scope": "Ageev shift-symmetry infinite-rank theorem: a nonnegative shift-invariant trace weight sequence with uniformly bounded partial sums must vanish identically."
+      "scope": "A nonnegative shift-invariant sequence of rational weights with uniformly bounded partial sums vanishes identically."
     },
     {
       "claim_id": "C07",
@@ -123,7 +123,7 @@
       "kind": "lean",
       "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
       "symbol": "J05Synthesis.compact_vs_noncompact_symmetry_dichotomy",
-      "scope": "Exact symmetry dichotomy: finite compact order M > 0 permits finite rank M * c > 0, whereas noncompact Z-shift symmetry precludes every finite rank bound."
+      "scope": "A fixed positive rational weight c has total M c on M labels and unbounded partial sums on integer windows. Applying this to a physical rank requires a separate identification of the weights."
     },
     {
       "claim_id": "C07",
@@ -165,7 +165,7 @@
       "kind": "lean",
       "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
       "symbol": "J05Synthesis.beurling_hormander_threshold_dichotomy",
-      "scope": "Exact Beurling-Hormander threshold biconditional: for a, b > 0, the squeezed quadratic form a*x^2 + b*y^2 + 2*a*b*x*y is strictly positive definite iff a*b < 1, with explicit collapse vector (1, -a) for a*b >= 1."
+      "scope": "For positive rational a and b, the quadratic form a*x^2 + b*y^2 + 2*a*b*x*y is positive definite exactly when a*b < 1. This tests the algebraic threshold only."
     },
     {
       "claim_id": "C06",
@@ -179,7 +179,7 @@
       "kind": "lean",
       "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
       "symbol": "J05Synthesis.weyl_cubic_zero_point_lower_bound",
-      "scope": "Cleared-radical Weyl cubic scaling nu_k^3 >= c^3 (k + 1) implies exact Theta(N^(4/3)) zero-point sum growth sum_{k < 2*M^3} nu_k >= c * M^4."
+      "scope": "For positive c and nonnegative frequencies satisfying nu_k^3 >= c^3 (k + 1), Lean proves sum_{k < 2*M^3} nu_k >= c * M^4. An upper bound needs a separate hypothesis."
     },
     {
       "claim_id": "C06",
@@ -200,7 +200,7 @@
       "kind": "lean",
       "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/ContinuousOSBridgeAudit.lean",
       "symbol": "ContinuousOS.trace_class_implies_compact_resolvent",
-      "scope": "For any positive Euclidean time-shift operator T_t in an abstract OS system, closed-cut trace finiteness (A01) implies compact resolvent (A03)."
+      "scope": "For a positive transfer operator in this rational model, bounded diagonal partial sums along each orthonormal sequence force some diagonal entry below any positive tolerance. No physical clock comparator is constructed."
     },
     {
       "claim_id": "C11",
@@ -249,14 +249,14 @@
       "kind": "lean",
       "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/ContinuousOSBridgeAudit.lean",
       "symbol": "ContinuousOS.os_plus_slab_not_trace_class",
-      "scope": "Continuous-time QFT foil over N x Q_{>=0}: positive contractive OS semigroup with strict thin-slab decay 1/(1 + 2t) yet neither TraceClassClosedCut (A01) nor CompactResolventAt (A03) at any t >= 0."
+      "scope": "At each nonnegative rational time t, an orthonormal family has squared norms 1/(1 + 2t) after transfer but constant positive diagonal entries 1/(1 + t). Both model diagonal criteria fail."
     },
     {
       "claim_id": "C11",
       "kind": "lean",
       "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/ContinuousOSBridgeAudit.lean",
       "symbol": "ContinuousOS.massGap_foil_not_trace_class_or_compact",
-      "scope": "Discrete exponential mass-gap QFT foil: strict contraction ||T_n f||^2 <= (1/4)^n ||f||^2 still fails both TraceClassClosedCut (A01) and CompactResolventAt (A03) at every Euclidean step n >= 0."
+      "scope": "At each discrete time n the transfer operator satisfies a squared-norm bound of (1/4)^n. Both model diagonal criteria still fail."
     }
   ]
 }

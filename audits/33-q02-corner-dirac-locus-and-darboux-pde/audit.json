@@ -1,7 +1,7 @@
 {
   "audit_id": "33-q02-corner-dirac-locus-and-darboux-pde",
   "campaign_id": "001-chandrasekaran-2611.34924",
-  "title": "Audit 33 (Q02 / A08): Global Semialgebraic & Bareiss Corner Dirac Locus, Certified mpmath.iv Banach-Ball CAP of App. A.4's H^2 Darboux PDE, and General-D Two-Corner Superselection Reconciliation",
+  "title": "Audit 33 (v4). Corner rank, local Darboux solutions and boundary data",
   "claim_ids": [
     "C01",
     "C02"
@@ -12,7 +12,7 @@
   "paper_version": "arXiv:2611.34924v4",
   "revision_disposition": "v4-native integration of Q02 / A08 across Chandrasekaran arXiv:2611.34924v2/v4 Sec. 3, App. A.2 (A.14)-(A.18), App. A.4 (A.43)-(A.48b), and App. B.1 (B.1), synthesized with Ageev arXiv:2612.15375v1 App. B.1-B.3, Hrytseniak-Mrini-Riello-Schiavina arXiv:2612.10036v1 Secs. 6-7, and Santos arXiv:2612.00157v1.",
   "provenance": "Gemini 4 Neon (operator-directed), Route A, clean room. Clean-room Route A certified audit authored with AI assistance (Gemini 4 Neon) and verified against primary sources read directly before coding: V. Chandrasekaran arXiv:2611.34924v4 Sec. 3 Eqs. (3.3)-(3.5), (3.15a)-(3.18), (3.34), (3.42a)-(3.45), (3.62)-(3.64), App. A.2 Eqs. (A.14)-(A.18), App. A.4 Eqs. (A.43)-(A.48b), and App. B.1 Eq. (B.1); D. S. Ageev arXiv:2612.15375v1 App. B.1-B.3 Eqs. (B.1)-(B.20); O. Hrytseniak, L. Mrini, A. Riello, and M. Schiavina arXiv:2612.10036v1 Main Theorems A & B, Sec. 6.1-6.4 Eqs. (73)-(82), and Sec. 7.1-7.3 Prop. 7.3, Def. 7.5, Prop. 7.8, Remark 7.9; J. E. Santos arXiv:2612.00157v1 abstract/results; plus Audits 05, 18, and 20 for exact convention matching. Uses only Python stdlib, numpy, sympy, mpmath, and pytest (zero scipy). Every numerical rank, determinant, and Pfaffian is certified by exact division-free integer Bareiss elimination, and every PDE existence/uniqueness enclosure is certified end-to-end by bit-exact int64 radix-2^18 arithmetic plus 30-digit mpmath.iv interval arithmetic. Independent specialist physics review is pending.",
-  "summary": "Part I (Corner Dirac Locus): Lifts Audit 18's finite-point rank checks to a global O(4) x O(3) semialgebraic theorem on R^{4x3}: det(J(e)^T J(e)) = 2^26 * I_3^3 * (I_1 I_2 - I_3) >= 2^29 I_3^4, where I_3 = det(e^T e) = sum_I N_I(e)^2. On a physical null-cone coframe, det(J^T J) = 2^26 rho_{nl}^6 (det q)^3 tr(q)(rho_{nl}^4 + rho_{nl}^2 tr(q) + det q), certifying via exact integer Bareiss that every non-degenerate slice (spacelike, null, timelike, isotropic, marginally trapped / bifurcation with det q > 0 and ell != 0) has rank J = 12, rank M = 24, while degeneracies classify exhaustively into null-generator collapse or 1D caustic pinch (rank J = 9, rank M = 18), isotropic apex collapse (rank J = 6, rank M = 12), and e = 0 (rank 0). Off shell along pi = lam P(e), complete factorization reveals four rank-drop families: Euler lam = 3 (rank M = 22), six anisotropic shear hypersurfaces lam = 1 +/- s_k^2/(s_i s_j) coalescing on isotropic slices at lam = 2 (rank M = 18) and lam = 0 (rank M = 14) (missed by Audit 18's anisotropic samples), and the quadratic hypersurface 2 I_3 lam^2 + (lam - 1)(I_1 I_2 - 9 I_3) = 0 (certified at exact rational root lam = 3/4 on diag(2, 1, 1)), all strictly separated from on-shell lam = 1 when rank(e) = 3. In Sector B (12x12 corner + 6-mode radiative matrix and n = 2..6), det(M_B) factors into K_+^n times squared quadratics in b with strictly negative discriminants (-3, -27, -75), proving corner area collapse K_+ = 0 (rank drop to 6) is the unique real rank-drop locus for even n, while odd n drop rank by 1 due to the staggered zero mode. Part II (Certified H^2 Darboux PDE CAP): Formulates v2/v4 App. A.4 Eq. (A.44) as an exact cubic fixed-point system F(x) = 0 in the simplex-weighted Wiener Banach algebra A_nu^5 on the entire characteristic triangle T_eps, certifying existence, uniqueness, and real-analyticity via bit-exact int64 radix-2^18 arithmetic plus 30-digit mpmath.iv Radii-Polynomial bounds (Y_0, Z_0, Z_1, Z_2(r), p(r_*) < 0) for asymmetric curved data (delta = 0.15, r_* = 3.00e-3; delta = 0.30, r_* = 2.10e-3) and enclosing an exact closed-form curved H^2 geodesic solution (delta = 0.15, r_* = 3.93e-3) together with Eq. (A.45b) canonical pairs (Q, P) and Eq. (A.47) bounds, while quantifying large-shear contraction breakdown (delta = 0.65) and proving symbolically from App. B.1 Eq. (B.1) that full 4D Bondi-Sachs evolution couples angular gradients of F and V^A to d_r^2 q_AB and full angular gradients (corroborating Santos arXiv:2612.00157v1). Part III (General-D Rim & Two-Corner Superselection): Proves Ageev App. B.1 Eqs. (B.1)-(B.4) and the general-D Eq. (A.18) rim two-form in D = 4, 5, 6 (exact fractional-cap closure defect eps^{n+1}(eps-1)^4/n generalizing Audit 05's +1/256 to 1/768 and 1/2048 at eps = 1/2; Theta(b^n |log b|) cutoff scaling; exact annihilation iff d log(-n_C.ell) ^ d mu_C = 0), and reconciles Q02/A08 with Hrytseniak-Mrini-Riello-Schiavina arXiv:2612.10036v1 (ADM-compatible corner form matching Eq. (A.18), Diff(S^2) x| C^inf(S^2) coadjoint orbits, boost-invariant vorticity F_pi, KKS 2-form Eq. (82), Damour two-corner orbit decoupling, and exact Raychaudhuri BVP Eqs. (74)-(77)). Blind mutation audit: 50/50 assertion-killed after strengthening 7 initial survivors and 2 exception-only mutants.",
+  "summary": "The on-shell corner Jacobian has full rank for nondegenerate coframes in the local model. Off shell, multiple rank-loss conditions can coincide. Exact factorizations cover two, four and six radiative modes. A contraction argument encloses solutions for selected small and moderate shear profiles. The larger-shear run is inconclusive. Global inverse stability, angular constraints and the physical choice of cap data remain open.",
   "files": [
     "audits/33-q02-corner-dirac-locus-and-darboux-pde/MUTATION_AUDIT.md",
     "audits/33-q02-corner-dirac-locus-and-darboux-pde/PROOF.md",
@@ -87,7 +87,7 @@
       "kind": "numerical",
       "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_darboux_pde_cap.py",
       "symbol": "test_darboux_pde_cap_certifies_asymmetric_curved_small_shear_solution",
-      "scope": "100% rigorous mpmath.iv + bit-exact int64 Radii-Polynomial CAP certifying existence, uniqueness, and real-analyticity of asymmetric two-polarization curved H^2 Eq. (A.44) on T_{0.5} at delta = 0.15, N = 14 (Z_0 < 1e-5, Z_1^{tot} < 0.40 with analytical lower-floor soundness check, r_* = 3.00e-3, p(r_*) < 0, and consistent E = exp(2 Z^1) > 0)."
+      "scope": "For the specified curved two-polarization data at delta = 0.15, degree 14 and epsilon = 0.5, interval and integer calculations verify a negative radii polynomial. The contraction argument gives uniqueness within the certified ball."
     },
     {
       "claim_id": "C01",
@@ -108,14 +108,14 @@
       "kind": "numerical",
       "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_darboux_pde_cap.py",
       "symbol": "test_darboux_pde_cap_moderate_shear_certification_and_large_shear_breakdown",
-      "scope": "Maps certified curved small/moderate shear existence (delta = 0.15, N = 14 and delta = 0.30, N = 16 both certified) against large-shear Radii-Polynomial breakdown (delta = 0.65, N = 14 uncertified) with monotonic growth of Z_1^{tot} and nonlinear Lipschitz constant Z_2."
+      "scope": "For the chosen family, the contraction test succeeds at delta = 0.15 and 0.30 with degrees 14 and 16 respectively. It is inconclusive at delta = 0.65 with degree 14."
     },
     {
       "claim_id": "C01",
       "kind": "numerical",
       "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_darboux_pde_cap.py",
       "symbol": "test_darboux_pde_cap_rejects_inadmissible_domain_and_tightens_with_degree",
-      "scope": "Verifies fail-fast rejection of inadmissible analyticity parameters (a*nu >= 1 or nu <= 1) and strict monotonic tightening of Y_0, Z_1^{tot}, and certified Banach-ball radius r_* (>2x reduction) under degree refinement N = 14 -> 16."
+      "scope": "The code rejects inadmissible analyticity parameters and compares the computed enclosure bounds at the tested degrees. It gives no general rate of convergence."
     },
     {
       "claim_id": "C01",

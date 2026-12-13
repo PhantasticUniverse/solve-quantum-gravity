@@ -1,11 +1,12 @@
 {
   "id": "A02",
-  "title": "Uniform regular-sector one-copy weight floor f_V ≥ f_0 > 0 & canonical App. D.3 closure identification",
-  "statement": "In the Appendix D.3 replica ratio, the regular-sector one-copy weight fraction satisfies a uniform positive lower bound f_V ≥ f_0 > 0 across all V ∈ F_V, and the two one-loop closures in Eqs. (D.47) and (D.49) correspond canonically to the same physical operator trace.",
+  "title": "Does the one-loop sector retain a positive share of the full trace?",
+  "statement": "For every admissible finite cut V, the regular sector must carry a fraction f_V ≥ f_0 > 0 of its one-copy weight. The regular replica ratio must also stay uniformly positive. Applying the one-loop estimate requires identifying the regular and full closures with compressions of the same physical operator. The bound in Eq. (D.49) alone addresses the regular saddles.",
   "status": "unestablished",
   "paper_anchors": {
     "v1": "App. D.3 Eqs. (D.47)–(D.49) p. 75",
-    "v2": "App. D.3 Eqs. (D.47)–(D.49) p. 88"
+    "v2": "App. D.3 Eqs. (D.47)–(D.49) p. 88",
+    "v4": "§5.3 Eq. (5.29), §5.4 after Eq. (5.48c), Appendix D.3 Eqs. (D.47)–(D.49)"
   },
   "required_by_claims": [
     "C07"

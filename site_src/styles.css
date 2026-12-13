@@ -501,13 +501,7 @@
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
-  scroll-padding-block-start: 7.5rem;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   .copy-live-status { transition: none; }
 }
 
@@ -4111,7 +4105,6 @@ dialog.claim-dialog::backdrop {
   border-radius: var(--radius);
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  scroll-target-group: auto;
 }
 
 .jump-bar a {
@@ -4130,7 +4123,7 @@ dialog.claim-dialog::backdrop {
   text-underline-offset: 3px;
 }
 
-.jump-bar a:is(:target-current, .is-active) {
+.jump-bar a.is-active {
   color: var(--ink);
   font-weight: 600;
   background: var(--surface-alt);
@@ -5929,7 +5922,7 @@ textarea {
 /* ---------- Forced Colors / High Contrast Support ---------- */
 
 @media (forced-colors: active) {
-  .jump-bar a:is(:target-current, .is-active) {
+  .jump-bar a.is-active {
     background: Highlight;
     color: HighlightText;
     outline: 2px solid Highlight;

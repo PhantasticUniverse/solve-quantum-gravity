@@ -1,7 +1,7 @@
 {
   "id": "T06",
   "claim_id": "C03",
-  "title": "Construct inequivalent pure extensions ω of incoming C*-subalgebra A_in at fixed clock range (fn. 20)",
+  "title": "Does gluing determine the full quantum state?",
   "kind": "lean",
   "difficulty": "hard",
   "status": "partial_evidence_merged",
@@ -9,8 +9,10 @@
   "verification_contract": "lean_proof",
   "route": "route_b_mathlib_recommended",
   "reviewer": "Operator / AI triage only (independent specialist physics review open)",
-  "acceptance_gate": "Partial milestone merged via Audit 10 (Claude Opus 5.5, 16 Lean 4 checks): finite-dimensional decoupling onto relative commutant states, abstract central-support theorem killing intertwiners and clock-compressed intertwiners, explicit M_2 ⊕ M_2 inequivalent pure extensions agreeing on incoming algebra and clock, plus simple-commutant and diagonal-MASA contrasts.",
-  "resolution_gate": "Exact characterization of when pure extensions of the fixed-area Gaussian state on Chandrasekaran's continuum incoming subalgebra A_in yield unique vs. inequivalent GNS representations over a fixed clock range (identifying the relative commutant M_A' ∩ A and continuum GNS/weak-closure completions; noting Marcus-Spielman-Srivastava arXiv:1306.3969 settles uniqueness only for abelian atomic MASAs)",
-  "target": "Address footnote 20 (p. 38) for Chandrasekaran's actual continuum algebra A: identify the relative commutant of the incoming C*-subalgebra A_in (generating M_A = B(K_A)) inside A and characterize whether distinct pure extensions ω₁, ω₂ of the fixed-area Gaussian state yield unitarily equivalent or inequivalent GNS representations over the same clock range. Audit 10 (Claude Opus 5.5, merged, 16 Lean 4 checks) formalized the finite-dimensional mechanism showing purity alone does not fix unitary equivalence whenever the relative commutant carries a nontrivial central projection (even after compressing to an incoming clock projection); the continuum null-cone algebra A, weak closure, and Glimm-type infinite-dimensional simple-commutant cases remain open (pinned-Mathlib Route B recommended).",
-  "known_dead_ends": []
+  "acceptance_gate": "Construct or exclude a pair of extensions in a specified algebra, checking the source relations and overlap constraints. Audit 10 separates pure extensions in finite models. Audit 21 checks finite Gram matrices. Audit 32 studies representations of a given state and abstract projection models.",
+  "resolution_gate": "For the continuum source algebra identify the relative commutant and complete the cyclic representations. Decide separately whether the incoming data fix the state and whether admissible representations are unitarily equivalent at fixed clock range.",
+  "target": "Test the question in v4 §7.1. Can two pure extensions obey the overlap prescription of Eq. (4.22) with the same incoming Gaussian and reduced action, yet disagree on the area-resolved overlaps in Eq. (7.1)? Compare the representations on the same clock interval.",
+  "known_dead_ends": [
+    "Uniqueness of a cyclic representation for a given full state leaves open which extensions of the incoming state are allowed."
+  ]
 }

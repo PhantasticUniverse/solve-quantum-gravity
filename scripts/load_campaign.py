@@ -206,12 +206,12 @@ ALLOWED_REVISION_KEYS = {
 ALLOWED_REVISION_CLAIM_KEYS = {
     "claim_id",
     "disposition",
-    "v1_anchor",
-    "v2_anchor",
+    "from_anchor",
+    "to_anchor",
     "what_changed",
     "carried_forward_audits",
-    "v1_only_audits",
-    "new_v2_audits",
+    "prior_only_audits",
+    "new_audits",
 }
 
 ALLOWED_CHANGELOG_KEYS = {
@@ -237,7 +237,7 @@ ALLOWED_QUESTION_KEYS = {
     "claim_ids",
     "assumption_ids",
     "question",
-    "v2_anchors",
+    "anchors",
     "minimal_witness_or_countermodel",
     "competing_interpretations",
     "consequence_if_yes",
@@ -456,6 +456,13 @@ def _require_str_list(obj: dict, key: str, ctx: str, *, allow_empty: bool = True
     return list(val)
 
 
+def valid_anchor_keys(anchors: object) -> bool:
+    """Check key format here. The campaign validator also enforces the current version."""
+    return (isinstance(anchors, dict)
+            and {"v1", "v2"} <= set(anchors)
+            and all(isinstance(k, str) and re.fullmatch(r"v[1-9][0-9]*", k) for k in anchors))
+
+
 def compile_campaign(cdir: Path, repo_root: Path) -> dict:
     """
     Deterministically compile sharded campaign files + audits/*/audit.json into unified
@@ -630,9 +637,9 @@ def compile_campaign(cdir: Path, repo_root: Path) -> dict:
                 f"(allowed: {sorted(VALID_ASSUMPTION_STATUSES)})"
             )
         pa = rec.get("paper_anchors")
-        if not isinstance(pa, dict) or set(pa.keys()) != {"v1", "v2"}:
-            raise ValueError(f"Assumption shard {rel_p} paper_anchors must be an object with exact keys ['v1', 'v2']")
-        for ak in ("v1", "v2"):
+        if not valid_anchor_keys(pa):
+            raise ValueError(f"Assumption shard {rel_p} paper_anchors must include v1 and v2 and use only numbered version keys")
+        for ak in pa:
             _require_nonempty_str(pa, ak, f"{rel_p}.paper_anchors")
         if rec["status"] == "refuted_in_general":
             req_list = _require_str_list(rec, "required_by_claims", rel_p, allow_empty=True)
@@ -718,6 +725,8 @@ def compile_campaign(cdir: Path, repo_root: Path) -> dict:
             raise ValueError(f"Revision shard filename {p.name} does not match id {rec.get('id')!r}")
         for req_rv in ("id", "from_arxiv_id", "to_arxiv_id", "from_date_utc", "to_date_utc", "page_delta", "author_summary"):
             _require_nonempty_str(rec, req_rv, rel_p)
+        if not re.fullmatch(r"v[1-9][0-9]*-to-v[1-9][0-9]*", rec["id"]):
+            raise ValueError(f"Invalid revision transition in {rel_p}")
         rv_claims = rec.get("claims")
         if not isinstance(rv_claims, list) or not rv_claims:
             raise ValueError(f"Revision shard {rel_p} claims must be a non-empty list")
@@ -728,16 +737,18 @@ def compile_campaign(cdir: Path, repo_root: Path) -> dict:
             extra_rc = set(r_item.keys()) - ALLOWED_REVISION_CLAIM_KEYS
             if extra_rc:
                 raise ValueError(f"Disallowed key(s) in {r_ctx}: {sorted(extra_rc)}")
-            for rck in ("claim_id", "disposition", "v1_anchor", "v2_anchor", "what_changed"):
+            for rck in ("claim_id", "disposition", "from_anchor", "to_anchor", "what_changed"):
                 _require_nonempty_str(r_item, rck, r_ctx)
             if r_item["disposition"] not in VALID_REVISION_DISPOSITIONS:
                 raise ValueError(
                     f"{r_ctx} invalid disposition {r_item['disposition']!r} "
                     f"(allowed: {sorted(VALID_REVISION_DISPOSITIONS)})"
                 )
-            for ak in ("carried_forward_audits", "v1_only_audits", "new_v2_audits"):
+            for ak in ("carried_forward_audits", "prior_only_audits", "new_audits"):
                 _require_str_list(r_item, ak, r_ctx, allow_empty=True)
         revisions_raw.append(rec)
+    # Lexical filename order would put v10 before v2.
+    revisions_raw.sort(key=lambda row: int(row["id"].split("-")[0][1:]))
 
     changelog_entries_raw: list[dict] = []
     if changelog_raw is not None:
@@ -782,7 +793,7 @@ def compile_campaign(cdir: Path, repo_root: Path) -> dict:
             "id",
             "title",
             "question",
-            "v2_anchors",
+            "anchors",
             "minimal_witness_or_countermodel",
             "consequence_if_yes",
             "consequence_if_no",

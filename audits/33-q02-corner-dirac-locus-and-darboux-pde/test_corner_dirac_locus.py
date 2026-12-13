@@ -198,6 +198,14 @@ def test_off_shell_anisotropic_shear_and_quadratic_hypersurfaces_bareiss():
     """Certify every rational off-shell rank-drop hypersurface on diag(2, 1, 1) including Q(lam)=0 at lam=3/4."""
     locus = UltralocalDiracLocus()
     aniso = sp.Matrix([[0, 0, 0], [2, 0, 0], [0, 1, 0], [0, 0, 1]])
+    # Two shear factors can vanish with the Euler factor. Rank 22 at
+    # lambda=3 is generic, but fails for this full-rank off-shell coframe.
+    intersection = sp.zeros(1, 3).col_join(sp.diag(1, 2, 2))
+    cert = certify_sector_a_bareiss(locus, intersection, pi_scale=sp.Integer(3))
+    assert (cert["rank_D"], cert["rank_M"]) == (9, 18)
+    assert locus.block_d_at(intersection, 3).rank() == 9
+    assert locus.full_24x24_matrix_at(intersection, 3).rank() == 18
+
     # Here I_1 = 6, I_2 = 9, I_3 = 4 => Q(lam) = 8 lam^2 + 18(lam - 1) = 2(4 lam - 3)(lam + 3)
     # Shear roots: lam = 1 +/- 1/2 in {1/2, 3/2} (each multiplicity 2) and 1 +/- 4 in {-3, 5}.
     # Euler root: lam = 3.

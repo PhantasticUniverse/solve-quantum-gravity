@@ -1,7 +1,7 @@
 {
   "id": "T04",
   "claim_id": "C01",
-  "title": "Machine-check first-order null constraints, Eq. (A.14) rim term & corner cancellation (Sec. 3, App. A-B)",
+  "title": "Track the rim term for a moving cap",
   "kind": "symbolic",
   "difficulty": "solid",
   "status": "partial_evidence_merged",
@@ -9,10 +9,10 @@
   "verification_contract": "certified_computation",
   "route": "in_repo",
   "reviewer": "Operator / AI triage only (independent specialist physics review open)",
-  "acceptance_gate": "Deterministic SymPy + pytest audit of Eq. (A.14) finite-cap domains, Eq. (3.34) pullback, and local curved-cut charge cancellation (Audit 05 merged by OpenAI Codex / GPT-6)",
-  "resolution_gate": "Full first-order phase-space reduction with dynamical spacelike cap (Eq. A.18), arbitrary angular embeddings, common-frame quotient, and infinite-dim Dirac-bracket invertibility across second-class corner simplicity constraints (Freidel-Geiller-Pranzetti III arXiv:2007.12635, Ciambelli-Freidel-Leigh arXiv:2608.14449, Chandrasekaran-Speranza arXiv:2009.10739, Wieland arXiv:2401.17491)",
-  "target": "Extend Audit 05's local finite-cap & curved-cut checks to the full dynamical spacelike-cap reduction (Eq. A.18), arbitrary angular embeddings, and infinite-dimensional Dirac-bracket invertibility in Sec. 3 / App. A–B. Audit 05 (OpenAI Codex / GPT-6, merged) reconciled S06's fixed-fraction `+1/256` rim term and S05 F15's two-polarization rim term by showing exact cancellation at fixed physical cap area C = Ab^2, identified the closed transverse-frame Noether endpoint charge in Eq. (3.34), and verified pointwise charge cancellation on a tilted curved vacuum wave.",
+  "acceptance_gate": "Reproduce the distinction between fixed physical area and fixed coordinate fraction in Audits 05 and 18. Extend the symbolic pullback or constraint-rank tests of Audits 20 and 33 to a new class of embeddings. Include a case where the boundary condition fails.",
+  "resolution_gate": "Derive the first-order reduction with a dynamical spacelike cap and a common boundary frame. Control arbitrary angular variations, the continuum inverse of the second-class constraint matrix and the domain of the canonical map in Appendix A.4.",
+  "target": "Extend the finite-cap calculation to general angular embeddings in v4 Appendix A.2. State the allowed variations at the joint in Eq. (A.18) and test the corner constraints as the angular resolution increases.",
   "known_dead_ends": [
-    "Equal induced metrics alone leave linearized normal derivatives free (+6*tau*eta translation residual in Audit 05 is outside differentiated gluing conditions Eq. 3.62)."
+    "Matching the induced metric alone leaves its normal derivatives free. The gluing relations in Eq. (3.62) impose more."
   ]
 }

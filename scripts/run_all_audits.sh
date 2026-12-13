@@ -723,6 +723,28 @@ site_join_txt = site_join.read_text(encoding="utf-8")
 primary_counts = campaigns[0]["counts"]
 primary_claims_obj = json.loads(require_nonempty_regular("api/claims.json").read_text(encoding="utf-8"))
 latest_arxiv = str(primary_claims_obj.get("latest_detected_arxiv_id") or campaigns[0]["source"]["arxiv_id"])
+# Keep the public summaries, version comparisons and review links in sync with the campaign.
+if campaigns[0]["short_code"] == "001":
+    campaign_page = require_nonempty_regular("campaigns/001/index.html").read_text(encoding="utf-8")
+    require_nonempty_regular("note/gluing/index.html")
+    evidence = json.loads(require_nonempty_regular("api/evidence.json").read_text(encoding="utf-8"))
+    if len(evidence) != primary_counts["audit_suites"]:
+        raise SystemExit("ERROR: Expected one published evidence summary per audit.")
+    for number in evidence:
+        if campaign_page.count(f'id="audit-{number}"') != 1:
+            raise SystemExit(f"ERROR: Missing or duplicate evidence card for audit {number}.")
+    comparisons = json.loads(require_nonempty_regular("api/revisions.json").read_text(encoding="utf-8"))["revisions"]
+    # A newly detected revision may legitimately be awaiting review.
+    tracked_versions = {claim["paper_version"] for claim in primary_claims_obj["claims"]}
+    if not comparisons or tracked_versions != {"arXiv:" + comparisons[-1]["to_arxiv_id"]}:
+        raise SystemExit("ERROR: Revision ledger does not reach the latest tracked version.")
+    for comparison in comparisons:
+        if campaign_page.count(f'id="{comparison["id"]}"') != 1:
+            raise SystemExit(f"ERROR: Missing or duplicate comparison {comparison['id']}.")
+    for claim in primary_claims_obj["claims"]:
+        if home_html.count(f'data-node="{claim["id"]}"') != 1:
+            raise SystemExit(f"ERROR: Missing or duplicate argument map node {claim['id']}.")
+
 rev_status = str(primary_claims_obj.get("revision_status") or "")
 expected_ci_line = f"In-repo CI: {primary_counts['audit_suites']} suites, {primary_counts['witnesses']} Layer 1 witnesses"
 if expected_ci_line not in site_join_txt:

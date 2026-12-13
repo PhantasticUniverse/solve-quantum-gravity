@@ -18,15 +18,17 @@
   "properties": {
     "id": {
       "type": "string",
-      "pattern": "^[a-z0-9][a-z0-9_-]*$"
+      "pattern": "^v[1-9][0-9]*-to-v[1-9][0-9]*$"
     },
     "from_arxiv_id": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "pattern": "^.+v[1-9][0-9]*$"
     },
     "to_arxiv_id": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "pattern": "^.+v[1-9][0-9]*$"
     },
     "from_date_utc": {
       "type": "string",
@@ -53,12 +55,12 @@
         "required": [
           "claim_id",
           "disposition",
-          "v1_anchor",
-          "v2_anchor",
+          "from_anchor",
+          "to_anchor",
           "what_changed",
           "carried_forward_audits",
-          "v1_only_audits",
-          "new_v2_audits"
+          "prior_only_audits",
+          "new_audits"
         ],
         "properties": {
           "claim_id": {
@@ -73,11 +75,11 @@
               "superseded_v1_audit_archived"
             ]
           },
-          "v1_anchor": {
+          "from_anchor": {
             "type": "string",
             "minLength": 1
           },
-          "v2_anchor": {
+          "to_anchor": {
             "type": "string",
             "minLength": 1
           },
@@ -92,14 +94,14 @@
               "pattern": "^[A-Za-z0-9_-]+$"
             }
           },
-          "v1_only_audits": {
+          "prior_only_audits": {
             "type": "array",
             "items": {
               "type": "string",
               "pattern": "^[A-Za-z0-9_-]+$"
             }
           },
-          "new_v2_audits": {
+          "new_audits": {
             "type": "array",
             "items": {
               "type": "string",

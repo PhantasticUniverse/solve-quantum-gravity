@@ -128,11 +128,18 @@
     },
     "paper_version": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "pattern": "^arXiv:.+v[1-9][0-9]*$"
     },
     "revision_disposition": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "description": "Disposition of the most recent transition in the campaign revision history.",
+      "enum": [
+        "re_anchored",
+        "substantially_revised",
+        "superseded_v1_audit_archived"
+      ]
     },
     "resolution_routes": {
       "type": "array",

@@ -1,0 +1,175 @@
+{
+  "id": "v2-to-v3",
+  "from_arxiv_id": "2611.34924v2",
+  "to_arxiv_id": "2611.34924v3",
+  "from_date_utc": "2026-11-30T13:36:58Z",
+  "to_date_utc": "2026-12-03T16:42:58Z",
+  "page_delta": "105 → 115 pages",
+  "author_summary": "The author highlights the explicit one-loop calculation and the discussion of graviton scattering.",
+  "claims": [
+    {
+      "claim_id": "C01",
+      "disposition": "re_anchored",
+      "from_anchor": "Sec. 3 (3.34)–(3.42), (3.62)–(3.66) and App. A.4 (A.43)–(A.48b), pp. 68–70",
+      "to_anchor": "Sec. 3 (3.34)–(3.42), (3.62)–(3.66) and App. A.4 (A.43)–(A.48b), pp. 75–77",
+      "what_changed": "The canonical-pair construction moves to pages 75–77. The corner term and matching equations retain their numbers.",
+      "carried_forward_audits": [
+        "03-symbolic-checks",
+        "05-finite-cap-rim",
+        "18-t04-spacelike-cap-and-corner-dirac",
+        "20-v2-c01-c02-darboux-pde-and-cocycle",
+        "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel"
+      ],
+      "prior_only_audits": [],
+      "new_audits": []
+    },
+    {
+      "claim_id": "C02",
+      "disposition": "substantially_revised",
+      "from_anchor": "Secs. 4.1–4.2 (4.2d)–(4.2e), (4.8a)–(4.8c) and Sec. 7.4, p. 62",
+      "to_anchor": "Secs. 4.1–4.2 (4.2d)–(4.2e), (4.8a)–(4.8c) and Sec. 7.3 (7.3), p. 68",
+      "what_changed": "Section 7.3 formulates the question of equivalence between orderings through an explicit unitary relation in (7.3).",
+      "carried_forward_audits": [
+        "11-sec2-jt-algebra-representation-lean",
+        "20-v2-c01-c02-darboux-pde-and-cocycle"
+      ],
+      "prior_only_audits": [],
+      "new_audits": [
+        "28-v3-c09-replica-zero-modes-and-sec47-gluing"
+      ]
+    },
+    {
+      "claim_id": "C03",
+      "disposition": "substantially_revised",
+      "from_anchor": "Secs. 4.3 and 4.5 (4.22), (4.27)–(4.29), App. F.1–F.2 and Sec. 7.2, p. 61",
+      "to_anchor": "Secs. 4.3 and 4.5 (4.22), (4.27)–(4.29), App. F.1–F.2 and Sec. 7.1 (7.1), p. 67",
+      "what_changed": "Section 7.1 separates a specified state on the full quadratic algebra from incoming data alone. Equation (7.1) proposes comparing area-resolved overlaps.",
+      "carried_forward_audits": [
+        "10-sec42-pure-extension-inequivalence-lean",
+        "21-v2-c03-physical-state-extension"
+      ],
+      "prior_only_audits": [],
+      "new_audits": []
+    },
+    {
+      "claim_id": "C04",
+      "disposition": "re_anchored",
+      "from_anchor": "Sec. 4.7 (4.41)–(4.43), pp. 39–40",
+      "to_anchor": "Sec. 4.8 (4.52)–(4.54), pp. 41–42",
+      "what_changed": "The new flux discussion precedes the gluing proof. Open-cut composition, absolute convergence and the subdivision bound move to (4.52)–(4.54).",
+      "carried_forward_audits": [
+        "03-symbolic-checks",
+        "04-sec44-open-cut-lean"
+      ],
+      "prior_only_audits": [],
+      "new_audits": []
+    },
+    {
+      "claim_id": "C05",
+      "disposition": "substantially_revised",
+      "from_anchor": "Secs. 4.4 and 4.6 (4.18)–(4.20), (4.31)–(4.40), App. C.4 (C.24a)–(C.27) and App. F.4",
+      "to_anchor": "Secs. 4.4 and 4.6–4.7 (4.18)–(4.20), (4.31)–(4.51), App. C.4 (C.24a)–(C.27) and App. F.4",
+      "what_changed": "The new Section 4.7 uses a shifted area distribution to bound the expected energy flux under spatial gluing. Audit 28 tests this inference.",
+      "carried_forward_audits": [
+        "19-v2-c05-focusing-uv-finiteness"
+      ],
+      "prior_only_audits": [],
+      "new_audits": [
+        "28-v3-c09-replica-zero-modes-and-sec47-gluing"
+      ]
+    },
+    {
+      "claim_id": "C06",
+      "disposition": "substantially_revised",
+      "from_anchor": "Secs. 5.1–5.2 (5.4)–(5.25), footnote 23, App. C.2 (C.11)–(C.18) and Sec. 7.3, p. 62",
+      "to_anchor": "Secs. 5.1–5.2 (5.4)–(5.25), footnote 23, App. C.2 (C.11)–(C.18) and Sec. 7.2 (7.2), pp. 67–68",
+      "what_changed": "Section 7.2 writes the large-clock limit in terms of the projection onto the closed form domain. Density at fixed couplings remains open.",
+      "carried_forward_audits": [
+        "02-sec51-clock-bound-hardy",
+        "08-nonlinear-clock-operator",
+        "16-c06-nonlinear-bracket-and-sampled-clock",
+        "17-t02-mehler-hardy-lean",
+        "22-j03-spectral-escape-and-clock-survival",
+        "23-j03-quantum-assumption1-and-fluctuating-area",
+        "24-j02-c07-routes-equivalence-and-v2-gluing",
+        "25-j05-compactness-vs-spectral-escape",
+        "26-j02-j05-formal-lean-synthesis",
+        "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel"
+      ],
+      "prior_only_audits": [],
+      "new_audits": []
+    },
+    {
+      "claim_id": "C07",
+      "disposition": "re_anchored",
+      "from_anchor": "Sec. 5.3 (5.35c), (5.43)–(5.44c), Sec. 4.7 (4.41), Sec. 7.3, App. D.3 (D.47)–(D.49) and App. F.3",
+      "to_anchor": "Sec. 5.3 (5.35c), (5.43)–(5.44c), Sec. 4.8 (4.52) and App. D.3 (D.47)–(D.55)",
+      "what_changed": "The sign comparison still appears at (5.43). It now cites (4.52) for convergence. Section 7.3 changes subject to quantization choices.",
+      "carried_forward_audits": [
+        "01-sec52-finite-dim-lean",
+        "07-app-d3-replica-ratio",
+        "12-c07-constructive-repair-probe",
+        "15-sec54-spatial-topology-null-states-lean",
+        "24-j02-c07-routes-equivalence-and-v2-gluing",
+        "25-j05-compactness-vs-spectral-escape",
+        "26-j02-j05-formal-lean-synthesis",
+        "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel"
+      ],
+      "prior_only_audits": [],
+      "new_audits": []
+    },
+    {
+      "claim_id": "C08",
+      "disposition": "re_anchored",
+      "from_anchor": "Sec. 5.3 (5.47)–(5.54), pp. 51–52",
+      "to_anchor": "Sec. 5.3 (5.47)–(5.54), pp. 52–53",
+      "what_changed": "The joint area-band argument and thermal trace retain their equation numbers. They now appear after the expanded discussion of flux.",
+      "carried_forward_audits": [
+        "13-sec52-ads-thermal-trace-lean"
+      ],
+      "prior_only_audits": [],
+      "new_audits": []
+    },
+    {
+      "claim_id": "C09",
+      "disposition": "substantially_revised",
+      "from_anchor": "Sec. 5.4 (5.55)–(5.74), pp. 52–56",
+      "to_anchor": "Secs. 5.4–5.5 (5.55)–(5.104), pp. 54–62 and App. D.4 (D.56)–(D.78)",
+      "what_changed": "Section 5.5 derives the one-loop correction in detail. Appendix D.4 treats area and angular momentum fluctuations. The fixed-mass result appears at (5.104).",
+      "carried_forward_audits": [
+        "06-sec53-sen-log-heat-kernel",
+        "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel"
+      ],
+      "prior_only_audits": [],
+      "new_audits": [
+        "28-v3-c09-replica-zero-modes-and-sec47-gluing"
+      ]
+    },
+    {
+      "claim_id": "C10",
+      "disposition": "re_anchored",
+      "from_anchor": "Sec. 6 (6.1a)–(6.16), pp. 58–60 and App. D.1 (D.1a)–(D.12)",
+      "to_anchor": "Sec. 6 (6.1a)–(6.16), pp. 64–66 and App. D.1 (D.1a)–(D.12)",
+      "what_changed": "The one-loop equation and conservation identity retain their numbers and move to page 66.",
+      "carried_forward_audits": [
+        "14-sec6-semiclassical-einstein"
+      ],
+      "prior_only_audits": [],
+      "new_audits": []
+    },
+    {
+      "claim_id": "C11",
+      "disposition": "re_anchored",
+      "from_anchor": "App. E (E.1)–(E.18), pp. 89–93 and Sec. 5.5 (5.75)–(5.82b)",
+      "to_anchor": "App. E (E.1)–(E.18), pp. 99–102 and Sec. 5.6 (5.105)–(5.112b)",
+      "what_changed": "Spatial topology moves to Section 5.6. The dimension estimate still enters (E.17), with the anti-de Sitter trace invoked separately.",
+      "carried_forward_audits": [
+        "09-app-e-lorentzian-euclidean-lean",
+        "15-sec54-spatial-topology-null-states-lean",
+        "24-j02-c07-routes-equivalence-and-v2-gluing"
+      ],
+      "prior_only_audits": [],
+      "new_audits": []
+    }
+  ]
+}

@@ -2,6 +2,29 @@
   "campaign_id": "001-chandrasekaran-2611.34924",
   "entries": [
     {
+      "id": "E27",
+      "date_utc": "2026-12-13T11:22Z",
+      "transition_type": "counterexample_found",
+      "headline": "An off-shell rank exception and a narrower reading of the representation proof",
+      "detail": "At λ = 3 the Euler factor forces rank loss. Audit 33 now tests a full-rank coframe with singular values (1, 2, 2), where two shear factors also vanish. The matrix has rank 18 instead of the generic 22. The on-shell result is unchanged. Audit 32 assumes a single representation class in its abstract profile. The Lean proof does not construct a physical operator algebra with that property. The v4 gluing note isolates a sufficient lower-bound test for C07. The physical bound remains open.",
+      "claims": [
+        "C01",
+        "C03",
+        "C07"
+      ],
+      "assumptions": [
+        "A01",
+        "A07",
+        "A08"
+      ],
+      "refs": [
+        "v4",
+        "24-j02-c07-routes-equivalence-and-v2-gluing",
+        "32-lean-c03-j05-c11-formal-synthesis-lean",
+        "33-q02-corner-dirac-locus-and-darboux-pde"
+      ]
+    },
+    {
       "id": "E26",
       "date_utc": "2026-12-13T10:15Z",
       "transition_type": "gap_narrowed",
