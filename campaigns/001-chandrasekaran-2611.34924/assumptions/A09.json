@@ -13,16 +13,19 @@
   "tested_by": {
     "audits": [
       "06-sec53-sen-log-heat-kernel",
-      "28-v3-c09-replica-zero-modes-and-sec47-gluing"
+      "28-v3-c09-replica-zero-modes-and-sec47-gluing",
+      "29-q04-conical-spin2-heat-kernel-and-6d-split"
     ],
     "siphons": [
       "S03",
       "S06",
       "S09",
-      "S23"
+      "S23",
+      "S31"
     ],
     "commentaries": [
-      "P01"
+      "P01",
+      "P13"
     ]
   },
   "obstruction_refs": [],

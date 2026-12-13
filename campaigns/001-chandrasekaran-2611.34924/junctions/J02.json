@@ -105,6 +105,27 @@
       "role": "Proposition 5.1 & Corollary 5.2 proving c dim H_D ≤ Tr(C_b† C_b) ≤ dim H_D under Eq. (5.35c)",
       "relationship": "alternative_proof",
       "result_anchor": "P05 arXiv:2611.40520v1 Sec. 5 Prop. 5.1 & Cor. 5.2"
+    },
+    {
+      "kind": "audit",
+      "id": "30-v4-sec53-qh-and-app-c4-weyl-focusing",
+      "role": "Audits v4 new Sec. 5.3 / App. D.3 Q[h] mode bound, exposes free-endpoint boundary-term decoupling & Ageev horizon sign change, and certifies P11's N = infty continuum Shale obstruction proving Q[h] diagonalization exits K_A (while v4's deletion of v3 D.50-D.55 leaves A02 unclosed)",
+      "relationship": "composes_with",
+      "result_anchor": "audits/30-v4-sec53-qh-and-app-c4-weyl-focusing/PROOF.md Parts I-II; test_v4_sec53_qh.py; test_shale_obstruction.py"
+    },
+    {
+      "kind": "audit",
+      "id": "32-lean-c03-j05-c11-formal-synthesis-lean",
+      "role": "Zero-dependency core Lean 4.36.0 formalization of continuous OS dyadic Cauchy-Schwarz contractivity alongside an explicit Cauchy/Hankel constructive-QFT foil (os_plus_slab_not_trace_class) proving reflection positivity + thin-slab decay fail both A01 and A03",
+      "relationship": "composes_with",
+      "result_anchor": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/ContinuousOSBridgeAudit.lean :: os_contraction_of_poly_growth, os_plus_slab_not_trace_class, massGap_foil_not_trace_class_or_compact"
+    },
+    {
+      "kind": "commentary",
+      "id": "P11",
+      "role": "Proves via Shale's criterion and Derezinski's theorem that diagonalizing v4 Sec. 5.3's Q[h] across all radial and angular modes exits the original incoming Fock representation K_A",
+      "relationship": "composes_with",
+      "result_anchor": "P11 abelest Zenodo 10.5281/zenodo.24905601 (2026-12-06)"
     }
   ],
   "synthesis_statement": "Composing seven in-repo audits (including Audit 24's full J02 synthesis and Audit 26's 106-theorem zero-dependency Lean 4.36.0 formalization), three external Lean repositories, and three published commentaries demonstrates that all four proof routes to dim H_D < ∞ (Sec. 5.3 boost reductio, App. D.3 replica ratio, App. E CDMW reconstruction, and Mogni Prop. 5.1) hit the exact same bottleneck: open-cut Cauchy–Schwarz (A04) cannot supply closed trace convergence. Audit 24 verifies v2 App. F.3's exact algebraic steps (confirming F.3 supports Z[X] > 0 while separating closed-cut convergence ii-conv from uncut identification ii-id), certifies the complete 20-ordered-pair implication lattice (13 arrows, 7 separations) under the uniform floor (5.35c) showing {F, A01(i), A02} are equivalent, lower-semibounded A03 (full-domain compact resolvent) is strictly stronger, and A01(ii) without margin is strictly weaker, and verifies Mogni P05 Thm. 6.1's C06/C07 trade-off alongside J05 (Audits 25–27). Audit 26 machine-certifies the complete 20-pair lattice, identity-subtraction obstruction, Q(√5) g⁵ < 1/4 bound, HS-vs-L¹ dyadic rearrangement, and 2×2 PSD Araki–Lieb–Thirring equality biconditional in core Lean 4.36.0 + leanchecker.",

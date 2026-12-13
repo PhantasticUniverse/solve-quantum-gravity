@@ -2,6 +2,45 @@
   "campaign_id": "001-chandrasekaran-2611.34924",
   "entries": [
     {
+      "id": "E26",
+      "date_utc": "2026-12-13T10:15Z",
+      "transition_type": "gap_narrowed",
+      "headline": "Audits 29–33 audit arXiv:2611.34924v4, P11/P13 & Q01–Q04 (+120 witnesses, 72 Lean 4 theorems)",
+      "detail": "Release v0.9.0 adds five clean-room Route A audit suites (Audits 29–33: +120 Layer 1 witnesses -> 33 suites / 691 witnesses total: 275 Lean 4 + 416 SymPy/certified numerical; 295/295 blind assertion-killed mutants across Audits 29, 30, 31, 33; 72 new zero-dependency core Lean 4.36.0 theorems in Audit 32 verified via leanchecker): (1) Audit 29 (C09/Q04/A09, 22 witnesses, 80/80 mutants) derives Fursaev-Miele's spin-2 dipole jump from the metric (orbifold alpha < 1 vs. replica alpha >= 1 divergence), independently derives Ageev's (P13) 6D Tangherlini split (K_6^cone = -2279/1260 vs. K_6^ext = -739/1260, K_6[X] = 25/3, proving ADM matching does not prove A09 Delta K_D = 0), and certifies Hintz-benchmarked Kerr spin stiffness up to |chi| = 0.999999; (2) Audit 30 (C05/C06/C07 on v4, 21 witnesses, 72/72 mutants) audits v4 new Sec. 5.3 / App. D.3 Q[h] (free-endpoint boundary-term witnesses, j-independent affine clock vs. 1100x Q_j decoupling, Ageev horizon negativity), certifies P11's N = infty continuum Shale obstruction (||B_j||_HS^2 >= 4.183e-4 for all j >= 2 at eps = 0.2, proving Q[h] diagonalization exits K_A), and tests Qiu-Xiong sharp Weyl Hausdorff-Young (2609.10424v3) on v4 App. C.4 (7.75x tighter on localized Gaussians yet diverging as Theta(R^(1/p)) on A06 chirp a_R); (3) Audit 31 (C06/C07/Q03/J05, 24 witnesses, 93/93 mutants) upgrades J05 to true N = infty continuum Schur-complement mpmath.iv Cholesky + exact-rational LDL^T/Bareiss coercivity (Gibbs-Jensen q_{1/2} 7.8x tighter, v4 Q_j[h] exact Volterra inverse, P06 filtered clock), certifies Strong GPI focusing amplification vs. cubic-Weyl ZPE divergence, Ageev Beurling-Hormander gamma >= 1 collapse, S33 glue-point weight-jump divergence vs. smooth QEI floor, and Longo's continuous Lax-Phillips comparator separating v4 Sec. 7.2 domain density from A03 compactness; (4) Audit 32 (Lean 4.36.0 core Init-only, C03/C06/C07/C11, 72 public theorems / 33 Layer 1 witnesses) formally proves pure-state GNS/Schur rigidity, Cantor/Weyl nonseparability & Calkin-quotient Naimark independence, Ageev's shift-symmetry infinite-rank dichotomy, KL/Pinsker & Beurling-Hormander thresholds, cubic-Weyl Theta(N^(4/3)) collapse, and continuous OS dyadic Cauchy-Schwarz contractivity + Cauchy/Hankel constructive-QFT foil (os_plus_slab_not_trace_class); and (5) Audit 33 (C01/C02/Q02/A08, 20 witnesses, 50/50 mutants) proves globally on shell det(J^T J) = 2^26 I_3^3(I_1 I_2 - I_3) >= 2^29 I_3^4 (rank J = 12 iff rank e = 3 + isotropic off-shell lambda = 2 rank drop), certifies App. A.4 Eq. (A.44) existence/uniqueness via 30-digit mpmath.iv + int64 Radii-Polynomial CAP (delta = 0.15, 0.30; breakdown at 0.65; corroborating Santos 2612.00157), and reconciles Eq. (A.18) with Ageev App. B and Hrytseniak-Mrini-Riello-Schiavina (2612.10036) two-corner superselection.",
+      "claims": [
+        "C01",
+        "C02",
+        "C03",
+        "C05",
+        "C06",
+        "C07",
+        "C09",
+        "C11"
+      ],
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A09"
+      ],
+      "refs": [
+        "v4",
+        "29-q04-conical-spin2-heat-kernel-and-6d-split",
+        "30-v4-sec53-qh-and-app-c4-weyl-focusing",
+        "31-q03-j05-continuum-coercivity-and-qh-bounds",
+        "32-lean-c03-j05-c11-formal-synthesis-lean",
+        "33-q02-corner-dirac-locus-and-darboux-pde",
+        "P11",
+        "P13",
+        "S32",
+        "S33"
+      ]
+    },
+    {
       "id": "E25",
       "date_utc": "2026-12-13T09:26Z",
       "transition_type": "independent_convergence",

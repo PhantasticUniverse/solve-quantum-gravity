@@ -1,0 +1,84 @@
+-- SPDX-License-Identifier: MIT
+import GNSIntertwinerAudit
+import J05MoscoAndGibbsAudit
+import ContinuousOSBridgeAudit
+
+/-! Axiom inventory for every authored public theorem in Audit 32 (72 theorems).
+The repository Lean policy accepts declarations and imports only; replay these
+axiom queries from this directory using the stdin invocation in PROOF.md.
+
+#print axioms GNSIntertwiner.gns_gram_determined_by_state
+#print axioms GNSIntertwiner.gns_null_kernel_eq
+#print axioms GNSIntertwiner.gns_intertwiner_unique
+#print axioms GNSIntertwiner.gns_canonical_unitary_equivalence
+#print axioms GNSIntertwiner.irreducible_every_nonzero_cyclic
+#print axioms GNSIntertwiner.schur_intertwiner_zero_or_bijective
+#print axioms GNSIntertwiner.schur_commutant_eigenvalue_forces_scalar
+#print axioms GNSIntertwiner.pure_isometric_intertwiner_phase_rigidity
+#print axioms GNSIntertwiner.nontrivial_commutant_projection_refutes_irreducible
+#print axioms GNSIntertwiner.mat2_rep_is_irreducible
+#print axioms GNSIntertwiner.mat2_commutant_is_scalar
+#print axioms GNSIntertwiner.cantor_seq_uncountable
+#print axioms GNSIntertwiner.uncountable_separated_family_nonseparable
+#print axioms GNSIntertwiner.weyl_cantor_family_nonseparable
+#print axioms GNSIntertwiner.separated_family_nowhere_continuous
+#print axioms GNSIntertwiner.ratLine_no_isolated_points
+#print axioms GNSIntertwiner.weyl_rat_line_nowhere_continuous
+#print axioms GNSIntertwiner.separated_family_no_continuous_map_from_connected
+#print axioms GNSIntertwiner.dedekind_interval_is_connected
+#print axioms GNSIntertwiner.atomless_has_no_minimal_proj
+#print axioms GNSIntertwiner.mat2_has_minimal_proj
+#print axioms GNSIntertwiner.powerNatModFin_isAtomless
+#print axioms GNSIntertwiner.powerNatModFin_no_minimal_proj
+#print axioms GNSIntertwiner.naimark_unique_irrep_independent_of_minimal_proj
+#print axioms GNSIntertwiner.naimark_separable_bridge_recovers_minimal
+
+#print axioms J05Synthesis.shift_invariant_sumNat
+#print axioms J05Synthesis.shift_symmetry_finite_rank_forces_zero
+#print axioms J05Synthesis.shift_symmetry_nonzero_forces_infinite_rank
+#print axioms J05Synthesis.int_shift_symmetry_infinite_rank
+#print axioms J05Synthesis.compact_shift_exact_finite_rank
+#print axioms J05Synthesis.compact_vs_noncompact_symmetry_dichotomy
+#print axioms J05Synthesis.logLo_le_logHi
+#print axioms J05Synthesis.logLo_satisfies_bracket
+#print axioms J05Synthesis.logHi_satisfies_bracket
+#print axioms J05Synthesis.ordered_field_log_midpoint_lower
+#print axioms J05Synthesis.gibbs_kl_quadratic_minorant
+#print axioms J05Synthesis.discrete_kl_triangular_minorant
+#print axioms J05Synthesis.discrete_kl_pinsker_l1_bound
+#print axioms J05Synthesis.discrete_kl_zero_iff_eq
+#print axioms J05Synthesis.discrete_jensen_variance_identity
+#print axioms J05Synthesis.discrete_jensen_entropy_gap
+#print axioms J05Synthesis.squeezedForm_completion
+#print axioms J05Synthesis.beurling_subcritical_coercive
+#print axioms J05Synthesis.beurling_supercritical_collapse
+#print axioms J05Synthesis.beurling_hormander_threshold_dichotomy
+#print axioms J05Synthesis.beurling_geometric_series_dichotomy
+#print axioms J05Synthesis.harmonic_dyadic_lower_bound
+#print axioms J05Synthesis.harmonic_series_unbounded
+#print axioms J05Synthesis.weyl_cubic_zero_point_lower_bound
+#print axioms J05Synthesis.weyl_zero_point_energy_unbounded
+#print axioms J05Synthesis.weyl_unsubtracted_clock_collapse
+#print axioms J05Synthesis.weylStepFreq_satisfies_scaling
+#print axioms J05Synthesis.mosco_comparator_tail_bound
+
+#print axioms ContinuousOS.os_cauchy_schwarz
+#print axioms ContinuousOS.os_null_orthogonal
+#print axioms ContinuousOS.os_contraction_step
+#print axioms ContinuousOS.os_semigroup_preserves_null
+#print axioms ContinuousOS.os_semigroup_respects_quotient
+#print axioms ContinuousOS.os_dyadic_cauchy_schwarz
+#print axioms ContinuousOS.os_contraction_of_bounded_orbit
+#print axioms ContinuousOS.os_contraction_of_poly_growth
+#print axioms ContinuousOS.os_semibounded_of_exp_growth
+#print axioms ContinuousOS.os_positive_of_halving
+#print axioms ContinuousOS.trace_class_implies_compact_resolvent
+#print axioms ContinuousOS.cauchy_kernel_psd
+#print axioms ContinuousOS.cauchyST_psd
+#print axioms ContinuousOS.cauchyQFT_positive_and_contractive
+#print axioms ContinuousOS.cauchyBasis_orthonormal
+#print axioms ContinuousOS.cauchyBasis_slab_decay
+#print axioms ContinuousOS.os_plus_slab_not_trace_class
+#print axioms ContinuousOS.massGap_exponential_contraction
+#print axioms ContinuousOS.massGap_foil_not_trace_class_or_compact
+-/

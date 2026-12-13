@@ -13,14 +13,20 @@
   "tested_by": {
     "audits": [
       "10-sec42-pure-extension-inequivalence-lean",
-      "21-v2-c03-physical-state-extension"
+      "21-v2-c03-physical-state-extension",
+      "32-lean-c03-j05-c11-formal-synthesis-lean"
     ],
     "siphons": [
       "S06",
       "S12",
-      "S21"
+      "S21",
+      "S31",
+      "S33"
     ],
-    "commentaries": []
+    "commentaries": [
+      "P11",
+      "P15"
+    ]
   },
   "obstruction_refs": [],
   "task_refs": [

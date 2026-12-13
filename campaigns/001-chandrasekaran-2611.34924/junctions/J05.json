@@ -88,6 +88,27 @@
       "role": "Minkowski s-wave vertex UV moment-cancellation criterion L_0 = L_1 = 0 and failure L_1 < 0 for ordered disjoint two-window differences",
       "relationship": "composes_with",
       "result_anchor": "P08 Venkateswaran Zenodo 10.5281/zenodo.24744631 (v1.1, 2026-12-02) Thms. 3.2–3.4, Prop. 3.6 & Thms. 3.7–3.10"
+    },
+    {
+      "kind": "audit",
+      "id": "31-q03-j05-continuum-coercivity-and-qh-bounds",
+      "role": "Upgrades J05 from finite matrices to true N = infty continuum Schur-complement mpmath.iv Cholesky + exact-rational LDL^T/Bareiss coercivity on Gibbs-Jensen q_{1/2} (7.8x tighter), v4 Q_j[h] (exact Volterra inverse), and P06, proves Strong GPI focusing amplification vs. cubic-Weyl ZPE divergence, and certifies Ageev Beurling-Hormander collapse & Longo continuous Lax-Phillips comparator",
+      "relationship": "composes_with",
+      "result_anchor": "audits/31-q03-j05-continuum-coercivity-and-qh-bounds/PROOF.md Parts I-III; test_continuum_coercivity.py; test_strong_gpi_and_pincer.py; test_clock_obstructions.py"
+    },
+    {
+      "kind": "audit",
+      "id": "32-lean-c03-j05-c11-formal-synthesis-lean",
+      "role": "Formalizes Ageev's shift-symmetry infinite-rank dichotomy (compact_vs_noncompact_symmetry_dichotomy), Le Cam-Pinsker KL minorant, Beurling-Hormander ab < 1 biconditional, and v4 Sec. 5.3 Theta(N^(4/3)) zero-point collapse in core Lean 4.36.0",
+      "relationship": "composes_with",
+      "result_anchor": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean"
+    },
+    {
+      "kind": "commentary",
+      "id": "P13",
+      "role": "Proves Beurling-Hormander 1-mode collapse (Sec. 5 p. 88), general noncompact scalar-shift rank P = infty theorem (Eq. 366), and Schwarzschild-Tangherlini Q[h] horizon sign-change breakdown",
+      "relationship": "composes_with",
+      "result_anchor": "P13 Ageev arXiv:2612.15375v1 Sec. 5 Eqs. (365)-(366) & App. D pp. 87-89, 103-107"
     }
   ],
   "synthesis_statement": "Second-generation synthesis composing Audit 12's R1/A03 compact-resolvent confiner (proposed to rescue C07) with Audit 22 Thms. I.2 & II.3 and Audit 23 Part I on the same embedded vectors. Audit 25 proves two coupled results: (1) common lower-semibounded compact confinement q_N(x) ≥ a‖H^{1/2}V_N x‖² − b‖x‖² bounds window rank by rank Q_E (E = (ℓ+b)/a) and preserves the original reading threshold ℓ even under weak Mosco liminf alone (standard form-norm precompactness yields strong norm convergence ‖y‖ = 1, contrasting with a single fixed trapped head where weak norm loss produces limiting reading ℓ/s = 25/6 from 3/2); (2) when combined with a vanishing accepted-window signal P̂_N A_N P̂_N ≤ ε_N P̂_N, any surviving accepted state obeys the exact sharp pincer bound ε_N ≥ F(α, t) = [√(α(1−t)) − √((1−α)t)]₊² (t = E/L, α = λ_min(Q_L A_N Q_L|_{ran Q_L}), strictly sharpening Audit 22 Thm. II.3(ii)'s √ε_N ≥ √(1−t) − δ). Consequently, if ε_N → 0 and liminf α_L(N) > E/L, every sufficiently late window collapses to zero (P_N = 0); conversely, survival forces liminf ‖Q_L(I − A_N)Q_L‖ ≥ 1 − E/L on the low-energy comparison head. Four operator models separate bright collapse (first empty N = 10; pincer certifies N = 12), tilted dark-line survival approaching the 1/2 dark floor within 2×10⁻¹³, noncompact escape against strongly bright fixed observers, and capped inverse-area collapse (N = 18) versus uncapped area-fibre migration (which reopens the window only by losing common compact confinement).",

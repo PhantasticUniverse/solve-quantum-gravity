@@ -2,7 +2,7 @@
   "id": "C11",
   "title": "Axiomatic Lorentzian-Euclidean reconstruction (E.1-E.14, partial Lean audit) & gravitational realization (E.17, blocked)",
   "short_label": "Axiomatic Lorentzian\nQG (Cond. 1-5)",
-  "location": "v2 App. E Eqs. (E.1)–(E.18) (pp. 89–93, CDMW [51] p. 101) & Sec. 5.5 Eqs. (5.75)–(5.82b) (v1: App. E pp. 76–80, Sec. 5.4)",
+  "location": "v2/v4 App. E Eqs. (E.1)–(E.18) (pp. 89–93, CDMW [51]) & v4 Sec. 5.7 Eqs. (5.109)–(5.115) (v2: Sec. 5.5; v1: Sec. 5.4)",
   "statement": "Two distinct parts: (1) Abstractly (Eqs. E.1-E.14, Task T08), Lorentzian Conditions 1-5 (where Condition 5 requires a lower spectral bound and finite contractions after smooth energy filtering, while App. E.2 separately requires finite cylinder trace to remove the filter in the Euclidean correspondence) yield an isometric Euclidean reconstruction with integer weights; (2) Gravitationally (App. E.2–E.3, Eq. E.17, blocked by upstream C07/C08), Chandrasekaran proposes that null-cone gravity realizes Condition 5 using dim H_D < ∞ (C07) and AdS trace finiteness (C08).",
   "depends_on": [
     "C07",
@@ -11,7 +11,7 @@
   "status": "open_or_blocked",
   "substatus": "mixed_open_and_blocked",
   "horizon": "conditional",
-  "epistemic_note": "Finite rational App. E cylinder traces & CDMW integer-weight criterion formalized in Lean 4 (Audit 09, 24 checks); continuum reconstruction & gravitational E.17 realization remain open/blocked (T08).",
+  "epistemic_note": "Finite rational App. E cylinder traces & CDMW integer-weight criterion formalized in Lean 4 (Audit 09, 24 checks), and Audit 32 (Lean 4) formally proves the continuous OS dyadic Cauchy–Schwarz contractivity engine alongside an explicit Cauchy/Hankel constructive-QFT foil (echoing 4D Yang–Mills OS reconstruction) showing reflection positivity + thin-slab decay still fail A01/A03; gravitational E.17 realization remains blocked (T08).",
   "conditional_assumptions": [
     "Abstract theorem requires Condition 5 energy filtering, finite cylinder-trace hypothesis to remove filter, and 4-boundary/n-boundary RP & factorization; gravitational realization imports dim H_D < infinity from C07"
   ],

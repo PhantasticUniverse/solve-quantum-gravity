@@ -19,19 +19,24 @@
       "13-sec52-ads-thermal-trace-lean",
       "15-sec54-spatial-topology-null-states-lean",
       "24-j02-c07-routes-equivalence-and-v2-gluing",
-      "26-j02-j05-formal-lean-synthesis"
+      "26-j02-j05-formal-lean-synthesis",
+      "30-v4-sec53-qh-and-app-c4-weyl-focusing",
+      "32-lean-c03-j05-c11-formal-synthesis-lean"
     ],
     "siphons": [
       "S02",
       "S05",
       "S16",
       "S17",
-      "S18"
+      "S18",
+      "S31"
     ],
     "commentaries": [
       "P01",
       "P03",
-      "P05"
+      "P05",
+      "P11",
+      "P13"
     ]
   },
   "obstruction_refs": [

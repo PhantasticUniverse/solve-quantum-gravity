@@ -1,0 +1,19 @@
+name = "c03_j05_c11_formal_synthesis"
+version = "0.1.0"
+defaultTargets = ["GNSIntertwinerAudit", "J05MoscoAndGibbsAudit", "ContinuousOSBridgeAudit", "VerifyAxioms"]
+
+[[lean_lib]]
+name = "GNSIntertwinerAudit"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "J05MoscoAndGibbsAudit"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "ContinuousOSBridgeAudit"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "VerifyAxioms"
+moreLeanArgs = ["-DwarningAsError=true"]

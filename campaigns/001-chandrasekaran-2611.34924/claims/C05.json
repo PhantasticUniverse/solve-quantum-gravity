@@ -2,7 +2,7 @@
   "id": "C05",
   "title": "Gravitational-focusing UV bounds (v2 Sec. 4.4/4.6; supersedes v1 Li₂ pair overlap)",
   "short_label": "Gravitational-focusing\nUV bounds (v2)",
-  "location": "v2/v3 Sec. 4.4 Eqs. (4.14)–(4.20) + App. C.4 (C.24a)–(C.27) & Sec. 4.6 (4.31)–(4.40) + App. F.4 + v3 NEW Sec. 4.7 Eqs. (4.41)–(4.51) pp. 39–40 (v1: Sec. 4.4 Li₂ Eqs. 4.32–4.34 deleted)",
+  "location": "v4 Sec. 4.4 Eqs. (4.14)–(4.20) + UNPACKED App. C.4 (C.24)–(C.34) (v3: C.24a–C.27) & Sec. 4.6 (4.31)–(4.40) + App. F.4 + v3/v4 Sec. 4.7 Eqs. (4.41)–(4.51) (v1: Sec. 4.4 Li₂ deleted)",
   "statement": "With the specified Gaussian variance (Δq_k)² = 1/(2sk) and boundary mode-rotation unitary in Eq. (4.32), the centered mode sum yields Li₂(e^{-2i/s})/(2s²) at finite G_N while expanding inside the sum to O(G_N³) yields -i/s³ [log N + O(1)].",
   "depends_on": [
     "C03"
@@ -10,7 +10,7 @@
   "status": "open_or_blocked",
   "substatus": "partial_audit",
   "horizon": "sharp",
-  "epistemic_note": "v1 Li₂ sum deleted in v2 (Audit 03 archived as v1-only, G04); v2 Audit 19 isolates constant-mode Weyl midpoint control (a_R ~ R/10), and v3 Audit 28 audits NEW Sec. 4.7 cone-gluing energy (exposing quantum indefiniteness λ_min = −0.1136 and an N-mode Eq. 4.51 tightness countermodel).",
+  "epistemic_note": "v1 Li₂ sum deleted in v2 (Audit 03 archived, G04); v2 Audit 19 isolates the constant-mode Weyl midpoint obstruction (a_R ~ R/10), v3 Audit 28 exposes Sec. 4.7 quantum indefiniteness (λ_min = −0.1136) and Eq. (4.51) countermodel, and v4 Audit 30 confirms unpacked App. C.4 (C.24)–(C.34) leaves A06 unresolved: even Qiu–Xiong's sharp Weyl Hausdorff–Young inequality (arXiv:2609.10424v3; 7.75× tighter on localized Gaussians) diverges as Θ(R^(1/p)) on chirp a_R (see also Venkateswaran P14–P15).",
   "conditional_assumptions": [
     "Assumes chosen linear-in-k boundary phase unitary (p. 33), (Delta q_k)^2 = 1/(2sk), Eq. (4.9) pair amplitude, and Wick factor 2"
   ],

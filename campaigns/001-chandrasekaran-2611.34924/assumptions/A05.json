@@ -22,7 +22,10 @@
       "24-j02-c07-routes-equivalence-and-v2-gluing",
       "25-j05-compactness-vs-spectral-escape",
       "26-j02-j05-formal-lean-synthesis",
-      "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel"
+      "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel",
+      "30-v4-sec53-qh-and-app-c4-weyl-focusing",
+      "31-q03-j05-continuum-coercivity-and-qh-bounds",
+      "32-lean-c03-j05-c11-formal-synthesis-lean"
     ],
     "siphons": [
       "S04",
@@ -32,14 +35,20 @@
       "S21",
       "S27",
       "S28",
-      "S29"
+      "S29",
+      "S32",
+      "S33"
     ],
     "commentaries": [
       "P04",
       "P05",
       "P06",
       "P07",
-      "P08"
+      "P08",
+      "P11",
+      "P13",
+      "P14",
+      "P15"
     ]
   },
   "obstruction_refs": [

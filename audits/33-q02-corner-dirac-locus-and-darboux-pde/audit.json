@@ -1,0 +1,170 @@
+{
+  "audit_id": "33-q02-corner-dirac-locus-and-darboux-pde",
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "title": "Audit 33 (Q02 / A08): Global Semialgebraic & Bareiss Corner Dirac Locus, Certified mpmath.iv Banach-Ball CAP of App. A.4's H^2 Darboux PDE, and General-D Two-Corner Superselection Reconciliation",
+  "claim_ids": [
+    "C01",
+    "C02"
+  ],
+  "task_id": "T04",
+  "date": "2026-12-13T10:00Z",
+  "contract_tier": "certified_computation",
+  "paper_version": "arXiv:2611.34924v4",
+  "revision_disposition": "v4-native integration of Q02 / A08 across Chandrasekaran arXiv:2611.34924v2/v4 Sec. 3, App. A.2 (A.14)-(A.18), App. A.4 (A.43)-(A.48b), and App. B.1 (B.1), synthesized with Ageev arXiv:2612.15375v1 App. B.1-B.3, Hrytseniak-Mrini-Riello-Schiavina arXiv:2612.10036v1 Secs. 6-7, and Santos arXiv:2612.00157v1.",
+  "provenance": "Gemini 4 Neon (operator-directed), Route A, clean room. Clean-room Route A certified audit authored with AI assistance (Gemini 4 Neon) and verified against primary sources read directly before coding: V. Chandrasekaran arXiv:2611.34924v4 Sec. 3 Eqs. (3.3)-(3.5), (3.15a)-(3.18), (3.34), (3.42a)-(3.45), (3.62)-(3.64), App. A.2 Eqs. (A.14)-(A.18), App. A.4 Eqs. (A.43)-(A.48b), and App. B.1 Eq. (B.1); D. S. Ageev arXiv:2612.15375v1 App. B.1-B.3 Eqs. (B.1)-(B.20); O. Hrytseniak, L. Mrini, A. Riello, and M. Schiavina arXiv:2612.10036v1 Main Theorems A & B, Sec. 6.1-6.4 Eqs. (73)-(82), and Sec. 7.1-7.3 Prop. 7.3, Def. 7.5, Prop. 7.8, Remark 7.9; J. E. Santos arXiv:2612.00157v1 abstract/results; plus Audits 05, 18, and 20 for exact convention matching. Uses only Python stdlib, numpy, sympy, mpmath, and pytest (zero scipy). Every numerical rank, determinant, and Pfaffian is certified by exact division-free integer Bareiss elimination, and every PDE existence/uniqueness enclosure is certified end-to-end by bit-exact int64 radix-2^18 arithmetic plus 30-digit mpmath.iv interval arithmetic. Independent specialist physics review is pending.",
+  "summary": "Part I (Corner Dirac Locus): Lifts Audit 18's finite-point rank checks to a global O(4) x O(3) semialgebraic theorem on R^{4x3}: det(J(e)^T J(e)) = 2^26 * I_3^3 * (I_1 I_2 - I_3) >= 2^29 I_3^4, where I_3 = det(e^T e) = sum_I N_I(e)^2. On a physical null-cone coframe, det(J^T J) = 2^26 rho_{nl}^6 (det q)^3 tr(q)(rho_{nl}^4 + rho_{nl}^2 tr(q) + det q), certifying via exact integer Bareiss that every non-degenerate slice (spacelike, null, timelike, isotropic, marginally trapped / bifurcation with det q > 0 and ell != 0) has rank J = 12, rank M = 24, while degeneracies classify exhaustively into null-generator collapse or 1D caustic pinch (rank J = 9, rank M = 18), isotropic apex collapse (rank J = 6, rank M = 12), and e = 0 (rank 0). Off shell along pi = lam P(e), complete factorization reveals four rank-drop families: Euler lam = 3 (rank M = 22), six anisotropic shear hypersurfaces lam = 1 +/- s_k^2/(s_i s_j) coalescing on isotropic slices at lam = 2 (rank M = 18) and lam = 0 (rank M = 14) (missed by Audit 18's anisotropic samples), and the quadratic hypersurface 2 I_3 lam^2 + (lam - 1)(I_1 I_2 - 9 I_3) = 0 (certified at exact rational root lam = 3/4 on diag(2, 1, 1)), all strictly separated from on-shell lam = 1 when rank(e) = 3. In Sector B (12x12 corner + 6-mode radiative matrix and n = 2..6), det(M_B) factors into K_+^n times squared quadratics in b with strictly negative discriminants (-3, -27, -75), proving corner area collapse K_+ = 0 (rank drop to 6) is the unique real rank-drop locus for even n, while odd n drop rank by 1 due to the staggered zero mode. Part II (Certified H^2 Darboux PDE CAP): Formulates v2/v4 App. A.4 Eq. (A.44) as an exact cubic fixed-point system F(x) = 0 in the simplex-weighted Wiener Banach algebra A_nu^5 on the entire characteristic triangle T_eps, certifying existence, uniqueness, and real-analyticity via bit-exact int64 radix-2^18 arithmetic plus 30-digit mpmath.iv Radii-Polynomial bounds (Y_0, Z_0, Z_1, Z_2(r), p(r_*) < 0) for asymmetric curved data (delta = 0.15, r_* = 3.00e-3; delta = 0.30, r_* = 2.10e-3) and enclosing an exact closed-form curved H^2 geodesic solution (delta = 0.15, r_* = 3.93e-3) together with Eq. (A.45b) canonical pairs (Q, P) and Eq. (A.47) bounds, while quantifying large-shear contraction breakdown (delta = 0.65) and proving symbolically from App. B.1 Eq. (B.1) that full 4D Bondi-Sachs evolution couples angular gradients of F and V^A to d_r^2 q_AB and full angular gradients (corroborating Santos arXiv:2612.00157v1). Part III (General-D Rim & Two-Corner Superselection): Proves Ageev App. B.1 Eqs. (B.1)-(B.4) and the general-D Eq. (A.18) rim two-form in D = 4, 5, 6 (exact fractional-cap closure defect eps^{n+1}(eps-1)^4/n generalizing Audit 05's +1/256 to 1/768 and 1/2048 at eps = 1/2; Theta(b^n |log b|) cutoff scaling; exact annihilation iff d log(-n_C.ell) ^ d mu_C = 0), and reconciles Q02/A08 with Hrytseniak-Mrini-Riello-Schiavina arXiv:2612.10036v1 (ADM-compatible corner form matching Eq. (A.18), Diff(S^2) x| C^inf(S^2) coadjoint orbits, boost-invariant vorticity F_pi, KKS 2-form Eq. (82), Damour two-corner orbit decoupling, and exact Raychaudhuri BVP Eqs. (74)-(77)). Blind mutation audit: 50/50 assertion-killed after strengthening 7 initial survivors and 2 exception-only mutants.",
+  "files": [
+    "audits/33-q02-corner-dirac-locus-and-darboux-pde/MUTATION_AUDIT.md",
+    "audits/33-q02-corner-dirac-locus-and-darboux-pde/PROOF.md",
+    "audits/33-q02-corner-dirac-locus-and-darboux-pde/audit.json",
+    "audits/33-q02-corner-dirac-locus-and-darboux-pde/bareiss_int.py",
+    "audits/33-q02-corner-dirac-locus-and-darboux-pde/cap_superselection.py",
+    "audits/33-q02-corner-dirac-locus-and-darboux-pde/corner_dirac_locus.py",
+    "audits/33-q02-corner-dirac-locus-and-darboux-pde/darboux_pde_cap.py",
+    "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_cap_superselection.py",
+    "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_corner_dirac_locus.py",
+    "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_darboux_pde_cap.py"
+  ],
+  "layer1_witnesses": [
+    {
+      "claim_id": "C01",
+      "kind": "symbolic",
+      "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_corner_dirac_locus.py",
+      "symbol": "test_bareiss_integer_determinant_rank_and_pfaffian_invariants",
+      "scope": "Exact division-free Python int Bareiss determinant (with row swaps), complete-pivoting rank and certified nonzero minor, exact skew-symmetric Bareiss Pfaffian satisfying Pf(A)^2 == det(A) and swap sign flip, exact LCM rational scaling, and type/skew validation."
+    },
+    {
+      "claim_id": "C01",
+      "kind": "symbolic",
+      "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_corner_dirac_locus.py",
+      "symbol": "test_ultralocal_gram_determinant_global_o4_o3_invariant_factorization",
+      "scope": "Proves global O(4) x O(3) identity det(J(e)^T J(e)) = 2^26 * I_3^3 * (I_1 I_2 - I_3) >= 2^29 I_3^4, pins the Eq. (3.4) eps_{0123} = +1 time-gauge orientation, checks Cauchy-Binet I_3 = sum_I N_I(e)^2, and matches exact Bareiss determinants across spacelike, null, timelike, isotropic, dense integer, and bifurcation coframes."
+    },
+    {
+      "claim_id": "C01",
+      "kind": "symbolic",
+      "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_corner_dirac_locus.py",
+      "symbol": "test_null_cone_coframe_factorization_and_on_shell_rank_drop_strata",
+      "scope": "Exact null-cone coframe factorization det(J^T J) = 2^26 rho_{nl}^6 (det q)^3 tr(q)(rho_{nl}^4 + rho_{nl}^2 tr(q) + det q), explicit 24x24 skew-symmetry check, and exact Bareiss certification of all on-shell rank strata: regular/bifurcation (rank J=12, M=24), null-generator collapse & 1D caustic pinch (rank J=9, M=18), apex collapse (rank J=6, M=12), and zero coframe (rank 0)."
+    },
+    {
+      "claim_id": "C01",
+      "kind": "symbolic",
+      "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_corner_dirac_locus.py",
+      "symbol": "test_off_shell_dirac_locus_complete_factorization_and_isotropic_coalescence",
+      "scope": "Complete symbolic factorization of det(d_e Phi)|_{pi = lam P(e)} into Euler (lam - 3), six shear factors (lam-1)^2 s_i^2 s_j^2 - s_k^4, and quadratic Q(lam) = 2 I_3 lam^2 + (lam - 1)(I_1 I_2 - 9 I_3); exact Bareiss certification on isotropic slice showing rank M = 14 (lam=0), 24 (lam=1), 18 (lam=2), and 22 (lam=3)."
+    },
+    {
+      "claim_id": "C01",
+      "kind": "symbolic",
+      "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_corner_dirac_locus.py",
+      "symbol": "test_off_shell_anisotropic_shear_and_quadratic_hypersurfaces_bareiss",
+      "scope": "Exact Bareiss certification of every rational off-shell rank-drop hypersurface on anisotropic coframe diag(2, 1, 1): regular on-shell lam=1 (rank M=24), quadratic root lam=3/4 in (0,1) (rank M=22), shear roots lam=1/2, 3/2 (rank M=20) and lam=5 (rank M=22), Euler lam=3 (rank M=22), shear-quadratic intersection lam=-3 (rank M=20), and off-locus lam=2 (rank M=24)."
+    },
+    {
+      "claim_id": "C01",
+      "kind": "symbolic",
+      "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_corner_dirac_locus.py",
+      "symbol": "test_sector_b_12x12_corner_radiative_pfaffian_and_real_positivity",
+      "scope": "Exact symbolic factorization of det(M_B) for Sector B n = 2, 4, 6 (exact 12x12 at n = 6) into K_+^n times squared quadratics in b with strictly negative discriminants (-3, -27, -75) and explicit sum-of-squares positivity over R, plus oriented corner boost pairing and first-class common-boost kernel checks."
+    },
+    {
+      "claim_id": "C01",
+      "kind": "symbolic",
+      "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_corner_dirac_locus.py",
+      "symbol": "test_sector_b_bareiss_rank_drop_at_area_collapse_and_odd_mode_staggered_kernel",
+      "scope": "Exact integer Bareiss certification of Sector B M_B across n = 2..6 (dim 8..12) at K_+ = 3/2 vs K_+ = 0 (corner area collapse drops rank to 6 for every n; odd n = 3, 5 drop rank by 1 due to staggered zero mode), plus exact rational pin of the -2 K_+ dJ shear dressing entry M_B[0,4] = 17(z1 - z0)/64."
+    },
+    {
+      "claim_id": "C01",
+      "kind": "numerical",
+      "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_darboux_pde_cap.py",
+      "symbol": "test_simplex_wiener_algebra_and_bit_exact_radix_int64_matmul",
+      "scope": "Verifies exact Vandermonde submultiplicativity of simplex weights w_{m,n}, integral-operator degree decay nu/(m+n+1), closed-form pole norm & tail of W = a/(1 - a(tr + tl)), bit-exact radix-2^18 int64 matrix multiplication and residual 2^{2S} I - A_int J_int against Python int, and pre-matmul overflow guard."
+    },
+    {
+      "claim_id": "C01",
+      "kind": "numerical",
+      "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_darboux_pde_cap.py",
+      "symbol": "test_darboux_pde_cap_certifies_asymmetric_curved_small_shear_solution",
+      "scope": "100% rigorous mpmath.iv + bit-exact int64 Radii-Polynomial CAP certifying existence, uniqueness, and real-analyticity of asymmetric two-polarization curved H^2 Eq. (A.44) on T_{0.5} at delta = 0.15, N = 14 (Z_0 < 1e-5, Z_1^{tot} < 0.40 with analytical lower-floor soundness check, r_* = 3.00e-3, p(r_*) < 0, and consistent E = exp(2 Z^1) > 0)."
+    },
+    {
+      "claim_id": "C01",
+      "kind": "numerical",
+      "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_darboux_pde_cap.py",
+      "symbol": "test_darboux_pde_cap_encloses_exact_curved_hyperbolic_geodesic_solution",
+      "scope": "Certifies the exact closed-form curved 2D H^2 geodesic solution Z = (log cosh U, tanh U) with w U = delta*(r(1-r) + l(1-l)) at eps = 0.5, delta = 0.15, N = 14 (r_* = 3.93e-3, p(r_*) < 0), verifying exact containment of all 7 fields (Z^1, Z^2, u^1, u^2, v^1, v^2, E) inside certified mpmath.iv boxes at 5 interior and hypotenuse points."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "numerical",
+      "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_darboux_pde_cap.py",
+      "symbol": "test_darboux_pde_cap_hypotenuse_canonical_pair_and_a47_derivative_bounds",
+      "scope": "Certifies Eq. (A.45b) hypotenuse canonical pair (Q^a, P_a) enclosures, outer-cut matching Q(0) = z_R(eps) and Q(a) = z_L(eps), single-cone reflection symmetry, Eq. (A.47) forward derivative bound <= M_0/eps^2, and strict disjointness of curved H^2 momentum P_2 and norm |d_r Z|_g from flat-metric formulas at delta = 0.30."
+    },
+    {
+      "claim_id": "C01",
+      "kind": "numerical",
+      "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_darboux_pde_cap.py",
+      "symbol": "test_darboux_pde_cap_moderate_shear_certification_and_large_shear_breakdown",
+      "scope": "Maps certified curved small/moderate shear existence (delta = 0.15, N = 14 and delta = 0.30, N = 16 both certified) against large-shear Radii-Polynomial breakdown (delta = 0.65, N = 14 uncertified) with monotonic growth of Z_1^{tot} and nonlinear Lipschitz constant Z_2."
+    },
+    {
+      "claim_id": "C01",
+      "kind": "numerical",
+      "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_darboux_pde_cap.py",
+      "symbol": "test_darboux_pde_cap_rejects_inadmissible_domain_and_tightens_with_degree",
+      "scope": "Verifies fail-fast rejection of inadmissible analyticity parameters (a*nu >= 1 or nu <= 1) and strict monotonic tightening of Y_0, Z_1^{tot}, and certified Banach-ball radius r_* (>2x reduction) under degree refinement N = 14 -> 16."
+    },
+    {
+      "claim_id": "C01",
+      "kind": "symbolic",
+      "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_darboux_pde_cap.py",
+      "symbol": "test_santos_bondi_sachs_second_radial_and_angular_regularity_obstruction",
+      "scope": "Derives exact principal second-derivative coefficients of R_{xx} for App. B.1 Eq. (B.1) Bondi-Sachs metric on a general non-axisymmetric background and verifies the angular-radial commutator [d_x, d_t - (F/2) d_r - V^1 d_x] sources -(d_x F/2) d_r^2 q_11 - (d_x V^1) d_r d_x q_11, contrasting App. A.4's ultralocal shear regularity with Santos arXiv:2612.00157v1."
+    },
+    {
+      "claim_id": "C01",
+      "kind": "symbolic",
+      "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_cap_superselection.py",
+      "symbol": "test_ageev_general_d_b2_b3_identity_and_fixed_area_rim_annihilation",
+      "scope": "Proves Ageev arXiv:2612.15375v1 Eqs. (B.1)-(B.4) symbolically on a curved H^2 target in D = 4, 5, 6 (n = 2, 3, 4), verifying exact fixed-physical-area rim annihilation, nonzero fixed-fraction rim bracket, and exact shear-dependent moving-rim mu = (n-1)/v + kappa term (+1/10 at n=3, zero shear)."
+    },
+    {
+      "claim_id": "C01",
+      "kind": "symbolic",
+      "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_cap_superselection.py",
+      "symbol": "test_general_d_closure_defect_and_audit05_1_over_256_specialization",
+      "scope": "Proves exact closure defect d(Omega_literal) = -d(R_frac) = eps^{n+1}(eps - 1)^4 / n in D = 4, 5, 6 (reproducing Audit 05's +1/256 at D = 4, eps = 1/2, plus 1/768 at D = 5 and 1/2048 at D = 6), exact cancellation d(Omega_literal + R_frac) = 0, and exact closure d(Omega_literal) = 0 under fixed physical cap area."
+    },
+    {
+      "claim_id": "C01",
+      "kind": "symbolic",
+      "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_cap_superselection.py",
+      "symbol": "test_general_d_a18_rim_two_form_admissibility_and_cutoff_scaling",
+      "scope": "Proves general-D Eq. (A.18) rim two-form -2 d log(-n_C.ell) ^ d mu_C has fixed-fraction component -alpha b^n log(b)/n = Theta(b^n |log b|) (not O(b^n)) and tilting component b^n/tau in D = 4, 5, 6, and vanishes identically under either fixed physical cap area A b^n = C or fixed boost tilt tau = 2 exp(L(b))."
+    },
+    {
+      "claim_id": "C01",
+      "kind": "symbolic",
+      "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_cap_superselection.py",
+      "symbol": "test_hrytseniak_flux_algebra_coadjoint_action_vorticity_and_kks_form",
+      "scope": "Verifies Hrytseniak-Mrini-Riello-Schiavina arXiv:2612.10036v1 Sec. 6.1-6.4: exact Diff(S^2) x| C^inf(S^2) Jacobi identity, coadjoint representation Eq. (73), boost-invariance of vorticity F_pi = d pi / eps_C, KKS 2-form Eq. (82) divergence identity (stabilizer invariance), zero total S^2 vorticity, and Arnold-Khesin SDiff restriction (-pi^2/2)."
+    },
+    {
+      "claim_id": "C01",
+      "kind": "symbolic",
+      "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_cap_superselection.py",
+      "symbol": "test_hrytseniak_damour_two_corner_orbit_decoupling_and_raychaudhuri_bvp",
+      "scope": "Verifies arXiv:2612.10036v1 Sec. 6.3 Eqs. (74)-(77): zero-shear Damour two-corner orbit decoupling (vorticity 0 at C^+ mapping to sin(theta) sin(phi) != 0 at C^-), exact positive-shear Raychaudhuri BVP solution, Wronskian identity, balance laws (74)-(75), stationary-corner area gain (77) E^+/E^- = sec(omega), and non-existence of simultaneous theta = 0 at both corners for omega > 0."
+    },
+    {
+      "claim_id": "C02",
+      "kind": "symbolic",
+      "file": "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_cap_superselection.py",
+      "symbol": "test_adm_compatible_corner_form_reconciles_a18_and_superselection_leaves",
+      "scope": "Verifies arXiv:2612.10036v1 Prop. 7.3, Prop. 7.8, and Remark 7.9: exact boost-shift gauge invariance of the ADM-compatible corner two-form matching Chandrasekaran Eq. (A.18), and exact collapse of the cap-rim two-form under fixed physical cap area or frozen cap normal to isolate cleanly defined two-corner symplectic superselection leaves."
+    }
+  ]
+}

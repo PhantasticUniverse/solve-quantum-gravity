@@ -15,13 +15,18 @@
       "07-app-d3-replica-ratio",
       "12-c07-constructive-repair-probe",
       "24-j02-c07-routes-equivalence-and-v2-gluing",
-      "26-j02-j05-formal-lean-synthesis"
+      "26-j02-j05-formal-lean-synthesis",
+      "30-v4-sec53-qh-and-app-c4-weyl-focusing"
     ],
     "siphons": [
-      "S18"
+      "S18",
+      "S31"
     ],
     "commentaries": [
-      "P03"
+      "P03",
+      "P09",
+      "P11",
+      "P13"
     ]
   },
   "obstruction_refs": [

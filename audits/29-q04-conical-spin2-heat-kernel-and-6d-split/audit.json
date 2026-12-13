@@ -1,0 +1,182 @@
+{
+  "audit_id": "29-q04-conical-spin2-heat-kernel-and-6d-split",
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "title": "Audit 29 (v4 / Q04 / A09). Singular-cone vs. blunt-cone spin-2 heat kernel, Ageev 6D conical-vs.-exterior split, and capped-Kerr spin stiffness",
+  "claim_ids": [
+    "C09"
+  ],
+  "task_id": "T07",
+  "date": "2026-12-13T09:30Z",
+  "paper_version": "arXiv:2611.34924v4",
+  "contract_tier": "certified_computation",
+  "provenance": "Gemini 4 Neon (operator-directed), Route A, clean room. Route A exact symbolic (SymPy/Fraction) and outward-rounded interval (mpmath.iv) audit. Primary sources verified directly: Chandrasekaran arXiv:2611.34924v4 Sec. 5.5-5.6 Eqs. (5.58)-(5.108) & App. D.4 Eqs. (D.50)-(D.72) (with exact v3->v4 equation cross-reference); Ageev arXiv:2612.15375v1 Sec. 4.2-4.4 Eqs. (248)-(364), Tables 1-3 & Apps. E-F Eqs. (E.1)-(F.4); Fursaev & Miele hep-th/9605153 Secs. 2-3 & 5 Eqs. (2.7)-(2.12), (3.3)-(3.32), (5.3)-(5.10b); Fursaev hep-th/9405143 Eqs. (2.11)-(2.12), (3.10); Fursaev & Solodukhin hep-th/9501127; Fursaev, Patrushev & Solodukhin arXiv:1306.4000 Sec. 4.1; Solodukhin arXiv:1502.03758 Secs. 5-7; Hintz arXiv:2606.27658 & arXiv:2606.28253v2; Audits 06 & 28 for repo conventions. Every heat-kernel trace, 21x21 bundle matrix contraction, spin-connection covariant derivative, and Kerr Hessian is derived from first principles without importing derived Table 3 constants.",
+  "summary": "Part I certifies the exact singular-cone (Fursaev-Miele hep-th/9605153) vs. blunt-cone (Fursaev-Patrushev-Solodukhin / Chandrasekaran v4 Sec. 5.6) de Donder spin-2 + vector-ghost heat kernel on C_alpha x S^2 and 4D Euclidean Schwarzschild. First-principles metric derivation of the Fursaev-Miele spin-2 dipole mode on S^2_beta yields exact norm density 2*gamma^2*(gamma-1)^2*cos^(2*gamma-3)(theta)*(cos^4 - 8*cos^2 + 8), exact Beta/Gamma norm matching Eq. (3.24), normalizability iff alpha < 1 (orbifold) vs. divergence for all alpha >= 1 (n-fold replica covers, Solodukhin 1502.03758 Sec. 7.3), and mpmath.iv-certified delta-concentration -> 1/2 per pole as alpha -> 1^-. On C_alpha x S^2, the orbifold dipole jump +8*pi in A_1 produces a +2/3 jump in A_2/(4*pi)^2, shifting (alpha d_alpha - 1) by -2/3 in log(b/l_P) (-1/3 in log s, sending c_M from 106/45 to 91/45 if analytically continued). On 4D Schwarzschild, off-shell D_2 and Lichnerowicz agree at O(eps) (K_4^{cone} = K_4^{bulk} = 212/45) but diverge at O(eps^2). Matching Sen's mixed-ensemble c_M = +106/45 (effective action W_log = -106/45) requires all four levers simultaneously: blunt-cone/n-fold regularization (no FM dipole jump), SO(3) Dirichlet ghost BC (vs. tangent/L^2 -> 77/90), matched reduced/covariant measure (Delta K_4 = 0), and cap spin nondegeneracy (gamma = 1). Part II independently re-derives Ageev arXiv:2612.15375v1 in D = 4, 5, 6 from the Tangherlini spin connection and explicit 21x21 + 6x6 off-shell matrices: general-D F_4 = (D^2 - 33D + 540)/360 C_2 (53/45, 10/9, 21/20), isolated area-Hessian diagnostic (delta K_4 = -4, delta K_6 = +2), all 6 rows of Table 3, |nabla R|^2 = 8400 f X^2 / r^2, (nabla^2 R)_{0101}|_b = -90/b^4, K_6^{cone} = -2279/1260 != K_6^{ext} = -739/1260 (split 11/9), on-shell-vanishing X with K_6[X] = 25/3, universal collective radius mode -(1/2) log s in all D >= 4, Tables 1-2 (c_4 = 257/90, c_5 = 1/2, c_6 = 241/5040 with 6D median 5.06525e-7 vs. mean 0.04564; c_4^{ADM} = 106/45, c_5^{ADM} = -1/6, c_6^{ADM} = -1999/5040), and proves off-shell X shifts leave c_M^{ADM} invariant while shifting c_D (so fixed-ADM-mass matching cannot establish A09 / Delta K_D = 0). Part III certifies exact Kerr horizon area, Christodoulou (5.105), O(j^8) series, first law, full-subextremal 3D spin Hessian eigenvalues 8*pi^2/(s_M*(1-chi^2)^(3/2)) and 8*pi^2/(s_M*sqrt(1-chi^2)) strictly PD up to |chi| = 1 - 1e-6 via mpmath.iv, D=4,5,6 Myers-Perry spin deficit & generating function, exact 4D Schwarzschild bulk zero modes (Delta_L h^{(J)} = 0 in de Donder gauge, delta Ric[h^{(M)}] = 0), v4 App. D.4 Eq. (D.72) Sylvester identity & k-soft-mode shift -k(gamma-1)/2, and benchmarks against Hintz (2606.27658, 2606.28253v2): constraint damping opens an arbitrarily large zero-energy indicial gap on unphysical constraint violations while leaving the 4D Kerr moduli (delta M, delta J) as exact bulk zero modes, proving v4 Eq. (D.70) spin stiffness must originate from the cap boundary action.",
+  "files": [
+    "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/MUTATION_AUDIT.md",
+    "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/PROOF.md",
+    "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/audit.json",
+    "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/conical_spin2_heat_kernel.py",
+    "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/higher_d_conical_split.py",
+    "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/kerr_spin_stiffness.py",
+    "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_conical_spin2_heat_kernel.py",
+    "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_higher_d_conical_split.py",
+    "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_kerr_spin_stiffness.py"
+  ],
+  "layer1_witnesses": [
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_conical_spin2_heat_kernel.py",
+      "symbol": "test_s2_gilkey_matches_exact_spectral_coefficients_all_spins",
+      "scope": "Exact 2D round S^2 (A_0, A_1, A_2) computed independently by Gilkey a_4 bundle traces and spectral/FM mode decompositions for scalar (4pi/15), Hodge 1-form (8pi/15), de Donder gravity ghost (88pi/15), and Lichnerowicz spin-2 (244pi/5)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_conical_spin2_heat_kernel.py",
+      "symbol": "test_fursaev_miele_dipole_mode_norm_and_orbifold_vs_nfold_threshold",
+      "scope": "First-principles S^2_beta metric derivation of Fursaev-Miele (hep-th/9605153 Sec. 3.2) spin-2 dipole mode: eigenvalue gamma(gamma+1), div=tr=0, vanishes at gamma=1, exact norm density 2*gamma^2*(gamma-1)^2*cos^(2*gamma-3)*(cos^4-8*cos^2+8), exact Beta/Gamma norm matching Eq. (3.24), normalizable iff alpha < 1 (divergent on all n-fold covers alpha = n >= 1)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "numerical",
+      "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_conical_spin2_heat_kernel.py",
+      "symbol": "test_fursaev_miele_dipole_delta_concentration_certified_interval",
+      "scope": "Outward-rounded mpmath.iv interval enclosure with explicit analytic series tail bound certifying monotonic convergence of the dipole mode north-pole cap mass fraction toward 1/2 as gamma -> 1^+ (alpha -> 1^-), certifying FM Eq. (3.28) delta-function concentration."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_conical_spin2_heat_kernel.py",
+      "symbol": "test_conical_product_c_alpha_s2_a2_and_a4_singular_vs_blunt",
+      "scope": "Exact C_alpha x S^2 conical a_2 and a_4 coefficients comparing FM singular-cone product kernel, Solodukhin analytic n-fold branch, and blunt-cone tilde{C}_alpha x S^2 Gilkey cross-terms: scalar (1/18), Hodge vector (-4/9), Lichnerowicz analytic (-13/9), and FM singular orbifold contact jump +8*pi in A_1 -> +2/3 in A_2/(4pi)^2 shifting (alpha d_alpha - 1) by -2/3."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_conical_spin2_heat_kernel.py",
+      "symbol": "test_fursaev_1994_exact_scalar_conical_a4_matches_schwarzschild_bulk",
+      "scope": "Exact Fursaev (hep-th/9405143 Eqs. 2.12, 3.10) scalar conical a_4 on 4D Schwarzschild reproduces K_4^{scalar,cone} = K_4^{scalar,bulk} = 1/45 at O(1-alpha) with nonzero O((1-alpha)^2) conical curvature correction."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_conical_spin2_heat_kernel.py",
+      "symbol": "test_schwarzschild_4d_offshell_de_donder_vs_lichnerowicz_a4",
+      "scope": "Exact 4D Euclidean Schwarzschild horizon off-shell a_4(eps) for off-shell de Donder D_2 vs. Lichnerowicz Delta_L and gravity ghost (-nabla^2 - Ric) vs. Hodge 1-form (-nabla^2 + Ric): exact O(eps) coincidence K_4^{cone} = 38/9 - 2*(-11/45) = 212/45 = K_4^{bulk} and explicit O(eps^2) off-shell divergence."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_conical_spin2_heat_kernel.py",
+      "symbol": "test_four_lever_sen_decomposition_and_all_failure_branches",
+      "scope": "Exact 4D four-lever decomposition certifying c_M = +106/45 (W_log = -106/45, c_D = 257/90, q = 257/302) under blunt-cone/Dirichlet/Delta K_4=0/gamma=1, vs. FM orbifold jump -> 91/45 (-1/3 shift), tangent/L^2 SO(3) ghost BC -> 77/90 (-3/2 shift), broad Kerr-ball spin -> 77/90, and Delta K_4 != 0 cancellation non-uniqueness."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_conical_spin2_heat_kernel.py",
+      "symbol": "test_fursaev_miele_all_spins_a1_uniqueness_of_spin2_entropy_shift",
+      "scope": "Exact comparison of Fursaev-Miele Eqs. (2.9)-(2.12) & (5.3)-(5.10b) across spins 0, 1/2, 1, 3/2, 2 in 4D: spins 0, 1/2, 1 have zero jump; spin 3/2 has linear-in-beta jump +16*pi dropping out of entropy (shifting energy by +4); ONLY spin-2 shifts conical entropy (by +2, c^{(2)} = -13/3 -> -7/3)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_higher_d_conical_split.py",
+      "symbol": "test_tangherlini_spin_connection_derives_6d_grad_riem_sq_and_laplacian",
+      "scope": "First-principles orthonormal-frame spin connection of D=6 (and D=4) Tangherlini Schwarzschild derives Ricci-flatness, sectional curvatures Ageev Eq. (E.6), |nabla R|^2 = 8400 f X^2 / r^2 (Eq. F.1), and (nabla^2 R)_{0101} = -90 b^6 / r^{10} -> -90/b^4 at r = b (Eq. E.10)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_higher_d_conical_split.py",
+      "symbol": "test_general_d_smooth_f4_matches_exact_bundle_traces_d4_d5_d6",
+      "scope": "Explicit 10x10, 15x15, and 21x21 symmetric-tensor plus vector matrices in D=4,5,6 verify Str E^2 = 3 C_2, Str Omega^2 = -D C_2, and Ageev Eq. (E.5) F_4 = (D^2 - 33D + 540)/360 C_2 (53/45, 10/9, 21/20)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_higher_d_conical_split.py",
+      "symbol": "test_isolated_area_hessian_diagnostic_eqs_e3_e4",
+      "scope": "Explicit matrix traces of B = C^{-1}(|P_T><P_T| - 2 Q_T) verify Ageev Eqs. (E.3)-(E.4) in D=4 (tr B = -4, tr BE = 8 k_s, delta K_4 = -4) and D=6 (tr B = -18, four [a_2] traces (-24, -120, 72, 48), delta K_6 = +2)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_higher_d_conical_split.py",
+      "symbol": "test_six_d_table3_all_six_rows_and_k6_cone_exact_rationals",
+      "scope": "First-principles 21x21 + 6x6 off-shell contractions at k_{01} = 6 + eps reproduce all 6 rows of Ageev Table 3 (F and d01 F), derivative coefficient -317/1680 (Eq. E.9), and exact K_6^{cone} = -2279/1260 (Eq. E.11)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_higher_d_conical_split.py",
+      "symbol": "test_six_d_offshell_invariant_X_and_conical_vs_exterior_split",
+      "scope": "Exact certification of 6D on-shell-vanishing X = (P_{ab} - R/6 g_{ab}) T^a_{cde} T^{bcde} yielding d01 X = 100 and K_6[X] = 25/3 != 0 (Eq. E.12), smooth exterior K_6^{ext} = -739/1260 from spin-connection |nabla R|^2 (Eq. F.2), and geometric area shift K_6^{ext} - K_6^{cone} = 11/9 (Eq. F.4)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_higher_d_conical_split.py",
+      "symbol": "test_universal_collective_radius_mode_minus_half_log_s_all_d",
+      "scope": "Symbolic proof in arbitrary D >= 4 (Ageev Eqs. 287-293) that J_1 ~ (b/l_P)^{(4-D)/2} (b-independent only in D=4) combines with -log(b/l_P) to yield universal Delta S_radius = -(D-2)/2 log(b/l_P) = -(1/2) log s."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "numerical",
+      "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_higher_d_conical_split.py",
+      "symbol": "test_higher_d_bounded_clock_and_adm_mass_tables_plus_6d_median_interval",
+      "scope": "Exact rational verification of Ageev Tables 1 & 2 for D=4,5,6 (and odd D=7): c_D = (257/90, 1/2, 241/5040), c_M^{cl} = (106/45, -1/6, -3539/5040), c_M^{ADM} = (106/45, -1/6, -1999/5040) matching Sen mixed ensemble, plus mpmath.iv enclosure of 6D median 2^{-5040/241} in [5.0652e-7, 5.0653e-7] vs. mean 241/5281 in [0.04563, 0.04564]."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_higher_d_conical_split.py",
+      "symbol": "test_parametric_delta_k_measure_and_offshell_redefinition_invariance",
+      "scope": "Parametric certification of Ageev Eqs. (281)-(282): Delta K_D != 0 shifts w_D, c_D, c_M^{cl}, c_M^{ADM} by Delta K_D/m (with Delta K_6 < -241/1260 violating c_6 > 0), while off-shell X redefinitions shift c_D and delta s_{geom}|_M oppositely leaving c_M^{ADM} = -1999/5040 identically invariant (leaving A09 unproved by fixed-mass matching)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_kerr_spin_stiffness.py",
+      "symbol": "test_kerr_horizon_area_christodoulou_expansion_and_first_law",
+      "scope": "Exact Kerr horizon area 8 pi M (M + sqrt(M^2 - a^2)), Christodoulou mass identity s_M - s = 4 pi^2 j^2 / s (v4 Eq. 5.105), O(j^8) spin series in s_M, and exact Kerr first law ds/dj|_M = -Omega_H/T_H = -2 pi chi / sqrt(1 - chi^2)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "numerical",
+      "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_kerr_spin_stiffness.py",
+      "symbol": "test_kerr_full_subextremal_spin_stiffness_hessian_and_iv_bounds",
+      "scope": "Exact 3D Kerr spin-action Hessian eigenvalues lambda_parallel = 8 pi^2/(s_M (1-chi^2)^{3/2}) and lambda_perp = 8 pi^2/(s_M sqrt(1-chi^2)), strict monotonicity in chi^2, and outward-rounded mpmath.iv certification of strict positive-definiteness and extremal (1-chi^2)^{-3/2} blow-up across 0 <= |chi| <= 0.999999."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "numerical",
+      "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_kerr_spin_stiffness.py",
+      "symbol": "test_myers_perry_higher_d_spin_deficit_and_generating_function",
+      "scope": "Exact Myers-Perry horizon expansion in D=4,5,6 deriving Ageev Eq. (354) s_M - s = 4 pi^2/((m-1) s_M) sum J_I^2 and ds_M/dM = 4 pi b/((m-1) hbar), plus Eq. (355) Gaussian generating function verified against direct square completion and high-precision mpmath quadrature to < 1e-13."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_kerr_spin_stiffness.py",
+      "symbol": "test_linearized_kerr_spin_and_mass_modes_are_exact_bulk_zero_modes",
+      "scope": "Exact 4D Schwarzschild tensor-calculus proof that linearized Kerr spin perturbation h^{(J)}_{t phi} = -(b/r) sin^2(theta) is traceless, de Donder, and Lichnerowicz-harmonic (Delta_L h^{(J)} = 0), and linearized mass mode h^{(M)} = d_b g satisfies delta R_{ab} = 0 (nonzero de Donder vector), proving bulk Einstein Hessian vanishes on the 4 Kerr moduli."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "numerical",
+      "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_kerr_spin_stiffness.py",
+      "symbol": "test_v4_app_d4_sylvester_identity_and_soft_spin_mode_shifts",
+      "scope": "Verification of v4 App. D.4 Eq. (D.72) Sylvester determinant identity on a coupled 5D cap+spin Hessian to < 1e-14 and exact symbolic asymptotic log-slope Delta c_M^{spin} = -k(gamma - 1)/2 for k in {0,1,2,3} soft cap spin modes (k=3, gamma=2 -> c_M = 77/90)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_kerr_spin_stiffness.py",
+      "symbol": "test_hintz_constraint_damping_indicial_gap_preserves_4d_kerr_moduli",
+      "scope": "Symbolic benchmark of Hintz (arXiv:2606.27658, arXiv:2606.28253v2): enhanced constraint damping opens an arbitrarily large zero-energy constraint indicial gap (linear slope 1 in gamma_c -> oo, eliminating ell=0 zero-energy root) while the block-triangular gauge-fixed operator preserves the exact 4D physical Kerr moduli (delta M, delta J) in its kernel with zero constraint violation."
+    }
+  ],
+  "revision_disposition": "v4-native (with v3 cross-reference). Anchors directly to arXiv:2611.34924v4 Sec. 5.5-5.6 Eqs. (5.58)-(5.108) and App. D.4 Eqs. (D.50)-(D.72) (where v3 Sec. 5.4-5.5 shifted to v4 Sec. 5.5-5.6 and v3 Eqs. D.56-D.78 shifted to v4 Eqs. D.50-D.72), alongside Ageev arXiv:2612.15375v1 Sec. 4.2-4.4 & Apps. E-F, Fursaev-Miele hep-th/9605153, Solodukhin arXiv:1502.03758, and Hintz arXiv:2606.27658 / arXiv:2606.28253v2. Certifies the algebraic, heat-kernel, and finite-dimensional spin/zero-mode structure of Q04/A09 without closing continuum Layer 2 obligations (reduced-vs.-covariant measure matching Delta K_D = 0, cap boundary spin stiffness proof, and upstream C07)."
+}

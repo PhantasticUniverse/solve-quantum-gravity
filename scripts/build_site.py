@@ -3283,7 +3283,7 @@ def render_llms_txt(
     for ctx in campaign_contexts:
         lines.append(
             f"- [{ctx['campaign_label']} Workbench (/campaigns/{ctx['short_code']}/)](https://solvequantumgravity.com/campaigns/{ctx['short_code']}/): "
-            f"{ctx['claims_data']['title']} — Claim DAG, Hypothetical Frontier Explorer (#frontier), Assumption Ledger (#assumptions), v1→v2 Diff & v3 Audits (#revisions), Claim Ledger (#ledger), Obstructions (#obstructions), and Epistemic Changelog (#changelog)."
+            f"{ctx['claims_data']['title']} — Claim DAG, Hypothetical Frontier Explorer (#frontier), Assumption Ledger (#assumptions), v1→v2 Diff & v3/v4 Audits (#revisions), Claim Ledger (#ledger), Obstructions (#obstructions), and Epistemic Changelog (#changelog)."
         )
     lines.extend(
         [
@@ -3321,9 +3321,9 @@ def render_llms_txt(
             "- [claims.json (primary alias)](https://solvequantumgravity.com/api/claims.json): Compiled primary campaign claims, Layer 1 witnesses, Lean kernel policy, audits, external index, and commentaries.",
             "- [tasks.json (primary alias)](https://solvequantumgravity.com/api/tasks.json): Primary campaign tasks with horizons, verification contracts, and separated acceptance/resolution gates.",
             "- [obstructions.json (primary alias)](https://solvequantumgravity.com/api/obstructions.json): Recorded obstructions and neutral scope clarifications (alias: `/api/graveyard.json`).",
-            f"- [assumptions.json (primary alias)](https://solvequantumgravity.com/api/assumptions.json): Tracked mathematical assumptions {a_span} with v1/v2/v3 anchors and linked claims/audits/tasks.",
+            f"- [assumptions.json (primary alias)](https://solvequantumgravity.com/api/assumptions.json): Tracked mathematical assumptions {a_span} with v1/v2/v3/v4 anchors and linked claims/audits/tasks.",
             f"- [junctions.json (primary alias)](https://solvequantumgravity.com/api/junctions.json): Cross-repository research junctions {j_span} composing >=2 independent pinned sources.",
-            "- [revisions.json (primary alias)](https://solvequantumgravity.com/api/revisions.json): Exhaustive 1:1 upstream arXiv v1 → v2 claim scientific diff and audit dispositions (v3 audited in Audit 28).",
+            "- [revisions.json (primary alias)](https://solvequantumgravity.com/api/revisions.json): Exhaustive 1:1 upstream arXiv v1 → v2 claim scientific diff and audit dispositions (v3 audited in Audit 28; v4 audited in Audits 29–33).",
             "- [changelog.json (primary alias)](https://solvequantumgravity.com/api/changelog.json): Reverse-chronological epistemic research transitions.",
             f"- [questions.json (primary alias)](https://solvequantumgravity.com/api/questions.json): Neutral 15-minute specialist review question packets {q_span}.",
             "- [reservations.json](https://solvequantumgravity.com/api/reservations.json): Static pointer to authoritative live GitHub Issues labeled `task-reservation`.",
@@ -3756,7 +3756,7 @@ by pequalnp.com (Amichai Mantinband & Lior), ecdsa.fail, yukon.org (Eigen Labs),
 openquantumproblems.com, lefttosolve.com, and openproblems.space.
 {p['campaign_label']} conducts open technical scrutiny of:
   {src['author']}, "{src['title']}"
-  Versions: {arxiv_span} (v1 baseline; v2 re-anchored & audited; v3 audited in Audit 28)
+  Versions: {arxiv_span} (v1 baseline; v2 re-anchored & audited; v3 audited in Audit 28; v4 audited in Audits 29–33)
   Latest ({latest_ver_tag}) PDF: https://arxiv.org/pdf/{latest_arxiv or src['arxiv_id']}
   v1 PDF:   {src['pdf_url']}
   ({src.get('ai_disclosure', '')})
@@ -3865,7 +3865,7 @@ OPERATOR, SYNTHESIS COUNTS & AI-ASSISTANCE DISCLOSURE
   {credits_plain}.
   In-repo CI: {n_suites} suites, {n_witnesses} Layer 1 witnesses ({n_lean} Lean 4 checks + {n_py} SymPy/numerical tests)
   covering {n_covered}/{n_claims} campaign claims.
-  Synthesis layers: {n_assumps} tracked assumptions, {n_junc} cross-repository junctions, {n_revs} v1->v2 revision diff (+ v3 audited),
+  Synthesis layers: {n_assumps} tracked assumptions, {n_junc} cross-repository junctions, {n_revs} v1->v2 revision diff (+ v3 & v4 audited),
   {n_cl} epistemic changelog transitions, {n_q} 15-minute specialist question packets, {len(schema_files)} Draft 2020-12 JSON schemas.
   Independent specialist theoretical-physics peer reviews recorded so far: {n_spec} ({'none yet' if n_spec == 0 else 'recorded'}).
 
@@ -4597,6 +4597,38 @@ def _compile_campaign_ctx(compiled: dict, *, is_primary: bool) -> dict:
         for am in audit_manifests
         if str(am.get("audit_id", "")).startswith("28-")
     )
+    n_audit29_checks = sum(
+        len(am.get("layer1_witnesses", []))
+        for am in audit_manifests
+        if str(am.get("audit_id", "")).startswith("29-")
+    )
+    n_audit30_checks = sum(
+        len(am.get("layer1_witnesses", []))
+        for am in audit_manifests
+        if str(am.get("audit_id", "")).startswith("30-")
+    )
+    n_audit31_checks = sum(
+        len(am.get("layer1_witnesses", []))
+        for am in audit_manifests
+        if str(am.get("audit_id", "")).startswith("31-")
+    )
+    n_audit32_checks = sum(
+        len(am.get("layer1_witnesses", []))
+        for am in audit_manifests
+        if str(am.get("audit_id", "")).startswith("32-")
+    )
+    n_audit33_checks = sum(
+        len(am.get("layer1_witnesses", []))
+        for am in audit_manifests
+        if str(am.get("audit_id", "")).startswith("33-")
+    )
+    n_audit29_33_checks = (
+        n_audit29_checks
+        + n_audit30_checks
+        + n_audit31_checks
+        + n_audit32_checks
+        + n_audit33_checks
+    )
 
     obs_entries = [g for g in graves if g.get("category", "obstruction") != "scope_clarification"]
     clar_entries = [g for g in graves if g.get("category") == "scope_clarification"]
@@ -4873,6 +4905,12 @@ def _compile_campaign_ctx(compiled: dict, *, is_primary: bool) -> dict:
         "n_audit26_checks": n_audit26_checks,
         "n_audit27_checks": n_audit27_checks,
         "n_audit28_checks": n_audit28_checks,
+        "n_audit29_checks": n_audit29_checks,
+        "n_audit30_checks": n_audit30_checks,
+        "n_audit31_checks": n_audit31_checks,
+        "n_audit32_checks": n_audit32_checks,
+        "n_audit33_checks": n_audit33_checks,
+        "n_audit29_33_checks": n_audit29_33_checks,
         "n_obs": n_obs,
         "n_clar": n_clar,
         "flow_svg": flow_svg,
@@ -5243,7 +5281,7 @@ def render_home_main(
             Formal proofs, symbolic checks, tracked assumptions, and cross-repository synthesis separated from physical judgment.
             {esc(p['campaign_label'])} maps V. Chandrasekaran&rsquo;s null-cone quantization
             (<a href="{esc(p['paper_url'])}" target="_blank" rel="noopener noreferrer">arXiv:{esc(p['arxiv_id'])}</a> &rarr;
-            <a href="/campaigns/{esc(p['short_code'])}/#revisions">v2 diff &amp; v3 audits</a>);
+            <a href="/campaigns/{esc(p['short_code'])}/#revisions">v2 diff &amp; v3/v4 audits</a>);
             specialist review is open.
           </p>
 
@@ -5577,7 +5615,7 @@ def render_campaign_workbench_main(ctx: dict) -> tuple[str, str]:
                 <tr>
                   <td>Sec. 5.3 (v1: 5.2) / App. E independently establishes finite closed trace, or App. D.3 retains uniform <span class="math-inline"><i>f</i><sub>V</sub> &gt; 0</span></td>
                   <td><span class="prop-tag prop-tag-open">Open &middot; review sought</span></td>
-                  <td><strong>SHIN09-git</strong> (<code>S02</code>) &amp; <strong>Jonathan Oppenheim</strong> (<code>P01</code>); <strong>Robert Sherwood</strong> (<code>P03</code>); <strong>Christopher Mogni</strong> (<code>P05</code>); <strong>Venkateswaran</strong> (<code>P07</code>); <strong>Bhattacharjee</strong> (<code>P08</code>); Audits 07, 24&ndash;27</td>
+                  <td><strong>SHIN09-git</strong> (<code>S02</code>) &amp; <strong>Jonathan Oppenheim</strong> (<code>P01</code>); <strong>Robert Sherwood</strong> (<code>P03</code>); <strong>Christopher Mogni</strong> (<code>P05</code>); <strong>Venkateswaran</strong> (<code>P07</code>&ndash;<code>P08</code>); <strong>abelest</strong> (<code>P09</code>, <code>P11</code>); <strong>Ageev</strong> (<code>P13</code>); Audits 07, 24&ndash;27, 30&ndash;32</td>
                 </tr>
                 <tr>
                   <td>4D causal diamonds must have infinite-dimensional <span class="math-inline"><i>H</i><sub>D</sub></span></td>
@@ -5602,6 +5640,10 @@ def render_campaign_workbench_main(ctx: dict) -> tuple[str, str]:
             Fair scrutiny records confirmed calculations, cumulative syntheses, and constructive repair targets across all {ctx['n_suites']} in-repo audit suites:
           </p>
           <ul class="survived-list">
+            <li>
+              <strong><code>arXiv:2611.34924v4</code> forensic audit, <code>Q01</code>&ndash;<code>Q04</code> breakthroughs &amp; 72 new Lean 4 theorems (Audits 29&ndash;33, <code>C01</code>&ndash;<code>C03</code>, <code>C05</code>&ndash;<code>C07</code>, <code>C09</code>, <code>C11</code>):</strong>
+              {ctx['n_audit29_33_checks']} certified witnesses ({ctx['n_audit32_checks']} Lean 4 witnesses across 72 core theorems in Audit 32 + {ctx['n_audit29_checks'] + ctx['n_audit30_checks'] + ctx['n_audit31_checks'] + ctx['n_audit33_checks']} exact-rational/<code>mpmath.iv</code> checks, 295/295 blind mutants killed) auditing <code>v4</code> Sec. 5.3 <code>Q[h]</code> &amp; <code>P11</code> continuum Shale obstruction, Ageev <code>P13</code> 6D conical-vs.-exterior split &amp; Beurling&ndash;H&ouml;rmander collapse, true <span class="math-inline"><i>N</i> = &infin;</span> Schur-complement coercivity, continuous OS contractivity foil (<code>T08</code>), and global corner Dirac locus + App. A.4 Banach-ball CAP.
+            </li>
             <li>
               <strong>Cumulative <code>J02</code>/<code>J03</code>/<code>J05</code> synthesis &amp; 106 Lean 4 theorems (Audits 22&ndash;26, <code>C06</code>&ndash;<code>C07</code>):</strong>
               {ctx['n_audit22_25_checks'] + ctx['n_audit26_checks']} witnesses ({ctx['n_audit26_checks']} Lean 4 witnesses across 106 public core theorems in Audit 26) establishing spectral-escape scale separation (<span class="math-inline"><i>D</i><sub>M</sub> &le; (2&delta;/<i>a</i>)&Xi;<sup>(2)</sup></span>), the 20-pair <code>J02</code> equivalence lattice under positive weight floors, Fibonacci occupation collapse, and the sharp <code>J05</code> compactness&ndash;escape pincer <span class="math-inline">&varepsilon; &ge; (&radic;<i>x</i> &minus; &radic;<i>y</i>)<sup>2</sup></span>.
@@ -5628,8 +5670,13 @@ def render_campaign_workbench_main(ctx: dict) -> tuple[str, str]:
             </li>
           </ul>
           <details class="survived-details">
-            <summary>Show full numerical witnesses &amp; caveats (Audits 05&ndash;28)</summary>
+            <summary>Show full numerical witnesses &amp; caveats (Audits 05&ndash;33)</summary>
             <ul class="survived-details-list">
+              <li><strong>Audit 29 (<code>Q04</code>/<code>C09</code>, <code>v4</code> &amp; <code>P13</code>):</strong> {ctx['n_audit29_checks']} witnesses (80/80 mutants killed) deriving Fursaev&ndash;Miele&rsquo;s spin-2 dipole jump from the metric (orbifold <span class="math-inline">&alpha; &lt; 1</span> vs. replica <span class="math-inline">&alpha; &ge; 1</span> divergence), independently deriving Ageev&rsquo;s 6D split (<span class="math-inline"><i>K</i><sub>6</sub><sup>cone</sup> = &minus;2279/1260</span> vs. <span class="math-inline"><i>K</i><sub>6</sub><sup>ext</sup> = &minus;739/1260</span>, <span class="math-inline"><i>K</i><sub>6</sub>[<i>X</i>] = 25/3</span>, proving ADM matching does not prove <code>A09</code>), and certifying Hintz-benchmarked subextremal Kerr spin stiffness up to <span class="math-inline">|&chi;| = 0.999999</span>.</li>
+              <li><strong>Audit 30 (<code>arXiv:2611.34924v4</code> Sec. 5.3 / App. D.3 &amp; C.4, <code>C05</code>&ndash;<code>C07</code>):</strong> {ctx['n_audit30_checks']} witnesses (72/72 mutants killed) auditing <code>v4</code>&rsquo;s non-affine <code>Q[h]</code> bound, free-endpoint boundary-term survival &amp; 1100&times; <code>Q_j</code> decoupling, Ageev&rsquo;s Schwarzschild&ndash;Tangherlini horizon negativity, <code>P11</code>&rsquo;s certified <span class="math-inline"><i>N</i> = &infin;</span> continuum Shale obstruction (<span class="math-inline">||<i>B</i><sub><i>j</i></sub>||<sub>HS</sub><sup>2</sup> &ge; 4.183&times;10<sup>&minus;4</sup></span> for all <span class="math-inline"><i>j</i> &ge; 2</span> at <span class="math-inline">&epsilon; = 0.2</span>), and Qiu&ndash;Xiong sharp Weyl Hausdorff&ndash;Young (7.75&times; tighter on Gaussians yet failing <code>A06</code> on chirp <code>a_R</code>).</li>
+              <li><strong>Audit 31 (<code>Q03</code>/<code>J05</code>, <code>C06</code>&ndash;<code>C07</code>):</strong> {ctx['n_audit31_checks']} witnesses (93/93 mutants killed) upgrading <code>J05</code> to true <span class="math-inline"><i>N</i> = &infin;</span> continuum Schur-complement <code>mpmath.iv</code> Cholesky + exact-rational <code>LDL^T</code>/Bareiss coercivity (Gibbs&ndash;Jensen <code>q_{1/2}</code> 7.8&times; tighter, <code>v4</code> <code>Q_j[h]</code> exact Volterra inverse, <code>P06</code>), certifying Strong GPI focusing amplification vs. cubic-Weyl ZPE divergence, Ageev Beurling&ndash;H&ouml;rmander <span class="math-inline">&gamma; &ge; 1</span> collapse, <code>S33</code> glue-point weight-jump divergence, and Longo&rsquo;s continuous Lax&ndash;Phillips comparator.</li>
+              <li><strong>Audit 32 (Lean 4.36.0 core, <code>C03</code>, <code>C06</code>&ndash;<code>C07</code>, <code>C11</code>):</strong> {ctx['n_audit32_checks']} registered Layer-1 witnesses across 72 authored public theorems (zero external packages, standard axioms only, <code>leanchecker</code>-replayed) formalizing pure-state GNS/Schur rigidity, Cantor/Weyl nonseparability &amp; Calkin-quotient Naimark independence, Ageev&rsquo;s shift-symmetry infinite-rank dichotomy, KL/Pinsker &amp; Beurling&ndash;H&ouml;rmander thresholds, cubic-Weyl <span class="math-inline">&Theta;(<i>N</i><sup>4/3</sup>)</span> collapse, and continuous OS dyadic Cauchy&ndash;Schwarz contractivity + Cauchy/Hankel constructive-QFT foil (<code>T08</code>).</li>
+              <li><strong>Audit 33 (<code>Q02</code>/<code>C01</code>&ndash;<code>C02</code>, <code>A08</code>):</strong> {ctx['n_audit33_checks']} witnesses (50/50 mutants killed) proving globally on shell <span class="math-inline">det(<i>J</i><sup>T</sup><i>J</i>) = 2<sup>26</sup><i>I</i><sub>3</sub><sup>3</sup>(<i>I</i><sub>1</sub><i>I</i><sub>2</sub> &minus; <i>I</i><sub>3</sub>) &ge; 2<sup>29</sup><i>I</i><sub>3</sub><sup>4</sup></span> (<code>rank J = 12</code> iff <code>rank e = 3</code> + isotropic off-shell <span class="math-inline">&lambda; = 2</span> rank drop), certifying App. A.4 Eq. (A.44) via 30-digit <code>mpmath.iv</code> + <code>int64</code> Radii-Polynomial CAP (<span class="math-inline">&delta; = 0.15, 0.30</span>; breakdown at <span class="math-inline">0.65</span>; Santos <code>2612.00157</code> regularity gap), and reconciling Eq. (A.18) with Ageev App. B and Hrytseniak&ndash;Mrini&ndash;Riello&ndash;Schiavina (<code>2612.10036</code>).</li>
               <li><strong>Audits 22&ndash;25 (<code>J03</code>, <code>J02</code>, <code>J05</code>, <code>C06</code>&ndash;<code>C07</code>, <code>C11</code>):</strong> {ctx['n_audit22_25_checks']} witnesses across Audits 22&ndash;25 proving that <code>(F.12)</code> shell summability does not block UV spectral escape, removing the <span class="math-inline">&radic;(<i>N</i>/2)</span> growth factor in Mogni&rsquo;s disjoint-cell transport bound, classifying the 20 directed implications among <code>F</code>, <code>A01(i)</code>, <code>A01(ii)</code>, <code>A02</code>, and <code>A03</code>, and establishing the optimal finite-head <code>J05</code> brightness&ndash;leakage pincer (caveat: continuum gravitational confinement, remainder control, and brightness estimates remain open).</li>
               <li><strong>Audit 26 (Lean 4.36.0 core, <code>C06</code>&ndash;<code>C07</code>):</strong> {ctx['n_audit26_checks']} registered Layer-1 witnesses spanning 106 public theorems (zero external packages, standard axioms only, <code>leanchecker</code>-replayed) formalizing the <code>J02</code> lattice, golden-ratio Appendix F.3 bound, <code>J05</code> rational pincer, Fibonacci clock collapse, and Pauli/Wielandt&ndash;Wintner commutator obstructions.</li>
               <li><strong>Audit 27 (<code>C01</code>, <code>C06</code>&ndash;<code>C07</code>, <code>C09</code>):</strong> {ctx['n_audit27_checks']} witnesses verifying the exact clock Jensen minorant, <code>P07</code> (Venkateswaran) finite-cap checks, and <code>P08</code> (Bhattacharjee) two-cone Bessel/Frobenius series and bounded-operator obstructions.</li>

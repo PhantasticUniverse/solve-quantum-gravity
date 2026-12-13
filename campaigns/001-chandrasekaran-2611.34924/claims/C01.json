@@ -2,13 +2,13 @@
   "id": "C01",
   "title": "Classical null-cone symplectic reduction & edge-mode corner charges",
   "short_label": "Classical null-cone\nsymplectic reduction",
-  "location": "v2 Sec. 3 Eqs. (3.34)–(3.42), (3.62)–(3.66), App. A.1–A.4 Eqs. (A.14), (A.18), (A.43)–(A.48b), App. B (B.17), Sec. 4.4 (4.15)–(4.16) (v1: Sec. 3 pp. 11–24, App. A–B, Eqs. 4.21–4.22)",
+  "location": "v2/v4 Sec. 3 Eqs. (3.34)–(3.42), (3.62)–(3.66), App. A.1–A.4 Eqs. (A.14), (A.18), (A.43)–(A.48b), App. B (B.1), (B.17), Sec. 4.4 (4.15)–(4.16) (v1: Sec. 3 pp. 11–24, App. A–B, Eqs. 4.21–4.22)",
   "statement": "Solving the first-order gravitational constraints on intersecting null cones yields a reduced phase space at finite G_N whose symplectic form couples corner boost charge K(y) = ρ_S(y)²/(8π G_N) to radiative shear modes α = (1/4) ∫ v² (∂_v q̄)^{AB} δq̄_{AB} dv, with internal boundary terms canceling upon gluing.",
   "depends_on": [],
   "status": "open_or_blocked",
   "substatus": "partial_audit",
   "horizon": "incremental",
-  "epistemic_note": "Finite-cap rim (d log(−n_C·ℓ) ∧ dμ_C = 0) & v2 App. A.4 Darboux PDE/shift ({Q, P} = −1, F/2 on K = 2ρ) audited in Audits 05, 18 & 20; continuum function-space PDE, inverse-chart stability & angular Dirac invertibility remain open.",
+  "epistemic_note": "Audits 05, 18, 20 & 33 verify finite-cap rim cancellation under d log(−n_C·ℓ) ∧ dμ_C = 0 (reconciled across D = 4, 5, 6 with Ageev P13 App. B and Hrytseniak–Mrini–Riello–Schiavina arXiv:2612.10036 two-corner Diff(S²) ⋉ C^∞(S²) superselection), prove globally on shell that det(J^T J) = 2²⁶ I₃³(I₁I₂ − I₃) ≥ 2²⁹ I₃⁴ (rank J = 12 iff rank e = 3, plus isotropic off-shell λ = 2 rank drop), and certify small/moderate-shear Banach-ball CAP existence for App. A.4 Eq. (A.44) (δ = 0.15, 0.30; breakdown at δ = 0.65; corroborating Santos arXiv:2612.00157 higher radial/angular regularity beyond ultralocal shear data). Global large-shear PDE & full 4D inverse-chart stability remain open (Q02).",
   "conditional_assumptions": [
     "Caustic-free finite cap v = eps > 0",
     "Differentiated normal-data matching across internal cuts (Eq. 3.62)"

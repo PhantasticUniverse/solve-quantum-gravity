@@ -14,13 +14,16 @@
     "audits": [
       "05-finite-cap-rim",
       "18-t04-spacelike-cap-and-corner-dirac",
-      "20-v2-c01-c02-darboux-pde-and-cocycle"
+      "20-v2-c01-c02-darboux-pde-and-cocycle",
+      "33-q02-corner-dirac-locus-and-darboux-pde"
     ],
     "siphons": [
       "S05",
       "S06"
     ],
-    "commentaries": []
+    "commentaries": [
+      "P13"
+    ]
   },
   "obstruction_refs": [],
   "task_refs": [

@@ -1,0 +1,262 @@
+{
+  "audit_id": "32-lean-c03-j05-c11-formal-synthesis-lean",
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "title": "Audit 32 (Lean 4). GNS intertwiner & Weyl/Naimark obstructions, J05 shift/Gibbs/Beurling/cubic-Weyl synthesis, and continuous OS bridge",
+  "claim_ids": [
+    "C03",
+    "C06",
+    "C07",
+    "C11"
+  ],
+  "task_id": null,
+  "contract_tier": "lean_proof",
+  "acknowledges": [
+    "G01",
+    "G02"
+  ],
+  "date": "2026-12-13T09:36Z",
+  "paper_version": "arXiv:2611.34924v4",
+  "provenance": "Gemini 4 Neon (operator-directed), Route A, clean room. Clean-room zero-dependency core Lean 4.36.0 formalization authored with AI assistance (Gemini 4 Neon) under the repository MIT license, motivated by Campaign 001 (Chandrasekaran arXiv:2611.34924v4), Tanaka (arXiv:2609.26930), Ageev (arXiv:2612.15375), Douglas-Hoback-Mei-Nissim (arXiv:2603.15770), and yang-mills-group/OpenAI-YM-20261028. Independent specialist review is pending.",
+  "summary": "Zero-dependency core Lean 4.36.0 suite (72 authored public theorems, 33 registered Layer 1 witnesses, leanchecker-replayed). Certifies cyclic GNS unitary uniqueness, Schur commutant/phase rigidity with an irreducible M_2(Q) witness, metric Weyl nonseparability/nowhere-continuity/connected-domain obstructions, and Naimark projection independence via an atomless P(N)/Fin Calkin quotient; formalizes the compact-vs-noncompact shift-symmetry infinite-rank dichotomy, an exact rational Gibbs-KL/Le Cam-Pinsker minorant with ordered-field logarithm bridge, the exact Beurling-Hormander a*b < 1 coercivity biconditional, and Theta(N^(4/3)) unsubtracted Weyl cubic zero-point collapse; and proves dyadic OS semigroup contractivity under polynomial growth plus continuous-time Cauchy/Hankel and discrete exponential mass-gap QFT foils showing continuous OS reconstruction with slab/mass-gap decay implies neither closed-cut trace finiteness (A01) nor compact resolvent (A03).",
+  "files": [
+    "audits/32-lean-c03-j05-c11-formal-synthesis-lean/GNSIntertwinerAudit.lean",
+    "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
+    "audits/32-lean-c03-j05-c11-formal-synthesis-lean/ContinuousOSBridgeAudit.lean",
+    "audits/32-lean-c03-j05-c11-formal-synthesis-lean/VerifyAxioms.lean",
+    "audits/32-lean-c03-j05-c11-formal-synthesis-lean/PROOF.md",
+    "audits/32-lean-c03-j05-c11-formal-synthesis-lean/lakefile.toml"
+  ],
+  "layer1_witnesses": [
+    {
+      "claim_id": "C03",
+      "kind": "lean",
+      "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/GNSIntertwinerAudit.lean",
+      "symbol": "GNSIntertwiner.gns_canonical_unitary_equivalence",
+      "scope": "Two cyclic *-representations of an abstract rational *-algebra implementing the same vector state are intertwined by a unique unitary intertwiner sending om1 to om2."
+    },
+    {
+      "claim_id": "C03",
+      "kind": "lean",
+      "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/GNSIntertwinerAudit.lean",
+      "symbol": "GNSIntertwiner.schur_intertwiner_zero_or_bijective",
+      "scope": "Schur's lemma: every linear intertwiner between two algebraically irreducible *-representations is either identically zero or bijective."
+    },
+    {
+      "claim_id": "C03",
+      "kind": "lean",
+      "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/GNSIntertwinerAudit.lean",
+      "symbol": "GNSIntertwiner.schur_commutant_eigenvalue_forces_scalar",
+      "scope": "Any commutant intertwiner of an irreducible *-representation that admits a rational eigenvalue is globally scalar."
+    },
+    {
+      "claim_id": "C03",
+      "kind": "lean",
+      "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/GNSIntertwinerAudit.lean",
+      "symbol": "GNSIntertwiner.pure_isometric_intertwiner_phase_rigidity",
+      "scope": "Two isometric intertwiners out of an irreducible rational *-representation aligned up to a scalar on one nonzero vector agree everywhere up to sign (+1 or -1)."
+    },
+    {
+      "claim_id": "C03",
+      "kind": "lean",
+      "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/GNSIntertwinerAudit.lean",
+      "symbol": "GNSIntertwiner.mat2_commutant_is_scalar",
+      "scope": "Non-vacuity witness: every commutant intertwiner of the defining irreducible *-representation of M_2(Q) on Q^2 is an exact scalar multiple of the identity."
+    },
+    {
+      "claim_id": "C03",
+      "kind": "lean",
+      "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/GNSIntertwinerAudit.lean",
+      "symbol": "GNSIntertwiner.uncountable_separated_family_nonseparable",
+      "scope": "Any uniformly delta-separated family (delta > 0) indexed by an uncountable type admits no countable dense approximating sequence in a rational-valued metric space."
+    },
+    {
+      "claim_id": "C03",
+      "kind": "lean",
+      "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/GNSIntertwinerAudit.lean",
+      "symbol": "GNSIntertwiner.weyl_cantor_family_nonseparable",
+      "scope": "Concrete Weyl norm-separation witness: the uncountable binary-sequence family at pairwise distance 2 has no countable dense subset."
+    },
+    {
+      "claim_id": "C03",
+      "kind": "lean",
+      "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/GNSIntertwinerAudit.lean",
+      "symbol": "GNSIntertwiner.weyl_rat_line_nowhere_continuous",
+      "scope": "Any uniformly separated Weyl family parametrized by Q is discontinuous at every rational parameter value, obstructing norm integration."
+    },
+    {
+      "claim_id": "C03",
+      "kind": "lean",
+      "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/GNSIntertwinerAudit.lean",
+      "symbol": "GNSIntertwiner.separated_family_no_continuous_map_from_connected",
+      "scope": "No connected metric space with two distinct points (including every Dedekind-complete ordered interval) admits a continuous uniformly separated map."
+    },
+    {
+      "claim_id": "C03",
+      "kind": "lean",
+      "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/GNSIntertwinerAudit.lean",
+      "symbol": "GNSIntertwiner.powerNatModFin_no_minimal_proj",
+      "scope": "Concrete atomless projection algebra P(N)/Fin constructed via parity halving has zero minimal (rank-1 / compact) projections."
+    },
+    {
+      "claim_id": "C03",
+      "kind": "lean",
+      "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/GNSIntertwinerAudit.lean",
+      "symbol": "GNSIntertwiner.naimark_unique_irrep_independent_of_minimal_proj",
+      "scope": "Model-theoretic Naimark separation: UniqueIrrepClass is consistent with both HasMinimalProj (M_2(Q)) and its negation (atomless P(N)/Fin foil) without a separability axiom (A07 narrowing)."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
+      "symbol": "J05Synthesis.shift_symmetry_finite_rank_forces_zero",
+      "scope": "Ageev shift-symmetry infinite-rank theorem: a nonnegative shift-invariant trace weight sequence with uniformly bounded partial sums must vanish identically."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
+      "symbol": "J05Synthesis.int_shift_symmetry_infinite_rank",
+      "scope": "Bi-infinite Z-shift-invariant weights with w 0 > 0 have symmetric window sum (2N + 1) * w 0 exceeding every finite rank ceiling."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
+      "symbol": "J05Synthesis.compact_vs_noncompact_symmetry_dichotomy",
+      "scope": "Exact symmetry dichotomy: finite compact order M > 0 permits finite rank M * c > 0, whereas noncompact Z-shift symmetry precludes every finite rank bound."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
+      "symbol": "J05Synthesis.mosco_comparator_tail_bound",
+      "scope": "Under a common lower-semibounded comparator a*<H0> - b <= q <= ell (a > 0), spectral tail mass above cutoff L > 0 is bounded by ((ell + b) / a) / L."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "lean",
+      "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
+      "symbol": "J05Synthesis.ordered_field_log_midpoint_lower",
+      "scope": "Ordered-field logarithm bridge: L(ab) = L(a) + L(b) and L(t) <= t - 1 entail the midpoint-split lower bound ((x - 1)/(2x) + (x - 1)/(x + 1)) <= L(x) for every x > 0."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "lean",
+      "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
+      "symbol": "J05Synthesis.gibbs_kl_quadratic_minorant",
+      "scope": "Every function in the non-vacuous rational logarithm bracket satisfies x*L(x) - x + 1 >= (x - 1)^2 / (2*(x + 1)) >= 0 for x > 0, strictly positive for x != 1."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "lean",
+      "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
+      "symbol": "J05Synthesis.discrete_kl_pinsker_l1_bound",
+      "scope": "Algebraic Le Cam-Pinsker bound for positive finite distributions: (sum_i |p_i - q_i|)^2 <= 4 * D_KL(p || q) for every L in LogBracket."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "lean",
+      "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
+      "symbol": "J05Synthesis.discrete_jensen_entropy_gap",
+      "scope": "Discrete relative-entropy Jensen gap: probability-weighted sum w_i x_i L(x_i / mu) is bounded below by sum w_i (x_i - mu)^2 / (2*(x_i + mu)) >= 0."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "lean",
+      "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
+      "symbol": "J05Synthesis.beurling_hormander_threshold_dichotomy",
+      "scope": "Exact Beurling-Hormander threshold biconditional: for a, b > 0, the squeezed quadratic form a*x^2 + b*y^2 + 2*a*b*x*y is strictly positive definite iff a*b < 1, with explicit collapse vector (1, -a) for a*b >= 1."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "lean",
+      "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
+      "symbol": "J05Synthesis.beurling_geometric_series_dichotomy",
+      "scope": "Geometric-series threshold dichotomy: for q >= 0, partial sums sum_{k<N} q^k are uniformly bounded iff q < 1."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "lean",
+      "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
+      "symbol": "J05Synthesis.weyl_cubic_zero_point_lower_bound",
+      "scope": "Cleared-radical Weyl cubic scaling nu_k^3 >= c^3 (k + 1) implies exact Theta(N^(4/3)) zero-point sum growth sum_{k < 2*M^3} nu_k >= c * M^4."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "lean",
+      "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
+      "symbol": "J05Synthesis.weyl_unsubtracted_clock_collapse",
+      "scope": "Under 3+1D Weyl cubic frequency scaling nu_k >= c*(k+1)^(1/3), every finite energy budget Lambda is exceeded by every unsubtracted N-mode occupation state for all sufficiently large N."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "lean",
+      "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/J05MoscoAndGibbsAudit.lean",
+      "symbol": "J05Synthesis.weylStepFreq_satisfies_scaling",
+      "scope": "Concrete non-vacuity witness: nu_k = ceil((k + 1)^(1/3)) / s satisfies WeylCubicScaling with c = 1 / s for every s > 0."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/ContinuousOSBridgeAudit.lean",
+      "symbol": "ContinuousOS.trace_class_implies_compact_resolvent",
+      "scope": "For any positive Euclidean time-shift operator T_t in an abstract OS system, closed-cut trace finiteness (A01) implies compact resolvent (A03)."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/ContinuousOSBridgeAudit.lean",
+      "symbol": "ContinuousOS.os_semigroup_respects_quotient",
+      "scope": "In any abstract reflection-positive OS system, the time-translation semigroup preserves the OS null subspace and descends cleanly to the OS quotient."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/ContinuousOSBridgeAudit.lean",
+      "symbol": "ContinuousOS.os_dyadic_cauchy_schwarz",
+      "scope": "Iterated dyadic OS Cauchy-Schwarz engine: (||T_t f||^2)^(2^k) <= (||f||^2)^(2^k - 1) * ||T_{2^k t} f||^2 for all k and additive time t."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/ContinuousOSBridgeAudit.lean",
+      "symbol": "ContinuousOS.os_contraction_of_bounded_orbit",
+      "scope": "Any uniformly bounded dyadic OS orbit obeys exact contraction ||T_t f||_OS^2 <= ||f||_OS^2."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/ContinuousOSBridgeAudit.lean",
+      "symbol": "ContinuousOS.os_contraction_of_poly_growth",
+      "scope": "Polynomial-growth OS contraction theorem: arbitrary-degree polynomial slab growth C*(1 + 2^k*s)^d forces exact contractivity ||T_t f||_OS^2 <= ||f||_OS^2."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/ContinuousOSBridgeAudit.lean",
+      "symbol": "ContinuousOS.os_semibounded_of_exp_growth",
+      "scope": "Exponential-growth OS semiboundedness: ||T_{2^k t} f||^2 <= C * M^(2^k) (M > 0) forces ||T_t f||^2 <= M * ||f||^2."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/ContinuousOSBridgeAudit.lean",
+      "symbol": "ContinuousOS.cauchy_kernel_psd",
+      "scope": "Exact rational reflection positivity of the Cauchy/Hankel kernel 1/(a_i + a_j) for arbitrary finite positive pole lists, proved by Schur-complement induction."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/ContinuousOSBridgeAudit.lean",
+      "symbol": "ContinuousOS.os_plus_slab_not_trace_class",
+      "scope": "Continuous-time QFT foil over N x Q_{>=0}: positive contractive OS semigroup with strict thin-slab decay 1/(1 + 2t) yet neither TraceClassClosedCut (A01) nor CompactResolventAt (A03) at any t >= 0."
+    },
+    {
+      "claim_id": "C11",
+      "kind": "lean",
+      "file": "audits/32-lean-c03-j05-c11-formal-synthesis-lean/ContinuousOSBridgeAudit.lean",
+      "symbol": "ContinuousOS.massGap_foil_not_trace_class_or_compact",
+      "scope": "Discrete exponential mass-gap QFT foil: strict contraction ||T_n f||^2 <= (1/4)^n ||f||^2 still fails both TraceClassClosedCut (A01) and CompactResolventAt (A03) at every Euclidean step n >= 0."
+    }
+  ]
+}

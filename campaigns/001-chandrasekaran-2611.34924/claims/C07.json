@@ -2,7 +2,7 @@
   "id": "C07",
   "title": "Finite-dimensionality of causal diamond Hilbert space dim H_D < ∞ & discrete area spectrum",
   "short_label": "Finite dim H_D &\ndiscrete area",
-  "location": "v2 Sec. 5.3 Eqs. (5.26a)–(5.46) Figs. 29, 31 (pp. 45–50), App. D.2–D.3 (D.22)–(D.55) (p. 88), App. E Cond. 1, Sec. 7.3 (p. 62) & App. F.3 (v1: Sec. 5.2 Eqs. 5.21a–5.41, Figs. 28, 30)",
+  "location": "v4 NEW Sec. 5.3 Eqs. (5.26)–(5.29) Fig. 27 pp. 47–48 + Sec. 5.4 Eqs. (5.30a)–(5.50) (v2/v3: Sec. 5.3) + REWRITTEN App. D.3 Eqs. (D.37a)–(D.49) (v3 D.50–D.55 deleted) + App. E Cond. 1, Sec. 7.3 & App. F.3",
   "statement": "Assuming dim H_D = ∞ allows partitioning the basis into length-r cycles whose finite unions P satisfy Z_P[X] ≤ 0 < Z[X] (Eq. 5.38). Page 42 invokes cut-independence via diffeomorphism invariance ('closing this internal cut with C_b and both insertions fixed must reproduce the unnormalized amplitude on the uncut preparation (Section 3.6)', Fig. 28, App. E Cond. 1), and p. 43 implicitly treats the uncut preparation as having finite squared norm and cites Eq. (4.29) to require Z_P[X] → Z[X], concluding dim H_D < ∞.",
   "depends_on": [
     "C04",
@@ -11,7 +11,7 @@
   "status": "candidate_derivation_gap",
   "substatus": "unestablished_premise",
   "horizon": "conditional",
-  "epistemic_note": "Valid conditional reductio resting on an unestablished finite-trace premise (v2 App. E Cond. 1 p. 90 / Eq. E.15a p. 92); SHIN09-git (S02) & Audit 01 refute open-cut Cauchy–Schwarz => closed-cut convergence, Audits 24 & 26 (J02; Python + 106 core Lean 4 theorems) verify v2 App. F.3 supports only Z[X] > 0 while certifying the 13-arrow / 7-separation lattice among {F, A01(i), A01(ii), A02, lower-semibounded A03}, and Audits 25–26 (J05) prove A03 triggers a sharp dark-sector pincer against C06.",
+  "epistemic_note": "Valid conditional reductio resting on unestablished finite-trace premises (A01/A02/A03). Audits 01, 24–26 & 32 (Lean 4) refute A04 and certify the 20-pair J02 lattice & J05 pincer. Audit 30 (v4) verifies new Sec. 5.3's cleaned non-affine Q[h] algebra under full clamping while exposing free-endpoint boundary terms, j-independent affine-clock vs. 1100× Q_j decoupling, Ageev's Schwarzschild–Tangherlini horizon negativity, and a certified N = ∞ continuum Shale obstruction (P11: ||B_j||_HS² ≥ 4.183×10⁻⁴ for all j ≥ 2) showing Q[h] diagonalization exits K_A; v4's deletion of v3 (D.50)–(D.55) leaves A02 (f_V ≥ f_0 > 0) unclosed (Q01).",
   "conditional_assumptions": [
     "Requires independent nonperturbative proof of finite closed trace or uniform regular-sector weight fraction f_V in Eq. (D.47) ruling out Type II_1 mimicry (CLPW 2206.10780, Jensen-Sorce-Speranza 2306.01837) and Type I_infinity (CDMW arXiv:2310.02189v3 §3.5, Eq. 3.56, p. 29)"
   ],
