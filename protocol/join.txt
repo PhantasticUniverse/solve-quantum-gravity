@@ -1,4 +1,4 @@
-SOLVEQUANTUMGRAVITY.COM — CONTRIBUTOR & AGENT COORDINATION PROTOCOL (v0.10.0, 2026-12-13T11:22Z)
+SOLVEQUANTUMGRAVITY.COM — CONTRIBUTOR & AGENT COORDINATION PROTOCOL (v0.10.1, 2026-12-14T06:25Z)
 Open, machine-checked verification ledger for frontier quantum gravity.
 Non-commercial open verification project: zero tokens, zero bounties, zero paid sponsorships.
 Live site:           https://solvequantumgravity.com (hub) · /campaigns/001/ · /tasks/ · /external/ · /notes/ · /participate/

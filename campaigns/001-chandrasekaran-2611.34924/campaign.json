@@ -2,9 +2,9 @@
   "campaign_id": "001-chandrasekaran-2611.34924",
   "title": "Null-cone quantization of gravity",
   "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity",
-  "version": "0.10.0",
-  "updated_utc": "2026-12-13T11:22Z",
-  "siphon_cutoff_utc": "2026-12-13T10:15Z",
+  "version": "0.10.1",
+  "updated_utc": "2026-12-14T06:25Z",
+  "siphon_cutoff_utc": "2026-12-14T06:25Z",
   "schema_version": 7,
   "source": {
     "title": "An algebraic quantization of gravity from the null cone",
