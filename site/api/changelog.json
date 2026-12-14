@@ -1,10 +1,28 @@
 {
   "campaign_id": "001-chandrasekaran-2611.34924",
   "license": "MIT",
-  "version": "0.10.0",
-  "updated_utc": "2026-12-13T11:22Z",
+  "version": "0.10.1",
+  "updated_utc": "2026-12-14T06:25Z",
   "schema_version": 7,
   "entries": [
+    {
+      "id": "E28",
+      "date_utc": "2026-12-14T06:25Z",
+      "transition_type": "independent_convergence",
+      "headline": "Batch 12 replays S10 v1.3.0 & S24 PR #1 zero-dep Lean 4.36.0 developments (leanchecker verified)",
+      "detail": "Release v0.10.1 independently sandbox-replays two new zero-dependency Lean 4.36.0 updates to tracked external archives: (1) S10 (`mik-tf/null-cone-clock-ordering` v1.3.0 @ `7348630c75`, Zenodo `10.5281/zenodo.25164575`, C06) adds `lean/NullCone/` (`lake build` 12 jobs EXIT 0, 10/10 rational-algebra theorems on standard axioms `[propext, Classical.choice, Quot.sound]` only, `leanchecker --fresh` 5/5 modules EXIT 0) plus live-reproduced `crosscheck_vacuum_slack_K300.py` (`vac_tau_5sig: 0.93368`, `slack_negative: true`, 14s; underlying solver scripts unchanged from v1.2.3, Hilbert-space operator inequalities & smoothed-length code remain outside Lean); and (2) S24 (`walkthroughwonder/wolfram-nullcone-qg-2611.34924` PR #1 @ `440942d222`) adds a 3-layer C++20 -> Lean 4.36.0 4D PL-Pachner certifying pipeline (`pachner_4d_certifier.cpp` compiles `-O3 -std=c++20 -Wall -Wextra` cleanly and reproduces the 24-move S^4 trajectory JSON & `LiveS4Trace.lean` byte-for-byte in 0.50 ms; `proofs/Pachner4D/` passes `lake build`, `VerifyAxioms.lean` 11/11 theorems on standard axioms only, and `leanchecker --fresh` 4/4 modules EXIT 0, certifying combinatorial 4D PL-pseudomanifold invariants without formalizing continuum Lorentzian null-cone theorems of arXiv:2611.34924).",
+      "claims": [
+        "C06",
+        "C07",
+        "C09",
+        "C11"
+      ],
+      "assumptions": [],
+      "refs": [
+        "S10",
+        "S24"
+      ]
+    },
     {
       "id": "E27",
       "date_utc": "2026-12-13T11:22Z",

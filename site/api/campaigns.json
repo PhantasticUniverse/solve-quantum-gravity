@@ -1,7 +1,7 @@
 {
   "license": "MIT",
-  "version": "0.10.0",
-  "updated_utc": "2026-12-13T11:22Z",
+  "version": "0.10.1",
+  "updated_utc": "2026-12-14T06:25Z",
   "schema_version": 7,
   "campaigns": [
     {
@@ -10,9 +10,9 @@
       "slug": "chandrasekaran-2611.34924",
       "campaign_label": "Campaign 001",
       "title": "Null-cone quantization of gravity",
-      "version": "0.10.0",
-      "updated_utc": "2026-12-13T11:22Z",
-      "siphon_cutoff_utc": "2026-12-13T10:15Z",
+      "version": "0.10.1",
+      "updated_utc": "2026-12-14T06:25Z",
+      "siphon_cutoff_utc": "2026-12-14T06:25Z",
       "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity",
       "source": {
         "title": "An algebraic quantization of gravity from the null cone",
@@ -55,7 +55,7 @@
         "assumptions": 10,
         "junctions": 5,
         "revisions": 3,
-        "changelog_entries": 27,
+        "changelog_entries": 28,
         "questions": 4
       }
     }

@@ -1,7 +1,7 @@
 {
   "license": "MIT",
-  "version": "0.10.0",
-  "updated_utc": "2026-12-13T11:22Z",
+  "version": "0.10.1",
+  "updated_utc": "2026-12-14T06:25Z",
   "site_url": "https://solvequantumgravity.com",
   "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity",
   "primary_campaign_id": "001-chandrasekaran-2611.34924",
@@ -109,6 +109,19 @@
   ],
   "recent_transitions": [
     {
+      "id": "E28",
+      "date_utc": "2026-12-14T06:25Z",
+      "transition_type": "independent_convergence",
+      "headline": "Batch 12 replays S10 v1.3.0 & S24 PR #1 zero-dep Lean 4.36.0 developments (leanchecker verified)",
+      "claims": [
+        "C06",
+        "C07",
+        "C09",
+        "C11"
+      ],
+      "url": "https://solvequantumgravity.com/campaigns/001/#event-E28"
+    },
+    {
       "id": "E27",
       "date_utc": "2026-12-13T11:22Z",
       "transition_type": "counterexample_found",
@@ -178,18 +191,6 @@
         "C11"
       ],
       "url": "https://solvequantumgravity.com/campaigns/001/#event-E23"
-    },
-    {
-      "id": "E22",
-      "date_utc": "2026-12-04T10:56Z",
-      "transition_type": "independent_convergence",
-      "headline": "Batch 9B replays S27 & S30 in Lean 4.33.1 + Mathlib and formally certifies both vacuity probes",
-      "claims": [
-        "C04",
-        "C06",
-        "C07"
-      ],
-      "url": "https://solvequantumgravity.com/campaigns/001/#event-E22"
     }
   ],
   "endpoints": {

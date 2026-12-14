@@ -5,11 +5,19 @@
   <subtitle>Reverse-chronological machine-checked verification milestones, countermodels, and cross-repository syntheses (Layer 1 CI separated from Layer 2 specialist physics review).</subtitle>
   <link rel="self" type="application/atom+xml" href="https://solvequantumgravity.com/feed.xml"/>
   <link rel="alternate" type="text/html" href="https://solvequantumgravity.com/"/>
-  <updated>2026-12-13T11:22:00Z</updated>
+  <updated>2026-12-14T06:25:00Z</updated>
   <author>
     <name>solvequantumgravity.com contributors (coordinated by Xavier Butler, @PhantasticU)</name>
     <uri>https://solvequantumgravity.com/participate/</uri>
   </author>
+  <entry>
+    <id>tag:solvequantumgravity.com,2026:campaign-001/event-E28</id>
+    <title>[E28 · Convergence] Batch 12 replays S10 v1.3.0 &amp; S24 PR #1 zero-dep Lean 4.36.0 developments (leanchecker verified)</title>
+    <link rel="alternate" type="text/html" href="https://solvequantumgravity.com/campaigns/001/#event-E28"/>
+    <updated>2026-12-14T06:25:00Z</updated>
+    <category term="independent_convergence" label="Convergence"/>
+    <summary>Release v0.10.1 independently sandbox-replays two new zero-dependency Lean 4.36.0 updates to tracked external archives: (1) S10 (`mik-tf/null-cone-clock-ordering` v1.3.0 @ `7348630c75`, Zenodo `10.5281/zenodo.25164575`, C06) adds `lean/NullCone/` (`lake build` 12 jobs EXIT 0, 10/10 rational-algebra theorems on standard axioms `[propext, Classical.choice, Quot.sound]` only, `leanchecker --fresh` 5/5 modules EXIT 0) plus live-reproduced `crosscheck_vacuum_slack_K300.py` (`vac_tau_5sig: 0.93368`, `slack_negative: true`, 14s; underlying solver scripts unchanged from v1.2.3, Hilbert-space operator inequalities &amp; smoothed-length code remain outside Lean); and (2) S24 (`walkthroughwonder/wolfram-nullcone-qg-2611.34924` PR #1 @ `440942d222`) adds a 3-layer C++20 -&gt; Lean 4.36.0 4D PL-Pachner certifying pipeline (`pachner_4d_certifier.cpp` compiles `-O3 -std=c++20 -Wall -Wextra` cleanly and reproduces the 24-move S^4 trajectory JSON &amp; `LiveS4Trace.lean` byte-for-byte in 0.50 ms; `proofs/Pachner4D/` passes `lake build`, `VerifyAxioms.lean` 11/11 theorems on standard axioms only, and `leanchecker --fresh` 4/4 modules EXIT 0, certifying combinatorial 4D PL-pseudomanifold invariants without formalizing continuum Lorentzian null-cone theorems of arXiv:2611.34924). Claims: C06, C07, C09, C11. Refs: S10, S24.</summary>
+  </entry>
   <entry>
     <id>tag:solvequantumgravity.com,2026:campaign-001/event-E27</id>
     <title>[E27 · Counterexample] An off-shell rank exception and a narrower reading of the representation proof</title>
