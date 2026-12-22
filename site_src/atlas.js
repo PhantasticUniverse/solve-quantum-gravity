@@ -73,7 +73,8 @@
     const leader = line(callout, "", {stroke:"var(--slice-ink)",fill:"none","stroke-width":1.15});
     const dot = element(callout,"circle",{r:3.3,fill:"var(--slice-ink)"});
     element(callout,"text",{x:22,y:0,class:"slice-label"},"Spatial slice");
-    element(callout,"text",{x:22,y:25,class:"slice-symbol"},"Σₜ");
+    const sliceSymbol = element(callout,"text",{x:22,y:25,class:"slice-symbol"},"Σ");
+    element(sliceSymbol,"tspan",{dy:4.5,dx:0.5,"font-size":"13.5px"},"t");
     const show = (t) => {
       const s = 1-Math.abs(t);
       const y = cy-h*t;
