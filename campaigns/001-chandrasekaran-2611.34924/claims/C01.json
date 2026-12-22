@@ -2,7 +2,7 @@
   "id": "C01",
   "title": "Classical null-cone reduction and corner charges",
   "short_label": "Classical null-cone\nsymplectic reduction",
-  "location": "v4 Sec. 3 (3.34)–(3.42), (3.62)–(3.66), App. A (A.14), (A.18), (A.43)–(A.48b) and App. B (B.1), (B.17)",
+  "location": "v5 Sec. 3 (3.34)–(3.42d), (3.62a)–(3.66), App. A (A.14), (A.18), (A.43)–(A.50b) and App. B (B.1), (B.17)",
   "statement": "The paper solves the classical constraints on two intersecting null cones. The reduced symplectic form in (3.42b) couples the corner boost charge to radiative shear. Matching the data on internal cuts should cancel their boundary terms.",
   "depends_on": [],
   "status": "open_or_blocked",
@@ -23,7 +23,7 @@
     "date": "2026-11-29T12:30Z",
     "rationale": "Primary anchors located; AI-assisted triage summary (not specialist physics review): Audit 05 (OpenAI Codex / GPT-6, T04) reconciled S06's 1/256 fixed-ratio rim discrepancy and S05 F15's two-polarization rim term (showing exact cancellation at fixed physical cap area Ab^2), identified the closed transverse-frame Noether endpoint charge in Eq. (3.34), and verified pointwise charge cancellation on a tilted curved-wave cut. General dynamical spacelike-cap reduction (Eq. 3.66 / A.18) and infinite-dim Dirac invertibility remain open."
   },
-  "paper_version": "arXiv:2611.34924v4",
+  "paper_version": "arXiv:2611.34924v5",
   "revision_disposition": "re_anchored",
   "resolution_routes": [
     {

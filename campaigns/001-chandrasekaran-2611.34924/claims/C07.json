@@ -2,8 +2,8 @@
   "id": "C07",
   "title": "Finite dimension and the discrete area spectrum",
   "short_label": "Finite dim H_D &\ndiscrete area",
-  "location": "v4 Sec. 4.8 (4.52)–(4.54), Sec. 5.3 (5.26)–(5.29), Sec. 5.4 (5.39c), (5.47)–(5.48c), App. D.3 (D.47)–(D.49) and App. F.3",
-  "statement": "Assume infinitely many orthogonal states. Equation (5.47) gives a nonpositive amplitude for every finite union of cycles and a positive uncut amplitude. The paper invokes (4.52) to identify their limit with the uncut value. If that identification holds, the contradiction implies finite dimension and hence a discrete area spectrum.",
+  "location": "v5 Sec. 4.8 (4.57)–(4.59), Sec. 5.3 (5.26)–(5.33), Sec. 5.4 (5.46c), (5.54)–(5.55c), App. D.3 (D.37)–(D.74) and App. E.3",
+  "statement": "Assume infinitely many orthogonal states. Equation (5.54) gives a nonpositive amplitude for every finite union of cycles and a positive uncut amplitude. The paper invokes (4.57) to identify their limit with the uncut value. In v5, Section 5.3 (5.26)–(5.33) and Appendix D.3 (D.37)–(D.74) expand the graviton entropy bound to reproduce 't Hooft's A^{3/4} scaling and argue heuristically (D.71) that it persists to all orders. If the closed-cut identification holds, the contradiction implies finite dimension and hence a discrete area spectrum.",
   "depends_on": [
     "C04",
     "C06"
@@ -11,14 +11,14 @@
   "status": "candidate_derivation_gap",
   "substatus": "unestablished_premise",
   "horizon": "conditional",
-  "epistemic_note": "The open-cut estimate controls a sum between fixed vectors. The finite-dimensionality argument closes a cut and sums diagonal terms. Audits 01 and 24 separate these operations in abstract examples. Whether the gravitational construction supplies the additional control remains open.",
+  "epistemic_note": "The open-cut estimate controls a sum between fixed vectors. The finite-dimensionality argument closes a cut and sums diagonal terms. Audits 01 and 24 separate these operations in abstract examples. Audit 34 verifies v5's Reall cap spinor identity, exact quadratic 't Hooft A^{3/4} constants, and 2D completion-of-squares (D.65), while certifying UV-slope breakdown in (D.69), universal 0+4 superposition negativity in (D.70) for every nonzero M = M^t, persisting P11 Shale divergence on (D.42)/(D.48), and the one-loop-only scope of (D.72)–(D.74).",
   "conditional_assumptions": [
     "C06 supplies a nonempty state space. The sign comparison requires a well-defined positive uncut amplitude with the prescribed insertions.",
-    "The weight bound in (5.39c) gives a positive lower bound per state for the fixed preparation."
+    "The weight bound in (5.46c) gives a positive lower bound per state for the fixed preparation."
   ],
   "open_obligations": [
-    "Show why the finite sums in (5.47) converge to the uncut amplitude before using finite dimension. One possibility is an independent gluing condition for closed cuts. Specify its physical basis and mathematical domain.",
-    "Alternatively, derive a positive limit for the exact replica ratio in (D.47). The regular one-loop estimate in (D.49) needs a bound on the contribution from the remaining states.",
+    "Show why the finite sums in (5.54) converge to the uncut amplitude before using finite dimension. One possibility is an independent gluing condition for closed cuts. Specify its physical basis and mathematical domain.",
+    "Alternatively, derive a positive limit for the exact replica ratio in (D.72). The one-loop estimate in (D.73)–(D.74) needs a nonperturbative bound on the remaining states and an all-orders Hawking-mass bound beyond (D.69)–(D.71).",
     "For a compact-resolvent comparison, establish the operator bound on the physical space and check its compatibility with C06."
   ],
   "maintainer_note": {
@@ -27,7 +27,7 @@
     "date": "2026-12-02T13:05Z",
     "rationale": "Primary anchors located (v2 pp. 45–50, 62, 83–98; v1 pp. 38–45, 70–79); AI-assisted triage summary (not specialist physics review): Chandrasekaran's Sec. 5.3 (v1: 5.2) is a valid conditional reductio resting on an unestablished finite-trace premise (App. E Condition 1 / Eq. E.15a). SHIN09-git (S02, earlier on 26 Nov) and Jonathan Oppenheim (P01, later on 26 Nov 2026) first flagged this boundary; S02, S05, S12, S16, S17, S18 (all sandbox-replayed) and Audit 01 isolate the non-implication from open-cut Cauchy–Schwarz. Audit 07, Audit 12, the 5-page technical note, Audit 24 (J02: auditing v2 App. F.3, certifying the 13-arrow / 7-separation implication lattice among {F, A01(i), A01(ii), A02, lower-semibounded A03}, and checking Mogni P05 Thm. 6.1), and Audit 25 (J05: proving the sharp A03 compactness-vs-escape pincer against C06) isolate the exact conditional hierarchy. Physical 4D causal-diamond dimension is NOT settled by these audits."
   },
-  "paper_version": "arXiv:2611.34924v4",
+  "paper_version": "arXiv:2611.34924v5",
   "revision_disposition": "substantially_revised",
   "resolution_routes": [
     {

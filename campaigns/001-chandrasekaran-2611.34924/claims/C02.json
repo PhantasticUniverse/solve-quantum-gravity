@@ -2,7 +2,7 @@
   "id": "C02",
   "title": "Existence of the algebra of source operators",
   "short_label": "Universal C*-algebra A\nof source operators",
-  "location": "v4 Secs. 4.1–4.2 (4.2d)–(4.2e), (4.8a)–(4.8c), App. C.3 and Sec. 7.3 (7.3), pp. 68–69",
+  "location": "v5 Secs. 4.1–4.2 (4.2d)–(4.2e), (4.7a)–(4.9), App. C.3 and Sec. 7.3 (7.3), p. 69",
   "statement": "The paper defines a universal C*-algebra from unitary source operators satisfying field-shift invariance (4.2d) and causal factorization (4.2e). A physical representation must also reproduce the specified boundary phases.",
   "depends_on": [
     "C01"
@@ -25,7 +25,7 @@
     "date": "2026-11-29T12:30Z",
     "rationale": "Primary anchors located (pp. 5-11, 25-26); AI-assisted triage summary (not specialist physics review): Audit 11 (OpenAI Codex / GPT-6, T05, 39 Lean 4 checks) supplies a constructive finite 2-site JT representation satisfying discrete field-shift invariance, ordered causal factorization, and matched corner charges while isolating how spectator spectra and collar weights behave separately from the canonical algebra. Continuum JT and nontrivial nonlinear 4D representations remain open."
   },
-  "paper_version": "arXiv:2611.34924v4",
+  "paper_version": "arXiv:2611.34924v5",
   "revision_disposition": "re_anchored",
   "resolution_routes": [
     {

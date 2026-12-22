@@ -2,8 +2,8 @@
   "id": "C05",
   "title": "Ultraviolet bounds from gravitational focusing",
   "short_label": "Gravitational focusing\nand UV bounds",
-  "location": "v4 Secs. 4.4 and 4.6–4.7 (4.18)–(4.20), (4.31)–(4.51), App. C.4 (C.24a)–(C.34) and App. F.4",
-  "statement": "The paper argues that focusing controls radiative overlaps and a displaced-cut observable at fixed gravitational coupling. Expanding before removing the mode cutoff gives divergent terms in (4.19c) and (4.40).",
+  "location": "v5 Secs. 4.4 and 4.6–4.7 (4.20)–(4.24c), (4.35a)–(4.56), App. C.4 (C.27a)–(C.43) and App. E.4",
+  "statement": "The paper argues that focusing controls radiative overlaps and a displaced-cut observable at fixed gravitational coupling. Expanding before removing the mode cutoff gives divergent terms in (4.24c) and (4.43).",
   "depends_on": [
     "C03"
   ],
@@ -15,8 +15,8 @@
     "The estimates apply to the specified incoming states and sources, with the couplings held fixed as the mode cutoffs change."
   ],
   "open_obligations": [
-    "Derive (C.30) with uniform angular control. Account for the constant mode when applying Plancherel to the Weyl kernel.",
-    "For spatial gluing, justify the lower bound on the probability entering (4.51) as the mode cutoff grows."
+    "Derive (C.39) with uniform angular control. Account for the constant mode when applying Plancherel to the Weyl kernel.",
+    "For spatial gluing, justify the lower bound on the probability entering (4.56) as the mode cutoff grows."
   ],
   "maintainer_note": {
     "status": "maintainer_reviewed",
@@ -24,11 +24,11 @@
     "date": "2026-11-29T12:30Z",
     "rationale": "Primary anchors located (pp. 33-34, fn. 17, Eq. D.41); AI-assisted triage summary (not specialist physics review): On its stated terms (chosen boundary mode-rotation unitary and Gaussian widths (Δq_k)^2 = 1/(2sk)), the connected scalar series converges absolutely for every s > 0 by comparison with ∑ 1/k^2 and its per-mode O(G_N^3) term is -i/(s^3 k), checked across Audit 03 and sandbox-replayed external repos (including S05 bounding Im A(s) within 1/(6 s^5) for s >= 2 in Lean 4 + Mathlib, S06 `pair.py`, and S07). Kept at open_or_blocked (partial_audit) because in-repo CI checks the symbolic O(G_N^3) term plus numerical dilogarithm values at sampled s rather than proving the full analytic asymptotic in Lean, while deriving an analogous unitary from the interacting 4D reduced Hamiltonian H_c is tracked separately as a scope clarification (G04)."
   },
-  "paper_version": "arXiv:2611.34924v4",
-  "revision_disposition": "substantially_revised",
+  "paper_version": "arXiv:2611.34924v5",
+  "revision_disposition": "re_anchored",
   "resolution_routes": [
     {
-      "label": "Uniform control of the Weyl-ordered norm in (C.30)",
+      "label": "Uniform control of the Weyl-ordered norm in (C.39)",
       "requires": [
         "A06"
       ]

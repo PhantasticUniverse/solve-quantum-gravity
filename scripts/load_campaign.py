@@ -82,6 +82,7 @@ VALID_REVISION_DISPOSITIONS = {
     "re_anchored",
     "substantially_revised",
     "superseded_v1_audit_archived",
+    "removed_in_revision",
 }
 
 VALID_TRANSITION_TYPES = {

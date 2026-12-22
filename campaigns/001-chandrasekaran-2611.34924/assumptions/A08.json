@@ -6,7 +6,8 @@
   "paper_anchors": {
     "v1": "Sec. 3 Eqs. (3.34), (3.42a–d), (3.62)–(3.66) pp. 11–24; App. A–B Eqs. (A.14), (A.18), (B.17) pp. 54–63",
     "v2": "Sec. 3 Eqs. (3.34), (3.42a–d), (3.62)–(3.66); App. A.1–A.3 & B unchanged + App. A.4 Eqs. (A.43)–(A.48b) Fig. 36 pp. 68–70",
-    "v4": "§3 Eqs. (3.16), (3.34), (3.42), (3.62)–(3.66), Appendix A Eqs. (A.14), (A.18), (A.43)–(A.48), Appendix B.1 Eq. (B.1)"
+    "v4": "§3 Eqs. (3.16), (3.34), (3.42), (3.62)–(3.66), Appendix A Eqs. (A.14), (A.18), (A.43)–(A.48), Appendix B.1 Eq. (B.1)",
+    "v5": "§3 Eqs. (3.16), (3.34), (3.42a)–(3.42d), (3.62a)–(3.66), Appendix A Eqs. (A.14), (A.18), (A.43)–(A.50b), Appendix B.1 Eq. (B.1)"
   },
   "required_by_claims": [
     "C01"
@@ -20,7 +21,8 @@
     ],
     "siphons": [
       "S05",
-      "S06"
+      "S06",
+      "S31"
     ],
     "commentaries": [
       "P13"

@@ -8,8 +8,8 @@
   "assumption_ids": [
     "A09"
   ],
-  "question": "Does the smoothed cone in Eq. (5.89) give the same first derivative at one replica as the graviton and ghost determinant on the branched geometry?",
-  "anchors": "v4 §5.6, Eqs. (5.86)–(5.97), (5.106)–(5.108) • Appendix D.4, Eqs. (D.69)–(D.72)",
+  "question": "Does the smoothed cone in Eq. (5.97) give the same first derivative at one replica as the graviton and ghost determinant on the branched geometry?",
+  "anchors": "v5 §5.6, Eqs. (5.94)–(5.105), (5.114)–(5.116) • Appendix D.4, Eqs. (D.94)–(D.97)",
   "minimal_witness_or_countermodel": "In the two-dimensional cone model of Audit 29, the spin-2 dipole has finite norm with an angle deficit. It vanishes on the smooth sphere. With an excess angle its norm diverges. Which domain should one continue through one replica?",
   "competing_interpretations": [
     {
@@ -22,7 +22,7 @@
     }
   ],
   "consequence_if_yes": "This would support the cone step. The fixed-mass coefficient +106/45 still depends on the treatment of zero modes and angular momentum fluctuations.",
-  "consequence_if_no": "Compute the surface contribution before comparing the resulting fixed-mass logarithm with Eq. (5.108).",
+  "consequence_if_no": "Compute the surface contribution before comparing the resulting fixed-mass logarithm with Eq. (5.116).",
   "audit_refs": [
     "06-sec53-sen-log-heat-kernel",
     "28-v3-c09-replica-zero-modes-and-sec47-gluing",

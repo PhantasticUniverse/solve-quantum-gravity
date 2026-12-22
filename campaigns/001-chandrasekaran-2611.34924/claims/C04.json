@@ -2,8 +2,8 @@
   "id": "C04",
   "title": "Absolute convergence of open-cut transition amplitudes",
   "short_label": "Open-cut vector\namplitude convergence",
-  "location": "v4 Sec. 4.8 (4.52)–(4.54), pp. 41–42",
-  "statement": "For fixed normalizable external states, inserting an orthonormal basis on an intermediate cut gives an absolutely convergent sum. Cauchy–Schwarz bounds it by the product of the two state norms in (4.53).",
+  "location": "v5 Sec. 4.8 (4.57)–(4.59), pp. 41–42",
+  "statement": "For fixed normalizable external states, inserting an orthonormal basis on an intermediate cut gives an absolutely convergent sum. Cauchy–Schwarz bounds it by the product of the two state norms in (4.58).",
   "depends_on": [
     "C03"
   ],
@@ -23,6 +23,6 @@
     "date": "2026-11-29T12:30Z",
     "rationale": "Primary anchors located; AI-assisted triage summary (not specialist physics review): Audit 04 proves Int/Nat finite-list Cauchy-Schwarz taking Bessel/norm bounds as hypotheses (OpenCutAudit.lean:185-188), and Audit 03 checks S02's 4-block Walsh counterexample in exact rational arithmetic. Infinite-dimensional bounded-operator Hilbert-space formalizations are sandbox-replayed in external repos S05 (CutSums.lean, full operator form) and S02/S18 (identity-sewing form), while the physical claim remains conditional on C03."
   },
-  "paper_version": "arXiv:2611.34924v4",
+  "paper_version": "arXiv:2611.34924v5",
   "revision_disposition": "re_anchored"
 }

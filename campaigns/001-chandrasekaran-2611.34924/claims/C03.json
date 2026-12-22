@@ -2,8 +2,8 @@
   "id": "C03",
   "title": "The state extension and the type I representation",
   "short_label": "GNS Hilbert space H_ω\n& Type I factor",
-  "location": "v4 Secs. 4.3 and 4.5 (4.22), (4.27)–(4.29), App. F.1–F.2 and Sec. 7.1 (7.1), p. 68",
-  "statement": "The paper chooses a pure state ω extending the incoming Gaussian state and matching the overlaps in (4.22). For a pure state, the resulting Gelfand–Naimark–Segal representation is irreducible and generates the type I factor in (4.28).",
+  "location": "v5 Secs. 4.3 and 4.5 (4.25), (4.31)–(4.33), App. E.1–E.2 and Sec. 7.1 (7.1), p. 68",
+  "statement": "The paper chooses a pure state ω extending the incoming Gaussian state and matching the overlaps in (4.25). For a pure state, the resulting Gelfand–Naimark–Segal representation is irreducible and generates the type I factor in (4.33) (updated to \"type I_∞ factor\" in the v5 arXiv metadata abstract, while main.tex / PDF p. 1 still read \"type I factor\").",
   "depends_on": [
     "C02"
   ],
@@ -24,7 +24,7 @@
     "date": "2026-11-29T12:30Z",
     "rationale": "Primary anchors located (pp. 26-29, fn. 20 p. 38); AI-assisted triage summary (not specialist physics review): Audit 10 (Claude Opus 5.5, T06, 16 Lean 4 checks) formalizes the finite-dimensional mechanism behind fn. 20 — showing purity alone does not force unitary equivalence when the relative commutant of the incoming Type I factor has nontrivial central projections, even after compressing to an incoming clock projection. Identifying the paper's actual continuum algebra A, relative commutant, and clock-range equivalence remains open."
   },
-  "paper_version": "arXiv:2611.34924v4",
+  "paper_version": "arXiv:2611.34924v5",
   "revision_disposition": "re_anchored",
   "resolution_routes": [
     {

@@ -9,7 +9,7 @@
     "A08"
   ],
   "question": "At a finite cap, do the allowed variations make the rim two-form derived from Eq. (A.18) vanish?",
-  "anchors": "v4 §3.1, after Eq. (3.16) • §3.3, Eq. (3.34) • Appendix A.2, Eqs. (A.14), (A.18)–(A.20)",
+  "anchors": "v5 §3.1, after Eq. (3.16) • §3.3, Eq. (3.34) • Appendix A.2, Eqs. (A.14), (A.18)–(A.20)",
   "minimal_witness_or_countermodel": "In the finite-cap model the rim term is proportional to d log(−n_C·ℓ) ∧ dμ_C. Fixing the local physical area element or the boost factor makes it vanish. Fixing only the coordinate fraction can leave a residual term.",
   "competing_interpretations": [
     {

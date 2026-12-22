@@ -6,7 +6,8 @@
   "paper_anchors": {
     "v1": "Sec. 2 pp. 5–11; Sec. 4.1 Eqs. (4.1)–(4.5) pp. 25–26; App. C.1",
     "v2": "Sec. 2 & Sec. 4.1 unchanged + Sec. 4.2 Eqs. (4.7a)–(4.8c) pp. 28–29; App. C.3; Sec. 7.4 p. 62",
-    "v4": "§4.1 Eqs. (4.2d)–(4.5), §4.2 Eqs. (4.7)–(4.8), §7.3 Eq. (7.3), Appendices C.1 and C.3"
+    "v4": "§4.1 Eqs. (4.2d)–(4.5), §4.2 Eqs. (4.7)–(4.8), §7.3 Eq. (7.3), Appendices C.1 and C.3",
+    "v5": "§4.1 Eqs. (4.2d)–(4.5), §4.2 Eqs. (4.7a)–(4.9), §7.3 Eq. (7.3), Appendices C.1 and C.3"
   },
   "required_by_claims": [
     "C02"
@@ -17,7 +18,8 @@
       "20-v2-c01-c02-darboux-pde-and-cocycle"
     ],
     "siphons": [
-      "S08"
+      "S08",
+      "S31"
     ],
     "commentaries": [
       "P01",

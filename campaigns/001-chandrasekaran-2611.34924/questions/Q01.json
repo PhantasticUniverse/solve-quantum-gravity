@@ -10,8 +10,8 @@
     "A02",
     "A03"
   ],
-  "question": "Does Eq. (4.52) imply the signed sums in Eq. (5.47) converge to the uncut amplitude without assuming finite dimension?",
-  "anchors": "v4 §4.8, Eqs. (4.52)–(4.54) • §5.4, Eqs. (5.39c), (5.40), (5.47) and Fig. 32 • Appendix E.3, Eqs. (E.15) and (E.17)",
+  "question": "Does Eq. (4.57) imply the signed sums in Eq. (5.54) converge to the uncut amplitude without assuming finite dimension?",
+  "anchors": "v5 §4.8, Eqs. (4.57)–(4.59) • §5.3, Eqs. (5.26)–(5.33) • §5.4, Eqs. (5.46c), (5.47), (5.54)–(5.55c) and Fig. 32 • Appendix D.3, Eqs. (D.37)–(D.74) (v4 Appendix E deleted in v5)",
   "minimal_witness_or_countermodel": "On an infinite orthonormal basis, the identity gives absolutely convergent compositions between fixed vectors. Its diagonal sum over N basis states is N. This tests the inference alone and omits the gravitational insertions.",
   "competing_interpretations": [
     {
@@ -20,7 +20,7 @@
     },
     {
       "stance": "audit_concern",
-      "summary": "The paired state in Eq. (5.40) changes with the projection. What bounds the omitted contribution uniformly, or identifies this contraction with one between fixed finite-norm vectors?"
+      "summary": "The paired state in Eq. (5.47) changes with the projection. What bounds the omitted contribution uniformly, or identifies this contraction with one between fixed finite-norm vectors?"
     }
   ],
   "consequence_if_yes": "A derivation of that limit would complete the sign contradiction, conditional on the boost and uncut estimates.",
@@ -38,7 +38,8 @@
     "26-j02-j05-formal-lean-synthesis",
     "30-v4-sec53-qh-and-app-c4-weyl-focusing",
     "31-q03-j05-continuum-coercivity-and-qh-bounds",
-    "32-lean-c03-j05-c11-formal-synthesis-lean"
+    "32-lean-c03-j05-c11-formal-synthesis-lean",
+    "34-v5-sec53-hawking-mass-and-all-orders-gaps"
   ],
   "siphon_or_commentary_refs": [
     "S02",
@@ -46,9 +47,11 @@
     "S16",
     "S17",
     "S18",
+    "S31",
     "P03",
     "P05",
     "P06",
-    "P11"
+    "P11",
+    "P13"
   ]
 }

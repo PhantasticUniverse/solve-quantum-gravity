@@ -6,7 +6,8 @@
   "paper_anchors": {
     "v1": "Sec. 4.4 Eqs. (4.29)–(4.30) p. 32; Sec. 5.2 pp. 42–43",
     "v2": "Sec. 4.7 Eqs. (4.41)–(4.42) p. 40; Sec. 5.3 p. 50",
-    "v4": "§4.8 Eqs. (4.52)–(4.54), §5.4 Figs. 30 and 32 and the inference after Eq. (5.47)"
+    "v4": "§4.8 Eqs. (4.52)–(4.54), §5.4 Figs. 30 and 32 and the inference after Eq. (5.47)",
+    "v5": "§4.8 Eqs. (4.57)–(4.59), §5.4 Figs. 30 and 32 and the inference after Eq. (5.54)"
   },
   "required_by_claims": [],
   "disputed_in_claims": [

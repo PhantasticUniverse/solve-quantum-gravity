@@ -128,6 +128,7 @@ VALID_REVISION_DISPOSITIONS = {
     "re_anchored",
     "substantially_revised",
     "superseded_v1_audit_archived",
+    "removed_in_revision",
 }
 VALID_TRANSITION_TYPES = {
     "gap_isolated",
@@ -2090,7 +2091,7 @@ def validate_campaign(
             | known_obstruction_ids
             | seen_junctions
             | known_task_ids
-            | {"v2", "2611.34924v2", "v3", "2611.34924v3", "v4", "2611.34924v4"}
+            | {"v2", "2611.34924v2", "v3", "2611.34924v3", "v4", "2611.34924v4", "v5", "2611.34924v5"}
         )
         seen_eids: set[str] = set()
         prev_ts: str | None = None

@@ -180,6 +180,7 @@ REVISION_DISPOSITION_LABELS = {
     "re_anchored": "Re-anchored",
     "substantially_revised": "Substantially revised",
     "superseded_v1_audit_archived": "v1 audit archived",
+    "removed_in_revision": "Removed in revision",
 }
 
 TRANSITION_TYPE_LABELS = {
@@ -2500,6 +2501,7 @@ def _disposition_badge_cls(disp: str) -> str:
         "re_anchored": "badge-partial",
         "substantially_revised": "badge-open",
         "superseded_v1_audit_archived": "badge-gap",
+        "removed_in_revision": "badge-gap",
     }.get(disp, "badge-neutral")
 
 
@@ -2637,6 +2639,11 @@ def render_assumptions_section(
         ext_parts = [x for x in (siphon_links, comm_links) if x]
         ext_summary = " &middot; ".join(ext_parts) if ext_parts else '<span class="cell-muted">&mdash;</span>'
         pa = a.get("paper_anchors", {})
+        anchor_keys = sorted(pa.keys(), key=lambda k: int(k[1:]) if k.startswith("v") and k[1:].isdigit() else -1, reverse=True)
+        anchor_dl_html = "".join(
+            f'<dt>{esc(vk)} anchor</dt><dd>{format_inline_math(pa.get(vk, ""))}</dd>'
+            for vk in anchor_keys
+        )
         rows.append(
             f'<article class="record" id="assumption-{esc(aid)}" tabindex="-1">'
             f'<div class="record-meta"><code>{esc(aid)}</code>'
@@ -2646,9 +2653,7 @@ def render_assumptions_section(
             f'<div class="assumption-drawer-body">'
             f'<p>{format_inline_math(a["statement"])}</p>'
             f'<dl class="assumption-dl">'
-            f'<dt>v4 anchor</dt><dd>{format_inline_math(pa.get("v4", ""))}</dd>'
-            f'<dt>v2 anchor</dt><dd>{format_inline_math(pa.get("v2", ""))}</dd>'
-            f'<dt>v1 anchor</dt><dd>{format_inline_math(pa.get("v1", ""))}</dd>'
+            f'{anchor_dl_html}'
             f'<dt>In-repo audits</dt><dd>{audit_links}</dd>'
             f'{f"<dt>External / commentary</dt><dd>{ext_summary}</dd>" if ext_parts else ""}'
             f'{f"<dt>Obstructions</dt><dd>{obs_links}</dd>" if obs_links else ""}'
@@ -2822,6 +2827,12 @@ def _render_changelog_ref_link(
             '<a class="cl-ref-chip" href="https://arxiv.org/abs/2611.34924v4" target="_blank" rel="noopener noreferrer" '
             'title="arXiv:2611.34924v4: Upstream v4 revision (Sec. 5.3 Q[h] bound, App. D.3 rewrite, App. C.4 unpack)" '
             'aria-label="arXiv:2611.34924v4: Upstream v4 revision"><code>arXiv:v4</code></a>'
+        )
+    if ref in ("v5", "2611.34924v5"):
+        return (
+            '<a class="cl-ref-chip" href="https://arxiv.org/abs/2611.34924v5" target="_blank" rel="noopener noreferrer" '
+            'title="arXiv:2611.34924v5: Upstream v5 revision (expanded Sec. 5.3 / App. D.3 entropy bound; v4 App. E deleted)" '
+            'aria-label="arXiv:2611.34924v5: Upstream v5 revision"><code>arXiv:v5</code></a>'
         )
     if re.fullmatch(r"S\d{2,}", ref):
         href = "#ledger" if ref == "S01" else f"/external/#siphon-{ref}"
@@ -3055,16 +3066,16 @@ def render_questions_section(
         primary_cid = cids[0] if cids else "C07"
         q_title = q["title"]
         sections = {
-            "Q01": [("S4.E52", "Eq. 4.52"), ("S5.E47", "Eq. 5.47")],
+            "Q01": [("S4.E57", "Eq. 4.57"), ("S5.E54", "Eq. 5.54")],
             "Q02": [("S3.E34", "Eq. 3.34"), ("A1.E18", "Eq. A.18")],
             "Q03": [("A3.E14", "Eq. C.14"), ("S7.SS2", "Section 7.2")],
-            "Q04": [("S5.E89", "Eq. 5.89"), ("S5.E108", "Eq. 5.108")],
+            "Q04": [("S5.E97", "Eq. 5.97"), ("S5.E116", "Eq. 5.116")],
         }
-        passages = "".join(f'<a href="https://arxiv.org/html/2611.34924v4#{anchor}">{title} ↗</a>'
+        passages = "".join(f'<a href="https://arxiv.org/html/2611.34924v5#{anchor}">{title} ↗</a>'
                            for anchor, title in sections.get(qid, []))
         if qid == "Q01":
             passages += '<a href="/note/gluing/">Read the gluing analysis →</a>'
-        mail_subject = f"[{qid} Specialist Review] {q_title} (arXiv:2611.34924v4)"
+        mail_subject = f"[{qid} Specialist Review] {q_title} (arXiv:2611.34924v5)"
         mail_href = f"mailto:{REVIEW_EMAIL}?subject={quote(mail_subject)}"
         gh_href = safe_https(
             f"{review_issue_url}&target={quote(primary_cid)}&title={quote(f'[{qid} Review] {q_title}')}"
@@ -3349,7 +3360,7 @@ def render_llms_txt(
             "- [obstructions.json (primary alias)](https://solvequantumgravity.com/api/obstructions.json): Recorded obstructions and neutral scope clarifications (alias: `/api/graveyard.json`).",
             f"- [assumptions.json (primary alias)](https://solvequantumgravity.com/api/assumptions.json): Tracked mathematical assumptions {a_span} with historical and current anchors and linked claims/audits/tasks.",
             f"- [junctions.json (primary alias)](https://solvequantumgravity.com/api/junctions.json): Cross-repository research junctions {j_span} composing >=2 independent pinned sources.",
-            "- [revisions.json (primary alias)](https://solvequantumgravity.com/api/revisions.json): Claim-by-claim comparisons for every adjacent version from v1 through v4.",
+            f"- [revisions.json (primary alias)](https://solvequantumgravity.com/api/revisions.json): Claim-by-claim comparisons for every adjacent version from v1 through v{latest_arxiv.split('v')[-1] if 'v' in latest_arxiv else 'latest'}.",
             "- [changelog.json (primary alias)](https://solvequantumgravity.com/api/changelog.json): Reverse-chronological epistemic research transitions.",
             f"- [questions.json (primary alias)](https://solvequantumgravity.com/api/questions.json): Neutral 15-minute specialist review question packets {q_span}.",
             "- [reservations.json](https://solvequantumgravity.com/api/reservations.json): Static pointer to authoritative live GitHub Issues labeled `task-reservation`.",
@@ -3549,13 +3560,12 @@ def render_llms_full_txt(
                 disp = a.get("disputed_in_claims", [])
                 req = a.get("required_by_claims", [])
                 claims_str = f"Disputed in: {', '.join(disp)}" if disp and not req else ", ".join(req)
+                anchor_keys = sorted(pa.keys(), key=lambda k: int(k[1:]) if k.startswith("v") and k[1:].isdigit() else -1, reverse=True)
                 lines.extend(
                     [
                         f"\n### {a['id']} [{a['status']}]: {a['title']}",
                         f"Claims       : {claims_str} | Tasks: {', '.join(a.get('task_refs', [])) or 'none'} | Obstructions: {', '.join(a.get('obstruction_refs', [])) or 'none'}",
-                        f"v4 Anchor    : {pa.get('v4', '')}",
-                        f"v2 Anchor    : {pa.get('v2', '')}",
-                        f"v1 Anchor    : {pa.get('v1', '')}",
+                        *[f"{vk} Anchor    : {pa.get(vk, '')}" for vk in anchor_keys],
                         f"Statement    : {a['statement']}",
                     ]
                 )
@@ -4020,7 +4030,7 @@ def render_overview_json(
         },
         "plain_english_standing": (
             f"The {global_stats['n_suites']} audit suites check specific deductions and models. "
-            "The finite-dimension argument in v4 §5.4 (C07) still needs a justification for closing the cut. "
+            f"The finite-dimension argument in v{latest_arxiv.split('v')[-1]} §5.4 (C07) still needs a justification for closing the cut. "
             "Whether a nonzero state survives the continuum clock restriction (C06) is independently open."
         ),
         "epistemic_boundary": {
@@ -6014,7 +6024,7 @@ def render_notes_index_main(primary_ctx: dict) -> str:
     return f"""    <section class="page-head-section" aria-labelledby="notes-heading">
       <div class="section-header">
         <div>
-          <span class="section-kicker">Campaign 001 &nbsp; / &nbsp; arXiv:2611.34924v4</span>
+          <span class="section-kicker">Campaign 001 &nbsp; / &nbsp; arXiv:{esc(p['tracked_id'])}</span>
           <h1 id="notes-heading" class="page-title">Notes and specialist review</h1>
           <p class="section-lead">
             Start with the gluing argument or go straight to a question about the latest paper.
@@ -6259,11 +6269,11 @@ def render_participate_main(
             <tr><th scope="row"><a href="/api/claims.json"><code>/api/claims.json</code></a></th><td><code>application/json</code></td><td>Primary campaign compiled claims, Layer 1 witnesses, audits, external index, and commentary.</td></tr>
             <tr><th scope="row"><a href="/api/tasks.json"><code>/api/tasks.json</code></a></th><td><code>application/json</code></td><td>Primary campaign tasks with horizons, verification contracts, and separated acceptance/resolution gates.</td></tr>
             <tr><th scope="row"><a href="/api/obstructions.json"><code>/api/obstructions.json</code></a></th><td><code>application/json</code></td><td>Recorded obstructions and scope clarifications (alias: <a href="/api/graveyard.json"><code>/api/graveyard.json</code></a>).</td></tr>
-            <tr><th scope="row"><a href="/api/assumptions.json"><code>/api/assumptions.json</code></a></th><td><code>application/json</code></td><td>Open, candidate, and refuted assumptions (<code>A01&ndash;A04</code>) with claim &amp; task dependency edges.</td></tr>
-            <tr><th scope="row"><a href="/api/junctions.json"><code>/api/junctions.json</code></a></th><td><code>application/json</code></td><td>Cross-repository research junctions (<code>J01&ndash;J04</code>) with typed <code>relationship</code> &amp; <code>result_anchor</code> provenance.</td></tr>
-            <tr><th scope="row"><a href="/api/revisions.json"><code>/api/revisions.json</code></a></th><td><code>application/json</code></td><td>Three revision comparisons from v1 through v4, with changes to source passages and audit coverage.</td></tr>
-            <tr><th scope="row"><a href="/api/changelog.json"><code>/api/changelog.json</code></a></th><td><code>application/json</code></td><td>Chronological campaign research changelog (<code>E01&ndash;E12</code>).</td></tr>
-            <tr><th scope="row"><a href="/api/questions.json"><code>/api/questions.json</code></a></th><td><code>application/json</code></td><td>15-minute specialist question packets (<code>Q01&ndash;Q04</code>) with falsification criteria.</td></tr>
+            <tr><th scope="row"><a href="/api/assumptions.json"><code>/api/assumptions.json</code></a></th><td><code>application/json</code></td><td>Open, candidate, and refuted assumptions (<code>{esc(p['assumptions'][0]['id'])}&ndash;{esc(p['assumptions'][-1]['id'])}</code>) with claim &amp; task dependency edges.</td></tr>
+            <tr><th scope="row"><a href="/api/junctions.json"><code>/api/junctions.json</code></a></th><td><code>application/json</code></td><td>Cross-repository research junctions (<code>{esc(p['junctions'][0]['id'])}&ndash;{esc(p['junctions'][-1]['id'])}</code>) with typed <code>relationship</code> &amp; <code>result_anchor</code> provenance.</td></tr>
+            <tr><th scope="row"><a href="/api/revisions.json"><code>/api/revisions.json</code></a></th><td><code>application/json</code></td><td>{len(p.get('revisions', []))} adjacent revision comparisons from v1 through v{esc(p['tracked_id'].split('v')[-1])}, with changes to source passages and audit coverage.</td></tr>
+            <tr><th scope="row"><a href="/api/changelog.json"><code>/api/changelog.json</code></a></th><td><code>application/json</code></td><td>Reverse-chronological campaign research changelog (<code>{esc(p['changelog'][-1]['id'])}&ndash;{esc(p['changelog'][0]['id'])}</code>).</td></tr>
+            <tr><th scope="row"><a href="/api/questions.json"><code>/api/questions.json</code></a></th><td><code>application/json</code></td><td>15-minute specialist question packets (<code>{esc(p['questions'][0]['id'])}&ndash;{esc(p['questions'][-1]['id'])}</code>) with falsification criteria.</td></tr>
             <tr><th scope="row"><a href="/api/reservations.json"><code>/api/reservations.json</code></a></th><td><code>application/json</code></td><td>Static pointer to authoritative live GitHub Issues labeled <code>task-reservation</code>.</td></tr>
             <tr><th scope="row"><a href="/tasks/T01/agent.txt"><code>/tasks/&lt;Tnn&gt;/agent.txt</code></a></th><td><code>text/plain</code></td><td>Self-contained per-task briefs (also at <code>/tasks/&lt;code&gt;/&lt;Tnn&gt;/agent.txt</code>).</td></tr>
             <tr><th scope="row"><a href="/schemas/index.json"><code>/schemas/index.json</code></a></th><td><code>application/json</code></td><td>Draft 2020-12 JSON Schemas: {schema_links}.</td></tr>

@@ -6,7 +6,8 @@
   "paper_anchors": {
     "v1": "Not claimed in v1; proposed sufficient criterion replacing Sec. 5.2 closed-cut gluing (Technical Note §'Two sufficient repairs')",
     "v2": "Not claimed in v2; proposed sufficient criterion replacing Sec. 5.3 closed-cut gluing (Technical Note §'Two sufficient repairs')",
-    "v4": "Proposed alternative to the gluing argument in §5.4, using the clock in Eqs. (5.4)–(5.7). The paper does not assume this comparison."
+    "v4": "Proposed alternative to the gluing argument in §5.4, using the clock in Eqs. (5.4)–(5.7). The paper does not assume this comparison.",
+    "v5": "Proposed alternative to the gluing argument in §5.4 (5.54), using the clock in Eqs. (5.4)–(5.7). Neither v5 nor S31's ModeWindow.lean supplies a confining momentum cost."
   },
   "required_by_claims": [
     "C07"

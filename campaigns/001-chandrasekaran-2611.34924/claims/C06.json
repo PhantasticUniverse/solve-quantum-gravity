@@ -2,7 +2,7 @@
   "id": "C06",
   "title": "Existence of states below a finite gravitational clock reading",
   "short_label": "Causal diamond\nclock-state existence",
-  "location": "v4 Secs. 5.1–5.2 (5.4)–(5.25), footnote 23, App. C.2 (C.11)–(C.18) and Sec. 7.2 (7.2), p. 68",
+  "location": "v5 Secs. 5.1–5.2 (5.4)–(5.25), footnote 24, App. C.2 (C.11)–(C.18) and Sec. 7.2 (7.2), p. 69",
   "statement": "The paper projects onto clock readings below a finite bound. It argues that for a sufficiently large bound the projection of the incoming Gaussian state is nonzero, so the causal diamond admits physical states.",
   "depends_on": [
     "C03"
@@ -10,7 +10,7 @@
   "status": "acknowledged_obligation",
   "substatus": "author_flagged_heuristic",
   "horizon": "programme",
-  "epistemic_note": "Footnote 23 calls the use of a classical tail estimate for noncommuting operators heuristic. Section 7.2 leaves density of the full clock domain open. A single surviving state would already establish non-emptiness.",
+  "epistemic_note": "Footnote 24 calls the use of a classical tail estimate for noncommuting operators heuristic. Section 7.2 leaves density of the full clock domain open. Audit 34 verifies v5's nonlinear clock Jensen bound (D.50) and hyperbolic shear inequalities (D.51)–(D.52), while a single surviving continuum state remains open.",
   "conditional_assumptions": [
     "The closed positive clock form defines a self-adjoint operator on the closure of its domain.",
     "The limit removing the focusing cutoff comes before the large-clock limit."
@@ -25,7 +25,7 @@
     "date": "2026-12-02T13:05Z",
     "rationale": "Primary anchors located (v2 Secs. 5.1–5.2, fn. 23, Sec. 4.6 fn. 18, App. C.2; v1 Sec. 5.1, fn. 18, App. C.2 & App. A.14/A.36); AI-assisted triage summary (not specialist physics review): Chandrasekaran frames Sec. 5.2 (v1: 5.1) as 'strong evidence' and explicitly acknowledges in v2 fn. 23 (v1 fn. 18) that transferring the classical focusing bound to noncommuting operators is heuristic. Audits 02 & 17 formalize 1-mode Mehler-Hardy collapse; Audit 08 adds finite-cutoff nonlinear-target evidence on linearized Ω₀; Audit 16 derives the exact H² parallel-propagator bracket (A.36) and checks P04; Audits 22 & 23 execute the J03 synthesis (spectral escape, Audit 16 × Mogni P05 reconciliation, capped vs. uncapped fluctuating corner area, H²/cubic Weyl ordering, boundary kernels, and a two-mode chiral clock alongside Romero P06); and Audit 25 (J05) proves the sharp A03 compactness-vs-escape dark-sector pincer. Whether the full continuum nonlinear 4D quantum clock (v2 Eqs. 5.4–5.5) admits a non-escaping bounded-clock sector remains open (T01)."
   },
-  "paper_version": "arXiv:2611.34924v4",
+  "paper_version": "arXiv:2611.34924v5",
   "revision_disposition": "re_anchored",
   "resolution_routes": [
     {
