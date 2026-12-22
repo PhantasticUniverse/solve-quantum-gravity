@@ -70,7 +70,7 @@
       "kind": "symbolic",
       "file": "audits/29-q04-conical-spin2-heat-kernel-and-6d-split/test_conical_spin2_heat_kernel.py",
       "symbol": "test_four_lever_sen_decomposition_and_all_failure_branches",
-      "scope": "Exact 4D four-lever decomposition certifying c_M = +106/45 (W_log = -106/45, c_D = 257/90, q = 257/302) under blunt-cone/Dirichlet/Delta K_4=0/gamma=1, vs. FM orbifold jump -> 91/45 (-1/3 shift), tangent/L^2 SO(3) ghost BC -> 77/90 (-3/2 shift), broad Kerr-ball spin -> 77/90, and Delta K_4 != 0 cancellation non-uniqueness."
+      "scope": "Exact 4D four-lever decomposition certifying c_M = +106/45 (W_log = -106/45, c_D = 257/90, q = 257/302) under blunt-cone/Dirichlet/Delta K_4=0/gamma=1, vs. sign-consistent continued C_alpha x S^2 FM jump -> 121/45 (+1/3 shift; 2026-12-22 erratum correcting original 91/45 sign mismatch), tangent/L^2 SO(3) ghost BC -> 77/90 (-3/2 shift), broad Kerr-ball spin -> 77/90, and Delta K_4 = -2/3 cancellation non-uniqueness."
     },
     {
       "claim_id": "C09",

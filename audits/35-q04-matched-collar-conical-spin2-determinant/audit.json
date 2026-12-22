@@ -1,0 +1,119 @@
+{
+  "audit_id": "35-q04-matched-collar-conical-spin2-determinant",
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "title": "Audit 35 (v5). Matched-collar conical spin-2 determinant, unified negative-mode theorem & 10D Weyl obstruction",
+  "claim_ids": [
+    "C09"
+  ],
+  "task_id": "T07",
+  "date": "2026-12-22T14:15Z",
+  "contract_tier": "certified_computation",
+  "paper_version": "arXiv:2611.34924v5",
+  "revision_disposition": "v5-native audit of fixed-area conical replica determinants in arXiv:2611.34924v5 Sec. 5.6 Eqs. (5.94)-(5.116) and App. D.4 Eqs. (D.75)-(D.88), extending Audit 29 with matched-collar SUSY/Krein analysis, Krein-ghost Ch.D BRST domain obstruction, 40-dps outward-rounded interval Rayleigh-Ritz negative-mode certificates, the general 10D algebraic Weyl tensor theorem under explicit hypotheses H1-H5, sign-locked Vassilevich Eq. (5.33) excised-tube boundary analysis with two alpha-dependent Robin counterexamples, and corrected 4D warped Schwarzschild checks.",
+  "provenance": "Clean-room certified symbolic (SymPy/Fraction), 40-dps outward-rounded interval (mpmath.iv), 30-dps quadrature (mpmath), and projected numerical (NumPy) audit using stdlib, sympy, numpy, mpmath, and pytest only (zero scipy). Primary sources verified directly: V. Chandrasekaran arXiv:2611.34924v5 Sec. 5.6 Eqs. (5.94)-(5.116) & App. D.4 Eqs. (D.75)-(D.88); D. V. Vassilevich hep-th/0306138 Eq. (5.33); D. V. Fursaev & G. Miele hep-th/9605153; D. V. Fursaev, A. Patrushev & S. N. Solodukhin arXiv:1306.4000; A. Sen arXiv:1205.0971; A. Blommaert & S. Colin-Ellerin arXiv:2405.12276v2 Eq. (4.27); D. Ageev arXiv:2612.15375v1; and Audit 29. Blind single-edit AST mutation audit (MUTATION_AUDIT.md, 2026-12-22T16:17Z): 3,742 mutants across all 3 implementation modules, 3,406/3,742 killed (2,918 AssertionError, 488 Exception/Timeout; full Round 3 re-run on collar_susy_and_negmodes.py with 120s retest of slow cases, strict ULP outward-rounding locks, and outward-rounded table ceilings), 229 function-wide strictly equivalent survivors, and 107 non-equivalent algorithmic-parameter, returned-symbol-assumption, input-coincidence, tolerance-masked, or guard-masked survivors. Independent specialist physics review (Layer 2) is pending.",
+  "summary": "Under explicit hypotheses H1-H5 (Ricci-flat near S, totally geodesic bolt II=0, FPS t<<delta^2 linear order, frozen-embedding metric+ghost sector, quasi-Euclidean Kerr), proves over all 10 algebraic Euclidean Weyl components that brane stabilization shifts 360 b_4 by -2880 K_exc C_{2323}, yielding general-bolt coefficients K_4^{bare} = (106/45) chi(S), Delta K_4 = -2 chi(S), K_4^{brane} = (16/45) chi(S) (212/45 -> 32/45 and d_n a_4^{brane}|_1 = +4 on Euclidean Schwarzschild S^2, assuming the global smooth baseline B = 212/45). First-order flatness alone holds iff d_n X_{remaining}|_1 = -4, replica entropy restoration alone holds iff (1 - n d_n) X|_1 = X(1) - X'(1) = +4 (e.g. constant X(n) = 4 without flatness), and simultaneous flatness plus unchanged-n=1-baseline entropy restoration holds iff X'(1) = -4 and X(1) = 0. Certifies exact SUSY factorizations, the corrected Ch.D divergence commutator (+2K div xi + 2K' xi_r), the Krein-ghost Ch.D BRST domain obstruction on the limit-circle window 1/2 < alpha < 1 (2 div xi = -B_{1,1} u_K = -2 nu r^{-nu-1} not in L^2(r dr)), and the unified completed-square negative-mode theorem backed by 12 40-dps outward-rounded mpmath.iv enclosures (noting the logarithmic-trial cutoff L > R_0 exp(alpha/(2(alpha-1))) order-of-limits constraint and zeta(0) invariance at fixed delta). Scopes ghost A_2 decoupling strictly to the naive 4D R_4=0 product ansatz (vs. -4/3 intrinsic R[q]/6 coupling), leaves once-per-tube embedding/edge modes open, pairs the replica-independent excised-tube lemma (local t<<eps^2 K_4=0) with both UV-finite (-8*lam/15) and Krein-like 720*S*E (-sigma'(1) tr E_bg) alpha-dependent Robin counterexamples, and verifies corrected 4D warped Schwarzschild near-horizon and projected l=2 Ch.C radial checks.",
+  "files": [
+    "audits/35-q04-matched-collar-conical-spin2-determinant/MUTATION_AUDIT.md",
+    "audits/35-q04-matched-collar-conical-spin2-determinant/PROOF.md",
+    "audits/35-q04-matched-collar-conical-spin2-determinant/audit.json",
+    "audits/35-q04-matched-collar-conical-spin2-determinant/collar_heat_kernel_and_weyl.py",
+    "audits/35-q04-matched-collar-conical-spin2-determinant/collar_susy_and_negmodes.py",
+    "audits/35-q04-matched-collar-conical-spin2-determinant/test_collar_heat_kernel_and_weyl.py",
+    "audits/35-q04-matched-collar-conical-spin2-determinant/test_collar_susy_and_negmodes.py",
+    "audits/35-q04-matched-collar-conical-spin2-determinant/test_warped_tube_and_bdy.py",
+    "audits/35-q04-matched-collar-conical-spin2-determinant/warped_tube_and_bdy.py"
+  ],
+  "layer1_witnesses": [
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/35-q04-matched-collar-conical-spin2-determinant/test_collar_susy_and_negmodes.py",
+      "symbol": "test_exact_susy_factorizations_partners_and_brane_positivity",
+      "scope": "Symbolic proof of weighted L^2(f dr) SUSY factorizations A_{k,s}^dag A_{k,s} = L_{k,s}[f;-s], B_{k,s}^dag B_{k,s} = L_{k,s}[f;+s], partner identity B_{k,s} = A_{k,s-1}^dag, regular tip-normalized k=s zero solutions, and product-collar form-domain nonnegativity of all 6 brane-stabilized channels (|c|=|s|; global O(b^-2) Schwarzschild modes not excluded)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/35-q04-matched-collar-conical-spin2-determinant/test_collar_susy_and_negmodes.py",
+      "symbol": "test_cone_product_couplings_diffeo_intertwining_and_corrected_chd_commutator",
+      "scope": "First-principles derivation of C_{alpha,delta} x R^2 curvature couplings (Delta_L, O_EH+O_gf, O_EH+O_gf+O_brane, D_gh), direct 4D O(eps^2) Ch.C quadratic action, off-shell pure-gauge obstruction, formal Ch.A diffeomorphism intertwining (L_CT xi)_{++} = A_{k,1} u_+ (broken by +2 K_delta in Delta_L), exact Ch.D commutator (+2 K div xi + 2 K' xi_r), AND Krein-ghost Ch.D BRST domain obstruction on f=alpha*r (inside the tip-L^2 limit-circle window 1/2 < alpha < 1, u_K = r^{-nu} gives A_{1,1} u_K = 0 but 2 div xi = -B_{1,1} u_K = -2*nu*r^{-nu-1} not in L^2(r dr) since exponent 1 - 2/alpha < -1, vs. Friedrichs u_F = r^{+nu} with B_{1,1} u_F = 0 and A_{1,1} u_F in L^2)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/35-q04-matched-collar-conical-spin2-determinant/test_collar_susy_and_negmodes.py",
+      "symbol": "test_unified_completed_square_theorem_and_sign_changing_collar_witness",
+      "scope": "Symbolic proof of the unified k=s completed-square identity (s^2-c^2 = -4 for bare O_EH+O_gf Ch.C, -12 for Delta_L Ch.A) yielding strict negative variational form values for every regular smooth profile (Phi = alpha*rho + O(1), Phi' = O(1), no curvature-sign assumption) and alpha > 1, exact affine-tail Ch.C logarithmic trial formula (requiring L > R_0 exp(alpha/(2(alpha-1))) for exact conical tails), and numerical witness on a sign-changing curvature collar (noting order-of-limits non-commutativity and zeta(0) invariance at fixed delta)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "numerical",
+      "file": "audits/35-q04-matched-collar-conical-spin2-determinant/test_collar_susy_and_negmodes.py",
+      "symbol": "test_12_certified_40dps_interval_rayleigh_ritz_enclosures",
+      "scope": "Twelve 40-digit outward-rounded mpmath.iv Rayleigh-Ritz enclosures (Rational-FPS, Hyperbolic-tanh, Gaussian-erf x alpha in {6/5, 2} x {Delta_L Ch.A, bare O_EH+O_gf Ch.C}) using 3328 interval cells on [2^-10, 128] plus exact analytic positive end bounds, certifying lambda_min(H_delta) <= -mu_cert / delta^2 < 0 in all 12 cases."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "numerical",
+      "file": "audits/35-q04-matched-collar-conical-spin2-determinant/test_collar_heat_kernel_and_weyl.py",
+      "symbol": "test_sharp_cone_friedrichs_and_krein_jumps_30dps",
+      "scope": "30-digit mpmath verification (< 1e-28) of sharp-cone Friedrichs a_1^F(alpha; s) against Hurwitz zeta regularization, exact Krein-vs.-Friedrichs heat-trace jump (+nu), and Dirichlet-ball Mellin zeta-determinant shift -2*nu*log(R/2) + log(Gamma(1+nu)/Gamma(1-nu))."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/35-q04-matched-collar-conical-spin2-determinant/test_collar_heat_kernel_and_weyl.py",
+      "symbol": "test_2d_cone_unification_table_and_susy_analyticity",
+      "scope": "Exact rational verification of SUSY analyticity across alpha = 1 and the 2D C_alpha x R^2 a_1/eps unification table: -5/3 (tip-removed Friedrichs, Blommaert-Colin-Ellerin Eq. 4.27), -17/3 (matched-collar delta->0 with ghost Krein jump -4, equal to brane-stabilized FPS), -23/3 (bare FPS with conserved non-SUSY excess 4), and spin-2-only Fursaev-Miele jump -13/3 -> -7/3 (+2)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/35-q04-matched-collar-conical-spin2-determinant/test_collar_heat_kernel_and_weyl.py",
+      "symbol": "test_general_10d_algebraic_weyl_tensor_theorem_and_replica_sum_rule",
+      "scope": "Symbolic proof over all 10 linearly independent algebraic Euclidean Weyl components C_{abcd} (verified rank 10, Bianchi, Ricci-flat) under H1-H5 that 360 b_4^{bare} = 424 C^2 + 3392 K_exc C_{2323} + 528 K_exc^2 and 360 b_4^{brane} = 424 C^2 + 512 K_exc C_{2323} - 432 K_exc^2, giving general totally-geodesic bolt coefficients K_4^{bare} = (106/45) chi(S), Delta K_4 = -2 chi(S), and K_4^{brane} = (16/45) chi(S) (specializing at chi(S) = 2 with smooth Schwarzschild baseline B = 212/45 to 212/45 -> 32/45, d_n a_4^{brane}|_1 = +4, flatness condition d_n X_{remaining}|_1 = -4, and entropy shift X(1) - X'(1), without claiming finite-n equality)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/35-q04-matched-collar-conical-spin2-determinant/test_collar_heat_kernel_and_weyl.py",
+      "symbol": "test_smooth_cap_vs_cut_annulus_action_and_neumann_bc",
+      "scope": "First-principles 4D background, 1st, and 2nd action variations confirming I_EH[cut]+I_GHY = I_EH[smooth]+s (O_brane is genuine, not double counting), exact normal-derivative cancellation at r=eps, smooth-at-tip 2nd variation cancellation, and conversion of cut-tube Ch.C natural BC from tachyonic Robin d'+(2/eps)d=0 to pure Neumann d'(eps)=0."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/35-q04-matched-collar-conical-spin2-determinant/test_collar_heat_kernel_and_weyl.py",
+      "symbol": "test_schur_complement_cigar_vs_cone_audit29_and_isolated_nambu_goto",
+      "scope": "Exact symbolic proof of the single-shared-area-zero-mode Schur complement det(H_n) = J_n^-2 det(H_{n,perp}), channel-by-channel cigar bulk a_4(M_1) vs. conical K_4 table, ghost A_2 product-ansatz caveat (0 only for naive 4D R_4=0 product ansatz vs. -4/3 under intrinsic S^2 R[q]/6 coupling; ghost tip sector open), Audit 29 continued-branch counterfactual diagnostic (91/45 -> 121/45, +2/3), and isolated Nambu-Goto Jacobi operator D_xi = -Delta_{S^2}+1/b^2 with a_2 = -4/3 (explicitly leaving once-per-tube embedding/edge/BRST sector open)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/35-q04-matched-collar-conical-spin2-determinant/test_warped_tube_and_bdy.py",
+      "symbol": "test_vassilevich_eq533_sign_locks_and_maxwell_duality",
+      "scope": "Exact sign lock of Vassilevich hep-th/0306138 Eq. (5.33) via unit 4-ball B^4 (-1/180, +29/180, -1/180), conformal scalar on geodesic cap B_{th0} subset S^4 (identically -1/180 for all th0 locking R_{abab}^{Vass} = -k_{ab}), and Maxwell electric-magnetic duality (-31/90 on B^4)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/35-q04-matched-collar-conical-spin2-determinant/test_warped_tube_and_bdy.py",
+      "symbol": "test_excised_tube_theorem_and_explicit_alpha_robin_counterexample",
+      "scope": "Exact excised 4D Schwarzschild tube boundary heat kernel a_4^{bdy}(r=eps) proving (1 - alpha d_alpha) a_4^{bdy}|_1 = 0 for all replica-independent local geometric BCs (yielding local t<<eps^2 K_4 = 0, not ruling out non-local t >= eps^2 winding), paired with TWO explicit alpha-dependent Robin counterexamples: UV-finite S_alpha = lam*(alpha^2-1)*eps/b^2 (-8*lam/15, +4 at lam=-15/2) and Krein-like S(alpha) = sigma(alpha)/eps via Vassilevich 720*S*E (-sigma'(1)*tr(E_bg), +8 on Ch.A)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/35-q04-matched-collar-conical-spin2-determinant/test_warped_tube_and_bdy.py",
+      "symbol": "test_corrected_warped_schwarzschild_expansion_and_k4_invariance",
+      "scope": "First-principles 4D warped Schwarzschild derivation of corrected -f''/f = K_exc + 1 + (2/3)*eta + O(r^2), V_warp = O(r^2/b^4), V_C^{EH} = (2 K_exc + 2 + (1/3)*eta) I_2, zero K_exc entry in Ch.D, and exact 360 b_4(K_exc, eta) showing O(eta K_exc) = O((1-alpha)^2) leaves first-order K_4 invariant (212/45 vs. 32/45)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "numerical",
+      "file": "audits/35-q04-matched-collar-conical-spin2-determinant/test_warped_tube_and_bdy.py",
+      "symbol": "test_s2_l2_rough_laplacian_and_corrected_projected_chc_numerics",
+      "scope": "Exact symbolic proof that T_{AB} = diag(sin^2 th, -sin^4 th) on unit S^2 satisfies -nabla^2 T = 2 T (l=2 rough-Laplacian eigenvalue 2/R_s^2), paired with corrected projected Ch.C radial stretched-grid checks (N=1200) verifying the alpha=0.75 logarithmic collapse trend (delta=1e-1 -> 1e-5) and alpha=1.25 -mu_0/delta^2 negative mode (scoped strictly to the projected Ch.C radial block)."
+    }
+  ]
+}

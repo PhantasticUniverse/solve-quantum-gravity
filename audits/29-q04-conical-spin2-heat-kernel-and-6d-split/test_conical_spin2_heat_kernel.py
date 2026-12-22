@@ -169,12 +169,16 @@ def test_four_lever_sen_decomposition_and_all_failure_branches():
     assert base["c_M"] == sp.Rational(106, 45)
     assert base["W_eff_action_log"] == -sp.Rational(106, 45)
 
-    # Branch 2: Fursaev-Miele singular orbifold contact term (+2/3) shifts c_M by -1/3 to 91/45!
+    # Branch 2: Sign-consistent algebraic continuation of the C_alpha x S^2 FM jump (+2/3)
+    # shifts K_4 by +2/3 (212/45 -> 242/45) and c_M by +1/3 (106/45 -> 121/45).
+    # (Self-corrected 2026-12-22 after Audit 36 Lean formalization caught a sign mismatch
+    #  between (alpha d_alpha - 1) and (1 - alpha d_alpha) that had produced 91/45.)
     fm_branch = four_lever_sen_decomposition(k4, fm_contact_jump=fm_jump)
-    assert fm_branch["c_M"] == sp.Rational(91, 45)
-    assert fm_branch["c_M"] - base["c_M"] == -sp.Rational(1, 3)
-    assert fm_branch["c_D"] == sp.Rational(227, 90)
-    assert fm_branch["q"] == sp.Rational(227, 272)
+    assert fm_branch["K4_eff"] == sp.Rational(242, 45)
+    assert fm_branch["c_M"] == sp.Rational(121, 45)
+    assert fm_branch["c_M"] - base["c_M"] == sp.Rational(1, 3)
+    assert fm_branch["c_D"] == sp.Rational(287, 90)
+    assert fm_branch["q"] == sp.Rational(287, 332)
 
     # Branch 3: Audit 28 SO(3) tangent/L^2 ghost zero-mode BC (3 modes, beta=3) shifts c_M by -3/2 to 77/90 (Sen singlet)
     ghost_branch = four_lever_sen_decomposition(k4, n_ghost_zero_modes=3, ghost_beta=3)
@@ -192,8 +196,8 @@ def test_four_lever_sen_decomposition_and_all_failure_branches():
     meas_branch = four_lever_sen_decomposition(k4, delta_k4_measure=dk_val)
     assert meas_branch["c_D"] - base["c_D"] == sp.Rational(7, 30)
     assert meas_branch["c_M"] - base["c_M"] == sp.Rational(7, 30)
-    # Exact cancellation check: Delta K_4 = +2/3 cancels FM contact jump, illustrating non-uniqueness without A09
-    cancel = four_lever_sen_decomposition(k4, fm_contact_jump=fm_jump, delta_k4_measure=fm_jump)
+    # Exact cancellation check: Delta K_4 = -2/3 cancels +2/3 FM contact jump, illustrating non-uniqueness without A09
+    cancel = four_lever_sen_decomposition(k4, fm_contact_jump=fm_jump, delta_k4_measure=-fm_jump)
     assert cancel["c_M"] == sp.Rational(106, 45)
 
 

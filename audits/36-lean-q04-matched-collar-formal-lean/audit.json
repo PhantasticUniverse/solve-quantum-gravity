@@ -1,0 +1,311 @@
+{
+  "audit_id": "36-lean-q04-matched-collar-formal-lean",
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "title": "Audit 36 (Lean 4). Indicial limit-circle windows, matched-collar heat-kernel bookkeeping, completed-square identity, and first-order replica flatness sum rule",
+  "claim_ids": [
+    "C09"
+  ],
+  "task_id": "T07",
+  "contract_tier": "lean_proof",
+  "date": "2026-12-22T14:25Z",
+  "paper_version": "arXiv:2611.34924v5",
+  "provenance": "Clean-room zero-dependency core Lean 4.36.0 (Init-only) formalization authored with AI assistance under the repository MIT license, tightened following independent adversarial referee review, motivated by Campaign 001 (Chandrasekaran arXiv:2611.34924v5), Ageev (arXiv:2612.15375v1), Sen (arXiv:1205.0971), Fursaev-Patrushev-Solodukhin (arXiv:1306.4000), and Fursaev-Miele (arXiv:hep-th/9605153). Independent specialist physics review is pending.",
+  "summary": "Core Lean 4.36.0 (71 authored public theorems, zero external dependencies, standard axioms only) verifies exact rational indicial limit-circle windows, Fursaev-Miele formal dipole limit-point regime for alpha >= 1 (physical dipole vanishes at smooth alpha = 1; non-L^2 on replica covers alpha > 1), SUSY k = s Krein/Friedrichs flips and rational a_1(alpha) analyticity across alpha = 1, the sharp-cone Krein-ghost Ch.D non-L^2 (tip-L^2 Krein domain 1/2 < alpha < 1) vs. Friedrichs Ch.A L^2 BRST domain obstruction, non-SUSY excess conservation (4 -> 0 under brane stabilization), 2D C_alpha x R^2 slope unification (-5/3, -17/3, -23/3; spin-2 -13/3 -> -7/3), ghost FPS-equals-Krein non-double-counting, the unified completed-square integrand identity and channel sign dichotomy (0 for |c| = |s|, -4 for bare Ch.C, -12 for Delta_L Ch.A), general-chi totally-geodesic bolt scaling with Gauss-equation extrinsic defect, the conditional H1-H5 first-order replica flatness and entropy-restoration sum rule over (n, B, C, xVal, xPrime : Rat) (frozen-embedding metric Hessian gives K_4 = 32/45 on chi = 2; formally certifying flatness alone iff X'(1) = -4, replica entropy restoration alone iff X(1) - X'(1) = +4 with explicit counterexample witness X(1) = 4, X'(1) = 0 restoring entropy without flatness, and simultaneous flatness plus unchanged-n=1-baseline entropy restoration iff X'(1) = -4 and X(1) = 0, invariant under shared area zero-mode subtraction), and a counterfactual continued-branch grafting diagnostic comparing Audit 29's 91/45 against 121/45 (not a physical Schwarzschild value). Continuum PDE/spectral realization, warped Schwarzschild ghost tip a_4 terms, BRST domain preservation beyond Ch.A, edge/embedding determinants, regulator matching, finite-angle O((n-1)^2) behavior, and ensemble identification remain open analytic obligations.",
+  "files": [
+    "audits/36-lean-q04-matched-collar-formal-lean/IndicialLimitCircle.lean",
+    "audits/36-lean-q04-matched-collar-formal-lean/CollarHeatKernelBookkeeping.lean",
+    "audits/36-lean-q04-matched-collar-formal-lean/MatchedCollarSynthesis.lean",
+    "audits/36-lean-q04-matched-collar-formal-lean/VerifyAxioms.lean",
+    "audits/36-lean-q04-matched-collar-formal-lean/PROOF.md",
+    "audits/36-lean-q04-matched-collar-formal-lean/lakefile.toml"
+  ],
+  "layer1_witnesses": [
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/IndicialLimitCircle.lean",
+      "symbol": "IndicialLimitCircle.limit_circle_iff_cleared",
+      "scope": "For alpha > 0, exact cleared-denominator characterization |k/alpha - s| < 1 iff (s - 1)*alpha < k < (s + 1)*alpha."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/IndicialLimitCircle.lean",
+      "symbol": "IndicialLimitCircle.limit_circle_replica_integer_iff",
+      "scope": "On every integer replica cover alpha = n >= 1, InLimitCircle k s n iff (s - 1)*n + 1 <= k <= (s + 1)*n - 1 (2n - 1 modes)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/IndicialLimitCircle.lean",
+      "symbol": "IndicialLimitCircle.dipole_limit_circle_global_iff",
+      "scope": "Spin-2 dipole mode (s = 2, k = 1) is limit-circle iff 1/3 < alpha < 1 for all alpha > 0."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/IndicialLimitCircle.lean",
+      "symbol": "IndicialLimitCircle.fm_dipole_fails_ge_one",
+      "scope": "For all alpha >= 1, the formal Fursaev-Miele radial indicial exponent satisfies 2/alpha - 3 <= -1 and lies in the limit-point regime (at smooth alpha = 1 the physical dipole tensor vanishes per Audit 29; non-L^2 divergence occurs on replica covers alpha > 1)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/IndicialLimitCircle.lean",
+      "symbol": "IndicialLimitCircle.fm_dipole_l2_replica_le_neg_two",
+      "scope": "On every integer replica cover n >= 2, the Fursaev-Miele dipole L^2 integrand exponent satisfies 2/n - 3 <= -2."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/IndicialLimitCircle.lean",
+      "symbol": "IndicialLimitCircle.susy_s1_limit_circle_iff",
+      "scope": "SUSY (s = 1, k = 1) mode is limit-circle iff alpha > 1/2 for all alpha > 0."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/IndicialLimitCircle.lean",
+      "symbol": "IndicialLimitCircle.susy_s2_limit_circle_global_iff",
+      "scope": "SUSY (s = 2, k = 2) mode is limit-circle iff 2/3 < alpha < 2 for all alpha > 0."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/IndicialLimitCircle.lean",
+      "symbol": "IndicialLimitCircle.susy_exponent_sign_flip_across_one",
+      "scope": "For s > 0 and alpha > 0, the SUSY indicial exponents s*(1 - 1/alpha) and s*(1/alpha - 1) strictly reverse sign across alpha = 1."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/IndicialLimitCircle.lean",
+      "symbol": "IndicialLimitCircle.susy_extension_flip_across_one",
+      "scope": "Inside the limit-circle window, selectSusyExtension flips Krein and Friedrichs across alpha = 1 for both c = -s and c = +s."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/IndicialLimitCircle.lean",
+      "symbol": "IndicialLimitCircle.susy_s1_plus_analytic_across_one",
+      "scope": "Rational cusp cancellation for s = 1, c = +1 to (1 - alpha)*(1 - 5*alpha)/(12*alpha) across alpha = 1."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/IndicialLimitCircle.lean",
+      "symbol": "IndicialLimitCircle.susy_s1_minus_analytic_across_one",
+      "scope": "Rational cusp cancellation for s = 1, c = -1 to (1 - alpha)*(13 - 5*alpha)/(12*alpha) across alpha = 1."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/IndicialLimitCircle.lean",
+      "symbol": "IndicialLimitCircle.susy_s2_plus_analytic_across_one",
+      "scope": "Rational cusp cancellation for s = 2, c = +2 to (1 - alpha)*(13 - 23*alpha)/(12*alpha) across alpha = 1."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/IndicialLimitCircle.lean",
+      "symbol": "IndicialLimitCircle.susy_s2_minus_analytic_across_one",
+      "scope": "Rational cusp cancellation for s = 2, c = -2 to (1 - alpha)*(37 - 23*alpha)/(12*alpha) across alpha = 1."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/IndicialLimitCircle.lean",
+      "symbol": "IndicialLimitCircle.susyCollarChannel_selection_dichotomy",
+      "scope": "Conditional interface dichotomy: any SusyCollarChannel switches between Krein and Friedrichs across alpha = 1."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/IndicialLimitCircle.lean",
+      "symbol": "IndicialLimitCircle.krein_ghost_chD_non_l2_vs_friedrichs_l2",
+      "scope": "On an exact orbifold cone (0 < alpha < 1, k = s = 1, nu = (1 - alpha)/alpha > 0), the Krein ghost Ch.D image exponent 1 - 2/alpha is strictly < -1 (non-L^2), whereas the Friedrichs ghost Ch.A image exponent 2/alpha - 3 is strictly > -1 (L^2)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/CollarHeatKernelBookkeeping.lean",
+      "symbol": "CollarHeatKernelBookkeeping.net_physical_dof_eq_two",
+      "scope": "Every 6-block de Donder GravityOperatorSpec has net physical DOF 10 - 8 = 2."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/CollarHeatKernelBookkeeping.lean",
+      "symbol": "CollarHeatKernelBookkeeping.anomaly_conservation_lichnerowicz_vs_offShell",
+      "scope": "Total weighted non-SUSY excess sum m_i*(c_i - |s_i|)_+ is conserved identically at 4 between Delta_L and bare O_EH + O_gf."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/CollarHeatKernelBookkeeping.lean",
+      "symbol": "CollarHeatKernelBookkeeping.braneStabilized_fully_susy_protected",
+      "scope": "Brane-stabilized O_EH + O_gf + O_brane has zero non-SUSY excess and all 6 channels SUSY-protected."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/CollarHeatKernelBookkeeping.lean",
+      "symbol": "CollarHeatKernelBookkeeping.susy_channel_matched_equals_fps",
+      "scope": "For every SUSY-protected channel, the matched-collar orbifold slope equals the smooth FPS slope identically."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/CollarHeatKernelBookkeeping.lean",
+      "symbol": "CollarHeatKernelBookkeeping.unification_2d_tip_removed_friedrichs",
+      "scope": "Tip-removed pure Friedrichs 2D slope sums to -7/3 (graviton) + 2/3 (ghost) = -5/3 for any GravityOperatorSpec."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/CollarHeatKernelBookkeeping.lean",
+      "symbol": "CollarHeatKernelBookkeeping.unification_2d_ghost_krein_jump",
+      "scope": "De Donder ghost Krein flip shifts the 2D ghost sector slope from +2/3 to -10/3 (exact jump -4)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/CollarHeatKernelBookkeeping.lean",
+      "symbol": "CollarHeatKernelBookkeeping.unification_2d_full_table",
+      "scope": "Exact 2D C_alpha x R^2 bookkeeping table reconciling -5/3 (Friedrichs), -17/3 (matched-collar / brane-stabilized), and -23/3 (bare FPS)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/CollarHeatKernelBookkeeping.lean",
+      "symbol": "CollarHeatKernelBookkeeping.unification_2d_spin2_fursaev_miele_jump",
+      "scope": "Spin-2 graviton-only 2D slope jumps by +2 from -13/3 (bare FPS) to -7/3 (Friedrichs / matched-collar / brane-stabilized)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/CollarHeatKernelBookkeeping.lean",
+      "symbol": "CollarHeatKernelBookkeeping.replica_entropy_op_linear_and_jump",
+      "scope": "Algebraic continued-branch identity: on f_cont(alpha) = alpha*fBulk + C*(1 - alpha) + J, (1 - alpha*d/dalpha) gives C + J while (alpha*d/dalpha - 1) gives -(C + J). Smooth alpha = 1 has J = 0; nonzero J is strictly the Audit 29 counterfactual diagnostic."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/CollarHeatKernelBookkeeping.lean",
+      "symbol": "CollarHeatKernelBookkeeping.baseline_schwarzschild_values",
+      "scope": "Exact rational baseline mapping K_4 = 212/45 to w_4 = 167/90, c_D = 257/90, q = 257/302, c_M = 106/45 (numerical arithmetic only, not ensemble identification)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/CollarHeatKernelBookkeeping.lean",
+      "symbol": "CollarHeatKernelBookkeeping.cAlphaS2_lichnerowicz_four_channel_shift",
+      "scope": "Four-channel Lichnerowicz bookkeeping on C_alpha x S^2: bgFactor = 1/3, Delta A_2/(4pi)^2 = +2/3, shifting -13/9 to -7/9."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/CollarHeatKernelBookkeeping.lean",
+      "symbol": "CollarHeatKernelBookkeeping.cAlphaS2_consistent_vs_audit29_sign",
+      "scope": "Counterfactual continued-branch grafting diagnostic (not a physical Schwarzschild value): additive +2/3 yields 242/45 and c_M = 121/45 vs. Audit 29's subtracted 182/45 and c_M = 91/45 (gap 2/3)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/CollarHeatKernelBookkeeping.lean",
+      "symbol": "CollarHeatKernelBookkeeping.schwarzschild_nonSusy_drop_shift",
+      "scope": "Under H1-H5, first-order 4D Ricci-flat Schwarzschild frozen-embedding metric Hessian shift Delta K_4 = -4: 212/45 -> 32/45, w_4 = -13/90, c_D = 77/90, q = 77/122, c_M = 16/45 (assuming nondegenerate c_M = K_4/2)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/CollarHeatKernelBookkeeping.lean",
+      "symbol": "CollarHeatKernelBookkeeping.bulk_product_ansatz_zero_bg_factor_vanishes",
+      "scope": "Naive bulk-product identity: assuming rBg = 0 and vBg = 0 gives deltaA2Over16Pi2 = 0 for any deltaA1. Does NOT prove warped 4D Schwarzschild ghost tip decoupling (OPEN)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/CollarHeatKernelBookkeeping.lean",
+      "symbol": "CollarHeatKernelBookkeeping.ghost_fps_equals_krein_no_double_count",
+      "scope": "Ghost FPS slope (-10/3) already equals the Krein-shifted matched-collar orbifold slope, so adding a Krein-minus-Friedrichs jump (-4) onto a 212/45 FPS baseline double-counts it."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/CollarHeatKernelBookkeeping.lean",
+      "symbol": "CollarHeatKernelBookkeeping.dichotomy_schwarzschild_vs_cAlphaS2",
+      "scope": "Identical 2D drop deltaA1 = +2 yields +2/3 on C_alpha x S^2 vs. -4 on Ricci-flat Schwarzschild (exact ratio -6)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/CollarHeatKernelBookkeeping.lean",
+      "symbol": "CollarHeatKernelBookkeeping.fixed_area_first_order_flatness_sum_rule",
+      "scope": "Conditional H1-H5 sum rule over (n, B, C, xVal, xPrime : Rat): formally certifies A'(1) = B - C (+4 for 212/45, 32/45), first-order flatness alone iff xPrime = -4, replica entropy restoration alone iff xVal - xPrime = +4 (with explicit Lean witness xVal = 4, xPrime = 0 restoring entropy without flatness), and simultaneous flatness plus unchanged-n=1-baseline entropy restoration iff xPrime = -4 and xVal = 0."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/CollarHeatKernelBookkeeping.lean",
+      "symbol": "CollarHeatKernelBookkeeping.shared_area_zero_mode_preserves_shift",
+      "scope": "Subtracting one shared scale-independent area zero mode (B -> B - 1, C -> C - 1) preserves B - C = +4 identically."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/CollarHeatKernelBookkeeping.lean",
+      "symbol": "CollarHeatKernelBookkeeping.totally_geodesic_bolt_k4_shift",
+      "scope": "For arbitrary Euler characteristic chi on a totally geodesic Ricci-flat bolt, K_4^bare(chi) = (106/45)*chi, K_4^brane(chi) = (16/45)*chi, Delta K_4(chi) = -2*chi, specializing to 212/45, 32/45, -4 at chi = 2."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/CollarHeatKernelBookkeeping.lean",
+      "symbol": "CollarHeatKernelBookkeeping.gauss_bolt_extrinsic_defect",
+      "scope": "Gauss-equation extrinsic defect Delta K_4 = -2*chi + (intH2 - intII2): topological value holds when totally geodesic (intH2 = intII2 = 0), while H = 0 alone with intII2 > 0 shifts strictly below -2*chi."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/MatchedCollarSynthesis.lean",
+      "symbol": "MatchedCollarSynthesis.nonSusy_collar_potential_sign_dichotomy",
+      "scope": "Integrated excess potential (c - |s|)_+ * (1 - alpha) is > 0 for alpha < 1, = 0 at alpha = 1, and < 0 for alpha > 1."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/MatchedCollarSynthesis.lean",
+      "symbol": "MatchedCollarSynthesis.completed_square_integrand_identity",
+      "scope": "Exact rational completed-square pointwise integrand identity for arbitrary (s, c, phi, phiP, phiPP, u, uP : Rat) with phi != 0, isolating the exact algebraic total derivative -c*(phiPP*u^2 + 2*(phiP - 1)*u*uP)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/MatchedCollarSynthesis.lean",
+      "symbol": "MatchedCollarSynthesis.completed_square_channel_sign_dichotomy",
+      "scope": "Excess coefficient s^2 - c^2 equals 0 for every SUSY-protected channel (|c| = |s|) and is < 0 for every c > |s| (-4 for bare O_EH + O_gf Ch.C, -12 for Delta_L Ch.A)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/MatchedCollarSynthesis.lean",
+      "symbol": "MatchedCollarSynthesis.analyticBridge_orbifold_consequences",
+      "scope": "Conditional orbifold consequences (alpha > 1/2, positive Gauss-Bonnet, Krein ghost extension, -4 2D ghost jump) from explicit MatchedCollarAnalyticBridge hypotheses."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/MatchedCollarSynthesis.lean",
+      "symbol": "MatchedCollarSynthesis.analyticBridge_replica_consequences",
+      "scope": "Conditional replica-cover consequences (negative Gauss-Bonnet, Friedrichs ghost extension, dipole L^2 exponent <= -1 and limit-point) from explicit MatchedCollarAnalyticBridge hypotheses."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/36-lean-q04-matched-collar-formal-lean/MatchedCollarSynthesis.lean",
+      "symbol": "MatchedCollarSynthesis.q04_matched_collar_master_synthesis",
+      "scope": "End-to-end rational synthesis combining indicial windows, dipole failure, anomaly conservation, 2D slope unification, 4D parametric dichotomy, and ghost FPS-equals-Krein non-double-counting (without asserting warped ghost decoupling or BRST preservation)."
+    }
+  ]
+}

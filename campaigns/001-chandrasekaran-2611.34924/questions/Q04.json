@@ -8,25 +8,27 @@
   "assumption_ids": [
     "A09"
   ],
-  "question": "Does the smoothed cone in Eq. (5.97) give the same first derivative at one replica as the graviton and ghost determinant on the branched geometry?",
-  "anchors": "v5 §5.6, Eqs. (5.94)–(5.105), (5.114)–(5.116) • Appendix D.4, Eqs. (D.94)–(D.97)",
-  "minimal_witness_or_countermodel": "In the two-dimensional cone model of Audit 29, the spin-2 dipole has finite norm with an angle deficit. It vanishes on the smooth sphere. With an excess angle its norm diverges. Which domain should one continue through one replica?",
+  "question": "Does the fixed-area constrained Hessian in v5 Eqs. (5.96)/(D.80) produce the same first replica derivative at n = 1 as the unconstrained smooth curvature coefficient K₄ = 212/45 used in Eq. (5.97)?",
+  "anchors": "v5 §5.6, Eqs. (5.94)–(5.107), (5.114)–(5.116) • Appendix D.4, Eqs. (D.75)–(D.97)",
+  "minimal_witness_or_countermodel": "Audits 35 & 36 prove two coupled obstructions: (i) by a unified completed-square identity, both Δ_L Ch.A and bare O_EH+O_gf Ch.C have δ⁻²-scale collar negative modes for every regular smooth profile and every α > 1; (ii) keeping the fixed-area multiplier Hessian O_brane removes collar negative modes via SUSY factorization, but across all 10 algebraic Euclidean Weyl components shifts the frozen-embedding metric K₄ on totally geodesic bolts by ΔK₄ = −2χ(S) (−4 on Schwarzschild S²: 212/45 → 32/45, flatness condition X'(1) = −4 and entropy shift X(1) − X'(1)), while on the tip-L² limit-circle window 1/2 < α < 1 the smoothing-selected Krein ghost maps via 2 div ξ = −B_{1,1} u_K to a non-L² cone-trace mode in Ch.D.",
   "competing_interpretations": [
     {
       "stance": "paper_reading",
-      "summary": "The smooth interior terms cancel between gluings. The curvature term at the tip and the shared modes then yield the one-loop contribution."
+      "summary": "The fixed-area multiplier cancels the conical area variation at ν = 1 − n, and once the complete embedding/edge-mode, ghost, and reduced-measure determinants are included together with the shared radius zero mode, the total logarithmic coefficient matches Sen's 212/45 → +106/45."
     },
     {
       "stance": "audit_concern",
-      "summary": "Does the same prescription handle localized modes, ghost boundary conditions and the continuation from integer covers? A surface term could change the derivative."
+      "summary": "Under H1–H5 on Schwarzschild S² the frozen-embedding metric Hessian yields K₄ = 32/45 (c_M = +16/45, derivative +4), not 212/45; no omitted sector X(n) satisfying both first-order flatness X'(1) = −4 and entropy restoration X(1) − X'(1) = +4 is computed in v5, and bare 212/45 operators suffer non-commuting δ → 0 vs. n → 1 negative-mode instabilities on replica covers."
     }
   ],
-  "consequence_if_yes": "This would support the cone step. The fixed-mass coefficient +106/45 still depends on the treatment of zero modes and angular momentum fluctuations.",
-  "consequence_if_no": "Compute the surface contribution before comparing the resulting fixed-mass logarithm with Eq. (5.116).",
+  "consequence_if_yes": "Requires exhibiting an explicit omitted sector X(n) (embedding/edge-mode, ghost tip, BRST, or reduced-measure Jacobian) with X'(1) = −4 for first-order flatness and controlled single-copy normalization X(1) so X(1) − X'(1) = +4 restores K₄ = 212/45, plus resolving the sharp-cone Krein-ghost Ch.D domain mismatch on 1/2 < α < 1 before +106/45 in Eq. (5.116) follows.",
+  "consequence_if_no": "If X'(1) ≠ −4, first-order one-loop flatness of the fixed-area replica weight fails at n = 1; if X(1) − X'(1) ≠ +4, the local logarithmic entropy coefficient shifts away from Sen's +106/45 (e.g., to +16/45 if X(1) = X'(1) = 0).",
   "audit_refs": [
     "06-sec53-sen-log-heat-kernel",
     "28-v3-c09-replica-zero-modes-and-sec47-gluing",
-    "29-q04-conical-spin2-heat-kernel-and-6d-split"
+    "29-q04-conical-spin2-heat-kernel-and-6d-split",
+    "35-q04-matched-collar-conical-spin2-determinant",
+    "36-lean-q04-matched-collar-formal-lean"
   ],
   "siphon_or_commentary_refs": [
     "S03",
