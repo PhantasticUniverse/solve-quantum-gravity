@@ -214,5 +214,17 @@
     "checked": "Core Lean 4.36.0 (71 public theorems, Init-only, standard axioms) formalizes conical indicial limit-circle windows, SUSY k = s Krein/Friedrichs flips, the sharp-cone Krein-ghost Ch.D non-L² exponent (tip-L² Krein window 1/2 < α < 1), the 2D slope table (−5/3, −17/3, −23/3), the completed-square integrand identity, the first-order replica flatness sum rule X'(1) = −4, and general-χ totally-geodesic bolt scaling.",
     "limit": "Certifies exact rational algebra and conditional implications; continuum PDE/spectral realization, regulator matching, single-copy X(1) normalization, finite-angle O((n−1)²) behavior, and ensemble identification remain open analytic obligations.",
     "source": "MatchedCollarSynthesis.lean"
+  },
+  "37": {
+    "scope": "Symbolic & numerical check",
+    "checked": "Proves that Audit 35's frozen-embedding shift is gauge-dependent (∂K₄/∂α_gf = −2; δ_β K₄ = +(16/3)λ²) while eliminating the co-moving extremal-surface embedding X_ext[g] restores two-parameter gauge invariance (−2 + 2 = 0 and +(16/3)λ² − (16/3)λ² = 0) and supplies ΔK₄^emb = +2 (X_emb(1) = 0, X'_emb(1) = −2; confirmed by local heat-kernel, Ward/Duhamel, and 3-grid convergence c₁ ≈ 0.9990), yielding bare K₄^ext = 122/45; establishes the corrected warped Krein jump E₀ν − sσν − (2/3)ν³ (coupled 3×3 Bessel check within 6.4×10⁻⁶) with linear ghost decoupling ΔK₄^{gh,K−F} = 0, the sharp-cone Friedrichs cusp 2d − 58/45 (32/45 vs. −148/45), the n > 1 Friedrichs H¹ form-domain BRST obstruction, a coupled Ch.A excised-tube BC counterexample, and the blind Sen fixed-mass identity.",
+    "limit": "Halves the original +4 discrepancy to +2 (K₄^ext,bare = 122/45) under the smooth linearized extremal-area prescription; the remaining X_unresolved(1) − X'_unresolved(1) = +2 target, physical identification of X_ext[g] with v5's fluctuating marginally trapped cut, BRST domain resolution, coupled oblique tube/ghost BCs, and charge/counterterm renormalization remain open.",
+    "source": "test_extremal_area_schur_and_gauge.py"
+  },
+  "38": {
+    "scope": "Abstract proof",
+    "checked": "Core Lean 4.36.0 (30 public theorems, Init-only, standard axioms) formalizes 2D trace cancellation, Jacobi Schur-complement completion, two-parameter (α_gf, β) gauge-derivative cancellation (−2 + 2 = 0, +(16/3)λ² − (16/3)λ² = 0), conditional bare K₄^ext = 122/45 accounting and residual +2 target, S² CKV 8/3 − 6 = −10/3 arithmetic, the blind Sen fixed-mass identity with nonzero m_p countertest, corrected warped centrifugal/Krein algebra E₀ν − sσν − (2/3)ν³ with universal O(ν²) linear ghost decoupling, sharp-cone Friedrichs cusp 2d − 58/45, n > 1 L²-vs.-H¹ BRST exponents, and the coupled Ch.A boundary counterexample.",
+    "limit": "Certifies exact rational algebra and conditional bridge implications; continuum heat-kernel remainder estimates, physical cut identification, BRST domain completion, coupled oblique tube/ghost BCs, and composite area renormalization remain open analytic obligations.",
+    "source": "ExtremalAreaSynthesis.lean"
   }
 }

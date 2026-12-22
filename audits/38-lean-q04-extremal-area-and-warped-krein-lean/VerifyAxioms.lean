@@ -1,0 +1,42 @@
+-- SPDX-License-Identifier: MIT
+import ExtremalAreaSchurGauge
+import WarpedKreinAndBrstDomains
+import ExtremalAreaSynthesis
+
+/-! Axiom inventory for every authored public theorem in Audit 38 (30 theorems).
+The repository Lean policy accepts declarations and imports only; replay these
+axiom queries from this directory using the stdin invocation in PROOF.md.
+
+#print axioms ExtremalAreaSchurGauge.surfTracelessSq_nonneg_and_zero_iff
+#print axioms ExtremalAreaSchurGauge.det2_expansion_trace_cancel
+#print axioms ExtremalAreaSchurGauge.jacobi_eig_schwarzschild_pos
+#print axioms ExtremalAreaSchurGauge.jacobi_schur_completed_square
+#print axioms ExtremalAreaSchurGauge.jacobi_schur_unique_minimizer
+#print axioms ExtremalAreaSchurGauge.full_extremal_area_schur_reduction
+#print axioms ExtremalAreaSchurGauge.delta_jacobian_vs_gaussian_factor
+#print axioms ExtremalAreaSchurGauge.extremal_gauge_ward_zero_derivative
+#print axioms ExtremalAreaSchurGauge.propagator_alpha_longitudinal_identity
+#print axioms ExtremalAreaSchurGauge.alpha_gf_gauge_cancellation
+#print axioms ExtremalAreaSchurGauge.two_parameter_gauge_cancellation
+#print axioms ExtremalAreaSchurGauge.emb_harmonic_numerator_sum
+#print axioms ExtremalAreaSchurGauge.emb_heat_kernel_moment_assembly
+#print axioms ExtremalAreaSchurGauge.conditional_extremal_area_122_45
+#print axioms ExtremalAreaSchurGauge.extremal_area_residual_target
+#print axioms ExtremalAreaSchurGauge.ckv_s2_zero_modes_and_primed_a2
+#print axioms ExtremalAreaSchurGauge.sen_fixed_mass_blind_and_mp_countertest
+
+#print axioms WarpedKreinAndBrstDomains.warped_centrifugal_exact_expansion
+#print axioms WarpedKreinAndBrstDomains.schwarzschild_rs_sq_and_liouville_potential
+#print axioms WarpedKreinAndBrstDomains.deltaA4_warped_krein_exact
+#print axioms WarpedKreinAndBrstDomains.ghost_linear_decoupling_and_counterexample
+#print axioms WarpedKreinAndBrstDomains.sharp_cone_friedrichs_cusp_theorem
+#print axioms WarpedKreinAndBrstDomains.replica_brst_l2_vs_h1_obstruction
+#print axioms WarpedKreinAndBrstDomains.susy_s2_irregular_limit_point_ge_two
+#print axioms WarpedKreinAndBrstDomains.chB_k0_projected_residual_nonzero
+#print axioms WarpedKreinAndBrstDomains.chA_pure_helicity_violates_coupled_bc
+#print axioms WarpedKreinAndBrstDomains.chB_opposite_helicity_harmonic_mode
+
+#print axioms ExtremalAreaSynthesis.extremalBridge_consequences
+#print axioms ExtremalAreaSynthesis.schwarzschild_witness_yields_122_45
+#print axioms ExtremalAreaSynthesis.q04_extremal_area_and_warped_krein_master_synthesis
+-/
