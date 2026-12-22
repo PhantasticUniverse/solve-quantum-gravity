@@ -1,0 +1,19 @@
+name = "q04_extremal_area_warped_krein_lean"
+version = "0.1.0"
+defaultTargets = ["ExtremalAreaSchurGauge", "WarpedKreinAndBrstDomains", "ExtremalAreaSynthesis", "VerifyAxioms"]
+
+[[lean_lib]]
+name = "ExtremalAreaSchurGauge"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "WarpedKreinAndBrstDomains"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "ExtremalAreaSynthesis"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "VerifyAxioms"
+moreLeanArgs = ["-DwarningAsError=true"]
