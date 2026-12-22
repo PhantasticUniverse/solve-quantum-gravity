@@ -3,8 +3,8 @@
   "title": "Null-cone quantization of gravity",
   "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity",
   "license": "MIT",
-  "version": "0.12.0",
-  "updated_utc": "2026-12-22T14:35Z",
+  "version": "0.13.0",
+  "updated_utc": "2026-12-22T19:25Z",
   "siphon_cutoff_utc": "2026-12-22T12:35Z",
   "schema_version": 7,
   "source": {
@@ -877,6 +877,52 @@
       "witness_count": 41,
       "contract_tier": "lean_proof",
       "paper_version": "arXiv:2611.34924v5"
+    },
+    {
+      "audit_id": "37-q04-extremal-area-gauge-invariance-and-warped-krein",
+      "title": "Audit 37 (v5). Co-moving extremal area, two-parameter gauge invariance, corrected warped Krein theorem & BRST/tube obstructions",
+      "claim_ids": [
+        "C09"
+      ],
+      "task_id": "T07",
+      "date": "2026-12-22T18:00Z",
+      "provenance": "Clean-room certified symbolic (SymPy/Rational), 35-dps quadrature (mpmath), and high-precision numerical (NumPy block-Schur Talbot contour & coupled half-integral Bessel spectral) audit using stdlib, sympy, numpy, mpmath, and pytest only (zero scipy). Primary sources verified directly: V. Chandrasekaran arXiv:2611.34924v5 Sec. 5.6 Eqs. (5.67), (5.94)-(5.116) & App. D.4 Eqs. (D.75)-(D.97); X. Dong, D. Harlow & D. Marolf arXiv:1811.05382; X. Dong & D. Marolf arXiv:1910.06329; F. Bastianelli, R. Bonezzi & M. Melis arXiv:2206.13287 Eqs. (35)-(36); I. G. Avramidi & G. Esposito hep-th/9708163; D. V. Vassilevich hep-th/0306138; S. N. Solodukhin arXiv:1502.03758 Eqs. (5.27)-(5.28); A. Sen arXiv:1205.0971; and Audit 35. Incorporates corrections from independent referee reviews (quartic +r^4/(48 b^2) in R_s^2, 6-zero-mode S^2 CKV a_2' = -10/3, centrifugal term in Delta a_4^{K-F}, cancellation-free Schwarzschild geometry and exact -(7/15) r^2 Liouville fallback, n > 1 Friedrichs H^1 obstruction, coupled Ch.A + trace tube BC counterexample, and non-closing blind-identity/m_p countertest). Blind single-edit AST mutation audit (2026-12-22T20:43Z, see MUTATION_AUDIT.md): Round 1 tested 4,108 mutants (3,488 killed); Round 2 hardened invariants + 120s retest of all 96 timeouts (3,698/4,108); Round 3 full re-run of the edited warped_krein_brst_and_tube_obstructions.py (1,574 mutants + 120s retest of all 6 timeouts) and cross-platform < 1e-8 recheck of extremal_area_schur_and_gauge.py (2,560 mutants) killed 3,685/4,134 (89.1%: 3,273 assert, 412 exc/TO including 69 genuine >120s SymPy hangs, 0 surviving timeouts), leaving 449 survivors (270 function-wide strictly equivalent / 179 non-equivalent; 12 returned Basic/MatrixBase assumption metadata changes AST-verified).",
+      "summary": "Under the smooth-background, linearized-replica extremal-area prescription on 4D Euclidean Schwarzschild, proves that Audit 35's frozen-embedding brane (Delta K_4^{frozen} = -4, K_4 = 32/45) violates normal diffeomorphism invariance and is gauge-dependent in two independent families (d/d(alpha_gf) Delta K_4^{frozen} = -2; delta_beta Delta K_4^{frozen} = +(16/3) lam^2 for G_beta = G - beta d tr(h), lam = beta/(1-2 beta)), whereas the co-moving extremal surface H_a[g, X_ext] = 0 adds Delta K_4^{emb} = +2 (X_emb(1) = 0, X_emb'(1) = -2) via three independent analytic routes (local coincident heat kernel 1/3+2/3=1, exact 7x7 coupled Duhamel, and (D_gh, Ch.A) Ward-identity Duhamel) plus 3-grid numerical convergence (N in {72, 144, 216}, c_1 = 0.998985), cancelling both gauge dependences identically (-2+2=0 and +(16/3) lam^2 - (16/3) lam^2 = 0) and yielding K_4^{ext,bare} = 122/45 (a_4'(1) = +2), leaving X_unresolved(1) - X_unresolved'(1) = +2 OPEN. Contrasts the slaved extremal surface (zero net det J under common regulator) against the integrated fluctuating brane (carrying -4/3 log(b/l_P) and a non-analytic +(2/3) log(1-n) branch point at n = 1), notes the flat T^2 zero-mode caveat, and proves that the restricted fixed-mass Legendre check is a structural blind identity independent of brane coefficient a while general m_n = m_1 + (n-1) m_p leaves residual m_p/(2 m_1) != 0 (explicitly contrasting G_N renormalization -23/6 vs. bare contraction -2 and Euler counterterm -32 pi^2 c_3 chi(S)). Certifies the corrected exact single-channel warped-Schwarzschild Krein-vs-Friedrichs formula Delta a_4^{K-F} = E_0*nu - s*sigma*nu - (2/3)*nu^3 (establishing linearized ghost decoupling Delta K_4^{gh,K-F} = 0 while refuting the omitted-centrifugal -1/24 via a cancellation-free coupled 3x3 half-integral Bessel spectral solver confirming -1/3 within 6.4e-6 and +1/6 within 2.3e-6), proves the absolute sharp-cone Friedrichs cusp theorem K_{4,F} = 2*d - 58/45 (32/45 vs. -148/45, restored to 32/45 by excess Ch.A/Ch.B Krein flips +8-4=+4), certifies the n > 1 BRST Friedrichs H^1 form-domain obstruction and unconditional Krein non-L^2 Ch.A obstruction, proves the coupled Ch.A + transverse-trace tube BC counterexample (B_c = -v != 0 refuting decoupled 10-component tube BCs), and exhibits 2D vanishing-capacity logarithmic decoupling (1/log(R/delta)).",
+      "files": [
+        "audits/37-q04-extremal-area-gauge-invariance-and-warped-krein/MUTATION_AUDIT.md",
+        "audits/37-q04-extremal-area-gauge-invariance-and-warped-krein/PROOF.md",
+        "audits/37-q04-extremal-area-gauge-invariance-and-warped-krein/audit.json",
+        "audits/37-q04-extremal-area-gauge-invariance-and-warped-krein/extremal_area_schur_and_gauge.py",
+        "audits/37-q04-extremal-area-gauge-invariance-and-warped-krein/test_extremal_area_schur_and_gauge.py",
+        "audits/37-q04-extremal-area-gauge-invariance-and-warped-krein/test_warped_krein_brst_and_tube_obstructions.py",
+        "audits/37-q04-extremal-area-gauge-invariance-and-warped-krein/warped_krein_brst_and_tube_obstructions.py"
+      ],
+      "witness_count": 11,
+      "contract_tier": "certified_computation",
+      "paper_version": "arXiv:2611.34924v5",
+      "revision_disposition": "v5-native follow-on to Audit 35 investigating the co-moving extremal surface Schur complement, two-parameter gauge invariance (alpha_gf and non-harmonic beta families), corrected warped-Schwarzschild Krein-vs-Friedrichs a_4 theorem, n > 1 BRST H^1 form-domain obstruction, coupled Ch.A excised-tube BC counterexample, and structural fixed-mass Legendre accounting for arXiv:2611.34924v5 Sec. 5.6 and App. D.4. Halves the Audit 35 +4 discrepancy to +2 (K_4^{ext,bare} = 122/45) while explicitly keeping Q04 and closure gates G1-G7 OPEN."
+    },
+    {
+      "audit_id": "38-lean-q04-extremal-area-and-warped-krein-lean",
+      "title": "Audit 38 (Lean 4). Smooth extremal-area Schur reduction, two-parameter gauge invariance, corrected warped Krein jump, absolute Friedrichs cusp, and n > 1 BRST form-domain obstruction",
+      "claim_ids": [
+        "C09"
+      ],
+      "task_id": "T07",
+      "date": "2026-12-22T18:00Z",
+      "provenance": "Clean-room zero-dependency core Lean 4.36.0 (Init-only) formalization authored with AI assistance under the repository MIT license, scoped strictly to referee-verified rational theorems and explicit obstructions following independent adversarial review of Campaign 001 Q04 (Chandrasekaran arXiv:2611.34924v5, Sen arXiv:1205.0971, Ageev arXiv:2612.15375v1, Bastianelli-Bonezzi-Melis arXiv:2206.13287, Avramidi-Esposito arXiv:hep-th/9708163, and Vassilevich arXiv:hep-th/0306138). Independent specialist physics review is pending.",
+      "summary": "Core Lean 4.36.0 (30 authored public theorems, zero external dependencies, standard axioms only) formalizes the referee-approved algebraic core for Q04: (1) 2D determinant expansion and exact metric-trace cancellation (h11^2 + 2*h12^2 + h22^2 = hHat_sq + (1/2)*hT^2), (2) Schwarzschild normal Jacobi positivity and Schur-complement completed square (-p^2/(2*j) <= 0), (3) finite-dimensional delta-functional Jacobian cancellation vs. Gaussian brane factor, (4) abstract Ward-identity bridge and two-parameter gauge cancellation (-2 + 2 = 0 for alpha_gf; +(16/3)*lambda^2 - (16/3)*lambda^2 = 0 for G_beta = G - beta d tr(h)), (5) coincident heat-kernel harmonic numerator sum and moments (1/3 + 2/3 = 1), conditional bare extremal-area accounting (212/45 - 4 + 2 = 122/45, (61/45)*chi, w_4 = 77/90, c_D = 167/90, q = 167/212, c_M = 61/45), and residual target (X_unresolved(1) - X_unresolved'(1) = +2; X_unresolved'(1) = -2 and X_unresolved(1) = 0 with unchanged smooth baseline), (6) S^2 CKV zero-mode count (3 + 3 = 6; a_2' = 8/3 - 6 = -10/3), (7) blindness of the Sen fixed-mass Gaussian cancellation to brane shift a with nonzero m_p countertest, (8) exact warped centrifugal expansion, 4D Liouville potential V_L(0) = 2/(3*b^2), corrected single-channel warped Krein jump E_0*nu - s*sigma*nu - (2/3)*nu^3, linear O(nu) ghost decoupling (1/3 - 2/3 + 1/3 = 0), and finite-angle counterexample at nu = 1/2 (-1/3 and +1/6 vs. buggy -1/24), (9) absolute sharp-cone Friedrichs cusp theorem (2*d - 58/45: 32/45 deficit, -148/45 excess, +8 - 4 = +4 smoothing restoration), (10) signed n > 1 BRST L^2 (1 - 2/n > -1) vs. Friedrichs H^1 (-1 - 2/n < -1) form-domain obstruction, unconditional Krein ghost non-L^2 Ch.A image (-3 + 2/n < -1), and k = s = 2 limit-point failure for n >= 2, and (11) explicit coupled Ch.A excised-tube boundary counterexample (B_c = -v = 0 kills every nonzero pure-helicity ansatz v = -u, c = 0). Continuum PDE/spectral realization, physical embedding equivalence with the fluctuating Lorentzian cut, functional measure, full nonzero-momentum metric-ghost BRST boundary conditions, Lopatinskii-Shapiro ellipticity, regulator equivalence, charge renormalization, and fixed-mass conversion remain open analytic obligations.",
+      "files": [
+        "audits/38-lean-q04-extremal-area-and-warped-krein-lean/ExtremalAreaSchurGauge.lean",
+        "audits/38-lean-q04-extremal-area-and-warped-krein-lean/WarpedKreinAndBrstDomains.lean",
+        "audits/38-lean-q04-extremal-area-and-warped-krein-lean/ExtremalAreaSynthesis.lean",
+        "audits/38-lean-q04-extremal-area-and-warped-krein-lean/VerifyAxioms.lean",
+        "audits/38-lean-q04-extremal-area-and-warped-krein-lean/PROOF.md",
+        "audits/38-lean-q04-extremal-area-and-warped-krein-lean/lakefile.toml"
+      ],
+      "witness_count": 30,
+      "contract_tier": "lean_proof",
+      "paper_version": "arXiv:2611.34924v5"
     }
   ],
   "siphon_sources": [
@@ -884,12 +930,12 @@
       "id": "S01",
       "is_self": true,
       "name": "PhantasticUniverse/solve-quantum-gravity (this repo)",
-      "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity/tree/v0.12.0",
+      "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity/tree/v0.13.0",
       "license": "MIT",
-      "date": "2026-12-22T14:50Z",
+      "date": "2026-12-22T19:25Z",
       "replay_status": "in_repo_ci_verified",
-      "stack": "Lean 4.36.0 (core Init, leanchecker, std axioms only), SymPy, mpmath, NumPy, PyYAML, isolated zero-skip pytest (36 suites: 316 Lean 4 checks + 437 SymPy/numerical tests = 753 witnesses across 11/11 claims; full CI spec in GOVERNANCE.md)",
-      "model_provenance": "Operator-directed multi-model runs under @PhantasticUniverse (Xavier Butler maintains infrastructure only; claims zero scientific authorship): Audits 01-04 & 29-34 (Gemini 4 Neon); Audits 05, 07, 09, 11, 12, 13, 15, 17, 19, 21, 23, 25 & 26 (OpenAI Codex / GPT-6.2, labeled Team Astra); Audits 06, 08, 10, 14, 16, 18, 20, 22, 24, 27 & 28 (Claude Opus 5.5 via Claude Code, labeled Team Opus); Audits 35-36 (multi-model clean-room collaboration combining Gemini Neon/Helium, GPT-6.3 Astra, and Claude Opus 1M adversarial reviews). Independent specialist peer review: none yet.",
+      "stack": "Lean 4.36.0 (core Init, leanchecker, std axioms only), SymPy, mpmath, NumPy, PyYAML, isolated zero-skip pytest (38 suites: 346 Lean 4 checks + 448 SymPy/numerical tests = 794 witnesses across 11/11 claims; full CI spec in GOVERNANCE.md)",
+      "model_provenance": "Operator-directed multi-model runs under @PhantasticUniverse (Xavier Butler maintains infrastructure only; claims zero scientific authorship): Audits 01-04 & 29-34 (Gemini 4 Neon); Audits 05, 07, 09, 11, 12, 13, 15, 17, 19, 21, 23, 25 & 26 (OpenAI Codex / GPT-6.2, labeled Team Astra); Audits 06, 08, 10, 14, 16, 18, 20, 22, 24, 27 & 28 (Claude Opus 5.5 via Claude Code, labeled Team Opus); Audits 35-38 (multi-model clean-room collaboration combining Gemini Neon/Helium, GPT-6.3 Astra, and Claude Opus 1M adversarial reviews). Independent specialist peer review: none yet.",
       "summary": "The ledger links Lean proofs, symbolic calculations and numerical tests to the claims they address. Each audit has an example and a scope limit in the evidence index. Check the source and version before applying a result to the physical model.",
       "claims_touched": [
         "C01",
@@ -6572,7 +6618,7 @@
       "status": "open_or_blocked",
       "substatus": "blocked_upstream",
       "horizon": "conditional",
-      "epistemic_note": "Audits 06, 28, and 29 check the smooth heat kernel, zero modes, and conical prescriptions. Audits 35 and 36 (Lean 4.36.0) prove that under explicit hypotheses H1–H5 on a totally geodesic Ricci-flat bolt, the frozen-embedding fixed-area metric Hessian shifts K₄ by −2χ(S) (−4 on Schwarzschild S²: 212/45 → 32/45, assuming the smooth baseline 212/45), while bare operators carry δ⁻²-scale collar negative modes for every α > 1 and Krein-ghost modes on 1/2 < α < 1 violate L² in Ch.D; first-order flatness alone holds iff X'(1) = −4, replica entropy restoration alone holds iff X(1) − X'(1) = +4 (e.g. X(n) = 4 without flatness), and simultaneous flatness plus unchanged-n=1-baseline entropy restoration holds iff X'(1) = −4 and X(1) = 0.",
+      "epistemic_note": "Audits 06, 28, and 29 check the smooth heat kernel, zero modes, and conical prescriptions. Audits 35 and 36 (Lean 4.36.0) proved under H1–H5 that the frozen-embedding fixed-area metric Hessian shifts K₄ by −2χ(S) (−4 on Schwarzschild S²: 212/45 → 32/45), while bare operators carry δ⁻²-scale collar negative modes for α > 1 and Krein-ghost modes on 1/2 < α < 1 fail L² in Ch.D. Audits 37 and 38 (Lean 4.36.0) constructively halve the +4 gap: Audit 35's frozen-embedding 32/45 is gauge-dependent (∂K₄/∂α_gf = −2, δ_β K₄ = +(16/3)λ²), while eliminating the co-moving extremal surface X_ext[g] restores two-parameter gauge invariance (−2 + 2 = 0, +(16/3)λ² − (16/3)λ² = 0) and supplies ΔK₄^emb = +2 (X_emb(1) = 0, X'_emb(1) = −2), yielding conditional bare K₄^ext = 122/45 (a₄'(1) = +2) and closing the linear ghost Krein caveat (ΔK₄^{gh,K−F} = 0 via −2/3 + 1/3 + 1/3 = 0). Recovering 212/45 still requires X_unresolved(1) − X'_unresolved(1) = +2 (X'_unresolved(1) = −2 with unchanged baseline), while n > 1 Friedrichs ghost images r^{-1/n} still fail the H¹ form domain and a coupled Ch.A + transverse-trace counterexample refutes decoupled 10-component excised-tube BCs.",
       "conditional_assumptions": [
         "C07 gives a finite-dimensional diamond state space. The entropy comparison uses fixed mass and sums over angular momenta."
       ],
@@ -6624,7 +6670,20 @@
         "audits/36-lean-q04-matched-collar-formal-lean/MatchedCollarSynthesis.lean",
         "audits/36-lean-q04-matched-collar-formal-lean/VerifyAxioms.lean",
         "audits/36-lean-q04-matched-collar-formal-lean/PROOF.md",
-        "audits/36-lean-q04-matched-collar-formal-lean/lakefile.toml"
+        "audits/36-lean-q04-matched-collar-formal-lean/lakefile.toml",
+        "audits/37-q04-extremal-area-gauge-invariance-and-warped-krein/MUTATION_AUDIT.md",
+        "audits/37-q04-extremal-area-gauge-invariance-and-warped-krein/PROOF.md",
+        "audits/37-q04-extremal-area-gauge-invariance-and-warped-krein/audit.json",
+        "audits/37-q04-extremal-area-gauge-invariance-and-warped-krein/extremal_area_schur_and_gauge.py",
+        "audits/37-q04-extremal-area-gauge-invariance-and-warped-krein/test_extremal_area_schur_and_gauge.py",
+        "audits/37-q04-extremal-area-gauge-invariance-and-warped-krein/test_warped_krein_brst_and_tube_obstructions.py",
+        "audits/37-q04-extremal-area-gauge-invariance-and-warped-krein/warped_krein_brst_and_tube_obstructions.py",
+        "audits/38-lean-q04-extremal-area-and-warped-krein-lean/ExtremalAreaSchurGauge.lean",
+        "audits/38-lean-q04-extremal-area-and-warped-krein-lean/WarpedKreinAndBrstDomains.lean",
+        "audits/38-lean-q04-extremal-area-and-warped-krein-lean/ExtremalAreaSynthesis.lean",
+        "audits/38-lean-q04-extremal-area-and-warped-krein-lean/VerifyAxioms.lean",
+        "audits/38-lean-q04-extremal-area-and-warped-krein-lean/PROOF.md",
+        "audits/38-lean-q04-extremal-area-and-warped-krein-lean/lakefile.toml"
       ],
       "layer1_witnesses": [
         {
@@ -7354,6 +7413,293 @@
           "symbol": "MatchedCollarSynthesis.q04_matched_collar_master_synthesis",
           "scope": "End-to-end rational synthesis combining indicial windows, dipole failure, anomaly conservation, 2D slope unification, 4D parametric dichotomy, and ghost FPS-equals-Krein non-double-counting (without asserting warped ghost decoupling or BRST preservation).",
           "audit_id": "36-lean-q04-matched-collar-formal-lean"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/37-q04-extremal-area-gauge-invariance-and-warped-krein/test_extremal_area_schur_and_gauge.py",
+          "symbol": "test_fermi_schwarzschild_quartic_metric_extremal_area_and_ckv_zero_modes",
+          "scope": "Symbolic ODE proof of Schwarzschild R_s^2 = b^2 + r^2/2 + r^4/(48 b^2) (positive +1/48, rejecting -1/48), Fermi-coordinate second variation Area^{(2)}[h, xi] with exact 2D trace cancellation and strictly positive Jacobi operator J = (-Delta_{S^2} + 1/b^2) I_2, curved Ward identity P = G - div_perp P_A, normal diffeomorphism equivariance P L v = -J v^perp|_S, exact 6-zero-mode S^2 CKV operator (3 polar + 3 axial at l=1 giving a_2'(S^2, D_CKV) = 8/3 - 6 = -10/3, rejecting -1/3), and flat Schur momentum contraction M_{ab} = (1/2) k_||^2 delta_{ab}.",
+          "audit_id": "37-q04-extremal-area-gauge-invariance-and-warped-krein"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/37-q04-extremal-area-gauge-invariance-and-warped-krein/test_extremal_area_schur_and_gauge.py",
+          "symbol": "test_slaved_extremal_vs_integrated_fluctuating_brane_branch_point",
+          "scope": "Symbolic proof of the algebraic Schur-complement identity for A_ext^{(2)} = -(1/4)||h_hat_T||^2 - (1/2)<P h, J^{-1} P h>, finite-dimensional Jacobian cancellation for the slaved extremal surface 1 = int DX delta(H_a) |det J|, and exact evaluation of the integrated fluctuating brane Gaussian factor (det(nu J))^{-1/2} yielding both -(4/3) log(b/l_P) and a non-analytic +(2/3) log(1 - n) branch point at n = 1.",
+          "audit_id": "37-q04-extremal-area-gauge-invariance-and-warped-krein"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/37-q04-extremal-area-gauge-invariance-and-warped-krein/test_extremal_area_schur_and_gauge.py",
+          "symbol": "test_two_parameter_gauge_invariance_alpha_gf_and_beta_families",
+          "scope": "Symbolic proof of two-parameter smooth-background gauge invariance of the logarithmic extremal-area insertion: (a) de Donder weight alpha_gf via K_alpha^{-1} = K_1^{-1} + ((alpha-1)/2) L D^{-2} L^dag giving d/d(alpha_gf) Delta K_4^{frozen} = -2 and d/d(alpha_gf) Delta K_4^{emb} = +2 (sum = 0, via both curved Duhamel and local Ricci-flat ghost kernel); (b) non-harmonic gauge G_beta h = G h - beta d tr(h) (lam = beta/(1-2 beta)) via exact congruence S^H K_beta S = K_1 giving zero linear-in-lam 1/t shift and quadratic shifts +(16/3) lam^2 vs. -(16/3) lam^2 (sum = 0); plus Bastianelli-Bonezzi-Melis / 't Hooft-Veltman smooth off-shell bulk identity.",
+          "audit_id": "37-q04-extremal-area-gauge-invariance-and-warped-krein"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/37-q04-extremal-area-gauge-invariance-and-warped-krein/test_extremal_area_schur_and_gauge.py",
+          "symbol": "test_independent_F_emb_local_duhamel_ward_and_torus_zero_mode_caveat",
+          "scope": "Three independent symbolic derivations of F_emb(t) = b^2/t^2 + 1/t + O(log t) (Delta K_4^{emb} = +2, X_emb(1) = 0, X_emb'(1) = -2) on 4D Euclidean Schwarzschild: (a) local off-diagonal coincident heat kernel (B-B + B-tr + tr-tr -> 1/3 + 2/3 = 1), (b) exact 7x7 coupled polar Schwarzschild Duhamel with exact D_+ decoupling, and (c) independent (D_gh, Ch.A) curved Ward-identity Duhamel matching (b) identically for all tau > 0; paired with the flat T^2 bolt zero-mode caveat (Tr' e^{t Delta_{T^2}}/t = A/(4 pi t^2) - 1/t + O(e^{-c/t}) despite chi(T^2) = 0).",
+          "audit_id": "37-q04-extremal-area-gauge-invariance-and-warped-krein"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/37-q04-extremal-area-gauge-invariance-and-warped-krein/test_extremal_area_schur_and_gauge.py",
+          "symbol": "test_3grid_radial_convergence_F_emb_numerical",
+          "scope": "3-grid radial convergence verification (N in {72, 144, 216} at t in {0.016, 0.008, 0.004}) of F_emb(t) on exact 7x7 coupled Schwarzschild using a vectorized block-Schur Talbot contour solver cross-checked against direct dense eigh (err < 1e-8 across BLAS backends: 2.78e-10 Apple Accelerate, 2.98e-9 Linux OpenBLAS; < 3e-12 relative), confirming monotone grid convergence (grid err < 2e-4) and continuum t -> 0 intercept c_1 = 0.998985 (t + t log t fit) / 0.995767 (linear fit), matching +1 within 0.005 while excluding 0 and +2.",
+          "audit_id": "37-q04-extremal-area-gauge-invariance-and-warped-krein"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/37-q04-extremal-area-gauge-invariance-and-warped-krein/test_extremal_area_schur_and_gauge.py",
+          "symbol": "test_bare_contraction_blind_identity_and_nonzero_mp_countertest",
+          "scope": "Symbolic certification of bare quadratic contraction Delta s_quad = -2 b^2/eps_UV^2 + 2 log(b/eps_UV) + O(1), gauge-invariant bare extremal-area coefficient K_4^{ext,bare} = 122/45 (a_4'(1) = +2, leaving X_unresolved(1) - X_unresolved'(1) = +2 open), structural blind-identity theorem showing fixed-mass S(M) is independent of brane coefficient a when m_n = m_1, exact nonzero m_p/(2 m_1) countertest when m_n = m_1 + (n-1) m_p, G_N bulk contact vs. quadratic contraction mismatch (-23/6 vs. -2, power ratio 2/pi at l_P), and Euler counterterm Delta S_Euler = -32 pi^2 c_3 chi(S).",
+          "audit_id": "37-q04-extremal-area-gauge-invariance-and-warped-krein"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/37-q04-extremal-area-gauge-invariance-and-warped-krein/test_warped_krein_brst_and_tube_obstructions.py",
+          "symbol": "test_warped_ghost_fps_and_corrected_krein_a4_theorem",
+          "scope": "Symbolic proof of warped Schwarzschild FPS vector ghost 360*b_4^{gh} (-2 K_4^{gh} = +22/45), exact warped centrifugal expansion (k - s f')^2/f^2 = sigma^2/r^2 + (s*sigma + sigma^2/3)/b^2 + O(r^2), corrected exact single-channel warped Krein-vs-Friedrichs formula Delta a_4^{K-F}(nu, s, sigma, E_0) = E_0*nu - s*sigma*nu - (2/3)*nu^3, general curved-bolt linear R_4/6 cancellation, linearized ghost decoupling Delta K_4^{gh,K-F} = 0, and exact nu = 1/2 benchmarks (-1/3 for sigma = +1/2, +1/6 for sigma = -1/2, contrasting with omitted-centrifugal -1/24).",
+          "audit_id": "37-q04-extremal-area-gauge-invariance-and-warped-krein"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/37-q04-extremal-area-gauge-invariance-and-warped-krein/test_warped_krein_brst_and_tube_obstructions.py",
+          "symbol": "test_35dps_bessel_moments_and_coupled_3x3_krein_spectral_verification",
+          "scope": "35-dps mpmath verification (< 1e-30) of Bessel-Mellin moments M_0(nu) = nu and M_1(nu) = (2/3) nu (1 - nu^2), paired with an independent cancellation-free half-integral Bessel spectral solver (M = 80, orth err = 1.10e-14, matching 70-digit geometry to < 1e-9) for the full coupled 3x3 warped vector ghost system (v_+, v_-, v_S) at nu = 1/2, sigma = +-1/2 confirming -0.333340 vs. -1/3 (err 6.36e-6) and +0.166664 vs. +1/6 (err 2.26e-6) while decisively refuting the omitted-centrifugal -1/24 = -0.041667.",
+          "audit_id": "37-q04-extremal-area-gauge-invariance-and-warped-krein"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/37-q04-extremal-area-gauge-invariance-and-warped-krein/test_warped_krein_brst_and_tube_obstructions.py",
+          "symbol": "test_absolute_sharp_cone_friedrichs_cusp_and_excess_krein_restoration",
+          "scope": "First-principles Bernoulli-series derivation of volume-subtracted Bessel generating functions T_0, T_1, T_2 proving the absolute sharp-cone Friedrichs cusp theorem K_{4,F}(s, E_0; d) = 1/45 - s^2/6 + E_0*(1/6 - d*s/2), summing over all 4D Schwarzschild channels to K_{4,F} = 2*d - 58/45 (32/45 on alpha < 1 vs. -148/45 on alpha > 1), and proving excess-side Ch.A (+8) and Ch.B (-4) Krein flips restore 32/45 at linear order.",
+          "audit_id": "37-q04-extremal-area-gauge-invariance-and-warped-krein"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/37-q04-extremal-area-gauge-invariance-and-warped-krein/test_warped_krein_brst_and_tube_obstructions.py",
+          "symbol": "test_n_gt_1_brst_friedrichs_h1_form_domain_and_krein_l2_obstructions",
+          "scope": "Symbolic proof of the n > 1 BRST domain obstructions on sharp excess cones f(r) = n r: (a) Friedrichs ghost u_F = r^{1-1/n} satisfies A_{1,1} u_F = 0 and 2 div(xi) = 2(1-1/n) r^{-1/n} in L^2(r dr) yet violates the ordinary Friedrichs H^1 metric form domain (int r |d_r r^{-1/n}|^2 dr = oo, opposite to the k=1, s=0 metric Friedrichs branch r^{+1/n}); (b) Krein ghost u_K = r^{-(1-1/n)} has unconditionally non-L^2 Ch.A image for all n > 1; and (c) k = s = 2 irregular branch nu_2 = 2(1-1/n) leaves L^2 for all n >= 2.",
+          "audit_id": "37-q04-extremal-area-gauge-invariance-and-warped-krein"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/37-q04-extremal-area-gauge-invariance-and-warped-krein/test_warped_krein_brst_and_tube_obstructions.py",
+          "symbol": "test_coupled_cha_tube_bc_counterexample_unequal_smearing_and_2d_capacity",
+          "scope": "First-principles quadratic variation of I_EH + I_GHY + I_gf - n*s on the excised sharp cone r >= eps proving the coupled Ch.A + transverse-trace (h_22 = h_33 = c(r) cos(2 tau)) boundary residuals B_u, B_v, B_c = -v (refuting decoupled 10-component natural tube BCs since pure-helicity v = -u != 0 violates B_c = 0), verifying projected k=0 Ch.C and k=1 Ch.B BCs (including the opposite-helicity r^{-1-1/alpha} residual-diffeomorphism zero mode), unequal-smearing FPS density 360*b_4(K_m, K_b), and the 2D vanishing-capacity logarithmic decoupling integral int_delta^R r |chi'|^2 dr = 1/log(R/delta).",
+          "audit_id": "37-q04-extremal-area-gauge-invariance-and-warped-krein"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/38-lean-q04-extremal-area-and-warped-krein-lean/ExtremalAreaSchurGauge.lean",
+          "symbol": "ExtremalAreaSchurGauge.surfTracelessSq_nonneg_and_zero_iff",
+          "scope": "Traceless 2D symmetric perturbation norm squared is nonnegative and vanishes iff h11 = h22 and h12 = 0 (pure trace).",
+          "audit_id": "38-lean-q04-extremal-area-and-warped-krein-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/38-lean-q04-extremal-area-and-warped-krein-lean/ExtremalAreaSchurGauge.lean",
+          "symbol": "ExtremalAreaSchurGauge.det2_expansion_trace_cancel",
+          "scope": "Exact d = 2 orthogonal decomposition h11^2 + 2*h12^2 + h22^2 = hHat_sq + (1/2)*hT^2 and exact metric-trace cancellation (1/8)*hT^2 - (1/4)*hFrob_sq = -(1/4)*hHat_sq <= 0.",
+          "audit_id": "38-lean-q04-extremal-area-and-warped-krein-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/38-lean-q04-extremal-area-and-warped-krein-lean/ExtremalAreaSchurGauge.lean",
+          "symbol": "ExtremalAreaSchurGauge.jacobi_eig_schwarzschild_pos",
+          "scope": "For L >= 0 and b != 0, Schwarzschild normal Jacobi eigenvalue L + 1/b^2 >= 1/b^2 > 0.",
+          "audit_id": "38-lean-q04-extremal-area-and-warped-krein-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/38-lean-q04-extremal-area-and-warped-krein-lean/ExtremalAreaSchurGauge.lean",
+          "symbol": "ExtremalAreaSchurGauge.jacobi_schur_completed_square",
+          "scope": "For j != 0, exact completed-square identity (1/2)*j*xi^2 - p*xi = (1/2)*j*(xi - p/j)^2 - p^2/(2*j).",
+          "audit_id": "38-lean-q04-extremal-area-and-warped-krein-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/38-lean-q04-extremal-area-and-warped-krein-lean/ExtremalAreaSchurGauge.lean",
+          "symbol": "ExtremalAreaSchurGauge.jacobi_schur_unique_minimizer",
+          "scope": "For j > 0, xi* = p/j is the unique minimizer achieving Schur-complement value -p^2/(2*j) <= 0 (strictly negative for p != 0).",
+          "audit_id": "38-lean-q04-extremal-area-and-warped-krein-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/38-lean-q04-extremal-area-and-warped-krein-lean/ExtremalAreaSchurGauge.lean",
+          "symbol": "ExtremalAreaSchurGauge.full_extremal_area_schur_reduction",
+          "scope": "Combined 2D surface and Jacobi Schur reduction equals -(1/4)*hHat_sq - p^2/(2*j) <= 0 with zero hT dependence.",
+          "audit_id": "38-lean-q04-extremal-area-and-warped-krein-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/38-lean-q04-extremal-area-and-warped-krein-lean/ExtremalAreaSchurGauge.lean",
+          "symbol": "ExtremalAreaSchurGauge.delta_jacobian_vs_gaussian_factor",
+          "scope": "For j != 0, finite-dimensional delta-functional Jacobian satisfies (1/|j|)*|j| = 1, contrasted with Gaussian factor nu*j (negative for nu < 0, j > 0).",
+          "audit_id": "38-lean-q04-extremal-area-and-warped-krein-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/38-lean-q04-extremal-area-and-warped-krein-lean/ExtremalAreaSchurGauge.lean",
+          "symbol": "ExtremalAreaSchurGauge.extremal_gauge_ward_zero_derivative",
+          "scope": "Abstract Ward-identity bridge: exact gauge annihilation implies dK4Frozen + dK4Emb = 0.",
+          "audit_id": "38-lean-q04-extremal-area-and-warped-krein-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/38-lean-q04-extremal-area-and-warped-krein-lean/ExtremalAreaSchurGauge.lean",
+          "symbol": "ExtremalAreaSchurGauge.propagator_alpha_longitudinal_identity",
+          "scope": "Non-minimal de Donder gauge-fixing propagator longitudinal identity K_alpha^{-1} - K_1^{-1} = ((alpha - 1)/2)*L*D^{-2}*L^dag on scalar eigenvalues.",
+          "audit_id": "38-lean-q04-extremal-area-and-warped-krein-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/38-lean-q04-extremal-area-and-warped-krein-lean/ExtremalAreaSchurGauge.lean",
+          "symbol": "ExtremalAreaSchurGauge.alpha_gf_gauge_cancellation",
+          "scope": "Multiplicative de Donder alpha_gf logarithmic variation satisfies -chi + chi = 0 (-2 + 2 = 0 on S^2).",
+          "audit_id": "38-lean-q04-extremal-area-and-warped-krein-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/38-lean-q04-extremal-area-and-warped-krein-lean/ExtremalAreaSchurGauge.lean",
+          "symbol": "ExtremalAreaSchurGauge.two_parameter_gauge_cancellation",
+          "scope": "Two-parameter (alpha_gf, beta) cancellation with lambda = beta/(1 - 2*beta) (beta != 1/2): delta_beta = +(16/3)*lambda^2 and -(16/3)*lambda^2 sum to 0 (witnessed at beta = 1/4: +4/3 and -4/3).",
+          "audit_id": "38-lean-q04-extremal-area-and-warped-krein-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/38-lean-q04-extremal-area-and-warped-krein-lean/ExtremalAreaSchurGauge.lean",
+          "symbol": "ExtremalAreaSchurGauge.emb_harmonic_numerator_sum",
+          "scope": "Exact harmonic numerator sum L*(1 + t*(4 + t*L)/3) - t*L + 1 = L + 1 + t*L*(1 + t*L)/3 for the restricted S^2 embedding trace.",
+          "audit_id": "38-lean-q04-extremal-area-and-warped-krein-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/38-lean-q04-extremal-area-and-warped-krein-lean/ExtremalAreaSchurGauge.lean",
+          "symbol": "ExtremalAreaSchurGauge.emb_heat_kernel_moment_assembly",
+          "scope": "Coincident heat-kernel moment sum 1/3 + 2/3 = 1 giving Delta K_4^{emb} = +2 on S^2 (+chi for invertible-Jacobi totally geodesic bolts) and (X_emb(1), X_emb'(1)) = (0, -2).",
+          "audit_id": "38-lean-q04-extremal-area-and-warped-krein-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/38-lean-q04-extremal-area-and-warped-krein-lean/ExtremalAreaSchurGauge.lean",
+          "symbol": "ExtremalAreaSchurGauge.conditional_extremal_area_122_45",
+          "scope": "Conditional bare extremal-area accounting: 212/45 - 4 + 2 = 122/45 ((61/45)*chi at chi = 2), a_4'(1) = +2, w_4 = 77/90, c_D = 167/90, q = 167/212, c_M = 61/45.",
+          "audit_id": "38-lean-q04-extremal-area-and-warped-krein-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/38-lean-q04-extremal-area-and-warped-krein-lean/ExtremalAreaSchurGauge.lean",
+          "symbol": "ExtremalAreaSchurGauge.extremal_area_residual_target",
+          "scope": "Residual target with X_remaining = X_emb + X_unresolved: restoring 212/45 iff X_unresolved(1) - X_unresolved'(1) = +2; simultaneous flatness and unchanged smooth baseline iff X_unresolved'(1) = -2 and X_unresolved(1) = 0.",
+          "audit_id": "38-lean-q04-extremal-area-and-warped-krein-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/38-lean-q04-extremal-area-and-warped-krein-lean/ExtremalAreaSchurGauge.lean",
+          "symbol": "ExtremalAreaSchurGauge.ckv_s2_zero_modes_and_primed_a2",
+          "scope": "Algebraic S^2 CKV zero-mode arithmetic given eigenvalue l(l + 1) - 2 and supplied polar + axial multiplicities 3 + 3 = 6 at l = 1 (strictly positive for l >= 2; covariant harmonic verification in Audit 37), giving a_2' = 8/3 - 6 = -10/3 (distinct from -1/3).",
+          "audit_id": "38-lean-q04-extremal-area-and-warped-krein-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/38-lean-q04-extremal-area-and-warped-krein-lean/ExtremalAreaSchurGauge.lean",
+          "symbol": "ExtremalAreaSchurGauge.sen_fixed_mass_blind_and_mp_countertest",
+          "scope": "For m_1 != 0, S_rep(s_M + a/(2*m_1)) cancels a identically for every a, leaving residual m_p/(2*m_1) (vanishing iff m_p = 0; nonzero countertest m_1 = 1, m_p = 2, a = 10 gives 1 != 0).",
+          "audit_id": "38-lean-q04-extremal-area-and-warped-krein-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/38-lean-q04-extremal-area-and-warped-krein-lean/WarpedKreinAndBrstDomains.lean",
+          "symbol": "WarpedKreinAndBrstDomains.warped_centrifugal_exact_expansion",
+          "scope": "Exact cleared-denominator warped centrifugal expansion matching (k - s*f')^2 / f^2 to sigma^2/r^2 + (s*sigma + sigma^2/3)/b^2 through O(1).",
+          "audit_id": "38-lean-q04-extremal-area-and-warped-krein-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/38-lean-q04-extremal-area-and-warped-krein-lean/WarpedKreinAndBrstDomains.lean",
+          "symbol": "WarpedKreinAndBrstDomains.schwarzschild_rs_sq_and_liouville_potential",
+          "scope": "Corrected quartic coefficient +1/48 in R_s^2 = b^2 + r^2/2 + r^4/(48*b^2) and 4D Schwarzschild volume-element Liouville potential V_L(0) = 2/(3*b^2).",
+          "audit_id": "38-lean-q04-extremal-area-and-warped-krein-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/38-lean-q04-extremal-area-and-warped-krein-lean/WarpedKreinAndBrstDomains.lean",
+          "symbol": "WarpedKreinAndBrstDomains.deltaA4_warped_krein_exact",
+          "scope": "Exact Bessel-moment assembly yielding deltaA4WarpedKrein = E_0*nu - s*sigma*nu - (2/3)*nu^3 under sigma^2 = nu^2, with exact linear cancellation 1/3 - 2/3 + 1/3 = 0.",
+          "audit_id": "38-lean-q04-extremal-area-and-warped-krein-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/38-lean-q04-extremal-area-and-warped-krein-lean/WarpedKreinAndBrstDomains.lean",
+          "symbol": "WarpedKreinAndBrstDomains.ghost_linear_decoupling_and_counterexample",
+          "scope": "Linearized ghost decoupling (E_0 = 0 factors out nu^2) and finite-angle counterexample at nu = 1/2, s = 1, E_0 = 0: sigma = +1/2 gives -1/3 and sigma = -1/2 gives +1/6, both distinct from buggy -1/24.",
+          "audit_id": "38-lean-q04-extremal-area-and-warped-krein-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/38-lean-q04-extremal-area-and-warped-krein-lean/WarpedKreinAndBrstDomains.lean",
+          "symbol": "WarpedKreinAndBrstDomains.sharp_cone_friedrichs_cusp_theorem",
+          "scope": "7-block sum of K_{4,F}(s, E_0; d) = 1/45 - s^2/6 + E_0*(1/6 - d*s/2) equals 2*d - 58/45 (32/45 at d = +1, -148/45 at d = -1, restored by +8 - 4 = +4 Krein flips).",
+          "audit_id": "38-lean-q04-extremal-area-and-warped-krein-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/38-lean-q04-extremal-area-and-warped-krein-lean/WarpedKreinAndBrstDomains.lean",
+          "symbol": "WarpedKreinAndBrstDomains.replica_brst_l2_vs_h1_obstruction",
+          "scope": "For every n > 1, Friedrichs ghost 2 div(xi) has exponent -1/n (L^2 exponent 1 - 2/n > -1, yet H^1 exponent -1 - 2/n < -1, failing ordinary Friedrichs form domain; opposite to metric +1/n), and Krein ghost Ch.A image has L^2 exponent -3 + 2/n < -1 unconditionally.",
+          "audit_id": "38-lean-q04-extremal-area-and-warped-krein-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/38-lean-q04-extremal-area-and-warped-krein-lean/WarpedKreinAndBrstDomains.lean",
+          "symbol": "WarpedKreinAndBrstDomains.susy_s2_irregular_limit_point_ge_two",
+          "scope": "For all n >= 2, the k = s = 2 irregular index nu_2(n) = 2*(1 - 1/n) >= 1 (hitting 1 at n = 2) with L^2 exponent <= -1 (strictly < -1 for n > 2).",
+          "audit_id": "38-lean-q04-extremal-area-and-warped-krein-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/38-lean-q04-extremal-area-and-warped-krein-lean/WarpedKreinAndBrstDomains.lean",
+          "symbol": "WarpedKreinAndBrstDomains.chB_k0_projected_residual_nonzero",
+          "scope": "Non-vanishing of the projected k = 0 Ch.B boundary residual 4*nuTilde(n) > 0 for all n > 1 (conditional strictly on the k = 0 boundary condition).",
+          "audit_id": "38-lean-q04-extremal-area-and-warped-krein-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/38-lean-q04-extremal-area-and-warped-krein-lean/WarpedKreinAndBrstDomains.lean",
+          "symbol": "WarpedKreinAndBrstDomains.chA_pure_helicity_violates_coupled_bc",
+          "scope": "Coupled Ch.A excised-tube counterexample: for v = -u, c = 0, projected B_v = -B_u holds yet B_c = -v = 0 holds iff u = 0.",
+          "audit_id": "38-lean-q04-extremal-area-and-warped-krein-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/38-lean-q04-extremal-area-and-warped-krein-lean/WarpedKreinAndBrstDomains.lean",
+          "symbol": "WarpedKreinAndBrstDomains.chB_opposite_helicity_harmonic_mode",
+          "scope": "Opposite-helicity Ch.B decaying mode p = -(1 + k/alpha) satisfies both p + (1 + k/alpha) = 0 and p^2 - (k/alpha + 1)^2 = 0.",
+          "audit_id": "38-lean-q04-extremal-area-and-warped-krein-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/38-lean-q04-extremal-area-and-warped-krein-lean/ExtremalAreaSynthesis.lean",
+          "symbol": "ExtremalAreaSynthesis.extremalBridge_consequences",
+          "scope": "Conditional consequences of ExtremalAreaAnalyticBridge: positive Jacobi floor, alpha_gf gauge cancellation, c_1^{emb} = 1, K_4^{ext,bare} = (61/45)*chi, and universal O(nu^2) linear ghost Krein decoupling on both helicity branches (sigma = +-nu).",
+          "audit_id": "38-lean-q04-extremal-area-and-warped-krein-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/38-lean-q04-extremal-area-and-warped-krein-lean/ExtremalAreaSynthesis.lean",
+          "symbol": "ExtremalAreaSynthesis.schwarzschild_witness_yields_122_45",
+          "scope": "Non-vacuity Euclidean Schwarzschild (chi = 2, b = 1) witness yielding 0 < jacobiLowestEig, -2 + 2 = 0, Delta K_4^{emb} = 2, and K_4^{ext,bare} = 122/45.",
+          "audit_id": "38-lean-q04-extremal-area-and-warped-krein-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/38-lean-q04-extremal-area-and-warped-krein-lean/ExtremalAreaSynthesis.lean",
+          "symbol": "ExtremalAreaSynthesis.q04_extremal_area_and_warped_krein_master_synthesis",
+          "scope": "Master Q04 v0.13.0 synthesis uniting two-parameter gauge cancellation, 122/45 conditional accounting, +2 residual target, universal corrected warped Krein jump assembly + universal O(nu^2) linear ghost decoupling + nu = 1/2 counterexample, absolute Friedrichs cusp (32/45 vs. -148/45), n > 1 BRST H^1 obstruction, coupled Ch.A counterexample, CKV 8/3 - 6 = -10/3 arithmetic, and blind Sen identity.",
+          "audit_id": "38-lean-q04-extremal-area-and-warped-krein-lean"
         }
       ],
       "layer2_review": {
@@ -7383,8 +7729,8 @@
         "S31"
       ],
       "open_obligations": [
-        "Compute the omitted embedding/edge-mode, ghost tip, BRST, and reduced-measure sector X(n) on the regulated fixed-area replica geometry to determine both X'(1) (first-order flatness requires −4) and X(1) (entropy restoration acts via X(1) − X'(1)).",
-        "Establish regulator-level area-Hessian matching, self-adjoint spin-2/ghost domains (resolving the sharp-cone Krein-ghost Ch.D non-L² obstruction on 1/2 < α < 1), order of limits (δ → 0 vs. n → 1), and ensemble/zero-mode identification from (5.107) to (5.116)."
+        "Resolve the remaining X_unresolved(1) − X'_unresolved(1) = +2 discrepancy beyond the smooth co-moving extremal-area shift (K₄^ext,bare = 122/45): derive the physical embedding/measure from v5's fluctuating marginally trapped cut (Θ_ℓ = 0, Θ_n < 0 vs. totally geodesic II = 0), match bare area vs. renormalized boost charge (including G_N, Euler counterterm, and surface tadpoles), and derive the constrained fixed-mass Hessian and physical ensemble conversion (since the restricted n-independent Gaussian identity Z(β) = ∫dA Z₁(A;β) cancels the brane shift identically, whereas v5 Eqs. 5.112–5.116 / D.97 additionally rely on the fixed-mass density conversion and angular-momentum sum).",
+        "Resolve the sharp-cone BRST domain obstructions on both sides of α = 1 (non-L² Krein ghost in Ch.D on 1/2 < α < 1; non-H¹ Friedrichs ghost image r^{-1/n} and unconditional non-L² Krein Ch.A image on n > 1), derive coupled oblique metric + ghost excised-tube BCs (beyond the refuted decoupled Ch.A ansatz), control non-commuting δ → 0 vs. n → 1 limits, and verify the nondegenerate cap spin covariance assumption after v5 Eq. (D.95)."
       ],
       "paper_version": "arXiv:2611.34924v5",
       "revision_disposition": "re_anchored",

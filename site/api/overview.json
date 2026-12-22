@@ -1,7 +1,7 @@
 {
   "license": "MIT",
-  "version": "0.12.0",
-  "updated_utc": "2026-12-22T14:35Z",
+  "version": "0.13.0",
+  "updated_utc": "2026-12-22T19:25Z",
   "site_url": "https://solvequantumgravity.com",
   "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity",
   "primary_campaign_id": "001-chandrasekaran-2611.34924",
@@ -12,15 +12,15 @@
     "latest_audited_arxiv_id": "2611.34924v5",
     "revision_status": "v5_reanchored_and_audited"
   },
-  "plain_english_standing": "The 36 audit suites check specific deductions and models. The finite-dimension argument in v5 §5.4 (C07) still needs a justification for closing the cut. Whether a nonzero state survives the continuum clock restriction (C06) is independently open.",
+  "plain_english_standing": "The 38 audit suites check specific deductions and models. The finite-dimension argument in v5 §5.4 (C07) still needs a justification for closing the cut. Whether a nonzero state survives the continuum clock restriction (C06) is independently open.",
   "epistemic_boundary": {
     "layer1_automated_ci": {
       "campaigns": 1,
       "claims_covered": "11/11",
-      "audit_suites": 36,
-      "witnesses": 753,
-      "lean_checks": 316,
-      "python_checks": 437,
+      "audit_suites": 38,
+      "witnesses": 794,
+      "lean_checks": 346,
+      "python_checks": 448,
       "external_archives": 32,
       "replayed_external": 32,
       "cross_repo_junctions": 5
@@ -109,6 +109,16 @@
   ],
   "recent_transitions": [
     {
+      "id": "E32",
+      "date_utc": "2026-12-22T20:45Z",
+      "transition_type": "gap_narrowed",
+      "headline": "Audits 37 & 38 (Q04): extremal embedding halves +4 gap (K₄ = 122/45), 2-param gauge & warped Krein",
+      "claims": [
+        "C09"
+      ],
+      "url": "https://solvequantumgravity.com/campaigns/001/#event-E32"
+    },
+    {
       "id": "E31",
       "date_utc": "2026-12-22T16:17Z",
       "transition_type": "gap_narrowed",
@@ -171,23 +181,6 @@
         "C07"
       ],
       "url": "https://solvequantumgravity.com/campaigns/001/#event-E27"
-    },
-    {
-      "id": "E26",
-      "date_utc": "2026-12-13T10:15Z",
-      "transition_type": "gap_narrowed",
-      "headline": "Audits 29–33 audit arXiv:2611.34924v4, P11/P13 & Q01–Q04 (+120 witnesses, 72 Lean 4 theorems)",
-      "claims": [
-        "C01",
-        "C02",
-        "C03",
-        "C05",
-        "C06",
-        "C07",
-        "C09",
-        "C11"
-      ],
-      "url": "https://solvequantumgravity.com/campaigns/001/#event-E26"
     }
   ],
   "endpoints": {

@@ -1,8 +1,8 @@
 {
   "campaign_id": "001-chandrasekaran-2611.34924",
   "license": "MIT",
-  "version": "0.12.0",
-  "updated_utc": "2026-12-22T14:35Z",
+  "version": "0.13.0",
+  "updated_utc": "2026-12-22T19:25Z",
   "schema_version": 7,
   "questions": [
     {
@@ -167,25 +167,27 @@
       ],
       "question": "Does the fixed-area constrained Hessian in v5 Eqs. (5.96)/(D.80) produce the same first replica derivative at n = 1 as the unconstrained smooth curvature coefficient K₄ = 212/45 used in Eq. (5.97)?",
       "anchors": "v5 §5.6, Eqs. (5.94)–(5.107), (5.114)–(5.116) • Appendix D.4, Eqs. (D.75)–(D.97)",
-      "minimal_witness_or_countermodel": "Audits 35 & 36 prove two coupled obstructions: (i) by a unified completed-square identity, both Δ_L Ch.A and bare O_EH+O_gf Ch.C have δ⁻²-scale collar negative modes for every regular smooth profile and every α > 1; (ii) keeping the fixed-area multiplier Hessian O_brane removes collar negative modes via SUSY factorization, but across all 10 algebraic Euclidean Weyl components shifts the frozen-embedding metric K₄ on totally geodesic bolts by ΔK₄ = −2χ(S) (−4 on Schwarzschild S²: 212/45 → 32/45, flatness condition X'(1) = −4 and entropy shift X(1) − X'(1)), while on the tip-L² limit-circle window 1/2 < α < 1 the smoothing-selected Krein ghost maps via 2 div ξ = −B_{1,1} u_K to a non-L² cone-trace mode in Ch.D.",
+      "minimal_witness_or_countermodel": "Audits 35–38 (including 101 core Lean 4.36.0 theorems) prove: (i) bare Δ_L Ch.A and O_EH+O_gf Ch.C have δ⁻²-scale collar negative modes for every α > 1; (ii) Audit 35's frozen-embedding brane shift (−4, K₄ = 32/45) is gauge-dependent (∂K₄/∂α_gf = −2; δ_β K₄ = +(16/3)λ²), while eliminating the co-moving extremal embedding X_ext[g] restores two-parameter gauge invariance (−2 + 2 = 0, +(16/3)λ² − (16/3)λ² = 0) and supplies ΔK₄^emb = +2 (X_emb(1) = 0, X'_emb(1) = −2), yielding conditional bare K₄^ext = 122/45 (a₄'(1) = +2) and leaving X_unresolved(1) − X'_unresolved(1) = +2 open; (iii) warped-Schwarzschild ghost Krein-vs.-Friedrichs shifts cancel at linear order (ΔK₄^{gh,K−F} = 0 via −2/3 + 1/3 + 1/3 = 0; finite-angle jump is E₀ν − sσν − (2/3)ν³), while BRST domain obstructions persist on both sides of α = 1 (non-L² Krein Ch.D on 1/2 < α < 1; non-H¹ Friedrichs Ch.D r^{-1/n} on n > 1) and a coupled Ch.A + transverse-trace counterexample (pure-helicity v = −u, c = 0 violates the required coupled boundary equation B_c = −v = 0 with B_c = u ≠ 0) refutes decoupled 10-component excised-tube BCs.",
       "competing_interpretations": [
         {
           "stance": "paper_reading",
-          "summary": "The fixed-area multiplier cancels the conical area variation at ν = 1 − n, and once the complete embedding/edge-mode, ghost, and reduced-measure determinants are included together with the shared radius zero mode, the total logarithmic coefficient matches Sen's 212/45 → +106/45."
+          "summary": "In v5 Eqs. (5.95)–(5.97) and App. D.4 (D.78)–(D.84), fixing the co-moving bare geometric area s = A/(4G_N ħ) cancels the conical area variation at ν = 1 − n so that first-order replica flatness holds with K₄ = 212/45, yielding Sen's +106/45 in Eq. (5.116) after converting to fixed mass."
         },
         {
           "stance": "audit_concern",
-          "summary": "Under H1–H5 on Schwarzschild S² the frozen-embedding metric Hessian yields K₄ = 32/45 (c_M = +16/45, derivative +4), not 212/45; no omitted sector X(n) satisfying both first-order flatness X'(1) = −4 and entropy restoration X(1) − X'(1) = +4 is computed in v5, and bare 212/45 operators suffer non-commuting δ → 0 vs. n → 1 negative-mode instabilities on replica covers."
+          "summary": "Under the smooth linearized extremal-area prescription on Schwarzschild S², the resulting two-parameter gauge-invariant bare value is K₄^ext,bare = 122/45 (a₄'(1) = +2), not 212/45; the integrated fluctuating brane adds a non-analytic +(2/3)log(1−n) branch point at n = 1, and linear ghost Krein jumps vanish (ΔK₄^{gh,K−F} = 0). Within the restricted n-independent Gaussian identity Z(β) = ∫dA Z₁(A;β) (separate from the fixed-mass ensemble conversion and angular-momentum sum used in Eq. 5.116), the fixed-mass saddle cancels the brane shift identically, so matching +106/45 there does not by itself validate fixed-area flatness (5.96)/(5.97): an explicit remaining sector or counterterm supplying X_unresolved(1) − X'_unresolved(1) = +2 is still missing."
         }
       ],
-      "consequence_if_yes": "Requires exhibiting an explicit omitted sector X(n) (embedding/edge-mode, ghost tip, BRST, or reduced-measure Jacobian) with X'(1) = −4 for first-order flatness and controlled single-copy normalization X(1) so X(1) − X'(1) = +4 restores K₄ = 212/45, plus resolving the sharp-cone Krein-ghost Ch.D domain mismatch on 1/2 < α < 1 before +106/45 in Eq. (5.116) follows.",
-      "consequence_if_no": "If X'(1) ≠ −4, first-order one-loop flatness of the fixed-area replica weight fails at n = 1; if X(1) − X'(1) ≠ +4, the local logarithmic entropy coefficient shifts away from Sen's +106/45 (e.g., to +16/45 if X(1) = X'(1) = 0).",
+      "consequence_if_yes": "Requires exhibiting an explicit remaining sector or renormalization prescription (from v5's fluctuating marginally trapped cut, gluing measure, coupled oblique/ghost BCs, or composite area counterterm) supplying X_unresolved(1) − X'_unresolved(1) = +2 (with X'_unresolved(1) = −2, X_unresolved(1) = 0 for unchanged smooth baseline) and resolving the sharp-cone BRST domain obstructions on both 1/2 < α < 1 (L²) and n > 1 (H¹) so first-order fixed-area flatness holds.",
+      "consequence_if_no": "If X'_unresolved(1) ≠ −2, first-order one-loop flatness of the bare fixed-area replica weight W_{ℓ,n}(s) fails at n = 1 (with bare gauge-invariant slope a₄'(1) = +2 and bare K₄^ext = 122/45 instead of 212/45), while within the restricted n-independent Gaussian identity Z(β) = ∫dA Z₁(A;β) the brane shift cancels out of the fixed-mass saddle (whereas Eq. 5.116's fixed-mass S(M) = s_M + (106/45)log s_M additionally relies on the fixed-mass ensemble conversion and angular-momentum sum).",
       "audit_refs": [
         "06-sec53-sen-log-heat-kernel",
         "28-v3-c09-replica-zero-modes-and-sec47-gluing",
         "29-q04-conical-spin2-heat-kernel-and-6d-split",
         "35-q04-matched-collar-conical-spin2-determinant",
-        "36-lean-q04-matched-collar-formal-lean"
+        "36-lean-q04-matched-collar-formal-lean",
+        "37-q04-extremal-area-gauge-invariance-and-warped-krein",
+        "38-lean-q04-extremal-area-and-warped-krein-lean"
       ],
       "siphon_or_commentary_refs": [
         "S03",

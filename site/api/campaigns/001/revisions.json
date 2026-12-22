@@ -1,8 +1,8 @@
 {
   "campaign_id": "001-chandrasekaran-2611.34924",
   "license": "MIT",
-  "version": "0.12.0",
-  "updated_utc": "2026-12-22T14:35Z",
+  "version": "0.13.0",
+  "updated_utc": "2026-12-22T19:25Z",
   "schema_version": 7,
   "revisions": [
     {
@@ -709,7 +709,9 @@
           "prior_only_audits": [],
           "new_audits": [
             "35-q04-matched-collar-conical-spin2-determinant",
-            "36-lean-q04-matched-collar-formal-lean"
+            "36-lean-q04-matched-collar-formal-lean",
+            "37-q04-extremal-area-gauge-invariance-and-warped-krein",
+            "38-lean-q04-extremal-area-and-warped-krein-lean"
           ]
         },
         {
