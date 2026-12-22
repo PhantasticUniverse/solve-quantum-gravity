@@ -182,8 +182,9 @@ def test_3grid_radial_convergence_F_emb_numerical():
     assert np.all(g32["kin_off"] < 0.0)
 
     res = numerical_3grid_F_emb_convergence()
-    # Talbot contour solver (m_half=12) matches direct dense eigh to < 5e-10 (float64 roundoff ceiling)
-    assert res["talbot_vs_eigh_err"] < 5e-10
+    # Talbot contour solver (m_half=12) matches direct dense eigh to < 1e-8 absolute
+    # (< 3e-12 relative on F_emb(0.016) ~ 3906; ~2.8e-10 on Apple Accelerate, ~3.0e-9 on Linux OpenBLAS)
+    assert res["talbot_vs_eigh_err"] < 1e-8
     # Default m_half=10 matches m_half=12 at N=72, t=0.016 to < 1e-7 (actual ~3.13e-8)
     assert abs(_eval_F_emb_grid_talbot(72, (0.016,))[0.016] - res["table"][72][0.016]) < 1e-7
 
