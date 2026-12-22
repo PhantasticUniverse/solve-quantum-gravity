@@ -1,8 +1,8 @@
 {
   "campaign_id": "001-chandrasekaran-2611.34924",
   "license": "MIT",
-  "version": "0.11.0",
-  "updated_utc": "2026-12-22T12:35Z",
+  "version": "0.12.0",
+  "updated_utc": "2026-12-22T14:35Z",
   "schema_version": 7,
   "reservations_source": "https://github.com/PhantasticUniverse/solve-quantum-gravity/issues?q=is%3Aissue+is%3Aopen+label%3Atask-reservation",
   "reservations_feed": "/api/reservations.json",
@@ -170,19 +170,21 @@
       "verification_contract": "specialist_review",
       "route": "in_repo",
       "reviewer": "Operator / AI triage only (independent specialist physics review open)",
-      "acceptance_gate": "Reproduce or challenge a determinant contribution with explicit boundary conditions and a control calculation. Audit 06 checks bundle traces, Audit 28 examines zero modes in v3 and Audit 29 tests dipole modes and cap spin stiffness for v4.",
-      "resolution_gate": "Derive the Lorentzian replica identification and the derivative at one replica. Resolve any contact terms, gauge dependence and extrinsic-curvature contributions. Check the angular momentum assumption following Eq. (D.70) before comparing ensembles.",
-      "target": "Compare the spin-2 and ghost determinant with the smoothed curvature calculation in v4 Eq. (5.89). Track the operator domain, shared zero modes and angular momentum fluctuations through the fixed-mass coefficient +106/45 in Eq. (5.108).",
+      "acceptance_gate": "Reproduce or challenge a determinant contribution with explicit boundary conditions and a control calculation. Audit 06 checks bundle traces, Audit 28 examines zero modes in v3, Audit 29 tests dipole modes and cap spin stiffness, and Audits 35 & 36 (Lean 4.36.0) certify the matched-collar negative-mode completed-square theorem, general-bolt 10D Weyl shift ΔK₄ = −2χ(S) (−4 on S²), Krein-ghost Ch.D BRST domain obstruction on 1/2 < α < 1, and conditional first-order flatness condition X'(1) = −4 (entropy shift X(1) − X'(1)).",
+      "resolution_gate": "Compute the complete coupled embedding/edge-mode, ghost tip, BRST, and reduced-measure determinant X(n) on the regulated fixed-area replica geometry to determine both X'(1) (first-order flatness requires −4) and X(1) (entropy restoration acts via X(1) − X'(1)), establish regulator-level area-Hessian matching, resolve the sharp-cone Krein-ghost Ch.D domain mismatch on 1/2 < α < 1, and verify the nondegenerate cap spin covariance assumption following v5 Eq. (D.95) before comparing ensembles.",
+      "target": "Compare the constrained fixed-area spin-2 + ghost determinant in v5 Eqs. (5.96)/(D.80) with the smoothed curvature coefficient 212/45 in Eq. (5.97). Track operator domains, embedding/edge modes, shared zero modes, and angular momentum fluctuations through the fixed-mass coefficient +106/45 in Eq. (5.116).",
       "known_dead_ends": [
         "The identity 257/90 − 1/2 = 106/45 only converts coefficients. It cannot determine the graviton or ghost spectrum."
       ],
       "merged_audits": [
         "06-sec53-sen-log-heat-kernel",
         "28-v3-c09-replica-zero-modes-and-sec47-gluing",
-        "29-q04-conical-spin2-heat-kernel-and-6d-split"
+        "29-q04-conical-spin2-heat-kernel-and-6d-split",
+        "35-q04-matched-collar-conical-spin2-determinant",
+        "36-lean-q04-matched-collar-formal-lean"
       ],
       "agent_brief_url": "/tasks/001/T07/agent.txt",
-      "gate": "Partial acceptance: Reproduce or challenge a determinant contribution with explicit boundary conditions and a control calculation. Audit 06 checks bundle traces, Audit 28 examines zero modes in v3 and Audit 29 tests dipole modes and cap spin stiffness for v4. | Full resolution: Derive the Lorentzian replica identification and the derivative at one replica. Resolve any contact terms, gauge dependence and extrinsic-curvature contributions. Check the angular momentum assumption following Eq. (D.70) before comparing ensembles."
+      "gate": "Partial acceptance: Reproduce or challenge a determinant contribution with explicit boundary conditions and a control calculation. Audit 06 checks bundle traces, Audit 28 examines zero modes in v3, Audit 29 tests dipole modes and cap spin stiffness, and Audits 35 & 36 (Lean 4.36.0) certify the matched-collar negative-mode completed-square theorem, general-bolt 10D Weyl shift ΔK₄ = −2χ(S) (−4 on S²), Krein-ghost Ch.D BRST domain obstruction on 1/2 < α < 1, and conditional first-order flatness condition X'(1) = −4 (entropy shift X(1) − X'(1)). | Full resolution: Compute the complete coupled embedding/edge-mode, ghost tip, BRST, and reduced-measure determinant X(n) on the regulated fixed-area replica geometry to determine both X'(1) (first-order flatness requires −4) and X(1) (entropy restoration acts via X(1) − X'(1)), establish regulator-level area-Hessian matching, resolve the sharp-cone Krein-ghost Ch.D domain mismatch on 1/2 < α < 1, and verify the nondegenerate cap spin covariance assumption following v5 Eq. (D.95) before comparing ensembles."
     },
     {
       "id": "T08",

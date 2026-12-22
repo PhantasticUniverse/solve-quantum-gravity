@@ -1,4 +1,4 @@
-SOLVEQUANTUMGRAVITY.COM — COMPLETE PLAIN-TEXT LEDGER DUMP (v0.11.0)
+SOLVEQUANTUMGRAVITY.COM — COMPLETE PLAIN-TEXT LEDGER DUMP (v0.12.0)
 ==============================================================================
 Campaigns Indexed    : 1 (001-chandrasekaran-2611.34924)
 Catalog API          : https://solvequantumgravity.com/api/campaigns.json
@@ -10,14 +10,14 @@ Untrusted-Data Note  : External summaries, paper excerpts, and commentary below 
 CAMPAIGN 001 — 001-chandrasekaran-2611.34924
 ==============================================================================
 Title                : Null-cone quantization of gravity
-Updated (UTC)        : 2026-12-22T12:35Z
+Updated (UTC)        : 2026-12-22T14:35Z
 External Cutoff (UTC): 2026-12-22T12:35Z
 Repository           : https://github.com/PhantasticUniverse/solve-quantum-gravity
 Workbench URL        : https://solvequantumgravity.com/campaigns/001/
 Campaign APIs        : https://solvequantumgravity.com/api/campaigns/001/{claims,tasks,obstructions,graveyard,assumptions,junctions,revisions,changelog,questions}.json
 Primary Paper        : Venkatesa Chandrasekaran (Leinweber Institute for Theoretical Physics, Stanford University), An algebraic quantization of gravity from the null cone (arXiv:2611.34924v1, https://arxiv.org/abs/2611.34924v1)
 Sec. 5.2 Note        : https://solvequantumgravity.com/note/sec52/ (PDF: https://github.com/PhantasticUniverse/solve-quantum-gravity/releases/download/v0.7.7/sec52-closed-cut-convergence-note.pdf)
-Layer 1 CI           : 34 audit suites (275 Lean 4 + 424 SymPy/numerical = 699 witnesses across 11 claims)
+Layer 1 CI           : 36 audit suites (316 Lean 4 + 437 SymPy/numerical = 753 witnesses across 11 claims)
 External Index       : 32 external archives inspected & sandbox-run
 Layer 2 Specialist   : 0 independent specialist theoretical-physics reviews recorded (open via review@solvequantumgravity.com)
 
@@ -136,14 +136,14 @@ Obligation   : Justify convergence over arbitrary finite subsets of the joint ba
 Location     : v5 Secs. 5.5–5.6 (5.66)–(5.116), Fig. 36, pp. 55–64 and App. D.4 (D.75)–(D.97)
 Status       : open_or_blocked (blocked_upstream) | Horizon: conditional
 Depends On   : C07
-Layer 1 CI   : 50 witnesses (0 Lean 4, 39 symbolic, 11 numerical)
+Layer 1 CI   : 104 witnesses (41 Lean 4, 49 symbolic, 14 numerical)
 Layer 2      : triage=maintainer_reviewed (2026-11-29T12:30Z); specialist=pending
 Sources      : S01, S02, S03, S04, S05, S06, S07, S09, S14, S16, S18, S19, S23, S24, S28, S31
 Statement    : For a large Schwarzschild black hole the paper obtains a logarithmic coefficient of 257/90 in the diamond ensemble. Converting to a density per unit mass gives S(M) = s_M + (106/45) log s_M + O(1) in (5.116), where s_M = 4π G_N M²/ℏ.
-Epistemic    : Audits 06 and 28 check parts of the heat-kernel and ensemble calculation. Audit 29 distinguishes the conical prescriptions. Agreement of the final coefficient with Sen’s result leaves the treatment of the tip, ghosts and zero modes to be justified.
+Epistemic    : Audits 06, 28, and 29 check the smooth heat kernel, zero modes, and conical prescriptions. Audits 35 and 36 (Lean 4.36.0) prove that under explicit hypotheses H1–H5 on a totally geodesic Ricci-flat bolt, the frozen-embedding fixed-area metric Hessian shifts K₄ by −2χ(S) (−4 on Schwarzschild S²: 212/45 → 32/45, assuming the smooth baseline 212/45), while bare operators carry δ⁻²-scale collar negative modes for every α > 1 and Krein-ghost modes on 1/2 < α < 1 violate L² in Ch.D; first-order flatness alone holds iff X'(1) = −4, replica entropy restoration alone holds iff X(1) − X'(1) = +4 (e.g. X(n) = 4 without flatness), and simultaneous flatness plus unchanged-n=1-baseline entropy restoration holds iff X'(1) = −4 and X(1) = 0.
 Assumption   : C07 gives a finite-dimensional diamond state space. The entropy comparison uses fixed mass and sums over angular momenta.
-Obligation   : Show that the chosen spin-2 and ghost domains implement the replica prescription. Track the boundary contributions as the cone becomes smooth.
-Obligation   : Justify the measure and zero-mode treatment through the change of ensemble from (5.107) to (5.116).
+Obligation   : Compute the omitted embedding/edge-mode, ghost tip, BRST, and reduced-measure sector X(n) on the regulated fixed-area replica geometry to determine both X'(1) (first-order flatness requires −4) and X(1) (entropy restoration acts via X(1) − X'(1)).
+Obligation   : Establish regulator-level area-Hessian matching, self-adjoint spin-2/ghost domains (resolving the sharp-cone Krein-ghost Ch.D non-L² obstruction on 1/2 < α < 1), order of limits (δ → 0 vs. n → 1), and ensemble/zero-mode identification from (5.107) to (5.116).
 
 ### C10: The semiclassical Einstein equations at one loop
 Location     : v5 Sec. 6 (6.1a)–(6.16), pp. 66–68 and App. D.1 (D.1a)–(D.12)
@@ -247,11 +247,11 @@ Dead End     : Uniqueness of a cyclic representation for a given full state leav
 Status       : partial_evidence_merged | Kind: symbolic | Difficulty: solid | Route: in_repo
 Horizon      : conditional | Verification Contract: specialist_review
 Claim Ceiling: Requires signed theoretical/mathematical-physics refereeing of continuum definitions, measures, and nonperturbative premises beyond machine checks alone.
-Merged Audits: 06-sec53-sen-log-heat-kernel, 28-v3-c09-replica-zero-modes-and-sec47-gluing, 29-q04-conical-spin2-heat-kernel-and-6d-split
+Merged Audits: 06-sec53-sen-log-heat-kernel, 28-v3-c09-replica-zero-modes-and-sec47-gluing, 29-q04-conical-spin2-heat-kernel-and-6d-split, 35-q04-matched-collar-conical-spin2-determinant, 36-lean-q04-matched-collar-formal-lean
 Agent Brief  : https://solvequantumgravity.com/tasks/T07/agent.txt
-Target       : Compare the spin-2 and ghost determinant with the smoothed curvature calculation in v4 Eq. (5.89). Track the operator domain, shared zero modes and angular momentum fluctuations through the fixed-mass coefficient +106/45 in Eq. (5.108).
-Acceptance   : Reproduce or challenge a determinant contribution with explicit boundary conditions and a control calculation. Audit 06 checks bundle traces, Audit 28 examines zero modes in v3 and Audit 29 tests dipole modes and cap spin stiffness for v4.
-Resolution   : Derive the Lorentzian replica identification and the derivative at one replica. Resolve any contact terms, gauge dependence and extrinsic-curvature contributions. Check the angular momentum assumption following Eq. (D.70) before comparing ensembles.
+Target       : Compare the constrained fixed-area spin-2 + ghost determinant in v5 Eqs. (5.96)/(D.80) with the smoothed curvature coefficient 212/45 in Eq. (5.97). Track operator domains, embedding/edge modes, shared zero modes, and angular momentum fluctuations through the fixed-mass coefficient +106/45 in Eq. (5.116).
+Acceptance   : Reproduce or challenge a determinant contribution with explicit boundary conditions and a control calculation. Audit 06 checks bundle traces, Audit 28 examines zero modes in v3, Audit 29 tests dipole modes and cap spin stiffness, and Audits 35 & 36 (Lean 4.36.0) certify the matched-collar negative-mode completed-square theorem, general-bolt 10D Weyl shift ΔK₄ = −2χ(S) (−4 on S²), Krein-ghost Ch.D BRST domain obstruction on 1/2 < α < 1, and conditional first-order flatness condition X'(1) = −4 (entropy shift X(1) − X'(1)).
+Resolution   : Compute the complete coupled embedding/edge-mode, ghost tip, BRST, and reduced-measure determinant X(n) on the regulated fixed-area replica geometry to determine both X'(1) (first-order flatness requires −4) and X(1) (entropy restoration acts via X(1) − X'(1)), establish regulator-level area-Hessian matching, resolve the sharp-cone Krein-ghost Ch.D domain mismatch on 1/2 < α < 1, and verify the nondegenerate cap spin covariance assumption following v5 Eq. (D.95) before comparing ensembles.
 Dead End     : The identity 257/90 − 1/2 = 106/45 only converts coefficients. It cannot determine the graviton or ghost spectrum.
 
 ### T08 (target C11): Reconstruct the Lorentzian and Euclidean traces
@@ -294,7 +294,7 @@ Reconsideration: This entry is a physical-scope clarification on extrapolating E
 Evidence Ref   : audits/03-symbolic-checks/symbolic_checks.py
 
 ==============================================================================
-SECTION 4: IN-REPO AUDIT SUITES (34 SUITES)
+SECTION 4: IN-REPO AUDIT SUITES (36 SUITES)
 ==============================================================================
 
 ### 01-sec52-finite-dim-lean: Audit 01 (Lean 4): Sec. 5.2 Cleared Finite-List Algebra, One-Line Rank Bound & Bool x Nat Exhaustion Illustration
@@ -562,15 +562,31 @@ Files        : audits/34-v5-sec53-hawking-mass-and-all-orders-gaps/MUTATION_AUDI
 Contract Tier: certified_computation
 Acknowledges : G01, G02
 
+### 35-q04-matched-collar-conical-spin2-determinant: Audit 35 (v5). Matched-collar conical spin-2 determinant, unified negative-mode theorem & 10D Weyl obstruction
+Claims/Task  : C09 | task=T07 | date=2026-12-22T14:15Z
+Witnesses    : 13 (0 Lean 4, 10 symbolic, 3 numerical)
+Provenance   : Clean-room certified symbolic (SymPy/Fraction), 40-dps outward-rounded interval (mpmath.iv), 30-dps quadrature (mpmath), and projected numerical (NumPy) audit using stdlib, sympy, numpy, mpmath, and pytest only (zero scipy). Primary sources verified directly: V. Chandrasekaran arXiv:2611.34924v5 Sec. 5.6 Eqs. (5.94)-(5.116) & App. D.4 Eqs. (D.75)-(D.88); D. V. Vassilevich hep-th/0306138 Eq. (5.33); D. V. Fursaev & G. Miele hep-th/9605153; D. V. Fursaev, A. Patrushev & S. N. Solodukhin arXiv:1306.4000; A. Sen arXiv:1205.0971; A. Blommaert & S. Colin-Ellerin arXiv:2405.12276v2 Eq. (4.27); D. Ageev arXiv:2612.15375v1; and Audit 29. Blind single-edit AST mutation audit (MUTATION_AUDIT.md, 2026-12-22T16:17Z): 3,742 mutants across all 3 implementation modules, 3,406/3,742 killed (2,918 AssertionError, 488 Exception/Timeout; full Round 3 re-run on collar_susy_and_negmodes.py with 120s retest of slow cases, strict ULP outward-rounding locks, and outward-rounded table ceilings), 229 function-wide strictly equivalent survivors, and 107 non-equivalent algorithmic-parameter, returned-symbol-assumption, input-coincidence, tolerance-masked, or guard-masked survivors. Independent specialist physics review (Layer 2) is pending.
+Summary      : Under explicit hypotheses H1-H5 (Ricci-flat near S, totally geodesic bolt II=0, FPS t<<delta^2 linear order, frozen-embedding metric+ghost sector, quasi-Euclidean Kerr), proves over all 10 algebraic Euclidean Weyl components that brane stabilization shifts 360 b_4 by -2880 K_exc C_{2323}, yielding general-bolt coefficients K_4^{bare} = (106/45) chi(S), Delta K_4 = -2 chi(S), K_4^{brane} = (16/45) chi(S) (212/45 -> 32/45 and d_n a_4^{brane}|_1 = +4 on Euclidean Schwarzschild S^2, assuming the global smooth baseline B = 212/45). First-order flatness alone holds iff d_n X_{remaining}|_1 = -4, replica entropy restoration alone holds iff (1 - n d_n) X|_1 = X(1) - X'(1) = +4 (e.g. constant X(n) = 4 without flatness), and simultaneous flatness plus unchanged-n=1-baseline entropy restoration holds iff X'(1) = -4 and X(1) = 0. Certifies exact SUSY factorizations, the corrected Ch.D divergence commutator (+2K div xi + 2K' xi_r), the Krein-ghost Ch.D BRST domain obstruction on the limit-circle window 1/2 < alpha < 1 (2 div xi = -B_{1,1} u_K = -2 nu r^{-nu-1} not in L^2(r dr)), and the unified completed-square negative-mode theorem backed by 12 40-dps outward-rounded mpmath.iv enclosures (noting the logarithmic-trial cutoff L > R_0 exp(alpha/(2(alpha-1))) order-of-limits constraint and zeta(0) invariance at fixed delta). Scopes ghost A_2 decoupling strictly to the naive 4D R_4=0 product ansatz (vs. -4/3 intrinsic R[q]/6 coupling), leaves once-per-tube embedding/edge modes open, pairs the replica-independent excised-tube lemma (local t<<eps^2 K_4=0) with both UV-finite (-8*lam/15) and Krein-like 720*S*E (-sigma'(1) tr E_bg) alpha-dependent Robin counterexamples, and verifies corrected 4D warped Schwarzschild near-horizon and projected l=2 Ch.C radial checks.
+Files        : audits/35-q04-matched-collar-conical-spin2-determinant/MUTATION_AUDIT.md, audits/35-q04-matched-collar-conical-spin2-determinant/PROOF.md, audits/35-q04-matched-collar-conical-spin2-determinant/audit.json, audits/35-q04-matched-collar-conical-spin2-determinant/collar_heat_kernel_and_weyl.py, audits/35-q04-matched-collar-conical-spin2-determinant/collar_susy_and_negmodes.py, audits/35-q04-matched-collar-conical-spin2-determinant/test_collar_heat_kernel_and_weyl.py, audits/35-q04-matched-collar-conical-spin2-determinant/test_collar_susy_and_negmodes.py, audits/35-q04-matched-collar-conical-spin2-determinant/test_warped_tube_and_bdy.py, audits/35-q04-matched-collar-conical-spin2-determinant/warped_tube_and_bdy.py
+Contract Tier: certified_computation
+
+### 36-lean-q04-matched-collar-formal-lean: Audit 36 (Lean 4). Indicial limit-circle windows, matched-collar heat-kernel bookkeeping, completed-square identity, and first-order replica flatness sum rule
+Claims/Task  : C09 | task=T07 | date=2026-12-22T14:25Z
+Witnesses    : 41 (41 Lean 4, 0 symbolic, 0 numerical)
+Provenance   : Clean-room zero-dependency core Lean 4.36.0 (Init-only) formalization authored with AI assistance under the repository MIT license, tightened following independent adversarial referee review, motivated by Campaign 001 (Chandrasekaran arXiv:2611.34924v5), Ageev (arXiv:2612.15375v1), Sen (arXiv:1205.0971), Fursaev-Patrushev-Solodukhin (arXiv:1306.4000), and Fursaev-Miele (arXiv:hep-th/9605153). Independent specialist physics review is pending.
+Summary      : Core Lean 4.36.0 (71 authored public theorems, zero external dependencies, standard axioms only) verifies exact rational indicial limit-circle windows, Fursaev-Miele formal dipole limit-point regime for alpha >= 1 (physical dipole vanishes at smooth alpha = 1; non-L^2 on replica covers alpha > 1), SUSY k = s Krein/Friedrichs flips and rational a_1(alpha) analyticity across alpha = 1, the sharp-cone Krein-ghost Ch.D non-L^2 (tip-L^2 Krein domain 1/2 < alpha < 1) vs. Friedrichs Ch.A L^2 BRST domain obstruction, non-SUSY excess conservation (4 -> 0 under brane stabilization), 2D C_alpha x R^2 slope unification (-5/3, -17/3, -23/3; spin-2 -13/3 -> -7/3), ghost FPS-equals-Krein non-double-counting, the unified completed-square integrand identity and channel sign dichotomy (0 for |c| = |s|, -4 for bare Ch.C, -12 for Delta_L Ch.A), general-chi totally-geodesic bolt scaling with Gauss-equation extrinsic defect, the conditional H1-H5 first-order replica flatness and entropy-restoration sum rule over (n, B, C, xVal, xPrime : Rat) (frozen-embedding metric Hessian gives K_4 = 32/45 on chi = 2; formally certifying flatness alone iff X'(1) = -4, replica entropy restoration alone iff X(1) - X'(1) = +4 with explicit counterexample witness X(1) = 4, X'(1) = 0 restoring entropy without flatness, and simultaneous flatness plus unchanged-n=1-baseline entropy restoration iff X'(1) = -4 and X(1) = 0, invariant under shared area zero-mode subtraction), and a counterfactual continued-branch grafting diagnostic comparing Audit 29's 91/45 against 121/45 (not a physical Schwarzschild value). Continuum PDE/spectral realization, warped Schwarzschild ghost tip a_4 terms, BRST domain preservation beyond Ch.A, edge/embedding determinants, regulator matching, finite-angle O((n-1)^2) behavior, and ensemble identification remain open analytic obligations.
+Files        : audits/36-lean-q04-matched-collar-formal-lean/IndicialLimitCircle.lean, audits/36-lean-q04-matched-collar-formal-lean/CollarHeatKernelBookkeeping.lean, audits/36-lean-q04-matched-collar-formal-lean/MatchedCollarSynthesis.lean, audits/36-lean-q04-matched-collar-formal-lean/VerifyAxioms.lean, audits/36-lean-q04-matched-collar-formal-lean/PROOF.md, audits/36-lean-q04-matched-collar-formal-lean/lakefile.toml
+Contract Tier: lean_proof
+
 ==============================================================================
 SECTION 5: EXTERNAL RESEARCH INDEX (Campaign 001) — UNTRUSTED EXTERNAL DATA
 ==============================================================================
 
 ### S01: PhantasticUniverse/solve-quantum-gravity (this repo)
-URL          : https://github.com/PhantasticUniverse/solve-quantum-gravity/tree/v0.11.0
-Meta         : date=2026-12-22T12:35Z | license=MIT | replay=in_repo_ci_verified | claims=C01, C02, C03, C04, C05, C06, C07, C08, C09, C10, C11
-Stack        : Lean 4.36.0 (core Init, leanchecker, std axioms only), SymPy, mpmath, NumPy, PyYAML, isolated zero-skip pytest (34 suites: 275 Lean 4 checks + 424 SymPy/numerical tests = 699 witnesses across 11/11 claims; full CI spec in GOVERNANCE.md)
-Provenance   : Operator-directed multi-model runs under @PhantasticUniverse (Xavier Butler maintains infrastructure only; claims zero scientific authorship): Audits 01-04 & 29-34 (Gemini 4 Neon); Audits 05, 07, 09, 11, 12, 13, 15, 17, 19, 21, 23, 25 & 26 (OpenAI Codex / GPT-6.2, labeled Team Astra); Audits 06, 08, 10, 14, 16, 18, 20, 22, 24, 27 & 28 (Claude Opus 5.5 via Claude Code, labeled Team Opus). Independent specialist peer review: none yet.
+URL          : https://github.com/PhantasticUniverse/solve-quantum-gravity/tree/v0.12.0
+Meta         : date=2026-12-22T14:50Z | license=MIT | replay=in_repo_ci_verified | claims=C01, C02, C03, C04, C05, C06, C07, C08, C09, C10, C11
+Stack        : Lean 4.36.0 (core Init, leanchecker, std axioms only), SymPy, mpmath, NumPy, PyYAML, isolated zero-skip pytest (36 suites: 316 Lean 4 checks + 437 SymPy/numerical tests = 753 witnesses across 11/11 claims; full CI spec in GOVERNANCE.md)
+Provenance   : Operator-directed multi-model runs under @PhantasticUniverse (Xavier Butler maintains infrastructure only; claims zero scientific authorship): Audits 01-04 & 29-34 (Gemini 4 Neon); Audits 05, 07, 09, 11, 12, 13, 15, 17, 19, 21, 23, 25 & 26 (OpenAI Codex / GPT-6.2, labeled Team Astra); Audits 06, 08, 10, 14, 16, 18, 20, 22, 24, 27 & 28 (Claude Opus 5.5 via Claude Code, labeled Team Opus); Audits 35-36 (multi-model clean-room collaboration combining Gemini Neon/Helium, GPT-6.3 Astra, and Claude Opus 1M adversarial reviews). Independent specialist peer review: none yet.
 Summary      : The ledger links Lean proofs, symbolic calculations and numerical tests to the claims they address. Each audit has an example and a scope limit in the evidence index. Check the source and version before applying a result to the physical model.
 
 ### S02: SHIN09-git/null-cone-quantum-gravity-verification
@@ -1057,6 +1073,7 @@ Author Note  : The arXiv comment states only "v5: expanded entropy bound calcula
 ==============================================================================
 SECTION 10: EPISTEMIC RESEARCH CHANGELOG (Campaign 001)
 ==============================================================================
+  - [E31 | 2026-12-22T16:17Z | gap_narrowed] Audits 35 & 36 (Q04): matched-collar Weyl shift ΔK₄ = −4, negative modes & 71 Lean 4.36.0 theorems (claims=C09; refs=v5,29-q04-conical-spin2-heat-kernel-and-6d-split,35-q04-matched-collar-conical-spin2-determinant,36-lean-q04-matched-collar-formal-lean,P13,T07)
   - [E30 | 2026-12-22T12:35Z | independent_convergence] Batch 13 replays S31's 17 new zero-Mathlib Lean 4 files, S32 v1.1, S10 v1.4, S11 v1.2, S02 PR #1 & S27 delta (claims=C01,C02,C03,C04,C06,C07,C10; refs=S02,S10,S11,S27,S31,S32,S33)
   - [E29 | 2026-12-22T12:30Z | upstream_revision] arXiv:2611.34924v5 audited (Audit 34): 't Hooft & (D.65) verified; App. E deleted; (D.69)/(D.70) gaps (claims=C03,C06,C07,C11; refs=v5,34-v5-sec53-hawking-mass-and-all-orders-gaps,30-v4-sec53-qh-and-app-c4-weyl-focusing,P11,P13)
   - [E28 | 2026-12-14T06:25Z | independent_convergence] Batch 12 replays S10 v1.3.0 & S24 PR #1 zero-dep Lean 4.36.0 developments (leanchecker verified) (claims=C06,C07,C09,C11; refs=S10,S24)
@@ -1111,7 +1128,7 @@ If Yes       : One surviving state would give a nonempty bounded-clock space. De
 If No        : Failure for one state leaves other states open. An obstruction for every state at the chosen bound would block this clock construction there.
 
 ### Q04 (~15 min | C09 | A09): Does smoothing preserve the graviton determinant?
-Question     : Does the smoothed cone in Eq. (5.97) give the same first derivative at one replica as the graviton and ghost determinant on the branched geometry?
-Anchors      : v5 §5.6, Eqs. (5.94)–(5.105), (5.114)–(5.116) • Appendix D.4, Eqs. (D.94)–(D.97)
-If Yes       : This would support the cone step. The fixed-mass coefficient +106/45 still depends on the treatment of zero modes and angular momentum fluctuations.
-If No        : Compute the surface contribution before comparing the resulting fixed-mass logarithm with Eq. (5.116).
+Question     : Does the fixed-area constrained Hessian in v5 Eqs. (5.96)/(D.80) produce the same first replica derivative at n = 1 as the unconstrained smooth curvature coefficient K₄ = 212/45 used in Eq. (5.97)?
+Anchors      : v5 §5.6, Eqs. (5.94)–(5.107), (5.114)–(5.116) • Appendix D.4, Eqs. (D.75)–(D.97)
+If Yes       : Requires exhibiting an explicit omitted sector X(n) (embedding/edge-mode, ghost tip, BRST, or reduced-measure Jacobian) with X'(1) = −4 for first-order flatness and controlled single-copy normalization X(1) so X(1) − X'(1) = +4 restores K₄ = 212/45, plus resolving the sharp-cone Krein-ghost Ch.D domain mismatch on 1/2 < α < 1 before +106/45 in Eq. (5.116) follows.
+If No        : If X'(1) ≠ −4, first-order one-loop flatness of the fixed-area replica weight fails at n = 1; if X(1) − X'(1) ≠ +4, the local logarithmic entropy coefficient shifts away from Sen's +106/45 (e.g., to +16/45 if X(1) = X'(1) = 0).
