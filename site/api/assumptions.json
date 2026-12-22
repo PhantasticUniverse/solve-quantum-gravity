@@ -1,8 +1,8 @@
 {
   "campaign_id": "001-chandrasekaran-2611.34924",
   "license": "MIT",
-  "version": "0.10.1",
-  "updated_utc": "2026-12-14T06:25Z",
+  "version": "0.11.0",
+  "updated_utc": "2026-12-22T12:35Z",
   "schema_version": 7,
   "assumptions": [
     {
@@ -13,7 +13,8 @@
       "paper_anchors": {
         "v1": "Sec. 5.2 Eqs. (5.30c), (5.38), (5.39c) pp. 41–43; App. E Cond. 1 & 5, Eqs. (E.15a), (E.17) pp. 76–79",
         "v2": "Sec. 5.3 Eqs. (5.35c), (5.43), (5.44c) pp. 48–50; Sec. 7.3 p. 62; App. E Cond. 1 & 5, Eqs. (E.15a), (E.17) pp. 89–92",
-        "v4": "§4.8 Eqs. (4.52)–(4.54), §5.4 Eqs. (5.39c), (5.40), (5.47)–(5.48c), Appendix E.3 Eqs. (E.15)–(E.17)"
+        "v4": "§4.8 Eqs. (4.52)–(4.54), §5.4 Eqs. (5.39c), (5.40), (5.47)–(5.48c), Appendix E.3 Eqs. (E.15)–(E.17)",
+        "v5": "§4.8 Eqs. (4.57)–(4.59), §5.4 Eqs. (5.46c), (5.47), (5.54)–(5.55c) (v4 Appendix E deleted in v5)"
       },
       "required_by_claims": [
         "C07",
@@ -29,7 +30,8 @@
           "24-j02-c07-routes-equivalence-and-v2-gluing",
           "26-j02-j05-formal-lean-synthesis",
           "30-v4-sec53-qh-and-app-c4-weyl-focusing",
-          "32-lean-c03-j05-c11-formal-synthesis-lean"
+          "32-lean-c03-j05-c11-formal-synthesis-lean",
+          "34-v5-sec53-hawking-mass-and-all-orders-gaps"
         ],
         "siphons": [
           "S02",
@@ -63,7 +65,8 @@
       "paper_anchors": {
         "v1": "App. D.3 Eqs. (D.47)–(D.49) p. 75",
         "v2": "App. D.3 Eqs. (D.47)–(D.49) p. 88",
-        "v4": "§5.3 Eq. (5.29), §5.4 after Eq. (5.48c), Appendix D.3 Eqs. (D.47)–(D.49)"
+        "v4": "§5.3 Eq. (5.29), §5.4 after Eq. (5.48c), Appendix D.3 Eqs. (D.47)–(D.49)",
+        "v5": "§5.3 Eqs. (5.26)–(5.33), §5.4 after Eq. (5.55c), Appendix D.3 Eqs. (D.37)–(D.74)"
       },
       "required_by_claims": [
         "C07"
@@ -74,7 +77,8 @@
           "12-c07-constructive-repair-probe",
           "24-j02-c07-routes-equivalence-and-v2-gluing",
           "26-j02-j05-formal-lean-synthesis",
-          "30-v4-sec53-qh-and-app-c4-weyl-focusing"
+          "30-v4-sec53-qh-and-app-c4-weyl-focusing",
+          "34-v5-sec53-hawking-mass-and-all-orders-gaps"
         ],
         "siphons": [
           "S18",
@@ -102,7 +106,8 @@
       "paper_anchors": {
         "v1": "Not claimed in v1; proposed sufficient criterion replacing Sec. 5.2 closed-cut gluing (Technical Note §'Two sufficient repairs')",
         "v2": "Not claimed in v2; proposed sufficient criterion replacing Sec. 5.3 closed-cut gluing (Technical Note §'Two sufficient repairs')",
-        "v4": "Proposed alternative to the gluing argument in §5.4, using the clock in Eqs. (5.4)–(5.7). The paper does not assume this comparison."
+        "v4": "Proposed alternative to the gluing argument in §5.4, using the clock in Eqs. (5.4)–(5.7). The paper does not assume this comparison.",
+        "v5": "Proposed alternative to the gluing argument in §5.4 (5.54), using the clock in Eqs. (5.4)–(5.7). Neither v5 nor S31's ModeWindow.lean supplies a confining momentum cost."
       },
       "required_by_claims": [
         "C07"
@@ -144,7 +149,8 @@
       "paper_anchors": {
         "v1": "Sec. 4.4 Eqs. (4.29)–(4.30) p. 32; Sec. 5.2 pp. 42–43",
         "v2": "Sec. 4.7 Eqs. (4.41)–(4.42) p. 40; Sec. 5.3 p. 50",
-        "v4": "§4.8 Eqs. (4.52)–(4.54), §5.4 Figs. 30 and 32 and the inference after Eq. (5.47)"
+        "v4": "§4.8 Eqs. (4.52)–(4.54), §5.4 Figs. 30 and 32 and the inference after Eq. (5.47)",
+        "v5": "§4.8 Eqs. (4.57)–(4.59), §5.4 Figs. 30 and 32 and the inference after Eq. (5.54)"
       },
       "required_by_claims": [],
       "disputed_in_claims": [
@@ -179,7 +185,8 @@
       "paper_anchors": {
         "v1": "Sec. 4.3 Eq. (4.26) p. 31; Sec. 5.1 Eqs. (5.1)–(5.20), fn. 18 pp. 35–38; App. C.2 Eqs. (C.10)–(C.17) pp. 65–67",
         "v2": "Sec. 5.1–5.2 Eqs. (5.4), (5.21), fn. 23 pp. 41–44; Sec. 4.6 fn. 18 p. 37; App. C.2 Eqs. (C.11)–(C.18) pp. 76–78",
-        "v4": "§§5.1–5.2 Eqs. (5.4)–(5.7), (5.21)–(5.24), §7.2 Eq. (7.2), Appendix C.2 Eqs. (C.14)–(C.18)"
+        "v4": "§§5.1–5.2 Eqs. (5.4)–(5.7), (5.21)–(5.24), §7.2 Eq. (7.2), Appendix C.2 Eqs. (C.14)–(C.18)",
+        "v5": "§§5.1–5.2 Eqs. (5.4)–(5.7), (5.21)–(5.24), fn. 24, §7.2 Eq. (7.2), Appendix C.2 Eqs. (C.14)–(C.18), Appendix D.3 Eqs. (D.50)–(D.52)"
       },
       "required_by_claims": [
         "C06"
@@ -199,7 +206,8 @@
           "27-j05-exact-clock-jensen-minorant-and-two-cone-bessel",
           "30-v4-sec53-qh-and-app-c4-weyl-focusing",
           "31-q03-j05-continuum-coercivity-and-qh-bounds",
-          "32-lean-c03-j05-c11-formal-synthesis-lean"
+          "32-lean-c03-j05-c11-formal-synthesis-lean",
+          "34-v5-sec53-hawking-mass-and-all-orders-gaps"
         ],
         "siphons": [
           "S04",
@@ -210,6 +218,7 @@
           "S27",
           "S28",
           "S29",
+          "S31",
           "S32",
           "S33"
         ],
@@ -241,7 +250,8 @@
       "paper_anchors": {
         "v1": "Not present in v1 (v1 Sec. 4.4 Eqs. 4.32–4.34 used a Li_2 graviton-pair overlap, deleted in v2)",
         "v2": "Sec. 4.4 Eqs. (4.14)–(4.20) pp. 31–33; App. C.4 Eqs. (C.24a)–(C.27) pp. 79–81; Sec. 4.6 Eqs. (4.31)–(4.40) pp. 37–39; v3 adds Sec. 4.7 Eqs. (4.41)–(4.51) pp. 39–40",
-        "v4": "§4.4 Eqs. (4.14)–(4.20), §4.6 Eqs. (4.31)–(4.40), §4.7 Eqs. (4.41)–(4.51), Appendix C.4 Eqs. (C.24)–(C.34)"
+        "v4": "§4.4 Eqs. (4.14)–(4.20), §4.6 Eqs. (4.31)–(4.40), §4.7 Eqs. (4.41)–(4.51), Appendix C.4 Eqs. (C.24)–(C.34)",
+        "v5": "§4.4 Eqs. (4.16)–(4.24c), §4.6 Eqs. (4.35a)–(4.43), §4.7 Eqs. (4.44)–(4.56), Appendix C.4 Eqs. (C.27a)–(C.43)"
       },
       "required_by_claims": [
         "C05"
@@ -270,7 +280,8 @@
       "paper_anchors": {
         "v1": "Sec. 4.2 Eqs. (4.7)–(4.19b) pp. 26–29; fn. 20 p. 38",
         "v2": "Sec. 4.3 Eqs. (4.9)–(4.13); Sec. 4.5 Eqs. (4.21)–(4.30) Fig. 18 pp. 34–36; fn. 25 p. 45; Sec. 7.2 p. 61; App. F.1–F.2 pp. 93–96",
-        "v4": "§§4.3 and 4.5 Eqs. (4.13), (4.22), (4.27)–(4.28), §7.1 Eq. (7.1), Appendices F.1–F.2"
+        "v4": "§§4.3 and 4.5 Eqs. (4.13), (4.22), (4.27)–(4.28), §7.1 Eq. (7.1), Appendices F.1–F.2",
+        "v5": "§§4.3 and 4.5 Eqs. (4.13), (4.25), (4.31)–(4.33), §7.1 Eq. (7.1), Appendices E.1–E.2"
       },
       "required_by_claims": [
         "C03"
@@ -306,7 +317,8 @@
       "paper_anchors": {
         "v1": "Sec. 3 Eqs. (3.34), (3.42a–d), (3.62)–(3.66) pp. 11–24; App. A–B Eqs. (A.14), (A.18), (B.17) pp. 54–63",
         "v2": "Sec. 3 Eqs. (3.34), (3.42a–d), (3.62)–(3.66); App. A.1–A.3 & B unchanged + App. A.4 Eqs. (A.43)–(A.48b) Fig. 36 pp. 68–70",
-        "v4": "§3 Eqs. (3.16), (3.34), (3.42), (3.62)–(3.66), Appendix A Eqs. (A.14), (A.18), (A.43)–(A.48), Appendix B.1 Eq. (B.1)"
+        "v4": "§3 Eqs. (3.16), (3.34), (3.42), (3.62)–(3.66), Appendix A Eqs. (A.14), (A.18), (A.43)–(A.48), Appendix B.1 Eq. (B.1)",
+        "v5": "§3 Eqs. (3.16), (3.34), (3.42a)–(3.42d), (3.62a)–(3.66), Appendix A Eqs. (A.14), (A.18), (A.43)–(A.50b), Appendix B.1 Eq. (B.1)"
       },
       "required_by_claims": [
         "C01"
@@ -320,7 +332,8 @@
         ],
         "siphons": [
           "S05",
-          "S06"
+          "S06",
+          "S31"
         ],
         "commentaries": [
           "P13"
@@ -339,7 +352,8 @@
       "paper_anchors": {
         "v1": "Sec. 5.3 Eqs. (5.50)–(5.69), fn. 23–24 pp. 45–49",
         "v2": "Sec. 5.4 Eqs. (5.55)–(5.74), fn. 28–30 pp. 52–56; v3 expands into Sec. 5.5 Eqs. (5.71)–(5.104) pp. 57–62 & App. D.4 Eqs. (D.56)–(D.78) pp. 96–98",
-        "v4": "§5.6 Eqs. (5.86)–(5.99), (5.105)–(5.108), Appendix D.4 Eqs. (D.67)–(D.72)"
+        "v4": "§5.6 Eqs. (5.86)–(5.99), (5.105)–(5.108), Appendix D.4 Eqs. (D.67)–(D.72)",
+        "v5": "§5.6 Eqs. (5.94)–(5.107), (5.113)–(5.116), Appendix D.4 Eqs. (D.92)–(D.97)"
       },
       "required_by_claims": [
         "C09"
@@ -375,7 +389,8 @@
       "paper_anchors": {
         "v1": "Sec. 2 pp. 5–11; Sec. 4.1 Eqs. (4.1)–(4.5) pp. 25–26; App. C.1",
         "v2": "Sec. 2 & Sec. 4.1 unchanged + Sec. 4.2 Eqs. (4.7a)–(4.8c) pp. 28–29; App. C.3; Sec. 7.4 p. 62",
-        "v4": "§4.1 Eqs. (4.2d)–(4.5), §4.2 Eqs. (4.7)–(4.8), §7.3 Eq. (7.3), Appendices C.1 and C.3"
+        "v4": "§4.1 Eqs. (4.2d)–(4.5), §4.2 Eqs. (4.7)–(4.8), §7.3 Eq. (7.3), Appendices C.1 and C.3",
+        "v5": "§4.1 Eqs. (4.2d)–(4.5), §4.2 Eqs. (4.7a)–(4.9), §7.3 Eq. (7.3), Appendices C.1 and C.3"
       },
       "required_by_claims": [
         "C02"
@@ -386,7 +401,8 @@
           "20-v2-c01-c02-darboux-pde-and-cocycle"
         ],
         "siphons": [
-          "S08"
+          "S08",
+          "S31"
         ],
         "commentaries": [
           "P01",

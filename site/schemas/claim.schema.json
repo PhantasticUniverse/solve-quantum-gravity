@@ -138,7 +138,8 @@
       "enum": [
         "re_anchored",
         "substantially_revised",
-        "superseded_v1_audit_archived"
+        "superseded_v1_audit_archived",
+        "removed_in_revision"
       ]
     },
     "resolution_routes": {

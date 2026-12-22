@@ -196,5 +196,11 @@
     "checked": "The local on-shell Jacobian has full rank for nondegenerate coframes. Off shell at λ = 3, the exact example with singular values (1, 2, 2) gives rank 18 for the Dirac matrix, below the generic 22.",
     "limit": "Pointwise rank leaves global invertibility of the continuum constraint operator open.",
     "source": "test_corner_dirac_locus.py"
+  },
+  "34": {
+    "scope": "Symbolic & interval check",
+    "checked": "Verifies v5's Reall cap spinor identity, exact quadratic 't Hooft A^{3/4} constants (prefactor ~ 0.8057 < 1), and 2D nonlinear completion-of-squares (D.65), while proving canonical UV wavepackets break (D.69)'s small-slope condition and every nonzero M = M^t fails (D.70) on 0+4 Fock superpositions.",
+    "limit": "Certifies the algebraic identities and finite-mode/quadratic obstructions; an all-orders continuum bound on the vacuum-subtracted Hawking mass remains open.",
+    "source": "test_v5_all_orders_obstructions.py"
   }
 }
