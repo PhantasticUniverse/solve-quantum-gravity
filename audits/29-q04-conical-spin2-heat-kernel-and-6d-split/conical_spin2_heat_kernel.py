@@ -9,7 +9,8 @@ comparing:
   2. First-principles derivation of the Fursaev-Miele (hep-th/9605153 Sec. 3.2) broken-isometry
      dipole tensor modes on the singular 2-sphere S^2_beta (beta = 2*pi*alpha, gamma = 1/alpha):
      exact norm density, exact closed-form Beta/Gamma norm matching Eq. (3.24), convergence
-     domain alpha < 1 (orbifold) vs. divergence for alpha >= 1 (n-fold replica cover,
+     domain alpha < 1 (orbifold) vs. formal limit-point boundary at alpha = 1 (where the
+     physical dipole vanishes identically) and divergence for alpha > 1 (n-fold replica cover,
      Solodukhin arXiv:1502.03758 Sec. 7.3), and outward-rounded interval certification of
      delta-function concentration at the conical tips as alpha -> 1^-.
   3. Exact conical a_2 (A_1) and a_4 (A_2) coefficients on the product C_alpha x S^2 comparing
@@ -739,8 +740,12 @@ def four_lever_sen_decomposition(
     that recovers Sen's mixed-ensemble c_M = +106/45 (and Delta W_log = -(106/45) log(A/G_N)):
       - k4_blunt: blunt-cone local curvature response K_4^{cone} (computed = 212/45)
       - fm_contact_jump: Fursaev-Miele singular-cone non-analytic jump Delta A_{alpha,2}/(4pi)^2
-        (0 on blunt-cone / n-fold cover; +2/3 if orbifold dipole term is analytically continued,
-         which shifts (alpha d_alpha - 1) by -fm_contact_jump in log(b/l_P), i.e., -fm_contact_jump/2 in log s)
+        (0 on blunt-cone / n-fold cover; +2/3 if the C_alpha x S^2 orbifold dipole jump is
+        algebraically continued as f(alpha) = alpha*B + C*(1-alpha) + J, for which
+        (1 - alpha d_alpha) f|_{alpha=1} = C + J shifts K_4 by +fm_contact_jump and c_M by
+        +fm_contact_jump/2; see 2026-12-22 erratum in PROOF.md and Audits 35-36 for the
+        sign-convention correction vs. the original subtraction and for the distinct 4D
+        Ricci-flat Schwarzschild shift Delta K_4 = -4)
       - n_ghost_zero_modes & ghost_beta: SO(3) Killing ghost zero-mode shift (Audit 28):
         (n_ghost / 2) * (2 - ghost_beta) in log s (0 for Dirichlet n_ghost=0; -3/2 for tangent L^2 n_ghost=3, beta=3)
       - delta_k4_measure: reduced-vs.-covariant measure discrepancy Delta K_4 (Ageev Eq. 281-282)
@@ -753,8 +758,8 @@ def four_lever_sen_decomposition(
     dk4 = sp.Rational(delta_k4_measure)
     gam_s = sp.Rational(spin_variance_gamma)
 
-    # Effective K_4 entering log(b/l_P) in replica entropy:
-    k4_eff = k4_b - fm_j + dk4
+    # Effective K_4 entering log(b/l_P) under sign-consistent (1 - alpha d_alpha):
+    k4_eff = k4_b + fm_j + dk4
     # Convert log(b/l_P) = (1/2) log s; collective radius mode contributes -1/2 log s (v4 Eq. D.62):
     curv_log_s = k4_eff / 2
     radius_log_s = sp.Rational(-1, 2)

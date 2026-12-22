@@ -44,7 +44,7 @@ In `arXiv:2611.34924v4` (9 Dec 2026), inserting a new Sec. 5.3 (*Gravitational c
 | 4 | `test_conical_product_c_alpha_s2_a2_and_a4_singular_vs_blunt` | symbolic | Exact $C_\alpha \times S^2$ $a_2, a_4$: scalar ($1/18$), Hodge ($-4/9$), Lichnerowicz analytic ($-13/9$) match blunt cone; FM singular orbifold adds $+8\pi$ in $A_1$ and $+2/3$ in $A_2/(4\pi)^2$. |
 | 5 | `test_fursaev_1994_exact_scalar_conical_a4_matches_schwarzschild_bulk` | symbolic | Exact Fursaev (`hep-th/9405143`) scalar conical $a_4$ reproduces $K_4^{\text{scalar}} = 1/45$ on 4D Schwarzschild, with nonzero $O((1-\alpha)^2)$ correction. |
 | 6 | `test_schwarzschild_4d_offshell_de_donder_vs_lichnerowicz_a4` | symbolic | 4D Schwarzschild off-shell $a_4(\varepsilon)$: $D_2$ and $\Delta_L$ agree at $O(\varepsilon)$ ($K_4 = 38/9 - 2(-11/45) = 212/45$) but diverge at $O(\varepsilon^2)$. |
-| 7 | `test_four_lever_sen_decomposition_and_all_failure_branches` | symbolic | Exact 4-lever formula for $c_M$: $+106/45$ ($W_{\log} = -106/45$) vs. FM orbifold ($91/45$), tangent/$L^2$ ghost ($77/90$), broad spin ($77/90$), and $\Delta K_4$ cancellation. |
+| 7 | `test_four_lever_sen_decomposition_and_all_failure_branches` | symbolic | Exact 4-lever formula for $c_M$: $+106/45$ ($W_{\log} = -106/45$) vs. continued $C_\alpha\times S^2$ FM jump ($121/45$, corrected from $91/45$ on 2026-12-22), tangent/$L^2$ ghost ($77/90$), broad spin ($77/90$), and $\Delta K_4$ cancellation. |
 | 8 | `test_fursaev_miele_all_spins_a1_uniqueness_of_spin2_entropy_shift` | symbolic | Across spins $0, 1/2, 1, 3/2, 2$ in 4D (FM Eqs. `2.9–2.12`, `5.10a–b`), only spin-2 shifts conical entropy (by $+2$, $c^{(2)} = -13/3 \to -7/3$). |
 | 9 | `test_tangherlini_spin_connection_derives_6d_grad_riem_sq_and_laplacian` | symbolic | Orthonormal spin connection of 6D Tangherlini $f = 1 - (b/r)^3$ derives Eq. `(E.6)`, $|\nabla R|^2 = 8400 f X^2/r^2$ `(F.1)`, and $(\nabla^2 R)_{0101} = -90 b^6/r^{10}$ `(E.10)`. |
 | 10 | `test_general_d_smooth_f4_matches_exact_bundle_traces_d4_d5_d6` | symbolic | Explicit $10\times 10$, $15\times 15$, $21\times 21$ matrices verify $\operatorname{Str} E^2 = 3 C_2$, $\operatorname{Str} \Omega^2 = -D C_2$, and Ageev Eq. `(E.5)` $F_4 = \frac{D^2 - 33D + 540}{360} C_2$ ($53/45, 10/9, 21/20$). |
@@ -116,16 +116,18 @@ On the **4D Euclidean Schwarzschild horizon** ($k_{01} = 1 + \varepsilon$, $k_{0
 
 ### I.4 The Four-Lever Master Decomposition of Sen's $106/45$
 
-Combining all four independent structural levers (blunt-cone vs. FM orbifold contact jump $\Delta_{\text{FM}}$, $SO(3)$ Killing ghost BC $(n_{\text{gh}}, \beta_{\text{gh}})$ from Audit 28, reduced-vs.-covariant measure discrepancy $\Delta K_4$ from Ageev `(281)–(282)`, and cap spin variance $\langle J^2 \rangle \sim s^{\gamma_{\text{spin}}}$ from `v4` App. D.4 `(D.70)`):
-$$c_4^{\text{ADM}} = \frac{K_4^{\text{blunt}} - \Delta_{\text{FM}} + \Delta K_4}{2} + \frac{n_{\text{gh}}(2 - \beta_{\text{gh}})}{2} - \frac{3(\gamma_{\text{spin}} - 1)}{2}.$$
+Combining all four independent structural levers (blunt-cone vs. algebraically continued $C_\alpha\times S^2$ FM jump $\Delta_{\text{FM}}$, $SO(3)$ Killing ghost BC $(n_{\text{gh}}, \beta_{\text{gh}})$ from Audit 28, reduced-vs.-covariant measure discrepancy $\Delta K_4$ from Ageev `(281)–(282)`, and cap spin variance $\langle J^2 \rangle \sim s^{\gamma_{\text{spin}}}$ from `v4` App. D.4 `(D.70)`):
+$$c_4^{\text{ADM}} = \frac{K_4^{\text{blunt}} + \Delta_{\text{FM}} + \Delta K_4}{2} + \frac{n_{\text{gh}}(2 - \beta_{\text{gh}})}{2} - \frac{3(\gamma_{\text{spin}} - 1)}{2}.$$
+
+> **Erratum (`2026-12-22T14:15Z`, caught by Audit 36 Lean `4.36.0` formalization & independently verified):** The original `v0.10.0` version of `four_lever_sen_decomposition` wrote $K_4^{\text{blunt}} - \Delta_{\text{FM}}$, inadvertently mixing $(\alpha\partial_\alpha - 1)$ with $(1 - \alpha\partial_\alpha)$ on the continued branch $f(\alpha) = \alpha B + C(1-\alpha) + J$ (yielding $182/45 \implies c_M = 91/45$). Under sign-consistent $(1 - \alpha\partial_\alpha)f|_1 = C + J$, adding $J = +2/3$ gives $242/45 \implies c_M = +121/45$ ($+1/3$ shift; compensating $\Delta K_4 = -2/3$). Note also that $121/45$ is strictly a conditional continued-branch arithmetic diagnostic grafting $C_\alpha\times S^2$'s $+2/3$ onto $212/45$; Audits 35 and 36 establish that on actual 4D Ricci-flat Schwarzschild the constrained metric-sector shift is instead $\Delta K_4 = -4$ ($212/45 \to 32/45$, $c_M = +16/45$).
 
 | Branch | $(\Delta_{\text{FM}}, n_{\text{gh}}, \beta_{\text{gh}}, \Delta K_4, \gamma_{\text{spin}})$ | $c_D$ | $q$ | $c_M$ (entropy) | $W_{\log}$ (action) |
 |---|---|---|---|---|---|
 | Chandrasekaran `v4` / Sen mixed | $(0,\; 0,\; -,\; 0,\; 1)$ | $257/90$ | $257/302$ | **$+106/45$** | $-106/45$ |
-| FM orbifold continuation ($\alpha < 1$) | $(2/3,\; 0,\; -,\; 0,\; 1)$ | $227/90$ | $227/272$ | **$+91/45$** | $-91/45$ |
+| Continued $C_\alpha\times S^2$ FM jump (diagnostic) | $(2/3,\; 0,\; -,\; 0,\; 1)$ | $287/90$ | $287/332$ | **$+121/45$** | $-121/45$ |
 | Audit 28 tangent/$L^2$ $SO(3)$ ghost BC | $(0,\; 3,\; 3,\; 0,\; 1)$ | $122/90$ | $122/167$ | **$+77/90$** | $-77/90$ |
 | Broad Kerr-ball spin ($\gamma = 2$) | $(0,\; 0,\; -,\; 0,\; 2)$ | $257/90$ | $257/302$ | **$+77/90$** | $-77/90$ |
-| Accidental cancellation ($\Delta K_4 = 2/3$) | $(2/3,\; 0,\; -,\; 2/3,\; 1)$ | $257/90$ | $257/302$ | $+106/45$ | $-106/45$ |
+| Accidental cancellation ($\Delta K_4 = -2/3$) | $(2/3,\; 0,\; -,\; -2/3,\; 1)$ | $257/90$ | $257/302$ | $+106/45$ | $-106/45$ |
 
 The first row gives sufficient choices for $+106/45$. The last row shows that different inputs can cancel. Matching this coefficient alone cannot identify the measure correction or settle `A09`.
 
@@ -140,7 +142,7 @@ Working directly in the orthonormal coframe $e^0 = \sqrt{f}\,d\tau$, $e^1 = f^{-
   $$|\nabla R|^2 = \frac{8400 f X^2}{r^2} \quad (\text{Ageev Eq. F.1}), \qquad (\nabla^2 R)_{0101} = -\frac{90 b^6}{r^{10}} \;\xrightarrow{r=b}\; -\frac{90}{b^4} \quad (\text{Ageev Eq. E.10}).$$
 - From explicit off-shell de Donder $E_2$ and ghost $E_1$ matrices (`10x10`, `15x15`, `21x21`), $\operatorname{Str} E^2 = 3 C_2$, $\operatorname{Str} \Omega^2 = -D C_2$, reproducing Ageev Eq. `(E.5)`:
   $$F_4 = \frac{D^2 - 33D + 540}{360} C_2 \implies \begin{cases} 53/45 & (D = 4), \\ 10/9 & (D = 5), \\ 21/20 & (D = 6). \end{cases}$$
-- From the explicit area-Hessian diagnostic matrix $B = C^{-1}(|P_T\rangle\langle P_T| - 2 Q_T)$ (Ageev Eqs. `(E.3)–(E.4)`): $\operatorname{tr} B = 2 - m(m+1)$, giving spurious double-counting shifts $\delta K_4 = -4$ and $\delta K_6 = +2$ (from the four $a_2$ trace terms $-24, -120, +72, +48$).
+- From the explicit area-Hessian diagnostic matrix $B = C^{-1}(|P_T\rangle\langle P_T| - 2 Q_T)$ (Ageev Eqs. `(E.3)–(E.4)`): $\operatorname{tr} B = 2 - m(m+1)$, giving shifts $\delta K_4 = -4$ and $\delta K_6 = +2$ (from the four $a_2$ trace terms $-24, -120, +72, +48$). *(Note: Ageev referred to this as double counting; Audit 35 subsequently proves from the smoothed-cap vs. cut-annulus + GHY action variations that $\delta K_4 = -4$ is in fact the genuine constrained metric-sector Hessian shift of $I_{\rm EH}+\nu(s[g]-s)$ at $\nu = 1-n$, not double counting.)*
 
 ### II.2 Independent Re-Derivation of Ageev Table 3, $K_6^{\text{cone}}$, $K_6[X]$, and $K_6^{\text{ext}}$
 
@@ -154,10 +156,10 @@ Evaluating all six algebraic rows of Vassilevich Eq. `(4.29)` on the $21\times 2
 | $\frac{60}{360}\operatorname{Str}(E^3)$ | $420$ | $-252$ |
 | $\frac{30}{360}\operatorname{Str}(E\Omega_{ab}\Omega^{ab})$ | $390$ | $406$ |
 | $\frac{1}{360}\operatorname{Str}(30 R E^2 + 2 C_2 E)$ | $0$ | $224/3$ |
-| **Algebraic sum** | **$4016/7$** | **$13991/105$** |
+| **Algebraic sum** | **$4016/7$** | **$11986/105$** |
 
 Combining with the derivative term $F_{6,\nabla} = -\frac{317}{1680}|\nabla T|^2$ (Eq. `(E.9)`), whose conical variation is $-\frac{317}{1680}\cdot(-8)(-90) = -\frac{951}{7}$, and horizon prefactor $\frac{2\pi \Omega_4}{(4\pi)^3} = \frac{1}{12}$ gives:
-$$K_6^{\text{cone}} = \frac{1}{12}\left(\frac{13991}{105} - \frac{951}{7}\right) = -\frac{2279}{1260} \qquad (\text{Ageev Eq. E.11}).$$
+$$K_6^{\text{cone}} = \frac{1}{12}\left(\frac{11986}{105} - \frac{951}{7}\right) = -\frac{2279}{1260} \qquad (\text{Ageev Eq. E.11}).$$
 On the smooth exterior, $\int_b^\infty r^4 |\nabla R|^2\,dr = \frac{360}{b} = 3600 \int_b^\infty r^4 X^3\,dr$ ($3600 = C_3 + 4J = 1560 + 2040$), so the smooth integrand coefficient is $\frac{4016}{7} - \frac{317}{1680}\cdot 3600 = -\frac{739}{7}$, giving with $\beta_H = \frac{4\pi b}{3}$:
 $$K_6^{\text{ext}} = \frac{\beta_H \Omega_4}{(4\pi)^3}\int_b^\infty r^4 \left(-\frac{739}{7} X^3\right) dr = -\frac{739}{1260} \qquad (\text{Ageev Eq. F.2}).$$
 The **exact conical-vs.-exterior split** is generated by cubic invariants linear in Ricci such as $X = (P_{ab} - \frac{1}{6} R g_{ab}) T^a{}_{cde} T^{bcde}$, which vanishes identically on smooth Ricci-flat backgrounds ($X|_{\varepsilon=0} = 0$) yet has $\partial_{01} X = 100/b^4$ and $K_6[X] = \frac{25}{3} \neq 0$ (Eq. `(E.12)`).

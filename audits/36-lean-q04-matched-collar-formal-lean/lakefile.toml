@@ -1,0 +1,19 @@
+name = "q04_matched_collar_formal_verification"
+version = "0.1.0"
+defaultTargets = ["IndicialLimitCircle", "CollarHeatKernelBookkeeping", "MatchedCollarSynthesis", "VerifyAxioms"]
+
+[[lean_lib]]
+name = "IndicialLimitCircle"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "CollarHeatKernelBookkeeping"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "MatchedCollarSynthesis"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "VerifyAxioms"
+moreLeanArgs = ["-DwarningAsError=true"]

@@ -10,13 +10,13 @@
   "status": "open_or_blocked",
   "substatus": "blocked_upstream",
   "horizon": "conditional",
-  "epistemic_note": "Audits 06 and 28 check parts of the heat-kernel and ensemble calculation. Audit 29 distinguishes the conical prescriptions. Agreement of the final coefficient with Sen’s result leaves the treatment of the tip, ghosts and zero modes to be justified.",
+  "epistemic_note": "Audits 06, 28, and 29 check the smooth heat kernel, zero modes, and conical prescriptions. Audits 35 and 36 (Lean 4.36.0) prove that under explicit hypotheses H1–H5 on a totally geodesic Ricci-flat bolt, the frozen-embedding fixed-area metric Hessian shifts K₄ by −2χ(S) (−4 on Schwarzschild S²: 212/45 → 32/45, assuming the smooth baseline 212/45), while bare operators carry δ⁻²-scale collar negative modes for every α > 1 and Krein-ghost modes on 1/2 < α < 1 violate L² in Ch.D; first-order flatness alone holds iff X'(1) = −4, replica entropy restoration alone holds iff X(1) − X'(1) = +4 (e.g. X(n) = 4 without flatness), and simultaneous flatness plus unchanged-n=1-baseline entropy restoration holds iff X'(1) = −4 and X(1) = 0.",
   "conditional_assumptions": [
     "C07 gives a finite-dimensional diamond state space. The entropy comparison uses fixed mass and sums over angular momenta."
   ],
   "open_obligations": [
-    "Show that the chosen spin-2 and ghost domains implement the replica prescription. Track the boundary contributions as the cone becomes smooth.",
-    "Justify the measure and zero-mode treatment through the change of ensemble from (5.107) to (5.116)."
+    "Compute the omitted embedding/edge-mode, ghost tip, BRST, and reduced-measure sector X(n) on the regulated fixed-area replica geometry to determine both X'(1) (first-order flatness requires −4) and X(1) (entropy restoration acts via X(1) − X'(1)).",
+    "Establish regulator-level area-Hessian matching, self-adjoint spin-2/ghost domains (resolving the sharp-cone Krein-ghost Ch.D non-L² obstruction on 1/2 < α < 1), order of limits (δ → 0 vs. n → 1), and ensemble/zero-mode identification from (5.107) to (5.116)."
   ],
   "maintainer_note": {
     "status": "maintainer_reviewed",

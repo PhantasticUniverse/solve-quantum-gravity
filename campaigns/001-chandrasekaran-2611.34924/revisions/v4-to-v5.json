@@ -155,7 +155,10 @@
         "29-q04-conical-spin2-heat-kernel-and-6d-split"
       ],
       "prior_only_audits": [],
-      "new_audits": []
+      "new_audits": [
+        "35-q04-matched-collar-conical-spin2-determinant",
+        "36-lean-q04-matched-collar-formal-lean"
+      ]
     },
     {
       "claim_id": "C10",
