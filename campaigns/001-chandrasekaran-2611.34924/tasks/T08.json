@@ -9,10 +9,10 @@
   "verification_contract": "lean_proof",
   "route": "route_b_mathlib_recommended",
   "reviewer": "Operator / AI triage only (independent specialist physics review open)",
-  "acceptance_gate": "Formalize a further step in Eqs. (E.1)–(E.14), stating the continuity, domain and finiteness hypotheses. Include a model detecting the difference between a finite filtered trace and a finite trace of the identity.",
+  "acceptance_gate": "Formalize a further step in v1–v4 Eqs. (E.1)–(E.14) (archived after v5 deleted Appendix E) or the retained spatial-topology gluing in v5 Sec. 5.7 (5.117)–(5.124b), stating the continuity, domain and finiteness hypotheses explicitly. Include a model detecting the difference between a finite filtered trace and a finite trace of the identity.",
   "resolution_gate": "Prove the continuum reconstruction with analytic continuation, Hilbert-algebra completion, normal semifinite trace and integer sector weights. Establish precisely when the cylinder trace stays finite as its length tends to zero.",
-  "target": "Extend the rational models of Audit 09 to the continuum reconstruction in v4 Appendices E.1–E.2. Keep the energy filter in Condition 5 separate from a finite trace on a cylinder of positive length. Audit 32 supplies an algebraic reflection-positivity test with rational times.",
+  "target": "Extend the rational models of Audit 09 and Audit 15 across the retained spatial-topology gluing in v5 Sec. 5.7 (5.117)–(5.124b) and the archived v1–v4 Appendix E reconstruction (deleted without mention in v5). Keep the energy filter in Condition 5 separate from a finite trace on a cylinder of positive length. Audit 32 supplies an algebraic reflection-positivity test with rational times.",
   "known_dead_ends": [
-    "Equation (E.17) already uses finite dimension in Eq. (5.48c). Keep the gravitational application in Appendix E.3 separate from the abstract theorem."
+    "Equation (E.17) in v1–v4 already used finite dimension in Sec. 5.4; v5 deleted Appendix E entirely and routed Sec. 5.7 (5.120) directly to the AdS bounded-energy count (5.62)."
   ]
 }

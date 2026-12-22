@@ -6,7 +6,8 @@
   "paper_anchors": {
     "v1": "Sec. 5.2 Eqs. (5.30c), (5.38), (5.39c) pp. 41–43; App. E Cond. 1 & 5, Eqs. (E.15a), (E.17) pp. 76–79",
     "v2": "Sec. 5.3 Eqs. (5.35c), (5.43), (5.44c) pp. 48–50; Sec. 7.3 p. 62; App. E Cond. 1 & 5, Eqs. (E.15a), (E.17) pp. 89–92",
-    "v4": "§4.8 Eqs. (4.52)–(4.54), §5.4 Eqs. (5.39c), (5.40), (5.47)–(5.48c), Appendix E.3 Eqs. (E.15)–(E.17)"
+    "v4": "§4.8 Eqs. (4.52)–(4.54), §5.4 Eqs. (5.39c), (5.40), (5.47)–(5.48c), Appendix E.3 Eqs. (E.15)–(E.17)",
+    "v5": "§4.8 Eqs. (4.57)–(4.59), §5.4 Eqs. (5.46c), (5.47), (5.54)–(5.55c) (v4 Appendix E deleted in v5)"
   },
   "required_by_claims": [
     "C07",
@@ -22,7 +23,8 @@
       "24-j02-c07-routes-equivalence-and-v2-gluing",
       "26-j02-j05-formal-lean-synthesis",
       "30-v4-sec53-qh-and-app-c4-weyl-focusing",
-      "32-lean-c03-j05-c11-formal-synthesis-lean"
+      "32-lean-c03-j05-c11-formal-synthesis-lean",
+      "34-v5-sec53-hawking-mass-and-all-orders-gaps"
     ],
     "siphons": [
       "S02",

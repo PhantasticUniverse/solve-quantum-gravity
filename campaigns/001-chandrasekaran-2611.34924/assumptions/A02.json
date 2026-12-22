@@ -6,7 +6,8 @@
   "paper_anchors": {
     "v1": "App. D.3 Eqs. (D.47)–(D.49) p. 75",
     "v2": "App. D.3 Eqs. (D.47)–(D.49) p. 88",
-    "v4": "§5.3 Eq. (5.29), §5.4 after Eq. (5.48c), Appendix D.3 Eqs. (D.47)–(D.49)"
+    "v4": "§5.3 Eq. (5.29), §5.4 after Eq. (5.48c), Appendix D.3 Eqs. (D.47)–(D.49)",
+    "v5": "§5.3 Eqs. (5.26)–(5.33), §5.4 after Eq. (5.55c), Appendix D.3 Eqs. (D.37)–(D.74)"
   },
   "required_by_claims": [
     "C07"
@@ -17,7 +18,8 @@
       "12-c07-constructive-repair-probe",
       "24-j02-c07-routes-equivalence-and-v2-gluing",
       "26-j02-j05-formal-lean-synthesis",
-      "30-v4-sec53-qh-and-app-c4-weyl-focusing"
+      "30-v4-sec53-qh-and-app-c4-weyl-focusing",
+      "34-v5-sec53-hawking-mass-and-all-orders-gaps"
     ],
     "siphons": [
       "S18",

@@ -2,8 +2,8 @@
   "id": "C11",
   "title": "Lorentzian reconstruction and its application to gravity",
   "short_label": "Axiomatic Lorentzian\nQG (Cond. 1-5)",
-  "location": "v4 App. E (E.1)–(E.18), pp. 99–102 and Sec. 5.7 (5.109)–(5.116b)",
-  "statement": "Appendix E relates filtered Lorentzian amplitudes to a Euclidean reconstruction. Its application to gravity uses the finite dimension of the diamond in (E.17) and the bounded-energy rank estimate at the anti-de Sitter boundary in (5.55).",
+  "location": "v5 App. E deleted in v5 (Sec. 5.7 spatial topology retained at (5.117)–(5.124b), pp. 64–65)",
+  "statement": "In v1–v4, Appendix E related filtered Lorentzian amplitudes to a Euclidean reconstruction using finite dimension in (E.17) and the AdS bounded-energy count. Version v5 deletes all 178 TeX lines of v4 Appendix E without mention in the arXiv comment, retaining Section 5.7 (Spatial topology and null states) at (5.117)–(5.124b) by citing the AdS energy count (5.62) directly.",
   "depends_on": [
     "C07",
     "C08"
@@ -11,7 +11,7 @@
   "status": "open_or_blocked",
   "substatus": "mixed_open_and_blocked",
   "horizon": "conditional",
-  "epistemic_note": "Audit 09 treats finite rational cylinder traces. Audit 32 gives a rational-time model with reflection positivity and decay, whose diagonal weights have a divergent sum. The gravitational realization depends on C07 and C08.",
+  "epistemic_note": "v5 deletes v4 Appendix E completely; Audits 09 and 32's Appendix E reconstruction models are archived as prior-revision (v1–v4) evidence. Retained Section 5.7 (spatial topology / ER=EPR gluing) still depends on C07 and C08 (Audit 15).",
   "conditional_assumptions": [
     "Condition 5 requires finite contractions after energy filtering. Removing the filter by the estimate in Appendix E.2 requires a finite cylinder trace."
   ],
@@ -25,8 +25,8 @@
     "date": "2026-11-29T12:30Z",
     "rationale": "Primary anchors located (App. E pp. 76-80); AI-assisted triage summary (not specialist physics review): Audit 09 (OpenAI Codex / GPT-6, T08, 24 Lean 4 checks) formalizes the finite rational spectral-filter vs. cylinder-trace distinctions and the CDMW permutation-pairing integer-weight criterion without importing gravitational finiteness. Continuum reconstruction remains open in T08, and the gravitational realization in App. E.2-E.3 (Eq. E.17) explicitly imports C07 (Eq. 5.39c) and C08 (Eqs. 5.45-5.46) and therefore cannot independently close C07."
   },
-  "paper_version": "arXiv:2611.34924v4",
-  "revision_disposition": "re_anchored",
+  "paper_version": "arXiv:2611.34924v5",
+  "revision_disposition": "removed_in_revision",
   "resolution_routes": [
     {
       "label": "Non-circular Condition 5 / finite cylinder-trace realization",

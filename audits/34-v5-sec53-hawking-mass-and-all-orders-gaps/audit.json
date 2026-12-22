@@ -1,0 +1,89 @@
+{
+  "audit_id": "34-v5-sec53-hawking-mass-and-all-orders-gaps",
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "title": "Audit 34 (v5). Hawking-mass 't Hooft A^{3/4} bound, (D.65) completion of squares & all-orders obstructions",
+  "claim_ids": [
+    "C06",
+    "C07"
+  ],
+  "task_id": "T03",
+  "date": "2026-12-22T12:30Z",
+  "contract_tier": "certified_computation",
+  "paper_version": "arXiv:2611.34924v5",
+  "revision_disposition": "v5-native audit of the expanded Sec. 5.3 (5.26)-(5.33) and App. D.3 (D.37)-(D.74) introduced in arXiv:2611.34924v5 (14 Dec 2026), cross-referenced against Audit 30 / P11 Shale obstruction, Ageev P13, and Reall (2024, arXiv:2410.11956).",
+  "acknowledges": [
+    "G01",
+    "G02"
+  ],
+  "provenance": "Gemini 4 Neon (operator-directed), Route A, clean room. Clean-room Route A certified audit verified directly against primary sources read in full before coding: V. Chandrasekaran arXiv:2611.34924v5 TeX source & compiled 114-page PDF (Sec. 5.3 Eqs. 5.26-5.33 pp. 46-48, Sec. 5.4 Eq. 5.54 pp. 53-54, App. D.3 Eqs. D.37-D.74 pp. 95-99) and its exact v4->v5 TeX diff; Audit 30 (P11 Shale obstruction lower bound at eps=0.2). Uses Python stdlib, numpy, sympy, mpmath (50-dps mpmath.iv interval arithmetic), and pytest only (zero scipy). Passed 212/214 blind single-edit AST mutation audit (100% of all 212 non-equivalent mutants assertion-killed after hardening against 30 Round-1 survivors; 2 remaining branches are IEEE 754 float64 machine-epsilon equivalent). No external code was copied or executed; independent specialist physics review (Layer 2) is pending.",
+  "summary": "Independently verifies v5's Dougan-Mason/Reall cap spinor identity (D.40)-(D.41) at Lambda=0, every quadratic 't Hooft A^{3/4} mode-counting constant (D.42)-(D.49) (prefactor c(0) ~ 0.8057 < 1), nonlinear shear identities (D.50)-(D.52), and exact 2D nonlinear completion-of-squares (D.65) plus S^2 tensor identities (D.66)-(D.67). Simultaneously certifies four obstructions: canonical UV wavepackets breach (D.69)'s small-slope hypothesis eta << 1 already at k = s and diverge as sqrt(k/s); every nonzero symmetric M = M^t fails (D.70) on 0+4 Fock superpositions regardless of number-conserving N; P11 Shale squeezing and cubic ZPE divergence persist on (D.42)/(D.48); and the one-loop return bound (D.72)-(D.74) leaves nonperturbative Q01/A01/A02 open.",
+  "files": [
+    "audits/34-v5-sec53-hawking-mass-and-all-orders-gaps/MUTATION_AUDIT.md",
+    "audits/34-v5-sec53-hawking-mass-and-all-orders-gaps/PROOF.md",
+    "audits/34-v5-sec53-hawking-mass-and-all-orders-gaps/audit.json",
+    "audits/34-v5-sec53-hawking-mass-and-all-orders-gaps/test_v5_all_orders_obstructions.py",
+    "audits/34-v5-sec53-hawking-mass-and-all-orders-gaps/test_v5_hawking_and_thooft.py",
+    "audits/34-v5-sec53-hawking-mass-and-all-orders-gaps/test_v5_nonlinear_completion.py",
+    "audits/34-v5-sec53-hawking-mass-and-all-orders-gaps/v5_all_orders_obstructions.py",
+    "audits/34-v5-sec53-hawking-mass-and-all-orders-gaps/v5_hawking_and_thooft.py",
+    "audits/34-v5-sec53-hawking-mass-and-all-orders-gaps/v5_nonlinear_completion.py"
+  ],
+  "layer1_witnesses": [
+    {
+      "claim_id": "C07",
+      "kind": "symbolic",
+      "file": "audits/34-v5-sec53-hawking-mass-and-all-orders-gaps/test_v5_hawking_and_thooft.py",
+      "symbol": "test_v5_hawking_mass_flux_and_reall_cap_positivity",
+      "scope": "Symbolic verification of v5 (5.27)-(5.28)/(D.37)-(D.39) Hawking-mass radial flux (Gauss-Bonnet cancellation at Lambda=0 and exact +b^2 Lambda (1-eps^3)/3 shift for Lambda != 0) plus explicit j=1/2 spin-weight s=+1/2 harmonics F_1, F_2 satisfying (D.40)-(D.41) exact Reall cap integrand identity."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "numerical",
+      "file": "audits/34-v5-sec53-hawking-mass-and-all-orders-gaps/test_v5_hawking_and_thooft.py",
+      "symbol": "test_v5_d42_to_d49_exact_mode_counting_and_thooft_3_4_bound",
+      "scope": "Symbolic & 50-digit mpmath.iv certification of every constant in v5 (D.42)-(D.49) and (5.33): 2t_j^2 - j^2 = j-2, Dirichlet IBP, (4/3)J^2 - sum(2j+1) = (J-3)^2/3, Bose integral pi^4/15 cancellation, convex beta minimization, and prefactor c(0) in [0.805700, 0.805701] < 1 strictly decreasing in eps."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "symbolic",
+      "file": "audits/34-v5-sec53-hawking-mass-and-all-orders-gaps/test_v5_nonlinear_completion.py",
+      "symbol": "test_v5_d50_d51_d52_clock_jensen_and_hyperbolic_shear_identities",
+      "scope": "Symbolic derivation of v5 (D.50) nonlinear clock Jensen bound and exact SL(2,R)/SO(2) matrix-exponential shear identities (D.51)-(D.52) verifying kappa[h] = kappa[-h] >= (v/8) Tr[(d_v h)^2] and A(h) >= I."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "symbolic",
+      "file": "audits/34-v5-sec53-hawking-mass-and-all-orders-gaps/test_v5_nonlinear_completion.py",
+      "symbol": "test_v5_d62_to_d67_exact_nonlinear_completion_of_squares_and_boundary_cancellation",
+      "scope": "Proves exact 2D unimodular matrix identity v^2 sigma^2 = v kappa I_2 and exact symbolic residual == 0 for v5 (D.65), cross-checked on a non-diagonal 2D (v, phi) curved shear profile (rel_err < 1e-6, 4x O(dv^2) refinement, independent Christoffel Ricci check < 1e-5), plus exact S^2 tensor-harmonic identities (D.66)-(D.67) for j=2,3,4."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "numerical",
+      "file": "audits/34-v5-sec53-hawking-mass-and-all-orders-gaps/test_v5_all_orders_obstructions.py",
+      "symbol": "test_v5_d69_uv_slope_breakdown_for_canonical_graviton",
+      "scope": "Certifies in 50-digit mpmath.iv (cross-checked against 20,001-node trapezoidal quadrature to < 1e-8) that canonically normalized Dirichlet graviton wavepackets satisfy sup|h_k| = Theta((sk)^{-1/2}) while sup|d_v h_k| = Theta(sqrt(k/s)), breaching (D.69)'s eta << 1 inside the counted mode window (eta > 3.62 at k = s = 100) and diverging (> 14.49 at k = 1600)."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "numerical",
+      "file": "audits/34-v5-sec53-hawking-mass-and-all-orders-gaps/test_v5_all_orders_obstructions.py",
+      "symbol": "test_v5_d70_universal_fourth_order_superposition_negativity",
+      "scope": "Proves symbolically that for EVERY nonzero symmetric M = M^t and arbitrary Hermitian N, <0|F^2|(B^dag)^2 0> = ||(B^dag)^2|0>||^2 = (1/2)(Tr M^2)^2 + Tr(M^4) > 0 independently of N, forcing a strictly negative eigenvalue of F^2 - <F^2>_0 I in span{|0>, (B^dag)^2|0>}; certifies single-mode exact minimum 5 - sqrt(106)/2 ~ -0.147815 (descending to < -0.362 at N_max=120 toward -1/2) plus 2-mode (-0.283) and 5-mode j=2 multiplet (-0.633) counterexamples in mpmath.iv."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "numerical",
+      "file": "audits/34-v5-sec53-hawking-mass-and-all-orders-gaps/test_v5_all_orders_obstructions.py",
+      "symbol": "test_v5_p11_shale_obstruction_and_zpe_divergence_persist_on_d42_d48",
+      "scope": "Certifies in 50-digit mpmath.iv that v5 (D.42)/(D.48) inherits divergent zero-point energy (> 3.38e5 by J=200 at s=100) and quadratically divergent Bogoliubov squeezing (> 32.3 by J=200 using Audit 30's uniform-in-j Shale lower bound at eps=0.2), obstructing diagonalization inside K_A."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "numerical",
+      "file": "audits/34-v5-sec53-hawking-mass-and-all-orders-gaps/test_v5_all_orders_obstructions.py",
+      "symbol": "test_v5_d72_to_d74_one_loop_return_chain_and_a02_dilution_gap",
+      "scope": "Certifies in 50-digit mpmath.iv the exact (D.72)-(D.74) Cauchy-Schwarz and Renyi-2/von Neumann inequality chain while contrasting an A02-floored regular sector (R_V(2) >= 0.125) against unfloored non-regular dilution (R_V(2) ~ 1e-4 at M=10000), separating one-loop return bounds from nonperturbative Q01."
+    }
+  ]
+}

@@ -2,7 +2,7 @@
   "id": "C10",
   "title": "The semiclassical Einstein equations at one loop",
   "short_label": "Semiclassical\nEinstein eqs (1-loop)",
-  "location": "v4 Sec. 6 (6.1a)–(6.16), pp. 65–67 and App. D.1 (D.1a)–(D.12)",
+  "location": "v5 Sec. 6 (6.1a)–(6.16), pp. 66–68 and App. D.1 (D.1a)–(D.12)",
   "statement": "The paper derives a backreaction term from the quadratic variation of the Einstein tensor. Equation (6.13) gives the field equation through first order in ℏ, with conservation of the quadratic source in (6.15).",
   "depends_on": [
     "C01",
@@ -26,6 +26,6 @@
     "date": "2026-11-30T01:35Z",
     "rationale": "Primary anchors (pp. 51-54, 68-70) located; Audit 14 (`14-sec6-semiclassical-einstein`, 19 SymPy/mpmath/NumPy witnesses, cross-audited clean-room by Team Astra) now covers the finite-model contact term (Eq. D.9), measure/Jacobian cancellation (Eqs. D.7-D.12), real-time 0+1D Schwinger-Keldysh O(ℏ²) backreaction (Eqs. 6.9a-6.16), and exact Kottler/TT plane-wave E^(2) checks. C10 remains `open_or_blocked` pending Sec. 6.1 H_c construction/quantization (P01), 4D reduced measure & UV renormalization, upstream C01/C03/C04, and independent specialist physics review."
   },
-  "paper_version": "arXiv:2611.34924v4",
+  "paper_version": "arXiv:2611.34924v5",
   "revision_disposition": "re_anchored"
 }

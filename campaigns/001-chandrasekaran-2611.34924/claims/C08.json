@@ -2,8 +2,8 @@
   "id": "C08",
   "title": "Finite thermal trace at an anti-de Sitter boundary",
   "short_label": "Finite AdS thermal\npartition function",
-  "location": "v4 Sec. 5.4 (5.51)–(5.58), pp. 53–54",
-  "statement": "The paper inserts a centered area-band projector on a joint cut. If the sum in (5.53) converges to zero over all finite sets of pairs, the boundary thermal trace is finite. Equation (5.55) then bounds the number of states in each bounded energy interval.",
+  "location": "v5 Sec. 5.4 (5.58)–(5.65), pp. 54–55",
+  "statement": "The paper inserts a centered area-band projector on a joint cut. If the sum in (5.60) converges to zero over all finite sets of pairs, the boundary thermal trace is finite. Equation (5.62) then bounds the number of states in each bounded energy interval.",
   "depends_on": [
     "C07"
   ],
@@ -12,7 +12,7 @@
   "horizon": "conditional",
   "epistemic_note": "Audit 13 relates joint-cut convergence to a uniform bound on thermal weight in finite rational models. Summing complete area blocks alone gives zero even when the total boundary weight diverges.",
   "conditional_assumptions": [
-    "C07 gives a finite area basis. Two coupled area eigenvalues in (5.50) allow an area band with probability strictly between zero and one."
+    "C07 gives a finite area basis. Two coupled area eigenvalues in (5.57) allow an area band with probability strictly between zero and one."
   ],
   "open_obligations": [
     "Justify convergence over arbitrary finite subsets of the joint basis. Establish a uniform bound on the omitted thermal weight for every admitted inverse temperature."
@@ -23,7 +23,7 @@
     "date": "2026-11-30T01:35Z",
     "rationale": "Primary anchors located (Sec. 5.2 pp. 44-45, Eqs. 5.41-5.49); Audit 13 (`13-sec52-ads-thermal-trace-lean`, 24 Lean 4 witnesses, cross-audited clean-room by Team Opus) now covers the rational joint-cut equivalence, premise-separation examples, and bounded-energy multiplicity count. C08 remains `open_or_blocked` pending upstream C07, continuum physical closed gluing, and independent specialist physics review."
   },
-  "paper_version": "arXiv:2611.34924v4",
+  "paper_version": "arXiv:2611.34924v5",
   "revision_disposition": "re_anchored",
   "resolution_routes": [
     {

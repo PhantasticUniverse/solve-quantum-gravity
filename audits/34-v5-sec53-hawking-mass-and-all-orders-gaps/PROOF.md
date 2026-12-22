@@ -1,0 +1,46 @@
+# Audit 34 (`arXiv:2611.34924v5`): Section 5.3 Hawking Mass, `'t Hooft` $\mathscr{A}^{3/4}$ Bound & Appendix D.3 All-Orders Obstructions
+
+**Target:** V. Chandrasekaran, *An algebraic quantization of gravity from the null cone*, `arXiv:2611.34924v5` (14 Dec 2026), Sec. 5.3 Eqs. `(5.26)`–`(5.33)` (pp. 46–48), Sec. 5.4 Eq. `(5.54)` (pp. 53–54), and App. D.3 Eqs. `(D.37)`–`(D.74)` (pp. 95–99).  
+**Claims Touched:** `C06`, `C07` (with structural context for `C11` after `v5`'s undisclosed deletion of `v4` Appendix E).  
+**Stack:** Python 3.12 (`stdlib`, `numpy`, `sympy`, `mpmath`, `pytest`; zero `scipy`), exact symbolic algebra + 50-digit `mpmath.iv` interval arithmetic.  
+**Epistemic Boundary:** Automated Layer 1 symbolic and interval checks only; independent specialist physics review (Layer 2) is pending.
+
+---
+
+## 1. What `v5` Gets Right (Independently Certified Exact)
+
+1. **Hawking-Mass Flux `(5.27)`–`(5.30)`, `(D.37)`–`(D.39)` & Reall Cap Positivity `(D.40)`–`(D.41)` (`test_v5_hawking_mass_flux_and_reall_cap_positivity`):**
+   - Integrating `(D.39)` over $C_v$ cancels $\partial_v(4\pi v)$ against $\frac{1}{2}\int R[q]\,\dd A = 4\pi$ (Gauss–Bonnet), leaving exact flux `(5.28)` at $\Lambda = 0$ and an exact cosmological shift $\frac{1}{3} b^2 \Lambda (1 - \epsilon^3)$ in dimensionless $Q$-units when $\Lambda \neq 0$ (strictly negative in AdS $\Lambda < 0$).
+   - The explicit $j = 1/2$, spin-weight $s = +1/2$ harmonics $F_1 = \cos(\theta/2)e^{-i\phi/2}$, $F_2 = \sin(\theta/2)e^{i\phi/2}$ on $C_\epsilon$ (radius $R = b\epsilon$) satisfy $\sum_\alpha |F_\alpha|^2 = 1$ and $\sum_\alpha |\bar\eth F_\alpha|^2 = \frac{1}{2b^2\epsilon^2}$ identically under the Newman–Penrose lowering operator $\bar\eth$, reproducing `(D.41)` identically as $\frac{4\pi G_N}{b}E_H(C_\epsilon)$ (conditional on $\Lambda = 0$, fixed metric `(5.26)`, and a smooth compact spacelike cap, excluding black-hole horizon throats as in Ageev `P13` / Audit 30).
+2. **Quadratic Mode-Counting & `'t Hooft` $\mathscr{A}^{3/4}$ Constants `(D.42)`–`(D.49)`, `(5.33)` (`test_v5_d42_to_d49_exact_mode_counting_and_thooft_3_4_bound`):**
+   - Every algebraic inequality is verified exact: Darboux spacing $\nu_{I,N} = 2/\sigma_{I,N}$ (`(D.42)`), $2t_j^2 - j^2 = j - 2 \ge 0$ for $j \ge 2$ (`(D.43)`), Dirichlet IBP $\|\partial_v(vh)\|_2^2 - \|v\partial_v h\|_2^2 = [vh^2]_\epsilon^1 = 0$ (`(D.44)`), angular count margin $\frac{4}{3}J^2 - \sum_{j=2}^J(2j+1) = \frac{1}{3}(J-3)^2 \ge 0$ (`(D.47)`), Bose integral $\Gamma(4)\zeta(4) = \pi^4/15$ cancelling $\pi^4$ in `(D.48)`, and exact convex minimization over $\beta > 0$ yielding `(D.49)` prefactor $c(\epsilon) = \frac{4}{3}\left(\frac{2(1-\epsilon)}{15}\right)^{1/4}$.
+   - Certified in 50-digit `mpmath.iv`: $c(0) \in [0.805700, 0.805701] < 1$, strictly decreasing in $\epsilon \in [0, 1)$ ($c(1/2) \in [0.67750, 0.67752]$).
+3. **Exact Classical Nonlinear & Linearized Identities `(D.50)`–`(D.67)` (`test_v5_d50_d51_d52_...`, `test_v5_d62_to_d67_...`):**
+   - Nonlinear clock Jensen bound `(D.50)` and $SL(2,\mathbb{R})/SO(2)$ shear identities `(D.51)`–`(D.52)` ($\kappa[h] = \kappa[-h] \ge \frac{v}{8}\operatorname{Tr}[(\partial_v h)^2]$ and $A(h) \ge \mathbf{1}$) hold identically.
+   - Exact 2D unimodular matrix identity $v^2\sigma^2 = v\kappa\,\mathbf{1}_2$ and full symbolic differential cancellation for the nonlinear completion-of-squares `(D.65)` hold with **exact residual `= 0`**, independently corroborated on a non-diagonal 2D $(v,\phi)$ curved unimodular metric ($\max\mu > 0.34$, `rel_err = 1.67e-7` at $n_v = 800$ with $4.0\times$ quadratic refinement convergence and direct Christoffel Ricci verification `ricci_max_err < 1e-5`).
+   - Linearized boundary cancellation `(D.66)`–`(D.67)` ($\|L - U\|_2^2 - |L(1)|^2 = 4\|L\|_2^2$) and unit-$S^2$ covariant tensor-harmonic identities ($\|\nabla_\gamma T^I\|_2^2/\|T^I\|_2^2 = j(j+1)-4$ and $\|\nabla_\gamma h\|_2^2 + 2\|h\|_2^2 = 8\|U\|_2^2$) hold identically for $j = 2, 3, 4$.
+
+---
+
+## 2. Surviving & Newly Exposed Obstructions in `v5` (Certified)
+
+1. **`(D.69)` UV-Slope Breakdown (`test_v5_d69_uv_slope_breakdown_for_canonical_graviton`):**
+   - Eq. `(D.69)` bounds $(1 - C_\epsilon\eta^2)Q[h] + \frac{1}{8}\|C\|_2^2 \le 1 + O(\eta^2)$ only for $\eta = \sup_{v,y}(|h|_\gamma + |\partial_v h|_\gamma) \ll 1$.
+   - For a canonically normalized Dirichlet graviton wavepacket $u(v) = \sin(\pi\frac{v-\epsilon}{1-\epsilon})\sin(k(v-\epsilon))$ satisfying $s k \|vh_k\|_2^2 = 1$, exact closed-form `mpmath.iv` evaluation (cross-checked against 20,001-node trapezoidal quadrature to `< 1e-8`) certifies that while $\sup|h_k| = \Theta((sk)^{-1/2}) \to 0$, the radial slope grows as $\sup|\partial_v h_k| = \Theta(\sqrt{k/s}) \to +\infty$: at $s = 100, \epsilon = 1/5$, already inside the counted mode window ($k = s = 100$) we have $\eta \ge 3.621 > 1$, and at $k = 1600$ we have $\eta \ge 14.49$ (exact $4.002\times$ scaling). Thus `(D.69)` loses perturbative control inside the counted mode window and throughout the UV regime.
+2. **Universal Fourth-Order Superposition Obstruction to `(D.70)` (`test_v5_d70_universal_fourth_order_superposition_negativity`):**
+   - Eq. `(D.70)` checks $\langle\widehat F^2\rangle_{\psi_m} \ge \langle\widehat F^2\rangle_0 + \|M\mathfrak{a}|\psi_m\rangle\|^2 \ge \langle\widehat F^2\rangle_0$ **only** on definite-graviton-number eigenstates $|\psi_m\rangle$.
+   - **Universal Theorem (proved symbolically for general symmetric $M = M^t$ and arbitrary Hermitian number-conserving $N$):** For any quadratic self-adjoint observable $\widehat F = \widehat B + \widehat B^\dagger + \mathfrak{a}^\dagger N\mathfrak{a}$ with $\widehat B = \frac{1}{2}\mathfrak{a}^t M\mathfrak{a}$ and $\langle\widehat F\rangle_0 = 0$, the vacuum-to-4-graviton matrix element onto $|\Phi_4\rangle = (\widehat B^\dagger)^2|0\rangle$ satisfies
+     $$\langle 0 | \widehat F^2 | \Phi_4 \rangle = \langle \widehat B^\dagger 0 | \widehat B (\widehat B^\dagger)^2 | 0 \rangle = \|\Phi_4\|^2 = \tfrac{1}{2}\big(\operatorname{Tr}(M^\dagger M)\big)^2 + \operatorname{Tr}\big((M^\dagger M)^2\big) > 0$$
+     **independently of $N$**. Consequently, for **every** nonzero $M = M^t$, the $2\times 2$ compression of $\widehat F^2 - \langle\widehat F^2\rangle_0 \widehat 1$ onto $\operatorname{span}\{|0\rangle, |\Phi_4\rangle/\|\Phi_4\|\}$ has matrix $\begin{pmatrix} 0 & \|\Phi_4\| \\ \|\Phi_4\| & \alpha \end{pmatrix}$ with determinant $-\|\Phi_4\|^2 < 0$ and a **strictly negative eigenvalue** $\lambda_- < 0$.
+   - Explicitly certified in SymPy & 50-digit `mpmath.iv`:
+     - Single-mode $\widehat F = \frac{1}{2}(a^2 + (a^\dagger)^2)$: `(D.70)` holds on every $|m\rangle$ ($\Delta_m = \frac{1}{2}m(m+1) \ge m$), yet $\cos\theta|0\rangle - \sin\theta|4\rangle$ attains exact minimum $5 - \frac{\sqrt{106}}{2} \in [-0.147816, -0.147815] < 0$, and exact Fock compressions descend monotonically (`-0.1478` at $N_{\max}=4$ $\to$ `-0.3157` at $N_{\max}=40$ $\to$ `-0.3630` at $N_{\max}=120$) toward the continuous-spectrum infimum $-\langle\widehat F^2\rangle_0 = -\frac{1}{2}$.
+     - Multi-mode symmetry-enforced ($\langle\widehat F\rangle_0 = 0$) realizations with nonzero $N$: 2-mode pair certifies $\lambda_- \in [-0.283, -0.282] < 0$; complete 5-mode $j = 2$ angular multiplet certifies $\lambda_- \in [-0.634, -0.633] < 0$.
+3. **Persisting `P11` / Audit 30 Continuum Shale Obstruction on `(D.42)` & `(D.48)` (`test_v5_p11_shale_obstruction_and_zpe_divergence_persist_on_d42_d48`):**
+   - `v5` `(5.29)`–`(5.30)` retains the exact same quadratic form $Q[h]$ and incoming Fock space $\mathcal{K}_{\mathscr A}$ audited in Audit 30. Summing the `(D.43)` lower bound $\nu_{I,1} \ge 2\pi j/s$ across angular modes yields a cubically divergent zero-point energy ($> 3.38 \times 10^5$ by $J = 200$ at $s = 100$), while summing Audit 30's uniform-in-$j$ Bogoliubov lower bound $\|B_j\|_{\mathrm{HS},\mathbb{C}}^2 \ge 4.0\times 10^{-4}$ ($\epsilon = 0.2$) yields $\sum_{j=2}^J 2(2j+1)\|B_j\|_{\mathrm{HS},\mathbb{C}}^2 > 32.3$ by $J = 200$ and diverges as $\Theta(J^2) \to +\infty$, obstructing unitary implementation of `(D.42)`/`(D.48)` inside $\mathcal{K}_{\mathscr A}$.
+4. **One-Loop Scope of `(D.72)`–`(D.74)` vs. Nonperturbative `Q01` (`test_v5_d72_to_d74_one_loop_return_chain_and_a02_dilution_gap`):**
+   - Verifies the exact Cauchy–Schwarz & Rényi-2/von Neumann inequality chain in `(D.72)`–`(D.74)`, while contrasting floored (`A02`, $R_{\mathcal V}(2) \ge 0.125$) vs. unfloored non-regular sectors ($R_{\mathcal V}(2) \approx 1.0 \times 10^{-4}$ at $M = 10^4$, tending to $0$). Eq. `(D.74)` assumes the one-loop diagonal ansatz $K(s)\rho_s$ and the unproved all-orders expectation `(D.71)`, and does not close Sec. 5.4 `(5.54)`'s closed-cut gluing limit (`Q01`/`A01`).
+
+---
+
+## 3. Scope Limits
+This suite certifies the algebraic identities, 50-digit interval enclosures, and finite/quadratic obstructions listed above. It does **not** settle whether an alternative nonperturbative regulator, curved-state preparation, or non-Gaussian vacuum subtraction could establish an all-orders continuum bound on $\langle\widehat E_H(S)\rangle - \langle\widehat E_H(S)\rangle_0$ or finite dimensionality of $\mathcal H_{\mathscr D}$.
