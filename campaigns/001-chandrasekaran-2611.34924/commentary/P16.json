@@ -1,0 +1,21 @@
+{
+  "id": "P16",
+  "author": "Dmitry S. Ageev",
+  "affiliation": "Steklov Mathematical Institute of Russian Academy of Sciences & Institute for Theoretical and Mathematical Physics (ITMP), Lomonosov Moscow State University",
+  "title": "Null Cone Quantization and the Counting of States in Three-Dimensional Gravity",
+  "venue": "arXiv:2612.37643v1 [hep-th] (unrefereed preprint; cross-listed gr-qc, math-ph; AI-tool disclosure fn. 1)",
+  "date": "2026-12-22T18:18Z",
+  "url": "https://arxiv.org/abs/2612.37643v1",
+  "claims_touched": [
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C06",
+    "C07",
+    "C08",
+    "C09",
+    "C11"
+  ],
+  "summary": "126-page (arXiv comment prints '100 pages + appendices') 3D vacuum Einstein gravity realization (arbitrary Lambda, capped null cones, 0 < eps < 1) of arXiv:2611.34924 (bare eprint [12]; internal Sec. 5.2-5.7 citations match v4/v5 and Sec. 4.3 explicitly cites Sec. 5.3's Hawking-mass radiation estimate, favoring v5 over v4, though references.bib omits any version suffix; cites Ageev's 2612.15375 [13]; does not cite Mogni P05, Silva P04, Zenodo preprints, or solvequantumgravity.com; fn. 1 discloses AI-tool assistance). Main findings across C01-C11: (1) C01/Sec. 2 & Apps. A-B solves the shear-free null constraints explicitly, splits the filled-disk symplectic form into clock (R, Gamma) and shape (J, M) sectors (T*(Diff+(S^1)/PSL(2,R)) at Lambda = 0; two Hill-equation potentials T_pm at Lambda != 0), derives the crossed-label exposed-corner potential p_Y Y' = -cJ (Eq. A.10) canceled by caps without forcing J = 0, and constructs a Moser Darboux chart (Eqs. A.13-A.15) with embedded caps (Eqs. A.16-A.17); (2) C02-C03/Sec. 3 & App. C quantizes exponentially decaying bounded shape disks (q_j^2 + k_j^2 <= delta_s^2 e^{-2 tau n_j}) via Bergman-Toeplitz holomorphic polarization, constructs the relative-action algebra A with equal norm but inequivalent weak closures B(H) vs. B(H_d) (Eqs. 3.17, C.13), and proves exact central-extension current algebras fail on first moments (N^4 bound, Eq. C.9) and equal-cut AdS vacuum modules (C_Vir^2 N^7/252 squared norm, i.e. N^{7/2} norm, Eq. C.12); (3) C06-C07/Secs. 4.1-4.3 proves proper-length clock P_d = 1_{[0,d]}(a L I(X)) otimes 1_sh is nonzero iff d > a L_-/(2 pi) with super-polynomial threshold tail log p_d = -t^2/(4 tau) - (t log t)/(2 tau) + O(t) (Eq. 4.6), and proves rank(P_d 1_{[0,q_*]}(T_{Q_perp})) = infty for all q_* > 0 while ker T_{Q_perp} = {0} (Eq. 4.12) via disk-boundary-peaked polynomials F_m (Eq. 4.13) on compact shape disks — bypassing P13 Eq. (366)'s noncompact shift hypothesis, though relying on infinite-dimensional Bergman quantization of each bounded 2D disk even on UV tail disks with b_j << 1 and on first-moment T_{Q_perp} rather than T_{1_{Q_perp <= q_*}} (whereas imposing both regular vertices classically forces a round rim J = J_q = 0 killing Omega_sh, while fixing only L with an independent rim frame preserves canonical pairs and full collapse to a point requires additional boundary conditions such as fixing the rim metric/boost quotient or observer-normalized frame, Sec. 4.3 Eqs. 4.15-4.17); (4) C04/Sec. 4.4 & App. E confirms zero shear correlation (Eq. 4.21), continuous length spectrum spec(L_hat) = [L_-, L_max] (Eq. 4.18), Tr(P_d e^{-s} f_b(s)) = infty (Eq. 4.20), exhaustion-order-dependent boost probe (Eqs. 4.22, E.12), no finite tracial or beta=1 KMS extension (App. E.2 pp. 120-121), and disconnected boundary-energy test (Eq. E.15) for C08 (Eq. 4.24); (5) C09/Secs. 4.5-4.6 & App. D rules out contractible marginal disks for Lambda <= 0 (locking L = 2 pi / sqrt(Lambda) at Lambda > 0, Eqs. 4.25-4.26), notes zero local t^0 conical heat-kernel term in 3D (App. D.1 p. 114), and tabulates BTZ one-loop ensemble logs (Table 1 p. 117; soft near-extremal (3/2) log x in Eq. D.9); and (6) C11/Sec. 4.7 derives polygon holonomy relations (Eq. 4.43), edge-holonomy symplectic pairing (Eq. 4.46), Goldman bracket (Eq. 4.47), factorization test (Eq. 4.42), and vanishing two-sheet acceleration correlator (Eq. 4.49)."
+}

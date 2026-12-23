@@ -1,0 +1,17 @@
+{
+  "id": "P17",
+  "author": "Mikhail I. Aksman (Zenodo: Michael Aksman)",
+  "affiliation": "Turbulence and Nonlinear Optics, LLC",
+  "title": "The Continuum Null-Cone Caustic Freeze-Out and Trace-Class Obstructions: Why Raychaudhuri Focusing Demands Finite-Core Relational Quantum Gravity",
+  "venue": "Zenodo deposit (10.5281/zenodo.25547060, CC-BY-4.0, metadata resource type 'Presentation', publication_date 2026-12-23, 10-page manuscript PDF, unrefereed, no shipped code)",
+  "date": "2026-12-22T23:45Z",
+  "url": "https://doi.org/10.5281/zenodo.25547060",
+  "claims_touched": [
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "C07"
+  ],
+  "summary": "10-page CC-BY-4.0 Zenodo manuscript PDF (Zenodo resource type 'Presentation', created 2026-12-22T23:45Z / publication_date 2026-12-23; primary PDF read in full; bare Ref. [14] citation to arXiv:2611.34924 without version suffix; no shipped code) presenting two functional-analytic obstructions for fixed-corner continuum null-cone Fock quantizations and proposing an alternative microscopic substrate: (1) C05-C06 / Theorem 2.1 & Corollary 2.2 (pp. 3-6) uses the exact algebraic identity v^2 (d_v z_1 z_2 - d_v z_2 z_1) = d_v u_1 u_2 - d_v u_2 u_1 for u = v z_1 on the pure +-polarization sector at fixed spherical corner geometry (rho_S = b) together with operator Parseval and Bessel's inequality on v^{-1} in L^2([eps, 1]) over periodic radial modes omega_k = 2 pi k / (1 - eps) (k = 1..N, 0 <= l <= L) to prove the state-independent pointwise endpoint lower bound Xi_y(1) >= E_lb(N, L) I with E_lb(N, L) = ((L + 1)^2 / (4 s_b)) * ((2 pi^2 / (1 - eps)) N(N + 1) - (1/eps - 1) N) -> +infty (Table 1 analytic entries verified at s_b = 10^4, eps = 0.1: 0.0581, 0.5032, 18.1145), forcing ||e^{-Xi_y(1)}||_op -> 0 under unsubtracted symmetric ordering while arguing normal ordering :Xi_y: breaks positivity in squeezed states; the author further asserts P_D = 0 via a subinterval bound on [v_0, 1] and monotonicity of Xi_y(v), though the displayed proof proves only the endpoint bound on [eps, 1] and monotonicity alone cannot propagate an endpoint lower bound backward without first establishing the lower bound on [eps, v_0]; scope note: applies to unsubtracted pointwise symmetric ordering on a fixed-corner periodic-mode Fock space, whereas v5 Sec. 5.3 / App. D.3 uses vacuum-subtracted oscillator estimates (Eq. D.48) and angular smearing; (2) Theorem 3.1 (p. 6) notes that requiring E_lb(N, L) <= O(1) at isotropic cutoff L ~ N ~ k_max b yields the Cohen-Kaplan-Nelson scale k_max ~ (b ell_P)^{-1/2} and 't Hooft mode count N_modes ~ s_b^{3/4} = (A / (4 G_N hbar))^{3/4}; (3) C03, C04 & C07 / Theorem 4.1 (pp. 6-8) independently corroborates Campaign 001's A01(i) and A07 obstructions (Tr(W) < infty <=> dim H_D < infty under c_0 I <= W <= I, non-transferability of Cauchy-Schwarz open-cut convergence to closed traces, and Kadison-Singer pure-state Type I tautology; previously established in Audits 01, 24 and Mogni P05, without addressing A02's regular-sector fraction f_V); and (4) Section 5 & Table 2 (pp. 8-9) advocate an unverified alternative program (3D solenoidal vorton hydrodynamics on Johnson graph J(42, 2) and Conformal-Gordon optical metric citing ResearchGate preprints [15]-[17]), which lies outside Campaign 001's verified scope."
+}

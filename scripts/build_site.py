@@ -4375,6 +4375,8 @@ def _build_audit_credits_html(
             label = "Claude Opus 5.5 via Claude Code (Team Opus)"
         elif "Gemini 4 Neon" in prov_lead:
             label = "Gemini 4 Neon (operator-directed)"
+        elif prov_lead.startswith("Clean-room"):
+            label = "Multi-model clean-room (Gemini Neon/Helium + GPT-6.3 Astra + Claude Opus)"
         else:
             candidates = []
             for tok, lbl in (
@@ -4414,7 +4416,7 @@ def _build_audit_credits_html(
     if n_replayed > 0:
         parts.append(
             f"{n_replayed} operator-directed Route C sandbox runs across external archives "
-            f"(<strong>Team Grok / Grok sandbox</strong>; full, scoped, and partial/non-reproducing outcomes documented per entry)"
+            f"(<strong>Team Grok / Grok sandbox &amp; Gemini 4 Neon</strong>; full, scoped, and partial/non-reproducing outcomes documented per entry)"
         )
     return "; ".join(parts)
 
