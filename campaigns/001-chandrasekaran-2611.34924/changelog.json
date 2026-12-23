@@ -2,6 +2,37 @@
   "campaign_id": "001-chandrasekaran-2611.34924",
   "entries": [
     {
+      "id": "E34",
+      "date_utc": "2026-12-23T08:36Z",
+      "transition_type": "independent_convergence",
+      "headline": "v0.14.1: P16 (Ageev 3D null-cone) & P17 (Aksman caustic freeze-out) indexed; site & A31 fixes",
+      "detail": "Release v0.14.1 indexes two newly released primary-source-verified deposits into the external commentary ledger (`P01`–`P17`, separate from Layer 2 specialist reviews; no endorsement implied) and lands two targeted infrastructure/test hygiene fixes: (1) **`P16` — Dmitry S. Ageev (`arXiv:2612.37643v1`, 126 pp., submitted 22 Dec 2026, announced 23 Dec 2026):** 3D vacuum Einstein gravity realization of `arXiv:2611.34924` (bare Ref. [12], internal Sec. 5.2–5.7 citations matching `v4`/`v5` and Sec. 4.3 invoking Sec. 5.3's Hawking-mass radiation estimate, favoring `v5`), showing shear vanishes identically (`σ_yy ≡ 0`, Eq. 4.21) so `C06` holds above threshold (`d > a L_-/(2π)`) while `C07` fails unconditionally in the capped-disk Bergman–Toeplitz quantization (`rank(P_d 1_{[0,q_*]}(T_{Q_⊥})) = ∞` for all `q_* > 0`, Eq. 4.12 — bypassing `P13` Eq. (366)'s noncompact shift hypothesis via disk-boundary polynomials `F_m`, though relying on infinite-dimensional Bergman quantization of bounded UV tail disks `b_j ≪ 1` and first-moment `T_{Q_⊥}`), alongside equal-cut AdS vacuum `N^7` squared-norm divergence (`N^{7/2}` norm, Eq. C.12), an exhaustion-order-dependent boost probe `(4.22)/(E.12)`, KMS/tracial no-go (`App. E.2 pp. 120–121`), disconnected boundary-energy test `(E.15)` for `C08`, and BTZ ensemble logs (Table 1); (2) **`P17` — Mikhail I. Aksman (`10.5281/zenodo.25547060`, CC-BY-4.0, Zenodo resource type 'Presentation', created 22 Dec 2026 / publication_date 23 Dec 2026, 10-page manuscript PDF):** proves a state-independent pointwise endpoint lower bound `Ξ_y(1) ≥ E_lb(N, L) I ∝ (L+1)² N² / s_b` (Thm. 2.1, periodic radial chiral modes on fixed spherical corner geometry, unsubtracted symmetric ordering — while flagging that the asserted `P_D = 0` conclusion needs a lower bound on `[ε, v_0]` rather than backward monotonicity from `[ε, 1]`), derives the CKN / `'t Hooft` `s_b^{3/4}` caustic-avoidance ceiling (Thm. 3.1), and corroborates Campaign 001's `A01(i)` trace-class, `C04` open-vs.-closed, and `A07` pure-state Type I obstructions (Thm. 4.1, without addressing `A02`), with explicit scope notes separating those obstructions from `v5` Eq. `(D.48)` and Sec. 5's unverified vorton/`J(42,2)` proposal; (3) **Site & governance multi-model attribution cleanup:** fixes `_build_audit_credits_html` in `scripts/build_site.py` so Audits 35–40 render their actual multi-model attribution (`Multi-model clean-room (Gemini Neon/Helium + GPT-6.3 Astra + Claude Opus)`) rather than raw `provenance` sentence prefixes and credits both `Team Grok / Grok sandbox & Gemini 4 Neon` for Route C replays, with matching refresh in `GOVERNANCE.md`; and (4) **Audit 31 isolated-`mpmath` precision guard:** wraps `K2_exact` and `val_1089` containment comparisons in `audits/31-q03-j05-continuum-coercivity-and-qh-bounds/test_strong_gpi_and_pincer.py` inside `with mp.workdps(60):` so all 24 Audit 31 tests pass both in the full suite and individually in isolation without inheriting ambient `mp.mp.dps`.",
+      "claims": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C11"
+      ],
+      "assumptions": [
+        "A01",
+        "A03",
+        "A05",
+        "A07",
+        "A08"
+      ],
+      "refs": [
+        "P16",
+        "P17",
+        "31-q03-j05-continuum-coercivity-and-qh-bounds"
+      ]
+    },
+    {
       "id": "E33",
       "date_utc": "2026-12-23T05:45Z",
       "transition_type": "gap_narrowed",
