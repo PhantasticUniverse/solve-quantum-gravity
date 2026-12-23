@@ -2,6 +2,36 @@
   "campaign_id": "001-chandrasekaran-2611.34924",
   "entries": [
     {
+      "id": "E33",
+      "date_utc": "2026-12-23T05:45Z",
+      "transition_type": "gap_narrowed",
+      "headline": "Audits 39 & 40 (J05/C06/C07): v5 (C.14) resolvent-tail corner-phase bound & exact 65-vs.-∞ focusing",
+      "detail": "Release v0.14.0 adds Audit 39 (`39-j05-corner-phase-resolvent-and-focusing`, 8 SymPy / outward-rounded `mpmath.iv` / NumPy witnesses; `3,181/3,569` deterministic single-edit AST mutants killed in `MUTATION_AUDIT.md`, `89.1%`: `2,861` assertion-killed, `308` exception-killed, `12` genuine `>120s` SymPy hangs, verbatim reproducible `gen_mutants.py` and `probe_parity.py`, and `388` conservatively uneliminated survivors reporting only machine-probed fixture parity — `210` `bit-same` [not universal equivalence], `16` `meta-diff`, `162` `val-diff` — with no speculative equivalence partition) and Audit 40 (`40-lean-j05-corner-phase-resolvent-and-focusing-lean`, 15 authored public core Lean 4.36.0 theorems, 15 registered witnesses, Init-only, standard axioms only, `leanchecker` clean). Explicitly crediting external pioneers `S31` (`OpenPhysicsForum/null-cone-QG @ ed3339a294`), `S16` (`shankch/null-cone-gravity-finiteness @ 162cd57a`), `S05` (`MBasala`), `S17` (`nousentllc`), Ageev (`P13`), Mogni (`P05`), Kusaka (`10.5281/zenodo.25419779`, `25497264`), Hrytseniak et al. (`arXiv:2612.10036v1` Remark 6.6), SQG Audit 20, and Chandrasekaran's own JT Eqs. `(2.14a–c)` for the abstract diffuse-phase `{0, ∞}` dichotomy, fixed-fraction rim shift, and gluing gap, Audits 39 & 40 contribute four sharpened results: (1) **v5 Eq. (C.14) Resolvent-Tail Regulator & Replica-Floor Incompatibility:** lifts the corner-phase obstruction directly to v5's smooth resolvent `B_N = L(L+T_N)^{-1}P_{M_N}` (`τ = L/(L+ℓ)`, normalized observer, unitary probes, `T_N ≥ 0`, `L, ℓ > 0`), proving `(1+η)(1−τ²) rank P_N ≥ S_N = ∑[(b_N−e_{N,j})_+²−τ²]_+` and (for `0 < d_N < ∞`, uniform positive weight floor `c > 0`, nonvanishing replica ratio, and controlled Gram bounds) `c R_N(2) S_N ≤ (1+η)(1−τ²)` with uniform-in-`k` Gaussian probe spacing `s ≥ √(2 log(1+2/η))/σ`, sharpness of the sufficient margin `b > τ` (scalar countermodel at `b = τ` permitting `rank = 0`; strict excess at zero error `e_0 = 0` ruling out `d = 0`), conditional circle lattice bijection `1 + 2K` (`piSq4 · ε · K² ≤ ℓ − 1 < piSq4 · ε · (K + 1)²`), and five negative controls (including an explicit `p_x`-free non-fibrewise self-adjoint extension `T = −∂_y²`, `J = 2φφ† − I` with continuum `rank = 1` on `0 ≤ ℓ < π²`, finite-difference check at `ℓ = 5`, plus QR-orthogonalized squared Riemann–Lebesgue CDF plateau checks with right-lobe monotonicity and self-adjoint `T_fib` spectral checks at `quad_order = 96` and `94`); (2) **Exact 65-vs.-∞ Noncommuting Isospectral Focusing Family:** constructs absolutely continuous, Loewner-nondecreasing noncommuting focusing paths (`β, γ > 0, d ≥ 0`) with identical initial matrix, final matrix, and instantaneous spectrum at every radial position `v` (`∂_t Ξ_n ⪰ (7/8)I` on the rotation region `2/6 < t < 5/6`, plateau eigenvalues `1 ± cos θ`, Lean conditional rational constants `1536`/`64`), certified via outward-rounded `mpmath.iv` Taylor-exponential enclosures (`60`/`86`-dps across 36 power-of-two blocks within portable `< 1e-13` vs. 48-pt GL and both `λ_min`/`λ_max` widths `< 1e-18`; `55`-dps 148-block rank certificate locked strictly to cap `5` with both widths `< 1e-12` + analytic tail bound for `n ≥ 150`) to prove exact `rank 1_{[0,5]}(T_{d=0}) = 65` on the finite-rank side `β > γ + 2d` vs. infinite rank at both equality `d = 3/2` and reverse `d = 2` (with exact weighted Cauchy–Schwarz asymptotic `A_2 − A_1²/A_0 ≈ 0.27351144`, initial-ramp term `D_m → 0`, and continuum + finite-section perturbation stability for both `d = 3/2` and `d = 2`); (3) **Fixed-Area Rim Defect, Non-Vacuous Order-4 Moyal & Sister Mode `ξ_k`:** proves Audit 20's local fixed-`v` `dΩ_literal = (ε³/2)(1−ε)²` (`1/64` at `ε = 1/2`) persists at `x = 0` under an angularly compensated `C¹` fixed-total-area (`∫g = 0`) variation (`A ε³(1−ε)²/5040 = A/161280` at `ε = 1/2`), reverifies that the corrected closed form `Ω_literal + R` (`dR ≠ 0`) absorbs into the corner shift without adding `p_h`, checks canonical linear commutators (`[Q, P]_* = [x, p_x]_* = iħ`) and non-vacuous order-4 Moyal `(C.10)` closure (`f = e^x Q⁴, g = x² P⁴`, all `j = 0..4` nonzero with `(-1)^j` reversed signs + `p_x`-dependent negative control with `j = 1` `(x, p_x)` and `j = 2..4` mixed contractions + truncation failures), and separates qualified incoming `(A.44)–(A.46)/(3.26c)–(3.27)/(4.18)` Cauchy reconstruction (`Ξ(ε) = 0`, `Ξ'(v) = (1/4) v z'(v)² ≥ 0`, `Ξ(1) = 1025/6144 − (23/192) log 2`) from shear-free spherical polar outgoing `(A.29)/(5.4)` `ξ_k`-coupling on a non-wrapping interior shift subspace; and (4) **v5 Appendix D.2 Eqs. (D.24)–(D.25) / Candler (`S17`) Quarter-Gap & Replica Compression:** certifies `w² + s_*²/(r c)` and `Re Z_P[X] ≤ −(1/4) δ_η c rank P` on a single compatible noncommuting projection `P_cyc` (conditional `K = 0.008`), plus matched (`1/N`) vs. Cayley-mixed unequal-area (`1/N < R_V(2) ≤ 1/(c N)`) replica weights. All claims `C01`, `C06`, and `C07` retain their open statuses (`T03` and `Q03` remain open).",
+      "claims": [
+        "C01",
+        "C06",
+        "C07"
+      ],
+      "assumptions": [
+        "A01",
+        "A03",
+        "A05",
+        "A08"
+      ],
+      "refs": [
+        "v5",
+        "39-j05-corner-phase-resolvent-and-focusing",
+        "40-lean-j05-corner-phase-resolvent-and-focusing-lean",
+        "J05",
+        "S31",
+        "S16",
+        "S05",
+        "S17",
+        "P13",
+        "P05"
+      ]
+    },
+    {
       "id": "E32",
       "date_utc": "2026-12-22T20:45Z",
       "transition_type": "gap_narrowed",
