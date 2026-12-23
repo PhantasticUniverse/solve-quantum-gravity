@@ -306,8 +306,9 @@ def test_v4_weyl_growth_normal_ordered_vs_unsubtracted_zero_point_divergence():
 
     # Verify exact 4D constant check: K_2 = (4/3) * (3 * 6 * pi^4 / 90)^{1/4} = (4/3) * (pi^4 / 5)^{1/4}:
     res4 = certify_v4_weyl_zero_point_pincer(s_area=Fraction(100), q_budget=Fraction(10), c_weyl=Fraction(1), spatial_sphere_dim=2, n_modes_check=(10, 100, 400))
-    K2_exact = (mp.mpf(4) / 3) * ((mp.pi**4) / 5) ** mp.mpf("0.25")
-    assert res4["entropy_constant_iv"].a <= K2_exact <= res4["entropy_constant_iv"].b
+    with mp.workdps(60):
+        K2_exact = (mp.mpf(4) / 3) * ((mp.pi**4) / 5) ** mp.mpf("0.25")
+        assert mp.mpf(res4["entropy_constant_iv"].a) <= K2_exact <= mp.mpf(res4["entropy_constant_iv"].b)
     # In 4D at s = 100, Q_* = 10, c_0 = 1: (3 / 800) N^{4/3} > 10 => N > (8000/3)^{3/4} = 371.11 => N_empty == 372!
     assert res4["n_empty"] == 372
 
@@ -317,8 +318,9 @@ def test_j05_compactness_escape_pincer_trichotomy_iv():
     mp.iv.dps = 35
     # 1. Exact rational attainment check F(16/25, 25/169) = 1089/4225 and zero plateau for alpha <= t:
     f_exact = j05_pincer_minimum_reading_iv(Fraction(16, 25), Fraction(25, 169))
-    val_1089 = mp.mpf(1089) / 4225
-    assert f_exact.a <= val_1089 <= f_exact.b
+    with mp.workdps(60):
+        val_1089 = mp.mpf(1089) / 4225
+        assert mp.mpf(f_exact.a) <= val_1089 <= mp.mpf(f_exact.b)
     assert j05_pincer_minimum_reading_iv(Fraction(1, 4), Fraction(1, 4)) == mp.iv.mpf(0)
     assert j05_pincer_minimum_reading_iv(Fraction(1, 5), Fraction(1, 4)) == mp.iv.mpf(0)
 

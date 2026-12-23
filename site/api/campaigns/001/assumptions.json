@@ -1,8 +1,8 @@
 {
   "campaign_id": "001-chandrasekaran-2611.34924",
   "license": "MIT",
-  "version": "0.14.0",
-  "updated_utc": "2026-12-23T05:45Z",
+  "version": "0.14.1",
+  "updated_utc": "2026-12-23T08:36Z",
   "schema_version": 7,
   "assumptions": [
     {
@@ -46,7 +46,9 @@
           "P03",
           "P05",
           "P11",
-          "P13"
+          "P13",
+          "P16",
+          "P17"
         ]
       },
       "obstruction_refs": [
@@ -131,7 +133,8 @@
           "P03",
           "P06",
           "P11",
-          "P13"
+          "P13",
+          "P16"
         ]
       },
       "obstruction_refs": [
@@ -231,7 +234,9 @@
           "P11",
           "P13",
           "P14",
-          "P15"
+          "P15",
+          "P16",
+          "P17"
         ]
       },
       "obstruction_refs": [
@@ -301,7 +306,9 @@
         ],
         "commentaries": [
           "P11",
-          "P15"
+          "P15",
+          "P16",
+          "P17"
         ]
       },
       "obstruction_refs": [],
@@ -336,7 +343,8 @@
           "S31"
         ],
         "commentaries": [
-          "P13"
+          "P13",
+          "P16"
         ]
       },
       "obstruction_refs": [],

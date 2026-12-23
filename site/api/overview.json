@@ -1,7 +1,7 @@
 {
   "license": "MIT",
-  "version": "0.14.0",
-  "updated_utc": "2026-12-23T05:45Z",
+  "version": "0.14.1",
+  "updated_utc": "2026-12-23T08:36Z",
   "site_url": "https://solvequantumgravity.com",
   "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity",
   "primary_campaign_id": "001-chandrasekaran-2611.34924",
@@ -109,6 +109,25 @@
   ],
   "recent_transitions": [
     {
+      "id": "E34",
+      "date_utc": "2026-12-23T08:36Z",
+      "transition_type": "independent_convergence",
+      "headline": "v0.14.1: P16 (Ageev 3D null-cone) & P17 (Aksman caustic freeze-out) indexed; site & A31 fixes",
+      "claims": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C11"
+      ],
+      "url": "https://solvequantumgravity.com/campaigns/001/#event-E34"
+    },
+    {
       "id": "E33",
       "date_utc": "2026-12-23T05:45Z",
       "transition_type": "gap_narrowed",
@@ -168,19 +187,6 @@
         "C11"
       ],
       "url": "https://solvequantumgravity.com/campaigns/001/#event-E29"
-    },
-    {
-      "id": "E28",
-      "date_utc": "2026-12-14T06:25Z",
-      "transition_type": "independent_convergence",
-      "headline": "Batch 12 replays S10 v1.3.0 & S24 PR #1 zero-dep Lean 4.36.0 developments (leanchecker verified)",
-      "claims": [
-        "C06",
-        "C07",
-        "C09",
-        "C11"
-      ],
-      "url": "https://solvequantumgravity.com/campaigns/001/#event-E28"
     }
   ],
   "endpoints": {

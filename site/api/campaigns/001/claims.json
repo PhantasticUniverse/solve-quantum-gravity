@@ -3,9 +3,9 @@
   "title": "Null-cone quantization of gravity",
   "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity",
   "license": "MIT",
-  "version": "0.14.0",
-  "updated_utc": "2026-12-23T05:45Z",
-  "siphon_cutoff_utc": "2026-12-22T12:35Z",
+  "version": "0.14.1",
+  "updated_utc": "2026-12-23T08:36Z",
+  "siphon_cutoff_utc": "2026-12-23T08:36Z",
   "schema_version": 7,
   "source": {
     "title": "An algebraic quantization of gravity from the null cone",
@@ -982,9 +982,9 @@
       "id": "S01",
       "is_self": true,
       "name": "PhantasticUniverse/solve-quantum-gravity (this repo)",
-      "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity/tree/v0.14.0",
+      "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity/tree/v0.14.1",
       "license": "MIT",
-      "date": "2026-12-23T05:45Z",
+      "date": "2026-12-23T08:36Z",
       "replay_status": "in_repo_ci_verified",
       "stack": "Lean 4.36.0 (core Init, leanchecker, std axioms only), SymPy, mpmath, NumPy, PyYAML, isolated zero-skip pytest (40 suites: 361 Lean 4 checks + 456 SymPy/numerical tests = 817 witnesses across 11/11 claims; full CI spec in GOVERNANCE.md)",
       "model_provenance": "Operator-directed multi-model runs under @PhantasticUniverse (Xavier Butler maintains infrastructure only; claims zero scientific authorship): Audits 01-04 & 29-34 (Gemini 4 Neon); Audits 05, 07, 09, 11, 12, 13, 15, 17, 19, 21, 23, 25 & 26 (OpenAI Codex / GPT-6.2, labeled Team Astra); Audits 06, 08, 10, 14, 16, 18, 20, 22, 24, 27 & 28 (Claude Opus 5.5 via Claude Code, labeled Team Opus); Audits 35-40 (multi-model clean-room collaboration combining Gemini Neon/Helium, GPT-6.3 Astra, and Claude Opus adversarial reviews). Independent specialist peer review: none yet.",
@@ -1814,6 +1814,44 @@
         "C06"
       ],
       "summary": "Unrefereed sequel to P07/P08 (Zenodo 10.5281/zenodo.24993135, v1.0.0, CC-BY-4.0; verified via DataCite metadata/verbatim abstract while direct automated Zenodo PDF fetch returned HTTP 403). Reports that Gaussian time smearing of width `tau > 0` does not remove sharp-edge UV squeezing in a reflecting Einstein-scalar null-diamond model, giving a multiscale Hilbert-Schmidt lower bound `||Phi_{K,tau}(s)||_HS^2 >= c_1 log(1/tau) - c_1 log log(1/tau) - C_J` and Hilbert-Schmidt edge separation between distinct sharp edges."
+    },
+    {
+      "id": "P16",
+      "author": "Dmitry S. Ageev",
+      "affiliation": "Steklov Mathematical Institute of Russian Academy of Sciences & Institute for Theoretical and Mathematical Physics (ITMP), Lomonosov Moscow State University",
+      "title": "Null Cone Quantization and the Counting of States in Three-Dimensional Gravity",
+      "venue": "arXiv:2612.37643v1 [hep-th] (unrefereed preprint; cross-listed gr-qc, math-ph; AI-tool disclosure fn. 1)",
+      "date": "2026-12-22T18:18Z",
+      "url": "https://arxiv.org/abs/2612.37643v1",
+      "claims_touched": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C11"
+      ],
+      "summary": "126-page (arXiv comment prints '100 pages + appendices') 3D vacuum Einstein gravity realization (arbitrary Lambda, capped null cones, 0 < eps < 1) of arXiv:2611.34924 (bare eprint [12]; internal Sec. 5.2-5.7 citations match v4/v5 and Sec. 4.3 explicitly cites Sec. 5.3's Hawking-mass radiation estimate, favoring v5 over v4, though references.bib omits any version suffix; cites Ageev's 2612.15375 [13]; does not cite Mogni P05, Silva P04, Zenodo preprints, or solvequantumgravity.com; fn. 1 discloses AI-tool assistance). Main findings across C01-C11: (1) C01/Sec. 2 & Apps. A-B solves the shear-free null constraints explicitly, splits the filled-disk symplectic form into clock (R, Gamma) and shape (J, M) sectors (T*(Diff+(S^1)/PSL(2,R)) at Lambda = 0; two Hill-equation potentials T_pm at Lambda != 0), derives the crossed-label exposed-corner potential p_Y Y' = -cJ (Eq. A.10) canceled by caps without forcing J = 0, and constructs a Moser Darboux chart (Eqs. A.13-A.15) with embedded caps (Eqs. A.16-A.17); (2) C02-C03/Sec. 3 & App. C quantizes exponentially decaying bounded shape disks (q_j^2 + k_j^2 <= delta_s^2 e^{-2 tau n_j}) via Bergman-Toeplitz holomorphic polarization, constructs the relative-action algebra A with equal norm but inequivalent weak closures B(H) vs. B(H_d) (Eqs. 3.17, C.13), and proves exact central-extension current algebras fail on first moments (N^4 bound, Eq. C.9) and equal-cut AdS vacuum modules (C_Vir^2 N^7/252 squared norm, i.e. N^{7/2} norm, Eq. C.12); (3) C06-C07/Secs. 4.1-4.3 proves proper-length clock P_d = 1_{[0,d]}(a L I(X)) otimes 1_sh is nonzero iff d > a L_-/(2 pi) with super-polynomial threshold tail log p_d = -t^2/(4 tau) - (t log t)/(2 tau) + O(t) (Eq. 4.6), and proves rank(P_d 1_{[0,q_*]}(T_{Q_perp})) = infty for all q_* > 0 while ker T_{Q_perp} = {0} (Eq. 4.12) via disk-boundary-peaked polynomials F_m (Eq. 4.13) on compact shape disks — bypassing P13 Eq. (366)'s noncompact shift hypothesis, though relying on infinite-dimensional Bergman quantization of each bounded 2D disk even on UV tail disks with b_j << 1 and on first-moment T_{Q_perp} rather than T_{1_{Q_perp <= q_*}} (whereas imposing both regular vertices classically forces a round rim J = J_q = 0 killing Omega_sh, while fixing only L with an independent rim frame preserves canonical pairs and full collapse to a point requires additional boundary conditions such as fixing the rim metric/boost quotient or observer-normalized frame, Sec. 4.3 Eqs. 4.15-4.17); (4) C04/Sec. 4.4 & App. E confirms zero shear correlation (Eq. 4.21), continuous length spectrum spec(L_hat) = [L_-, L_max] (Eq. 4.18), Tr(P_d e^{-s} f_b(s)) = infty (Eq. 4.20), exhaustion-order-dependent boost probe (Eqs. 4.22, E.12), no finite tracial or beta=1 KMS extension (App. E.2 pp. 120-121), and disconnected boundary-energy test (Eq. E.15) for C08 (Eq. 4.24); (5) C09/Secs. 4.5-4.6 & App. D rules out contractible marginal disks for Lambda <= 0 (locking L = 2 pi / sqrt(Lambda) at Lambda > 0, Eqs. 4.25-4.26), notes zero local t^0 conical heat-kernel term in 3D (App. D.1 p. 114), and tabulates BTZ one-loop ensemble logs (Table 1 p. 117; soft near-extremal (3/2) log x in Eq. D.9); and (6) C11/Sec. 4.7 derives polygon holonomy relations (Eq. 4.43), edge-holonomy symplectic pairing (Eq. 4.46), Goldman bracket (Eq. 4.47), factorization test (Eq. 4.42), and vanishing two-sheet acceleration correlator (Eq. 4.49)."
+    },
+    {
+      "id": "P17",
+      "author": "Mikhail I. Aksman (Zenodo: Michael Aksman)",
+      "affiliation": "Turbulence and Nonlinear Optics, LLC",
+      "title": "The Continuum Null-Cone Caustic Freeze-Out and Trace-Class Obstructions: Why Raychaudhuri Focusing Demands Finite-Core Relational Quantum Gravity",
+      "venue": "Zenodo deposit (10.5281/zenodo.25547060, CC-BY-4.0, metadata resource type 'Presentation', publication_date 2026-12-23, 10-page manuscript PDF, unrefereed, no shipped code)",
+      "date": "2026-12-22T23:45Z",
+      "url": "https://doi.org/10.5281/zenodo.25547060",
+      "claims_touched": [
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07"
+      ],
+      "summary": "10-page CC-BY-4.0 Zenodo manuscript PDF (Zenodo resource type 'Presentation', created 2026-12-22T23:45Z / publication_date 2026-12-23; primary PDF read in full; bare Ref. [14] citation to arXiv:2611.34924 without version suffix; no shipped code) presenting two functional-analytic obstructions for fixed-corner continuum null-cone Fock quantizations and proposing an alternative microscopic substrate: (1) C05-C06 / Theorem 2.1 & Corollary 2.2 (pp. 3-6) uses the exact algebraic identity v^2 (d_v z_1 z_2 - d_v z_2 z_1) = d_v u_1 u_2 - d_v u_2 u_1 for u = v z_1 on the pure +-polarization sector at fixed spherical corner geometry (rho_S = b) together with operator Parseval and Bessel's inequality on v^{-1} in L^2([eps, 1]) over periodic radial modes omega_k = 2 pi k / (1 - eps) (k = 1..N, 0 <= l <= L) to prove the state-independent pointwise endpoint lower bound Xi_y(1) >= E_lb(N, L) I with E_lb(N, L) = ((L + 1)^2 / (4 s_b)) * ((2 pi^2 / (1 - eps)) N(N + 1) - (1/eps - 1) N) -> +infty (Table 1 analytic entries verified at s_b = 10^4, eps = 0.1: 0.0581, 0.5032, 18.1145), forcing ||e^{-Xi_y(1)}||_op -> 0 under unsubtracted symmetric ordering while arguing normal ordering :Xi_y: breaks positivity in squeezed states; the author further asserts P_D = 0 via a subinterval bound on [v_0, 1] and monotonicity of Xi_y(v), though the displayed proof proves only the endpoint bound on [eps, 1] and monotonicity alone cannot propagate an endpoint lower bound backward without first establishing the lower bound on [eps, v_0]; scope note: applies to unsubtracted pointwise symmetric ordering on a fixed-corner periodic-mode Fock space, whereas v5 Sec. 5.3 / App. D.3 uses vacuum-subtracted oscillator estimates (Eq. D.48) and angular smearing; (2) Theorem 3.1 (p. 6) notes that requiring E_lb(N, L) <= O(1) at isotropic cutoff L ~ N ~ k_max b yields the Cohen-Kaplan-Nelson scale k_max ~ (b ell_P)^{-1/2} and 't Hooft mode count N_modes ~ s_b^{3/4} = (A / (4 G_N hbar))^{3/4}; (3) C03, C04 & C07 / Theorem 4.1 (pp. 6-8) independently corroborates Campaign 001's A01(i) and A07 obstructions (Tr(W) < infty <=> dim H_D < infty under c_0 I <= W <= I, non-transferability of Cauchy-Schwarz open-cut convergence to closed traces, and Kadison-Singer pure-state Type I tautology; previously established in Audits 01, 24 and Mogni P05, without addressing A02's regular-sector fraction f_V); and (4) Section 5 & Table 2 (pp. 8-9) advocate an unverified alternative program (3D solenoidal vorton hydrodynamics on Johnson graph J(42, 2) and Conformal-Gordon optical metric citing ResearchGate preprints [15]-[17]), which lies outside Campaign 001's verified scope."
     }
   ],
   "specialist_reviews": [],
