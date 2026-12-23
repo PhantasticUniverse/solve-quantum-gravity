@@ -1,0 +1,133 @@
+{
+  "audit_id": "40-lean-j05-corner-phase-resolvent-and-focusing-lean",
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "title": "Audit 40 (Lean 4). Quantitative corner-phase resolvent-tail rank budgets, replica incompatibility, signed cycle quarter-gap, circle lattice count, and isospectral focusing thresholds",
+  "claim_ids": [
+    "C06",
+    "C07"
+  ],
+  "task_id": null,
+  "contract_tier": "lean_proof",
+  "acknowledges": [
+    "G01",
+    "G02"
+  ],
+  "date": "2026-12-23T01:34Z",
+  "paper_version": "arXiv:2611.34924v5",
+  "provenance": "Clean-room zero-dependency core Lean 4.36.0 (Init-only) formalization authored with AI assistance under the repository MIT license. Explicitly credits prior art S31 (OpenPhysicsForum/null-cone-QG, ed3339a294), S16 (Chaurasia, sec4_edge.tex), S05 (Basala, F14-F15), S17 (Candler, v1.5-final), Ageev P13 (arXiv:2612.15375v1 Eq. (366)), Kusaka (doi:10.5281/zenodo.25419779), and Chandrasekaran JT Eqs. (2.14a)-(2.14c) in arXiv:2611.34924v5. Independent specialist physics review is pending.",
+  "summary": "Core Lean 4.36.0 (15 authored public theorems, zero external dependencies, standard axioms [propext, Classical.choice, Quot.sound] only) formalizes the finite rational and algebraic core connecting v5's resolvent family (C.14), approximate corner-phase symmetry, exact fixed-area replica ratios, signed cycle variance (v5 Appendix D.2, Eqs. (D.24)–(D.25), with Candler's (S17) quarter-gap refinement), circle kinetic eigenvalue counts, and the noncommuting isospectral focusing threshold: (1) one-probe resolvent-tail positive-part inequality, (2) finite double-sum interchange and Bessel frame-mass bound (1 + eta) * d, (3) sharp-projection rank budget (tau = 0), (4) combined resolvent-tail rank budget S <= (1 + eta) * (1 - tau^2) * d, (5) sharpness of the sufficient margin b > tau (b = tau with e_j = 0, p_j = 0 is a countermodel to the scalar inequalities allowing d = 0 for all k, not a proof that strict excess is necessary for rank growth in general; b > tau at zero commutator error e_0 = 0 forces strictly positive excess), (6) two-sided replica ratio bounds 1/N <= R <= 1/(c * N) with saturation R = 1/N for equal weights, (7) quantitative resolvent-replica incompatibility c * R * S <= (1 + eta) * (1 - tau^2) for positive finite rank 0 < d < infinity, (8) explicit probe count k forcing rank > D for any proposed finite ceiling D under margin tau < b - eps, (9) Bessel CDF average leakage bound >= 1 - d/N, (10) signed cycle variance bound num/D <= w^2 + sStar^2/(r * c) and negative linear quarter-gap bound -(deltaEta/4) * c * m, (11) exact bijection |{m : Int | m^2 <= K^2}| = 1 + 2*K and conditional rational cutoff equivalence for positive rationals piSq4, eps with piSq4 * eps * K^2 <= ell - 1 < piSq4 * eps * (K + 1)^2 (substituting 4*pi^2 is external), and (12)-(15) focusing rotation derivative floor >= 7/8, exact 2x2 spectrum (1 +- c) and commutator of P_0 + P_theta, rational Taylor cosine bound 1 - c >= theta^2/4, and, given the analytic lower and upper plateau estimates and a rational cosine upper estimate, the explicit rational denominator constants 1536 and 64. Continuum spectral theorem, Riemann-Lebesgue convergence, fixed-fraction rim chart correction, and full physical domain matching remain external analytic obligations.",
+  "files": [
+    "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/ClockProbes.lean",
+    "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/FocusingThreshold.lean",
+    "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/VerifyAxioms.lean",
+    "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/PROOF.md",
+    "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/lakefile.toml"
+  ],
+  "layer1_witnesses": [
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/ClockProbes.lean",
+      "symbol": "ClockProbes.one_probe_resolvent_lower_bound",
+      "scope": "For 0 <= tau <= 1, 0 <= p <= 1, and posPart(b - e)^2 <= tau^2 + (1 - tau^2)*p, proves 0 <= posPart(posPart(b - e)^2 - tau^2) <= (1 - tau^2)*p <= 1 - tau^2."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/ClockProbes.lean",
+      "symbol": "ClockProbes.frame_mass_sum_bound",
+      "scope": "Exact finite double-sum interchange sum_j sum_a M_{a,j} = sum_a sum_j M_{a,j} and Bessel frame bound <= (1 + eta)*d under row sums <= 1 + eta."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/ClockProbes.lean",
+      "symbol": "ClockProbes.sharp_projection_rank_budget",
+      "scope": "Sharp-projection specialization (tau = 0): per-probe bounds posPart(b - e_j)^2 <= p_j and frame total sum p_j <= (1 + eta)*d imply sum posPart(b - e_j)^2 <= (1 + eta)*d."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/ClockProbes.lean",
+      "symbol": "ClockProbes.resolvent_tail_rank_budget",
+      "scope": "Combines L1 and L2 to prove S = sum posPart(posPart(b - e_j)^2 - tau^2) <= (1 + eta)*(1 - tau^2)*d."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "lean",
+      "file": "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/ClockProbes.lean",
+      "symbol": "ClockProbes.resolvent_threshold_strict_necessity",
+      "scope": "Countermodel to the scalar inequalities showing strict excess b > tau is a sufficient margin whose weakening to equality b = tau does not guarantee rank growth via L4: at b = tau (e_j = 0, p_j = 0), S = 0 allows d = 0 for all k, whereas any b > tau at zero commutator error e_0 = 0 (0 <= tau < 1, eta >= 0) yields (1 + eta)*(1 - tau^2) > 0 and strictly positive excess ruling out d = 0. Does not prove strict excess is necessary for rank growth in general (symbol retained for reference stability)."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/ClockProbes.lean",
+      "symbol": "ClockProbes.replica_ratio_two_sided_bounds",
+      "scope": "For N >= 1 weights 0 < c <= w_i <= 1, proves 1/N <= replicaRatio(w) <= 1/(c*N) (Cauchy-Schwarz and w_i^2 <= w_i) with exact equality 1/N for constant positive weights."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/ClockProbes.lean",
+      "symbol": "ClockProbes.resolvent_replica_incompatibility",
+      "scope": "Requires positive finite rank 0 < d < infinity (d : Nat, d >= 1). Chains L4 and L5a (Gram-bound slack eta >= 0, per-probe commutator errors e_j, and weights 0 < c <= w_i <= 1) to prove c*R*d <= 1 and c*R*S <= (1 + eta)*(1 - tau^2); an asymptotic contradiction additionally requires a nonvanishing replica ratio, a uniform positive weight floor, and arbitrarily large admissible fixed probe families with controlled Gram bounds."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/ClockProbes.lean",
+      "symbol": "ClockProbes.fixed_observer_survival_unbounded_rank",
+      "scope": "For any uniform rank cap D : Nat, eta >= 0, 0 <= tau < 1, and margin tau < b - eps, constructs k > 0 such that e_j <= eps forces (1 + eta)*(1 - tau^2)*D < S and contradicts every frame of rank d <= D."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "lean",
+      "file": "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/ClockProbes.lean",
+      "symbol": "ClockProbes.bessel_cdf_leakage_lower_bound",
+      "scope": "For N >= 1 probes with 0 <= p_j <= 1 and sum p_j <= d, proves N - d <= sum(1 - p_j) and 0 <= (sum(1 - p_j))/N >= 1 - d/N."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/ClockProbes.lean",
+      "symbol": "ClockProbes.signed_cycle_variance_and_quarter_gap",
+      "scope": "v5 Appendix D.2, Eqs. (D.24)-(D.25), with Candler's (S17) quarter-gap refinement: for m >= 1 weights 0 < c <= weights_i <= 1 (D = sum weights_i), r >= 1, trOut <= m/r, and num <= w^2*D + sStar^2*trOut, proves num/D <= w^2 + sStar^2/(r*c) and D*(delta - deltaEta/2) <= -(deltaEta/4)*c*m when delta <= deltaEta/4 (deltaEta > 0)."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "lean",
+      "file": "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/ClockProbes.lean",
+      "symbol": "ClockProbes.circle_kinetic_rank_count_identity",
+      "scope": "Exact bijection idxToMode : Fin (1 + 2*K) -> {m : Int | m^2 <= K^2} and conditional rational cutoff equivalence 1 + piSq4*eps*m^2 <= ell iff m^2 <= K^2 for positive rationals piSq4 and eps satisfying piSq4*eps*K^2 <= ell - 1 < piSq4*eps*(K + 1)^2 (substituting the real constant 4*pi^2 for piSq4 is external)."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "lean",
+      "file": "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/FocusingThreshold.lean",
+      "symbol": "FocusingThreshold.focusing_rotation_derivative_floor",
+      "scope": "For m >= 0 and 0 < s <= 1, with theta = s / (8*(1 + m)), proves 0 < theta <= 1/8, 9*m*theta <= 9/8, and 2 - 9*m*theta >= 7/8."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "lean",
+      "file": "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/FocusingThreshold.lean",
+      "symbol": "FocusingThreshold.rank_one_projection_sum_spectrum",
+      "scope": "Under c^2 + s^2 = 1, proves idempotence of P_0 and P_theta, trace(P_0 + P_theta) = 2, det(P_0 + P_theta) = s^2 = (1 - c)*(1 + c), exact characteristic polynomial (lam - (1 - c))*(lam - (1 + c)), roots 1 +- c, and commutator [[0, c*s], [-c*s, 0]]."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "lean",
+      "file": "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/FocusingThreshold.lean",
+      "symbol": "FocusingThreshold.cos_lower_bound_polynomial",
+      "scope": "For 0 <= theta <= 1/8 and c <= 1 - theta^2/2 + theta^4/24, proves theta^2*(12 - theta^2)/24 <= 1 - c, (12 - theta^2)/24 >= 767/1536, and theta^2/4 <= 1 - c."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "lean",
+      "file": "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/FocusingThreshold.lean",
+      "symbol": "FocusingThreshold.focusing_two_plateau_and_threshold",
+      "scope": "Given the analytic lower and upper plateau estimates and a rational cosine upper estimate, derives the explicit rational denominator constants 1536 and 64."
+    }
+  ]
+}

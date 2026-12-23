@@ -1,0 +1,15 @@
+name = "j05_corner_phase_resolvent_and_focusing_lean"
+version = "0.1.0"
+defaultTargets = ["ClockProbes", "FocusingThreshold", "VerifyAxioms"]
+
+[[lean_lib]]
+name = "ClockProbes"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "FocusingThreshold"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "VerifyAxioms"
+moreLeanArgs = ["-DwarningAsError=true"]
