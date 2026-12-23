@@ -1,8 +1,8 @@
 {
   "campaign_id": "001-chandrasekaran-2611.34924",
   "license": "MIT",
-  "version": "0.13.0",
-  "updated_utc": "2026-12-22T19:25Z",
+  "version": "0.14.0",
+  "updated_utc": "2026-12-23T05:45Z",
   "schema_version": 7,
   "junctions": [
     {
@@ -509,10 +509,38 @@
           "role": "Proves Beurling-Hormander 1-mode collapse (Sec. 5 p. 88), general noncompact scalar-shift rank P = infty theorem (Eq. 366), and Schwarzschild-Tangherlini Q[h] horizon sign-change breakdown",
           "relationship": "composes_with",
           "result_anchor": "P13 Ageev arXiv:2612.15375v1 Sec. 5 Eqs. (365)-(366) & App. D pp. 87-89, 103-107"
+        },
+        {
+          "kind": "siphon",
+          "id": "S31",
+          "role": "Formalizes the diffuse-phase infinite-rank obstruction for fiberwise Weyl clocks with a continuous corner mode (N75–N84, Window.lean infinite_window) and exact quadratic momentum-cost rank floor(sqrt(B/delta)) (ModeWindow.lean N90–N96)",
+          "relationship": "composes_with",
+          "result_anchor": "S31 OpenPhysicsForum/null-cone-QG @ ed3339a294 docs/diamond/clock.tex N75–N84, Window.lean, one-mode/ModeWindow.lean"
+        },
+        {
+          "kind": "siphon",
+          "id": "S16",
+          "role": "Derives the gravitational area-density Schrödinger zero-or-infinity dichotomy, CDF-phase orthonormal family (cf. v5 JT Eqs. 2.14a–c), and explicit finite-focusing-cutoff infinite-rank threshold above e^R(1−ε)√(A/(4π))",
+          "relationship": "composes_with",
+          "result_anchor": "S16 shankch/null-cone-gravity-finiteness @ 162cd57a manuscript/sec4_edge.tex Sec. 4"
+        },
+        {
+          "kind": "audit",
+          "id": "39-j05-corner-phase-resolvent-and-focusing",
+          "role": "Upgrades the continuous corner-phase obstruction directly to v5's (C.14) resolvent B_N = L(L+T_N)^{-1}P_{M_N} via (1+η)(1−τ²) rank P_N ≥ S_N and c R_N(2) S_N ≤ (1+η)(1−τ²) (for 0 < d_N < ∞, uniform positive weight floor c > 0, nonvanishing replica ratio, and controlled Gram bounds) with uniform-in-k Gaussian probe spacing, verifies Audit 20's local fixed-v rim defect (1/64 at ε = 1/2) persists at x = 0 under fixed-total-area angularly compensated variations (A ε³(1−ε)²/5040 = A/161280 at ε = 1/2) and separates qualified incoming (A.44)–(A.46)/(3.26c)–(3.27)/(4.18) vs. shear-free spherical polar outgoing (A.29)/(5.4) ξ_k behavior, exhibits a p_x-free non-fibrewise rank-1 extension, and certifies an exact 65-vs.-∞ noncommuting isospectral focusing family (Loewner-nondecreasing with ∂_t Ξ_n ⪰ (7/8)I on 2/6 < t < 5/6; β > γ + 2d characterizing the finite-rank side vs. equality/reverse infinite rank for β, γ > 0, d ≥ 0)",
+          "relationship": "composes_with",
+          "result_anchor": "audits/39-j05-corner-phase-resolvent-and-focusing/PROOF.md; test_focusing_intervals.py; test_phase_regulators_and_rim.py"
+        },
+        {
+          "kind": "audit",
+          "id": "40-lean-j05-corner-phase-resolvent-and-focusing-lean",
+          "role": "Core Lean 4.36.0 formalization (15 public theorems, Init-only, standard axioms) of the resolvent-tail regulator rank budget, sufficient-margin b > τ scalar countermodel at b = τ, two-sided replica-ratio bounds and c R S ≤ (1+η)(1−τ²) incompatibility (for 0 < d < ∞), unbounded fixed-observer rank contradiction, Bessel CDF leakage, v5 App. D.2 Eqs. (D.24)–(D.25) / Candler (S17) signed-cycle quarter-gap bound, conditional circle lattice count, and noncommuting focusing 7/8 derivative floor plus conditional 1536 / 64 plateau denominator constants",
+          "relationship": "replicates",
+          "result_anchor": "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/ClockProbes.lean; FocusingThreshold.lean"
         }
       ],
-      "synthesis_statement": "Second-generation synthesis composing Audit 12's R1/A03 compact-resolvent confiner (proposed to rescue C07) with Audit 22 Thms. I.2 & II.3 and Audit 23 Part I on the same embedded vectors. Audit 25 proves two coupled results: (1) common lower-semibounded compact confinement q_N(x) ≥ a‖H^{1/2}V_N x‖² − b‖x‖² bounds window rank by rank Q_E (E = (ℓ+b)/a) and preserves the original reading threshold ℓ even under weak Mosco liminf alone (standard form-norm precompactness yields strong norm convergence ‖y‖ = 1, contrasting with a single fixed trapped head where weak norm loss produces limiting reading ℓ/s = 25/6 from 3/2); (2) when combined with a vanishing accepted-window signal P̂_N A_N P̂_N ≤ ε_N P̂_N, any surviving accepted state obeys the exact sharp pincer bound ε_N ≥ F(α, t) = [√(α(1−t)) − √((1−α)t)]₊² (t = E/L, α = λ_min(Q_L A_N Q_L|_{ran Q_L}), strictly sharpening Audit 22 Thm. II.3(ii)'s √ε_N ≥ √(1−t) − δ). Consequently, if ε_N → 0 and liminf α_L(N) > E/L, every sufficiently late window collapses to zero (P_N = 0); conversely, survival forces liminf ‖Q_L(I − A_N)Q_L‖ ≥ 1 − E/L on the low-energy comparison head. Four operator models separate bright collapse (first empty N = 10; pincer certifies N = 12), tilted dark-line survival approaching the 1/2 dark floor within 2×10⁻¹³, noncompact escape against strongly bright fixed observers, and capped inverse-area collapse (N = 18) versus uncapped area-fibre migration (which reopens the window only by losing common compact confinement).",
-      "what_becomes_possible": "Couples the two flagship open problems C06 (T01) and C07 (T03) quantitatively: rescuing C07 via a lower-semibounded compact-resolvent comparator A03 cannot be analyzed independently of C06 survival (A05). Any physical gravitational construction attempting both A03 and A05 must specify how it exits the pincer—either by violating (H1)/(H2) via large negative quantum/ordering remainders, by retaining a dark subspace of defect ≥ 1 − E/L inside the low-energy comparator head, or by replacing the unsubtracted clock (cf. P06's filtered chiral clock)—without altering the physical status of C06 or C07 in 4D.",
+      "synthesis_statement": "Second-generation synthesis composing Audit 12's R1/A03 compact-resolvent confiner (proposed to rescue C07) with Audit 22 Thms. I.2 & II.3 and Audit 23 Part I on the same embedded vectors. Audit 25 proves two coupled results: (1) common lower-semibounded compact confinement q_N(x) ≥ a‖H^{1/2}V_N x‖² − b‖x‖² bounds window rank by rank Q_E (E = (ℓ+b)/a) and preserves the original reading threshold ℓ even under weak Mosco liminf alone (standard form-norm precompactness yields strong norm convergence ‖y‖ = 1, contrasting with a single fixed trapped head where weak norm loss produces limiting reading ℓ/s = 25/6 from 3/2); (2) when combined with a vanishing accepted-window signal P̂_N A_N P̂_N ≤ ε_N P̂_N, any surviving accepted state obeys the exact sharp pincer bound ε_N ≥ F(α, t) = [√(α(1−t)) − √((1−α)t)]₊² (t = E/L, α = λ_min(Q_L A_N Q_L|_{ran Q_L}), strictly sharpening Audit 22 Thm. II.3(ii)'s √ε_N ≥ √(1−t) − δ). Consequently, if ε_N → 0 and liminf α_L(N) > E/L, every sufficiently late window collapses to zero (P_N = 0); conversely, survival forces liminf ‖Q_L(I − A_N)Q_L‖ ≥ 1 − E/L on the low-energy comparison head. Four operator models separate bright collapse (first empty N = 10; pincer certifies N = 12), tilted dark-line survival approaching the 1/2 dark floor within 2×10⁻¹³, noncompact escape against strongly bright fixed observers, and capped inverse-area collapse (N = 18) versus uncapped area-fibre migration (which reopens the window only by losing common compact confinement). Building on S31, S16, S05, and P13, Audits 39 and 40 add a complementary resolvent-tail regulator obstruction directly for v5 Eq. (C.14)'s B_N = L(L+T_N)^{-1}P_{M_N}: (1+η)(1−τ²) rank P_N ≥ S_N = ∑[(b_N−e_{N,j})_+²−τ²]_+ and (for 0 < d_N < ∞) c R_N(2) S_N ≤ (1+η)(1−τ²), showing that the sufficient margin liminf b_N² > τ² (whose weakening to equality b = τ no longer forces rank growth via this bound), asymptotic corner-phase symmetry on that single observer (e_{N,j} → 0) across arbitrarily large fixed probe families with controlled Gram bounds, and either a uniform finite rank bound or a uniform positive weight floor with nonvanishing exact replica ratio cannot coexist—while certifying an exact 65-vs.-∞ noncommuting isospectral focusing family (where β > γ + 2d characterizes the finite-rank side and equality or the reverse inequality gives infinite rank) showing instantaneous focusing spectra alone do not fix spectral rank.",
+      "what_becomes_possible": "Couples the two flagship open problems C06 (T01) and C07 (T03) quantitatively: rescuing C07 via a lower-semibounded compact-resolvent comparator A03 cannot be analyzed independently of C06 survival (A05). Any physical gravitational construction attempting both A03 and A05 must specify how it exits both the dark-sector pincer and the continuous corner-phase obstruction (S31/S16/Audits 39–40)—for instance by breaking e^{it h_j} and e^{it ξ_k} phase invariance maximally (lim_{|t|→∞}‖(I−P)U_t P‖ = 1) via corner-momentum/boost-gradient coupling, quotienting continuous corner moduli (cf. Hrytseniak et al. Remark 6.6), or choosing a non-fibrewise self-adjoint quantization, while keeping the physical status of C06 and C07 open in 4D.",
       "target_task_id": "T01",
       "secondary_task_ids": [
         "T03"

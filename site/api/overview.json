@@ -1,7 +1,7 @@
 {
   "license": "MIT",
-  "version": "0.13.0",
-  "updated_utc": "2026-12-22T19:25Z",
+  "version": "0.14.0",
+  "updated_utc": "2026-12-23T05:45Z",
   "site_url": "https://solvequantumgravity.com",
   "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity",
   "primary_campaign_id": "001-chandrasekaran-2611.34924",
@@ -12,15 +12,15 @@
     "latest_audited_arxiv_id": "2611.34924v5",
     "revision_status": "v5_reanchored_and_audited"
   },
-  "plain_english_standing": "The 38 audit suites check specific deductions and models. The finite-dimension argument in v5 §5.4 (C07) still needs a justification for closing the cut. Whether a nonzero state survives the continuum clock restriction (C06) is independently open.",
+  "plain_english_standing": "The 40 audit suites check specific deductions and models. The finite-dimension argument in v5 §5.4 (C07) still needs a justification for closing the cut. Whether a nonzero state survives the continuum clock restriction (C06) is independently open.",
   "epistemic_boundary": {
     "layer1_automated_ci": {
       "campaigns": 1,
       "claims_covered": "11/11",
-      "audit_suites": 38,
-      "witnesses": 794,
-      "lean_checks": 346,
-      "python_checks": 448,
+      "audit_suites": 40,
+      "witnesses": 817,
+      "lean_checks": 361,
+      "python_checks": 456,
       "external_archives": 32,
       "replayed_external": 32,
       "cross_repo_junctions": 5
@@ -109,6 +109,18 @@
   ],
   "recent_transitions": [
     {
+      "id": "E33",
+      "date_utc": "2026-12-23T05:45Z",
+      "transition_type": "gap_narrowed",
+      "headline": "Audits 39 & 40 (J05/C06/C07): v5 (C.14) resolvent-tail corner-phase bound & exact 65-vs.-∞ focusing",
+      "claims": [
+        "C01",
+        "C06",
+        "C07"
+      ],
+      "url": "https://solvequantumgravity.com/campaigns/001/#event-E33"
+    },
+    {
       "id": "E32",
       "date_utc": "2026-12-22T20:45Z",
       "transition_type": "gap_narrowed",
@@ -169,18 +181,6 @@
         "C11"
       ],
       "url": "https://solvequantumgravity.com/campaigns/001/#event-E28"
-    },
-    {
-      "id": "E27",
-      "date_utc": "2026-12-13T11:22Z",
-      "transition_type": "counterexample_found",
-      "headline": "An off-shell rank exception and a narrower reading of the representation proof",
-      "claims": [
-        "C01",
-        "C03",
-        "C07"
-      ],
-      "url": "https://solvequantumgravity.com/campaigns/001/#event-E27"
     }
   ],
   "endpoints": {

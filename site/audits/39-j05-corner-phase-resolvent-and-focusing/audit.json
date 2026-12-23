@@ -1,0 +1,84 @@
+{
+  "audit_id": "39-j05-corner-phase-resolvent-and-focusing",
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "title": "Audit 39 (v5). Corner-phase resolvent-tail rank growth, fixed-area rim & sister-mode checks, and certified 65-vs.-infinity noncommuting isospectral focusing",
+  "claim_ids": [
+    "C01",
+    "C06",
+    "C07"
+  ],
+  "task_id": null,
+  "date": "2026-12-23T00:30Z",
+  "contract_tier": "reproducible_computation",
+  "paper_version": "arXiv:2611.34924v5",
+  "revision_disposition": "v5-native conditional quantitative audit advancing J05 (relevant to C01, C06, C07) without closing T03 or Q03. Explicitly credits prior gravitational corner-phase, rim-defect, and gluing analyses (S31 OpenPhysicsForum ed3339a294, S16 Chaurasia 162cd57a, S05 Basala 8a53ac06, S17 Candler d6027fde, Ageev P13 arXiv:2612.15375v1, Mogni P05 arXiv:2611.40520v1, Kusaka 10.5281/zenodo.25419779 and 10.5281/zenodo.25497264, Hrytseniak et al. arXiv:2612.10036v1 Remark 6.6, Chandrasekaran v5 JT Eqs. (2.14a)-(2.14c), and SQG Audit 20 for the 1/64 profile, rim term R, and J_+ momentum shift) while contributing: (1) the resolvent-tail regulator rank-growth and exact replica-floor incompatibility bound for v5 Eq. (C.14) plus a uniform-in-k Gaussian probe lattice and five structural negative controls (including a non-fibrewise self-adjoint extension counterexample); (2) an independent outward-rounded mpmath.iv Taylor-exponential certification of exact rank 65 (finite-rank side beta > gamma + 2d) vs. infinity (equality beta = gamma + 2d and reverse beta < gamma + 2d, for beta, gamma > 0, d >= 0) at fixed cap ell = 5 for an absolutely continuous, Loewner-nondecreasing noncommuting isospectral focusing family (d_t Xi_n >= (7/8)I on the rotation region 2/6 < t < 5/6) with weighted Cauchy-Schwarz asymptotic and continuum/finite-section perturbation stability; and (3) an angularly compensated fixed-total-area rim-defect proof at x = 0, non-vacuous fourth-order Moyal (C.10) closure check (plus canonical linear commutators), and qualified incoming (A.44)-(A.46)/(3.26c)-(3.27)/(4.18) vs. shear-free spherical polar outgoing (A.29)/(5.4) sister-mode xi_k analysis.",
+  "provenance": "Clean-room symbolic (SymPy), outward-rounded interval (mpmath.iv Taylor-exponential integrator with rigorous Cauchy remainder on |z| = 2), and numerical (NumPy) verification using pinned repository dependencies only (stdlib, sympy, mpmath, numpy, pytest; zero scipy). Primary sources checked directly: V. Chandrasekaran arXiv:2611.34924v5 Eqs. (2.14a)-(2.14c), (3.18), (3.27), (4.11)-(4.14), (4.57)-(4.59), (5.1)-(5.7), (5.34d)-(5.53), (A.14), (A.29), (A.44)-(A.50b), (C.10)-(C.14), (D.22)-(D.25), footnote 24 & Sec. 7.2; S31 (OpenPhysicsForum/null-cone-QG commit ed3339a294); S16 (shankch/null-cone-gravity-finiteness commit 162cd57a); S05 (MBasala commit 8a53ac06); S17 (nousentllc commit d6027fde); D. S. Ageev arXiv:2612.15375v1 Eq. (366); C. J. Mogni arXiv:2611.40520v1 Sec. 5; M. Kusaka 10.5281/zenodo.25419779 & 25497264; O. Hrytseniak, L. Mrini, A. Riello & M. Schiavina arXiv:2612.10036v1 Remark 6.6; and SQG Audits 12, 20, 23, 24, 25, 32, 33, 34.",
+  "summary": "Establishes three conditional quantitative obstructions and certified comparators for arXiv:2611.34924v5 without closing T03 or Q03. First, certifies the resolvent-tail regulator rank-growth and exact replica-floor theorem for v5 Eq. (C.14) (B_N = L(L+T_N)^{-1} P_{M_N}, tau = L/(L+ell), (1+eta)(1-tau^2) rank P_N >= S_N and c R_N(2) S_N <= (1+eta)(1-tau^2), requiring 0 < d_N < oo, uniform positive weight floor c > 0, and controlled Gram bounds) on the circle control using independent zero-padded Fourier shifts (zero np.roll), proves the uniform-in-k Gaussian lattice spacing s_* = sqrt(2 log(1 + 2/eta))/sigma across k = 4..64, and verifies five negative controls: threshold saturation T_N = (ell + 1/N)I (showing strict b > tau is a sufficient margin whose weakening to equality does not guarantee rank growth), a rank-1 moving observer escaping fixed-observer survival, T oplus 0 vs. zero-extended P_ell = 1_{[0,ell]}(T) P_M, a non-fibrewise self-adjoint extension counterexample T = -d_y^2 with J = 2|phi><phi| - I (continuum rank 1 for 0 <= ell < pi^2; 12x40 finite-difference check at ell = 5 with lam_1 ~= 9.864532 < pi^2), and a continuous CDF phase family with a genuine interior flat plateau [-1, 1] obeying exact orthonormality, QR-orthogonalized Bessel leakage >= 1 - d/N, and the squared Riemann-Lebesgue bound leak^2 + ||P U_t P||^2 >= 1 - eps_num at both quad_order = 96 and 94. Second, certifies an absolutely continuous, Loewner-nondecreasing noncommuting isospectral focusing family (d_t Xi_n >= (7/8)I on the rotation region 2/6 < t < 5/6, rank-1 nonnegative on (0, 1/6), zero on (1/6, 2/6) and (5/6, 1)) via independent outward-rounded mpmath.iv Taylor-exponential enclosures (60/86 dps across 36 power-of-two blocks n = 2..4096, d in {0, 3/2, 2}, portable tolerance < 1e-13 vs. 48-pt Gauss-Legendre; 55 dps across n = 2..149 for the fixed ell = 5 rank certificate) and exact analytic tail monotonicity for n >= 150, proving exact rank 65 (d = 0, beta > gamma + 2d) vs. infinite rank (equality d = 3/2 and reverse d = 2) at (beta, gamma) = (4, 1), cap ell = 5, alongside weighted Cauchy-Schwarz asymptotic A_2 - A_1^2/A_0 ~= 0.27351144227 (with initial-ramp term D_m -> 0) and continuum/finite-section perturbation stability for both d = 3/2 and d = 2. Third, proves via an angularly compensated fixed-total-area variation (C^1 bump on [0, 1]) that fixing total area A does not cancel the fixed-v rim defect at x = 0 (re-verifying Audit 20's 1/64 profile, rim term R with dR != 0, and corrected closed-form shift Omega_literal + R - d theta_rad = d J_+ ^ d rho), verifies non-vacuous fourth-order Moyal (C.10) p_x-free closure (all j = 0..4 nonzero + mixed p_x-dependent control + truncation checks), exhibits qualified incoming (A.44)-(A.46) vs. spherical polar outgoing (A.29)/(5.4) sister-mode xi_k behavior (with non-wrapping interior shift and domain-factorization caveat), and certifies exact matched vs. Cayley-mixed replica compressions (1/N < R_V(2) <= 1/(c N)) and v5 Appendix D.2, Eqs. (D.24)-(D.25), with Candler's (S17) quarter-gap refinement on a single compatible noncommuting projection (conditional K).",
+  "files": [
+    "audits/39-j05-corner-phase-resolvent-and-focusing/MUTATION_AUDIT.md",
+    "audits/39-j05-corner-phase-resolvent-and-focusing/PROOF.md",
+    "audits/39-j05-corner-phase-resolvent-and-focusing/audit.json",
+    "audits/39-j05-corner-phase-resolvent-and-focusing/focusing_intervals.py",
+    "audits/39-j05-corner-phase-resolvent-and-focusing/phase_regulators_and_rim.py",
+    "audits/39-j05-corner-phase-resolvent-and-focusing/test_focusing_intervals.py",
+    "audits/39-j05-corner-phase-resolvent-and-focusing/test_phase_regulators_and_rim.py"
+  ],
+  "layer1_witnesses": [
+    {
+      "claim_id": "C06",
+      "kind": "symbolic",
+      "file": "audits/39-j05-corner-phase-resolvent-and-focusing/test_focusing_intervals.py",
+      "symbol": "test_focusing_family_symbolic_monotonicity_isospectrality_and_asymptotics",
+      "scope": "Exact SymPy proof of S'(u) = 6u(1-u) in [0, 3/2], |g'(t)| <= 9, d_phi P_phi eigenvalues {-1, +1}, that the focusing paths are absolutely continuous and nondecreasing in Loewner order with d_t Xi_n >= (7/8)I on the rotation region 2/6 < t < 5/6 (rank-1 nonnegative on (0, 1/6), zero on (1/6, 2/6) and (5/6, 1)), identical instantaneous eigenvalues {a, a + mr} and final matrix diag(1 + m, 1), nonzero plateau commutator [P_0, P_theta], pointwise exp(Xi_n), C_a = (4e - 7)/6, exact weighted Cauchy-Schwarz asymptotic A_2 - A_1^2/A_0 ~= 0.27351144227 (with initial-ramp term D_m -> 0), exact analytic excess sandwich L_lo/L_hi (beta > gamma + 2d characterizing the finite-rank side), and strict monotonicity of the (4, 1, 0) tail bound for all x >= 2."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/39-j05-corner-phase-resolvent-and-focusing/test_focusing_intervals.py",
+      "symbol": "test_interval_certified_blocks_cross_check_gl_and_equality_regime",
+      "scope": "Independent outward-rounded mpmath.iv Taylor-exponential integration across all 6 subintervals with rigorous interval-arithmetic Cauchy remainder on |z| = 2 (outward containment verified against a 120-dps reference), cross-checked at 60/86 dps against 48-point Gauss-Legendre quadrature across 36 power-of-two blocks (n = 2^1..2^12, d in {0, 3/2, 2}; portable tolerance < 1e-13 and both lam_min/lam_max widths < 1e-18; reference-run max rel err 2.67e-15, max widths 2.99e-21 for lam_min and 5.97e-21 for lam_max), np.int64 and float _to_exact_iv safety, exact outward-rounded analytic sandwich verification, zero-rotation constant-direction negative control (1 + C_a/128 ~= 1.005043134523224), and sampled-sequence approach to A_2 - A_1^2/A_0."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "numerical",
+      "file": "audits/39-j05-corner-phase-resolvent-and-focusing/test_focusing_intervals.py",
+      "symbol": "test_certified_rank_65_vs_infinity_at_cap_5",
+      "scope": "Outward-rounded mpmath.iv certification (dps = 55, locked strictly to cap ell = 5 with ValueError rejection for cap != 5) of exact rank 1_{[0, 5]}(T_{d=0}) = 65 at (beta, gamma) = (4, 1): encloses every block n = 2..149 (portable max width < 1e-12 for both lam_min and lam_max; reference-run 5.23e-14 for lam_min and 1.04e-13 for lam_max; proving n = 2..66 strictly < 5 with lam_min(T_66) in [4.950493882808486, 4.950493882808492] and n = 67..149 strictly > 5 with lam_min(T_67) in [5.104324433270428, 5.104324433270434], lam_max > 5 for all n >= 2 verified outward against 120-dps reference), certifies outward-rounded analytic tail L_150^{lo} > 4.962336 > 4 (strictly increasing for all n >= 150), contrasts with infinite rank for both equality d = 3/2 and reverse d = 2 tending to 1^+, and checks the cap ell = 1 zero-rank negative control."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "numerical",
+      "file": "audits/39-j05-corner-phase-resolvent-and-focusing/test_focusing_intervals.py",
+      "symbol": "test_perturbation_stability_compact_resolvent_weyl_sequence_and_variational_bound",
+      "scope": "Finite-section perturbation stability witnesses illustrating continuum resolvent, Weyl-sequence, and min-max variational stability: d = 0 16-block finite section (resolvent identity portable tolerance < 1e-14, reference-run 4.75e-17, and Weyl bound), and BOTH d = 3/2 and d = 2 10-block finite sections under orthonormal Weyl sequences at lambda = 1, compact Hilbert-Schmidt sections V_comp (tracking min_eig(V_comp) ~= -2.851041 and min_eig(T + V_comp) ~= -1.778 separately, witnessing half-line (-oo, ell] unbounded rank for ell > 1), and 10-block finite sections of the infinite half-line tridiagonal chain V_bdd (infinite norm 0.6, 10-block section norm 0.6 cos(pi/11) ~= 0.575696) satisfying the Rayleigh-Ritz variational ceiling above 1 + ||V_bdd||."
+    },
+    {
+      "claim_id": "C01",
+      "kind": "symbolic",
+      "file": "audits/39-j05-corner-phase-resolvent-and-focusing/test_phase_regulators_and_rim.py",
+      "symbol": "test_fixed_area_rim_defect_momentum_shift_moyal_closure_and_sister_mode_xi_k",
+      "scope": "Symbolic certification reverifying Audit 20's fixed-v rim defect d Omega_literal = (eps^3/2)(1-eps)^2 (= 1/64 at eps = 1/2), rim term R (dR != 0), and corrected closed-form corner shift Omega_literal + R - d theta_rad = d J_+ ^ d rho; proving persistence at x = 0 under an explicit angularly compensated fixed-total-area variation (h = x g, int g = 0, C^1 bump chi on [0, 1], exact nonzero A eps^3(1-eps)^2/5040 at x = 0); certifying canonical linear Moyal commutators ([Q, P]_* = [x, p_x]_* = i hbar) and non-vacuous fourth-order Moyal (C.10) p_x-free closure on f = exp(x) Q^4, g = x^2 P^4 (all j = 0..4 nonzero, (-1)^j reversed signs, plus p_x-dependent negative control with j = 1 (x, p_x) and j = 2..4 mixed contractions and truncation failure at orders 1, 2, 3); and verifying qualified incoming (A.44)-(A.46)/(3.26c)-(3.27)/(4.18) Cauchy reconstruction (Xi(eps) = 0, Xi'(v) = (1/4) v z'(v)^2 >= 0, Xi(1) = 1025/6144 - (23/192) log 2) vs. shear-free spherical polar outgoing (A.29)/(5.4) sister-mode xi_k behavior on a non-wrapping interior shift subspace (domain-factorization caveat retained)."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "numerical",
+      "file": "audits/39-j05-corner-phase-resolvent-and-focusing/test_phase_regulators_and_rim.py",
+      "symbol": "test_exact_replica_compression_unitary_mixing_and_page2_cycle_variance_bound",
+      "scope": "Exact replica-weight compression K_V = P_V W P_V and purity R_V(2) = Tr(K_V^2)/(Tr K_V)^2 for matched equal-area states (1/N with nontrivial w_0 != 1) vs. Cayley-mixed unequal-area states (strictly 1/N < R_V(2) <= 1/(c N), global floor c R_V(2) rank(V) <= 1), paired with symbolic and single-projection compatible noncommuting ([P, W] != 0) numerical verification of v5 Appendix D.2, Eqs. (D.24)-(D.25), with Candler's (S17) quarter-gap refinement (all four inequalities, explicit K-Lipschitz response X_lip, and conditional K = 0.008 verified on the same r = 6, m = 12, w = 0.08 projection P_cyc) plus a non-Hermitian product A B witness."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/39-j05-corner-phase-resolvent-and-focusing/test_phase_regulators_and_rim.py",
+      "symbol": "test_resolvent_tail_regulator_rank_growth_and_uniform_gaussian_lattice",
+      "scope": "Resolvent-tail regulator rank-growth and exact replica-floor theorem (v5 Eq. C.14: B_N^2 <= tau^2 I + (1-tau^2) P_N, (1+eta)(1-tau^2) rank P_N >= S_N, c R_N(2) S_N <= (1+eta)(1-tau^2), requiring 0 < d_N < oo, uniform c > 0, and controlled Gram bounds) verified on the circle control T_eps = 1 - eps d_x^2 (interior and exact-eigenvalue cutoffs up to R = 512, approximately linear probe-count growth across k = 4..16 at fixed R = 512) with independent zero-padded Fourier shifts (zero np.roll), sharpness and dropped-factor negative controls for tau^2, (1-tau^2), and Gram factor (1+eta), and verification of the uniform-in-k Gaussian probe lattice spacing s_* = sqrt(2 log(1+2/eta))/sigma across k = 4..64."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/39-j05-corner-phase-resolvent-and-focusing/test_phase_regulators_and_rim.py",
+      "symbol": "test_regulator_negative_controls_non_fibrewise_extension_and_cdf_plateau",
+      "scope": "Five structural negative controls and continuous plateau witnesses: (i) threshold saturation T_N = (ell + 1/N)I (b_N^2 -> tau^2, rank 0, showing strict b > tau is a sufficient margin rather than a universal necessary condition); (ii) rank-1 moving observer Omega_N escaping fixed-observer survival; (iii) T oplus 0 vs. zero-extended P_ell = 1_{[0,ell]}(T) P_M = 1_{[1/(L+ell), 1/L]}(R_L) (rank 5 vs. rank 2); (iv) non-fibrewise self-adjoint extension counterexample T = -d_y^2 with f(1) = J f(0), f'(1) = J f'(0), J = 2|phi><phi| - I (analytic continuum rank 1 for 0 <= ell < pi^2; 12x40 finite-difference verification at ell = 5 with lam_1 ~= 9.864532 < pi^2 vs. fibrewise rank 12); and (v) continuous CDF phase construction with genuine interior flat plateau [-1, 1], exact orthonormality, QR-orthogonalized Bessel leakage >= 1 - d/N, separate t = 0 check, and squared Riemann-Lebesgue bound leak^2 + ||P U_t P||^2 >= 1 - 1e-12 verified at both quad_order = 96 and 94 (portable Gram tolerance < 1e-14; reference-run 2.05e-15 / 2.34e-15)."
+    }
+  ]
+}

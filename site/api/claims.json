@@ -3,8 +3,8 @@
   "title": "Null-cone quantization of gravity",
   "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity",
   "license": "MIT",
-  "version": "0.13.0",
-  "updated_utc": "2026-12-22T19:25Z",
+  "version": "0.14.0",
+  "updated_utc": "2026-12-23T05:45Z",
   "siphon_cutoff_utc": "2026-12-22T12:35Z",
   "schema_version": 7,
   "source": {
@@ -923,6 +923,58 @@
       "witness_count": 30,
       "contract_tier": "lean_proof",
       "paper_version": "arXiv:2611.34924v5"
+    },
+    {
+      "audit_id": "39-j05-corner-phase-resolvent-and-focusing",
+      "title": "Audit 39 (v5). Corner-phase resolvent-tail rank growth, fixed-area rim & sister-mode checks, and certified 65-vs.-infinity noncommuting isospectral focusing",
+      "claim_ids": [
+        "C01",
+        "C06",
+        "C07"
+      ],
+      "task_id": null,
+      "date": "2026-12-23T00:30Z",
+      "provenance": "Clean-room symbolic (SymPy), outward-rounded interval (mpmath.iv Taylor-exponential integrator with rigorous Cauchy remainder on |z| = 2), and numerical (NumPy) verification using pinned repository dependencies only (stdlib, sympy, mpmath, numpy, pytest; zero scipy). Primary sources checked directly: V. Chandrasekaran arXiv:2611.34924v5 Eqs. (2.14a)-(2.14c), (3.18), (3.27), (4.11)-(4.14), (4.57)-(4.59), (5.1)-(5.7), (5.34d)-(5.53), (A.14), (A.29), (A.44)-(A.50b), (C.10)-(C.14), (D.22)-(D.25), footnote 24 & Sec. 7.2; S31 (OpenPhysicsForum/null-cone-QG commit ed3339a294); S16 (shankch/null-cone-gravity-finiteness commit 162cd57a); S05 (MBasala commit 8a53ac06); S17 (nousentllc commit d6027fde); D. S. Ageev arXiv:2612.15375v1 Eq. (366); C. J. Mogni arXiv:2611.40520v1 Sec. 5; M. Kusaka 10.5281/zenodo.25419779 & 25497264; O. Hrytseniak, L. Mrini, A. Riello & M. Schiavina arXiv:2612.10036v1 Remark 6.6; and SQG Audits 12, 20, 23, 24, 25, 32, 33, 34.",
+      "summary": "Establishes three conditional quantitative obstructions and certified comparators for arXiv:2611.34924v5 without closing T03 or Q03. First, certifies the resolvent-tail regulator rank-growth and exact replica-floor theorem for v5 Eq. (C.14) (B_N = L(L+T_N)^{-1} P_{M_N}, tau = L/(L+ell), (1+eta)(1-tau^2) rank P_N >= S_N and c R_N(2) S_N <= (1+eta)(1-tau^2), requiring 0 < d_N < oo, uniform positive weight floor c > 0, and controlled Gram bounds) on the circle control using independent zero-padded Fourier shifts (zero np.roll), proves the uniform-in-k Gaussian lattice spacing s_* = sqrt(2 log(1 + 2/eta))/sigma across k = 4..64, and verifies five negative controls: threshold saturation T_N = (ell + 1/N)I (showing strict b > tau is a sufficient margin whose weakening to equality does not guarantee rank growth), a rank-1 moving observer escaping fixed-observer survival, T oplus 0 vs. zero-extended P_ell = 1_{[0,ell]}(T) P_M, a non-fibrewise self-adjoint extension counterexample T = -d_y^2 with J = 2|phi><phi| - I (continuum rank 1 for 0 <= ell < pi^2; 12x40 finite-difference check at ell = 5 with lam_1 ~= 9.864532 < pi^2), and a continuous CDF phase family with a genuine interior flat plateau [-1, 1] obeying exact orthonormality, QR-orthogonalized Bessel leakage >= 1 - d/N, and the squared Riemann-Lebesgue bound leak^2 + ||P U_t P||^2 >= 1 - eps_num at both quad_order = 96 and 94. Second, certifies an absolutely continuous, Loewner-nondecreasing noncommuting isospectral focusing family (d_t Xi_n >= (7/8)I on the rotation region 2/6 < t < 5/6, rank-1 nonnegative on (0, 1/6), zero on (1/6, 2/6) and (5/6, 1)) via independent outward-rounded mpmath.iv Taylor-exponential enclosures (60/86 dps across 36 power-of-two blocks n = 2..4096, d in {0, 3/2, 2}, portable tolerance < 1e-13 vs. 48-pt Gauss-Legendre; 55 dps across n = 2..149 for the fixed ell = 5 rank certificate) and exact analytic tail monotonicity for n >= 150, proving exact rank 65 (d = 0, beta > gamma + 2d) vs. infinite rank (equality d = 3/2 and reverse d = 2) at (beta, gamma) = (4, 1), cap ell = 5, alongside weighted Cauchy-Schwarz asymptotic A_2 - A_1^2/A_0 ~= 0.27351144227 (with initial-ramp term D_m -> 0) and continuum/finite-section perturbation stability for both d = 3/2 and d = 2. Third, proves via an angularly compensated fixed-total-area variation (C^1 bump on [0, 1]) that fixing total area A does not cancel the fixed-v rim defect at x = 0 (re-verifying Audit 20's 1/64 profile, rim term R with dR != 0, and corrected closed-form shift Omega_literal + R - d theta_rad = d J_+ ^ d rho), verifies non-vacuous fourth-order Moyal (C.10) p_x-free closure (all j = 0..4 nonzero + mixed p_x-dependent control + truncation checks), exhibits qualified incoming (A.44)-(A.46) vs. spherical polar outgoing (A.29)/(5.4) sister-mode xi_k behavior (with non-wrapping interior shift and domain-factorization caveat), and certifies exact matched vs. Cayley-mixed replica compressions (1/N < R_V(2) <= 1/(c N)) and v5 Appendix D.2, Eqs. (D.24)-(D.25), with Candler's (S17) quarter-gap refinement on a single compatible noncommuting projection (conditional K).",
+      "files": [
+        "audits/39-j05-corner-phase-resolvent-and-focusing/MUTATION_AUDIT.md",
+        "audits/39-j05-corner-phase-resolvent-and-focusing/PROOF.md",
+        "audits/39-j05-corner-phase-resolvent-and-focusing/audit.json",
+        "audits/39-j05-corner-phase-resolvent-and-focusing/focusing_intervals.py",
+        "audits/39-j05-corner-phase-resolvent-and-focusing/phase_regulators_and_rim.py",
+        "audits/39-j05-corner-phase-resolvent-and-focusing/test_focusing_intervals.py",
+        "audits/39-j05-corner-phase-resolvent-and-focusing/test_phase_regulators_and_rim.py"
+      ],
+      "witness_count": 8,
+      "contract_tier": "reproducible_computation",
+      "paper_version": "arXiv:2611.34924v5",
+      "revision_disposition": "v5-native conditional quantitative audit advancing J05 (relevant to C01, C06, C07) without closing T03 or Q03. Explicitly credits prior gravitational corner-phase, rim-defect, and gluing analyses (S31 OpenPhysicsForum ed3339a294, S16 Chaurasia 162cd57a, S05 Basala 8a53ac06, S17 Candler d6027fde, Ageev P13 arXiv:2612.15375v1, Mogni P05 arXiv:2611.40520v1, Kusaka 10.5281/zenodo.25419779 and 10.5281/zenodo.25497264, Hrytseniak et al. arXiv:2612.10036v1 Remark 6.6, Chandrasekaran v5 JT Eqs. (2.14a)-(2.14c), and SQG Audit 20 for the 1/64 profile, rim term R, and J_+ momentum shift) while contributing: (1) the resolvent-tail regulator rank-growth and exact replica-floor incompatibility bound for v5 Eq. (C.14) plus a uniform-in-k Gaussian probe lattice and five structural negative controls (including a non-fibrewise self-adjoint extension counterexample); (2) an independent outward-rounded mpmath.iv Taylor-exponential certification of exact rank 65 (finite-rank side beta > gamma + 2d) vs. infinity (equality beta = gamma + 2d and reverse beta < gamma + 2d, for beta, gamma > 0, d >= 0) at fixed cap ell = 5 for an absolutely continuous, Loewner-nondecreasing noncommuting isospectral focusing family (d_t Xi_n >= (7/8)I on the rotation region 2/6 < t < 5/6) with weighted Cauchy-Schwarz asymptotic and continuum/finite-section perturbation stability; and (3) an angularly compensated fixed-total-area rim-defect proof at x = 0, non-vacuous fourth-order Moyal (C.10) closure check (plus canonical linear commutators), and qualified incoming (A.44)-(A.46)/(3.26c)-(3.27)/(4.18) vs. shear-free spherical polar outgoing (A.29)/(5.4) sister-mode xi_k analysis."
+    },
+    {
+      "audit_id": "40-lean-j05-corner-phase-resolvent-and-focusing-lean",
+      "title": "Audit 40 (Lean 4). Quantitative corner-phase resolvent-tail rank budgets, replica incompatibility, signed cycle quarter-gap, circle lattice count, and isospectral focusing thresholds",
+      "claim_ids": [
+        "C06",
+        "C07"
+      ],
+      "task_id": null,
+      "date": "2026-12-23T01:34Z",
+      "provenance": "Clean-room zero-dependency core Lean 4.36.0 (Init-only) formalization authored with AI assistance under the repository MIT license. Explicitly credits prior art S31 (OpenPhysicsForum/null-cone-QG, ed3339a294), S16 (Chaurasia, sec4_edge.tex), S05 (Basala, F14-F15), S17 (Candler, v1.5-final), Ageev P13 (arXiv:2612.15375v1 Eq. (366)), Kusaka (doi:10.5281/zenodo.25419779), and Chandrasekaran JT Eqs. (2.14a)-(2.14c) in arXiv:2611.34924v5. Independent specialist physics review is pending.",
+      "summary": "Core Lean 4.36.0 (15 authored public theorems, zero external dependencies, standard axioms [propext, Classical.choice, Quot.sound] only) formalizes the finite rational and algebraic core connecting v5's resolvent family (C.14), approximate corner-phase symmetry, exact fixed-area replica ratios, signed cycle variance (v5 Appendix D.2, Eqs. (D.24)–(D.25), with Candler's (S17) quarter-gap refinement), circle kinetic eigenvalue counts, and the noncommuting isospectral focusing threshold: (1) one-probe resolvent-tail positive-part inequality, (2) finite double-sum interchange and Bessel frame-mass bound (1 + eta) * d, (3) sharp-projection rank budget (tau = 0), (4) combined resolvent-tail rank budget S <= (1 + eta) * (1 - tau^2) * d, (5) sharpness of the sufficient margin b > tau (b = tau with e_j = 0, p_j = 0 is a countermodel to the scalar inequalities allowing d = 0 for all k, not a proof that strict excess is necessary for rank growth in general; b > tau at zero commutator error e_0 = 0 forces strictly positive excess), (6) two-sided replica ratio bounds 1/N <= R <= 1/(c * N) with saturation R = 1/N for equal weights, (7) quantitative resolvent-replica incompatibility c * R * S <= (1 + eta) * (1 - tau^2) for positive finite rank 0 < d < infinity, (8) explicit probe count k forcing rank > D for any proposed finite ceiling D under margin tau < b - eps, (9) Bessel CDF average leakage bound >= 1 - d/N, (10) signed cycle variance bound num/D <= w^2 + sStar^2/(r * c) and negative linear quarter-gap bound -(deltaEta/4) * c * m, (11) exact bijection |{m : Int | m^2 <= K^2}| = 1 + 2*K and conditional rational cutoff equivalence for positive rationals piSq4, eps with piSq4 * eps * K^2 <= ell - 1 < piSq4 * eps * (K + 1)^2 (substituting 4*pi^2 is external), and (12)-(15) focusing rotation derivative floor >= 7/8, exact 2x2 spectrum (1 +- c) and commutator of P_0 + P_theta, rational Taylor cosine bound 1 - c >= theta^2/4, and, given the analytic lower and upper plateau estimates and a rational cosine upper estimate, the explicit rational denominator constants 1536 and 64. Continuum spectral theorem, Riemann-Lebesgue convergence, fixed-fraction rim chart correction, and full physical domain matching remain external analytic obligations.",
+      "files": [
+        "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/ClockProbes.lean",
+        "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/FocusingThreshold.lean",
+        "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/VerifyAxioms.lean",
+        "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/PROOF.md",
+        "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/lakefile.toml"
+      ],
+      "witness_count": 15,
+      "contract_tier": "lean_proof",
+      "acknowledges": [
+        "G01",
+        "G02"
+      ],
+      "paper_version": "arXiv:2611.34924v5"
     }
   ],
   "siphon_sources": [
@@ -930,12 +982,12 @@
       "id": "S01",
       "is_self": true,
       "name": "PhantasticUniverse/solve-quantum-gravity (this repo)",
-      "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity/tree/v0.13.0",
+      "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity/tree/v0.14.0",
       "license": "MIT",
-      "date": "2026-12-22T19:25Z",
+      "date": "2026-12-23T05:45Z",
       "replay_status": "in_repo_ci_verified",
-      "stack": "Lean 4.36.0 (core Init, leanchecker, std axioms only), SymPy, mpmath, NumPy, PyYAML, isolated zero-skip pytest (38 suites: 346 Lean 4 checks + 448 SymPy/numerical tests = 794 witnesses across 11/11 claims; full CI spec in GOVERNANCE.md)",
-      "model_provenance": "Operator-directed multi-model runs under @PhantasticUniverse (Xavier Butler maintains infrastructure only; claims zero scientific authorship): Audits 01-04 & 29-34 (Gemini 4 Neon); Audits 05, 07, 09, 11, 12, 13, 15, 17, 19, 21, 23, 25 & 26 (OpenAI Codex / GPT-6.2, labeled Team Astra); Audits 06, 08, 10, 14, 16, 18, 20, 22, 24, 27 & 28 (Claude Opus 5.5 via Claude Code, labeled Team Opus); Audits 35-38 (multi-model clean-room collaboration combining Gemini Neon/Helium, GPT-6.3 Astra, and Claude Opus 1M adversarial reviews). Independent specialist peer review: none yet.",
+      "stack": "Lean 4.36.0 (core Init, leanchecker, std axioms only), SymPy, mpmath, NumPy, PyYAML, isolated zero-skip pytest (40 suites: 361 Lean 4 checks + 456 SymPy/numerical tests = 817 witnesses across 11/11 claims; full CI spec in GOVERNANCE.md)",
+      "model_provenance": "Operator-directed multi-model runs under @PhantasticUniverse (Xavier Butler maintains infrastructure only; claims zero scientific authorship): Audits 01-04 & 29-34 (Gemini 4 Neon); Audits 05, 07, 09, 11, 12, 13, 15, 17, 19, 21, 23, 25 & 26 (OpenAI Codex / GPT-6.2, labeled Team Astra); Audits 06, 08, 10, 14, 16, 18, 20, 22, 24, 27 & 28 (Claude Opus 5.5 via Claude Code, labeled Team Opus); Audits 35-40 (multi-model clean-room collaboration combining Gemini Neon/Helium, GPT-6.3 Astra, and Claude Opus adversarial reviews). Independent specialist peer review: none yet.",
       "summary": "The ledger links Lean proofs, symbolic calculations and numerical tests to the claims they address. Each audit has an example and a scope limit in the evidence index. Check the source and version before applying a result to the physical model.",
       "claims_touched": [
         "C01",
@@ -1836,7 +1888,14 @@
         "audits/33-q02-corner-dirac-locus-and-darboux-pde/darboux_pde_cap.py",
         "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_cap_superselection.py",
         "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_corner_dirac_locus.py",
-        "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_darboux_pde_cap.py"
+        "audits/33-q02-corner-dirac-locus-and-darboux-pde/test_darboux_pde_cap.py",
+        "audits/39-j05-corner-phase-resolvent-and-focusing/MUTATION_AUDIT.md",
+        "audits/39-j05-corner-phase-resolvent-and-focusing/PROOF.md",
+        "audits/39-j05-corner-phase-resolvent-and-focusing/audit.json",
+        "audits/39-j05-corner-phase-resolvent-and-focusing/focusing_intervals.py",
+        "audits/39-j05-corner-phase-resolvent-and-focusing/phase_regulators_and_rim.py",
+        "audits/39-j05-corner-phase-resolvent-and-focusing/test_focusing_intervals.py",
+        "audits/39-j05-corner-phase-resolvent-and-focusing/test_phase_regulators_and_rim.py"
       ],
       "layer1_witnesses": [
         {
@@ -2300,6 +2359,13 @@
           "symbol": "test_hrytseniak_damour_two_corner_orbit_decoupling_and_raychaudhuri_bvp",
           "scope": "Verifies arXiv:2612.10036v1 Sec. 6.3 Eqs. (74)-(77): zero-shear Damour two-corner orbit decoupling (vorticity 0 at C^+ mapping to sin(theta) sin(phi) != 0 at C^-), exact positive-shear Raychaudhuri BVP solution, Wronskian identity, balance laws (74)-(75), stationary-corner area gain (77) E^+/E^- = sec(omega), and non-existence of simultaneous theta = 0 at both corners for omega > 0.",
           "audit_id": "33-q02-corner-dirac-locus-and-darboux-pde"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/39-j05-corner-phase-resolvent-and-focusing/test_phase_regulators_and_rim.py",
+          "symbol": "test_fixed_area_rim_defect_momentum_shift_moyal_closure_and_sister_mode_xi_k",
+          "scope": "Symbolic certification reverifying Audit 20's fixed-v rim defect d Omega_literal = (eps^3/2)(1-eps)^2 (= 1/64 at eps = 1/2), rim term R (dR != 0), and corrected closed-form corner shift Omega_literal + R - d theta_rad = d J_+ ^ d rho; proving persistence at x = 0 under an explicit angularly compensated fixed-total-area variation (h = x g, int g = 0, C^1 bump chi on [0, 1], exact nonzero A eps^3(1-eps)^2/5040 at x = 0); certifying canonical linear Moyal commutators ([Q, P]_* = [x, p_x]_* = i hbar) and non-vacuous fourth-order Moyal (C.10) p_x-free closure on f = exp(x) Q^4, g = x^2 P^4 (all j = 0..4 nonzero, (-1)^j reversed signs, plus p_x-dependent negative control with j = 1 (x, p_x) and j = 2..4 mixed contractions and truncation failure at orders 1, 2, 3); and verifying qualified incoming (A.44)-(A.46)/(3.26c)-(3.27)/(4.18) Cauchy reconstruction (Xi(eps) = 0, Xi'(v) = (1/4) v z'(v)^2 >= 0, Xi(1) = 1025/6144 - (23/192) log 2) vs. shear-free spherical polar outgoing (A.29)/(5.4) sister-mode xi_k behavior on a non-wrapping interior shift subspace (domain-factorization caveat retained).",
+          "audit_id": "39-j05-corner-phase-resolvent-and-focusing"
         }
       ],
       "layer2_review": {
@@ -3806,7 +3872,19 @@
         "audits/34-v5-sec53-hawking-mass-and-all-orders-gaps/test_v5_nonlinear_completion.py",
         "audits/34-v5-sec53-hawking-mass-and-all-orders-gaps/v5_all_orders_obstructions.py",
         "audits/34-v5-sec53-hawking-mass-and-all-orders-gaps/v5_hawking_and_thooft.py",
-        "audits/34-v5-sec53-hawking-mass-and-all-orders-gaps/v5_nonlinear_completion.py"
+        "audits/34-v5-sec53-hawking-mass-and-all-orders-gaps/v5_nonlinear_completion.py",
+        "audits/39-j05-corner-phase-resolvent-and-focusing/MUTATION_AUDIT.md",
+        "audits/39-j05-corner-phase-resolvent-and-focusing/PROOF.md",
+        "audits/39-j05-corner-phase-resolvent-and-focusing/audit.json",
+        "audits/39-j05-corner-phase-resolvent-and-focusing/focusing_intervals.py",
+        "audits/39-j05-corner-phase-resolvent-and-focusing/phase_regulators_and_rim.py",
+        "audits/39-j05-corner-phase-resolvent-and-focusing/test_focusing_intervals.py",
+        "audits/39-j05-corner-phase-resolvent-and-focusing/test_phase_regulators_and_rim.py",
+        "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/ClockProbes.lean",
+        "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/FocusingThreshold.lean",
+        "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/VerifyAxioms.lean",
+        "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/PROOF.md",
+        "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/lakefile.toml"
       ],
       "layer1_witnesses": [
         {
@@ -5250,6 +5328,83 @@
           "symbol": "test_v5_d50_d51_d52_clock_jensen_and_hyperbolic_shear_identities",
           "scope": "Symbolic derivation of v5 (D.50) nonlinear clock Jensen bound and exact SL(2,R)/SO(2) matrix-exponential shear identities (D.51)-(D.52) verifying kappa[h] = kappa[-h] >= (v/8) Tr[(d_v h)^2] and A(h) >= I.",
           "audit_id": "34-v5-sec53-hawking-mass-and-all-orders-gaps"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/39-j05-corner-phase-resolvent-and-focusing/test_focusing_intervals.py",
+          "symbol": "test_focusing_family_symbolic_monotonicity_isospectrality_and_asymptotics",
+          "scope": "Exact SymPy proof of S'(u) = 6u(1-u) in [0, 3/2], |g'(t)| <= 9, d_phi P_phi eigenvalues {-1, +1}, that the focusing paths are absolutely continuous and nondecreasing in Loewner order with d_t Xi_n >= (7/8)I on the rotation region 2/6 < t < 5/6 (rank-1 nonnegative on (0, 1/6), zero on (1/6, 2/6) and (5/6, 1)), identical instantaneous eigenvalues {a, a + mr} and final matrix diag(1 + m, 1), nonzero plateau commutator [P_0, P_theta], pointwise exp(Xi_n), C_a = (4e - 7)/6, exact weighted Cauchy-Schwarz asymptotic A_2 - A_1^2/A_0 ~= 0.27351144227 (with initial-ramp term D_m -> 0), exact analytic excess sandwich L_lo/L_hi (beta > gamma + 2d characterizing the finite-rank side), and strict monotonicity of the (4, 1, 0) tail bound for all x >= 2.",
+          "audit_id": "39-j05-corner-phase-resolvent-and-focusing"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/39-j05-corner-phase-resolvent-and-focusing/test_focusing_intervals.py",
+          "symbol": "test_interval_certified_blocks_cross_check_gl_and_equality_regime",
+          "scope": "Independent outward-rounded mpmath.iv Taylor-exponential integration across all 6 subintervals with rigorous interval-arithmetic Cauchy remainder on |z| = 2 (outward containment verified against a 120-dps reference), cross-checked at 60/86 dps against 48-point Gauss-Legendre quadrature across 36 power-of-two blocks (n = 2^1..2^12, d in {0, 3/2, 2}; portable tolerance < 1e-13 and both lam_min/lam_max widths < 1e-18; reference-run max rel err 2.67e-15, max widths 2.99e-21 for lam_min and 5.97e-21 for lam_max), np.int64 and float _to_exact_iv safety, exact outward-rounded analytic sandwich verification, zero-rotation constant-direction negative control (1 + C_a/128 ~= 1.005043134523224), and sampled-sequence approach to A_2 - A_1^2/A_0.",
+          "audit_id": "39-j05-corner-phase-resolvent-and-focusing"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/39-j05-corner-phase-resolvent-and-focusing/test_phase_regulators_and_rim.py",
+          "symbol": "test_resolvent_tail_regulator_rank_growth_and_uniform_gaussian_lattice",
+          "scope": "Resolvent-tail regulator rank-growth and exact replica-floor theorem (v5 Eq. C.14: B_N^2 <= tau^2 I + (1-tau^2) P_N, (1+eta)(1-tau^2) rank P_N >= S_N, c R_N(2) S_N <= (1+eta)(1-tau^2), requiring 0 < d_N < oo, uniform c > 0, and controlled Gram bounds) verified on the circle control T_eps = 1 - eps d_x^2 (interior and exact-eigenvalue cutoffs up to R = 512, approximately linear probe-count growth across k = 4..16 at fixed R = 512) with independent zero-padded Fourier shifts (zero np.roll), sharpness and dropped-factor negative controls for tau^2, (1-tau^2), and Gram factor (1+eta), and verification of the uniform-in-k Gaussian probe lattice spacing s_* = sqrt(2 log(1+2/eta))/sigma across k = 4..64.",
+          "audit_id": "39-j05-corner-phase-resolvent-and-focusing"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/39-j05-corner-phase-resolvent-and-focusing/test_phase_regulators_and_rim.py",
+          "symbol": "test_regulator_negative_controls_non_fibrewise_extension_and_cdf_plateau",
+          "scope": "Five structural negative controls and continuous plateau witnesses: (i) threshold saturation T_N = (ell + 1/N)I (b_N^2 -> tau^2, rank 0, showing strict b > tau is a sufficient margin rather than a universal necessary condition); (ii) rank-1 moving observer Omega_N escaping fixed-observer survival; (iii) T oplus 0 vs. zero-extended P_ell = 1_{[0,ell]}(T) P_M = 1_{[1/(L+ell), 1/L]}(R_L) (rank 5 vs. rank 2); (iv) non-fibrewise self-adjoint extension counterexample T = -d_y^2 with f(1) = J f(0), f'(1) = J f'(0), J = 2|phi><phi| - I (analytic continuum rank 1 for 0 <= ell < pi^2; 12x40 finite-difference verification at ell = 5 with lam_1 ~= 9.864532 < pi^2 vs. fibrewise rank 12); and (v) continuous CDF phase construction with genuine interior flat plateau [-1, 1], exact orthonormality, QR-orthogonalized Bessel leakage >= 1 - d/N, separate t = 0 check, and squared Riemann-Lebesgue bound leak^2 + ||P U_t P||^2 >= 1 - 1e-12 verified at both quad_order = 96 and 94 (portable Gram tolerance < 1e-14; reference-run 2.05e-15 / 2.34e-15).",
+          "audit_id": "39-j05-corner-phase-resolvent-and-focusing"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/ClockProbes.lean",
+          "symbol": "ClockProbes.resolvent_threshold_strict_necessity",
+          "scope": "Countermodel to the scalar inequalities showing strict excess b > tau is a sufficient margin whose weakening to equality b = tau does not guarantee rank growth via L4: at b = tau (e_j = 0, p_j = 0), S = 0 allows d = 0 for all k, whereas any b > tau at zero commutator error e_0 = 0 (0 <= tau < 1, eta >= 0) yields (1 + eta)*(1 - tau^2) > 0 and strictly positive excess ruling out d = 0. Does not prove strict excess is necessary for rank growth in general (symbol retained for reference stability).",
+          "audit_id": "40-lean-j05-corner-phase-resolvent-and-focusing-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/ClockProbes.lean",
+          "symbol": "ClockProbes.bessel_cdf_leakage_lower_bound",
+          "scope": "For N >= 1 probes with 0 <= p_j <= 1 and sum p_j <= d, proves N - d <= sum(1 - p_j) and 0 <= (sum(1 - p_j))/N >= 1 - d/N.",
+          "audit_id": "40-lean-j05-corner-phase-resolvent-and-focusing-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/ClockProbes.lean",
+          "symbol": "ClockProbes.circle_kinetic_rank_count_identity",
+          "scope": "Exact bijection idxToMode : Fin (1 + 2*K) -> {m : Int | m^2 <= K^2} and conditional rational cutoff equivalence 1 + piSq4*eps*m^2 <= ell iff m^2 <= K^2 for positive rationals piSq4 and eps satisfying piSq4*eps*K^2 <= ell - 1 < piSq4*eps*(K + 1)^2 (substituting the real constant 4*pi^2 for piSq4 is external).",
+          "audit_id": "40-lean-j05-corner-phase-resolvent-and-focusing-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/FocusingThreshold.lean",
+          "symbol": "FocusingThreshold.focusing_rotation_derivative_floor",
+          "scope": "For m >= 0 and 0 < s <= 1, with theta = s / (8*(1 + m)), proves 0 < theta <= 1/8, 9*m*theta <= 9/8, and 2 - 9*m*theta >= 7/8.",
+          "audit_id": "40-lean-j05-corner-phase-resolvent-and-focusing-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/FocusingThreshold.lean",
+          "symbol": "FocusingThreshold.rank_one_projection_sum_spectrum",
+          "scope": "Under c^2 + s^2 = 1, proves idempotence of P_0 and P_theta, trace(P_0 + P_theta) = 2, det(P_0 + P_theta) = s^2 = (1 - c)*(1 + c), exact characteristic polynomial (lam - (1 - c))*(lam - (1 + c)), roots 1 +- c, and commutator [[0, c*s], [-c*s, 0]].",
+          "audit_id": "40-lean-j05-corner-phase-resolvent-and-focusing-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/FocusingThreshold.lean",
+          "symbol": "FocusingThreshold.cos_lower_bound_polynomial",
+          "scope": "For 0 <= theta <= 1/8 and c <= 1 - theta^2/2 + theta^4/24, proves theta^2*(12 - theta^2)/24 <= 1 - c, (12 - theta^2)/24 >= 767/1536, and theta^2/4 <= 1 - c.",
+          "audit_id": "40-lean-j05-corner-phase-resolvent-and-focusing-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/FocusingThreshold.lean",
+          "symbol": "FocusingThreshold.focusing_two_plateau_and_threshold",
+          "scope": "Given the analytic lower and upper plateau estimates and a rational cosine upper estimate, derives the explicit rational denominator constants 1536 and 64.",
+          "audit_id": "40-lean-j05-corner-phase-resolvent-and-focusing-lean"
         }
       ],
       "layer2_review": {
@@ -5418,7 +5573,19 @@
         "audits/34-v5-sec53-hawking-mass-and-all-orders-gaps/test_v5_nonlinear_completion.py",
         "audits/34-v5-sec53-hawking-mass-and-all-orders-gaps/v5_all_orders_obstructions.py",
         "audits/34-v5-sec53-hawking-mass-and-all-orders-gaps/v5_hawking_and_thooft.py",
-        "audits/34-v5-sec53-hawking-mass-and-all-orders-gaps/v5_nonlinear_completion.py"
+        "audits/34-v5-sec53-hawking-mass-and-all-orders-gaps/v5_nonlinear_completion.py",
+        "audits/39-j05-corner-phase-resolvent-and-focusing/MUTATION_AUDIT.md",
+        "audits/39-j05-corner-phase-resolvent-and-focusing/PROOF.md",
+        "audits/39-j05-corner-phase-resolvent-and-focusing/audit.json",
+        "audits/39-j05-corner-phase-resolvent-and-focusing/focusing_intervals.py",
+        "audits/39-j05-corner-phase-resolvent-and-focusing/phase_regulators_and_rim.py",
+        "audits/39-j05-corner-phase-resolvent-and-focusing/test_focusing_intervals.py",
+        "audits/39-j05-corner-phase-resolvent-and-focusing/test_phase_regulators_and_rim.py",
+        "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/ClockProbes.lean",
+        "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/FocusingThreshold.lean",
+        "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/VerifyAxioms.lean",
+        "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/PROOF.md",
+        "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/lakefile.toml"
       ],
       "layer1_witnesses": [
         {
@@ -6316,6 +6483,83 @@
           "symbol": "test_v5_d72_to_d74_one_loop_return_chain_and_a02_dilution_gap",
           "scope": "Certifies in 50-digit mpmath.iv the exact (D.72)-(D.74) Cauchy-Schwarz and Renyi-2/von Neumann inequality chain while contrasting an A02-floored regular sector (R_V(2) >= 0.125) against unfloored non-regular dilution (R_V(2) ~ 1e-4 at M=10000), separating one-loop return bounds from nonperturbative Q01.",
           "audit_id": "34-v5-sec53-hawking-mass-and-all-orders-gaps"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/39-j05-corner-phase-resolvent-and-focusing/test_focusing_intervals.py",
+          "symbol": "test_certified_rank_65_vs_infinity_at_cap_5",
+          "scope": "Outward-rounded mpmath.iv certification (dps = 55, locked strictly to cap ell = 5 with ValueError rejection for cap != 5) of exact rank 1_{[0, 5]}(T_{d=0}) = 65 at (beta, gamma) = (4, 1): encloses every block n = 2..149 (portable max width < 1e-12 for both lam_min and lam_max; reference-run 5.23e-14 for lam_min and 1.04e-13 for lam_max; proving n = 2..66 strictly < 5 with lam_min(T_66) in [4.950493882808486, 4.950493882808492] and n = 67..149 strictly > 5 with lam_min(T_67) in [5.104324433270428, 5.104324433270434], lam_max > 5 for all n >= 2 verified outward against 120-dps reference), certifies outward-rounded analytic tail L_150^{lo} > 4.962336 > 4 (strictly increasing for all n >= 150), contrasts with infinite rank for both equality d = 3/2 and reverse d = 2 tending to 1^+, and checks the cap ell = 1 zero-rank negative control.",
+          "audit_id": "39-j05-corner-phase-resolvent-and-focusing"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/39-j05-corner-phase-resolvent-and-focusing/test_focusing_intervals.py",
+          "symbol": "test_perturbation_stability_compact_resolvent_weyl_sequence_and_variational_bound",
+          "scope": "Finite-section perturbation stability witnesses illustrating continuum resolvent, Weyl-sequence, and min-max variational stability: d = 0 16-block finite section (resolvent identity portable tolerance < 1e-14, reference-run 4.75e-17, and Weyl bound), and BOTH d = 3/2 and d = 2 10-block finite sections under orthonormal Weyl sequences at lambda = 1, compact Hilbert-Schmidt sections V_comp (tracking min_eig(V_comp) ~= -2.851041 and min_eig(T + V_comp) ~= -1.778 separately, witnessing half-line (-oo, ell] unbounded rank for ell > 1), and 10-block finite sections of the infinite half-line tridiagonal chain V_bdd (infinite norm 0.6, 10-block section norm 0.6 cos(pi/11) ~= 0.575696) satisfying the Rayleigh-Ritz variational ceiling above 1 + ||V_bdd||.",
+          "audit_id": "39-j05-corner-phase-resolvent-and-focusing"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/39-j05-corner-phase-resolvent-and-focusing/test_phase_regulators_and_rim.py",
+          "symbol": "test_exact_replica_compression_unitary_mixing_and_page2_cycle_variance_bound",
+          "scope": "Exact replica-weight compression K_V = P_V W P_V and purity R_V(2) = Tr(K_V^2)/(Tr K_V)^2 for matched equal-area states (1/N with nontrivial w_0 != 1) vs. Cayley-mixed unequal-area states (strictly 1/N < R_V(2) <= 1/(c N), global floor c R_V(2) rank(V) <= 1), paired with symbolic and single-projection compatible noncommuting ([P, W] != 0) numerical verification of v5 Appendix D.2, Eqs. (D.24)-(D.25), with Candler's (S17) quarter-gap refinement (all four inequalities, explicit K-Lipschitz response X_lip, and conditional K = 0.008 verified on the same r = 6, m = 12, w = 0.08 projection P_cyc) plus a non-Hermitian product A B witness.",
+          "audit_id": "39-j05-corner-phase-resolvent-and-focusing"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/ClockProbes.lean",
+          "symbol": "ClockProbes.one_probe_resolvent_lower_bound",
+          "scope": "For 0 <= tau <= 1, 0 <= p <= 1, and posPart(b - e)^2 <= tau^2 + (1 - tau^2)*p, proves 0 <= posPart(posPart(b - e)^2 - tau^2) <= (1 - tau^2)*p <= 1 - tau^2.",
+          "audit_id": "40-lean-j05-corner-phase-resolvent-and-focusing-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/ClockProbes.lean",
+          "symbol": "ClockProbes.frame_mass_sum_bound",
+          "scope": "Exact finite double-sum interchange sum_j sum_a M_{a,j} = sum_a sum_j M_{a,j} and Bessel frame bound <= (1 + eta)*d under row sums <= 1 + eta.",
+          "audit_id": "40-lean-j05-corner-phase-resolvent-and-focusing-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/ClockProbes.lean",
+          "symbol": "ClockProbes.sharp_projection_rank_budget",
+          "scope": "Sharp-projection specialization (tau = 0): per-probe bounds posPart(b - e_j)^2 <= p_j and frame total sum p_j <= (1 + eta)*d imply sum posPart(b - e_j)^2 <= (1 + eta)*d.",
+          "audit_id": "40-lean-j05-corner-phase-resolvent-and-focusing-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/ClockProbes.lean",
+          "symbol": "ClockProbes.resolvent_tail_rank_budget",
+          "scope": "Combines L1 and L2 to prove S = sum posPart(posPart(b - e_j)^2 - tau^2) <= (1 + eta)*(1 - tau^2)*d.",
+          "audit_id": "40-lean-j05-corner-phase-resolvent-and-focusing-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/ClockProbes.lean",
+          "symbol": "ClockProbes.replica_ratio_two_sided_bounds",
+          "scope": "For N >= 1 weights 0 < c <= w_i <= 1, proves 1/N <= replicaRatio(w) <= 1/(c*N) (Cauchy-Schwarz and w_i^2 <= w_i) with exact equality 1/N for constant positive weights.",
+          "audit_id": "40-lean-j05-corner-phase-resolvent-and-focusing-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/ClockProbes.lean",
+          "symbol": "ClockProbes.resolvent_replica_incompatibility",
+          "scope": "Requires positive finite rank 0 < d < infinity (d : Nat, d >= 1). Chains L4 and L5a (Gram-bound slack eta >= 0, per-probe commutator errors e_j, and weights 0 < c <= w_i <= 1) to prove c*R*d <= 1 and c*R*S <= (1 + eta)*(1 - tau^2); an asymptotic contradiction additionally requires a nonvanishing replica ratio, a uniform positive weight floor, and arbitrarily large admissible fixed probe families with controlled Gram bounds.",
+          "audit_id": "40-lean-j05-corner-phase-resolvent-and-focusing-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/ClockProbes.lean",
+          "symbol": "ClockProbes.fixed_observer_survival_unbounded_rank",
+          "scope": "For any uniform rank cap D : Nat, eta >= 0, 0 <= tau < 1, and margin tau < b - eps, constructs k > 0 such that e_j <= eps forces (1 + eta)*(1 - tau^2)*D < S and contradicts every frame of rank d <= D.",
+          "audit_id": "40-lean-j05-corner-phase-resolvent-and-focusing-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/ClockProbes.lean",
+          "symbol": "ClockProbes.signed_cycle_variance_and_quarter_gap",
+          "scope": "v5 Appendix D.2, Eqs. (D.24)-(D.25), with Candler's (S17) quarter-gap refinement: for m >= 1 weights 0 < c <= weights_i <= 1 (D = sum weights_i), r >= 1, trOut <= m/r, and num <= w^2*D + sStar^2*trOut, proves num/D <= w^2 + sStar^2/(r*c) and D*(delta - deltaEta/2) <= -(deltaEta/4)*c*m when delta <= deltaEta/4 (deltaEta > 0).",
+          "audit_id": "40-lean-j05-corner-phase-resolvent-and-focusing-lean"
         }
       ],
       "layer2_review": {

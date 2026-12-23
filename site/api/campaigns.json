@@ -1,7 +1,7 @@
 {
   "license": "MIT",
-  "version": "0.13.0",
-  "updated_utc": "2026-12-22T19:25Z",
+  "version": "0.14.0",
+  "updated_utc": "2026-12-23T05:45Z",
   "schema_version": 7,
   "campaigns": [
     {
@@ -10,8 +10,8 @@
       "slug": "chandrasekaran-2611.34924",
       "campaign_label": "Campaign 001",
       "title": "Null-cone quantization of gravity",
-      "version": "0.13.0",
-      "updated_utc": "2026-12-22T19:25Z",
+      "version": "0.14.0",
+      "updated_utc": "2026-12-23T05:45Z",
       "siphon_cutoff_utc": "2026-12-22T12:35Z",
       "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity",
       "source": {
@@ -41,10 +41,10 @@
       "counts": {
         "claims": 11,
         "covered_claims": 11,
-        "audit_suites": 38,
-        "witnesses": 794,
-        "lean_checks": 346,
-        "python_checks": 448,
+        "audit_suites": 40,
+        "witnesses": 817,
+        "lean_checks": 361,
+        "python_checks": 456,
         "external_archives": 32,
         "replayed_external": 32,
         "active_tasks": 8,
@@ -55,7 +55,7 @@
         "assumptions": 10,
         "junctions": 5,
         "revisions": 4,
-        "changelog_entries": 32,
+        "changelog_entries": 33,
         "questions": 4
       }
     }
