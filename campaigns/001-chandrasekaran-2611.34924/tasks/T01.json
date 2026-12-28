@@ -9,9 +9,9 @@
   "verification_contract": "reproducible_computation",
   "route": "in_repo",
   "reviewer": "Operator / AI triage only (independent specialist physics review open)",
-  "acceptance_gate": "Extend the finite calculations in Audits 08, 16, 22, 23 and 25. Supply a reproducible calculation with a stated ordering, a common embedding across cutoffs and a bound on the omitted modes or commutator remainder. Compare with the confinement tests in Audits 27 and 31.",
+  "acceptance_gate": "Extend the finite calculations in Audits 08, 16, 22, 23, 25, 39–40, and 43–44 (plus S34's untruncated anti-Wick refutation on 0.42 ≤ s/Λ ≤ 1 − 10⁻¹⁵⁰). Supply a reproducible calculation with a stated ordering, a common embedding across cutoffs and a bound on the omitted modes or commutator remainder. Compare with the confinement tests in Audits 27 and 31.",
   "resolution_gate": "Prove nonzero survival in the continuum and density of the form domain in the proposed representation, or prove collapse for the specified physical clock. State which conditions on ordering and corner data the argument uses. Account for the compatibility conditions in J05.",
-  "target": "Test the bounded clock interval in v4 Eqs. (5.4)–(5.7) with fluctuating corner data and coupled modes. Use the nonlinear bracket from Eqs. (3.42) and (A.36). Measure whether a fixed physical state retains overlap as the regulator is removed. Section 7.2 identifies the stronger density problem.",
+  "target": "Test the bounded clock interval in v5 Eqs. (5.4)–(5.7) and (C.14) with fluctuating corner data and coupled modes. Use the nonlinear bracket from Eqs. (3.42) and (A.36). Measure whether a fixed physical state retains overlap as the regulator is removed. Section 7.2 identifies the stronger density problem.",
   "known_dead_ends": [
     "Positive rank at every cutoff can coexist with zero overlap for every fixed vector in the limit. See G02 and Audit 22.",
     "Classical phase-space sampling misses quantum domain collapse. Audit 02 gives a one-mode example."

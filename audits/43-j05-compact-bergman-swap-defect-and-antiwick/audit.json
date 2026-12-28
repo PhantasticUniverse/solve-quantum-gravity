@@ -1,0 +1,83 @@
+{
+  "audit_id": "43-j05-compact-bergman-swap-defect-and-antiwick",
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "title": "Audit 43 (v5). Compact-support CDF/Weyl probe lattices, weighted Bergman-Toeplitz boundary-symbol dichotomy, closed-cut SWAP/cycle defect, and anti-Wick non-operator-convexity",
+  "claim_ids": [
+    "C06",
+    "C07"
+  ],
+  "task_id": null,
+  "date": "2026-12-28T01:20Z",
+  "contract_tier": "reproducible_computation",
+  "paper_version": "arXiv:2611.34924v5",
+  "revision_disposition": "v5-native conditional quantitative audit advancing J05, Q01, and Q03 (relevant to C06 and C07) while keeping Q01, Q03, T01, and T03 explicitly OPEN. Explicitly credits prior art: S31 (OpenPhysicsForum/null-cone-QG commit bfc422f84f, docs/exchange/boundary-exchange.md C801-C817 and docs/one-mode/ModeWindow.lean N90-N96), S32 (M. Perreault, mik-tf/anti-wick-clock-bound commit 1733fd5524, Zenodo 10.5281/zenodo.24962126 / 25426190, truncated K = 160), S34 (M. Perreault, mik-tf/anti-wick-operator-clock-counterexample commit f3eb552c90, Zenodo 10.5281/zenodo.25582442 / 25582487, untruncated vacuum refutation of both F_eps(T_ell) <= T_tau and F_eps(T_ell) <= T_{F_eps(ell)} on 0.42 <= s/Lambda <= 1 - 10^-150), Ageev P16 (arXiv:2612.37643v1 Sec. 3.1 Eqs. (3.4)-(3.8) and Sec. 4.3 Eqs. (4.12)-(4.13)), Mogni P05 (arXiv:2611.40520v1 Sec. 5), Kusaka (10.5281/zenodo.25419779 and 25497264), Candler S17 (d6027fde), and SQG Audits 12, 23, 24, 32, 39, and 40. Contributes: (1) compact-support non-atomic CDF resolvent-tail obstruction on a gapped interval [-2, 2] and d = 3 fixed-total-area simplex Delta_A^2 (v5 Eqs. (5.1)-(5.3), (C.14)) plus atomic-collapse control and Omega-independent Fejer, Hann W^{2,1}, and sharp L^infty Poisson Weyl probe lattices; (2) exact weighted Bergman-Toeplitz A^2_alpha(D_R) boundary-symbol dichotomy with 60-dps mpmath.iv anisotropic ker T = {0} Weyl-sequence Rayleigh-Ritz certificate, hyperbolic subdisk trace ceiling, critical boundary-touching trichotomy (below oo / above 0 / interior-dip rank 5), zero-spectator compact polydisk obstruction, and Ageev P16 truncated-Gaussian comparators; (3) exact two-copy SWAP, Hilbert-Schmidt/commutator, replica-ratio gap, and multi-step cycle defect theorem (0 <= Tr(P K^m P) - Tr((P K P)^m) <= (m(m-1)/2)||(I-P)KP||_HS^2) with an open-convergent/closed-divergent L^2(S^1) Fourier step countermodel, commuting/trace-class controls, and direct C_b P Hilbert-Schmidt non-Cauchy separation; and (4) a pure-rational 3 -> 2 POVM witness isolating indefinite anticommutator {T_f^2, D_2} reversal (p = 3..6 exact rationals plus 60-dps e^{0.5 t^2}) paired with a 45-dps K = 160 0 (mod 4) cross-check against S34 Lemma 2 and Lemma 5.",
+  "provenance": "Clean-room symbolic (SymPy), outward-rounded interval (60-dps mpmath.iv), high-precision spectral (45-dps mpmath), and numerical (NumPy) verification using pinned repository dependencies only (stdlib, sympy, mpmath, numpy, pytest; zero scipy). Authored and verified with AI assistance (derivation, code generation, automated pytest -W error verification, and deterministic AST mutation auditing); Layer 1 witnesses are machine-checked, while independent human specialist review remains pending. Primary sources checked directly: V. Chandrasekaran arXiv:2611.34924v5 Eqs. (4.57)-(4.59), (5.1)-(5.7) (fn. 23), (5.14) (fn. 24), (5.34c)-(5.34d), (5.46c)-(5.55c), (C.14), (D.72)-(D.74) & Sec. 7.2; S31 (OpenPhysicsForum/null-cone-QG commit bfc422f84f, docs/exchange/boundary-exchange.md C801-C817 & docs/one-mode/ModeWindow.lean N90-N96); S32 (M. Perreault mik-tf/anti-wick-clock-bound commit 1733fd5524, Zenodo 10.5281/zenodo.24962126 / 25426190); S34 (M. Perreault mik-tf/anti-wick-operator-clock-counterexample commit f3eb552c90, Zenodo 10.5281/zenodo.25582442 / 25582487, Thm. 1, Cor. 1, Lemmas 2-6); D. S. Ageev P16 arXiv:2612.37643v1 Sec. 3.1 Eqs. (3.4)-(3.8) & Sec. 4.3 Eqs. (4.12)-(4.13); and SQG Audits 12, 23, 24, 32, 39, 40.",
+  "summary": "Tests and closes three mathematical escape routes against J05, Q01, and Q03 in arXiv:2611.34924v5 while keeping Q01, Q03, T01, and T03 explicitly OPEN. First, proves that compactifying fibrewise configuration space (both a gapped compact interval [-2, 2] and the d = 3 fixed-total-area simplex Delta_A^2 of v5 Eqs. (5.1)-(5.3)) preserves exact CDF phase orthonormality (eta = 0), exact resolvent commutation [B_N, U_n] = 0 for v5 Eq. (C.14), and linear rank-lower-bound growth (contrasted with an atomic-measure collapse to rank 2), and establishes Omega-independent uniform-in-k Weyl probe lattices on [-M, M] (Fejer Nyquist G = I_k and off-lattice Schur ceiling 1 + eta, Hann W^{2,1} ceiling 1 + eta, and sharp discontinuous L^infty step Poisson ceiling 2 M ||w||_infty = 1.5, all cross-checked against direct Gauss-Legendre integration). Second, establishes the exact boundary-symbol dichotomy on compact symplectic phase space under weighted Bergman-Toeplitz quantization A^2_alpha(D_R): certifies infinite rank with ker T = {0} for f_aniso = 0.5 + (Im z)^2 via a 60-dps mpmath.iv geometric Weyl-sequence Rayleigh-Ritz ceiling (0.5225 < 1.0) corroborated by finite-section growth (6 -> 16 -> 36), proves the converse hyperbolic subdisk trace ceiling (matching radial exact ranks 6 and 12 <= 196 and direct subdisk trace series), resolves the critical min_bdy f = ell = 5 trichotomy (below oo / above 0 / nonnegative interior-dip exact rank 5), shows infinite rank persists on compact polydisks prod_{j>=1} D_{2^{-j}} with strictly positive spring constants c_j = 1 > 0 in every mode, and cross-checks Ageev P16 (arXiv:2612.37643v1) truncated-Gaussian radial moment ratios (Eqs. (3.4), (3.8)) and boundary-concentrating polynomials (Eqs. (4.12)-(4.13)). Third, proves the exact two-copy SWAP and multi-step cycle defect bounds 0 <= Tr(P K^m P) - Tr((P K P)^m) <= (m(m-1)/2)||(I-P)KP||_HS^2 = (m(m-1)/4)||[P, K]||_HS^2 and exact replica-ratio gap R_tilde_P(2) - R_P(2) = ||(I-P)WP||_HS^2/(Tr PWP)^2, and exhibits an L^2(S^1) Fourier step countermodel W_step = 0.2 I + 0.8 1_{[0, pi]} where open-cut 3-step amplitudes converge monotonically (v5 Eqs. (4.57)-(4.59)) while linear traces, m = 2, 3, 4 cycle defects (Theta(log N)), and direct C_b P Hilbert-Schmidt separation (19.2 >= 6.4) diverge simultaneously (contrasted with commuting-floor and trace-class controls). Fourth, isolates the non-operator-convex anticommutator {T_f^2, D_2} mechanism on a pure-rational 3 -> 2 POVM witness (Kadison-Schwarz p = 2 and Berezin-Lieb trace p = 2..6 hold, yet <psi, {T_f^2, D_2} psi> = -59776/729 drives exact reversals for p = 3..6 and 60-dps e^{0.5 t^2}) and cross-checks S32/S34's K = 160 0 (mod 4) vacuum sector against S34 Lemma 2 (max diff 2.89e-35) and Lemma 5 while accurately crediting S34's untruncated vacuum refutation on 0.42 <= s/Lambda <= 1 - 10^-150 and noting the open 0 < s/Lambda < 0.42, non-vacuum, and 4D continuum boundaries.",
+  "files": [
+    "audits/43-j05-compact-bergman-swap-defect-and-antiwick/MUTATION_AUDIT.md",
+    "audits/43-j05-compact-bergman-swap-defect-and-antiwick/PROOF.md",
+    "audits/43-j05-compact-bergman-swap-defect-and-antiwick/audit.json",
+    "audits/43-j05-compact-bergman-swap-defect-and-antiwick/compact_and_bergman_audit.py",
+    "audits/43-j05-compact-bergman-swap-defect-and-antiwick/gluing_and_antiwick_audit.py",
+    "audits/43-j05-compact-bergman-swap-defect-and-antiwick/test_compact_and_bergman_audit.py",
+    "audits/43-j05-compact-bergman-swap-defect-and-antiwick/test_gluing_and_antiwick_audit.py"
+  ],
+  "layer1_witnesses": [
+    {
+      "claim_id": "C07",
+      "kind": "numerical",
+      "file": "audits/43-j05-compact-bergman-swap-defect-and-antiwick/test_compact_and_bergman_audit.py",
+      "symbol": "test_compact_cdf_resolvent_tail_simplex_interval_and_atomic_control",
+      "scope": "Universal non-atomic CDF resolvent-tail rank-growth obstruction (v5 Eq. (C.14)) verified at quad_order = 80 and 78 on both a gapped compact interval [-2, 2] (flat CDF plateau [-0.5, 0.5], exact SymPy orthogonality, Gram err < 1e-12, [B, U_n] err < 1e-14, linear rank-LB growth across k = 4, 8, 12) and the d = 3 fixed-total-area compact simplex Delta_A^2 (v5 Eqs. (5.1)-(5.3), (5.34c) Cauchy-Schwarz clock floor 1.5, Gram err < 1e-12, [B_N, U_n] err < 1e-14, S_12 ~= 2.734, rank LB ~= 3.325), contrasted with a purely atomic measure 0.6 delta_{-1} + 0.4 delta_{+1} collapsing 6 phase probes to exact rank 2."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "numerical",
+      "file": "audits/43-j05-compact-bergman-swap-defect-and-antiwick/test_compact_and_bergman_audit.py",
+      "symbol": "test_compact_support_weyl_probe_lattices_fejer_hann_and_poisson",
+      "scope": "Omega-independent Weyl momentum-shift lattices U_{j s} = exp(i j s x) on [-M, M] (k = 4..64, cross-checked against direct composite Gauss-Legendre integration at k = 8 to < 1e-12): SymPy + NumPy verification of Fejer Nyquist exact G^{(k)} = I_k and off-lattice uniform Schur ceiling 1 + eta (with 0.35 s_* violation control), Hann W^{2,1} boundary-vanishing and ||w''||_{L^1} = 2 pi / M^2 uniform ceiling 1 + eta (with 0.30 s_* violation control), and discontinuous L^infty asymmetric step exact Fourier coefficients (i/(pi m) for odd m) saturating the sharp uniform Poisson ceiling 2 M ||w||_infty = 1.5 vs. O(1/|m|) off-lattice tails."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "symbolic",
+      "file": "audits/43-j05-compact-bergman-swap-defect-and-antiwick/test_compact_and_bergman_audit.py",
+      "symbol": "test_weighted_bergman_symbolic_identities_and_hyperbolic_trace",
+      "scope": "Exact SymPy proofs on weighted Bergman space A^2_alpha(D_R): reproducing-kernel localization identity |1 - rho u conj(u0)|^2 - rho |u - u0|^2 = (1 - rho)(1 - rho |u|^2), radial Toeplitz eigenvalues for f_0 + c_1 |z|^2 and interior-dip f_dip (m = 0..4), direct 2D polar integration of anisotropic f_aniso(z) = delta + (Im z)^2 (diagonal, zero m -> m+1, and Jacobi m -> m+2 couplings), exact hyperbolic subdisk trace integral Tr(T_{1_{D_{r0}}}) = (alpha + 1) r0^2 / (R^2 - r0^2), and exact infinite-product polydisk ground offset 61/240 and supremum 19/60."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "numerical",
+      "file": "audits/43-j05-compact-bergman-swap-defect-and-antiwick/test_compact_and_bergman_audit.py",
+      "symbol": "test_bergman_boundary_dichotomy_certified_polydisk_and_ageev_p16",
+      "scope": "Outward-rounded 60-dps mpmath.iv certification of the exact boundary-symbol dichotomy on A^2_3(D_2) (including low-precision 1/5 outward containment and input-type guards): geometric Weyl-sequence Gram deviation (< 0.08), decaying residuals (< 1e-9 at n = 13), and direct infinite-dimensional Rayleigh-Ritz ceiling (0.5225 < 1.0) proving infinite rank with ker T = {0} on f_aniso = 0.5 + (Im z)^2 (corroborated by tridiagonal finite sections growing 6 -> 16 -> 36 with lam_min > 0.5); exact radial coercive finite ranks 6 and 12 <= 196 hyperbolic trace ceiling plus direct subdisk trace-series check; critical min_bdy f = ell = 5 trichotomy (below oo / above 0 / nonnegative dip exact rank 5); zero-spectator compact polydisk prod_{j>=1} D_{2^{-j}} infinite-rank check (< 19/60 < 0.5); and Ageev P16 (arXiv:2612.37643v1) Sec. 3.1 Eqs. (3.4), (3.8) moment-ratio/variance-step and Sec. 4.3 Eqs. (4.12)-(4.13) boundary-polynomial concentration checks at b = 0.3."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "symbolic",
+      "file": "audits/43-j05-compact-bergman-swap-defect-and-antiwick/test_gluing_and_antiwick_audit.py",
+      "symbol": "test_closed_cut_swap_and_multistep_cycle_defect_symbolic",
+      "scope": "Exact SymPy proofs on a rank-2 projection P in C^3: 9x9 two-copy SWAP trace identity Tr((P otimes P) S (K otimes K)) = Tr((P K P)^2), Hilbert-Schmidt and commutator defect identities Tr(P K^2 P) - Tr((P K P)^2) = ||(I - P) K P||_HS^2 = (1/2) ||[P, K]||_HS^2, exact replica-ratio gap identity R_tilde_P(2) - R_P(2) = ||(I - P) K P||_HS^2 / (Tr(P K P))^2, multi-step telescoping P K^m P - (P K P)^m = sum_{j=1}^{m-1} (P K P)^{j-1} P K Q K^{m-j} P (m = 2, 3, 4), and Q K^r P induction identity (r = 2, 3, 4) underlying the (m(m-1)/2) ||(I - P) K P||_HS^2 cycle-defect bound."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "numerical",
+      "file": "audits/43-j05-compact-bergman-swap-defect-and-antiwick/test_gluing_and_antiwick_audit.py",
+      "symbol": "test_open_convergent_closed_divergent_step_countermodel_and_controls",
+      "scope": "Open-convergent / closed-divergent Fourier step countermodel W_step = 0.2 I + 0.8 1_{[0, pi]} on L^2(S^1) (N = 8..256): monotonic 3-step open-cut convergence obeying v5 Eqs. (4.57)-(4.59) (0.1224 -> 0.00175) alongside linear trace divergence (10.2 -> 307.8), replica-ratio collapse (0.0818 -> 0.00281, obeying v5 Eqs. (5.46c), (D.72) and exact HS^2 gap), logarithmic SWAP-defect divergence (0.3310 -> 0.5519 matching M = 2048 truncation within analytic tail remainder), m = 3 and m = 4 cycle defects obeying 0 < defect_m <= (m(m-1)/2) HS^2, direct Hilbert-Schmidt separation ||C_b(P_32 - P_16)||_HS^2 = 19.2 >= 6.4, plus commuting-floor (Delta_ex = 0, trace -> oo) and non-diagonal trace-class (HS^2 -> 1.24e-32, closed traces converging to 3 and 5/3) negative controls."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "symbolic",
+      "file": "audits/43-j05-compact-bergman-swap-defect-and-antiwick/test_gluing_and_antiwick_audit.py",
+      "symbol": "test_pure_rational_povm_kadison_vs_anticommutator_reversal",
+      "scope": "Exact SymPy + 60-dps mpmath.iv proof of non-operator-convex Berezin-Toeplitz functional-calculus failure on a pure-rational 3 -> 2 isometry V (V^T V = I_2, M_f = diag(0, 2, 9), psi = (2, 1)^T, V psi = (1, 2, 0)^T): verifies Kadison-Schwarz at p = 2 (D_2 rank-1 PSD, det = 0, Tr = 1508/81, <psi, D_2 psi> = 16/9 > 0), Berezin-Lieb trace dominance for p = 2..6, noncommutativity [T_f^2, D_2] != 0, exact degree-4 decomposition with <psi, {T_f^2, D_2} psi> = -59776/729 overwhelming both positive terms (+64/9 and +24128/729), exact rational reversals for p = 3..6 (32/81, 30464/729, 2164160/6561, 118151744/59049), and 60-dps mpmath.iv exponential reversal at c = 1/2 (103714.84 > 30.56)."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "numerical",
+      "file": "audits/43-j05-compact-bergman-swap-defect-and-antiwick/test_gluing_and_antiwick_audit.py",
+      "symbol": "test_s32_s34_antiwick_vacuum_sector_tail_crossover",
+      "scope": "Clean-room 45-dps mpmath check on the 0 (mod 4) vacuum sector of H = phi(Q) + phi(P) at K = 160 (S32 / S34): direct full (Q_2, P_2) parity-4 decoupling check at K = 24 (P_2 = D Q_2 D, odd_diff_max = 0.0), K = 160 A_4 block cross-checked against S34 Lemma 2's exact untruncated Gamma formula on n, m in {0, 4, ..., 40} (max diff 2.89e-35), order-2 vacuum Kadison-Schwarz (2.5532 < 3.2732), outward-rounded mpmath.iv vacuum clock bound <= 3.2793 below S34 Lemma 5 ceiling 6.4805 inside S34's [0.42, 1 - 10^-150] band (s/Lambda = 0.8611 at eps = 0.1, kappa = 8.0), and interior spectral tail crossing above exp(-E^2/4) at E ~= 17.45 (-ln w_j / E_j in [3.5, 5.0])."
+    }
+  ]
+}

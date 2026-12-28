@@ -1,0 +1,206 @@
+{
+  "audit_id": "42-lean-q04-coupled-tube-and-all-ell-brst-lean",
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "title": "Audit 42 (Lean 4). Coupled excised-tube strong-ellipticity classification, two-parameter bulk control, bulk Euler and genus-g Riemann-Roch no-go, horizon MOTS vs. h_VV departure, all-ell warped BRST Frobenius obstruction, and sharp-cone trace separation",
+  "claim_ids": [
+    "C09"
+  ],
+  "task_id": "T07",
+  "contract_tier": "lean_proof",
+  "date": "2026-12-28T01:48Z",
+  "paper_version": "arXiv:2611.34924v5",
+  "provenance": "Clean-room zero-dependency core Lean 4.36.0 (Init-only) formalization authored with AI assistance under the repository MIT license, scoped strictly to first-principles verified rational theorems, matrix determinants, and explicit obstructions for Campaign 001 Q04 (Chandrasekaran arXiv:2611.34924v5 Sec. 5.5 Eq. (5.67), Sec. 5.6 Eqs. (5.88), (5.90), (5.95)-(5.99), (5.105), (5.107), (5.113)-(5.116), App. D.4 Eqs. (D.75), (D.78), (D.88), (D.97); Sen arXiv:1205.0971; Avramidi-Esposito arXiv:hep-th/9708163; Luckock 1991; Moss-Poletti 1990; Vassilevich arXiv:hep-th/0306138; and arXiv:2612.30255 App. F). Independent specialist physics review is pending.",
+  "summary": "Core Lean 4.36.0 (26 authored public theorems, zero external dependencies, standard axioms only) formalizes the coupled excised-tube strong-ellipticity classification, alpha_gf = 1 bulk failure and two-parameter bulk positive control, closure no-go theorems, all-ell warped BRST Frobenius obstruction, and Gate G5 sharp-cone trace separation for Q04: (1) alpha_gf = 1 bulk non-harmonic beta_gf discriminant 8*b^2*(2*b^2 + 2*b - 1), negative/positive/zero witnesses, cleared Q_beta factorizations, complex-conjugate witness 4*Q_{1/4}(X, mu) = (X + mu)^2 + 3*mu^2 > 0, all-beta != 0 failure of G_DW^{-1} K_{1, beta} (0 < bulkPolyR b r for every b != 0 and every r > 0), and two-parameter positive control bulkPoly2Param 2 (1/4) r = 2*(r - 1/4)*(r - 1/2) showing alpha_gf = 1 failure does not rule out general (alpha_gf != 1, beta != 0) bulk ellipticity, (2) Type I normal-diff nullmode v_0 = -(1/k) e^{-k r} cos(k x^1), exact mu = 0 scalar Jordan-basis 4x4 determinant vanishing for Type I and Type III vs. nonzero Type II, exact first-principles vector Jordan-basis and mu != 0 vector rational verification for Type II (limits +-2/(1 + alpha), positive scalar limits 1/(4*alpha) and 1/2; full 4x4 mu != 0 scalar determinant proved in Audit 41) vs. Type III failing at mu = 0 in both scalar and vector blocks, minimal-Laplacian (beta_bulk = 0, alpha_gf = 1) Type I oblique strong-ellipticity root mu_*(b) = -4*b/(1 - 2*b) < 0 on 0 < b < 1/2 (mu_*(1/4) = -2), and affine excised-tube replica-slope no-go (c0 = 0 vs. inconsistent Ch.C branes -8 and +8, both != +2), (3) bulk Euler invariance of B - K_4 (c_3 = 1 forces B_bulk = 302/45 != 212/45), unique codimension-2 closure (X(1), X'(1)) = (0, -2) preserving B = 212/45, and exact genus-g Riemann-Roch relation a_2'(D_CKV) = a_2(D_C) - N_QD with unprimed a_2(J) - a_2(D_C) = chi(S) across g = 0, 1, 2, (4) Lorentzian horizon MOTS (v5 Sec. 5.5 Eq. (5.67)) vs. extremal Schur equivalence at V_0 = 0 or h_VV = 0 with corrected sign -A^(2)_ext = -P_U*P_V/J + (V_0^2/(4*b^4))*(P_V/J)^2 and exact non-bifurcate V_0*h_VV departure when V_0 != 0 and h_VV != 0, consistent-sign Gaussian replica expectation identity S_rep = log Z_1 + <s[h]>_1, and fixed-mass power-law width scaling (-gamma_1/2 = 1 iff gamma_1 = -2, vs. v5 Sec. 5.6 Eq. (5.88) gamma_1 = 0 matching Eq. (5.90)), (5) all-ell warped ghost coupled 3x3 Frobenius solution (solA2, solC3Coeff, solB4Vm) with positive denominators 2*n - 1 > 0, L-independent 2D normal-plane divergence 2*(1 - 1/n) > 0, diverging radial H^1 exponent -1 - 2/n < -1, and finite tangential S^2 H^1 exponent 1 - 2/n > -1 for all n > 1, and (6) Gate G5 sharp-cone genuine Ch.D trace divergence (1 - n)/n < 0 (vs. 0 for cyclic k = n) sharply distinguished from pure-gauge P(L v_F) survival (S^2 trace h_T(L v_F) has exponent 2 - 1/n > 1 so P(L v_F) vanishes with exponent 1 - 1/n > 0 matching -J v_F|_S = 0, while the r^{-1/n} H^1 obstruction lives in the 2D normal-plane trace 2 div_{2D}(v_F)). Continuum curved-bulk strong ellipticity, asymptotic series convergence, distributional trace redefinitions, and nonlinear non-Gaussian measure effects remain external analytic obligations.",
+  "files": [
+    "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/TubeEllipticityAndNoGo.lean",
+    "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/AllEllBrstAndSharpConeTrace.lean",
+    "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/Q04NoGoSynthesis.lean",
+    "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/VerifyAxioms.lean",
+    "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/PROOF.md",
+    "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/lakefile.toml"
+  ],
+  "layer1_witnesses": [
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/TubeEllipticityAndNoGo.lean",
+      "symbol": "TubeEllipticityAndNoGo.beta_bulk_disc_formula",
+      "scope": "Exact reduced discriminant 8*b^2*(2*b^2 + 2*b - 1), full discriminant 32*b^2*(2*b^2 + 2*b - 1), completed-square identity for Q_beta(X, mu), and bulk eigenvalue polynomial reduction Q_beta(b, X, -r*X) = X^2*bulkPolyR(b, r) at alpha_gf = 1."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/TubeEllipticityAndNoGo.lean",
+      "symbol": "TubeEllipticityAndNoGo.beta_bulk_disc_neg_witnesses",
+      "scope": "Exact sign witnesses for betaBulkDisc (negative at b = 1/4, -1/4, -1; positive at b = 1/2, 1; zero at b = 0) and strict positivity Q_beta(X, mu) > 0 for nonzero (X, mu) whenever b != 0 and 2*b^2 + 2*b - 1 < 0."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/TubeEllipticityAndNoGo.lean",
+      "symbol": "TubeEllipticityAndNoGo.beta_bulk_factorizations_and_complex_witness",
+      "scope": "Cleared factorizations Q_0(X, mu) = (X + mu)^2, Q_{1/2}(X, mu) = mu*(mu - 2*X), and complex-conjugate sum-of-squares witness 4*Q_{1/4}(X, mu) = (X + mu)^2 + 3*mu^2 > 0 for all nonzero (X, mu) (zero real roots)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/TubeEllipticityAndNoGo.lean",
+      "symbol": "TubeEllipticityAndNoGo.beta_bulk_fails_for_every_nonzero_beta",
+      "scope": "Strictly at alpha_gf = 1 (G_DW^{-1} K_{1, beta}), all-beta != 0 bulk parameter-ellipticity failure: complex-conjugate eigenvalues on 2*b^2 + 2*b - 1 < 0, degenerate {0, -2} at b = 1/2, strictly negative real roots outside via 4*b^2 + 2*b - 1 = 2*b^2 + (2*b^2 + 2*b - 1) > 0, and unified theorem 0 < bulkPolyR b r for every b != 0 and every r > 0 (vs. double root r = 1 at b = 0)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/TubeEllipticityAndNoGo.lean",
+      "symbol": "TubeEllipticityAndNoGo.beta_bulk_2param_positive_control",
+      "scope": "Full two-parameter scalar bulk polynomial bulkPoly2Param(a, b, r) = a*r^2 + (8*b^2 + 4*b - a - 1)*r + (1 - 2*b)^2 reducing to bulkPolyR at a = 1, with positive control bulkPoly2Param 2 (1/4) r = 2*(r - 1/4)*(r - 1/2) (strictly positive real roots 1/4, 1/2), proving alpha_gf = 1 failure does not exclude general (alpha_gf != 1, beta != 0) bulk ellipticity."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/TubeEllipticityAndNoGo.lean",
+      "symbol": "TubeEllipticityAndNoGo.typeI_normal_diff_nullmode",
+      "scope": "Explicit flat-half-space normal-diffeomorphism nullmode v_0 = -(1/k) e^{-k r} cos(k x^1) verifying h_{ij} = 0, G_0 = G_1 = 2*b*k (vanishing iff b = 0), K_alpha h = 0 for all alpha, and Type III violation nT = -2 != 0."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/TubeEllipticityAndNoGo.lean",
+      "symbol": "TubeEllipticityAndNoGo.typeI_typeIII_mu0_scalar_det_zero",
+      "scope": "Exact mu = 0 scalar Jordan-basis verification for general alpha != 0, 1: all 4 modes solve K_alpha h = 0, Type I and Type III 4x4 determinants vanish identically (with explicit tangential-diff Type III nullmode), whereas Type II natural and literal LMP determinants equal 1/(2*(alpha - 1)^2) and alpha/(alpha - 1)^2 (and s^3/4, s^3/2 at alpha = 1)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/TubeEllipticityAndNoGo.lean",
+      "symbol": "TubeEllipticityAndNoGo.typeII_lmp_passes_all_alpha_pos",
+      "scope": "First-principles vector Jordan-basis (dets +-2/(alpha - 1) != 0) and exact mu != 0 vector rational identities giving mu -> 0 Type II vector limits +-2/(1 + alpha) = +-2/3 (at alpha = 2) and positive scalar limits 1/(4*alpha) = 1/8 and 1/2 (full 4x4 mu != 0 scalar determinant assembly in Audit 41), contrasted with Type III failing at mu = 0 in the vector block for all alpha > 0."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/TubeEllipticityAndNoGo.lean",
+      "symbol": "TubeEllipticityAndNoGo.typeI_oblique_det_and_eigenvalues",
+      "scope": "Minimal-Laplacian (beta_bulk = 0, alpha_gf = 1; not K_{1, beta}) Type I oblique boundary determinant -((2*b - 1)*s^2 + 2*b + 1)/2 matching det(-s*I + i*Gamma^1) = s^2 - (2*b + 1)/(1 - 2*b), with unique minimal-Laplacian strong-ellipticity root mu_*(b) = -4*b/(1 - 2*b) < 0 on 0 < b < 1/2 (witnessed at b = 1/4: mu_* = -2, eigSq = 3)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/TubeEllipticityAndNoGo.lean",
+      "symbol": "TubeEllipticityAndNoGo.geometric_tube_bc_zero_replica_slope",
+      "scope": "Affine replica-slope operator affineReplicaSlope c0 c1 alpha = c0 (= 0 iff c0 = 0), helicity-summed alpha-independent Robin traces 4 (Ch.A) and 2 (Ch.B), and Ch.C brane comparison (consistent geometric c0 = 0 gives 0 vs. inconsistent c0 = -8 and +8, both != +2)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/TubeEllipticityAndNoGo.lean",
+      "symbol": "TubeEllipticityAndNoGo.bulk_euler_preserves_B_minus_K4",
+      "scope": "Bulk Euler counterterm c_3 E_4 preserves (B + c_3*chi) - (K_4 + c_3*chi) = B - K_4; at B = 212/45, K_4 = 122/45, chi = 2, forcing K_4 = 212/45 requires c_3 = 1 and shifts B_bulk = 302/45 != 212/45 (c_M = 151/45 != 106/45)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/TubeEllipticityAndNoGo.lean",
+      "symbol": "TubeEllipticityAndNoGo.codim2_defect_uniquely_closes_preserving_B",
+      "scope": "Simultaneous preservation of B = 212/45, restoration of K_4 = 212/45, and flatness a_4'(1) = 0 holds iff X(1) = 0 and X'(1) = -2 (for pure codimension-2 defect c_S*(1 - n)*chi_S, iff c_S*chi_S = 2, i.e., c_S = 1 on S^2)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/TubeEllipticityAndNoGo.lean",
+      "symbol": "TubeEllipticityAndNoGo.genus_g_surface_determinant_identity",
+      "scope": "Universal unprimed identity a_2(J) - a_2(D_C) = chi(S) for all genus g, exact Riemann-Roch primed relation a_2'(D_CKV) = a_2(D_C) - N_QD verified at g = 0 (-10/3 = -10/3), g = 1 (-2 != 0), and g = 2 (-8/3 != 10/3), plus once-per-tube (2, 0) obstruction at g = 0."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/TubeEllipticityAndNoGo.lean",
+      "symbol": "TubeEllipticityAndNoGo.mots_schur_equiv_extremal",
+      "scope": "Corrected relative sign -A^(2)_ext = -P_U*P_V/J + (V_0^2/(4*b^4))*(P_V/J)^2 (equivalently +A^(2)_ext = +P_U*P_V/J - (V_0^2/(4*b^4))*(P_V/J)^2) and exact perturbed null-normal MOTS shift Theta_{(l)}^(1) = (-J*xiU + P_V) - (V_0/(2*b^2))*h_VV = 0: matches extremal identically when V_0 = 0 or h_VV = 0, and departs with explicit xiV-dependent and boost-weight-0 linear -(V_0/(2*b^2))*P_U*h_VV/J shifts when V_0 != 0 and h_VV != 0."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/TubeEllipticityAndNoGo.lean",
+      "symbol": "TubeEllipticityAndNoGo.gaussian_replica_consistent_expectation_identity",
+      "scope": "Consistent-sign 1D Gaussian replica expectation identity (1 - n*d_n) log Z_n|_{n=1} = log Z_1 + s_0 + c_q/(2*k_h) = log Z_1 + <s[h]>_1 (zero doubling), uniform +2 step on the 2D cone a_1 ladder (-23/3, -17/3, -11/3, -5/3), and 4D Ricci-flat S^2 a_4 table (38/9 + 22/45 = 212/45)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/TubeEllipticityAndNoGo.lean",
+      "symbol": "TubeEllipticityAndNoGo.power_law_mn_requires_gamma1_neg2",
+      "scope": "Exact K_4 -> (w_4, c_D, q, c_M) table across 212/45, 122/45, 32/45 with c_M = K_4/2, and power-law replica width scaling -gamma_1/2 = 1 iff gamma_1 = -2 (contrasted with v5 Sec. 5.6 Eq. (5.88) gamma_1 = 0 matching Eq. (5.90))."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/AllEllBrstAndSharpConeTrace.lean",
+      "symbol": "AllEllBrstAndSharpConeTrace.warped_ghost_frobenius_den_pos",
+      "scope": "For every n > 1, all warped ghost Frobenius denominators 2*n - 1, 12*n*(2*n - 1), 16*(2*n - 1), 48*(2*n - 1) are strictly positive, with solC3Coeff n < 0 and 0 < solB4Vm n."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/AllEllBrstAndSharpConeTrace.lean",
+      "symbol": "AllEllBrstAndSharpConeTrace.warped_ghost_frobenius_sol_verified",
+      "scope": "Exact rational, cleared-denominator, and uniqueness verification that (solA2 n L, solC3Coeff n, solB4Vm n) solve the coupled 3x3 leading radial Frobenius equations for all L and all n > 1."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/AllEllBrstAndSharpConeTrace.lean",
+      "symbol": "AllEllBrstAndSharpConeTrace.all_ell_two_div_lead_independent_of_L",
+      "scope": "For all n > 1 and L, leading 2D normal-plane Friedrichs ghost divergence 2*(1 - 1/n) > 0 is L-independent, radial H^1 exponent -1 - 2/n < -1 diverges, and tangential S^2 H^1 exponent 1 - 2/n > -1 stays finite."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/AllEllBrstAndSharpConeTrace.lean",
+      "symbol": "AllEllBrstAndSharpConeTrace.warped_ghost_frobenius_ell_witnesses",
+      "scope": "Concrete n = 2 witnesses at L = 0, 2, 6 (solA2 = -1/8, 5/24, 7/8; solC3Coeff = -1/24; solB4Vm = 1/72; radial H^1 exp = -2, tangential S^2 H^1 exp = 0)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/AllEllBrstAndSharpConeTrace.lean",
+      "symbol": "AllEllBrstAndSharpConeTrace.sharp_cone_PhD_diverges_for_all_n_gt_1",
+      "scope": "Gate G5 sharp-cone genuine Ch.D Friedrichs trace P h_D diverges with exponent (1 - n)/n < 0 and coefficient -1/(2*n) < 0 for all n > 1, vs. 0 for cyclic k = n and > 0 for deficit 0 < n < 1 (while Krein Ch.D diverges with -1/n - 1 < -1 for all n > 0)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/AllEllBrstAndSharpConeTrace.lean",
+      "symbol": "AllEllBrstAndSharpConeTrace.sharp_cone_PLvF_survives_vs_2d_trace_h1_obstruction",
+      "scope": "Gate G5 true separation on n > 1: on pure-gauge h = L v_F, S^2 trace h_T enters at exponent 2 - 1/n > 1 (0 on flat cone) so P(L v_F) has exponent 1 - 1/n > 0 and vanishes at r = 0 matching -J v_F|_S = 0 (smooth Ward identity survives), while 2D normal-plane trace 2 div_{2D}(v_F) diverges in radial H^1 (-1 - 2/n < -1) and genuine Ch.D h_T = r^{1/n} diverges under P ((1 - n)/n < 0)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/AllEllBrstAndSharpConeTrace.lean",
+      "symbol": "AllEllBrstAndSharpConeTrace.sharp_cone_chB_vs_chD_trace_asymmetry",
+      "scope": "Channel-by-channel Ch.B vs. Ch.D boundary-trace exponent asymmetry at k = 1 for all n > 1: Ch.B Friedrichs vanishes (nuTilde > 0), Ch.B Krein and Ch.D Friedrichs diverge identically (-nuTilde < 0), and Ch.D Krein diverges with -1/n - 1 < -1."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/Q04NoGoSynthesis.lean",
+      "symbol": "Q04NoGoSynthesis.noGoBridge_consequences",
+      "scope": "Conditional consequences of Q04NoGoAnalyticBridge uniting alpha_gf = 1 bulk failure, minimal-Laplacian Type I mu_* < 0 failure, affine geometric tube zero replica slope, bulk Euler invariance and unique (0, -2) codimension-2 closure, corrected-sign horizon Schur reduction, all-ell Frobenius H^1 divergence, and Gate G5 Ch.D divergence vs. pure-gauge survival."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/Q04NoGoSynthesis.lean",
+      "symbol": "Q04NoGoSynthesis.schwarzschild_noGo_witness_certified",
+      "scope": "Non-vacuity Schwarzschild witness (chi = 2, b = 1, J = 7, V_0 = 2, n = 2, L = 6, beta = 1/4, c0 = 0, c1 = -8) deriving bridge inequalities and rational values directly via noGoBridge_consequences."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "lean",
+      "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/Q04NoGoSynthesis.lean",
+      "symbol": "Q04NoGoSynthesis.q04_coupled_tube_and_all_ell_brst_master_synthesis",
+      "scope": "Master Q04 formal synthesis uniting alpha_gf = 1 bulk failure and (2, 1/4) two-parameter positive control, Type I/II/III Lopatinskii-Shapiro classification, affine geometric tube zero replica slope, bulk Euler invariance, unique (0, -2) codimension-2 closure, exact genus-g Riemann-Roch relation, consistent-sign Gaussian expectation identity, corrected-sign MOTS equivalence and V_0*h_VV departure, gamma_1 = -2 fixed-mass scaling, all-ell warped ghost Frobenius H^1 divergence, and Gate G5 Ch.D divergence vs. pure-gauge survival."
+    }
+  ]
+}

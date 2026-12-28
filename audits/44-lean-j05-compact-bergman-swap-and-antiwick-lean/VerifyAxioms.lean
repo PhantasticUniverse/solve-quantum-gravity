@@ -1,0 +1,29 @@
+-- SPDX-License-Identifier: MIT
+import CompactBergmanDichotomy
+import ClosedCutSwapAndAntiWick
+
+/-! Axiom inventory for every authored public theorem in Audit 44 (19 theorems).
+The repository Lean policy accepts declarations and imports only; replay these
+axiom queries from this directory using the stdin invocation in PROOF.md.
+
+#print axioms CompactBergmanDichotomy.bergman_kernel_denominator_identity
+#print axioms CompactBergmanDichotomy.bergman_radial_cutoff_iff
+#print axioms CompactBergmanDichotomy.bergman_radial_exact_rank_count
+#print axioms CompactBergmanDichotomy.bergman_threshold_below_vs_above
+#print axioms CompactBergmanDichotomy.bergman_polydisk_inf_rank
+#print axioms CompactBergmanDichotomy.bergman_hyperbolic_trace_rank_bound
+#print axioms CompactBergmanDichotomy.bergman_weyl_residual_split_bound
+#print axioms CompactBergmanDichotomy.compact_fejer_and_hann_gram_bounds
+#print axioms CompactBergmanDichotomy.compact_cdf_unbounded_rank_forcing
+
+#print axioms ClosedCutSwapAndAntiWick.closed_cut_swap_trace_defect_general
+#print axioms ClosedCutSwapAndAntiWick.cycle_m_step_matrix_telescoping
+#print axioms ClosedCutSwapAndAntiWick.cycle_m_step_telescoping_bound
+#print axioms ClosedCutSwapAndAntiWick.replica_ratio_exact_gap_nonneg
+#print axioms ClosedCutSwapAndAntiWick.hs_non_cauchy_closed_cut_separation
+#print axioms ClosedCutSwapAndAntiWick.povm_kadison_schwarz_general
+#print axioms ClosedCutSwapAndAntiWick.povm_p4_anticommutator_identity
+#print axioms ClosedCutSwapAndAntiWick.pure_rational_povm_kadison_vs_higher_reversal
+#print axioms ClosedCutSwapAndAntiWick.escape_routes_bridge_consequences
+#print axioms ClosedCutSwapAndAntiWick.compact_bergman_swap_antiwick_master_synthesis
+-/

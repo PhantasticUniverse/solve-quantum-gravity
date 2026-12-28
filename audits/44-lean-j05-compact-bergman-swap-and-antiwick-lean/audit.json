@@ -1,0 +1,161 @@
+{
+  "audit_id": "44-lean-j05-compact-bergman-swap-and-antiwick-lean",
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "title": "Audit 44 (Lean 4). Compact-support Weyl/CDF probe bounds, weighted Bergman-Toeplitz boundary-symbol dichotomy, closed-cut SWAP/telescoping defect, and pure-rational POVM non-operator-convexity reversal",
+  "claim_ids": [
+    "C06",
+    "C07"
+  ],
+  "task_id": null,
+  "contract_tier": "lean_proof",
+  "acknowledges": [
+    "G01",
+    "G02"
+  ],
+  "date": "2026-12-28T01:10Z",
+  "paper_version": "arXiv:2611.34924v5",
+  "provenance": "Clean-room zero-dependency core Lean 4.36.0 (Init-only) formalization authored with AI assistance under the repository MIT license. Explicitly credits prior art and ecosystem companions: Chandrasekaran arXiv:2611.34924v5, Ageev P16 (arXiv:2612.37643v1), Pasterski S31 (OpenPhysicsForum/null-cone-QG @ bfc422f84f and ed3339a294), Perreault S32 (mik-tf/anti-wick-clock-bound @ 1733fd5524, v1.1, Zenodo 10.5281/zenodo.25426190, truncated K = 160), and Perreault S34 (mik-tf/anti-wick-operator-clock-counterexample @ f3eb552c90, v1.0.1, Zenodo 10.5281/zenodo.25582487, untruncated vacuum counterexample on 0.42 <= s/Lambda <= 1 - 10^-150). Independent specialist physics review is pending.",
+  "summary": "Core Lean 4.36.0 (19 authored public theorems across two modules, zero external dependencies, standard axioms [propext, Classical.choice, Quot.sound] only) formalizes the finite rational, finite-sum, and real finite-dimensional matrix core closing three escape routes against C06/C07/J05: (1) CompactBergmanDichotomy (9 theorems): reproducing-kernel denominator identity and localization bound |1 - rho*u*conj(u0)|^2 >= rho*|u - u0|^2, exact radial Bergman cutoff biconditional and hyperbolic Poincare area rank counts (Model A rank 6; Model B rank 12 <= 196), critical boundary-touching trichotomy at min_bdy f = ell = 5 (f_below < 5 for all m, f_above > 5 for all m, nonnegative f_dip crossing strictly at m = 4 with exact rank 5), finite n-mode (Fin n) compact polydisk infinite-rank forcing with strictly positive c_j > 0 on every mode (n -> infinity countable-product tail sum external, Audit 43), converse hyperbolic trace-class rank ceiling for m_bdy > ell, anisotropic Weyl residual split and alpha = 3 balancing equivalence, Fejer and Hann W^{2,1} rational Schur-row bounds (with cleared piSq < 10 bound), and compact-simplex non-atomic CDF rank lower bound and unbounded-rank forcing at eta = 0; (2) ClosedCutSwapAndAntiWick (10 theorems): general Fin n real (Rat) symmetric-K orthogonal-projection SWAP/HS/commutator trace defect identity Tr(P K^2 P) - Tr((P K P)^2) = ||(I-P) K P||_HS^2 = (1/2) ||[P, K]||_HS^2 >= 0 with 3x3 concrete witness k02^2 + k12^2 (complex Hermitian matrices checked in Audit 43), exact general Fin n multi-step matrix telescoping for all m >= 1, induction triSum m = sum_{j=1}^{m-1} j = m*(m-1)/2 summing supplied step-defect hypotheses stepDefect j <= j * D_swap (m=2 coeff 1, m=3 coeff 3, m=4 coeff 6; operator-ideal / Cauchy-Schwarz link ||Q K^r P||_HS <= r ||Q K P||_HS from matrix telescoping and spectral Jensen remain external, Audit 43), two-sided replica ratio bounds and exact gap R_tilde_P(2) - R_P(2) = (trPW2P - sum w_i^2) / (sum w_i)^2 >= 0 taking scalar weight/trace inequalities (hswap_nn, hcontr) as hypotheses, nested projection-difference orthogonality (P2 - P1)^2 = P2 - P1 plus scalar finite-sum lower bound c * (r2 - r1) <= finSum w and non-Cauchy rank jump taking scalar eigenvalue floors c <= w i as hypotheses, general m -> n real POVM Kadison-Schwarz positivity and degree-3/4 anticommutator identities, direct kernel-computed pure-rational 3 -> 2 POVM witness (V^T V = I_2, rank-1 PSD D_2, Berezin-Lieb traces > 0, strict reversals 32/81, 30464/729, 2164160/6561, 118151744/59049 for p = 3..6), rational parameter interface CompactBergmanSwapAntiWickBridge bundling the numerical/algebraic hypotheses whose continuum derivations remain external, and a master synthesis theorem. Continuum Bergman spaces, Fourier/Basel analysis, complex Hermitian / operator-ideal links, spectral Jensen, and multi-precision interval certificates remain external analytic obligations (companion Audit 43).",
+  "files": [
+    "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/CompactBergmanDichotomy.lean",
+    "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/ClosedCutSwapAndAntiWick.lean",
+    "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/VerifyAxioms.lean",
+    "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/PROOF.md",
+    "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/lakefile.toml"
+  ],
+  "layer1_witnesses": [
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/CompactBergmanDichotomy.lean",
+      "symbol": "CompactBergmanDichotomy.bergman_kernel_denominator_identity",
+      "scope": "Exact reproducing-kernel denominator identity |1 - rho*u*conj(u0)|^2 = rho*|u - u0|^2 + (1 - rho)*(1 - rho*|u|^2) for |u0|^2 = 1 and uniform localization lower bound >= rho*|u - u0|^2 for 0 <= rho <= 1, |u|^2 <= 1."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/CompactBergmanDichotomy.lean",
+      "symbol": "CompactBergmanDichotomy.bergman_radial_cutoff_iff",
+      "scope": "Exact biconditional f0 + c1*R^2*(m + 1)/(m + alpha + 2) <= ell <-> (m + 1) <= (theta0/(1 - theta0))*(alpha + 1) for c1 > 0, R^2 > 0, alpha > -1, and f0 < ell < f0 + c1*R^2, plus Poincare area algebraic equality."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/CompactBergmanDichotomy.lean",
+      "symbol": "CompactBergmanDichotomy.bergman_radial_exact_rank_count",
+      "scope": "Exact integer rank characterization radialBergmanEig <= ell <-> m < K for K <= (theta0/(1 - theta0))*(alpha + 1) < K + 1, verified on radial witnesses Model A (rank 6) and Model B (rank 12)."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/CompactBergmanDichotomy.lean",
+      "symbol": "CompactBergmanDichotomy.bergman_threshold_below_vs_above",
+      "scope": "Critical boundary-touching trichotomy at min_bdy f = ell = 5: f_below < 5 for all m, f_above > 5 for all m, and nonnegative f_dip(u) = 5 + u - u^2/2 >= 1 crossing strictly at m = 4 with exact rank 5 (lam_3 = 43/9 < 5, lam_4 = 5, lam_m > 5 for all m >= 5)."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/CompactBergmanDichotomy.lean",
+      "symbol": "CompactBergmanDichotomy.bergman_polydisk_inf_rank",
+      "scope": "Finite n-mode (Fin n) compact polydisk infinite-rank forcing for f = delta + sum c_j |z_j|^2 with strictly positive c_j > 0 on every mode: when spectator ground-state offset plus c_{j0}*R_{j0}^2 <= ell - delta, every radial excitation m on mode j0 satisfies polydiskModeEig < ell (the n -> infinity countable-product tail sum remains external, verified in Audit 43)."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/CompactBergmanDichotomy.lean",
+      "symbol": "CompactBergmanDichotomy.bergman_hyperbolic_trace_rank_bound",
+      "scope": "Exact hyperbolic volume identity (alpha + 1)/(1 - r0^2/R^2) - (alpha + 1) = (alpha + 1)*r0^2/(R^2 - r0^2) and finite-sum converse trace bound d <= (2*M2/(m_bdy - ell))*(alpha + 1)*r0^2/(R^2 - r0^2) given m_bdy > ell."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/CompactBergmanDichotomy.lean",
+      "symbol": "CompactBergmanDichotomy.bergman_weyl_residual_split_bound",
+      "scope": "Anisotropic non-radial clock lower bound delta <= delta + y^2 (ker T = {0} for delta > 0 with boundary minimum delta), near/far arc residual split ceiling, and exact alpha = 3 balancing equivalence dCut^4 = (ratio/dCut^2)^5 <-> dCut^14 = ratio^5."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/CompactBergmanDichotomy.lean",
+      "symbol": "CompactBergmanDichotomy.compact_fejer_and_hann_gram_bounds",
+      "scope": "Exact rational Fejer Schur-row bound 1 + 4*piSq/(3*M^2*s^2) (with cleared strict bound < 1 + 40/(3*M^2*s^2) using piSq < 10), Hann W^{2,1} Schur-row bound, and compact-simplex non-atomic CDF rank lower bound k*(b^2 - tau^2) <= (1 - tau^2)*d at eta = 0 (G = I)."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/CompactBergmanDichotomy.lean",
+      "symbol": "CompactBergmanDichotomy.compact_cdf_unbounded_rank_forcing",
+      "scope": "For any uniform finite rank ceiling D and strict margin 0 <= tau < b (tau < 1), constructs k > 0 with (1 - tau^2)*D < k*(b^2 - tau^2) contradicting every finite rank d <= D at eta = 0."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/ClosedCutSwapAndAntiWick.lean",
+      "symbol": "ClosedCutSwapAndAntiWick.closed_cut_swap_trace_defect_general",
+      "scope": "General Fin n real (Rat) symmetric K and orthogonal projection P identity Tr(P K^2 P) - Tr((P K P)^2) = ||(I - P) K P||_HS^2 = (1/2) ||[P, K]||_HS^2 >= 0, plus concrete 3x3 symmetric witness giving exact defect k02^2 + k12^2 (complex Hermitian matrices checked in Audit 43)."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/ClosedCutSwapAndAntiWick.lean",
+      "symbol": "ClosedCutSwapAndAntiWick.cycle_m_step_matrix_telescoping",
+      "scope": "Exact general Fin n real-matrix multi-step telescoping identity P K^(k+1) P - (P K P)^(k+1) = sum_{j=0}^{k-1} (P K P)^j P K (I - P) K^(k - j) P for all k : Nat (m = k + 1 >= 1) and any idempotent P."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/ClosedCutSwapAndAntiWick.lean",
+      "symbol": "ClosedCutSwapAndAntiWick.cycle_m_step_telescoping_bound",
+      "scope": "Exact induction triSum m = sum_{j=1}^{m-1} j = m*(m - 1)/2 summing supplied step-defect hypotheses stepDefect j <= j * D_swap to finSum stepDefect <= (m*(m - 1)/2)*D_swap, with exact coefficients 1 (m = 2), 3 (m = 3), and 6 (m = 4); the finite-dimensional operator-ideal / Cauchy-Schwarz link ||Q K^r P||_HS <= r ||Q K P||_HS from cycle_m_step_matrix_telescoping and spectral Jensen remain external (Audit 43)."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/ClosedCutSwapAndAntiWick.lean",
+      "symbol": "ClosedCutSwapAndAntiWick.replica_ratio_exact_gap_nonneg",
+      "scope": "Taking scalar weight and trace inequalities (0 < c <= w_i <= 1, hswap_nn: sum w_i^2 <= trPW2P, hcontr: trPW2P <= sum w_i) as hypotheses rather than deriving them internally from a Mat r matrix W (c I <= W <= I) and T1, proves 1/r <= R_P(2) <= R_tilde_P(2) <= 1/Tr(PWP) <= 1/(c*r) and exact gap R_tilde_P(2) - R_P(2) = (trPW2P - sum w_i^2)/(sum w_i)^2 >= 0."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/ClosedCutSwapAndAntiWick.lean",
+      "symbol": "ClosedCutSwapAndAntiWick.hs_non_cauchy_closed_cut_separation",
+      "scope": "Nested real orthogonal projection difference (P2 - P1)^2 = P2 - P1 orthogonal to P1; taking scalar eigenvalue floors c <= w_i as hypotheses rather than deriving them internally from a Mat n matrix W (W >= c I) and P2 - P1, proves c*(r2 - r1) <= finSum w and constructs an explicit non-Cauchy rank jump exceeding any eps > 0."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "lean",
+      "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/ClosedCutSwapAndAntiWick.lean",
+      "symbol": "ClosedCutSwapAndAntiWick.povm_kadison_schwarz_general",
+      "scope": "General m -> n real (Rat) isometry V^T V = I_n and real symmetric M Kadison-Schwarz positivity: D_2 = T_{f^2} - T_f^2 = V^T M (I - V V^T) M V and <x, D_2 x> = ||(I - V V^T) M V x||^2 >= 0 for all x : Fin n -> Rat (complex Hermitian matrices checked in Audit 43)."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "lean",
+      "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/ClosedCutSwapAndAntiWick.lean",
+      "symbol": "ClosedCutSwapAndAntiWick.povm_p4_anticommutator_identity",
+      "scope": "Exact general m -> n real (Rat) POVM matrix identities T_{f^4} - T_f^4 = V^T M^2 (I - P) M^2 V + {T_f^2, D_2} + D_2^2 and T_{f^3} - T_f^3 = V^T M (I - P) M^2 V + T_f D_2 (complex Hermitian matrices checked in Audit 43)."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "lean",
+      "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/ClosedCutSwapAndAntiWick.lean",
+      "symbol": "ClosedCutSwapAndAntiWick.pure_rational_povm_kadison_vs_higher_reversal",
+      "scope": "Direct kernel matrix verification on V = [[2/3,-1/3],[2/3,2/3],[1/3,-2/3]], M_f = diag(0,2,9), psi = (2,1): V^T V = I_2, V psi = (1,2,0), rank-1 PSD D_2 (det 0, <psi, D_2 psi> = 16/9), Berezin-Lieb traces > 0 for p = 2..6, yet <psi, (T_f^p - T_{f^p}) psi> equals exact 32/81 (p=3), 30464/729 (p=4), 2164160/6561 (p=5), and 118151744/59049 (p=6)."
+    },
+    {
+      "claim_id": "C06",
+      "kind": "lean",
+      "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/ClosedCutSwapAndAntiWick.lean",
+      "symbol": "ClosedCutSwapAndAntiWick.escape_routes_bridge_consequences",
+      "scope": "Conditional consequences of any CompactBergmanSwapAntiWickBridge instance (a rational parameter interface bundling the numerical/algebraic hypotheses whose continuum derivations remain external), with non-vacuity witness canonicalEscapeRoutesBridgeWitness."
+    },
+    {
+      "claim_id": "C07",
+      "kind": "lean",
+      "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/ClosedCutSwapAndAntiWick.lean",
+      "symbol": "ClosedCutSwapAndAntiWick.compact_bergman_swap_antiwick_master_synthesis",
+      "scope": "Master synthesis theorem uniting Bergman kernel localization, radial exact ranks (6 and 12 <= 196), critical threshold trichotomy (f_dip rank 5), closed-cut 3x3 SWAP defect, telescoping coefficients (1, 3, 6), canonical bridge replica gap (7/36), and pure-rational 3 -> 2 POVM reversals (p = 3..6)."
+    }
+  ]
+}

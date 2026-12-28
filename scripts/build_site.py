@@ -4376,7 +4376,10 @@ def _build_audit_credits_html(
         elif "Gemini 4 Neon" in prov_lead:
             label = "Gemini 4 Neon (operator-directed)"
         elif prov_lead.startswith("Clean-room"):
-            label = "Multi-model clean-room (Gemini Neon/Helium + GPT-6.3 Astra + Claude Opus)"
+            if num.isdigit() and int(num) >= 41:
+                label = "Multi-model clean-room (Gemini Neon + Helium + Hydrogen)"
+            else:
+                label = "Multi-model clean-room (Gemini Neon/Helium + GPT-6.3 Astra + Claude Opus)"
         else:
             candidates = []
             for tok, lbl in (
