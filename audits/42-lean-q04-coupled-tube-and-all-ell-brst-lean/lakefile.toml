@@ -1,0 +1,19 @@
+name = "q04_coupled_tube_all_ell_brst_lean"
+version = "0.1.0"
+defaultTargets = ["TubeEllipticityAndNoGo", "AllEllBrstAndSharpConeTrace", "Q04NoGoSynthesis", "VerifyAxioms"]
+
+[[lean_lib]]
+name = "TubeEllipticityAndNoGo"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "AllEllBrstAndSharpConeTrace"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "Q04NoGoSynthesis"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "VerifyAxioms"
+moreLeanArgs = ["-DwarningAsError=true"]

@@ -1,0 +1,15 @@
+name = "j05_compact_bergman_swap_and_antiwick_lean"
+version = "0.1.0"
+defaultTargets = ["CompactBergmanDichotomy", "ClosedCutSwapAndAntiWick", "VerifyAxioms"]
+
+[[lean_lib]]
+name = "CompactBergmanDichotomy"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "ClosedCutSwapAndAntiWick"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "VerifyAxioms"
+moreLeanArgs = ["-DwarningAsError=true"]

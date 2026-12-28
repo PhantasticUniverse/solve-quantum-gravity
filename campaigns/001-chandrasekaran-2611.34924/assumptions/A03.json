@@ -21,7 +21,11 @@
       "26-j02-j05-formal-lean-synthesis",
       "30-v4-sec53-qh-and-app-c4-weyl-focusing",
       "31-q03-j05-continuum-coercivity-and-qh-bounds",
-      "32-lean-c03-j05-c11-formal-synthesis-lean"
+      "32-lean-c03-j05-c11-formal-synthesis-lean",
+      "39-j05-corner-phase-resolvent-and-focusing",
+      "40-lean-j05-corner-phase-resolvent-and-focusing-lean",
+      "43-j05-compact-bergman-swap-defect-and-antiwick",
+      "44-lean-j05-compact-bergman-swap-and-antiwick-lean"
     ],
     "siphons": [
       "S27",

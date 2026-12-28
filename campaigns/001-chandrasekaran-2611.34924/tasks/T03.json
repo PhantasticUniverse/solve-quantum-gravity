@@ -9,9 +9,9 @@
   "verification_contract": "specialist_review",
   "route": "in_repo",
   "reviewer": "Operator / AI triage only (independent specialist physics review open)",
-  "acceptance_gate": "Give a checkable bound for the fraction of one-copy weight carried by regular states, or a model separating the two ratios. Audits 07 and 12 tested transfer and repair criteria. Audit 24 distinguishes convergence from agreement with the uncut amplitude in v2. Audit 30 revisits the one-loop sector in v4.",
+  "acceptance_gate": "Give a checkable bound for the fraction of one-copy weight carried by regular states, or a model separating the two ratios. Audits 07, 12, 24, 30, 34, 39–40, and 43–44 (plus S31's boundary-exchange analysis) test transfer, repair, v5 Hawking-mass (D.69)–(D.70), compact Bergman–Toeplitz, and SWAP/cycle-defect criteria.",
   "resolution_gate": "Derive a positive uniform lower bound on the exact physical ratio, prove another sufficient route to finite rank, or construct infinitely many orthogonal physical states obeying all clock, cap and matching constraints. If using confinement, address nonempty states under J05 separately.",
-  "target": "Can the positive ratio in v4 Eq. (D.49) bound the exact ratio in Eq. (D.47) away from zero? Identify both closures on the same physical cuts. An alternative proof may address the signed limit after Eq. (5.47) directly, or bound the clock by a confining operator.",
+  "target": "Can the positive ratio in v5 Eq. (D.74) bound the exact ratio in Eq. (D.72) away from zero? Identify both closures on the same physical cuts. An alternative proof may address the signed limit after Eq. (5.54) directly, or bound the clock by a confining operator.",
   "known_dead_ends": [
     "Equation (4.53) controls fixed vectors. A finite ordinary trace would already bound dimension by Eq. (5.39c). See G01.",
     "Equation (E.17) uses the conclusion of Eq. (5.48c). It cannot supply an independent finiteness argument."

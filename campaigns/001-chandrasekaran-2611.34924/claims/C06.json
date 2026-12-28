@@ -10,7 +10,7 @@
   "status": "acknowledged_obligation",
   "substatus": "author_flagged_heuristic",
   "horizon": "programme",
-  "epistemic_note": "Footnote 24 calls the use of a classical tail estimate for noncommuting operators heuristic. Section 7.2 leaves density of the full clock domain open. Audit 34 verifies v5's nonlinear clock Jensen bound (D.50) and hyperbolic shear inequalities (D.51)–(D.52), while a single surviving continuum state remains open.",
+  "epistemic_note": "Footnote 24 calls the use of a classical tail estimate for noncommuting operators heuristic. Section 7.2 leaves density of the full clock domain open. Audit 34 verifies v5's nonlinear clock Jensen bound (D.50) and hyperbolic shear inequalities (D.51)–(D.52), while Batch 14B's replay of Perreault (S34) removes S32's Fock truncation to refute F_ε(T_ℓ) ≤ T_τ on the one-mode vacuum for 0.42 ≤ s/Λ ≤ 1 − 10⁻¹⁵⁰ and Audits 43–44 isolate the underlying non-operator-convex anticommutator {T_f², D_2} reversal on a pure-rational POVM. Audits 39–40 and 43–44 also show noncommuting eigenspace evolution, compact-support CDF/Weyl probes, and weighted Bergman boundary symbols obstruct naive rank/survival inferences while leaving a single surviving continuum 4D state open.",
   "conditional_assumptions": [
     "The closed positive clock form defines a self-adjoint operator on the closure of its domain.",
     "The limit removing the focusing cutoff comes before the large-clock limit."

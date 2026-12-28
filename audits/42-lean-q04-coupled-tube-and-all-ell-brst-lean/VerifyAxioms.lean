@@ -1,0 +1,38 @@
+-- SPDX-License-Identifier: MIT
+import TubeEllipticityAndNoGo
+import AllEllBrstAndSharpConeTrace
+import Q04NoGoSynthesis
+
+/-! Axiom inventory for every authored public theorem in Audit 42 (26 theorems).
+The repository Lean policy accepts declarations and imports only; replay these
+axiom queries from this directory using the stdin invocation in PROOF.md.
+
+#print axioms TubeEllipticityAndNoGo.beta_bulk_disc_formula
+#print axioms TubeEllipticityAndNoGo.beta_bulk_disc_neg_witnesses
+#print axioms TubeEllipticityAndNoGo.beta_bulk_factorizations_and_complex_witness
+#print axioms TubeEllipticityAndNoGo.beta_bulk_fails_for_every_nonzero_beta
+#print axioms TubeEllipticityAndNoGo.beta_bulk_2param_positive_control
+#print axioms TubeEllipticityAndNoGo.typeI_normal_diff_nullmode
+#print axioms TubeEllipticityAndNoGo.typeI_typeIII_mu0_scalar_det_zero
+#print axioms TubeEllipticityAndNoGo.typeII_lmp_passes_all_alpha_pos
+#print axioms TubeEllipticityAndNoGo.typeI_oblique_det_and_eigenvalues
+#print axioms TubeEllipticityAndNoGo.geometric_tube_bc_zero_replica_slope
+#print axioms TubeEllipticityAndNoGo.bulk_euler_preserves_B_minus_K4
+#print axioms TubeEllipticityAndNoGo.codim2_defect_uniquely_closes_preserving_B
+#print axioms TubeEllipticityAndNoGo.genus_g_surface_determinant_identity
+#print axioms TubeEllipticityAndNoGo.mots_schur_equiv_extremal
+#print axioms TubeEllipticityAndNoGo.gaussian_replica_consistent_expectation_identity
+#print axioms TubeEllipticityAndNoGo.power_law_mn_requires_gamma1_neg2
+
+#print axioms AllEllBrstAndSharpConeTrace.warped_ghost_frobenius_den_pos
+#print axioms AllEllBrstAndSharpConeTrace.warped_ghost_frobenius_sol_verified
+#print axioms AllEllBrstAndSharpConeTrace.all_ell_two_div_lead_independent_of_L
+#print axioms AllEllBrstAndSharpConeTrace.warped_ghost_frobenius_ell_witnesses
+#print axioms AllEllBrstAndSharpConeTrace.sharp_cone_PhD_diverges_for_all_n_gt_1
+#print axioms AllEllBrstAndSharpConeTrace.sharp_cone_PLvF_survives_vs_2d_trace_h1_obstruction
+#print axioms AllEllBrstAndSharpConeTrace.sharp_cone_chB_vs_chD_trace_asymmetry
+
+#print axioms Q04NoGoSynthesis.noGoBridge_consequences
+#print axioms Q04NoGoSynthesis.schwarzschild_noGo_witness_certified
+#print axioms Q04NoGoSynthesis.q04_coupled_tube_and_all_ell_brst_master_synthesis
+-/
