@@ -3,9 +3,9 @@
   "title": "Null-cone quantization of gravity",
   "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity",
   "license": "MIT",
-  "version": "0.14.1",
-  "updated_utc": "2026-12-23T08:36Z",
-  "siphon_cutoff_utc": "2026-12-23T08:36Z",
+  "version": "0.15.0",
+  "updated_utc": "2026-12-28T02:35Z",
+  "siphon_cutoff_utc": "2026-12-28T02:35Z",
   "schema_version": 7,
   "source": {
     "title": "An algebraic quantization of gravity from the null cone",
@@ -975,6 +975,103 @@
         "G02"
       ],
       "paper_version": "arXiv:2611.34924v5"
+    },
+    {
+      "audit_id": "41-q04-coupled-tube-ellipticity-and-no-go",
+      "title": "Audit 41 (v5). Coupled tube ellipticity, Kruskal MOTS dichotomy, all-ell warped ghost obstruction, sharp-cone trace analysis & closure no-go theorems",
+      "claim_ids": [
+        "C09"
+      ],
+      "task_id": "T07",
+      "date": "2026-12-28T02:30Z",
+      "provenance": "Clean-room certified symbolic (SymPy/Rational) and independent 35-dps numerical (mpmath) audit using stdlib, sympy, mpmath, and pytest only (zero scipy, zero BLAS-platform drift). Primary sources verified directly: V. Chandrasekaran arXiv:2611.34924v5 Sec. 5.5 Eq. (5.67), Sec. 5.6 Eqs. (5.88), (5.90), (5.95)-(5.99), (5.105), (5.107), (5.113)-(5.116), & App. D.4 Eqs. (D.75), (D.78), (D.88), (D.97); I. G. Avramidi & G. Esposito hep-th/9708163; H. Luckock 1991; I. G. Moss & S. Poletti 1990; D. V. Vassilevich hep-th/0306138; D. V. Fursaev, A. Patrushev & S. N. Solodukhin arXiv:1306.4000; F. Bastianelli, R. Bonezzi & M. Melis arXiv:2206.13287; X. Dong, D. Harlow & D. Marolf arXiv:1811.05382; X. Dong & D. Marolf arXiv:1910.06329; A. Sen arXiv:1205.0971; and Audits 35 and 37. Blind single-edit AST mutation audit (2026-12-28T02:30Z, see MUTATION_AUDIT.md): Round 1 tested 3,578 mutants across both implementation modules (3,100 killed); Round 2 hardened invariants + 120s retest of all 38 timeouts killed 3,104/3,578 (86.8% overall; 97.0% of 3,201 non-equivalent mutants: 2,458 assertion-killed, 613 non-timeout exception-killed, 33 genuine >120s SymPy hangs, 0 surviving timeouts), leaving 474 survivors (377 strictly equivalent / 97 non-equivalent; 13 returned Basic/MatrixBase assumption metadata changes AST-verified).",
+      "summary": "Certifies Gate G4 coupled 10-component ellipticity and flat excised-tube obstructions: (a) full 10-component two-parameter K_{alpha_gf, beta_gf} principal symbol block-diagonalization yielding scalar bulk polynomial alpha_gf r^2 + (8 beta^2 + 4 beta - alpha_gf - 1) r + (1 - 2 beta)^2 = 0, proving on the alpha_gf = 1 slice that G_DW^{-1} K_{1, beta} fails bulk parameter-ellipticity on C \\ (0, oo) for every beta != 0 (reduced discriminant 8 beta^2 (2 beta^2 + 2 beta - 1) yields complex conjugate bulk eigenvalues across 0 != beta in ((-1-sqrt(3))/2, (-1+sqrt(3))/2), explicitly (1 +- i sqrt(3))/4 at beta = 1/4, degenerate {0, -2} at beta = 1/2, and two negative real roots outside), contrasted with the explicit bulk-elliptic two-parameter positive control at (alpha_gf, beta_gf) = (2, 1/4) whose 10 bulk eigenvalues are all strictly positive real {1/4: 1, 1/2: 4, 1: 5}; (b) first-principles flat R^4_+ variational Lopatinskii-Shapiro / Jordan-chain classification at beta = 0 proving Type I (Barvinsky/AE) fails at mu = 0 in the scalar sector (v_0 = -e^{-kr}/k; oblique i*Gamma^1 eigenvalues +-sqrt((1+2 beta)/(1-2 beta))), Type III (full natural I_EH + I_GHY + I_gf) fails at mu = 0 in both scalar (v_1) and vector (v_2, v_3) sectors for all alpha_gf > 0 (with v_0 negative control (0,0,0,-2) != 0), and both Type I and Type III still fail at mu = 0 at the bulk-elliptic point (2, 1/4) (degree-2 Jordan chain), while Type II (Luckock-Moss-Poletti, h_{0i} = 0) passes flat strong ellipticity for all alpha_gf > 0 (verified symbolically and at 35 dps including alpha_gf = 2, <= 1.51e-35 on O(1) rays) yet is non-natural and kills helicity modes; and (c) arbitrary-k_int in Z flat excised-cone natural BCs of I_EH + I_GHY + I_gf - alpha*s are strictly alpha-independent in the orthonormal frame ((1 - alpha d_alpha) a_4^{bdy}|_{alpha=1} = 0 for any local strongly elliptic geometric BC), while inconsistent Ch.C brane controls (injecting Schwarzschild tr E_C = -4 externally) yield -8 (nu_only) or +8 (minus_s_only), never +2. Certifies Gate G1 Kruskal-Schwarzschild O(e^2) covariant outgoing null expansion Theta_{(l)}^{(1)}[h, xi] = (1/sqrt(q_0)) delta A^{(2)}/delta xi^V - (V_0/(2 b^2)) h_VV and sign-consistent +A_{L,ext}^{(2)} = +P_U P_V/J - (V_0^2/(4 b^4))(P_V/J)^2 (with exact Raychaudhuri identity c_{xiU^2} = -Theta_n^2/4), proving A_L^{MOTS} == A_L^{ext} at the bifurcation sphere V_0 = 0 (Delta K_4^{emb} = +2) or in null gauge h_VV = 0, vs. inequivalence on non-bifurcate cuts V_0 > 0 in general de Donder gauge (h_VV != 0) where xi^V fails to cancel and +(V_0/(2 b^2)) <P_U h, J^{-1} h_VV> has total boost weight 0 (vs. single Euclidean normal H_0 = 0 giving dK_4/d(alpha_gf) = -1); Gate G3 all-ell (ell >= 0) coupled 3x3 warped-Schwarzschild ghost Frobenius theorem (verified at 35 dps at (ell, n) = (2,2), (3,3) to slope err <= 3.46e-9) proving ell-independent 2 div(v_F) = (2 - 2/n) r^{-1/n} with finite S^2 tangential H^1 and divergent radial H^1 for all ell >= 0, n > 1; Gate G5 genuine Ch.D Friedrichs trace blow-up -(1/(2n)) r^{-(n-1)/n} contrasted with direct 4D covariant Ward survival P(L v_F) = O(r^{1-1/n}) -> 0 = -J v_F|_S on the Friedrichs ghost image (where divergent 2 div_{2D} v_F lives in the 2D normal-plane trace, not Ch.D h_T); and Gates G6-G7 no-go theorems (bulk Euler invariance B_bulk - K_{4,bulk} = B - K_4 forcing B: 212/45 -> 302/45 at c_3 = 1 vs. pure codimension-2 c_S(1-n)chi(S), exact genus-g Riemann-Roch N_CKV - N_QD = 3 chi proving unprimed a_2(J) - a_2(D_C) = chi(S) for all g while primed a_2'(D_CKV) = a_2(D_C) - N_QD matches a_2(D_C) only at g = 0 and fails at g = 1, 2, once-per-tube (X(1), X'(1)) = (+2, 0), sign-consistent 1D Gaussian replica identity S_rep^{bare} = log Z_1 + <s[h]>_1 for both +-c_q with zero doubling, exact K_4 -> (w_4, c_D, q, c_M) table, and power-law width-scaling obstruction gamma_1 = -2 vs. v5 Eq. (5.88) gamma_1 = 0).",
+      "files": [
+        "audits/41-q04-coupled-tube-ellipticity-and-no-go/MUTATION_AUDIT.md",
+        "audits/41-q04-coupled-tube-ellipticity-and-no-go/PROOF.md",
+        "audits/41-q04-coupled-tube-ellipticity-and-no-go/audit.json",
+        "audits/41-q04-coupled-tube-ellipticity-and-no-go/mots_euler_g3_all_ell_and_g5_trace.py",
+        "audits/41-q04-coupled-tube-ellipticity-and-no-go/test_mots_euler_g3_all_ell_and_g5_trace.py",
+        "audits/41-q04-coupled-tube-ellipticity-and-no-go/test_tube_ellipticity_and_natural_bcs.py",
+        "audits/41-q04-coupled-tube-ellipticity-and-no-go/tube_ellipticity_and_natural_bcs.py"
+      ],
+      "witness_count": 9,
+      "contract_tier": "certified_computation",
+      "paper_version": "arXiv:2611.34924v5",
+      "revision_disposition": "v5-native follow-on to Audits 35 and 37 testing closure gates G1 and G3-G7 for arXiv:2611.34924v5 Sec. 5.5 Eq. (5.67), Sec. 5.6 Eqs. (5.88), (5.90), (5.95)-(5.99), (5.105), (5.107), (5.113)-(5.116), and App. D.4 Eqs. (D.75), (D.78), (D.88), (D.97). Resolves G1 on Kruskal-Schwarzschild future horizons (proving linearized MOTS matches the full extremal Schur complement Delta K_4^{emb} = +2 at the bifurcation sphere V_0 = 0 and under null gauge h_VV = 0 while diverging via -(V_0/(2 b^2)) h_VV on non-bifurcate cuts V_0 > 0 in general de Donder gauge) and converts G3-G7 into machine-certified mathematical obstructions, trace-vs.-Ward distinctions, and no-go theorems, explicitly keeping Q04 OPEN at K_4^{ext,bare} = 122/45 (X_unresolved(1) - X_unresolved'(1) = +2)."
+    },
+    {
+      "audit_id": "42-lean-q04-coupled-tube-and-all-ell-brst-lean",
+      "title": "Audit 42 (Lean 4). Coupled excised-tube strong-ellipticity classification, two-parameter bulk control, bulk Euler and genus-g Riemann-Roch no-go, horizon MOTS vs. h_VV departure, all-ell warped BRST Frobenius obstruction, and sharp-cone trace separation",
+      "claim_ids": [
+        "C09"
+      ],
+      "task_id": "T07",
+      "date": "2026-12-28T01:48Z",
+      "provenance": "Clean-room zero-dependency core Lean 4.36.0 (Init-only) formalization authored with AI assistance under the repository MIT license, scoped strictly to first-principles verified rational theorems, matrix determinants, and explicit obstructions for Campaign 001 Q04 (Chandrasekaran arXiv:2611.34924v5 Sec. 5.5 Eq. (5.67), Sec. 5.6 Eqs. (5.88), (5.90), (5.95)-(5.99), (5.105), (5.107), (5.113)-(5.116), App. D.4 Eqs. (D.75), (D.78), (D.88), (D.97); Sen arXiv:1205.0971; Avramidi-Esposito arXiv:hep-th/9708163; Luckock 1991; Moss-Poletti 1990; Vassilevich arXiv:hep-th/0306138; and arXiv:2612.30255 App. F). Independent specialist physics review is pending.",
+      "summary": "Core Lean 4.36.0 (26 authored public theorems, zero external dependencies, standard axioms only) formalizes the coupled excised-tube strong-ellipticity classification, alpha_gf = 1 bulk failure and two-parameter bulk positive control, closure no-go theorems, all-ell warped BRST Frobenius obstruction, and Gate G5 sharp-cone trace separation for Q04: (1) alpha_gf = 1 bulk non-harmonic beta_gf discriminant 8*b^2*(2*b^2 + 2*b - 1), negative/positive/zero witnesses, cleared Q_beta factorizations, complex-conjugate witness 4*Q_{1/4}(X, mu) = (X + mu)^2 + 3*mu^2 > 0, all-beta != 0 failure of G_DW^{-1} K_{1, beta} (0 < bulkPolyR b r for every b != 0 and every r > 0), and two-parameter positive control bulkPoly2Param 2 (1/4) r = 2*(r - 1/4)*(r - 1/2) showing alpha_gf = 1 failure does not rule out general (alpha_gf != 1, beta != 0) bulk ellipticity, (2) Type I normal-diff nullmode v_0 = -(1/k) e^{-k r} cos(k x^1), exact mu = 0 scalar Jordan-basis 4x4 determinant vanishing for Type I and Type III vs. nonzero Type II, exact first-principles vector Jordan-basis and mu != 0 vector rational verification for Type II (limits +-2/(1 + alpha), positive scalar limits 1/(4*alpha) and 1/2; full 4x4 mu != 0 scalar determinant proved in Audit 41) vs. Type III failing at mu = 0 in both scalar and vector blocks, minimal-Laplacian (beta_bulk = 0, alpha_gf = 1) Type I oblique strong-ellipticity root mu_*(b) = -4*b/(1 - 2*b) < 0 on 0 < b < 1/2 (mu_*(1/4) = -2), and affine excised-tube replica-slope no-go (c0 = 0 vs. inconsistent Ch.C branes -8 and +8, both != +2), (3) bulk Euler invariance of B - K_4 (c_3 = 1 forces B_bulk = 302/45 != 212/45), unique codimension-2 closure (X(1), X'(1)) = (0, -2) preserving B = 212/45, and exact genus-g Riemann-Roch relation a_2'(D_CKV) = a_2(D_C) - N_QD with unprimed a_2(J) - a_2(D_C) = chi(S) across g = 0, 1, 2, (4) Lorentzian horizon MOTS (v5 Sec. 5.5 Eq. (5.67)) vs. extremal Schur equivalence at V_0 = 0 or h_VV = 0 with corrected sign -A^(2)_ext = -P_U*P_V/J + (V_0^2/(4*b^4))*(P_V/J)^2 and exact non-bifurcate V_0*h_VV departure when V_0 != 0 and h_VV != 0, consistent-sign Gaussian replica expectation identity S_rep = log Z_1 + <s[h]>_1, and fixed-mass power-law width scaling (-gamma_1/2 = 1 iff gamma_1 = -2, vs. v5 Sec. 5.6 Eq. (5.88) gamma_1 = 0 matching Eq. (5.90)), (5) all-ell warped ghost coupled 3x3 Frobenius solution (solA2, solC3Coeff, solB4Vm) with positive denominators 2*n - 1 > 0, L-independent 2D normal-plane divergence 2*(1 - 1/n) > 0, diverging radial H^1 exponent -1 - 2/n < -1, and finite tangential S^2 H^1 exponent 1 - 2/n > -1 for all n > 1, and (6) Gate G5 sharp-cone genuine Ch.D trace divergence (1 - n)/n < 0 (vs. 0 for cyclic k = n) sharply distinguished from pure-gauge P(L v_F) survival (S^2 trace h_T(L v_F) has exponent 2 - 1/n > 1 so P(L v_F) vanishes with exponent 1 - 1/n > 0 matching -J v_F|_S = 0, while the r^{-1/n} H^1 obstruction lives in the 2D normal-plane trace 2 div_{2D}(v_F)). Continuum curved-bulk strong ellipticity, asymptotic series convergence, distributional trace redefinitions, and nonlinear non-Gaussian measure effects remain external analytic obligations.",
+      "files": [
+        "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/TubeEllipticityAndNoGo.lean",
+        "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/AllEllBrstAndSharpConeTrace.lean",
+        "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/Q04NoGoSynthesis.lean",
+        "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/VerifyAxioms.lean",
+        "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/PROOF.md",
+        "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/lakefile.toml"
+      ],
+      "witness_count": 26,
+      "contract_tier": "lean_proof",
+      "paper_version": "arXiv:2611.34924v5"
+    },
+    {
+      "audit_id": "43-j05-compact-bergman-swap-defect-and-antiwick",
+      "title": "Audit 43 (v5). Compact-support CDF/Weyl probe lattices, weighted Bergman-Toeplitz boundary-symbol dichotomy, closed-cut SWAP/cycle defect, and anti-Wick non-operator-convexity",
+      "claim_ids": [
+        "C06",
+        "C07"
+      ],
+      "task_id": null,
+      "date": "2026-12-28T01:20Z",
+      "provenance": "Clean-room symbolic (SymPy), outward-rounded interval (60-dps mpmath.iv), high-precision spectral (45-dps mpmath), and numerical (NumPy) verification using pinned repository dependencies only (stdlib, sympy, mpmath, numpy, pytest; zero scipy). Authored and verified with AI assistance (derivation, code generation, automated pytest -W error verification, and deterministic AST mutation auditing); Layer 1 witnesses are machine-checked, while independent human specialist review remains pending. Primary sources checked directly: V. Chandrasekaran arXiv:2611.34924v5 Eqs. (4.57)-(4.59), (5.1)-(5.7) (fn. 23), (5.14) (fn. 24), (5.34c)-(5.34d), (5.46c)-(5.55c), (C.14), (D.72)-(D.74) & Sec. 7.2; S31 (OpenPhysicsForum/null-cone-QG commit bfc422f84f, docs/exchange/boundary-exchange.md C801-C817 & docs/one-mode/ModeWindow.lean N90-N96); S32 (M. Perreault mik-tf/anti-wick-clock-bound commit 1733fd5524, Zenodo 10.5281/zenodo.24962126 / 25426190); S34 (M. Perreault mik-tf/anti-wick-operator-clock-counterexample commit f3eb552c90, Zenodo 10.5281/zenodo.25582442 / 25582487, Thm. 1, Cor. 1, Lemmas 2-6); D. S. Ageev P16 arXiv:2612.37643v1 Sec. 3.1 Eqs. (3.4)-(3.8) & Sec. 4.3 Eqs. (4.12)-(4.13); and SQG Audits 12, 23, 24, 32, 39, 40.",
+      "summary": "Tests and closes three mathematical escape routes against J05, Q01, and Q03 in arXiv:2611.34924v5 while keeping Q01, Q03, T01, and T03 explicitly OPEN. First, proves that compactifying fibrewise configuration space (both a gapped compact interval [-2, 2] and the d = 3 fixed-total-area simplex Delta_A^2 of v5 Eqs. (5.1)-(5.3)) preserves exact CDF phase orthonormality (eta = 0), exact resolvent commutation [B_N, U_n] = 0 for v5 Eq. (C.14), and linear rank-lower-bound growth (contrasted with an atomic-measure collapse to rank 2), and establishes Omega-independent uniform-in-k Weyl probe lattices on [-M, M] (Fejer Nyquist G = I_k and off-lattice Schur ceiling 1 + eta, Hann W^{2,1} ceiling 1 + eta, and sharp discontinuous L^infty step Poisson ceiling 2 M ||w||_infty = 1.5, all cross-checked against direct Gauss-Legendre integration). Second, establishes the exact boundary-symbol dichotomy on compact symplectic phase space under weighted Bergman-Toeplitz quantization A^2_alpha(D_R): certifies infinite rank with ker T = {0} for f_aniso = 0.5 + (Im z)^2 via a 60-dps mpmath.iv geometric Weyl-sequence Rayleigh-Ritz ceiling (0.5225 < 1.0) corroborated by finite-section growth (6 -> 16 -> 36), proves the converse hyperbolic subdisk trace ceiling (matching radial exact ranks 6 and 12 <= 196 and direct subdisk trace series), resolves the critical min_bdy f = ell = 5 trichotomy (below oo / above 0 / nonnegative interior-dip exact rank 5), shows infinite rank persists on compact polydisks prod_{j>=1} D_{2^{-j}} with strictly positive spring constants c_j = 1 > 0 in every mode, and cross-checks Ageev P16 (arXiv:2612.37643v1) truncated-Gaussian radial moment ratios (Eqs. (3.4), (3.8)) and boundary-concentrating polynomials (Eqs. (4.12)-(4.13)). Third, proves the exact two-copy SWAP and multi-step cycle defect bounds 0 <= Tr(P K^m P) - Tr((P K P)^m) <= (m(m-1)/2)||(I-P)KP||_HS^2 = (m(m-1)/4)||[P, K]||_HS^2 and exact replica-ratio gap R_tilde_P(2) - R_P(2) = ||(I-P)WP||_HS^2/(Tr PWP)^2, and exhibits an L^2(S^1) Fourier step countermodel W_step = 0.2 I + 0.8 1_{[0, pi]} where open-cut 3-step amplitudes converge monotonically (v5 Eqs. (4.57)-(4.59)) while linear traces, m = 2, 3, 4 cycle defects (Theta(log N)), and direct C_b P Hilbert-Schmidt separation (19.2 >= 6.4) diverge simultaneously (contrasted with commuting-floor and trace-class controls). Fourth, isolates the non-operator-convex anticommutator {T_f^2, D_2} mechanism on a pure-rational 3 -> 2 POVM witness (Kadison-Schwarz p = 2 and Berezin-Lieb trace p = 2..6 hold, yet <psi, {T_f^2, D_2} psi> = -59776/729 drives exact reversals for p = 3..6 and 60-dps e^{0.5 t^2}) and cross-checks S32/S34's K = 160 0 (mod 4) vacuum sector against S34 Lemma 2 (max diff 2.89e-35) and Lemma 5 while accurately crediting S34's untruncated vacuum refutation on 0.42 <= s/Lambda <= 1 - 10^-150 and noting the open 0 < s/Lambda < 0.42, non-vacuum, and 4D continuum boundaries.",
+      "files": [
+        "audits/43-j05-compact-bergman-swap-defect-and-antiwick/MUTATION_AUDIT.md",
+        "audits/43-j05-compact-bergman-swap-defect-and-antiwick/PROOF.md",
+        "audits/43-j05-compact-bergman-swap-defect-and-antiwick/audit.json",
+        "audits/43-j05-compact-bergman-swap-defect-and-antiwick/compact_and_bergman_audit.py",
+        "audits/43-j05-compact-bergman-swap-defect-and-antiwick/gluing_and_antiwick_audit.py",
+        "audits/43-j05-compact-bergman-swap-defect-and-antiwick/test_compact_and_bergman_audit.py",
+        "audits/43-j05-compact-bergman-swap-defect-and-antiwick/test_gluing_and_antiwick_audit.py"
+      ],
+      "witness_count": 8,
+      "contract_tier": "reproducible_computation",
+      "paper_version": "arXiv:2611.34924v5",
+      "revision_disposition": "v5-native conditional quantitative audit advancing J05, Q01, and Q03 (relevant to C06 and C07) while keeping Q01, Q03, T01, and T03 explicitly OPEN. Explicitly credits prior art: S31 (OpenPhysicsForum/null-cone-QG commit bfc422f84f, docs/exchange/boundary-exchange.md C801-C817 and docs/one-mode/ModeWindow.lean N90-N96), S32 (M. Perreault, mik-tf/anti-wick-clock-bound commit 1733fd5524, Zenodo 10.5281/zenodo.24962126 / 25426190, truncated K = 160), S34 (M. Perreault, mik-tf/anti-wick-operator-clock-counterexample commit f3eb552c90, Zenodo 10.5281/zenodo.25582442 / 25582487, untruncated vacuum refutation of both F_eps(T_ell) <= T_tau and F_eps(T_ell) <= T_{F_eps(ell)} on 0.42 <= s/Lambda <= 1 - 10^-150), Ageev P16 (arXiv:2612.37643v1 Sec. 3.1 Eqs. (3.4)-(3.8) and Sec. 4.3 Eqs. (4.12)-(4.13)), Mogni P05 (arXiv:2611.40520v1 Sec. 5), Kusaka (10.5281/zenodo.25419779 and 25497264), Candler S17 (d6027fde), and SQG Audits 12, 23, 24, 32, 39, and 40. Contributes: (1) compact-support non-atomic CDF resolvent-tail obstruction on a gapped interval [-2, 2] and d = 3 fixed-total-area simplex Delta_A^2 (v5 Eqs. (5.1)-(5.3), (C.14)) plus atomic-collapse control and Omega-independent Fejer, Hann W^{2,1}, and sharp L^infty Poisson Weyl probe lattices; (2) exact weighted Bergman-Toeplitz A^2_alpha(D_R) boundary-symbol dichotomy with 60-dps mpmath.iv anisotropic ker T = {0} Weyl-sequence Rayleigh-Ritz certificate, hyperbolic subdisk trace ceiling, critical boundary-touching trichotomy (below oo / above 0 / interior-dip rank 5), zero-spectator compact polydisk obstruction, and Ageev P16 truncated-Gaussian comparators; (3) exact two-copy SWAP, Hilbert-Schmidt/commutator, replica-ratio gap, and multi-step cycle defect theorem (0 <= Tr(P K^m P) - Tr((P K P)^m) <= (m(m-1)/2)||(I-P)KP||_HS^2) with an open-convergent/closed-divergent L^2(S^1) Fourier step countermodel, commuting/trace-class controls, and direct C_b P Hilbert-Schmidt non-Cauchy separation; and (4) a pure-rational 3 -> 2 POVM witness isolating indefinite anticommutator {T_f^2, D_2} reversal (p = 3..6 exact rationals plus 60-dps e^{0.5 t^2}) paired with a 45-dps K = 160 0 (mod 4) cross-check against S34 Lemma 2 and Lemma 5."
+    },
+    {
+      "audit_id": "44-lean-j05-compact-bergman-swap-and-antiwick-lean",
+      "title": "Audit 44 (Lean 4). Compact-support Weyl/CDF probe bounds, weighted Bergman-Toeplitz boundary-symbol dichotomy, closed-cut SWAP/telescoping defect, and pure-rational POVM non-operator-convexity reversal",
+      "claim_ids": [
+        "C06",
+        "C07"
+      ],
+      "task_id": null,
+      "date": "2026-12-28T01:10Z",
+      "provenance": "Clean-room zero-dependency core Lean 4.36.0 (Init-only) formalization authored with AI assistance under the repository MIT license. Explicitly credits prior art and ecosystem companions: Chandrasekaran arXiv:2611.34924v5, Ageev P16 (arXiv:2612.37643v1), Pasterski S31 (OpenPhysicsForum/null-cone-QG @ bfc422f84f and ed3339a294), Perreault S32 (mik-tf/anti-wick-clock-bound @ 1733fd5524, v1.1, Zenodo 10.5281/zenodo.25426190, truncated K = 160), and Perreault S34 (mik-tf/anti-wick-operator-clock-counterexample @ f3eb552c90, v1.0.1, Zenodo 10.5281/zenodo.25582487, untruncated vacuum counterexample on 0.42 <= s/Lambda <= 1 - 10^-150). Independent specialist physics review is pending.",
+      "summary": "Core Lean 4.36.0 (19 authored public theorems across two modules, zero external dependencies, standard axioms [propext, Classical.choice, Quot.sound] only) formalizes the finite rational, finite-sum, and real finite-dimensional matrix core closing three escape routes against C06/C07/J05: (1) CompactBergmanDichotomy (9 theorems): reproducing-kernel denominator identity and localization bound |1 - rho*u*conj(u0)|^2 >= rho*|u - u0|^2, exact radial Bergman cutoff biconditional and hyperbolic Poincare area rank counts (Model A rank 6; Model B rank 12 <= 196), critical boundary-touching trichotomy at min_bdy f = ell = 5 (f_below < 5 for all m, f_above > 5 for all m, nonnegative f_dip crossing strictly at m = 4 with exact rank 5), finite n-mode (Fin n) compact polydisk infinite-rank forcing with strictly positive c_j > 0 on every mode (n -> infinity countable-product tail sum external, Audit 43), converse hyperbolic trace-class rank ceiling for m_bdy > ell, anisotropic Weyl residual split and alpha = 3 balancing equivalence, Fejer and Hann W^{2,1} rational Schur-row bounds (with cleared piSq < 10 bound), and compact-simplex non-atomic CDF rank lower bound and unbounded-rank forcing at eta = 0; (2) ClosedCutSwapAndAntiWick (10 theorems): general Fin n real (Rat) symmetric-K orthogonal-projection SWAP/HS/commutator trace defect identity Tr(P K^2 P) - Tr((P K P)^2) = ||(I-P) K P||_HS^2 = (1/2) ||[P, K]||_HS^2 >= 0 with 3x3 concrete witness k02^2 + k12^2 (complex Hermitian matrices checked in Audit 43), exact general Fin n multi-step matrix telescoping for all m >= 1, induction triSum m = sum_{j=1}^{m-1} j = m*(m-1)/2 summing supplied step-defect hypotheses stepDefect j <= j * D_swap (m=2 coeff 1, m=3 coeff 3, m=4 coeff 6; operator-ideal / Cauchy-Schwarz link ||Q K^r P||_HS <= r ||Q K P||_HS from matrix telescoping and spectral Jensen remain external, Audit 43), two-sided replica ratio bounds and exact gap R_tilde_P(2) - R_P(2) = (trPW2P - sum w_i^2) / (sum w_i)^2 >= 0 taking scalar weight/trace inequalities (hswap_nn, hcontr) as hypotheses, nested projection-difference orthogonality (P2 - P1)^2 = P2 - P1 plus scalar finite-sum lower bound c * (r2 - r1) <= finSum w and non-Cauchy rank jump taking scalar eigenvalue floors c <= w i as hypotheses, general m -> n real POVM Kadison-Schwarz positivity and degree-3/4 anticommutator identities, direct kernel-computed pure-rational 3 -> 2 POVM witness (V^T V = I_2, rank-1 PSD D_2, Berezin-Lieb traces > 0, strict reversals 32/81, 30464/729, 2164160/6561, 118151744/59049 for p = 3..6), rational parameter interface CompactBergmanSwapAntiWickBridge bundling the numerical/algebraic hypotheses whose continuum derivations remain external, and a master synthesis theorem. Continuum Bergman spaces, Fourier/Basel analysis, complex Hermitian / operator-ideal links, spectral Jensen, and multi-precision interval certificates remain external analytic obligations (companion Audit 43).",
+      "files": [
+        "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/CompactBergmanDichotomy.lean",
+        "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/ClosedCutSwapAndAntiWick.lean",
+        "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/VerifyAxioms.lean",
+        "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/PROOF.md",
+        "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/lakefile.toml"
+      ],
+      "witness_count": 19,
+      "contract_tier": "lean_proof",
+      "acknowledges": [
+        "G01",
+        "G02"
+      ],
+      "paper_version": "arXiv:2611.34924v5"
     }
   ],
   "siphon_sources": [
@@ -982,12 +1079,12 @@
       "id": "S01",
       "is_self": true,
       "name": "PhantasticUniverse/solve-quantum-gravity (this repo)",
-      "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity/tree/v0.14.1",
+      "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity/tree/v0.15.0",
       "license": "MIT",
-      "date": "2026-12-23T08:36Z",
+      "date": "2026-12-28T02:35Z",
       "replay_status": "in_repo_ci_verified",
-      "stack": "Lean 4.36.0 (core Init, leanchecker, std axioms only), SymPy, mpmath, NumPy, PyYAML, isolated zero-skip pytest (40 suites: 361 Lean 4 checks + 456 SymPy/numerical tests = 817 witnesses across 11/11 claims; full CI spec in GOVERNANCE.md)",
-      "model_provenance": "Operator-directed multi-model runs under @PhantasticUniverse (Xavier Butler maintains infrastructure only; claims zero scientific authorship): Audits 01-04 & 29-34 (Gemini 4 Neon); Audits 05, 07, 09, 11, 12, 13, 15, 17, 19, 21, 23, 25 & 26 (OpenAI Codex / GPT-6.2, labeled Team Astra); Audits 06, 08, 10, 14, 16, 18, 20, 22, 24, 27 & 28 (Claude Opus 5.5 via Claude Code, labeled Team Opus); Audits 35-40 (multi-model clean-room collaboration combining Gemini Neon/Helium, GPT-6.3 Astra, and Claude Opus adversarial reviews). Independent specialist peer review: none yet.",
+      "stack": "Lean 4.36.0 (core Init, leanchecker, std axioms only), SymPy, mpmath, NumPy, PyYAML, isolated zero-skip pytest (44 suites: 406 Lean 4 checks + 473 SymPy/numerical tests = 879 witnesses across 11/11 claims; full CI spec in GOVERNANCE.md)",
+      "model_provenance": "Operator-directed multi-model runs under @PhantasticUniverse (Xavier Butler maintains infrastructure only; claims zero scientific authorship): Audits 01-04 & 29-34 (Gemini 4 Neon); Audits 05, 07, 09, 11, 12, 13, 15, 17, 19, 21, 23, 25 & 26 (OpenAI Codex / GPT-6.2, labeled Team Astra); Audits 06, 08, 10, 14, 16, 18, 20, 22, 24, 27 & 28 (Claude Opus 5.5 via Claude Code, labeled Team Opus); Audits 35-40 (multi-model clean-room collaboration combining Gemini Neon/Helium, GPT-6.3 Astra, and Claude Opus adversarial reviews); Audits 41-44 (multi-model clean-room collaboration combining Gemini Neon, Gemini Helium, and Gemini Hydrogen blind cross-model adversarial reviews). Independent specialist peer review: none yet.",
       "summary": "The ledger links Lean proofs, symbolic calculations and numerical tests to the claims they address. Each audit has an example and a scope limit in the evidence index. Check the source and version before applying a result to the physical model.",
       "claims_touched": [
         "C01",
@@ -1421,20 +1518,20 @@
       "id": "S24",
       "is_self": false,
       "name": "walkthroughwonder/wolfram-nullcone-qg-2611.34924",
-      "repo_url": "https://github.com/walkthroughwonder/wolfram-nullcone-qg-2611.34924/commit/440942d222f4de475acccd6777b0ed001f694ae9",
-      "resolved_commit": "440942d222f4de475acccd6777b0ed001f694ae9",
+      "repo_url": "https://github.com/walkthroughwonder/wolfram-nullcone-qg-2611.34924/commit/d26a6c7441feafb6cd9ace26c9c2028e0c789f67",
+      "resolved_commit": "d26a6c7441feafb6cd9ace26c9c2028e0c789f67",
       "license": "MIT",
-      "date": "2026-12-13T22:42Z",
+      "date": "2026-12-27T21:24Z",
       "replay_status": "sandbox_replayed",
-      "stack": "Core Lean 4.36.0 (Init-only across both packages: `lean4_proofs/` unchanged [32 source / 90 walker theorems, std-3 axioms, leanchecker 12/12 pass] + PR #1 `proofs/Pachner4D/` [Batch 12 replay on 2026-12-14: `lake build` 18 jobs EXIT 0, `VerifyAxioms.lean` 11/11 audited theorems on `[propext, Classical.choice, Quot.sound]` only, `lake env leanchecker --fresh` 4/4 modules EXIT 0, 0 sorry/native_decide/custom axioms]) + C++20/Python (`implementations/pachner_4d_certifier.cpp` compiled `-O3 -std=c++20 -Wall -Wextra` with 0 warnings and reproduced `live_s4_trace.cert.json` & `LiveS4Trace.lean` byte-for-byte in `0.50 ms` [`max |Delta_S_local - Delta_S_global| = 5.773e-15`]; prior partial Batch 7–8 Python/C++ replays at `6d5e3534` stand unchanged)",
-      "model_provenance": "Edwin Rosero (walkthroughwonder, MIT + CC-BY-4.0, v17.1.0 + PR #1 `440942d2`, documented collaboration with Google Gemini 4; companion Zenodo 24710686 / prior 24689351; operator-directed Route C sandbox replays by Team Grok on 2026-12-01 and 2026-12-02 and Batch 12 C++20 + Lean 4.36.0 replay on 2026-12-14; unrefereed)",
+      "stack": "Core Lean 4.36.0 Init-only across two verified packages (`lean4_proofs/`: Batch 14C replay on 2026-12-27 - `lake clean && lake build` 21 jobs EXIT 0, `VerifyAxioms.lean` 28/28 audited theorems [11 pure / 13 propext+Quot.sound / 4 std-3, incl. renamed `axiom2_integer_sqnorm_nonneg`], `lake env leanchecker --fresh` 5/5 modules EXIT 0, 0 sorry/native_decide/custom axioms; `proofs/Pachner4D/`: untouched, rebuilt 18 jobs EXIT 0, 11/11 std-3 axioms, Batch 12 `leanchecker --fresh` 4/4 EXIT 0) + optional Mathlib4 v4.36.0 package `lean4_mathlib/` (static-audited only: 2,465 LOC across 13 files, 0 sorry/axiom/native_decide, 5 original `NullConeBridge` theorems + vendored Apache-2.0 `balaban-lean` Combes-Thomas & `qed3-mass-gap` Kotecky-Preiss; build deferred due to ~11 GiB host disk headroom) + C++20/Python (`audits/creutz_tension/`: Batch 14C replay - `creutz_errorbars.cpp` compiled `-O3 -std=c++20 -Wall -Wextra -pthread` 0 warnings, `analyze_creutz.py` matched shipped `creutz_errorbars.json` on all 10x15 fields within 4.6e-14 rel float64 ULP, and independent 3k-meas C++ MC spot-replay confirmed `chi(2,2)` at beta=1.0 [1.4173+-0.0156, z=+0.20 sigma] and beta=1.8 [0.7713+-0.0019, z=-0.21 sigma, -14.6 sigma from crude -ln(beta/4)]; `sha256_manifest.txt` 211/211 OK; Batch 12 `pachner_4d_certifier.cpp` and Batch 7-8 `6d5e3534` partial replays stand unchanged)",
+      "model_provenance": "Edwin Rosero (walkthroughwonder, MIT + CC-BY-4.0, plus Apache-2.0 vendored Lean in `lean4_mathlib/vendor/`; v17.1.0 + PR #1 `440942d2` + post-v17.1.0 errata merge `d26a6c7441` authored via Claude; documented prior collaboration with Google Gemini 4; companion Zenodo 24710686 / prior 24689351; operator-directed Route C sandbox replays by Team Grok on 2026-12-01/02, Batch 12 on 2026-12-14, and Batch 14C on 2026-12-27; unrefereed)",
       "claims_touched": [
         "C06",
         "C07",
         "C09",
         "C11"
       ],
-      "summary": "Large LLM-assisted (Gemini) multi-phase repository embedding Chandrasekaran's null-cone quantization in Wolfram-model / simplicial-Regge framing (`440942d2`, PR #1 atop `v17.1.0`, Zenodo `24710686`; replay outcome remains partial overall while the new PR #1 4D PL-Pachner pipeline replayed 100%). Batch 12 independent replay (14 Dec 2026) verified PR #1's 3-layer certifying 4D PL-Pachner pipeline (`specifications/` -> `implementations/pachner_4d_certifier.cpp` -> zero-dep Lean `4.36.0` `proofs/Pachner4D/`): C++20 compiled cleanly (`-O3 -std=c++20 -Wall -Wextra`, 0 warnings) and executed the 24-move $S^4 = \\partial\\Delta^5$ trajectory in `0.50 ms` (`(1,5)x6, (2,4)x4, (3,3)x5, (4,2)x4, (5,1)x5`, `f=(7,20,30,25,10)`, `chi4=2`, `max |Delta_S_local - Delta_S_global| = 5.773e-15`), matching both shipped `live_s4_trace.cert.json` and `LiveS4Trace.lean` byte-for-byte; `proofs/` passed `lake build` (18 jobs), `VerifyAxioms.lean` (11/11 audited theorems using standard axioms `[propext, Classical.choice, Quot.sound]` only, 0 sorry/native_decide/custom axioms), and `leanchecker --fresh` EXIT 0 on 4/4 modules (`Simplicial`, `Bistellar`, `LiveS4Trace`, `Pachner4D`). Non-tautology inspection confirms genuine universal combinatorial 4D PL-pseudomanifold theorems (`closed4_double_counting`, `cluster6_tet_incidence`, `pachner_preserves_closed_pseudomanifold`, `pachner_biunitary`, `pachner_preserves_chi4_and_ds`, `pachner_trace_sound_and_biunitary`, `checkCertifiedS4Trace_sound`) plus an explicit non-manifold `(1,5)` pinch-rejection theorem (`audit_pinch_counterexample_rejected`). Scope caveats: (1) `proofs/Pachner4D/` certifies purely combinatorial 4D simplicial PL-Pachner moves on closed 4-pseudomanifolds — it does not formalize any continuum Lorentzian null-cone theorem of `arXiv:2611.34924` (`C06`/`C07`/`C09`/`C11`), and the Regge action consistency check (`< 1e-12`) remains float64 C++ only; (2) PR #1 touches only 16 new files, leaving all prior Batch 7–8 `v17.1.0` caveats intact (`lean4_proofs/` finite-arithmetic/unit-model scope, `exp11b` `1.090%` inside `0.60%–10.98%` estimator bias band and unshipped JSON, stale `exp17b` LQG `c_log = -1.4671`, retracted pre-WL-fix `phase3_pachner_results.json`, and `exp18b`/`exp18c` 180s timeouts)."
+      "summary": "Large LLM-assisted (Gemini + post-v17.1.0 Claude errata commit) multi-phase repository embedding Chandrasekaran's null-cone quantization in Wolfram-model / simplicial-Regge framing (`d26a6c7441` atop `440942d2` / `v17.1.0`, Zenodo `24710686`; overall replay remains partial while all zero-dep Lean, manifest, and new Creutz error-bar audit checks pass 100%). Batch 14C independent replay (27 Dec 2026) verified the post-v17.1.0 `fix/reflection-positivity-and-creutz-claims` merge: (1) `shasum -a 256 -c sha256_manifest.txt` passed `211/211 OK` (`0` fail, `100%` of non-manifest tracked files); (2) `audits/creutz_tension/` compiled cleanly (`clang++ -O3 -std=c++20 -Wall -Wextra -pthread`, 0 warnings), `analyze_creutz.py` reproduced all `10x15` fields of `creutz_errorbars.json` from the 4,000-bin `creutz_bins.csv` (`20,000` meas/coupling) within `4.6e-14` relative float64 ULP, and an independent `3,000`-measurement C++ MC spot-replay (`47s` parallel wall; full 10-coupling run ~49 CPU-min) reproduced `chi(2,2)` at `beta=1.0` (`1.4173+-0.0156` vs. shipped `1.4140+-0.0059`, `z=+0.20 sigma`; `+0.3 sigma` vs. `LO+box = -ln(u)-4u^4 = 1.4130`) and `beta=1.8` (`0.7713+-0.0019` vs. shipped `0.7717+-0.0005`, `z=-0.21 sigma`, `-3.40%` / `-14.6 sigma` from crude `-ln(beta/4)`), independently confirming retraction of the v17.1.0 `1.06%` Creutz claim as a `~2 sigma` fluctuation of the 65-meas scan; (3) zero-dep `lean4_proofs/` (`4.36.0`) rebuilt cleanly (`21` jobs), passed `VerifyAxioms.lean` (`28/28` std axioms only, 0 sorry/native_decide, including `axiom2_integer_sqnorm_nonneg` replacing misnamed `axiom2_reflection_positivity`) and `leanchecker --fresh` (`5/5` modules EXIT 0), `proofs/Pachner4D/` stayed untouched and rebuilt (`18` jobs, `11/11` std-3 axioms), and `run_v2_sprints.py` renamed `reflection_positivity_err` -> `unitarity_trace_err`; (4) newly added `lean4_mathlib/` (`4.36.0` + Mathlib, static-audited only; build deferred due to ~11 GiB host disk headroom) has `0` sorry/axiom/native_decide across `2,465` LOC (`5` original `NullConeBridge` theorems proving `ReflectionPositive T <-> T.IsSymmetric`, an explicit unitary non-RP counterexample `T=i`, `Gap` equivalence/existence, and Combes-Thomas exponential decay of nonnegative Zolotarev partial fractions, plus Apache-2.0 vendored `balaban-lean` Combes-Thomas and unused `qed3-mass-gap` Kotecky-Preiss), with candid README disclaimers that it proves neither RP/mass-gap for paper operators, nor Exp. 18C deflated overlap locality, nor continuum results. Remaining caveats: `wolfram_nullcone_2611_34924.pdf` (CreationDate 1 Dec 2026) is explicitly disclosed as un-reprinted and still carries old `1.06%` wording (while `AUDIT_AND_ERRATA.md`, `README.md`, `paper.tex`, `paper_print.html`, and `paper3.tex` are updated; archived JSONs/Fig. 7c keep legacy keys); `lean4_mathlib/` remains uncompiled locally; and prior Batch 7-8/12 scope caveats stand (`proofs/Pachner4D/` & `lean4_proofs/` do not formalize continuum `arXiv:2611.34924` null-cone theorems `C06`/`C07`/`C09`/`C11`, `exp11b` estimator-bias band, `exp18b`/`exp18c` timeouts)."
     },
     {
       "id": "S25",
@@ -1543,13 +1640,13 @@
       "id": "S31",
       "is_self": false,
       "name": "OpenPhysicsForum/null-cone-QG",
-      "repo_url": "https://github.com/OpenPhysicsForum/null-cone-QG/commit/ed3339a2946021c04096b65ffa1b424ab3b6f462",
-      "resolved_commit": "ed3339a2946021c04096b65ffa1b424ab3b6f462",
+      "repo_url": "https://github.com/OpenPhysicsForum/null-cone-QG/commit/bfc422f84f55a6ce887846eddeec10fa60cbf18a",
+      "resolved_commit": "bfc422f84f55a6ce887846eddeec10fa60cbf18a",
       "license": "Apache-2.0",
-      "date": "2026-12-21T05:48Z",
+      "date": "2026-12-23T17:56Z",
       "replay_status": "sandbox_replayed",
-      "stack": "Lean 4.36.0 (`611c117bfa`): (a) 25-module `Chandrasekaran2026/` + 4 root files (`AxiomCheck`, `Challenge`, `Chandrasekaran2026`, `Solution`; 2,573 lines) on Physlib (rev a57699dbfd5499a86eca4e232133da030e151d58) + Mathlib4 (rev fc4f59e577feb1a4956671bc04ac18aaaf8cd842) + 168 KB `physlib-submission.patch`; and (b) 17 standalone zero-Mathlib (`Init`-only) Lean files under `docs/{boost,bounds,diamond,one-mode,upstream}/` (2,104 lines, 84 named declarations = 54 theorems + 26 defs + 4 structures) plus 2 proof notes (`clock.pdf`, `OneMode.pdf`), interactive claim-graph reader `docs/claim-circuit.html` (506 chips, 836 links across v1–v5 and notes), and Python verification scripts (`scripts/reader.py`, `scripts/audit_reader.py`, `scripts/check_links.py`). Batch 10 replay (`618a779b78`, 6 Dec 2026) verified the 18 original core modules (`lake build` EXIT 0, 6,869 jobs, 129 theorem constants, standard axioms only, `leanchecker` EXIT 0 on 18/18). Batch 13A clean-room replay (`ed3339a294`, 22 Dec 2026) independently verified all 17/17 standalone `docs/**/*.lean` files under pinned Lean 4.36.0 with zero Mathlib download: `lean -DwarningAsError=true` EXIT 0 (17/17, 0 warnings), external `leanchecker` EXIT 0 (17/17 `.olean`s), `scripts/audit_reader.py --check` EXIT 0 across all 5 directories (54/54 proofs using subsets of `[propext, Classical.choice, Quot.sound]` only, 0 `sorry`, 0 custom axioms, 0 `native_decide`), `scripts/reader.py check --tree ed3339a2946021c04096b65ffa1b424ab3b6f462` EXIT 0, and `scripts/check_links.py` EXIT 0. PR #1's Physlib/Mathlib layer (`Chandrasekaran2026/` + `Challenge.lean` + `Solution.lean`) is byte-identical to `d50fdc9b58` and retains 17 `sorry`s (12 library + 5 `Challenge.lean` stubs); Mathlib rebuild of that unchanged layer was deferred due to host disk headroom.",
-      "model_provenance": "Sabrina Pasterski (Perimeter Institute for Theoretical Physics; original 16-module Physlib core + 17 new zero-Mathlib `docs/` Lean 4 files & claim-circuit reader), Tom Ole Diem (`TraceClassBounds.lean`), and Rodolfo R. Soldati (PR #1 GNS/von Neumann layer); independently replayed in Batch 10 (6 Dec 2026) and Batch 13A (22 Dec 2026); unrefereed",
+      "stack": "Lean 4.36.0 (`611c117bfa`): (a) 25-module `Chandrasekaran2026/` + 4 root files (`AxiomCheck`, `Challenge`, `Chandrasekaran2026`, `Solution`; 2,573 lines) on Physlib (rev a57699dbfd5499a86eca4e232133da030e151d58) + Mathlib4 (rev fc4f59e577feb1a4956671bc04ac18aaaf8cd842) + 168 KB `physlib-submission.patch`; and (b) 17 standalone zero-Mathlib (`Init`-only) Lean files under `docs/{boost,bounds,diamond,one-mode,upstream}/` (2,104 lines, 84 named declarations = 54 theorems + 26 defs + 4 structures) plus 2 proof notes (`clock.pdf`, `OneMode.pdf`), boundary-exchange note (`docs/exchange/boundary-exchange.md`, 18 `proposed` chips `C801`-`C818`), interactive claim-graph reader `docs/claim-circuit.html` (524 chips, 845 links, 32 `proposed` across v1-v5 and notes), and Python verification scripts (`scripts/reader.py`, `scripts/audit_reader.py`, `scripts/check_links.py`, plus 10 `scripts/test_*.py` exchange unittest modules). Batch 10 replay (`618a779b78`, 6 Dec 2026) verified the 18 original core modules (`lake build` EXIT 0, 6,869 jobs, 129 theorem constants, standard axioms only, `leanchecker` EXIT 0 on 18/18). Batch 13A clean-room replay (`ed3339a294`, 22 Dec 2026) verified all 17/17 standalone `docs/**/*.lean` files under pinned Lean 4.36.0 (`lean -DwarningAsError=true` + external `leanchecker` EXIT 0 on 17/17, 54/54 proofs on standard axioms only). Batch 14A clean-room replay (`bfc422f84f`, +29 commits over `ed3339a294`, 27 Dec 2026) confirmed zero `.lean` or `Chandrasekaran2026/` changes (re-verifying all 5 `docs/` Lean folders via `scripts/audit_reader.py --check` under pinned Lean 4.36.0: 84 declarations, 54 checked proofs, EXIT 0) and verified the new prose/Python boundary-exchange update: `scripts/reader.py check --tree bfc422f84f55a6ce887846eddeec10fa60cbf18a` EXIT 0, `scripts/check_links.py` EXIT 0, and `python3 -m unittest discover -s scripts -p 'test_*.py' -v` EXIT 0 across all 10 new Python test modules (32/32 tests in 0.73s; note 7/10 modules omit `unittest.main()` and CI does not run `unittest`). PR #1's Physlib/Mathlib layer (`Chandrasekaran2026/` + `Challenge.lean` + `Solution.lean`) remains byte-identical to `d50fdc9b58` with 17 `sorry`s; Mathlib rebuild of that unchanged layer remains deferred due to host disk headroom.",
+      "model_provenance": "Sabrina Pasterski (Perimeter Institute for Theoretical Physics; original 16-module Physlib core, 17 zero-Mathlib `docs/` Lean 4 files, claim-circuit reader, and `docs/exchange/boundary-exchange.md` + 10 Python exchange tests), Tom Ole Diem (`TraceClassBounds.lean`), and Rodolfo R. Soldati (PR #1 GNS/von Neumann layer); independently replayed in Batch 10 (6 Dec 2026), Batch 13A (22 Dec 2026), and Batch 14A (27 Dec 2026); unrefereed",
       "claims_touched": [
         "C01",
         "C02",
@@ -1562,7 +1659,7 @@
         "C10",
         "C11"
       ],
-      "summary": "Dual-layer Lean 4.36.0 formalization and interactive v1–v5 claim-graph reader for arXiv:2611.34924 (Apache-2.0; Sabrina Pasterski, Tom Ole Diem, and Rodolfo R. Soldati). Combines: (A) the Batch 10 build-verified 18-module Physlib/Mathlib4 core (`618a779b78`, 129 theorem constants, standard axioms only, `leanchecker` EXIT 0) covering closed-cut trace-class vs. finite dimension (`A02`/`A03`), normalized sewing and biased two-area counterexamples (`A01`/`A02`), KMS/exchange/purity/JT bounds, and rational bookkeeping for Sen's `106/45` (`A09` left as an input definition); (B) Soldati's PR #1 (`d50fdc9b58`, untouched through `ed3339a294`), which refactors the 18 modules under `Chandrasekaran2026/` and adds an 11-file GNS/von Neumann/`Challenge.lean` layer carrying 17 unresolved `sorry`s (12 library + 5 `Challenge.lean` stubs; Mathlib rebuild deferred due to host disk headroom); and (C) 17 new standalone zero-Mathlib (`Init`-only) Lean 4.36.0 files across `docs/{boost,bounds,diamond,one-mode,upstream}/` (54 theorems, 0 `sorry`), all independently kernel-verified in Batch 13A (`ed3339a294`, `lean -DwarningAsError=true` + `leanchecker` EXIT 0 on 17/17, `reader.py check` + `audit_reader.py --check` EXIT 0, 506 chips / 836 links; side branch `codex/home-2026-12-21` @ `8e639cff86` adds harness hash checks only). Substantively, the new `docs/` proofs strongly corroborate our campaign's exact conditional boundaries while adding zero Lean proofs for v5 Sec. 5.3's Hawking-mass / `Q[h]` / `'t Hooft` `A^(3/4)` bound (`C037`–`C040` remain paper-only `conditional`, `C073` `open`), `C08`, or `C09`: (1) `diamond/Window.lean` (`N79`) proves infinite rank for any nonzero projection commuting with a diffuse phase (obstructing `C034`/`C07` in the fiberwise Weyl clock with a continuous corner mode), and `one-mode/ModeWindow.lean` (`N90`–`N96`) proves exact rank `floor(sqrt(B/delta))` for discrete quadratic momentum cost `delta > 0`, infinite rank at `delta = 0` or with any free spectator mode, explicitly noting v5 supplies no such confining cost (`A03`); (2) `bounds/{Focusing,OrderedShear,PositiveFocusing,Radius,OrderedClock,SupportedWindow}.lean` and `diamond/Area.lean` (`M06`, `M13`, `N80`–`N84`) verify the abstract noncommuting ordered-clock coercivity chain and supported-window bound `P A P <= 4*pi*l^2/(1-eps)^2 P` on the clock form's natural support while leaving form-domain density/non-triviality (`C064`, matching `A05`/`Q03`) and full-Hilbert-space sector coverage (`C030`) open/conditional; (3) `boost/Cap.lean` (`C031`, `N97`–`N99`) checks `C^* C = P W^2 P` and confirms `Tr(C^* C) < inf <-> rank(P) < inf`, exposing `A01(i)`/`Q01` circularity while keeping the half-turn path-integral identification conditional (`N98`); (4) `diamond/Factor.lean` (`N85`–`N89`) proves the abstract `CyclicData` Type I factor skeleton `sorry`-free before the clock while leaving full-state uniqueness from gluing (`C063`/`A07`) open; (5) `upstream/{GNS,Gluing,Cycles}.lean` (`C025`, `C027`, `F50`) separate fixed-vector open-cut convergence and cycle-projection strong convergence from closed sewing (`F51`, reproducing our `A04` `l^2` counterexample); and (6) `bounds/{CornerBoost,Reference,Pullback}.lean` (`C008`, `C019`, `C049`) check the classical boost charge (under fixed-rim assumptions matching `A08`/`Q02`), reference-action `C*`-isomorphism (leaving `A10` open), and 5-term moving-pullback second variation. Caveat: all 17 `docs/` Lean files are `Init`-only axiomatic/algebraic checks taking analytic, spectral, measure-theoretic, and rim/domain primitives as explicit hypotheses rather than constructing concrete continuum Hilbert/von Neumann realizations."
+      "summary": "Dual-layer Lean 4.36.0 formalization and interactive v1–v5 claim-graph reader for arXiv:2611.34924 (Apache-2.0; Sabrina Pasterski, Tom Ole Diem, and Rodolfo R. Soldati). Combines: (A) the Batch 10 build-verified 18-module Physlib/Mathlib4 core (`618a779b78`, 129 theorem constants, standard axioms only, `leanchecker` EXIT 0) covering closed-cut trace-class vs. finite dimension (`A02`/`A03`), normalized sewing and biased two-area counterexamples (`A01`/`A02`), KMS/exchange/purity/JT bounds, and rational bookkeeping for Sen's `106/45` (`A09` left as an input definition); (B) Soldati's PR #1 (`d50fdc9b58`, untouched through `ed3339a294`), which refactors the 18 modules under `Chandrasekaran2026/` and adds an 11-file GNS/von Neumann/`Challenge.lean` layer carrying 17 unresolved `sorry`s (12 library + 5 `Challenge.lean` stubs; Mathlib rebuild deferred due to host disk headroom); and (C) 17 new standalone zero-Mathlib (`Init`-only) Lean 4.36.0 files across `docs/{boost,bounds,diamond,one-mode,upstream}/` (54 theorems, 0 `sorry`), all independently kernel-verified in Batch 13A (`ed3339a294`, `lean -DwarningAsError=true` + `leanchecker` EXIT 0 on 17/17, `reader.py check` + `audit_reader.py --check` EXIT 0, 506 chips / 836 links; side branch `codex/home-2026-12-21` @ `8e639cff86` adds harness hash checks only). Substantively, the new `docs/` proofs strongly corroborate our campaign's exact conditional boundaries while adding zero Lean proofs for v5 Sec. 5.3's Hawking-mass / `Q[h]` / `'t Hooft` `A^(3/4)` bound (`C037`–`C040` remain paper-only `conditional`, `C073` `open`), `C08`, or `C09`: (1) `diamond/Window.lean` (`N79`) proves infinite rank for any nonzero projection commuting with a diffuse phase (obstructing `C034`/`C07` in the fiberwise Weyl clock with a continuous corner mode), and `one-mode/ModeWindow.lean` (`N90`–`N96`) proves exact rank `floor(sqrt(B/delta))` for discrete quadratic momentum cost `delta > 0`, infinite rank at `delta = 0` or with any free spectator mode, explicitly noting v5 supplies no such confining cost (`A03`); (2) `bounds/{Focusing,OrderedShear,PositiveFocusing,Radius,OrderedClock,SupportedWindow}.lean` and `diamond/Area.lean` (`M06`, `M13`, `N80`–`N84`) verify the abstract noncommuting ordered-clock coercivity chain and supported-window bound `P A P <= 4*pi*l^2/(1-eps)^2 P` on the clock form's natural support while leaving form-domain density/non-triviality (`C064`, matching `A05`/`Q03`) and full-Hilbert-space sector coverage (`C030`) open/conditional; (3) `boost/Cap.lean` (`C031`, `N97`–`N99`) checks `C^* C = P W^2 P` and confirms `Tr(C^* C) < inf <-> rank(P) < inf`, exposing `A01(i)`/`Q01` circularity while keeping the half-turn path-integral identification conditional (`N98`); (4) `diamond/Factor.lean` (`N85`–`N89`) proves the abstract `CyclicData` Type I factor skeleton `sorry`-free before the clock while leaving full-state uniqueness from gluing (`C063`/`A07`) open; (5) `upstream/{GNS,Gluing,Cycles}.lean` (`C025`, `C027`, `F50`) separate fixed-vector open-cut convergence and cycle-projection strong convergence from closed sewing (`F51`, reproducing our `A04` `l^2` counterexample); and (6) `bounds/{CornerBoost,Reference,Pullback}.lean` (`C008`, `C019`, `C049`) check the classical boost charge (under fixed-rim assumptions matching `A08`/`Q02`), reference-action `C*`-isomorphism (leaving `A10` open), and 5-term moving-pullback second variation; and (D) a Batch 14A-replayed prose-and-Python boundary-exchange & closed-cut extension (`bfc422f84f`, `docs/exchange/boundary-exchange.md`, 18 `proposed` chips `C801`-`C818` by Sabrina Pasterski, 10 Python unittest modules, 32/32 tests EXIT 0, 0 new Lean proofs) sharpening `Q01` and `C07` (`A01`/`A02`): (i) C*-algebraic equivalence of single-insertion `tau(x^4) <= tau(x^2)^2` with full exchange (`C801`-`C803`), separating `sum n_j <= floor(m)` from cyclic `dim H <= floor(m)^2` and unconstrained spectators, and removing `ExchangeTrace.lean`'s rank-1 faithfulness hypothesis informally; (ii) paired-cut diagnostics (`C804`-`C809`) adding an explicit circle-phase trace bound in a phase-adapted basis (with swap-basis obstruction), sublinear `o(n)` error tolerance on complete cycles (paralleling Audits 39-40), a boost-commuting common-projection regulator `R_m` (rank `124m+2`) reversing `-30J` to exact `+1`, and exact primal/dual minimax LP bounds for fixed-endpoint approximations (`E_B = max(4-B, 2/3)` under interference); (iii) imperfect-exchange and purity thresholds (`C810`-`C817`) proving exact matrix defects `D(tau) = max_r U_r(1-L_r)` and `sup(P-Q) = max_r[U_r U_{n-r} + (U_r-1)_+ L_r]` (independently cross-checked on 18,000 random non-diagonal complex contraction pairs with 0 violations), sharp eigenvalue floor `w_min >= sqrt(1-4*eps)` and `dim H <= floor(m/sqrt(1-4*eps))` for `m >= 1/2, eps < 1/4` (forcing empty-weight blowup `m >= (1+R)sqrt(1-4*eps) -> oo` as `sigma -> 0`), piecewise absolute-error threshold `E(m)` breaking at `m in {1/2, 1, 4/3}`, shrinking-width discreteness vs. fixed-`lambda` continuous-interval masking under `sigma^2 = lambda*b`, a 4-moment exchange certificate separating `1/4` from `5/9` (and noisy `3951/7627 > 1/2` at `delta = 1e-3`), and output vs. reflected-input swap orientation; plus (iv) an elementary conditional 2-state area-coherence interferometry note (`C818`, no Python test). Caveats: all 17 `docs/` Lean files are `Init`-only axiomatic/algebraic checks taking analytic, spectral, measure-theoretic, and rim/domain primitives as explicit hypotheses rather than constructing concrete continuum Hilbert/von Neumann realizations; all 18 new `exchange` claims remain informal `proposed` prose (finite Python checks only, `C805` quantitative formula and `C818` untested, CI does not run `unittest`); and the physical four-boundary gravitational sewing rule plus v5 Sec. 5.3 Hawking-mass / `Q[h]` bounds remain unestablished."
     },
     {
       "id": "S32",
@@ -1597,6 +1694,22 @@
         "C06"
       ],
       "summary": "Numerical companion to two manuscripts in preparation probing `arXiv:2611.34924` footnote 25 (`C03`/`A07`) and the linearized null-cone clock (`C06`/`Q03`/`J03`). Independently replayed in Batch 11 (13 Dec 2026) across all 36 fast scripts plus `clock_squeezed_min.py`: (1) **Shale-norm representation inequivalence (`C03`/`A07`):** via three independent discretizations (Bessel modes `bessel_check.py`, Dirichlet-sine finite elements `proofcheck.py`/`glue.py`, and glued-circle corner kernel `corner_check.py` / `blind_ThmC/`), reproduces summable Hilbert-Schmidt distance between `J_K` and `J_s` (`HS^2 = 0.005855` at `eps = 0.1`, `0.000620` at `eps = 0.3`) versus strictly log-divergent Hilbert-Schmidt distance between `J_s` and `J_v` (`0.1408 -> 0.2319` for `N = 32..1024`, doubling slope `0.0262` matching `ln(1/eps)^2/(24 pi^2) = 0.0224`, smooth control `2.72e-4`), obstructing unitary equivalence of Gaussian incoming states for `eps != 1`, and reproduces `silva_packet_ratio.py` `(c + 1/c)/2` to 6 decimals; (2) **Glue-point weight-jump clock unboundedness (`C06`/`Q03`):** reproduces linear-in-`N` negative growth of squeezed-state expectations for the normal-ordered linear clock (`-3.5709 -> -58.7017` for `N = 25..400`, with potential `-3.2184 -> -58.1380`, `Xi` weight `-2.3672 -> -38.7813`, smooth periodic control `0.0000`), isolating the `sqrt(a) notin H^1` weight-jump threshold at the gluing cut. Scope caveats: linearized single-generator, single-harmonic, single-polarization Dirichlet-sine model on `[eps, 1]` only; accompanying manuscripts are unpublished and not included in the repo."
+    },
+    {
+      "id": "S34",
+      "is_self": false,
+      "name": "mik-tf/anti-wick-operator-clock-counterexample",
+      "repo_url": "https://github.com/mik-tf/anti-wick-operator-clock-counterexample/commit/f3eb552c90ed509b6d6d315599c404b470a5f2b9",
+      "resolved_commit": "f3eb552c90ed509b6d6d315599c404b470a5f2b9",
+      "license": "MIT (code) / CC-BY-4.0 (paper/data)",
+      "date": "2026-12-23T21:54Z",
+      "replay_status": "sandbox_replayed",
+      "stack": "Lean 4.36.0 (zero external dependencies; standalone core Init file `lean/AntiWickCounterexample.lean`, 13 theorems = 10 axiom-printed in source + 3 helpers, 0 `sorry`, 0 `native_decide`) + Python 3.12 (`mpmath` 1.3.0 512-bit/400-bit `iv` interval certificates + `numpy` 2.5.2), Zenodo concept DOI 10.5281/zenodo.25582442 (v1.0.1: 10.5281/zenodo.25582487). Independently replayed at v1.0.1 (`f3eb552c90`) in Batch 14B (27-28 Dec 2026): `shasum -a 256 -c SHA256SUMS` 19/19 OK; `lean -DwarningAsError=true` EXIT 0, `#print axioms` confirmed 13/13 theorems use only `[propext, Classical.choice, Quot.sound]` (with `endpoint_low`/`endpoint_high` using 0 axioms via `decide +kernel`), `leanchecker AntiWickCounterexample` EXIT 0; `uniform_check.py` (0s) and `cross_checks.py` (129s) bit-for-bit identical to shipped `.txt` logs; `replay_cells.py` reproduced all 7/7 `cells_eps_*.json` files (439 cells, 218s) bit-for-bit; and `level_certificate.py` reproduced all 5/5 spectral levels (`D = 1440..3900` in 524s; critical `D = 5900` level in 1537s, `energy_lower = 50.0227747440042576980956519809`, `weight_lower = 8.3915742174861547243e-110`, `tail_share_upper = 6.5836e-232`) field-for-field identically on every non-timing field.",
+      "model_provenance": "Michaël Perreault (ORCID 0009-0003-0017-7658; MIT code / CC-BY-4.0 paper/data; explicit AI-assistance disclosure naming Claude and Gemini under author's direction; sequel to S10/S11/S32; independently replayed at v1.0.1 in Batch 14B [27-28 Dec 2026]; unrefereed)",
+      "claims_touched": [
+        "C06"
+      ],
+      "summary": "Untruncated sequel to S32 closing the open one-mode anti-Wick (Berezin-Toeplitz) functional-calculus question (`C06`, with context for `Q03`/`A05`/`J05`). Independently replayed at v1.0.1 (`f3eb552c90`, 23 Dec 2026, Zenodo `10.5281/zenodo.25582487`) across Lean 4.36.0 + `leanchecker` (13/13 theorems on standard axioms, 0 `sorry`/`native_decide`), 19/19 `SHA256SUMS`, all 5/5 untruncated 512-bit `mpmath.iv` resolvent-window spectral certificates (`D = 1440..5900`), all 7/7 cell-certificate files (439 cells across `eps = 1/2..1e-8`), `uniform_check.py`, and `cross_checks.py` with 100% exact parity. Removes S32's `K = 160` Fock truncation via Kato closed forms on Bargmann-Fock space (`|0> in D(T_tau^{1/2})` iff `s < Lambda = ln(1/eps)`), an untruncated self-adjoint resolvent-window bound on `H = phi(Q) + phi(P)` (enclosing rows `n <= 11844` directly and bounding all infinitely many rows `n >= 11848` via Lemma 3's exact geometric ratio `rho_{n,m} < 1`, certifying `m_0(J) >= 8.39e-110` for `J subset (50, 50.05)`), and a uniform elementary growth bound for `F_eps`: proves `<0|F_eps(T_ell)|0> > <0|T_tau|0>` (hence `F_eps(T_ell) <= T_tau` and the operator Jensen inequality `F_eps(T_ell) <= T_{F_eps(ell)}` are false on the vacuum) for every `eps in (0, 1)` and `0.42 <= s/Lambda <= 1 - 10^-150`, with uniform factor `C <= 10^22` excluded on `[1/2, 1 - 10^-10]` and cell-certified `C <= 10^86` on `kappa in [6.8, 9.25]` at `eps = 0.1`. Scope caveats: (1) Lean 4 formalizes only the finite atomic-measure and rational/integer algebraic scaffold (Hilbert-space functional analysis, Bargmann/polar matrix elements, IBP/Fubini lemmas, and `mpmath.iv` outward rounding remain outside Lean, as disclosed); (2) `clock_certificate.py` (Prop. 2 only, not Thm. 1) forms `L` in 400-bit `mpf` with a `1 + 2^-300` rounding cushion rather than pure `iv.mpf`; and (3) one-mode vacuum result only - leaves `0 < s/Lambda < 0.42`, non-vacuum states, classical/expectation bounds, S32's Toeplitz/Kadison-Schwarz bounds, and continuum 4D nonlinear `Q03`/`A05`/`J05` unaffected."
     }
   ],
   "published_commentary": [
@@ -3786,7 +3899,7 @@
       "status": "acknowledged_obligation",
       "substatus": "author_flagged_heuristic",
       "horizon": "programme",
-      "epistemic_note": "Footnote 24 calls the use of a classical tail estimate for noncommuting operators heuristic. Section 7.2 leaves density of the full clock domain open. Audit 34 verifies v5's nonlinear clock Jensen bound (D.50) and hyperbolic shear inequalities (D.51)–(D.52), while a single surviving continuum state remains open.",
+      "epistemic_note": "Footnote 24 calls the use of a classical tail estimate for noncommuting operators heuristic. Section 7.2 leaves density of the full clock domain open. Audit 34 verifies v5's nonlinear clock Jensen bound (D.50) and hyperbolic shear inequalities (D.51)–(D.52), while Batch 14B's replay of Perreault (S34) removes S32's Fock truncation to refute F_ε(T_ℓ) ≤ T_τ on the one-mode vacuum for 0.42 ≤ s/Λ ≤ 1 − 10⁻¹⁵⁰ and Audits 43–44 isolate the underlying non-operator-convex anticommutator {T_f², D_2} reversal on a pure-rational POVM. Audits 39–40 and 43–44 also show noncommuting eigenspace evolution, compact-support CDF/Weyl probes, and weighted Bergman boundary symbols obstruct naive rank/survival inferences while leaving a single surviving continuum 4D state open.",
       "conditional_assumptions": [
         "The closed positive clock form defines a self-adjoint operator on the closure of its domain.",
         "The limit removing the focusing cutoff comes before the large-clock limit."
@@ -3922,7 +4035,19 @@
         "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/FocusingThreshold.lean",
         "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/VerifyAxioms.lean",
         "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/PROOF.md",
-        "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/lakefile.toml"
+        "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/lakefile.toml",
+        "audits/43-j05-compact-bergman-swap-defect-and-antiwick/MUTATION_AUDIT.md",
+        "audits/43-j05-compact-bergman-swap-defect-and-antiwick/PROOF.md",
+        "audits/43-j05-compact-bergman-swap-defect-and-antiwick/audit.json",
+        "audits/43-j05-compact-bergman-swap-defect-and-antiwick/compact_and_bergman_audit.py",
+        "audits/43-j05-compact-bergman-swap-defect-and-antiwick/gluing_and_antiwick_audit.py",
+        "audits/43-j05-compact-bergman-swap-defect-and-antiwick/test_compact_and_bergman_audit.py",
+        "audits/43-j05-compact-bergman-swap-defect-and-antiwick/test_gluing_and_antiwick_audit.py",
+        "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/CompactBergmanDichotomy.lean",
+        "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/ClosedCutSwapAndAntiWick.lean",
+        "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/VerifyAxioms.lean",
+        "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/PROOF.md",
+        "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/lakefile.toml"
       ],
       "layer1_witnesses": [
         {
@@ -5443,6 +5568,48 @@
           "symbol": "FocusingThreshold.focusing_two_plateau_and_threshold",
           "scope": "Given the analytic lower and upper plateau estimates and a rational cosine upper estimate, derives the explicit rational denominator constants 1536 and 64.",
           "audit_id": "40-lean-j05-corner-phase-resolvent-and-focusing-lean"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/43-j05-compact-bergman-swap-defect-and-antiwick/test_gluing_and_antiwick_audit.py",
+          "symbol": "test_pure_rational_povm_kadison_vs_anticommutator_reversal",
+          "scope": "Exact SymPy + 60-dps mpmath.iv proof of non-operator-convex Berezin-Toeplitz functional-calculus failure on a pure-rational 3 -> 2 isometry V (V^T V = I_2, M_f = diag(0, 2, 9), psi = (2, 1)^T, V psi = (1, 2, 0)^T): verifies Kadison-Schwarz at p = 2 (D_2 rank-1 PSD, det = 0, Tr = 1508/81, <psi, D_2 psi> = 16/9 > 0), Berezin-Lieb trace dominance for p = 2..6, noncommutativity [T_f^2, D_2] != 0, exact degree-4 decomposition with <psi, {T_f^2, D_2} psi> = -59776/729 overwhelming both positive terms (+64/9 and +24128/729), exact rational reversals for p = 3..6 (32/81, 30464/729, 2164160/6561, 118151744/59049), and 60-dps mpmath.iv exponential reversal at c = 1/2 (103714.84 > 30.56).",
+          "audit_id": "43-j05-compact-bergman-swap-defect-and-antiwick"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/43-j05-compact-bergman-swap-defect-and-antiwick/test_gluing_and_antiwick_audit.py",
+          "symbol": "test_s32_s34_antiwick_vacuum_sector_tail_crossover",
+          "scope": "Clean-room 45-dps mpmath check on the 0 (mod 4) vacuum sector of H = phi(Q) + phi(P) at K = 160 (S32 / S34): direct full (Q_2, P_2) parity-4 decoupling check at K = 24 (P_2 = D Q_2 D, odd_diff_max = 0.0), K = 160 A_4 block cross-checked against S34 Lemma 2's exact untruncated Gamma formula on n, m in {0, 4, ..., 40} (max diff 2.89e-35), order-2 vacuum Kadison-Schwarz (2.5532 < 3.2732), outward-rounded mpmath.iv vacuum clock bound <= 3.2793 below S34 Lemma 5 ceiling 6.4805 inside S34's [0.42, 1 - 10^-150] band (s/Lambda = 0.8611 at eps = 0.1, kappa = 8.0), and interior spectral tail crossing above exp(-E^2/4) at E ~= 17.45 (-ln w_j / E_j in [3.5, 5.0]).",
+          "audit_id": "43-j05-compact-bergman-swap-defect-and-antiwick"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/ClosedCutSwapAndAntiWick.lean",
+          "symbol": "ClosedCutSwapAndAntiWick.povm_kadison_schwarz_general",
+          "scope": "General m -> n real (Rat) isometry V^T V = I_n and real symmetric M Kadison-Schwarz positivity: D_2 = T_{f^2} - T_f^2 = V^T M (I - V V^T) M V and <x, D_2 x> = ||(I - V V^T) M V x||^2 >= 0 for all x : Fin n -> Rat (complex Hermitian matrices checked in Audit 43).",
+          "audit_id": "44-lean-j05-compact-bergman-swap-and-antiwick-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/ClosedCutSwapAndAntiWick.lean",
+          "symbol": "ClosedCutSwapAndAntiWick.povm_p4_anticommutator_identity",
+          "scope": "Exact general m -> n real (Rat) POVM matrix identities T_{f^4} - T_f^4 = V^T M^2 (I - P) M^2 V + {T_f^2, D_2} + D_2^2 and T_{f^3} - T_f^3 = V^T M (I - P) M^2 V + T_f D_2 (complex Hermitian matrices checked in Audit 43).",
+          "audit_id": "44-lean-j05-compact-bergman-swap-and-antiwick-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/ClosedCutSwapAndAntiWick.lean",
+          "symbol": "ClosedCutSwapAndAntiWick.pure_rational_povm_kadison_vs_higher_reversal",
+          "scope": "Direct kernel matrix verification on V = [[2/3,-1/3],[2/3,2/3],[1/3,-2/3]], M_f = diag(0,2,9), psi = (2,1): V^T V = I_2, V psi = (1,2,0), rank-1 PSD D_2 (det 0, <psi, D_2 psi> = 16/9), Berezin-Lieb traces > 0 for p = 2..6, yet <psi, (T_f^p - T_{f^p}) psi> equals exact 32/81 (p=3), 30464/729 (p=4), 2164160/6561 (p=5), and 118151744/59049 (p=6).",
+          "audit_id": "44-lean-j05-compact-bergman-swap-and-antiwick-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/ClosedCutSwapAndAntiWick.lean",
+          "symbol": "ClosedCutSwapAndAntiWick.escape_routes_bridge_consequences",
+          "scope": "Conditional consequences of any CompactBergmanSwapAntiWickBridge instance (a rational parameter interface bundling the numerical/algebraic hypotheses whose continuum derivations remain external), with non-vacuity witness canonicalEscapeRoutesBridgeWitness.",
+          "audit_id": "44-lean-j05-compact-bergman-swap-and-antiwick-lean"
         }
       ],
       "layer2_review": {
@@ -5479,7 +5646,8 @@
         "S30",
         "S31",
         "S32",
-        "S33"
+        "S33",
+        "S34"
       ],
       "open_obligations": [
         "Show that at least one normalized state survives the continuum limit with nonzero weight at a finite clock reading. Control mode resolution in the estimate (5.21).",
@@ -5509,7 +5677,7 @@
       "status": "candidate_derivation_gap",
       "substatus": "unestablished_premise",
       "horizon": "conditional",
-      "epistemic_note": "The open-cut estimate controls a sum between fixed vectors. The finite-dimensionality argument closes a cut and sums diagonal terms. Audits 01 and 24 separate these operations in abstract examples. Audit 34 verifies v5's Reall cap spinor identity, exact quadratic 't Hooft A^{3/4} constants, and 2D completion-of-squares (D.65), while certifying UV-slope breakdown in (D.69), universal 0+4 superposition negativity in (D.70) for every nonzero M = M^t, persisting P11 Shale divergence on (D.42)/(D.48), and the one-loop-only scope of (D.72)–(D.74).",
+      "epistemic_note": "The open-cut estimate controls a sum between fixed vectors. The finite-dimensionality argument closes a cut and sums diagonal terms. Audits 01 and 24 separate these operations in abstract examples; Audit 34 verifies v5's Reall cap spinor identity, exact quadratic 't Hooft A^{3/4} constants, and 2D completion-of-squares (D.65), while certifying UV-slope breakdown in (D.69), universal 0+4 superposition negativity in (D.70) for every nonzero M = M^t, persisting P11 Shale divergence on (D.42)/(D.48), and the one-loop-only scope of (D.72)–(D.74). Audits 39–40 and 43–44 (Lean 4.36.0) plus S31's boundary-exchange extension further close compact-support CDF/Weyl, weighted Bergman–Toeplitz (min_∂ f < ℓ ⇒ ∞ rank), and open-convergent/closed-divergent SWAP/multi-step cycle-defect escape routes while leaving physical closed-cut trace convergence open.",
       "conditional_assumptions": [
         "C06 supplies a nonempty state space. The sign comparison requires a well-defined positive uncut amplitude with the prescribed insertions.",
         "The weight bound in (5.46c) gives a positive lower bound per state for the fixed preparation."
@@ -5623,7 +5791,19 @@
         "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/FocusingThreshold.lean",
         "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/VerifyAxioms.lean",
         "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/PROOF.md",
-        "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/lakefile.toml"
+        "audits/40-lean-j05-corner-phase-resolvent-and-focusing-lean/lakefile.toml",
+        "audits/43-j05-compact-bergman-swap-defect-and-antiwick/MUTATION_AUDIT.md",
+        "audits/43-j05-compact-bergman-swap-defect-and-antiwick/PROOF.md",
+        "audits/43-j05-compact-bergman-swap-defect-and-antiwick/audit.json",
+        "audits/43-j05-compact-bergman-swap-defect-and-antiwick/compact_and_bergman_audit.py",
+        "audits/43-j05-compact-bergman-swap-defect-and-antiwick/gluing_and_antiwick_audit.py",
+        "audits/43-j05-compact-bergman-swap-defect-and-antiwick/test_compact_and_bergman_audit.py",
+        "audits/43-j05-compact-bergman-swap-defect-and-antiwick/test_gluing_and_antiwick_audit.py",
+        "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/CompactBergmanDichotomy.lean",
+        "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/ClosedCutSwapAndAntiWick.lean",
+        "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/VerifyAxioms.lean",
+        "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/PROOF.md",
+        "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/lakefile.toml"
       ],
       "layer1_witnesses": [
         {
@@ -6598,6 +6778,153 @@
           "symbol": "ClockProbes.signed_cycle_variance_and_quarter_gap",
           "scope": "v5 Appendix D.2, Eqs. (D.24)-(D.25), with Candler's (S17) quarter-gap refinement: for m >= 1 weights 0 < c <= weights_i <= 1 (D = sum weights_i), r >= 1, trOut <= m/r, and num <= w^2*D + sStar^2*trOut, proves num/D <= w^2 + sStar^2/(r*c) and D*(delta - deltaEta/2) <= -(deltaEta/4)*c*m when delta <= deltaEta/4 (deltaEta > 0).",
           "audit_id": "40-lean-j05-corner-phase-resolvent-and-focusing-lean"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/43-j05-compact-bergman-swap-defect-and-antiwick/test_compact_and_bergman_audit.py",
+          "symbol": "test_compact_cdf_resolvent_tail_simplex_interval_and_atomic_control",
+          "scope": "Universal non-atomic CDF resolvent-tail rank-growth obstruction (v5 Eq. (C.14)) verified at quad_order = 80 and 78 on both a gapped compact interval [-2, 2] (flat CDF plateau [-0.5, 0.5], exact SymPy orthogonality, Gram err < 1e-12, [B, U_n] err < 1e-14, linear rank-LB growth across k = 4, 8, 12) and the d = 3 fixed-total-area compact simplex Delta_A^2 (v5 Eqs. (5.1)-(5.3), (5.34c) Cauchy-Schwarz clock floor 1.5, Gram err < 1e-12, [B_N, U_n] err < 1e-14, S_12 ~= 2.734, rank LB ~= 3.325), contrasted with a purely atomic measure 0.6 delta_{-1} + 0.4 delta_{+1} collapsing 6 phase probes to exact rank 2.",
+          "audit_id": "43-j05-compact-bergman-swap-defect-and-antiwick"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/43-j05-compact-bergman-swap-defect-and-antiwick/test_compact_and_bergman_audit.py",
+          "symbol": "test_compact_support_weyl_probe_lattices_fejer_hann_and_poisson",
+          "scope": "Omega-independent Weyl momentum-shift lattices U_{j s} = exp(i j s x) on [-M, M] (k = 4..64, cross-checked against direct composite Gauss-Legendre integration at k = 8 to < 1e-12): SymPy + NumPy verification of Fejer Nyquist exact G^{(k)} = I_k and off-lattice uniform Schur ceiling 1 + eta (with 0.35 s_* violation control), Hann W^{2,1} boundary-vanishing and ||w''||_{L^1} = 2 pi / M^2 uniform ceiling 1 + eta (with 0.30 s_* violation control), and discontinuous L^infty asymmetric step exact Fourier coefficients (i/(pi m) for odd m) saturating the sharp uniform Poisson ceiling 2 M ||w||_infty = 1.5 vs. O(1/|m|) off-lattice tails.",
+          "audit_id": "43-j05-compact-bergman-swap-defect-and-antiwick"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/43-j05-compact-bergman-swap-defect-and-antiwick/test_compact_and_bergman_audit.py",
+          "symbol": "test_weighted_bergman_symbolic_identities_and_hyperbolic_trace",
+          "scope": "Exact SymPy proofs on weighted Bergman space A^2_alpha(D_R): reproducing-kernel localization identity |1 - rho u conj(u0)|^2 - rho |u - u0|^2 = (1 - rho)(1 - rho |u|^2), radial Toeplitz eigenvalues for f_0 + c_1 |z|^2 and interior-dip f_dip (m = 0..4), direct 2D polar integration of anisotropic f_aniso(z) = delta + (Im z)^2 (diagonal, zero m -> m+1, and Jacobi m -> m+2 couplings), exact hyperbolic subdisk trace integral Tr(T_{1_{D_{r0}}}) = (alpha + 1) r0^2 / (R^2 - r0^2), and exact infinite-product polydisk ground offset 61/240 and supremum 19/60.",
+          "audit_id": "43-j05-compact-bergman-swap-defect-and-antiwick"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/43-j05-compact-bergman-swap-defect-and-antiwick/test_compact_and_bergman_audit.py",
+          "symbol": "test_bergman_boundary_dichotomy_certified_polydisk_and_ageev_p16",
+          "scope": "Outward-rounded 60-dps mpmath.iv certification of the exact boundary-symbol dichotomy on A^2_3(D_2) (including low-precision 1/5 outward containment and input-type guards): geometric Weyl-sequence Gram deviation (< 0.08), decaying residuals (< 1e-9 at n = 13), and direct infinite-dimensional Rayleigh-Ritz ceiling (0.5225 < 1.0) proving infinite rank with ker T = {0} on f_aniso = 0.5 + (Im z)^2 (corroborated by tridiagonal finite sections growing 6 -> 16 -> 36 with lam_min > 0.5); exact radial coercive finite ranks 6 and 12 <= 196 hyperbolic trace ceiling plus direct subdisk trace-series check; critical min_bdy f = ell = 5 trichotomy (below oo / above 0 / nonnegative dip exact rank 5); zero-spectator compact polydisk prod_{j>=1} D_{2^{-j}} infinite-rank check (< 19/60 < 0.5); and Ageev P16 (arXiv:2612.37643v1) Sec. 3.1 Eqs. (3.4), (3.8) moment-ratio/variance-step and Sec. 4.3 Eqs. (4.12)-(4.13) boundary-polynomial concentration checks at b = 0.3.",
+          "audit_id": "43-j05-compact-bergman-swap-defect-and-antiwick"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/43-j05-compact-bergman-swap-defect-and-antiwick/test_gluing_and_antiwick_audit.py",
+          "symbol": "test_closed_cut_swap_and_multistep_cycle_defect_symbolic",
+          "scope": "Exact SymPy proofs on a rank-2 projection P in C^3: 9x9 two-copy SWAP trace identity Tr((P otimes P) S (K otimes K)) = Tr((P K P)^2), Hilbert-Schmidt and commutator defect identities Tr(P K^2 P) - Tr((P K P)^2) = ||(I - P) K P||_HS^2 = (1/2) ||[P, K]||_HS^2, exact replica-ratio gap identity R_tilde_P(2) - R_P(2) = ||(I - P) K P||_HS^2 / (Tr(P K P))^2, multi-step telescoping P K^m P - (P K P)^m = sum_{j=1}^{m-1} (P K P)^{j-1} P K Q K^{m-j} P (m = 2, 3, 4), and Q K^r P induction identity (r = 2, 3, 4) underlying the (m(m-1)/2) ||(I - P) K P||_HS^2 cycle-defect bound.",
+          "audit_id": "43-j05-compact-bergman-swap-defect-and-antiwick"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/43-j05-compact-bergman-swap-defect-and-antiwick/test_gluing_and_antiwick_audit.py",
+          "symbol": "test_open_convergent_closed_divergent_step_countermodel_and_controls",
+          "scope": "Open-convergent / closed-divergent Fourier step countermodel W_step = 0.2 I + 0.8 1_{[0, pi]} on L^2(S^1) (N = 8..256): monotonic 3-step open-cut convergence obeying v5 Eqs. (4.57)-(4.59) (0.1224 -> 0.00175) alongside linear trace divergence (10.2 -> 307.8), replica-ratio collapse (0.0818 -> 0.00281, obeying v5 Eqs. (5.46c), (D.72) and exact HS^2 gap), logarithmic SWAP-defect divergence (0.3310 -> 0.5519 matching M = 2048 truncation within analytic tail remainder), m = 3 and m = 4 cycle defects obeying 0 < defect_m <= (m(m-1)/2) HS^2, direct Hilbert-Schmidt separation ||C_b(P_32 - P_16)||_HS^2 = 19.2 >= 6.4, plus commuting-floor (Delta_ex = 0, trace -> oo) and non-diagonal trace-class (HS^2 -> 1.24e-32, closed traces converging to 3 and 5/3) negative controls.",
+          "audit_id": "43-j05-compact-bergman-swap-defect-and-antiwick"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/CompactBergmanDichotomy.lean",
+          "symbol": "CompactBergmanDichotomy.bergman_kernel_denominator_identity",
+          "scope": "Exact reproducing-kernel denominator identity |1 - rho*u*conj(u0)|^2 = rho*|u - u0|^2 + (1 - rho)*(1 - rho*|u|^2) for |u0|^2 = 1 and uniform localization lower bound >= rho*|u - u0|^2 for 0 <= rho <= 1, |u|^2 <= 1.",
+          "audit_id": "44-lean-j05-compact-bergman-swap-and-antiwick-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/CompactBergmanDichotomy.lean",
+          "symbol": "CompactBergmanDichotomy.bergman_radial_cutoff_iff",
+          "scope": "Exact biconditional f0 + c1*R^2*(m + 1)/(m + alpha + 2) <= ell <-> (m + 1) <= (theta0/(1 - theta0))*(alpha + 1) for c1 > 0, R^2 > 0, alpha > -1, and f0 < ell < f0 + c1*R^2, plus Poincare area algebraic equality.",
+          "audit_id": "44-lean-j05-compact-bergman-swap-and-antiwick-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/CompactBergmanDichotomy.lean",
+          "symbol": "CompactBergmanDichotomy.bergman_radial_exact_rank_count",
+          "scope": "Exact integer rank characterization radialBergmanEig <= ell <-> m < K for K <= (theta0/(1 - theta0))*(alpha + 1) < K + 1, verified on radial witnesses Model A (rank 6) and Model B (rank 12).",
+          "audit_id": "44-lean-j05-compact-bergman-swap-and-antiwick-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/CompactBergmanDichotomy.lean",
+          "symbol": "CompactBergmanDichotomy.bergman_threshold_below_vs_above",
+          "scope": "Critical boundary-touching trichotomy at min_bdy f = ell = 5: f_below < 5 for all m, f_above > 5 for all m, and nonnegative f_dip(u) = 5 + u - u^2/2 >= 1 crossing strictly at m = 4 with exact rank 5 (lam_3 = 43/9 < 5, lam_4 = 5, lam_m > 5 for all m >= 5).",
+          "audit_id": "44-lean-j05-compact-bergman-swap-and-antiwick-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/CompactBergmanDichotomy.lean",
+          "symbol": "CompactBergmanDichotomy.bergman_polydisk_inf_rank",
+          "scope": "Finite n-mode (Fin n) compact polydisk infinite-rank forcing for f = delta + sum c_j |z_j|^2 with strictly positive c_j > 0 on every mode: when spectator ground-state offset plus c_{j0}*R_{j0}^2 <= ell - delta, every radial excitation m on mode j0 satisfies polydiskModeEig < ell (the n -> infinity countable-product tail sum remains external, verified in Audit 43).",
+          "audit_id": "44-lean-j05-compact-bergman-swap-and-antiwick-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/CompactBergmanDichotomy.lean",
+          "symbol": "CompactBergmanDichotomy.bergman_hyperbolic_trace_rank_bound",
+          "scope": "Exact hyperbolic volume identity (alpha + 1)/(1 - r0^2/R^2) - (alpha + 1) = (alpha + 1)*r0^2/(R^2 - r0^2) and finite-sum converse trace bound d <= (2*M2/(m_bdy - ell))*(alpha + 1)*r0^2/(R^2 - r0^2) given m_bdy > ell.",
+          "audit_id": "44-lean-j05-compact-bergman-swap-and-antiwick-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/CompactBergmanDichotomy.lean",
+          "symbol": "CompactBergmanDichotomy.bergman_weyl_residual_split_bound",
+          "scope": "Anisotropic non-radial clock lower bound delta <= delta + y^2 (ker T = {0} for delta > 0 with boundary minimum delta), near/far arc residual split ceiling, and exact alpha = 3 balancing equivalence dCut^4 = (ratio/dCut^2)^5 <-> dCut^14 = ratio^5.",
+          "audit_id": "44-lean-j05-compact-bergman-swap-and-antiwick-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/CompactBergmanDichotomy.lean",
+          "symbol": "CompactBergmanDichotomy.compact_fejer_and_hann_gram_bounds",
+          "scope": "Exact rational Fejer Schur-row bound 1 + 4*piSq/(3*M^2*s^2) (with cleared strict bound < 1 + 40/(3*M^2*s^2) using piSq < 10), Hann W^{2,1} Schur-row bound, and compact-simplex non-atomic CDF rank lower bound k*(b^2 - tau^2) <= (1 - tau^2)*d at eta = 0 (G = I).",
+          "audit_id": "44-lean-j05-compact-bergman-swap-and-antiwick-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/CompactBergmanDichotomy.lean",
+          "symbol": "CompactBergmanDichotomy.compact_cdf_unbounded_rank_forcing",
+          "scope": "For any uniform finite rank ceiling D and strict margin 0 <= tau < b (tau < 1), constructs k > 0 with (1 - tau^2)*D < k*(b^2 - tau^2) contradicting every finite rank d <= D at eta = 0.",
+          "audit_id": "44-lean-j05-compact-bergman-swap-and-antiwick-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/ClosedCutSwapAndAntiWick.lean",
+          "symbol": "ClosedCutSwapAndAntiWick.closed_cut_swap_trace_defect_general",
+          "scope": "General Fin n real (Rat) symmetric K and orthogonal projection P identity Tr(P K^2 P) - Tr((P K P)^2) = ||(I - P) K P||_HS^2 = (1/2) ||[P, K]||_HS^2 >= 0, plus concrete 3x3 symmetric witness giving exact defect k02^2 + k12^2 (complex Hermitian matrices checked in Audit 43).",
+          "audit_id": "44-lean-j05-compact-bergman-swap-and-antiwick-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/ClosedCutSwapAndAntiWick.lean",
+          "symbol": "ClosedCutSwapAndAntiWick.cycle_m_step_matrix_telescoping",
+          "scope": "Exact general Fin n real-matrix multi-step telescoping identity P K^(k+1) P - (P K P)^(k+1) = sum_{j=0}^{k-1} (P K P)^j P K (I - P) K^(k - j) P for all k : Nat (m = k + 1 >= 1) and any idempotent P.",
+          "audit_id": "44-lean-j05-compact-bergman-swap-and-antiwick-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/ClosedCutSwapAndAntiWick.lean",
+          "symbol": "ClosedCutSwapAndAntiWick.cycle_m_step_telescoping_bound",
+          "scope": "Exact induction triSum m = sum_{j=1}^{m-1} j = m*(m - 1)/2 summing supplied step-defect hypotheses stepDefect j <= j * D_swap to finSum stepDefect <= (m*(m - 1)/2)*D_swap, with exact coefficients 1 (m = 2), 3 (m = 3), and 6 (m = 4); the finite-dimensional operator-ideal / Cauchy-Schwarz link ||Q K^r P||_HS <= r ||Q K P||_HS from cycle_m_step_matrix_telescoping and spectral Jensen remain external (Audit 43).",
+          "audit_id": "44-lean-j05-compact-bergman-swap-and-antiwick-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/ClosedCutSwapAndAntiWick.lean",
+          "symbol": "ClosedCutSwapAndAntiWick.replica_ratio_exact_gap_nonneg",
+          "scope": "Taking scalar weight and trace inequalities (0 < c <= w_i <= 1, hswap_nn: sum w_i^2 <= trPW2P, hcontr: trPW2P <= sum w_i) as hypotheses rather than deriving them internally from a Mat r matrix W (c I <= W <= I) and T1, proves 1/r <= R_P(2) <= R_tilde_P(2) <= 1/Tr(PWP) <= 1/(c*r) and exact gap R_tilde_P(2) - R_P(2) = (trPW2P - sum w_i^2)/(sum w_i)^2 >= 0.",
+          "audit_id": "44-lean-j05-compact-bergman-swap-and-antiwick-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/ClosedCutSwapAndAntiWick.lean",
+          "symbol": "ClosedCutSwapAndAntiWick.hs_non_cauchy_closed_cut_separation",
+          "scope": "Nested real orthogonal projection difference (P2 - P1)^2 = P2 - P1 orthogonal to P1; taking scalar eigenvalue floors c <= w_i as hypotheses rather than deriving them internally from a Mat n matrix W (W >= c I) and P2 - P1, proves c*(r2 - r1) <= finSum w and constructs an explicit non-Cauchy rank jump exceeding any eps > 0.",
+          "audit_id": "44-lean-j05-compact-bergman-swap-and-antiwick-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/44-lean-j05-compact-bergman-swap-and-antiwick-lean/ClosedCutSwapAndAntiWick.lean",
+          "symbol": "ClosedCutSwapAndAntiWick.compact_bergman_swap_antiwick_master_synthesis",
+          "scope": "Master synthesis theorem uniting Bergman kernel localization, radial exact ranks (6 and 12 <= 196), critical threshold trichotomy (f_dip rank 5), closed-cut 3x3 SWAP defect, telescoping coefficients (1, 3, 6), canonical bridge replica gap (7/36), and pure-rational 3 -> 2 POVM reversals (p = 3..6).",
+          "audit_id": "44-lean-j05-compact-bergman-swap-and-antiwick-lean"
         }
       ],
       "layer2_review": {
@@ -6900,7 +7227,7 @@
       "status": "open_or_blocked",
       "substatus": "blocked_upstream",
       "horizon": "conditional",
-      "epistemic_note": "Audits 06, 28, and 29 check the smooth heat kernel, zero modes, and conical prescriptions. Audits 35 and 36 (Lean 4.36.0) proved under H1–H5 that the frozen-embedding fixed-area metric Hessian shifts K₄ by −2χ(S) (−4 on Schwarzschild S²: 212/45 → 32/45), while bare operators carry δ⁻²-scale collar negative modes for α > 1 and Krein-ghost modes on 1/2 < α < 1 fail L² in Ch.D. Audits 37 and 38 (Lean 4.36.0) constructively halve the +4 gap: Audit 35's frozen-embedding 32/45 is gauge-dependent (∂K₄/∂α_gf = −2, δ_β K₄ = +(16/3)λ²), while eliminating the co-moving extremal surface X_ext[g] restores two-parameter gauge invariance (−2 + 2 = 0, +(16/3)λ² − (16/3)λ² = 0) and supplies ΔK₄^emb = +2 (X_emb(1) = 0, X'_emb(1) = −2), yielding conditional bare K₄^ext = 122/45 (a₄'(1) = +2) and closing the linear ghost Krein caveat (ΔK₄^{gh,K−F} = 0 via −2/3 + 1/3 + 1/3 = 0). Recovering 212/45 still requires X_unresolved(1) − X'_unresolved(1) = +2 (X'_unresolved(1) = −2 with unchanged baseline), while n > 1 Friedrichs ghost images r^{-1/n} still fail the H¹ form domain and a coupled Ch.A + transverse-trace counterexample refutes decoupled 10-component excised-tube BCs.",
+      "epistemic_note": "Audits 06, 28, and 29 check the smooth heat kernel, zero modes, and conical prescriptions. Audits 35 and 36 (Lean 4.36.0) proved under H1–H5 that the frozen-embedding fixed-area metric Hessian shifts K₄ by −2χ(S) (−4 on Schwarzschild S²: 212/45 → 32/45), while bare operators carry δ⁻²-scale collar negative modes for α > 1 and Krein-ghost modes on 1/2 < α < 1 fail L² in Ch.D. Audits 37 and 38 (Lean 4.36.0) constructively halved the +4 gap by proving Audit 35's 32/45 is gauge-dependent while eliminating co-moving extremal X_ext[g] restores two-parameter gauge invariance and supplies ΔK₄^emb = +2 (K₄^ext,bare = 122/45, linear ghost Krein decoupling ΔK₄^{gh,K−F} = 0). Audits 41 and 42 (Lean 4.36.0) test the remaining closure gates G1 and G3–G7: Kruskal–Schwarzschild MOTS (v5 Eq. 5.67) matches extremal ΔK₄^emb = +2 at V₀ = 0 or h_VV = 0 while departing via a boost-weight-0 −(V₀/(2b²)) h_VV shift at V₀ > 0; Type I and Type III natural BCs fail Lopatinskii–Shapiro at μ = 0 for all α_gf > 0 (and at the bulk-elliptic point (2, 1/4)), α_gf = 1 bulk ellipticity fails for all β ≠ 0, and local geometric excised-tube BCs give zero replica slope; warped-ghost radial H¹ breaks for ALL ℓ ≥ 0, n > 1 (while pure-gauge P(L v_F) → 0 = −J v_F|_S survives and genuine Ch.D P h_D diverges); and bulk Euler counterterms, once-per-tube genus-g Riemann–Roch factors, Gaussian expectation rewritings, and v5's γ₁ = 0 width scaling all fail to supply +2 while preserving B = 212/45 and flatness.",
       "conditional_assumptions": [
         "C07 gives a finite-dimensional diamond state space. The entropy comparison uses fixed mass and sums over angular momenta."
       ],
@@ -6965,7 +7292,20 @@
         "audits/38-lean-q04-extremal-area-and-warped-krein-lean/ExtremalAreaSynthesis.lean",
         "audits/38-lean-q04-extremal-area-and-warped-krein-lean/VerifyAxioms.lean",
         "audits/38-lean-q04-extremal-area-and-warped-krein-lean/PROOF.md",
-        "audits/38-lean-q04-extremal-area-and-warped-krein-lean/lakefile.toml"
+        "audits/38-lean-q04-extremal-area-and-warped-krein-lean/lakefile.toml",
+        "audits/41-q04-coupled-tube-ellipticity-and-no-go/MUTATION_AUDIT.md",
+        "audits/41-q04-coupled-tube-ellipticity-and-no-go/PROOF.md",
+        "audits/41-q04-coupled-tube-ellipticity-and-no-go/audit.json",
+        "audits/41-q04-coupled-tube-ellipticity-and-no-go/mots_euler_g3_all_ell_and_g5_trace.py",
+        "audits/41-q04-coupled-tube-ellipticity-and-no-go/test_mots_euler_g3_all_ell_and_g5_trace.py",
+        "audits/41-q04-coupled-tube-ellipticity-and-no-go/test_tube_ellipticity_and_natural_bcs.py",
+        "audits/41-q04-coupled-tube-ellipticity-and-no-go/tube_ellipticity_and_natural_bcs.py",
+        "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/TubeEllipticityAndNoGo.lean",
+        "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/AllEllBrstAndSharpConeTrace.lean",
+        "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/Q04NoGoSynthesis.lean",
+        "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/VerifyAxioms.lean",
+        "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/PROOF.md",
+        "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/lakefile.toml"
       ],
       "layer1_witnesses": [
         {
@@ -7982,6 +8322,251 @@
           "symbol": "ExtremalAreaSynthesis.q04_extremal_area_and_warped_krein_master_synthesis",
           "scope": "Master Q04 v0.13.0 synthesis uniting two-parameter gauge cancellation, 122/45 conditional accounting, +2 residual target, universal corrected warped Krein jump assembly + universal O(nu^2) linear ghost decoupling + nu = 1/2 counterexample, absolute Friedrichs cusp (32/45 vs. -148/45), n > 1 BRST H^1 obstruction, coupled Ch.A counterexample, CKV 8/3 - 6 = -10/3 arithmetic, and blind Sen identity.",
           "audit_id": "38-lean-q04-extremal-area-and-warped-krein-lean"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/41-q04-coupled-tube-ellipticity-and-no-go/test_tube_ellipticity_and_natural_bcs.py",
+          "symbol": "test_full_10comp_symbol_and_beta_bulk_parameter_ellipticity",
+          "scope": "Symbolic derivation of the full 10-component two-parameter K_{alpha_gf, beta_gf} principal symbol (det G_DW = -64, K_EH(L v) = 0, exact SO(2) block diagonalization into TT + 2 vectors + scalar), proving scalar bulk polynomial alpha_gf r^2 + (8 beta^2 + 4 beta - alpha_gf - 1) r + (1 - 2 beta)^2 = 0: on the alpha_gf = 1 slice, G_DW^{-1} K_{1, beta} fails bulk parameter-ellipticity on C \\ (0, oo) for every beta != 0 (reduced discriminant 8 beta^2 (2 beta^2 + 2 beta - 1), complex eigenvalues (1 +- i sqrt(3))/4 at beta = 1/4, degenerate mu/X in {0, 2} at beta = 1/2, two negative real roots outside ((-1-sqrt(3))/2, (-1+sqrt(3))/2)), contrasted with the explicit bulk-elliptic two-parameter positive control at (alpha_gf, beta_gf) = (2, 1/4) yielding all 10 strictly positive real bulk eigenvalues {1/4: 1, 1/2: 4, 1: 5}.",
+          "audit_id": "41-q04-coupled-tube-ellipticity-and-no-go"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/41-q04-coupled-tube-ellipticity-and-no-go/test_tube_ellipticity_and_natural_bcs.py",
+          "symbol": "test_lopatinskii_jordan_classification_type1_type2_type3_and_oblique",
+          "scope": "First-principles variational derivation of flat R^4_+ natural BCs of I_EH + I_GHY + I_gf (zero delta q' residuals) and exact mu = 0 Jordan-chain + mu != 0 basis-invariant Lopatinskii-Shapiro classification across all alpha_gf > 0 (beta = 0): Type I fails at mu = 0 in the scalar sector (v_0 = -e^{-kr}/k; oblique i*Gamma^1 eigenvalues +-sqrt((1+2 beta)/(1-2 beta))), Type III fails at mu = 0 in both scalar (v_1) and vector (v_2, v_3) sectors (with v_0 negative control (0,0,0,-2) != 0), while Type II (LMP natural & literal) passes flat strong ellipticity for all alpha_gf in (0, oo) including alpha_gf = 2; also verifies via degree-2 Jordan chain at the bulk-elliptic point (alpha_gf, beta_gf) = (2, 1/4) that Type I and Type III still fail at mu = 0 while Type II natural passes and the traceless vector block is beta-independent.",
+          "audit_id": "41-q04-coupled-tube-ellipticity-and-no-go"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/41-q04-coupled-tube-ellipticity-and-no-go/test_tube_ellipticity_and_natural_bcs.py",
+          "symbol": "test_35dps_lopatinskii_determinants_and_complex_bulk_eigenvalues",
+          "scope": "Independent 35-dps mpmath verification (zero SymPy/NumPy) of Type I/II/III scalar and vector Lopatinskii-Shapiro ratios at alpha_gf in {1/2, 2, 5} across complex rays mu in {-1, i, -1+i} (max err <= 1.51e-35 scalar, <= 4.52e-36 vector) and mu -> 0^- scaling {-1e-6, -1e-12} (max err <= 2.19e-24; exact 1e6 decay for Type I scalar and Type III vs. O(1) limits for Type II including alpha_gf = 2), plus full 10x10 bulk eigenvalues of G_DW^{-1} sigma_2(K_{alpha_gf, beta_gf})(p) at p = (3/5, 4/5, 0, 0) for alpha_gf = 1, beta in {0, 1/4, -1/4, 1/2, 1} and the bulk-elliptic positive control (alpha_gf, beta_gf) = (2, 1/4) (max err <= 4.82e-35 overall, <= 3.01e-36 at (2, 1/4)).",
+          "audit_id": "41-q04-coupled-tube-ellipticity-and-no-go"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/41-q04-coupled-tube-ellipticity-and-no-go/test_tube_ellipticity_and_natural_bcs.py",
+          "symbol": "test_flat_cone_arbitrary_k_alpha_invariance_and_chc_brane_controls",
+          "scope": "First-principles quadratic variation of I_EH + I_GHY + I_gf - alpha*s on the flat excised cone g_0 = diag(1, (alpha r)^2, 1, 1) for arbitrary azimuthal wavenumber k_int in Z in Ch.A + transverse trace and Ch.B, proving strict geometric alpha-independence in the orthonormal frame D_1 = k_int/(alpha r) and alpha-independent helicity Robin traces (S_{A,+}+S_{A,-} = 4/r, S_{B,+}+S_{B,-} = 2/r, forcing (1 - alpha d_alpha) a_4^{bdy}|_{alpha=1} = 0 for any local strongly elliptic geometric BC), paired with Ch.C brane controls injecting Schwarzschild tr E_C = -4 externally (no_brane -> 0, minus_alpha_s -> 0, nu_only -> -8, minus_s_only -> +8, none +2).",
+          "audit_id": "41-q04-coupled-tube-ellipticity-and-no-go"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/41-q04-coupled-tube-ellipticity-and-no-go/test_mots_euler_g3_all_ell_and_g5_trace.py",
+          "symbol": "test_gate_g1_kruskal_mots_vs_extremal_and_raychaudhuri",
+          "scope": "Exact O(e^2) Kruskal-Schwarzschild area expansion and 4D covariant outgoing null expansion around any future-horizon cut (U = 0, V = V_0 >= 0) proving R_UU(V_0) == 0, exact Raychaudhuri identity c_{xiU^2} = -Theta_n^2/4 = -V_0^2/(4 b^4), strict linearity in xi^V, perturbed null covector l_a = -dU_a + eps*(l_U dU_a + (1/2) h_VV dV_a + d_A xi^U dy^A_a) with all four raised components l^a, exact identity Theta_{(l)}^{(1)}[h, xi] = (1/sqrt(q_0)) delta A^{(2)}/delta xi^V - (V_0/(2 b^2)) h_VV, sign-consistent +A_{L,ext}^{(2)} = +P_U P_V/J - (V_0^2/(4 b^4))(P_V/J)^2, exact equivalence A_L^{MOTS} == A_L^{ext} at V_0 = 0 (Wick-rotating to -(P_0^2+P_1^2)/(2 J)) or h_VV = 0 vs. inequivalence on non-bifurcate cuts V_0 > 0 in general de Donder gauge (h_VV != 0) where xi^V fails to cancel and +(V_0/(2 b^2)) <P_U h, J^{-1} h_VV> has total boost weight 0, contrasted with single Euclidean normal H_0 = 0 breaking SO(2) and leaving dK_4/d(alpha_gf) = -1.",
+          "audit_id": "41-q04-coupled-tube-ellipticity-and-no-go"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/41-q04-coupled-tube-ellipticity-and-no-go/test_mots_euler_g3_all_ell_and_g5_trace.py",
+          "symbol": "test_gate_g3_all_ell_warped_ghost_frobenius_and_h1_dichotomy",
+          "scope": "First-principles 4D covariant vector Laplacian and divergence on warped Schwarzschild sharp cones matching the coupled 3x3 (v_+, v_-, v_S) operator for arbitrary S^2 harmonic L = ell*(ell+1), proving exact all-ell Frobenius coefficients sol_a2, sol_b2 = 0, sol_c3, sol_b4_vm for n > 1, strict ell-independence of 2 div(v_F) = (2 - 2/n) r^{-1/n} (v_S, v_- four powers softer), and the H^1 dichotomy (finite S^2 tangential exponent 1 - 2/n > -1 vs. divergent radial exponent -1 - 2/n < -1 for all ell >= 0, n > 1).",
+          "audit_id": "41-q04-coupled-tube-ellipticity-and-no-go"
+        },
+        {
+          "kind": "numerical",
+          "file": "audits/41-q04-coupled-tube-ellipticity-and-no-go/test_mots_euler_g3_all_ell_and_g5_trace.py",
+          "symbol": "test_35dps_g3_coupled_3x3_ode_residuals_and_negative_controls",
+          "scope": "Independent 35-dps mpmath coupled 3x3 warped-Schwarzschild ghost ODE residual verification on cancellation-free exact Schwarzschild geometry at (ell, n) = (2, 2) and (3, 3), confirming all three coupled ODE residual power-law slopes match (nu_t + 2, nu_t + 4, nu_t + 3) within <= 3.46e-9, 2 div(v_F)/r^{-1/n} matches 2 - 2/n within <= 6.13e-10 at r = 1e-5, and +0.1 perturbations to (a2, b4, c3) amplify residuals by > 6.15e8x.",
+          "audit_id": "41-q04-coupled-tube-ellipticity-and-no-go"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/41-q04-coupled-tube-ellipticity-and-no-go/test_mots_euler_g3_all_ell_and_g5_trace.py",
+          "symbol": "test_gate_g5_sharp_cone_chd_trace_blowup_and_ward_survival",
+          "scope": "Direct 4D covariant Gate G5 sharp-cone analysis separating the 2D normal-plane trace from the S^2 surface trace h_T: proves genuine Ch.D Friedrichs (k = 1, s = 0, h_T = r^{1/n} cos tau) yields (P h_D)_r = -(1/(2n)) r^{-(n-1)/n} -> oo for all n > 1 (contrasted with cyclic k = n finite and deficit n < 1 vanishing), while on the Friedrichs ghost image h = L v_F the divergent 2 div_{2D} v_F = 2(1 - 1/n) r^{-1/n} lives in the 2D normal-plane trace (breaking Gate G3 radial H^1), whereas h_T(L v_F) = 0 identically on the flat cone and O(r^{2-1/n}) -> 0 on warped Schwarzschild so the Ward identity P(L v_F) = O(r^{1-1/n}) -> 0 = -J v_F|_S survives at r = 0 for all ell >= 0, n > 1 (recovering smooth -J v_F(0) at n = 1).",
+          "audit_id": "41-q04-coupled-tube-ellipticity-and-no-go"
+        },
+        {
+          "kind": "symbolic",
+          "file": "audits/41-q04-coupled-tube-ellipticity-and-no-go/test_mots_euler_g3_all_ell_and_g5_trace.py",
+          "symbol": "test_gate_g6_and_g7_euler_riemann_roch_gaussian_and_scaling_no_go",
+          "scope": "Symbolic proof of Gates G6 & G7 no-go theorems: bulk Euler invariance B_bulk - K_{4,bulk} = B - K_4 when chi(M_1) = chi(S) (c_3 = +1 shifts Sen's B: 212/45 -> 302/45 vs. pure codimension-2 c_S(1-n)chi(S) preserving B = 212/45); exact genus-g Riemann-Roch N_CKV - N_QD = 3 chi proving unprimed a_2(J) - a_2(D_C) = chi(S) for all g while primed a_2'(D_CKV) = a_2(D_C) - N_QD matches a_2(D_C) only at g = 0 (explicitly checked at g = 0, g = 1 torus a_2'(D_CKV) = -2 != 0, and g = 2 where -8/3 != 10/3) and once-per-tube (det D_C / det J)^{1/2} gives (X(1), X'(1)) = (+2, 0); 4D Ricci-flat a_4(S^2) table; sign-consistent 1D Gaussian replica identity S_rep^{bare} = log Z_1 + <s[h]>_1 for both +c_q and -c_q (zero doubling); exact K_4 -> (w_4, c_D, q, c_M) table; and power-law width-scaling obstruction gamma_1 = -2 vs. v5 Eq. (5.88) gamma_1 = 0 and Eq. (5.113)-(5.114)/(D.97) O(1) Kerr reweighting.",
+          "audit_id": "41-q04-coupled-tube-ellipticity-and-no-go"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/TubeEllipticityAndNoGo.lean",
+          "symbol": "TubeEllipticityAndNoGo.beta_bulk_disc_formula",
+          "scope": "Exact reduced discriminant 8*b^2*(2*b^2 + 2*b - 1), full discriminant 32*b^2*(2*b^2 + 2*b - 1), completed-square identity for Q_beta(X, mu), and bulk eigenvalue polynomial reduction Q_beta(b, X, -r*X) = X^2*bulkPolyR(b, r) at alpha_gf = 1.",
+          "audit_id": "42-lean-q04-coupled-tube-and-all-ell-brst-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/TubeEllipticityAndNoGo.lean",
+          "symbol": "TubeEllipticityAndNoGo.beta_bulk_disc_neg_witnesses",
+          "scope": "Exact sign witnesses for betaBulkDisc (negative at b = 1/4, -1/4, -1; positive at b = 1/2, 1; zero at b = 0) and strict positivity Q_beta(X, mu) > 0 for nonzero (X, mu) whenever b != 0 and 2*b^2 + 2*b - 1 < 0.",
+          "audit_id": "42-lean-q04-coupled-tube-and-all-ell-brst-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/TubeEllipticityAndNoGo.lean",
+          "symbol": "TubeEllipticityAndNoGo.beta_bulk_factorizations_and_complex_witness",
+          "scope": "Cleared factorizations Q_0(X, mu) = (X + mu)^2, Q_{1/2}(X, mu) = mu*(mu - 2*X), and complex-conjugate sum-of-squares witness 4*Q_{1/4}(X, mu) = (X + mu)^2 + 3*mu^2 > 0 for all nonzero (X, mu) (zero real roots).",
+          "audit_id": "42-lean-q04-coupled-tube-and-all-ell-brst-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/TubeEllipticityAndNoGo.lean",
+          "symbol": "TubeEllipticityAndNoGo.beta_bulk_fails_for_every_nonzero_beta",
+          "scope": "Strictly at alpha_gf = 1 (G_DW^{-1} K_{1, beta}), all-beta != 0 bulk parameter-ellipticity failure: complex-conjugate eigenvalues on 2*b^2 + 2*b - 1 < 0, degenerate {0, -2} at b = 1/2, strictly negative real roots outside via 4*b^2 + 2*b - 1 = 2*b^2 + (2*b^2 + 2*b - 1) > 0, and unified theorem 0 < bulkPolyR b r for every b != 0 and every r > 0 (vs. double root r = 1 at b = 0).",
+          "audit_id": "42-lean-q04-coupled-tube-and-all-ell-brst-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/TubeEllipticityAndNoGo.lean",
+          "symbol": "TubeEllipticityAndNoGo.beta_bulk_2param_positive_control",
+          "scope": "Full two-parameter scalar bulk polynomial bulkPoly2Param(a, b, r) = a*r^2 + (8*b^2 + 4*b - a - 1)*r + (1 - 2*b)^2 reducing to bulkPolyR at a = 1, with positive control bulkPoly2Param 2 (1/4) r = 2*(r - 1/4)*(r - 1/2) (strictly positive real roots 1/4, 1/2), proving alpha_gf = 1 failure does not exclude general (alpha_gf != 1, beta != 0) bulk ellipticity.",
+          "audit_id": "42-lean-q04-coupled-tube-and-all-ell-brst-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/TubeEllipticityAndNoGo.lean",
+          "symbol": "TubeEllipticityAndNoGo.typeI_normal_diff_nullmode",
+          "scope": "Explicit flat-half-space normal-diffeomorphism nullmode v_0 = -(1/k) e^{-k r} cos(k x^1) verifying h_{ij} = 0, G_0 = G_1 = 2*b*k (vanishing iff b = 0), K_alpha h = 0 for all alpha, and Type III violation nT = -2 != 0.",
+          "audit_id": "42-lean-q04-coupled-tube-and-all-ell-brst-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/TubeEllipticityAndNoGo.lean",
+          "symbol": "TubeEllipticityAndNoGo.typeI_typeIII_mu0_scalar_det_zero",
+          "scope": "Exact mu = 0 scalar Jordan-basis verification for general alpha != 0, 1: all 4 modes solve K_alpha h = 0, Type I and Type III 4x4 determinants vanish identically (with explicit tangential-diff Type III nullmode), whereas Type II natural and literal LMP determinants equal 1/(2*(alpha - 1)^2) and alpha/(alpha - 1)^2 (and s^3/4, s^3/2 at alpha = 1).",
+          "audit_id": "42-lean-q04-coupled-tube-and-all-ell-brst-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/TubeEllipticityAndNoGo.lean",
+          "symbol": "TubeEllipticityAndNoGo.typeII_lmp_passes_all_alpha_pos",
+          "scope": "First-principles vector Jordan-basis (dets +-2/(alpha - 1) != 0) and exact mu != 0 vector rational identities giving mu -> 0 Type II vector limits +-2/(1 + alpha) = +-2/3 (at alpha = 2) and positive scalar limits 1/(4*alpha) = 1/8 and 1/2 (full 4x4 mu != 0 scalar determinant assembly in Audit 41), contrasted with Type III failing at mu = 0 in the vector block for all alpha > 0.",
+          "audit_id": "42-lean-q04-coupled-tube-and-all-ell-brst-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/TubeEllipticityAndNoGo.lean",
+          "symbol": "TubeEllipticityAndNoGo.typeI_oblique_det_and_eigenvalues",
+          "scope": "Minimal-Laplacian (beta_bulk = 0, alpha_gf = 1; not K_{1, beta}) Type I oblique boundary determinant -((2*b - 1)*s^2 + 2*b + 1)/2 matching det(-s*I + i*Gamma^1) = s^2 - (2*b + 1)/(1 - 2*b), with unique minimal-Laplacian strong-ellipticity root mu_*(b) = -4*b/(1 - 2*b) < 0 on 0 < b < 1/2 (witnessed at b = 1/4: mu_* = -2, eigSq = 3).",
+          "audit_id": "42-lean-q04-coupled-tube-and-all-ell-brst-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/TubeEllipticityAndNoGo.lean",
+          "symbol": "TubeEllipticityAndNoGo.geometric_tube_bc_zero_replica_slope",
+          "scope": "Affine replica-slope operator affineReplicaSlope c0 c1 alpha = c0 (= 0 iff c0 = 0), helicity-summed alpha-independent Robin traces 4 (Ch.A) and 2 (Ch.B), and Ch.C brane comparison (consistent geometric c0 = 0 gives 0 vs. inconsistent c0 = -8 and +8, both != +2).",
+          "audit_id": "42-lean-q04-coupled-tube-and-all-ell-brst-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/TubeEllipticityAndNoGo.lean",
+          "symbol": "TubeEllipticityAndNoGo.bulk_euler_preserves_B_minus_K4",
+          "scope": "Bulk Euler counterterm c_3 E_4 preserves (B + c_3*chi) - (K_4 + c_3*chi) = B - K_4; at B = 212/45, K_4 = 122/45, chi = 2, forcing K_4 = 212/45 requires c_3 = 1 and shifts B_bulk = 302/45 != 212/45 (c_M = 151/45 != 106/45).",
+          "audit_id": "42-lean-q04-coupled-tube-and-all-ell-brst-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/TubeEllipticityAndNoGo.lean",
+          "symbol": "TubeEllipticityAndNoGo.codim2_defect_uniquely_closes_preserving_B",
+          "scope": "Simultaneous preservation of B = 212/45, restoration of K_4 = 212/45, and flatness a_4'(1) = 0 holds iff X(1) = 0 and X'(1) = -2 (for pure codimension-2 defect c_S*(1 - n)*chi_S, iff c_S*chi_S = 2, i.e., c_S = 1 on S^2).",
+          "audit_id": "42-lean-q04-coupled-tube-and-all-ell-brst-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/TubeEllipticityAndNoGo.lean",
+          "symbol": "TubeEllipticityAndNoGo.genus_g_surface_determinant_identity",
+          "scope": "Universal unprimed identity a_2(J) - a_2(D_C) = chi(S) for all genus g, exact Riemann-Roch primed relation a_2'(D_CKV) = a_2(D_C) - N_QD verified at g = 0 (-10/3 = -10/3), g = 1 (-2 != 0), and g = 2 (-8/3 != 10/3), plus once-per-tube (2, 0) obstruction at g = 0.",
+          "audit_id": "42-lean-q04-coupled-tube-and-all-ell-brst-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/TubeEllipticityAndNoGo.lean",
+          "symbol": "TubeEllipticityAndNoGo.mots_schur_equiv_extremal",
+          "scope": "Corrected relative sign -A^(2)_ext = -P_U*P_V/J + (V_0^2/(4*b^4))*(P_V/J)^2 (equivalently +A^(2)_ext = +P_U*P_V/J - (V_0^2/(4*b^4))*(P_V/J)^2) and exact perturbed null-normal MOTS shift Theta_{(l)}^(1) = (-J*xiU + P_V) - (V_0/(2*b^2))*h_VV = 0: matches extremal identically when V_0 = 0 or h_VV = 0, and departs with explicit xiV-dependent and boost-weight-0 linear -(V_0/(2*b^2))*P_U*h_VV/J shifts when V_0 != 0 and h_VV != 0.",
+          "audit_id": "42-lean-q04-coupled-tube-and-all-ell-brst-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/TubeEllipticityAndNoGo.lean",
+          "symbol": "TubeEllipticityAndNoGo.gaussian_replica_consistent_expectation_identity",
+          "scope": "Consistent-sign 1D Gaussian replica expectation identity (1 - n*d_n) log Z_n|_{n=1} = log Z_1 + s_0 + c_q/(2*k_h) = log Z_1 + <s[h]>_1 (zero doubling), uniform +2 step on the 2D cone a_1 ladder (-23/3, -17/3, -11/3, -5/3), and 4D Ricci-flat S^2 a_4 table (38/9 + 22/45 = 212/45).",
+          "audit_id": "42-lean-q04-coupled-tube-and-all-ell-brst-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/TubeEllipticityAndNoGo.lean",
+          "symbol": "TubeEllipticityAndNoGo.power_law_mn_requires_gamma1_neg2",
+          "scope": "Exact K_4 -> (w_4, c_D, q, c_M) table across 212/45, 122/45, 32/45 with c_M = K_4/2, and power-law replica width scaling -gamma_1/2 = 1 iff gamma_1 = -2 (contrasted with v5 Sec. 5.6 Eq. (5.88) gamma_1 = 0 matching Eq. (5.90)).",
+          "audit_id": "42-lean-q04-coupled-tube-and-all-ell-brst-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/AllEllBrstAndSharpConeTrace.lean",
+          "symbol": "AllEllBrstAndSharpConeTrace.warped_ghost_frobenius_den_pos",
+          "scope": "For every n > 1, all warped ghost Frobenius denominators 2*n - 1, 12*n*(2*n - 1), 16*(2*n - 1), 48*(2*n - 1) are strictly positive, with solC3Coeff n < 0 and 0 < solB4Vm n.",
+          "audit_id": "42-lean-q04-coupled-tube-and-all-ell-brst-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/AllEllBrstAndSharpConeTrace.lean",
+          "symbol": "AllEllBrstAndSharpConeTrace.warped_ghost_frobenius_sol_verified",
+          "scope": "Exact rational, cleared-denominator, and uniqueness verification that (solA2 n L, solC3Coeff n, solB4Vm n) solve the coupled 3x3 leading radial Frobenius equations for all L and all n > 1.",
+          "audit_id": "42-lean-q04-coupled-tube-and-all-ell-brst-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/AllEllBrstAndSharpConeTrace.lean",
+          "symbol": "AllEllBrstAndSharpConeTrace.all_ell_two_div_lead_independent_of_L",
+          "scope": "For all n > 1 and L, leading 2D normal-plane Friedrichs ghost divergence 2*(1 - 1/n) > 0 is L-independent, radial H^1 exponent -1 - 2/n < -1 diverges, and tangential S^2 H^1 exponent 1 - 2/n > -1 stays finite.",
+          "audit_id": "42-lean-q04-coupled-tube-and-all-ell-brst-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/AllEllBrstAndSharpConeTrace.lean",
+          "symbol": "AllEllBrstAndSharpConeTrace.warped_ghost_frobenius_ell_witnesses",
+          "scope": "Concrete n = 2 witnesses at L = 0, 2, 6 (solA2 = -1/8, 5/24, 7/8; solC3Coeff = -1/24; solB4Vm = 1/72; radial H^1 exp = -2, tangential S^2 H^1 exp = 0).",
+          "audit_id": "42-lean-q04-coupled-tube-and-all-ell-brst-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/AllEllBrstAndSharpConeTrace.lean",
+          "symbol": "AllEllBrstAndSharpConeTrace.sharp_cone_PhD_diverges_for_all_n_gt_1",
+          "scope": "Gate G5 sharp-cone genuine Ch.D Friedrichs trace P h_D diverges with exponent (1 - n)/n < 0 and coefficient -1/(2*n) < 0 for all n > 1, vs. 0 for cyclic k = n and > 0 for deficit 0 < n < 1 (while Krein Ch.D diverges with -1/n - 1 < -1 for all n > 0).",
+          "audit_id": "42-lean-q04-coupled-tube-and-all-ell-brst-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/AllEllBrstAndSharpConeTrace.lean",
+          "symbol": "AllEllBrstAndSharpConeTrace.sharp_cone_PLvF_survives_vs_2d_trace_h1_obstruction",
+          "scope": "Gate G5 true separation on n > 1: on pure-gauge h = L v_F, S^2 trace h_T enters at exponent 2 - 1/n > 1 (0 on flat cone) so P(L v_F) has exponent 1 - 1/n > 0 and vanishes at r = 0 matching -J v_F|_S = 0 (smooth Ward identity survives), while 2D normal-plane trace 2 div_{2D}(v_F) diverges in radial H^1 (-1 - 2/n < -1) and genuine Ch.D h_T = r^{1/n} diverges under P ((1 - n)/n < 0).",
+          "audit_id": "42-lean-q04-coupled-tube-and-all-ell-brst-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/AllEllBrstAndSharpConeTrace.lean",
+          "symbol": "AllEllBrstAndSharpConeTrace.sharp_cone_chB_vs_chD_trace_asymmetry",
+          "scope": "Channel-by-channel Ch.B vs. Ch.D boundary-trace exponent asymmetry at k = 1 for all n > 1: Ch.B Friedrichs vanishes (nuTilde > 0), Ch.B Krein and Ch.D Friedrichs diverge identically (-nuTilde < 0), and Ch.D Krein diverges with -1/n - 1 < -1.",
+          "audit_id": "42-lean-q04-coupled-tube-and-all-ell-brst-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/Q04NoGoSynthesis.lean",
+          "symbol": "Q04NoGoSynthesis.noGoBridge_consequences",
+          "scope": "Conditional consequences of Q04NoGoAnalyticBridge uniting alpha_gf = 1 bulk failure, minimal-Laplacian Type I mu_* < 0 failure, affine geometric tube zero replica slope, bulk Euler invariance and unique (0, -2) codimension-2 closure, corrected-sign horizon Schur reduction, all-ell Frobenius H^1 divergence, and Gate G5 Ch.D divergence vs. pure-gauge survival.",
+          "audit_id": "42-lean-q04-coupled-tube-and-all-ell-brst-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/Q04NoGoSynthesis.lean",
+          "symbol": "Q04NoGoSynthesis.schwarzschild_noGo_witness_certified",
+          "scope": "Non-vacuity Schwarzschild witness (chi = 2, b = 1, J = 7, V_0 = 2, n = 2, L = 6, beta = 1/4, c0 = 0, c1 = -8) deriving bridge inequalities and rational values directly via noGoBridge_consequences.",
+          "audit_id": "42-lean-q04-coupled-tube-and-all-ell-brst-lean"
+        },
+        {
+          "kind": "lean",
+          "file": "audits/42-lean-q04-coupled-tube-and-all-ell-brst-lean/Q04NoGoSynthesis.lean",
+          "symbol": "Q04NoGoSynthesis.q04_coupled_tube_and_all_ell_brst_master_synthesis",
+          "scope": "Master Q04 formal synthesis uniting alpha_gf = 1 bulk failure and (2, 1/4) two-parameter positive control, Type I/II/III Lopatinskii-Shapiro classification, affine geometric tube zero replica slope, bulk Euler invariance, unique (0, -2) codimension-2 closure, exact genus-g Riemann-Roch relation, consistent-sign Gaussian expectation identity, corrected-sign MOTS equivalence and V_0*h_VV departure, gamma_1 = -2 fixed-mass scaling, all-ell warped ghost Frobenius H^1 divergence, and Gate G5 Ch.D divergence vs. pure-gauge survival.",
+          "audit_id": "42-lean-q04-coupled-tube-and-all-ell-brst-lean"
         }
       ],
       "layer2_review": {
@@ -8011,8 +8596,8 @@
         "S31"
       ],
       "open_obligations": [
-        "Resolve the remaining X_unresolved(1) − X'_unresolved(1) = +2 discrepancy beyond the smooth co-moving extremal-area shift (K₄^ext,bare = 122/45): derive the physical embedding/measure from v5's fluctuating marginally trapped cut (Θ_ℓ = 0, Θ_n < 0 vs. totally geodesic II = 0), match bare area vs. renormalized boost charge (including G_N, Euler counterterm, and surface tadpoles), and derive the constrained fixed-mass Hessian and physical ensemble conversion (since the restricted n-independent Gaussian identity Z(β) = ∫dA Z₁(A;β) cancels the brane shift identically, whereas v5 Eqs. 5.112–5.116 / D.97 additionally rely on the fixed-mass density conversion and angular-momentum sum).",
-        "Resolve the sharp-cone BRST domain obstructions on both sides of α = 1 (non-L² Krein ghost in Ch.D on 1/2 < α < 1; non-H¹ Friedrichs ghost image r^{-1/n} and unconditional non-L² Krein Ch.A image on n > 1), derive coupled oblique metric + ghost excised-tube BCs (beyond the refuted decoupled Ch.A ansatz), control non-commuting δ → 0 vs. n → 1 limits, and verify the nondegenerate cap spin covariance assumption after v5 Eq. (D.95)."
+        "Resolve the remaining X_unresolved(1) − X'_unresolved(1) = +2 discrepancy beyond K₄^ext,bare = 122/45 (Audits 37–38, 41–42 corner any baseline-preserving, flat closure to a genuine codimension-2 replica-slope contribution (X(1), X'(1)) = (0, −χ(S)) or non-local winding / non-stationary / composite-renormalization effects outside local t ≪ ε² heat kernels and Hartle–Hawking linearized assumptions, ruling out bulk Euler counterterms, once-per-tube surface determinants, Gaussian rewritings, and v5's γ₁ = 0 fixed-mass width scaling).",
+        "Resolve the sharp-cone BRST domain obstructions on both sides of α = 1 (non-L² Krein ghost in Ch.D on 1/2 < α < 1; all-ℓ ≥ 0 non-H¹ Friedrichs ghost 2D-trace divergence r^{-1/n} and genuine Ch.D trace blow-up P h_D on n > 1), establish a physical strongly elliptic coupled metric + ghost boundary condition (Type I & III fail at μ = 0; Type II LMP passes flat-space strong ellipticity for all α_gf > 0 but is non-natural and kills helicity modes), control non-commuting δ → 0 vs. n → 1 limits, and verify the nondegenerate cap spin covariance assumption after v5 Eq. (D.95)."
       ],
       "paper_version": "arXiv:2611.34924v5",
       "revision_disposition": "re_anchored",

@@ -1,7 +1,7 @@
 {
   "license": "MIT",
-  "version": "0.14.1",
-  "updated_utc": "2026-12-23T08:36Z",
+  "version": "0.15.0",
+  "updated_utc": "2026-12-28T02:35Z",
   "site_url": "https://solvequantumgravity.com",
   "repo_url": "https://github.com/PhantasticUniverse/solve-quantum-gravity",
   "primary_campaign_id": "001-chandrasekaran-2611.34924",
@@ -12,17 +12,17 @@
     "latest_audited_arxiv_id": "2611.34924v5",
     "revision_status": "v5_reanchored_and_audited"
   },
-  "plain_english_standing": "The 40 audit suites check specific deductions and models. The finite-dimension argument in v5 §5.4 (C07) still needs a justification for closing the cut. Whether a nonzero state survives the continuum clock restriction (C06) is independently open.",
+  "plain_english_standing": "The 44 audit suites check specific deductions and models. The finite-dimension argument in v5 §5.4 (C07) still needs a justification for closing the cut. Whether a nonzero state survives the continuum clock restriction (C06) is independently open.",
   "epistemic_boundary": {
     "layer1_automated_ci": {
       "campaigns": 1,
       "claims_covered": "11/11",
-      "audit_suites": 40,
-      "witnesses": 817,
-      "lean_checks": 361,
-      "python_checks": 456,
-      "external_archives": 32,
-      "replayed_external": 32,
+      "audit_suites": 44,
+      "witnesses": 879,
+      "lean_checks": 406,
+      "python_checks": 473,
+      "external_archives": 33,
+      "replayed_external": 33,
       "cross_repo_junctions": 5
     },
     "layer2_specialist_physics_reviews": 0,
@@ -109,6 +109,18 @@
   ],
   "recent_transitions": [
     {
+      "id": "E35",
+      "date_utc": "2026-12-28T02:35Z",
+      "transition_type": "gap_narrowed",
+      "headline": "v0.15.0: Audits 41–44 (Q04 tube/no-go & J05 Bergman/SWAP/anti-Wick) + Batch 14 (S31, S34, S24)",
+      "claims": [
+        "C06",
+        "C07",
+        "C09"
+      ],
+      "url": "https://solvequantumgravity.com/campaigns/001/#event-E35"
+    },
+    {
       "id": "E34",
       "date_utc": "2026-12-23T08:36Z",
       "transition_type": "independent_convergence",
@@ -174,19 +186,6 @@
         "C10"
       ],
       "url": "https://solvequantumgravity.com/campaigns/001/#event-E30"
-    },
-    {
-      "id": "E29",
-      "date_utc": "2026-12-22T12:30Z",
-      "transition_type": "upstream_revision",
-      "headline": "arXiv:2611.34924v5 audited (Audit 34): 't Hooft & (D.65) verified; App. E deleted; (D.69)/(D.70) gaps",
-      "claims": [
-        "C03",
-        "C06",
-        "C07",
-        "C11"
-      ],
-      "url": "https://solvequantumgravity.com/campaigns/001/#event-E29"
     }
   ],
   "endpoints": {

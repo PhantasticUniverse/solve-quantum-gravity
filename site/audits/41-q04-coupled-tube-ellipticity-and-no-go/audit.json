@@ -1,0 +1,89 @@
+{
+  "audit_id": "41-q04-coupled-tube-ellipticity-and-no-go",
+  "campaign_id": "001-chandrasekaran-2611.34924",
+  "title": "Audit 41 (v5). Coupled tube ellipticity, Kruskal MOTS dichotomy, all-ell warped ghost obstruction, sharp-cone trace analysis & closure no-go theorems",
+  "claim_ids": [
+    "C09"
+  ],
+  "task_id": "T07",
+  "date": "2026-12-28T02:30Z",
+  "contract_tier": "certified_computation",
+  "paper_version": "arXiv:2611.34924v5",
+  "revision_disposition": "v5-native follow-on to Audits 35 and 37 testing closure gates G1 and G3-G7 for arXiv:2611.34924v5 Sec. 5.5 Eq. (5.67), Sec. 5.6 Eqs. (5.88), (5.90), (5.95)-(5.99), (5.105), (5.107), (5.113)-(5.116), and App. D.4 Eqs. (D.75), (D.78), (D.88), (D.97). Resolves G1 on Kruskal-Schwarzschild future horizons (proving linearized MOTS matches the full extremal Schur complement Delta K_4^{emb} = +2 at the bifurcation sphere V_0 = 0 and under null gauge h_VV = 0 while diverging via -(V_0/(2 b^2)) h_VV on non-bifurcate cuts V_0 > 0 in general de Donder gauge) and converts G3-G7 into machine-certified mathematical obstructions, trace-vs.-Ward distinctions, and no-go theorems, explicitly keeping Q04 OPEN at K_4^{ext,bare} = 122/45 (X_unresolved(1) - X_unresolved'(1) = +2).",
+  "provenance": "Clean-room certified symbolic (SymPy/Rational) and independent 35-dps numerical (mpmath) audit using stdlib, sympy, mpmath, and pytest only (zero scipy, zero BLAS-platform drift). Primary sources verified directly: V. Chandrasekaran arXiv:2611.34924v5 Sec. 5.5 Eq. (5.67), Sec. 5.6 Eqs. (5.88), (5.90), (5.95)-(5.99), (5.105), (5.107), (5.113)-(5.116), & App. D.4 Eqs. (D.75), (D.78), (D.88), (D.97); I. G. Avramidi & G. Esposito hep-th/9708163; H. Luckock 1991; I. G. Moss & S. Poletti 1990; D. V. Vassilevich hep-th/0306138; D. V. Fursaev, A. Patrushev & S. N. Solodukhin arXiv:1306.4000; F. Bastianelli, R. Bonezzi & M. Melis arXiv:2206.13287; X. Dong, D. Harlow & D. Marolf arXiv:1811.05382; X. Dong & D. Marolf arXiv:1910.06329; A. Sen arXiv:1205.0971; and Audits 35 and 37. Blind single-edit AST mutation audit (2026-12-28T02:30Z, see MUTATION_AUDIT.md): Round 1 tested 3,578 mutants across both implementation modules (3,100 killed); Round 2 hardened invariants + 120s retest of all 38 timeouts killed 3,104/3,578 (86.8% overall; 97.0% of 3,201 non-equivalent mutants: 2,458 assertion-killed, 613 non-timeout exception-killed, 33 genuine >120s SymPy hangs, 0 surviving timeouts), leaving 474 survivors (377 strictly equivalent / 97 non-equivalent; 13 returned Basic/MatrixBase assumption metadata changes AST-verified).",
+  "summary": "Certifies Gate G4 coupled 10-component ellipticity and flat excised-tube obstructions: (a) full 10-component two-parameter K_{alpha_gf, beta_gf} principal symbol block-diagonalization yielding scalar bulk polynomial alpha_gf r^2 + (8 beta^2 + 4 beta - alpha_gf - 1) r + (1 - 2 beta)^2 = 0, proving on the alpha_gf = 1 slice that G_DW^{-1} K_{1, beta} fails bulk parameter-ellipticity on C \\ (0, oo) for every beta != 0 (reduced discriminant 8 beta^2 (2 beta^2 + 2 beta - 1) yields complex conjugate bulk eigenvalues across 0 != beta in ((-1-sqrt(3))/2, (-1+sqrt(3))/2), explicitly (1 +- i sqrt(3))/4 at beta = 1/4, degenerate {0, -2} at beta = 1/2, and two negative real roots outside), contrasted with the explicit bulk-elliptic two-parameter positive control at (alpha_gf, beta_gf) = (2, 1/4) whose 10 bulk eigenvalues are all strictly positive real {1/4: 1, 1/2: 4, 1: 5}; (b) first-principles flat R^4_+ variational Lopatinskii-Shapiro / Jordan-chain classification at beta = 0 proving Type I (Barvinsky/AE) fails at mu = 0 in the scalar sector (v_0 = -e^{-kr}/k; oblique i*Gamma^1 eigenvalues +-sqrt((1+2 beta)/(1-2 beta))), Type III (full natural I_EH + I_GHY + I_gf) fails at mu = 0 in both scalar (v_1) and vector (v_2, v_3) sectors for all alpha_gf > 0 (with v_0 negative control (0,0,0,-2) != 0), and both Type I and Type III still fail at mu = 0 at the bulk-elliptic point (2, 1/4) (degree-2 Jordan chain), while Type II (Luckock-Moss-Poletti, h_{0i} = 0) passes flat strong ellipticity for all alpha_gf > 0 (verified symbolically and at 35 dps including alpha_gf = 2, <= 1.51e-35 on O(1) rays) yet is non-natural and kills helicity modes; and (c) arbitrary-k_int in Z flat excised-cone natural BCs of I_EH + I_GHY + I_gf - alpha*s are strictly alpha-independent in the orthonormal frame ((1 - alpha d_alpha) a_4^{bdy}|_{alpha=1} = 0 for any local strongly elliptic geometric BC), while inconsistent Ch.C brane controls (injecting Schwarzschild tr E_C = -4 externally) yield -8 (nu_only) or +8 (minus_s_only), never +2. Certifies Gate G1 Kruskal-Schwarzschild O(e^2) covariant outgoing null expansion Theta_{(l)}^{(1)}[h, xi] = (1/sqrt(q_0)) delta A^{(2)}/delta xi^V - (V_0/(2 b^2)) h_VV and sign-consistent +A_{L,ext}^{(2)} = +P_U P_V/J - (V_0^2/(4 b^4))(P_V/J)^2 (with exact Raychaudhuri identity c_{xiU^2} = -Theta_n^2/4), proving A_L^{MOTS} == A_L^{ext} at the bifurcation sphere V_0 = 0 (Delta K_4^{emb} = +2) or in null gauge h_VV = 0, vs. inequivalence on non-bifurcate cuts V_0 > 0 in general de Donder gauge (h_VV != 0) where xi^V fails to cancel and +(V_0/(2 b^2)) <P_U h, J^{-1} h_VV> has total boost weight 0 (vs. single Euclidean normal H_0 = 0 giving dK_4/d(alpha_gf) = -1); Gate G3 all-ell (ell >= 0) coupled 3x3 warped-Schwarzschild ghost Frobenius theorem (verified at 35 dps at (ell, n) = (2,2), (3,3) to slope err <= 3.46e-9) proving ell-independent 2 div(v_F) = (2 - 2/n) r^{-1/n} with finite S^2 tangential H^1 and divergent radial H^1 for all ell >= 0, n > 1; Gate G5 genuine Ch.D Friedrichs trace blow-up -(1/(2n)) r^{-(n-1)/n} contrasted with direct 4D covariant Ward survival P(L v_F) = O(r^{1-1/n}) -> 0 = -J v_F|_S on the Friedrichs ghost image (where divergent 2 div_{2D} v_F lives in the 2D normal-plane trace, not Ch.D h_T); and Gates G6-G7 no-go theorems (bulk Euler invariance B_bulk - K_{4,bulk} = B - K_4 forcing B: 212/45 -> 302/45 at c_3 = 1 vs. pure codimension-2 c_S(1-n)chi(S), exact genus-g Riemann-Roch N_CKV - N_QD = 3 chi proving unprimed a_2(J) - a_2(D_C) = chi(S) for all g while primed a_2'(D_CKV) = a_2(D_C) - N_QD matches a_2(D_C) only at g = 0 and fails at g = 1, 2, once-per-tube (X(1), X'(1)) = (+2, 0), sign-consistent 1D Gaussian replica identity S_rep^{bare} = log Z_1 + <s[h]>_1 for both +-c_q with zero doubling, exact K_4 -> (w_4, c_D, q, c_M) table, and power-law width-scaling obstruction gamma_1 = -2 vs. v5 Eq. (5.88) gamma_1 = 0).",
+  "files": [
+    "audits/41-q04-coupled-tube-ellipticity-and-no-go/MUTATION_AUDIT.md",
+    "audits/41-q04-coupled-tube-ellipticity-and-no-go/PROOF.md",
+    "audits/41-q04-coupled-tube-ellipticity-and-no-go/audit.json",
+    "audits/41-q04-coupled-tube-ellipticity-and-no-go/mots_euler_g3_all_ell_and_g5_trace.py",
+    "audits/41-q04-coupled-tube-ellipticity-and-no-go/test_mots_euler_g3_all_ell_and_g5_trace.py",
+    "audits/41-q04-coupled-tube-ellipticity-and-no-go/test_tube_ellipticity_and_natural_bcs.py",
+    "audits/41-q04-coupled-tube-ellipticity-and-no-go/tube_ellipticity_and_natural_bcs.py"
+  ],
+  "layer1_witnesses": [
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/41-q04-coupled-tube-ellipticity-and-no-go/test_tube_ellipticity_and_natural_bcs.py",
+      "symbol": "test_full_10comp_symbol_and_beta_bulk_parameter_ellipticity",
+      "scope": "Symbolic derivation of the full 10-component two-parameter K_{alpha_gf, beta_gf} principal symbol (det G_DW = -64, K_EH(L v) = 0, exact SO(2) block diagonalization into TT + 2 vectors + scalar), proving scalar bulk polynomial alpha_gf r^2 + (8 beta^2 + 4 beta - alpha_gf - 1) r + (1 - 2 beta)^2 = 0: on the alpha_gf = 1 slice, G_DW^{-1} K_{1, beta} fails bulk parameter-ellipticity on C \\ (0, oo) for every beta != 0 (reduced discriminant 8 beta^2 (2 beta^2 + 2 beta - 1), complex eigenvalues (1 +- i sqrt(3))/4 at beta = 1/4, degenerate mu/X in {0, 2} at beta = 1/2, two negative real roots outside ((-1-sqrt(3))/2, (-1+sqrt(3))/2)), contrasted with the explicit bulk-elliptic two-parameter positive control at (alpha_gf, beta_gf) = (2, 1/4) yielding all 10 strictly positive real bulk eigenvalues {1/4: 1, 1/2: 4, 1: 5}."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/41-q04-coupled-tube-ellipticity-and-no-go/test_tube_ellipticity_and_natural_bcs.py",
+      "symbol": "test_lopatinskii_jordan_classification_type1_type2_type3_and_oblique",
+      "scope": "First-principles variational derivation of flat R^4_+ natural BCs of I_EH + I_GHY + I_gf (zero delta q' residuals) and exact mu = 0 Jordan-chain + mu != 0 basis-invariant Lopatinskii-Shapiro classification across all alpha_gf > 0 (beta = 0): Type I fails at mu = 0 in the scalar sector (v_0 = -e^{-kr}/k; oblique i*Gamma^1 eigenvalues +-sqrt((1+2 beta)/(1-2 beta))), Type III fails at mu = 0 in both scalar (v_1) and vector (v_2, v_3) sectors (with v_0 negative control (0,0,0,-2) != 0), while Type II (LMP natural & literal) passes flat strong ellipticity for all alpha_gf in (0, oo) including alpha_gf = 2; also verifies via degree-2 Jordan chain at the bulk-elliptic point (alpha_gf, beta_gf) = (2, 1/4) that Type I and Type III still fail at mu = 0 while Type II natural passes and the traceless vector block is beta-independent."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "numerical",
+      "file": "audits/41-q04-coupled-tube-ellipticity-and-no-go/test_tube_ellipticity_and_natural_bcs.py",
+      "symbol": "test_35dps_lopatinskii_determinants_and_complex_bulk_eigenvalues",
+      "scope": "Independent 35-dps mpmath verification (zero SymPy/NumPy) of Type I/II/III scalar and vector Lopatinskii-Shapiro ratios at alpha_gf in {1/2, 2, 5} across complex rays mu in {-1, i, -1+i} (max err <= 1.51e-35 scalar, <= 4.52e-36 vector) and mu -> 0^- scaling {-1e-6, -1e-12} (max err <= 2.19e-24; exact 1e6 decay for Type I scalar and Type III vs. O(1) limits for Type II including alpha_gf = 2), plus full 10x10 bulk eigenvalues of G_DW^{-1} sigma_2(K_{alpha_gf, beta_gf})(p) at p = (3/5, 4/5, 0, 0) for alpha_gf = 1, beta in {0, 1/4, -1/4, 1/2, 1} and the bulk-elliptic positive control (alpha_gf, beta_gf) = (2, 1/4) (max err <= 4.82e-35 overall, <= 3.01e-36 at (2, 1/4))."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/41-q04-coupled-tube-ellipticity-and-no-go/test_tube_ellipticity_and_natural_bcs.py",
+      "symbol": "test_flat_cone_arbitrary_k_alpha_invariance_and_chc_brane_controls",
+      "scope": "First-principles quadratic variation of I_EH + I_GHY + I_gf - alpha*s on the flat excised cone g_0 = diag(1, (alpha r)^2, 1, 1) for arbitrary azimuthal wavenumber k_int in Z in Ch.A + transverse trace and Ch.B, proving strict geometric alpha-independence in the orthonormal frame D_1 = k_int/(alpha r) and alpha-independent helicity Robin traces (S_{A,+}+S_{A,-} = 4/r, S_{B,+}+S_{B,-} = 2/r, forcing (1 - alpha d_alpha) a_4^{bdy}|_{alpha=1} = 0 for any local strongly elliptic geometric BC), paired with Ch.C brane controls injecting Schwarzschild tr E_C = -4 externally (no_brane -> 0, minus_alpha_s -> 0, nu_only -> -8, minus_s_only -> +8, none +2)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/41-q04-coupled-tube-ellipticity-and-no-go/test_mots_euler_g3_all_ell_and_g5_trace.py",
+      "symbol": "test_gate_g1_kruskal_mots_vs_extremal_and_raychaudhuri",
+      "scope": "Exact O(e^2) Kruskal-Schwarzschild area expansion and 4D covariant outgoing null expansion around any future-horizon cut (U = 0, V = V_0 >= 0) proving R_UU(V_0) == 0, exact Raychaudhuri identity c_{xiU^2} = -Theta_n^2/4 = -V_0^2/(4 b^4), strict linearity in xi^V, perturbed null covector l_a = -dU_a + eps*(l_U dU_a + (1/2) h_VV dV_a + d_A xi^U dy^A_a) with all four raised components l^a, exact identity Theta_{(l)}^{(1)}[h, xi] = (1/sqrt(q_0)) delta A^{(2)}/delta xi^V - (V_0/(2 b^2)) h_VV, sign-consistent +A_{L,ext}^{(2)} = +P_U P_V/J - (V_0^2/(4 b^4))(P_V/J)^2, exact equivalence A_L^{MOTS} == A_L^{ext} at V_0 = 0 (Wick-rotating to -(P_0^2+P_1^2)/(2 J)) or h_VV = 0 vs. inequivalence on non-bifurcate cuts V_0 > 0 in general de Donder gauge (h_VV != 0) where xi^V fails to cancel and +(V_0/(2 b^2)) <P_U h, J^{-1} h_VV> has total boost weight 0, contrasted with single Euclidean normal H_0 = 0 breaking SO(2) and leaving dK_4/d(alpha_gf) = -1."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/41-q04-coupled-tube-ellipticity-and-no-go/test_mots_euler_g3_all_ell_and_g5_trace.py",
+      "symbol": "test_gate_g3_all_ell_warped_ghost_frobenius_and_h1_dichotomy",
+      "scope": "First-principles 4D covariant vector Laplacian and divergence on warped Schwarzschild sharp cones matching the coupled 3x3 (v_+, v_-, v_S) operator for arbitrary S^2 harmonic L = ell*(ell+1), proving exact all-ell Frobenius coefficients sol_a2, sol_b2 = 0, sol_c3, sol_b4_vm for n > 1, strict ell-independence of 2 div(v_F) = (2 - 2/n) r^{-1/n} (v_S, v_- four powers softer), and the H^1 dichotomy (finite S^2 tangential exponent 1 - 2/n > -1 vs. divergent radial exponent -1 - 2/n < -1 for all ell >= 0, n > 1)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "numerical",
+      "file": "audits/41-q04-coupled-tube-ellipticity-and-no-go/test_mots_euler_g3_all_ell_and_g5_trace.py",
+      "symbol": "test_35dps_g3_coupled_3x3_ode_residuals_and_negative_controls",
+      "scope": "Independent 35-dps mpmath coupled 3x3 warped-Schwarzschild ghost ODE residual verification on cancellation-free exact Schwarzschild geometry at (ell, n) = (2, 2) and (3, 3), confirming all three coupled ODE residual power-law slopes match (nu_t + 2, nu_t + 4, nu_t + 3) within <= 3.46e-9, 2 div(v_F)/r^{-1/n} matches 2 - 2/n within <= 6.13e-10 at r = 1e-5, and +0.1 perturbations to (a2, b4, c3) amplify residuals by > 6.15e8x."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/41-q04-coupled-tube-ellipticity-and-no-go/test_mots_euler_g3_all_ell_and_g5_trace.py",
+      "symbol": "test_gate_g5_sharp_cone_chd_trace_blowup_and_ward_survival",
+      "scope": "Direct 4D covariant Gate G5 sharp-cone analysis separating the 2D normal-plane trace from the S^2 surface trace h_T: proves genuine Ch.D Friedrichs (k = 1, s = 0, h_T = r^{1/n} cos tau) yields (P h_D)_r = -(1/(2n)) r^{-(n-1)/n} -> oo for all n > 1 (contrasted with cyclic k = n finite and deficit n < 1 vanishing), while on the Friedrichs ghost image h = L v_F the divergent 2 div_{2D} v_F = 2(1 - 1/n) r^{-1/n} lives in the 2D normal-plane trace (breaking Gate G3 radial H^1), whereas h_T(L v_F) = 0 identically on the flat cone and O(r^{2-1/n}) -> 0 on warped Schwarzschild so the Ward identity P(L v_F) = O(r^{1-1/n}) -> 0 = -J v_F|_S survives at r = 0 for all ell >= 0, n > 1 (recovering smooth -J v_F(0) at n = 1)."
+    },
+    {
+      "claim_id": "C09",
+      "kind": "symbolic",
+      "file": "audits/41-q04-coupled-tube-ellipticity-and-no-go/test_mots_euler_g3_all_ell_and_g5_trace.py",
+      "symbol": "test_gate_g6_and_g7_euler_riemann_roch_gaussian_and_scaling_no_go",
+      "scope": "Symbolic proof of Gates G6 & G7 no-go theorems: bulk Euler invariance B_bulk - K_{4,bulk} = B - K_4 when chi(M_1) = chi(S) (c_3 = +1 shifts Sen's B: 212/45 -> 302/45 vs. pure codimension-2 c_S(1-n)chi(S) preserving B = 212/45); exact genus-g Riemann-Roch N_CKV - N_QD = 3 chi proving unprimed a_2(J) - a_2(D_C) = chi(S) for all g while primed a_2'(D_CKV) = a_2(D_C) - N_QD matches a_2(D_C) only at g = 0 (explicitly checked at g = 0, g = 1 torus a_2'(D_CKV) = -2 != 0, and g = 2 where -8/3 != 10/3) and once-per-tube (det D_C / det J)^{1/2} gives (X(1), X'(1)) = (+2, 0); 4D Ricci-flat a_4(S^2) table; sign-consistent 1D Gaussian replica identity S_rep^{bare} = log Z_1 + <s[h]>_1 for both +c_q and -c_q (zero doubling); exact K_4 -> (w_4, c_D, q, c_M) table; and power-law width-scaling obstruction gamma_1 = -2 vs. v5 Eq. (5.88) gamma_1 = 0 and Eq. (5.113)-(5.114)/(D.97) O(1) Kerr reweighting."
+    }
+  ]
+}

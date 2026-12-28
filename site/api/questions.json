@@ -1,8 +1,8 @@
 {
   "campaign_id": "001-chandrasekaran-2611.34924",
   "license": "MIT",
-  "version": "0.14.1",
-  "updated_utc": "2026-12-23T08:36Z",
+  "version": "0.15.0",
+  "updated_utc": "2026-12-28T02:35Z",
   "schema_version": 7,
   "questions": [
     {
@@ -46,7 +46,11 @@
         "30-v4-sec53-qh-and-app-c4-weyl-focusing",
         "31-q03-j05-continuum-coercivity-and-qh-bounds",
         "32-lean-c03-j05-c11-formal-synthesis-lean",
-        "34-v5-sec53-hawking-mass-and-all-orders-gaps"
+        "34-v5-sec53-hawking-mass-and-all-orders-gaps",
+        "39-j05-corner-phase-resolvent-and-focusing",
+        "40-lean-j05-corner-phase-resolvent-and-focusing-lean",
+        "43-j05-compact-bergman-swap-defect-and-antiwick",
+        "44-lean-j05-compact-bergman-swap-and-antiwick-lean"
       ],
       "siphon_or_commentary_refs": [
         "S02",
@@ -139,7 +143,11 @@
         "30-v4-sec53-qh-and-app-c4-weyl-focusing",
         "31-q03-j05-continuum-coercivity-and-qh-bounds",
         "32-lean-c03-j05-c11-formal-synthesis-lean",
-        "34-v5-sec53-hawking-mass-and-all-orders-gaps"
+        "34-v5-sec53-hawking-mass-and-all-orders-gaps",
+        "39-j05-corner-phase-resolvent-and-focusing",
+        "40-lean-j05-corner-phase-resolvent-and-focusing-lean",
+        "43-j05-compact-bergman-swap-defect-and-antiwick",
+        "44-lean-j05-compact-bergman-swap-and-antiwick-lean"
       ],
       "siphon_or_commentary_refs": [
         "S04",
@@ -148,6 +156,7 @@
         "S31",
         "S32",
         "S33",
+        "S34",
         "P04",
         "P05",
         "P06",
@@ -167,7 +176,7 @@
       ],
       "question": "Does the fixed-area constrained Hessian in v5 Eqs. (5.96)/(D.80) produce the same first replica derivative at n = 1 as the unconstrained smooth curvature coefficient K₄ = 212/45 used in Eq. (5.97)?",
       "anchors": "v5 §5.6, Eqs. (5.94)–(5.107), (5.114)–(5.116) • Appendix D.4, Eqs. (D.75)–(D.97)",
-      "minimal_witness_or_countermodel": "Audits 35–38 (including 101 core Lean 4.36.0 theorems) prove: (i) bare Δ_L Ch.A and O_EH+O_gf Ch.C have δ⁻²-scale collar negative modes for every α > 1; (ii) Audit 35's frozen-embedding brane shift (−4, K₄ = 32/45) is gauge-dependent (∂K₄/∂α_gf = −2; δ_β K₄ = +(16/3)λ²), while eliminating the co-moving extremal embedding X_ext[g] restores two-parameter gauge invariance (−2 + 2 = 0, +(16/3)λ² − (16/3)λ² = 0) and supplies ΔK₄^emb = +2 (X_emb(1) = 0, X'_emb(1) = −2), yielding conditional bare K₄^ext = 122/45 (a₄'(1) = +2) and leaving X_unresolved(1) − X'_unresolved(1) = +2 open; (iii) warped-Schwarzschild ghost Krein-vs.-Friedrichs shifts cancel at linear order (ΔK₄^{gh,K−F} = 0 via −2/3 + 1/3 + 1/3 = 0; finite-angle jump is E₀ν − sσν − (2/3)ν³), while BRST domain obstructions persist on both sides of α = 1 (non-L² Krein Ch.D on 1/2 < α < 1; non-H¹ Friedrichs Ch.D r^{-1/n} on n > 1) and a coupled Ch.A + transverse-trace counterexample (pure-helicity v = −u, c = 0 violates the required coupled boundary equation B_c = −v = 0 with B_c = u ≠ 0) refutes decoupled 10-component excised-tube BCs.",
+      "minimal_witness_or_countermodel": "Audits 35–38 & 41–42 (including 127 core Lean 4.36.0 theorems) prove: (i) bare Δ_L Ch.A and O_EH+O_gf Ch.C have δ⁻²-scale collar negative modes for every α > 1; (ii) Audit 35's frozen-embedding brane shift (−4, K₄ = 32/45) is gauge-dependent (∂K₄/∂α_gf = −2; δ_β K₄ = +(16/3)λ²), while eliminating the co-moving extremal embedding X_ext[g] restores two-parameter gauge invariance (−2 + 2 = 0, +(16/3)λ² − (16/3)λ² = 0) and supplies ΔK₄^emb = +2 (X_emb(1) = 0, X'_emb(1) = −2), yielding conditional bare K₄^ext = 122/45 (a₄'(1) = +2) and leaving X_unresolved(1) − X'_unresolved(1) = +2 open; (iii) warped-Schwarzschild ghost Krein-vs.-Friedrichs shifts cancel at linear order (ΔK₄^{gh,K−F} = 0 via −2/3 + 1/3 + 1/3 = 0; finite-angle jump is E₀ν − sσν − (2/3)ν³), while BRST domain obstructions persist on both sides of α = 1 (non-L² Krein Ch.D on 1/2 < α < 1; non-H¹ Friedrichs 2D normal-plane trace 2 div_{2D} v_F = (2 − 2/n) r^{-1/n} for all ℓ ≥ 0 and n > 1, even as S² trace h_T(L v_F) vanishes/enters at r^{2−1/n} so P(L v_F) → 0 = −J v_F|_S survives, contrasted with genuine Ch.D P h_D ∝ r^{-(n−1)/n} → ∞); and (iv) Audits 41–42 rule out every local excised-tube BC (Type I/III fail Lopatinskii–Shapiro at μ = 0 for all α_gf > 0; Type II passes flat-space strong parameter-ellipticity for all α_gf > 0 yet is non-natural and obeys geometric (1 − α ∂_α)a₄^{bdy}|₁ = 0; α_gf = 1 breaks bulk ellipticity for all β ≠ 0 vs. positive control (2, 1/4)), bifurcation-sphere MOTS Θ_(ℓ) = 0 (equivalent to extremal H_a = 0 at V₀ = 0 or h_VV = 0, with a boost-weight-0 −(V₀/(2b²)) h_VV departure at V₀ > 0), bulk Euler counterterms c₃ E₄ (B_bulk − K₄_bulk = B − K₄ on χ(M₁) = χ(S²) = 2), once-per-tube 2D surface determinants (exact genus-g Riemann–Roch a₂'(D_CKV) = a₂(D_C) − N_QD), and fixed-mass power-law reweighting (γ₁ = −2 vs. v5 γ₁ = 0) as sources of the missing +2 preserving Sen's smooth baseline B = 212/45.",
       "competing_interpretations": [
         {
           "stance": "paper_reading",
@@ -187,7 +196,9 @@
         "35-q04-matched-collar-conical-spin2-determinant",
         "36-lean-q04-matched-collar-formal-lean",
         "37-q04-extremal-area-gauge-invariance-and-warped-krein",
-        "38-lean-q04-extremal-area-and-warped-krein-lean"
+        "38-lean-q04-extremal-area-and-warped-krein-lean",
+        "41-q04-coupled-tube-ellipticity-and-no-go",
+        "42-lean-q04-coupled-tube-and-all-ell-brst-lean"
       ],
       "siphon_or_commentary_refs": [
         "S03",
